@@ -2,6 +2,7 @@
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CongratulationsBanner, SignaturePad, type ContractTerms } from "./TrialReward";
 import ClubBadge from "./ClubBadge";
+import { useSignedMusic } from "./useSignedMusic";
 import { Burst, PressButton, Shine, clubTheme } from "./ui";
 import { Screen, Rays } from "./ui/Screen";
 import { prefersReducedMotion } from "./ui/motion";
@@ -58,6 +59,7 @@ export default function TransferSigning({
 }) {
   const [signing, setSigning] = useState(false);
   const [signed, setSigned] = useState(false);
+  useSignedMusic(signed);
   const theme = clubTheme(club);
   const signing3d = useSigning3d();
   const [failed3d, setFailed3d] = useState(false);

@@ -252,7 +252,9 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   const loader = await withMeshopt(new GLTFLoader());
   const models: PlayerModel[] = ["player", "player-buzz", "player-long"];
   // only the heads of the men who will be made (person() below: one id a man, in order) and yours
-  const heads = toonHeadsFor([{ you: true }, ...Array.from({ length: plan.stops.length + BACKGROUND_MEN[tier] }, (_, k) => ({ who: `ovation-${opts.seed}-${k}` }))]);
+  // the men who stop you are made first, in order: each is the player he is; the others are nobody in particular
+  const whoIs = (k: number) => plan.stops[k]?.who.id ?? `ovation-${opts.seed}-${k}`;
+  const heads = toonHeadsFor([{ you: true }, ...Array.from({ length: plan.stops.length + BACKGROUND_MEN[tier] }, (_, k) => ({ who: whoIs(k) }))]);
   const [anims, ...bodies] = await Promise.all([
     loadPeople3d(loader, "anims"),
     ...models.map((m) => loadPeople3d(loader, m, BODY, heads)),
@@ -275,7 +277,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   const person = (kit: OvationKit, model?: PlayerModel): Person3D => {
     const k = made++;
     const m = model ?? models[Math.floor(guardRand(opts.seed, k, 11) * models.length)];
-    const p = makePerson3d(T, SkeletonUtils, bodyOf(m), anims, { outline, castShadow: prof.shadows, outlineNear, who: `ovation-${opts.seed}-${k}` });
+    const p = makePerson3d(T, SkeletonUtils, bodyOf(m), anims, { outline, castShadow: prof.shadows, outlineNear, who: whoIs(k) });
     dressPerson3d(T, p, {
       skin: SKIN_TONES[Math.floor(guardRand(opts.seed, k, 12) * SKIN_TONES.length)].hex,
       hair: HAIR_COLOURS[Math.floor(guardRand(opts.seed, k, 13) * HAIR_COLOURS.length)].hex,

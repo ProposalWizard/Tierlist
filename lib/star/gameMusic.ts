@@ -6,24 +6,33 @@
  * … they shouldn't be too overpowering to take away from the game … it
  * should be a toggle which you turn on in the settings".
  *
- * Eleven cues, each written for one moment (inspired by Blue Lock's score:
- * same speed, key and energy, every note new). They are played by real
- * orchestra recordings (VSCO 2 CE, CC0) and live in public/star/music/.
- * Made by tools/game-music/ (read its README).
+ * THE MAIN THEME is "Under the lights" (12; Harry picked it on card B6, 28 Dec 2026: "we need to work on more custom
+ * music"). 12 to 27 are that one tune, arranged for each big moment and each everyday screen (tools/game-music/
+ * moments.py). 01 to 11 are the match tracks from October, each written for one moment (inspired by Blue Lock's score:
+ * same speed, key and energy, every note new), played by real orchestra recordings (VSCO 2 CE, CC0). All of them live in
+ * public/star/music/, made with tools/game-music/ (read its README).
  *
- * Where each plays (`sceneCue`, `matchCue`, pure, tests/star/gameMusic.mts):
- *   home screens    08 lobby; 03 winning after a win (the main menu too, and
- *                   its own on/off button: components/star/menu/MusicButton.tsx)
- *   new player      08 lobby, while you create him
- *   training/trial  02 working it out
- *   in a match      02 level · 10 ahead · 07 one behind · 05 two+ behind
- *                   09 level in the last 15 · 11 final boss: a knockout,
- *                   last 15, within a goal · 04 while you dribble
- *                   01 turning point once, when you score from behind
- *   full time       03 win · 06 loss · 08 draw
- *   Ballon d'Or     02 while the names are read · 03 you won · 06 not you
- *   cut scenes      nothing (they have their own music)
- *   the drive       08 lobby, ducked to DRIVE_VOLUME under the engine and the road
+ * Which screen is which scene: ./musicMoments.ts. What a scene plays (`sceneCue`, `matchCue`, pure,
+ * tests/star/gameMusic.mts):
+ *   main menu, new player   12 the theme, coming in under the end of the opening's own sound (loading/introSound.ts)
+ *   Home and its screens    13 · training and trial 14 · shops 15 · garden and house 16 · casino 17 (all calm)
+ *   signing                 18 while the pen waits, 19 once you sign
+ *   team sheets             21; 22 before a final
+ *   in a match              02 level · 10 ahead · 07 one behind · 05 two+ behind
+ *                           09 level in the last 15 · 11 final boss: a knockout,
+ *                           last 15, within a goal · 04 while you dribble
+ *                           01 turning point once, when you score from behind
+ *   full time               03 win · 06 loss · 08 draw; 20 when it wins you a trophy
+ *   season awards           23 while they are read out · 20 if you won one, or the league
+ *   Golden Ball night       23, small · 24, huge, if it is yours
+ *   promotion 25 · relegation 26 · retirement 27
+ *   cut scenes              nothing (they have their own music)
+ *   the drive               14, ducked to DRIVE_VOLUME under the engine and the road
+ *
+ * A moment starts at once. One with a real ending (19, 20, 24, 25, 27) plays once, and is allowed to finish over the
+ * everyday screen you go to next; then that screen's own music comes in.
+ *
+ * Nothing is fetched until its screen is up (or, for the signature, one step before) and never with the music off.
  *
  * Quiet on purpose: a match plays at MATCH_VOLUME, under the crowd and the
  * kicks; the match's mute button mutes it too. Loops are gapless (each file
@@ -33,13 +42,17 @@
  */
 import { useSyncExternalStore } from "react";
 import { audioContext } from "./audioOut";
+import { openingHandover } from "./loading/introSound";
 
 export type CueId =
   | "01-turning-point" | "02-working-it-out" | "03-winning" | "04-dribble"
   | "05-under-the-cosh" | "06-defeat" | "07-find-a-way" | "08-lobby"
-  | "09-last-attack" | "10-good-spell" | "11-final-boss";
+  | "09-last-attack" | "10-good-spell" | "11-final-boss"
+  | "12-under-the-lights" | "13-home" | "14-training" | "15-shop" | "16-garden" | "17-casino"
+  | "18-signing" | "19-signed" | "20-trophy" | "21-matchday" | "22-cup-final" | "23-golden-ball-night"
+  | "24-golden-ball" | "25-promotion" | "26-relegation" | "27-retirement";
 
-/** pre = seconds of padding before the loop starts; len = loop length (seconds). One-shots have no loop. */
+/** pre = seconds of padding before the loop starts; len = loop length (seconds). One-shots have no loop (len: the whole piece). */
 export const CUES: Record<CueId, { loop: boolean; pre: number; len: number }> = {
   "01-turning-point": { loop: false, pre: 0, len: 0 },
   "02-working-it-out": { loop: true, pre: 0.5, len: 53.333333 },
@@ -52,14 +65,39 @@ export const CUES: Record<CueId, { loop: boolean; pre: number; len: number }> = 
   "09-last-attack": { loop: true, pre: 0.5, len: 37.281542 },
   "10-good-spell": { loop: true, pre: 0.5, len: 32.542358 },
   "11-final-boss": { loop: true, pre: 0.5, len: 20.869546 },
+  // "Under the lights" (tools/game-music/moments_out.py prints these)
+  "12-under-the-lights": { loop: true, pre: 0.5, len: 45.714286 },
+  "13-home": { loop: true, pre: 0.5, len: 60.0 },
+  "14-training": { loop: true, pre: 0.5, len: 40.677959 },
+  "15-shop": { loop: true, pre: 0.5, len: 36.923084 },
+  "16-garden": { loop: true, pre: 0.5, len: 50.526327 },
+  "17-casino": { loop: true, pre: 0.5, len: 43.636372 },
+  "18-signing": { loop: true, pre: 0.5, len: 16.0 },
+  "19-signed": { loop: false, pre: 0, len: 11.65805 },
+  "20-trophy": { loop: false, pre: 0, len: 18.974966 },
+  "21-matchday": { loop: true, pre: 0.5, len: 30.47619 },
+  "22-cup-final": { loop: true, pre: 0.5, len: 30.47619 },
+  "23-golden-ball-night": { loop: true, pre: 0.5, len: 32.0 },
+  "24-golden-ball": { loop: false, pre: 0, len: 30.344649 },
+  "25-promotion": { loop: false, pre: 0, len: 21.678685 },
+  "26-relegation": { loop: true, pre: 0.5, len: 30.47619 },
+  "27-retirement": { loop: false, pre: 0, len: 48.195918 },
 };
+
+export const THEME: CueId = "12-under-the-lights";
+/** One bar of the main theme (seconds): it comes in a bar after the opening's hit. */
+export const THEME_BAR = (4 * 60) / 126;
+/** The calm versions. A moment that ends may finish over one of these. */
+const EVERYDAY: ReadonlySet<CueId> = new Set<CueId>(["13-home", "14-training", "15-shop", "16-garden", "17-casino"]);
+/** The big moments: they start at once. */
+const MOMENTS: ReadonlySet<CueId> = new Set<CueId>(["18-signing", "19-signed", "20-trophy", "21-matchday", "22-cup-final", "23-golden-ball-night", "24-golden-ball", "25-promotion", "26-relegation", "27-retirement"]);
 
 export const MUSIC_KEY = "star-game-music";
 /** Loudness of the music (0-1) on each kind of screen. A match sits lowest. */
 export const MENU_VOLUME = 0.32;
 export const MATCH_VOLUME = 0.17;
 export const RESULT_VOLUME = 0.34;
-/** Under the drive (lib/star/drive3d/sound.ts): the lobby track, ducked under the engine and the road. */
+/** Under the drive (lib/star/drive3d/sound.ts): the training track, ducked under the engine and the road. */
 export const DRIVE_VOLUME = 0.12;
 const FADE_S = 1.6;
 /**
@@ -70,6 +108,11 @@ const FADE_S = 1.6;
  */
 const SWAP_OUT_S = 0.7;
 const SWAP_IN_S = 1.2;
+/** Into a piece that opens on a hit: the old one leaves quicker and the hit is not faded. */
+const HIT_OUT_S = 0.35;
+/** Straight after the opening's own sound, which is far louder, the theme's quiet first bars come in lifted and settle
+ *  to the menu's level as the tune arrives (times the level, seconds). Measured: without it the sound falls 20 dB. */
+const HAND_LIFT = 4.5, HAND_SETTLE_S = 7.5;
 let fadeEndAt = 0;
 /** A bed stays at least this long before the score can swap it (stops flip-flopping). */
 export const MIN_BED_S = 8;
@@ -103,10 +146,19 @@ export interface MatchMusicState {
 }
 export type MusicScene =
   | { kind: "none" }
-  | { kind: "menu"; lastWon: boolean }
+  /** The main menu, and making your player. */
+  | { kind: "title" }
+  /** The everyday screens. */
+  | { kind: "home" } | { kind: "shop" } | { kind: "garden" } | { kind: "casino" }
   | { kind: "practice" }
-  /** The drive to training and back (lib/star/drive3d/sound.ts): the lobby track, ducked. */
+  /** The drive to training and back (lib/star/drive3d/sound.ts): the training track, ducked. */
   | { kind: "drive" }
+  | { kind: "signing"; signed: boolean }
+  /** The team sheets, before kick-off. */
+  | { kind: "matchday"; final: boolean }
+  | { kind: "trophy" } | { kind: "promotion" } | { kind: "relegation" } | { kind: "retirement" }
+  /** The season awards. won: null while they are being read out, or none was yours. */
+  | { kind: "awards"; won: boolean | null }
   | { kind: "match"; state: MatchMusicState }
   | { kind: "full-time"; us: number; them: number }
   /** won: null while the names are still being read out. */
@@ -130,18 +182,30 @@ export function matchCue(m: MatchMusicState): CueId {
 export function sceneCue(s: MusicScene): CueId | null {
   switch (s.kind) {
     case "none": return null;
-    case "menu": return s.lastWon ? "03-winning" : "08-lobby";
-    case "practice": return "02-working-it-out";
-    case "drive": return "08-lobby";
+    case "title": return THEME;
+    case "home": return "13-home";
+    case "practice": case "drive": return "14-training";
+    case "shop": return "15-shop";
+    case "garden": return "16-garden";
+    case "casino": return "17-casino";
+    case "signing": return s.signed ? "19-signed" : "18-signing";
+    case "matchday": return s.final ? "22-cup-final" : "21-matchday";
+    case "trophy": return "20-trophy";
+    case "promotion": return "25-promotion";
+    case "relegation": return "26-relegation";
+    case "retirement": return "27-retirement";
+    case "awards": return s.won ? "20-trophy" : "23-golden-ball-night";
     case "match": return matchCue(s.state);
     case "full-time": return s.us > s.them ? "03-winning" : s.us < s.them ? "06-defeat" : "08-lobby";
-    case "ballon-dor": return s.won === null ? "02-working-it-out" : s.won ? "03-winning" : "06-defeat";
+    // not yours: the night's own quiet version simply goes on
+    case "ballon-dor": return s.won ? "24-golden-ball" : "23-golden-ball-night";
   }
 }
 
 export function sceneVolume(s: MusicScene): number {
   if (s.kind === "drive") return DRIVE_VOLUME;
-  return s.kind === "match" || s.kind === "practice" ? MATCH_VOLUME : s.kind === "menu" ? MENU_VOLUME : RESULT_VOLUME;
+  if (s.kind === "match" || s.kind === "practice") return MATCH_VOLUME;
+  return s.kind === "title" || s.kind === "matchday" || s.kind === "home" || s.kind === "shop" || s.kind === "garden" || s.kind === "casino" ? MENU_VOLUME : RESULT_VOLUME;
 }
 
 /** True when a goal of yours should play the turning-point cue: you were behind before it. */
@@ -150,15 +214,22 @@ export function isTurningPoint(usBefore: number, themBefore: number, usAfter: nu
 }
 
 /**
- * Should the bed change now? Not more often than MIN_BED_S, except into or out
- * of the dribble (that follows the run at once) and the final boss (it lands
- * the moment it is due).
+ * How long the track that is playing must have been on before `next` may take over (seconds). Tracks for the score wait
+ * MIN_BED_S, so they do not flip-flop, except into or out of the dribble (that follows the run at once) and the final
+ * boss (it lands the moment it is due). A big moment, and the main menu, come and go at once; but a moment with a real
+ * ending gets to end when an everyday screen comes next.
  */
+export function bedTime(current: CueId | null, next: CueId | null): number {
+  if (!current || !next) return 0;
+  if (!CUES[current].loop && EVERYDAY.has(next)) return CUES[current].len;
+  if (MOMENTS.has(current) || MOMENTS.has(next) || current === THEME || next === THEME) return 0;
+  if (current === "04-dribble" || next === "04-dribble" || next === "11-final-boss") return 0;
+  return MIN_BED_S;
+}
+
+/** Should the bed change now? (`bedTime`) */
 export function shouldSwap(current: CueId | null, next: CueId | null, secondsOnCurrent: number): boolean {
-  if (current === next) return false;
-  if (!current || !next) return true;
-  if (current === "04-dribble" || next === "04-dribble" || next === "11-final-boss") return true;
-  return secondsOnCurrent >= MIN_BED_S;
+  return current !== next && secondsOnCurrent >= bedTime(current, next);
 }
 
 // --- the player (browser only) ---------------------------------------------
@@ -166,9 +237,15 @@ const holds = new Set<string>();
 const scenes = new Map<string, { scene: MusicScene; at: number; priority: number }>();
 let muted = false;
 let master: GainNode | null = null;
-let playing: { id: CueId; src: AudioBufferSourceNode; gain: GainNode; since: number } | null = null;
+let playing: { id: CueId; src: AudioBufferSourceNode; gain: GainNode; since: number; vol: number } | null = null;
 let sting: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 const buffers = new Map<CueId, AudioBuffer | null | Promise<AudioBuffer | null>>();
+/** Unpacked, a track is about 10 to 20 MB: keep the last few only (the file itself stays in the browser's cache). */
+const KEEP = 5;
+function trim(): void {
+  const done = Array.from(buffers.entries()).filter(([id, b]) => b && !(b instanceof Promise) && id !== playing?.id).map(([id]) => id);
+  while (done.length > KEEP) buffers.delete(done.shift()!);
+}
 let pending: ReturnType<typeof setTimeout> | null = null;
 
 export function cueUrl(id: CueId): string { return `/star/music/${id}.mp3`; }
@@ -176,13 +253,13 @@ export function cueUrl(id: CueId): string { return `/star/music/${id}.mp3`; }
 function load(id: CueId): Promise<AudioBuffer | null> {
   const b = buffers.get(id);
   if (b instanceof Promise) return b;
-  if (b !== undefined) return Promise.resolve(b);
+  if (b !== undefined) { buffers.delete(id); buffers.set(id, b); return Promise.resolve(b); }
   const ctx = audioContext();
   if (!ctx || typeof fetch === "undefined") return Promise.resolve(null);
   const p = fetch(cueUrl(id))
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
     .then((a) => ctx.decodeAudioData(a))
-    .then((buf) => { buffers.set(id, buf); return buf; })
+    .then((buf) => { buffers.delete(id); buffers.set(id, buf); trim(); return buf; })
     .catch(() => { buffers.set(id, null); return null; });
   buffers.set(id, p);
   return p;
@@ -217,6 +294,9 @@ function apply(): void {
   const vol = muted ? 0 : sceneVolume(scene);
   const since = playing ? ctx.currentTime - playing.since : 0;
   if (playing && playing.id === want) {
+    // already at (or on its way to) this level: leave its fade, or the theme's lifted entrance, alone
+    if (playing.vol === vol) return;
+    playing.vol = vol;
     const t = ctx.currentTime;
     playing.gain.gain.cancelScheduledValues(t); playing.gain.gain.setValueAtTime(playing.gain.gain.value, t);
     playing.gain.gain.linearRampToValueAtTime(vol, t + 0.6);
@@ -225,26 +305,34 @@ function apply(): void {
   if (!shouldSwap(playing?.id ?? null, want, since)) {
     // try again when the bed has had its time
     if (pending) clearTimeout(pending);
-    pending = setTimeout(() => { pending = null; apply(); }, Math.max(200, (MIN_BED_S - since) * 1000));
+    pending = setTimeout(() => { pending = null; apply(); }, Math.max(200, (bedTime(playing?.id ?? null, want) - since) * 1000));
     return;
   }
-  if (playing) { fadeOut(playing.gain, playing.src, ctx); fadeEndAt = ctx.currentTime + SWAP_OUT_S; playing = null; }
+  const quick = !!want && !CUES[want].loop;
+  if (playing) { const s = quick ? HIT_OUT_S : SWAP_OUT_S; fadeOut(playing.gain, playing.src, ctx, s); fadeEndAt = ctx.currentTime + s; playing = null; }
   if (!want) return;
   const id = want;
+  // the signature's music is one tap away
+  if (id === "18-signing") preloadMusic(["19-signed"]);
   void load(id).then((buf) => {
     if (!buf || !gameMusicOn() || holds.size > 0 || sceneCue(currentScene()) !== id || playing) return;
     const meta = CUES[id];
+    // the opening's own sound hands over to the theme (loading/introSound.ts)
+    const hand = id === THEME ? openingHandover(THEME_BAR) : 0;
+    if (hand === null) { if (!pending) pending = setTimeout(() => { pending = null; apply(); }, 200); return; }
     const src = ctx.createBufferSource(); src.buffer = buf;
     if (meta.loop) { src.loop = true; src.loopStart = meta.pre; src.loopEnd = meta.pre + meta.len; }
     const g = ctx.createGain(); g.gain.value = 0;
     src.connect(g); g.connect(out(ctx));
     // a first track fades in gently; a replacement waits for the old one to go
     const swap = fadeEndAt > ctx.currentTime;
-    const t = Math.max(ctx.currentTime, fadeEndAt - 0.1);
+    const t = quick ? ctx.currentTime : Math.max(ctx.currentTime + hand, fadeEndAt - 0.1);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(muted ? 0 : sceneVolume(currentScene()), t + (swap ? SWAP_IN_S : FADE_S));
+    const vol = muted ? 0 : sceneVolume(currentScene());
+    if (hand > 0) { g.gain.linearRampToValueAtTime(vol * HAND_LIFT, t + 0.6); g.gain.exponentialRampToValueAtTime(Math.max(vol, 1e-4), t + HAND_SETTLE_S); }
+    else g.gain.linearRampToValueAtTime(vol, t + (quick ? 0.03 : swap ? SWAP_IN_S : FADE_S));
     try { src.start(t, meta.loop ? meta.pre : 0); } catch { return; }
-    playing = { id, src, gain: g, since: t };
+    playing = { id, src, gain: g, since: t, vol };
   });
 }
 
@@ -261,7 +349,9 @@ export function setMusicScene(key: string, scene: MusicScene, priority = 0): voi
   scenes.set(key, { scene, priority, at: typeof performance !== "undefined" ? performance.now() : Date.now() });
   apply();
 }
-export function clearMusicScene(key: string): void { if (scenes.delete(key)) apply(); }
+/** Asked a moment later on purpose: a screen that closes says so just before the page says what comes next, and the
+ *  scene left for that instant (the pen still waiting, after you have signed) must not start its music. */
+export function clearMusicScene(key: string): void { if (scenes.delete(key)) queueMicrotask(apply); }
 
 /** Silence the music while something with its own sound plays (a cut scene, a goal video). */
 export function holdMusic(key: string, hold: boolean): void {

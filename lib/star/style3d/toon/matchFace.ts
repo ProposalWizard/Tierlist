@@ -16,7 +16,7 @@ import { skinIndex, yourOwnToonFace } from "./yourFace";
 /** The face of a squad man: his skin and hair as he is dressed, the rest from who he is. */
 export function matchFaceId(sid: string, look: PlayerLook): FaceId {
   const i = skinIndex(look.skin), heritage = i <= 2 ? "white" : i === 3 ? "latin" : i === 4 ? "mixed" : "black";
-  return faceIdFor(sid, heritage, { skin: look.skin, hair: look.hair, age: 18 + (hashId(`${sid}#match-age`) % 16), role: "player", beard: look.beard === "beard" ? "short" : look.beard === "stubble" ? "stubble" : "none" });
+  return faceIdFor(sid, heritage, { skin: look.skin, hair: look.hair, age: 18 + (hashId(`${sid}#match-age`) % 16), role: "player", mould: look.face, beard: look.beard === "beard" ? "short" : look.beard === "stubble" ? "stubble" : "none" });
 }
 /** His tattoos, where the match wears the one body (matchBody.ts): the same ink on a picture a quarter of the size. */
 export function inkMatchMan(T: typeof import("three"), p: Person3D, f: FaceId): void {

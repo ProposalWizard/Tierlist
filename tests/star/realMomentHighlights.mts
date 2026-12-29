@@ -34,7 +34,8 @@ import { makeChance, PictureMemory } from "../../lib/star/chanceMaker";
 import { newSelectionMemory } from "../../lib/star/scenarioSelect";
 import { mulberry32, standInResult, RULER_INPUTS } from "../../lib/star/fhr/ruler";
 import { careerBuildUp } from "../../lib/star/leadInGen";
-import { leadInEntities } from "../../lib/star/leadIn";
+import { leadInEntities, leadInCamera } from "../../lib/star/leadIn";
+import { cameraTilt, tiltFor, visibleOnScreen } from "../../lib/star/cameraTilt";
 import { DATA_CREDITS } from "../../lib/star/dataCredits";
 import { isAirKind, airWaitZ, type AirHeighted } from "../../lib/star/airDrawings";
 import type { ScenarioKind } from "../../lib/star/canvasEngine";
@@ -200,7 +201,7 @@ console.log("\n5. THE REAL BUILD-UP");
 {
   forceFhrMode("on"); forceRealMomentsMode("on"); setRealMomentPool(pool);
   const rng = mulberry32(21);
-  let n = 0, exact = 0, ballEnd = 0, viaCareer = 0, notFresh = 0;
+  let n = 0, exact = 0, ballEnd = 0, viaCareer = 0, notFresh = 0, longestOff = 0;
   for (let i = 0; i < 40; i++) {
     const s = serveRealMoment(REAL_MOMENT_KINDS[i % REAL_MOMENT_KINDS.length], rng, { force: true });
     if (!s) continue;
@@ -209,6 +210,14 @@ console.log("\n5. THE REAL BUILD-UP");
     const lead = realMomentLeadIn(s.sc, moment);
     if (lead && leadInEntities(s.sc).every((e) => { const p = lead.posAt(e.key, lead.durS); return !p || d(p, e.get()) < 1e-6; })) exact++;
     if (lead) { const b = lead.ballAt(lead.durS); const wantZ = isAirKind(s.sc.kind) ? airWaitZ(s.sc.kind, 0, s.sc as typeof s.sc & AirHeighted) : 0; if (d(b, s.sc.ball) < 1e-6 && Math.abs(b.z - wantZ) < 1e-9) ballEnd++; }
+    if (lead) { // the ball stays on the glass (the 20° tilt crops the near corners)
+      const f = s.sc.viewport, w = f.x2 - f.x1, h = f.y2 - f.y1, tilt = w > h ? null : tiltFor(cameraTilt(), 1, h / w), cam = leadInCamera(lead, []);
+      for (let k = 0, off = 0; k / 60 < lead.durS; k++) {
+        const v = cam.at(k / 60, f), b = lead.ballAt(k / 60), fx = (b.x - v.x1) / (v.x2 - v.x1), fy = (b.y - v.y1) / (v.y2 - v.y1);
+        off = (tilt ? visibleOnScreen(tilt, fx, fy) : fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) ? 0 : off + 1;
+        longestOff = Math.max(longestOff, off / 60);
+      }
+    }
     if (careerBuildUp(s.sc, moment)?.durS === lead?.durS && lead?.skippable) viaCareer++;
     if (!realMomentLeadIn(s.sc, { ...moment, fresh: false })) notFresh++;
   }
@@ -216,6 +225,7 @@ console.log("\n5. THE REAL BUILD-UP");
   ok(exact === n, `every man ends exactly where the chance has him: ${share(exact, n)}`);
   ok(ballEnd === n, `the ball ends on the chance's ball, on the grass: ${share(ballEnd, n)}`);
   ok(viaCareer === n, `the career's build-up (careerBuildUp) is the real one, skippable: ${share(viaCareer, n)}`);
+  ok(longestOff <= 0.3, `the ball is never off the picture for over 0.3 s (longest ${longestOff.toFixed(2)} s)`);
   ok(notFresh === n, `no real build-up for a move carrying on: ${share(notFresh, n)}`);
   const game = mulberry32(3);
   const own = makeChance({ source: { from: "kind", kind: "one_on_one" }, rng: game });

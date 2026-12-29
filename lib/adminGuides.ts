@@ -303,17 +303,19 @@ export const ADMIN_GUIDES = {
   },
   "/star-guest-dev": {
     title: "Guest accounts",
-    what: "Playing Road to the Golden Ball without signing in. A guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
+    what: "Playing Road to the Golden Ball without signing in. Play first (ON): anybody plays at once, the career stays in their browser, and signing in moves it into their account. Guest accounts (OFF) are the older way: a guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
     buttons: [
       { group: "The switch", items: [
-        ["ON / OFF", "Whether this build has guest accounts. OFF = the live site works exactly as before: no Play now button, the /play/ pages are not found, no prompt."],
+        ["Play first ON / OFF", "Whether players may start without signing in. Off again: NEXT_PUBLIC_PLAY_FIRST=off in Vercel."],
+        ["Guest accounts ON / OFF", "Whether this build also makes a hidden account for each guest. OFF = the /play/ pages are not found; play first still works."],
         ["Bot check (Turnstile)", "Whether the robot check before a new guest is set up. Not set up = guests are made without it."],
         ["You right now", "Signed out, a guest account, or a real account."],
       ] },
       { group: "Ready to switch on?", items: [
         ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
         ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
-        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings, as they look with guest play on. Play now makes a real guest only while the switch is ON."],
+        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
         ["Start a guest account", "Makes a REAL guest account in Supabase for this browser. Greyed out while the switch is OFF. Fails politely until Supabase's \"Allow anonymous sign-ins\" is on."],
@@ -322,7 +324,7 @@ export const ADMIN_GUIDES = {
       ] },
       { group: "The pictures", items: [
         ["Ad landing pages", "Each landing page in a phone. The player types their own name (filled in with the ad's name to start). Its button makes a guest account, records which ad it came from, and starts that player's trial. Here the button does nothing."],
-        ["Save your career", "The golden card with one button, in four versions: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
+        ["Save your career", "The golden card with one button and one reward, in four versions: after the first win, after the first season, after Today's goal, and when the Google account is already taken. Here the buttons do nothing."],
         ["First club (custom start point)", "The club the trial's scout offers, for each ad, drawn with the real manager-talk screen. An ad with a start point (league-two-striker: League Two) always offers a club from that league; the others use the normal roll."],
       ] },
     ],
@@ -332,10 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's sign-in screen gets a gold Play now button first, with Sign in with Google under it. Settings → Saves has a Save with Google card at any time.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
-      "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
+      "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [
@@ -1720,12 +1723,17 @@ export const ADMIN_GUIDES = {
         ["What each position does", "Opens the full list of what the home page and the game do in each position."],
         ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
+      { group: "The page people land on", items: [
+        ["Coming soon row / Closed beta row", "Which page the home shows in that position: today's page, The tunnel, The trial letter, The trailer or One kick. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
+        ["Look at one", "Opens a page in a new tab at any time, whatever the switch says. At the bottom of it you can change to another page or to the Coming soon words."],
+      ] },
       { group: "App links", items: [
         ["iPhone app / Steam", "Paste the link (it must start with https://). In the beta that is the TestFlight link or a Steam playtest link; after launch, the store page. Empty = the home says \"Coming soon\"."],
         ["Save app links", "Saves both boxes. The home page's Get the game follows within about a minute."],
       ] },
       { group: "The beta queue", items: [
         ["In the queue / Let in / Founding Players / Want news", "How many accounts are waiting, how many have been let in, how many are Founding Players (the first 100 let in), and how many ticked \"Also send me Knowitball news\"."],
+        ["Joined from", "How many accounts joined from today's page, from /beta and from each of the four pages. Joins made before 28 December 2026 through Google were all filed under /beta."],
         ["Wave size", "How many people the next wave lets in. 25 to start."],
         ["Open next wave (N)", "Lets the next N people in the queue in at once. It asks first. They can play straight away, and they get an email and a \"You're in!\" notice on the site."],
         ["Next in line", "The ten people the next wave would let in, in order, with any places they gained from friends."],
@@ -1743,6 +1751,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: [
       "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button for the switch.",
+      "The page people land on: shared, at once, in the same table (rows home_page_coming_soon and home_page_closed_beta; no row = today's page).",
       "App links: shared, saved by \"Save app links\", in the same table (rows app_link_app_store and app_link_steam).",
       "The numbers are only read, never saved. In Supabase they are in star_careers (updated_at), beta_queue and beta_signups, and in one row in the view launch_numbers once supabase/migrations/launch_numbers.sql is run.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
@@ -1752,6 +1761,7 @@ export const ADMIN_GUIDES = {
     ],
     inGame: [
       "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
+      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
       "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
@@ -1767,7 +1777,7 @@ export const ADMIN_GUIDES = {
       "supabase/migrations/launch_numbers.sql (PENDING, optional): adds the launch_numbers view so the same numbers show in Supabase. Nothing breaks without it.",
       "Discord: supabase/migrations/discord_links.sql (PENDING), DISCORD_BOT_TOKEN and DISCORD_LINK_SECRET (both secrets) in Vercel, and the bot's Interactions Endpoint URL set to knowitball.co.uk/api/discord/interactions after the deploy. Without them /link and /code say they aren't ready, and nobody gets DMs or roles.",
     ],
-    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
+    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx · components/home/lock/ (the four pages) · app/beta/[page]/page.tsx",
   },
 
   "/admin/fans-fc": {
@@ -2924,6 +2934,45 @@ export const ADMIN_GUIDES = {
       "A phone or browser that runs 3D (WebGL). If it can't, the page says so and the normal shop still works. A slow phone drops to fewer pixels and no shadows on its own. Standing still it draws 30 times a second; walking, every frame at fewer pixels.",
     ],
     dev: "components/star/Shop3D.tsx (the screen, shared with the game's phase \"shop-3d\") · app/star-shop3d-dev/page.tsx · lib/star/shop3d/{scene,catalogue,kit,textures}.ts · public/star/shop3d/items/*.glb (boots + cars, Draco) made by tools/shop3d/export_items.py from tools/blender-shop/scripts/{boot,car,cars}.py · public/star/shop3d/draco/ (three's decoder) · the footballer: the new player (lib/star/people3d.ts, public/star/people3d/) by default, or the old character.glb + anims.glb (tools/shop3d/build_assets.py) when Settings → Look → \"3D shop player\" is Old (?player=old here) · three.js is the site's own package, loaded only when the shop opens",
+  },
+
+  "/star-careers-dev": {
+    title: "My careers choices",
+    what: "Three looks for the My careers page (where your saves live), to pick one from: Your grounds (you from behind at your ground), Dressing room (your shirt on its peg, trophies on the shelf) and Club colours (posters). Same buttons and words in all three.",
+    buttons: [
+      {
+        items: [
+          ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. All three looks change with it. These are made-up players at real clubs."],
+          ["New career, all taken", "Shows the page as New career opens it when every place is taken: each card says Replace."],
+          ["Full screen", "Opens that one look full screen on this device. Playing a career only says its name. Tap to come back."],
+          ["In my game", "Shows that look in the real game, with your own careers, on this device only. Tap it again to go back to the saves the game has now. How a save is kept does not change."],
+          ["The three dots on a card", "Go back to an earlier save, Send us a problem, Delete career. They work on the made-up careers only."],
+          ["See every message", "Every rare message about a save, side by side, in the one design."],
+        ],
+      },
+    ],
+    saving: ["Nothing on this page is saved or sent. Only In my game is remembered, on this device."],
+    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps the saves the game has until one of these is picked."],
+    dev: "components/star/careers/ · lib/star/myCareers/ (look.ts holds the one switch, MY_CAREERS_LOOK) · public/star/careers/ (made with Higgsfield, 28 Dec 2026) · ?bare=1&look=grounds|pegs|colours&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
+  },
+
+  "/star-menu-dev": {
+    title: "Main menu choices",
+    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+    buttons: [
+      {
+        items: [
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
+          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
+          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
+          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
+          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved. My save here only reads your career."],
+    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
+    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
   },
 
   "/star-loading-dev": {

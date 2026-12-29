@@ -5,9 +5,16 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+
+## 29 Dec 2026 — Hub: hand-over files, shorts beside their YouTube video, note editing
+
+Hand-over for another AI: `docs/marketing/handover/START.md` (rebuild with `python3 scripts/handover/build.py`). Hub live: a long video and its shorts together, Edit on your own note, from-to with Start here / End here, Pull in, menu folds from the top.
+
 ## 28 Dec 2026 — The hub knows what went up since Christmas Day; ready for ten Shorts a day
 
 Harry: *"I want to start auto uploading yt shorts … let's connect youtube … also add the mcp connection into claude."* Nine Shorts had gone up by hand since 25 Dec. They are in `hub/scripts/posted.json` now, each tied to its video, and the real hub has them (245 videos, 64 posts). Shorts 218 to 226 came in, and two that never had a number got one: 227 Real Madrid 2014, 228 Real Madrid 2022 (next free: 229). `load` marks a video as posted when old content says so, and a new version of a numbered short (219 = episodes 53 to 56) is no video of its own. Rehearsed on the made-up Google: 30 Shorts in three days on one channel, each at its own minute, once (`tests/youtube.test.ts`). Google's own rules, read today: an app nobody checked may post in public, 100 uploads a day. Still never tried on a real channel: the first Short is the test.
+
+Same day, live: the first real Short went out by itself at 14:00 (098 Barcelona 2015: public, right title, our own cover); four more follow today with Harry's yes. **Three pages, one job each:** Plan (190 videos down to the 72 still being made), Edits (our own Frame.io), Ready to upload (finished only). **The hub as an app** on phone and computer (FACT-KIB-040; installed for real in Chromium on Linux, not yet on a real iPhone, Android phone or Windows PC). My mistake, 14:17 to 14:25: the menu behind More on a phone had no words. And an update left 11 of 34 visits in that half minute with an empty page; every version's files are in the storage now (`hub/docs/TRAPS.md`), to be watched at the next update.
 
 ## 25 Dec 2026 — Live share on an iPhone: silent, then stuck
 

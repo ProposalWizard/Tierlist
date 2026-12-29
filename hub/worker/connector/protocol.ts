@@ -12,7 +12,7 @@ import { instructions, isTool } from "./tools";
 
 export const NEW = "2026-07-28", OLD = ["2025-11-25", "2025-06-18", "2025-03-26"], VERSION = "1.0.0", MOST_BODY = 1_000_000;
 const PV = "io.modelcontextprotocol/protocolVersion", CAPS = "io.modelcontextprotocol/clientCapabilities", INFO = "io.modelcontextprotocol/serverInfo", FIVE_MIN = 300_000;
-const FRIENDS = ["https://claude.ai", "https://claude.com"];
+const FRIENDS = ["https://claude.ai", "https://claude.com", "https://chatgpt.com"];
 type Id = string | number | null;
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);

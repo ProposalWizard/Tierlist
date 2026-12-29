@@ -13,7 +13,7 @@ export interface Video {
   id: string; kind: Kind; num: number; code: string; title: string; stage: Stage; who: string | null;
   hook: string | null; series: string | null; audience: string | null; note: string | null;
   planDate: string | null; planTime: string | null; planAccounts: string[] | null; words: Words | null;
-  approvedVersionId: string | null; latestVersionId: string | null; coverId: string | null; swipeId: string | null;
+  approvedVersionId: string | null; latestVersionId: string | null; coverId: string | null; swipeId: string | null; /** The long video this short or static belongs to. */ partOf: string | null;
   by: string; via: Via; /** The chat or bot that put it on the plan. */ label?: string | null; at: number; changedAt: number; stageAt: number; archivedAt: number | null;
 }
 export interface Version {
@@ -22,6 +22,10 @@ export interface Version {
   sheetId: string | null; note: string | null;
   seconds: number | null; width: number | null; height: number | null; by: string; via: Via; label: string | null; at: number;
   approvedBy: string | null; approvedAt: number | null; approvedVia: string | null;
+  /** The secret half of this version's share link, when it has one. */
+  share?: string | null;
+  /** The same for the link that also takes comments. */
+  talk?: string | null;
 }
 export interface FileRow {
   id: string; key: string; name: string; type: string; bytes: number | null; kind: "video" | "image" | "audio" | "doc" | "other";
@@ -52,6 +56,7 @@ export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;
   text: string; by: string; via: Via; label: string | null; at: number; doneBy: string | null; doneAt: number | null; parentId: string | null;
   /** Which picture of a static it is on, counted from 0. Null: all of them, or a video. */ page: number | null;
+  /** Put out of sight: not shown on the comment link. */ hiddenAt?: number | null;
 }
 
 export interface Group { id: string; name: string; sort: number; at: number }

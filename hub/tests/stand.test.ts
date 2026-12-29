@@ -8,7 +8,7 @@ import { migrate } from "../worker/core/areas";
 import { Oops } from "../worker/core/kit";
 import { targetDone, targetsOf } from "../worker/core/posts";
 import { MIGRATIONS } from "../worker/core/schema";
-import { cutsOf } from "../web/src/screens/edits/list";
+import { cutsOf, waitingOf } from "../web/src/screens/edits/list";
 import { stepsOf } from "../web/src/screens/edits/walk";
 import { claude, harry, memoryDb, mikey, trusted, viewer, world, type World } from "./world";
 
@@ -62,7 +62,17 @@ describe("one video, from page to page", () => {
     const { w, make, send, yes, post, out, card } = start(), v = make("Inter 2010"); send(v.id); yes(v.id); const p = post(v.id); w.as(harry, "post.approve", { id: p.id }); send(v.id); expect(onEdits(card(v.id))).toBe("look"); expect(pages(w, v.id)).toEqual(["edits", "going out"]); yes(v.id); expect(pages(w, v.id)).toEqual(["going out"]);
     w.clock.now = Date.parse("2026-12-29T18:01:00Z"); out(p.id); expect(pages(w, v.id)).toEqual(["out"]); w.clock.now += HOUR; send(v.id); expect(pages(w, v.id)).toEqual(["edits", "out"]);
   });
-  it("never leaves the plan without its thing: a stage somebody set by hand shows there", () => { const { w, make } = start(); for (const stage of ["idea", "script", "making", "review", "scheduled"] as Stage[]) expect([stage, pages(w, make(`At ${stage}`, { stage }).id)]).toEqual([stage, ["plan"]]); expect(pages(w, make("At ready", { stage: "ready" }).id)).toEqual(["ready"]); });
+  it("never leaves the plan without its thing: a stage somebody set by hand shows there", () => { const { w, make } = start(); for (const stage of ["idea", "script", "making", "scheduled"] as Stage[]) expect([stage, pages(w, make(`At ${stage}`, { stage }).id)]).toEqual([stage, ["plan"]]); expect(pages(w, make("At ready", { stage: "ready" }).id)).toEqual(["ready"]); });
+  it("is pulled in to Edits before it has a cut, and nobody is asked to look at it until the cut is there", () => {
+    const { w, make, send, stage, card } = start();
+    for (const from of ["idea", "script", "making", "ready"] as Stage[]) {
+      const v = make(`Pulled in from ${from}`, { stage: from }), was = w.as(harry, "today", {}).toReview.length; w.as(harry, "video.update", { id: v.id, stage: "review" }); expect([from, pages(w, v.id), onEdits(card(v.id))]).toEqual([from, ["edits"], "wait"]);
+      expect(w.as(harry, "today", {}).toReview.length).toBe(was); expect(waitingOf(w.as(harry, "videos.list", {})).map((x) => x.id)).toContain(v.id); expect(w.as(harry, "library.list", { edits: true }).some((r) => r.videoId === v.id)).toBe(false);
+      send(v.id); expect([stage(v.id), onEdits(card(v.id))]).toEqual(["review", "look"]); expect(w.as(harry, "today", {}).toReview.length).toBe(was + 1); expect(waitingOf(w.as(harry, "videos.list", {}))).toEqual([]);
+    }
+    // One with its film here goes back to being looked at, and one that was pulled in by mistake goes back to where it was.
+    const f = make("Finished"); send(f.id, true); w.as(harry, "video.update", { id: f.id, stage: "review" }); expect(pages(w, f.id)).toEqual(["edits"]); w.as(harry, "video.update", { id: f.id, stage: "ready" }); expect(pages(w, f.id)).toEqual(["ready"]);
+  });
 });
 
 describe("the pages, the menu and the list from the server", () => {
@@ -81,7 +91,7 @@ describe("the pages, the menu and the list from the server", () => {
   it("agree about every video, whatever happened to it", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const { w, ids, did } = crowd(seed); expect(did).toBeGreaterThan(80); const cards = w.as(harry, "videos.list", {}), today = w.as(harry, "today", {}), rows = w.as(harry, "library.list", { edits: true });
-      const want = cards.filter((v) => onEdits(v)).map((v) => v.latest!.id).sort(); expect(rows.map((r) => r.id).sort()).toEqual(want); expect(cutsOf(rows, cards, (ms) => new Date(ms).toISOString())).toHaveLength(want.length);
+      const want = cards.filter((v) => onEdits(v) && onEdits(v) !== "wait").map((v) => v.latest!.id).sort(); expect(rows.map((r) => r.id).sort()).toEqual(want); expect(cutsOf(rows, cards, (ms) => new Date(ms).toISOString())).toHaveLength(want.length);
       expect(today.toReview.length).toBe(cards.filter((v) => onEdits(v) === "look").length); expect(today.toFix).toBe(cards.filter((v) => onEdits(v) === "fix").length); expect(today.ready).toBe(cards.filter(onShelf).length);
       // Nothing gets lost: whatever is not put away stands on a page.
       for (const id of ids) { const v = cards.find((x) => x.id === id); if (v && !v.archivedAt) expect([seed, v.stage, v.postState, pages(w, id).length > 0]).toEqual([seed, v.stage, v.postState, true]); }
@@ -126,7 +136,7 @@ describe("the videos that were here before there was a stage Ready", () => {
     const n = MIGRATIONS.findIndex((m) => /SET stage='ready'/.test(m)); expect(n).toBeGreaterThan(3); const { w, make, send, yes, note, stage } = start();
     const film = make("No film here", { stage: "review" }).id, done = make("With its yes").id, look = make("Not looked at").id, newer = make("A newer one came in").id, idea = make("An idea").id; for (const id of [done, look, newer]) send(id); yes(done); yes(newer); send(newer); note(look);
     // As it was before this step: everything that was finished stood at Review.
-    w.db.run("UPDATE videos SET stage='review' WHERE stage='ready'"); w.db.run("UPDATE meta SET value=? WHERE key='schema'", String(n)); migrate(w.db);
+    w.db.run("UPDATE videos SET stage='review' WHERE stage='ready'"); w.db.run("DROP INDEX videosPartOf"); w.db.run("ALTER TABLE videos DROP COLUMN partOf"); w.db.run("ALTER TABLE versions DROP COLUMN share"); w.db.run("ALTER TABLE versions DROP COLUMN talk"); w.db.run("ALTER TABLE notes DROP COLUMN hiddenAt"); w.db.run("UPDATE meta SET value=? WHERE key='schema'", String(n)); migrate(w.db);
     expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]); migrate(w.db); expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]);
     const empty = memoryDb(); migrate(empty); expect(empty.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]);
   });

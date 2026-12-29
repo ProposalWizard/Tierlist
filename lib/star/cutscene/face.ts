@@ -659,8 +659,10 @@ export function buildFaceShapes(T: Three, geo: THREE.BufferGeometry, lm: FaceLan
   const D = SHAPES.map(() => new Float32Array(n * 3));
   const tmp = new Float32Array(SHAPES.length * 3);
   const touched: number[] = [];
+  // (the mouth and eyes were measured on the head file, so a man with a face of his own is looked up where the file had each point)
+  const rest = geo.getAttribute("aRest") ?? pos;
   for (let i = 0; i < n; i++) {
-    faceShapeDeltas(lm, pos.getX(i), pos.getY(i), pos.getZ(i), tmp);
+    faceShapeDeltas(lm, rest.getX(i), rest.getY(i), rest.getZ(i), tmp);
     let any = false;
     for (let s = 0; s < SHAPES.length; s++) {
       const dx = tmp[s * 3], dy = tmp[s * 3 + 1], dz = tmp[s * 3 + 2];

@@ -44,6 +44,7 @@ FACT-UI-046 | Match moves open one at a time in a new career (headers and volley
 FACT-UI-060 | Every phone with a graphics chip, Low 3D quality too, makes the main menu picture of your 3D player once and keeps it; the drawn man (your skin, hair, drawn face) stands in after 6 s, and stays with no WebGL, on slow software drawing, or after two page deaths. | three-d,ui
 FACT-UI-061 | Main theme pick is Under the lights (card B6); we need to work on more custom music. | ui
 FACT-UI-062 | The launch name of the game is Road to the Golden Ball. | ui
+FACT-UI-063 | How play first works: a guest's careers stay in the browser and move into the account on sign-in, whatever it already holds; the golden card asks after the first win, the first season or Today's goal, once a session at most. | career,ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui

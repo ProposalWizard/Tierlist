@@ -1,7 +1,7 @@
 /** Showing things: pictures, people, platforms, stages, empty screens, waiting. */
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ArrowLeft, Check, CircleAlert, CircleCheck, Clapperboard, Copy, FlaskConical, Globe, Image, Info, RotateCw, Smartphone, TriangleAlert, type LucideIcon } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "wouter";
 import { KIND_NAMES, PLATFORM, STAGE_NAMES, type Kind, type Platform, type Stage } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
@@ -65,7 +65,7 @@ const KNOWN: Record<string, number> = { harry: 0, mikey: 1, leo: 2 };
 export const Crest = ({ name, colour }: { name: string; colour: string }) => <svg viewBox="0 0 16 18" aria-hidden><path d="M8 .5 15 2.300V9c0 4.300-3 7-7 8.500C4 16 1 13.300 1 9V2.300z" fill={colour} />{CREST[KNOWN[name.toLowerCase()] ?? hash(name) % CREST.length]}</svg>;
 /** A person: crest and name. `label` is the chat or bot that did it for them ("Mikey's Claude"). */
 export function Who({ id, label, none = "Nobody yet", bare }: { id: string | null | undefined; label?: string | null; none?: string; /** Only the crest, with the name on hover. */ bare?: boolean }) {
-  const p = usePeople().get(id); if (!p) return <span className="dim">{id === "hub" ? "The hub" : id ? "Someone" : none}</span>;
+  const p = usePeople().get(id); if (id === "guest") return <span className={css.who}>{label || "A viewer"}</span>; if (!p) return <span className="dim">{id === "hub" ? "The hub" : id ? "Someone" : none}</span>;
   const says = label || p.name; return <span className={css.who} title={bare || label ? says : undefined}><Crest name={p.name} colour={p.colour} />{bare ? <span className="sr">{says}</span> : <span className="cut">{says}</span>}</span>;
 }
 
@@ -77,6 +77,8 @@ export const KindMark = ({ kind }: { kind: Kind }) => { const K = KIND_ICON[kind
 export const Meter = ({ at, label }: { at: number; label?: string }) => <div className={css.meter} role="progressbar" aria-label={label} aria-valuenow={Math.round(at * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(2, Math.min(100, at * 100))}%` }} /></div>;
 
 export async function copy(text: string, says = "Copied") { try { await navigator.clipboard.writeText(text); toast(says); return true; } catch { const a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); if (ok) toast(says); else toast.bad("Your browser didn't let us copy. Select the words and copy them yourself."); return ok; } }
+/** A web address where there is little room: it goes on to the next line after a dot, a slash or a question mark, never inside a word. */
+export const Breaks = ({ text }: { text: string }) => <>{text.match(/[^./?]*[./?]+|[^./?]+/g)?.map((x, i) => <Fragment key={i}>{x}<wbr /></Fragment>)}</>;
 export function CopyButton({ text, children = "Copy", says, small, go }: { text: string | (() => string); children?: ReactNode; says?: string; small?: boolean; go?: boolean }) {
   const [done, setDone] = useState(false);
   return <Button small={small} go={go} icon={done ? Check : Copy} onClick={async () => { if (await copy(typeof text === "function" ? text() : text, says)) { setDone(true); setTimeout(() => setDone(false), 1800); } }}>{children}</Button>;

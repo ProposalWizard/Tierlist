@@ -33,6 +33,7 @@ import { clockOf, absOf, leaveAt, passTime, hhmm, type SavedClock } from "./cloc
 import { houseDay, HOUSE_ENERGY_CAP, HOUSE_MOOD_CAP, MOOD_MIN, MOOD_MAX } from "./houseActs";
 import { freshLife, lifeWeek, meet, moveTeamFromPerson, nudge, remember } from "./people";
 import type { LifeState } from "./types";
+import { surnameOf } from "@/lib/surname";
 
 // director.ts's lifeOf/cloneLife, copied small so the gym (which reads lunchGymLift) never loads the event book
 const lifeOf = (c: CareerState): LifeState => c.life ?? freshLife();
@@ -186,7 +187,7 @@ export function lunchMates(c: CareerState, n = 3): LunchMate[] {
   const best = [...squad].sort((a, b) => bond(b.id) - bond(a.id))[0];
   const rest = squad.filter((p) => p.id !== best.id).sort((a, b) => hash(seed + a.id) - hash(seed + b.id));
   const pick = (bond(best.id) > 30 ? [best, ...rest] : [...rest]).slice(0, n);
-  return pick.map((p) => ({ id: p.id, name: p.name, short: p.shortName || p.name.split(" ").slice(-1)[0], bond: bond(p.id) }));
+  return pick.map((p) => ({ id: p.id, name: p.name, short: p.shortName || surnameOf(p.name), bond: bond(p.id) }));
 }
 
 /** Short chat lines over lunch (invented; {name} is the team-mate). Free: a line and nothing else. */

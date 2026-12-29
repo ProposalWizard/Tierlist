@@ -33,6 +33,7 @@ import { formationOf } from "@/lib/star/formations";
 import { offeredPositions, POSITION_NAMES, formationForClub, playedAsShort } from "@/lib/star/teamsheet";
 import { KIB_CANS, kibCanPrice, type KibCan } from "@/lib/star/shopData";
 import { loadLineup } from "@/lib/star/lineupStore";
+import { isOpen } from "@/lib/star/unlocks";
 import { getSkipLineup } from "@/lib/star/lineupPrefs";
 import { matchdayFor } from "@/lib/star/teamsheet";
 import { internationalCareer } from "@/lib/star/international";
@@ -200,7 +201,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
   // match-day page had it, but that page is gone since v0.23, so the line-up
   // is the last screen before kick-off. Top-left of the pitch, mirroring Play as.
   const bootsLeft = career.currentBoot.matches;
-  const bootsWarning = bootsLeft <= 1 ? (
+  // "Buy in the Shop" waits until the Shop is open (the first games of a new career).
+  const bootsWarning = bootsLeft === 1 || (bootsLeft < 1 && isOpen(career, "shop")) ? (
     <div
       data-boots-warning
       className="flex h-8 items-center gap-1.5 px-2 text-[10.5px] font-black uppercase leading-[1.05] text-amber-100"

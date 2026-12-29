@@ -11,6 +11,7 @@ import { useHasApp } from "../lib/install";
 import { startLive } from "../lib/live";
 import { keep } from "../lib/look";
 import { useMe, useSpace, useWhen } from "../lib/me";
+import { takeNewer, watchVersion } from "../lib/newer";
 import { addDays, dayOf, weekStart } from "../../../shared/time";
 import { AppWindow } from "../screens/app/open";
 import { Find } from "./Find";
@@ -32,7 +33,7 @@ export function Shell() {
   // The first answer of every tab is fetched early, so a tap shows a full page at once.
   useEffect(() => { ready(); const t = setTimeout(() => { const from = weekStart(when.today); void warm(space.id, "videos.list", {}); void warm(space.id, "accounts.list", {}); void warm(space.id, "swipes.list", {}); void warm(space.id, "library.list", { edits: true }); void warm(space.id, "library.list", { stage: "ready", newest: true }); void warm(space.id, "library.list", {}); void warm(space.id, "calendar.range", { from, to: addDays(from, 6) }); }, 400); return () => clearTimeout(t); }, [space.id]); // eslint-disable-line
   useEffect(() => { const back = () => { popped.current = true; }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
-  useEffect(() => { if (popped.current) popped.current = false; else scrollTo(0, 0); }, [at]);
+  useEffect(() => { if (popped.current) popped.current = false; else scrollTo(0, 0); takeNewer(); }, [at]); useEffect(watchVersion, []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); setFind(true); } }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
 
   const tabPath = TABS.find((t) => at === t.path)?.path ?? "/plan", others = [...me.spaces].sort((a, b) => a.name.localeCompare(b.name));
@@ -48,12 +49,14 @@ export function Shell() {
     <div className={cx(css.app, folded && css.folded)}>
       <a className={css.skip} href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <nav className={css.side} aria-label="Main">
-        <Menu items={items} button={(p) => <button type="button" className={css.prof} title={folded ? space.name : undefined} aria-label={`Profile: ${space.name}. Change it`} {...p}>{mark}<span>{space.name}</span><ChevronsUpDown aria-hidden /></button>} />
+        <div className={css.head}>
+          <Menu items={items} button={(p) => <button type="button" className={css.prof} title={folded ? space.name : undefined} aria-label={`Profile: ${space.name}. Change it`} {...p}>{mark}<span>{space.name}</span><ChevronsUpDown aria-hidden /></button>} />
+          <button type="button" className={css.fold} title={folded ? "Open the menu" : "Fold the menu"} aria-label={folded ? "Open the menu" : "Fold the menu"} aria-expanded={!folded} onClick={() => { keep.set("folded", folded ? null : "1"); setFolded(!folded); }}>{folded ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}</button>
+        </div>
         <button type="button" className={css.link} title={folded ? "Find anything" : undefined} onClick={() => setFind(true)}><Search aria-hidden /><span>Find</span></button>
         {TABS.map((t) => <span key={t.path} style={{ display: "contents" }}>{t.low && <span className={css.gap} />}<Link href={t.path} className={css.link} title={folded ? t.label : undefined} aria-current={isOn(t, at) ? "page" : undefined}><t.icon aria-hidden /><span>{t.label}</span>{count(t.path)}</Link></span>)}
         {/* Only until it is on this computer. After that it is under Your account, for the next phone. */}
         {!has && <button type="button" className={css.link} title={folded ? "Get the app" : undefined} onClick={() => setApp(true)}><MonitorSmartphone aria-hidden /><span>Get the app</span></button>}
-        <button type="button" className={css.link} title={folded ? "Open the menu" : undefined} onClick={() => { keep.set("folded", folded ? null : "1"); setFolded(!folded); }}>{folded ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}<span>Fold the menu</span></button>
       </nav>
       <header className={css.topbar}>
         <Menu items={items} button={(p) => <button type="button" className={css.prof} aria-label={`Profile: ${space.name}. Change it`} {...p}>{mark}<span>{space.name}</span><ChevronsUpDown aria-hidden /></button>} />

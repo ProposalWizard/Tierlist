@@ -45,6 +45,7 @@ import type { GardenLevelsOpt, RideReport } from "@/lib/star/garden3d/levelZones
 import { gardenLevelsOn } from "@/lib/star/garden3d/levelsFlag";
 import { gardenChip, gardenLevelOf, gardenLevelsOptFor } from "@/lib/star/gardenLevels";
 import FacePic from "./FacePic";
+import { surnameOf } from "@/lib/surname";
 
 const INK = "#f7f1e8";
 /** A query parameter, on the client only. */
@@ -449,7 +450,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, cas
         {visitors.map((p) => (
           <div key={p.id} style={{ display: "grid", justifyItems: "center", gap: 4, width: 64 }}>
             <FacePic id={p.id} src={p.imageUrl} club={career.player.club} style={{ width: 48, height: 48, borderRadius: 999, background: "#2a2622", border: "2px solid rgba(255,255,255,0.25)" }} />
-            <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name.split(" ").slice(-1)[0]}</div>
+            <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{surnameOf(p.name)}</div>
           </div>
         ))}
       </div>
@@ -517,6 +518,7 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
     cars: carsOnDrive(career, 3).map((c) => ({ id: c.id, paint: c.paint, url: c.model, length: c.length })),
     sky: sky ?? homeSkyFor(career, nextFixtureFor(career)),
     mates: numbers,
+    mateIds: (career.squad ?? []).filter((p) => p.position !== "GK").slice(0, 8).map((p) => p.id), // the first three are the ones who come round to the house (Home3D); the next five have the kick-about
     arrive,
     // the 3D shop's own player (Settings → "3D shop player"), so you are
     // the same person in the garden as in the shop (?player=old|new here too)

@@ -7,6 +7,7 @@ import { answer, got, json, refuse, sorry, type Reply } from "./lib/reply";
 import { same } from "./lib/secret";
 import { openUpload, serveMedia, takeUpload } from "./media";
 import { page } from "./page";
+import { sharePage } from "./share";
 import { connect } from "./connect/index";
 import { connector } from "./connector/index";
 import { readBody } from "./connector/signin";
@@ -37,7 +38,7 @@ async function who(req: Request, env: Env, space: string | null): Promise<Reply<
 
 async function api(req: Request, env: Env, url: URL): Promise<Response> {
   const [, , area = "", id = "", verb = ""] = url.pathname.split("/"), dir = directory(env), t = sessionOf(req, env), keyed = area === "s" && !!keyOf(req);
-  if (area === "setup") return setup(req, env); if (area === "ping") return json({ value: "ok" });
+  if (area === "setup") return setup(req, env); if (area === "ping") return json({ value: "ok", version: env.VERSION });
   // Live updates come first: a browser can't send our usual headers with them, so the page's address is checked instead.
   if (area === "s" && verb === "live") { if (!ours(req, env)) return refuse("no", "Open this from the hub."); const w = await who(req, env, id); if (!w.ok) return answer(w); const h = new Headers(req.headers); h.set("x-hub-person", w.value.actor.personId); return spaceOf(env, w.value.space.id).fetch(new Request(req.url, { headers: h })); }
   if (req.method === "GET" && area === "me") { const m = t ? await dir.me(t) : null; return m ? json({ value: { person: m.person, spaces: m.spaces } }) : refuse("login", "You're signed out. Sign in again."); }
@@ -84,7 +85,7 @@ export default {
   async fetch(req, env, ctx): Promise<Response> {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p.startsWith("/api/")) return await api(req, env, url); if (p.startsWith("/m/")) return await serveMedia(req, env, url); if (p.startsWith("/u/")) return await takeUpload(req, env, url);
+      if (p.startsWith("/api/")) return await api(req, env, url); if (p.startsWith("/m/")) return await serveMedia(req, env, url); if (p.startsWith("/v/")) return await sharePage(req, env, url); if (p.startsWith("/u/")) return await takeUpload(req, env, url);
       if (p.startsWith("/connect/") || p.startsWith("/hook/")) return await connect(req, env, url, { session: sessionOf(req, env), ours: ours(req, env) });
       if (p === "/mcp" || p.startsWith("/.well-known/") || p === "/authorize" || p === "/token" || p === "/register") return await connector(req, env, url, { session: sessionOf(req, env), ours: ours(req, env), ctx });
       return await page(req, env, url, sessionOf(req, env), ctx);

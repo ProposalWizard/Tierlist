@@ -152,8 +152,26 @@ function claimLegacySave(scope: string): void {
  * gone the moment they were asked to sign in.
  */
 function claimAnonSave(scope: string): void {
-  if (scope === ANON_SCOPE) return;
+  if (scope === ANON_SCOPE || guestSavesMovedElsewhere) return;
   claimSave(scope, scoped(KEY, ANON_SCOPE), scoped(SAVED_AT_KEY, ANON_SCOPE), scoped(PHASE_KEY, ANON_SCOPE));
+}
+
+/**
+ * The game moves a guest's careers in itself (lib/guest/bringIn.ts): all of them, and only into a slot that is empty
+ * online too. It says so before it first reads the account's saves, so the older one-save claim above cannot get in first.
+ */
+let guestSavesMovedElsewhere = false;
+export function guestSavesAreMovedByTheGame(yes = true): void { guestSavesMovedElsewhere = yes; }
+
+/** Does this browser hold careers of somebody's account (not a guest's)? Read only. */
+export function accountSavesHere(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(`${KEY}::`) && accountOfScope(k.slice(KEY.length + 2)) !== ANON_SCOPE) return true;
+    }
+  } catch { /* storage blocked: none */ }
+  return false;
 }
 
 /**
@@ -944,6 +962,25 @@ export function writeMovedSave(accountScope: string, slot: number, career: Caree
   return true;
 }
 
+/**
+ * Take a save out of its slot and get back a way to put it there again, byte for byte (so it always fits where it was).
+ * For a move on a device with no room for two copies (lib/guest/bringIn.ts).
+ */
+export function takeOutCareer(scope: string): () => void {
+  const kept: [string, string][] = [];
+  try {
+    for (const k of [KEY, SAVED_AT_KEY, PHASE_KEY, SYNC_KEY, ONLINE_AT_KEY]) {
+      const v = localStorage.getItem(scoped(k, scope));
+      if (v !== null) kept.push([scoped(k, scope), v]);
+    }
+  } catch { return () => {}; }
+  clearCareer(scope);
+  return () => {
+    clearCareer(scope);
+    for (const [k, v] of kept) { try { localStorage.setItem(k, v); } catch { /* the career is first in the list */ } }
+  };
+}
+
 const ACTIVE_SLOT_KEY = "star-career-active-slot-v1";
 
 /**
@@ -1011,6 +1048,8 @@ export async function saveCareerToCloud(
 ): Promise<void> {
   // The admins' test career stays on this device: never uploaded (testCareerFlag.ts).
   if (slot === TEST_SLOT) return;
+  // Signed out (a guest on this device, the packed app): there is no account to send it to, so nothing is sent.
+  if (opts.scope && !isSignedInScope(opts.scope)) return;
   let job: RetryJob | null = null;
   try {
     // Stamped, so the next load on any device can tell a cloud copy that is
@@ -1319,6 +1358,17 @@ export async function backupCareerOnline(accountScope: string, slot: number, car
   return isSignedInScope(accountScope) ? sendToAccount(slot, why, toSavedForm(withStars(career))) : false;
 }
 
+/** Another scope's backups join this account's (a guest who signed in). False: this device would not store them, and they stay where they were. */
+export function moveBackupsInto(from: string, to: string, now = Date.now()): boolean {
+  const theirs = listCareerBackups(from);
+  if (!theirs.length) return true;
+  const mine = listCareerBackups(to), ids = new Set(mine.map((b) => b.id));
+  const all = [...mine, ...theirs.filter((b) => !ids.has(b.id))];
+  if (!writeBackups(to, all, now)) return false;
+  try { localStorage.removeItem(scoped(BACKUP_KEY, from)); } catch { /* the copy is made */ }
+  return true;
+}
+
 /** Store the list; when it will not fit, once more without the ones older than 30 days. */
 function writeBackups(accountScope: string, all: CareerBackup[], now: number): boolean {
   const young = all.filter((b) => now - b.at < BACKUP_KEEP_MS);
@@ -1527,8 +1577,9 @@ export async function loadCareerFromCloud(
  * Delete one save slot's cloud copy — called alongside clearCareer() when
  * starting over, so the old career does not reappear on next login.
  */
-export async function clearCareerFromCloud(slot: number = 1): Promise<void> {
-  if (slot === TEST_SLOT) return;
+export async function clearCareerFromCloud(slot: number = 1, accountScope?: string): Promise<void> {
+  // A guest's save was never online: with an account signed in in another tab, this would delete THEIR save.
+  if (slot === TEST_SLOT || accountScope && !isSignedInScope(accountScope)) return;
   try {
     await fetch(`/api/star/career?slot=${slot}`, { method: "DELETE" });
   } catch {}
@@ -1619,7 +1670,8 @@ export async function reconcileCareerLoad(accountScope: string, slot: number): P
   const scope = slotScope(accountScope, slot);
   const local = loadCareer(scope);
   const localAt = local ? loadCareerSavedAt(scope) : -1;
-  const cloud = await loadCareerFromCloud(slot, (saved) => { keepUnopenedOnline(accountScope, slot, saved); });
+  // (signed out there is no account to ask, so the game opens at once, with or without signal)
+  const cloud = isSignedInScope(scope) ? await loadCareerFromCloud(slot, (saved) => { keepUnopenedOnline(accountScope, slot, saved); }) : null;
   if (cloud) noteOnlineAt(scope, cloud.savedAt);
   const decision = decideLoad({
     local: local ? { at: localAt, progress: progressFingerprint(local) } : null,
@@ -1833,6 +1885,8 @@ export function resolveSaveClash(
 
 /** Save scopes whose cloud uploads are paused until the clash is settled. */
 const heldScopes = new Set<string>();
+/** This save's uploads wait for the player to pick between two copies (My careers then offers Choose, never Try again). */
+export const uploadsWaitForChoice = (scope: string): boolean => heldScopes.has(scope) || (refusedUntil.get(scope) ?? 0) > Date.now();
 
 /**
  * "Decide later" (no free slot): open this device's copy, upload nothing

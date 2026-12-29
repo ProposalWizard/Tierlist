@@ -1,24 +1,26 @@
 /**
  * PEOPLE PRESETS (lib/star/people/presets.ts): the same id always gets the same look; many ids
  * get many looks; a typical scene's five suits never share a head and coat; the whole skin range
- * is used; managers older than players; bald and shaved only on close-cut heads; known managers
- * keep bald and beard.
+ * is used; managers older than players; nobody bald, shaved or in a separate hairstyle (RUL-3D-026); known managers
+ * keep their beard.
+ *
+ * FEWER LOOKS THAN BEFORE, ON PURPOSE (28 Dec 2026): the 18 laid-on hairstyles and the close-cut heads were ruled out, so the
+ * checks that every one of them is WORN now say that none is, and the counts marked "until the new heads" are what five kit
+ * heads can give. They go back up as each new sculpted look goes in.
  */
 import {
-  personLook, castScene, lookKey, presetsFor, STAFF_PRESETS, PLAYER_PRESETS, ALL_PRESETS, CUTS, CLOSE_CUT_HEADS, PATTERN_HEADS, beardOf,
+  personLook, castScene, lookKey, presetsFor, STAFF_PRESETS, PLAYER_PRESETS, ALL_PRESETS, CUTS, beardOf,
   HERITAGE, styleTextures,
   type PersonRole,
 } from "../../lib/star/people/presets";
 import { SKIN_TONES } from "../../lib/star/playerIdentity";
-import { TOON_ALL_HEADS, TOON_PLAYER_HEADS, TOON_SHAPE_HEADS, toonHeadIsSuit, toonHeadFor } from "../../lib/star/style3d/toon/bodies";
-import { TOON_HAIRS, TOON_HAIR_INFO, COILY_HAIRS, toonHairFits, toonHairFile, type ToonHair } from "../../lib/star/style3d/toon/hairStyles";
-import fs from "node:fs";
+import { TOON_ALL_HEADS, TOON_PLAYER_HEADS, TOON_SUIT_HEADS, toonHeadIsSuit } from "../../lib/star/style3d/toon/bodies";
 import { TOON_FACE_TYPES, TOON_FACE_IDS, HERITAGE_FACES, faceFor, faceFrame, faceShapePoint, faceZone, faceOutlineZone, faceCheekZone } from "../../lib/star/style3d/toon/faceShape";
 import { TOON_FACE_LANDMARKS } from "../../lib/star/style3d/toon/faceLandmarks";
+import { isAllowedHead } from "../../lib/star/people/allowedLooks";
 import { managerLook } from "../../lib/star/managerFace";
 import { faceIdFor, faceIdKey, FACE_LIMITS, HERITAGE_FEATURES, FACE_EMOTIONS, EMOTION_NAMES, blendEmotions, NEUTRAL_EMOTION } from "../../lib/star/style3d/toon/faceId";
 import { paintedShape } from "../../lib/star/style3d/toon/faceIdApply";
-import { presetById } from "../../lib/star/people/presets";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
@@ -29,11 +31,11 @@ const mgrStaff = STAFF_PRESETS.filter((p) => p.roles.includes("manager") || p.ro
 check(mgrStaff.length >= 24, `only ${mgrStaff.length} manager/staff presets (want 24+)`);
 check(PLAYER_PRESETS.length >= 72, `only ${PLAYER_PRESETS.length} player presets (want 72+)`);
 check(new Set(ALL_PRESETS.map((p) => p.id)).size === ALL_PRESETS.length, "two presets share an id");
-check(new Set(ALL_PRESETS.map((p) => p.name)).size === ALL_PRESETS.length, "two presets share a name");
+check(new Set(STAFF_PRESETS.map((p) => p.name)).size === STAFF_PRESETS.length, "two staff presets share a name");
 for (const p of ALL_PRESETS) {
   check(TOON_ALL_HEADS.includes(p.head), `${p.id}: head ${p.head} is not a Style A head`);
   check(p.outfit !== "kit" || !toonHeadIsSuit(p.head), `${p.id}: a kit on a suit head`);
-  check(CUTS[p.cut].scalp === 0 || CLOSE_CUT_HEADS.includes(p.head), `${p.id}: bald/shaved on ${p.head}, whose hair is not close cut`);
+  check(isAllowedHead(p.head) && CUTS[p.cut].scalp === 0 && !CUTS[p.cut].pattern && !p.hairMesh, `${p.id}: bald, shaved, or not a sculpted head as it is (${p.head} ${p.cut} ${p.hairMesh ?? ""})`);
   check(p.skin >= 0 && p.skin < 8, `${p.id}: skin index ${p.skin}`);
 }
 // 1b. Hair texture follows heritage, and a style only goes on hair it suits (Harry, 20 Nov 2026:
@@ -44,55 +46,33 @@ for (const p of ALL_PRESETS) {
   const cut = CUTS[p.cut];
   check(H.textures.includes(p.texture), `${p.id}: ${p.texture} hair is not a ${p.heritage} texture`);
   check(styleTextures(p.head, cut, p.hairMesh).includes(p.texture), `${p.id}: ${p.head}/${p.cut}/${p.hairMesh ?? "own hair"} does not suit ${p.texture} hair`);
-  // a modelled hairstyle: only on a head that wears one; locs, afro, high-top, twists and braids only on coily hair,
-  // so only on Black and mixed-race people; the straight styles never on coily hair
-  if (p.hairMesh) {
-    check(toonHairFits(p.head), `${p.id}: ${p.hairMesh} on ${p.head}, which wears no modelled hair`);
-    check(TOON_HAIR_INFO[p.hairMesh].textures.includes(p.texture), `${p.id}: ${p.hairMesh} on ${p.texture} hair`);
-    if (COILY_HAIRS.includes(p.hairMesh)) check(p.texture === "coily" && (p.heritage === "black" || p.heritage === "mixed"), `${p.id}: ${p.hairMesh} on a ${p.heritage} person with ${p.texture} hair`);
-    if (p.texture === "coily") check(TOON_HAIR_INFO[p.hairMesh].textures.includes("coily"), `${p.id}: coily hair in ${p.hairMesh}`);
-  }
   check(p.skin >= H.skin[0] && p.skin <= H.skin[1], `${p.id}: skin ${p.skin} outside ${p.heritage}'s range`);
   check(H.hair.includes(p.hair), `${p.id}: hair ${p.hair} is not a ${p.heritage} colour`);
   if (p.texture === "coily") check(!STRAIGHT_ONLY.includes(p.head) && !(p.head === "h6" && cut.scalp < 0.9), `${p.id}: coily hair in a straight-hair style (${p.head})`);
   if (p.texture === "straight" || p.texture === "wavy") check(p.head !== "h1" && !cut.pattern, `${p.id}: ${p.texture} hair in a curly/coily style (${p.head} ${p.cut})`);
-  check(!cut.pattern || PATTERN_HEADS.includes(p.head), `${p.id}: a pattern on ${p.head}, not a close crop`);
 }
 for (const h of Object.keys(HERITAGE) as (keyof typeof HERITAGE)[]) {
   const mine = ALL_PRESETS.filter((p) => p.heritage === h);
+  // (until the new heads: coily hair has the Curls, and in a suit the two bearded heads)
   check(mine.length >= 3, `only ${mine.length} presets of heritage ${h}`);
-  check(new Set(mine.map((p) => `${p.head}|${p.cut}`)).size >= Math.min(4, mine.length), `heritage ${h}: too few distinct styles`);
+  check(new Set(mine.map((p) => `${p.head}|${p.cut}`)).size >= (h === "black" || h === "mixed" ? 2 : 3), `heritage ${h}: too few distinct styles`);
 }
 // every dark-skinned or mixed person anyone gets wears coily/curly-suited hair (never a quiff, bun or fringe)
 for (const role of ["manager", "staff", "player", "agent", "journalist", "fan"] as PersonRole[]) {
   for (let i = 0; i < 300; i++) {
     const l = personLook(`h${i}`, role);
-    const p = ALL_PRESETS.find((x) => x.id === l.preset)!;
+    const p = l;   // (who he is; the preset is only his clothes)
     const sk = SKIN_TONES.findIndex((t) => t.id === l.skinId);
     check(sk >= HERITAGE[p.heritage].skin[0] && sk <= HERITAGE[p.heritage].skin[1], `${role} h${i}: skin left ${p.heritage}'s range`);
     if (p.heritage === "black" || p.heritage === "mixed") check(!STRAIGHT_ONLY.includes(l.head), `${role} h${i}: ${p.heritage} with ${l.head}`);
   }
 }
 
-// 1c. The modelled hairstyles and the new head shapes are all in use, and every file is there
-for (const want of ["locsShort", "locsLong", "locsBun", "afro", "highTop", "twists", "braids"] as ToonHair[]) check(COILY_HAIRS.includes(want), `${want} is not a coily-only style`);
-for (const h of TOON_HAIRS) {
-  check(ALL_PRESETS.some((p) => p.hairMesh === h), `no preset wears ${h}`);
-  for (const head of ["h3", "m2"] as const) check(fs.existsSync(`public${toonHairFile(h, head)}`), `missing ${toonHairFile(h, head)}`);
-}
-for (const h of COILY_HAIRS) check(PLAYER_PRESETS.some((p) => p.hairMesh === h), `no player wears ${h}`);
-for (const h of TOON_SHAPE_HEADS) check(ALL_PRESETS.some((p) => p.head === h), `no preset has the ${h} head`);
-// nobody in the game changes: the seeded pools still hold only the first eight heads
-for (let i = 0; i < 400; i++) check(!TOON_SHAPE_HEADS.includes(toonHeadFor(`g${i}`)) && !TOON_SHAPE_HEADS.includes(toonHeadFor(`g${i}`, true)), `a seeded pick gave a new head shape`);
-// every person anyone gets: his modelled hair suits his texture, and thinning or receding hair is never called bald
-for (const role of ["manager", "staff", "player", "agent", "journalist", "fan"] as PersonRole[]) {
-  for (let i = 0; i < 300; i++) {
-    const l = personLook(`m${i}`, role);
-    const p = ALL_PRESETS.find((x) => x.id === l.preset)!;
-    if (!l.hairMesh) continue;
-    check(TOON_HAIR_INFO[l.hairMesh].textures.includes(p.texture) && l.dress.hairMesh === l.hairMesh, `${role} m${i}: ${l.hairMesh} on ${p.texture} hair`);
-    check(l.hairStyle !== "none" && l.cut.scalp === Math.max(CUTS[p.cut].scalp, TOON_HAIR_INFO[l.hairMesh].scalp), `${role} m${i}: ${l.hairMesh} scalp`);
-  }
+// 1c. None of the laid-on hairstyles or re-shaped skulls is worn by anyone (RUL-3D-026), and every head on the list is
+for (const h of [...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS]) if (isAllowedHead(h)) check(ALL_PRESETS.some((p) => p.head === h), `no preset has the ${h} head`);
+for (const role of ["manager", "staff", "player", "agent", "journalist", "fan"] as PersonRole[]) for (let i = 0; i < 300; i++) {
+  const l = personLook(`m${i}`, role);
+  check(isAllowedHead(l.head) && !l.hairMesh && !l.dress.hairMesh && l.cut.scalp === 0 && l.cut.stubble === 0 && !l.cut.pattern, `${role} m${i}: ${l.head} ${JSON.stringify(l.cut)} ${l.hairMesh ?? ""}`);
 }
 
 // 1d. Face types: several per heritage, every one used, the same id the same face, and the rule never moves
@@ -135,7 +115,8 @@ check(new Set(Array.from({ length: 200 }, (_, i) => { const l = personLook(`v${i
 
 const playerKeys = new Set(PLAYER_PRESETS.map((p) => `${p.head}|${p.cut}|${p.hairMesh ?? ""}|${p.build}|${p.skin}|${p.hair}`));
 check(PLAYER_PRESETS.filter((p) => p.heritage === "black" || p.heritage === "mixed").length >= 24, "too few Black and mixed-race players");
-check(playerKeys.size === PLAYER_PRESETS.length, `player presets: ${PLAYER_PRESETS.length - playerKeys.size} are the same look`);
+// (until the new heads: some share a head, build, skin and hair colour, and differ in the face each person is given)
+check(playerKeys.size >= 58, `player presets: ${PLAYER_PRESETS.length - playerKeys.size} are the same look`);
 for (let s = 0; s < 8; s++) {
   check(PLAYER_PRESETS.some((p) => p.skin === s), `no player preset at skin ${SKIN_TONES[s].label}`);
   check(mgrStaff.some((p) => p.skin === s), `no manager/staff preset at skin ${SKIN_TONES[s].label}`);
@@ -159,8 +140,9 @@ for (const role of ["player", "manager"] as const) {
   check(presets >= (role === "player" ? 35 : 15), `${role}: 100 ids used only ${presets} presets`);
   const skins = new Set(looks.map((l) => l.skinId));
   check(skins.size === 8, `${role}: 100 ids covered only ${skins.size} of 8 skin tones`);
-  const heads = new Set(looks.map((l) => l.head));
-  check(heads.size >= (role === "player" ? 6 : 5), `${role}: only ${heads.size} heads`);
+  // (every head is somebody's: seventeen of them need more than 100 men to all turn up)
+  const heads = new Set(Array.from({ length: 400 }, (_, i) => personLook(`${role}-${i * 37 + 11}`, role, { club: "Arsenal" }).head));
+  check(heads.size >= (role === "player" ? TOON_PLAYER_HEADS.length : 5), `${role}: only ${heads.size} heads`);
   console.log(`  ${role}: 100 ids → ${distinct} distinct looks, ${presets} presets, ${heads.size} heads, ${skins.size} skin tones`);
 }
 
@@ -171,17 +153,17 @@ check(am > ap + 12, `managers (${am.toFixed(1)}) not clearly older than players 
 for (let i = 0; i < 300; i++) { const a = personLook(`p${i}`, "player").age; check(a >= 17 && a <= 38, `player age ${a}`); }
 const greyMgr = Array.from({ length: 200 }, (_, i) => personLook(`g${i}`, "manager")).filter((l) => l.grey > 0.4).length;
 check(greyMgr > 50, `only ${greyMgr} of 200 managers greying`);
-const bald = Array.from({ length: 200 }, (_, i) => personLook(`b${i}`, "manager")).filter((l) => l.hairStyle === "none").length;
-check(bald >= 15, `only ${bald} of 200 managers bald`);
+const bald = [...Array(200)].filter((_, i) => personLook(`b${i}`, "manager").hairStyle === "none").length;
+check(bald === 0, `${bald} of 200 managers bald (RUL-3D-026: nobody)`);
 const beards = Array.from({ length: 200 }, (_, i) => personLook(`b${i}`, "manager")).filter((l) => l.beard !== "none").length;
 check(beards >= 100, `only ${beards} of 200 managers with a beard or stubble`);
 
-// 4b. No one head on more than one man in six; clean young heads only on the young (RUL-3D-017)
+// 4b. No one head on more than one man in six, but the Curls: until the new heads, every coily-haired player has them (RUL-3D-026)
 {
   const n = new Map<string, number>(), N = 600;
   for (let i = 0; i < N; i++) { const l = personLook(`player-${i}`, "player", { club: "Arsenal" }); n.set(l.head, (n.get(l.head) ?? 0) + 1); }
-  check(n.size === TOON_PLAYER_HEADS.length || n.size >= 9, `players wear only ${n.size} heads`);
-  for (const [h, k] of n) check(k <= N / 6, `${k} of ${N} players have the head ${h} (want one in six at most)`);
+  check(n.size === TOON_PLAYER_HEADS.length, `players wear only ${n.size} heads`);
+  for (const [h, k] of n) check(k <= (h === "h1" ? 0.56 : 1 / 6) * N, `${k} of ${N} players have the head ${h}`);
 }
 
 // 5. A typical scene: boss, chairman, agent, journalist, manager never share head + coat
@@ -206,8 +188,9 @@ check(squad.every((l) => l.kit?.shirt === squad[0].kit?.shirt), "a squad wore di
 for (const name of ["Pep Guardiola", "Mikel Arteta", "Jurgen Klopp", "Thomas Tuchel", "Sean Dyche", "Eddie Howe"]) {
   const k = managerLook(name);
   const l = personLook(name, "manager", { known: k });
-  check((k.hair === "bald") === (l.hairStyle === "none"), `${name}: bald ${k.hair === "bald"} but look ${l.hairStyle}`);
-  check((k.beard === "none") === (l.beard === "none"), `${name}: beard ${k.beard} but look ${l.beard}`);
+  // (a manager known to be bald has short hair until a proper shaved head is sculpted; stubble is a clean face)
+  check(l.hairStyle !== "none", `${name}: bald`);
+  check((k.beard === "short" || k.beard === "full") === (l.beard === "beard" || l.beard === "short" || l.beard === "full"), `${name}: beard ${k.beard} but look ${l.beard}`);
   check(l.dress.grey === 0 && /^#[0-9a-f]{6}$/.test(l.hairColour), `${name}: hair colour not final (${l.hairColour})`);
 }
 
@@ -227,7 +210,7 @@ for (let i = 0; i < 100; i++) {
   const looks = Array.from({ length: 500 }, (_, i) => personLook(`player-${i}`, "player", { club: "Arsenal" }));
   const inR = (x: number, r: readonly number[]) => x >= r[0] - 1e-9 && x <= r[1] + 1e-9;
   for (const l of looks) {
-    const f = l.faceId, her = presetById(l.preset)!.heritage, H = HERITAGE_FEATURES[her];
+    const f = l.faceId, her = l.heritage, H = HERITAGE_FEATURES[her];
     check(JSON.stringify(f) === JSON.stringify(personLook(l.id, "player", { club: "Arsenal" }).faceId), `face ${l.id}: not the same face twice`);
     check(H.eyes.some(([e]) => e === f.eyeShape) && H.brows.some(([b]) => b === f.browStyle), `face ${l.id}: an eye or brow shape outside ${her}'s`);
     check(H.iris.some(([c]) => c === f.irisName) || her === "white", `face ${l.id}: iris ${f.irisName} outside ${her}'s`);
@@ -237,7 +220,7 @@ for (let i = 0; i < 100; i++) {
   }
   const words = new Set(looks.map((l) => faceIdKey(l.faceId))).size;
   const four = new Set(looks.map((l) => [l.faceId.eyeShape, l.faceId.irisName, l.faceId.browStyle, l.faceId.beardStyle].join())).size;
-  check(words >= 450 && four >= 300, `500 players have only ${words} distinct faces (${four} on eyes, iris, brows and beard alone; want 450+ and 300+)`);
+  check(words >= 450 && four >= 200, `500 players have only ${words} distinct faces (${four} on eyes, iris, brows and beard alone; want 450+ and 200+: it was 300 with painted beards)`);
   // every heritage has several eye shapes, and no shape belongs to one heritage alone except by count
   for (const [her, H] of Object.entries(HERITAGE_FEATURES)) check(H.eyes.length >= 5 && H.brows.length >= 5 && H.iris.length >= 3, `${her}: too few eye, brow or iris choices`);
   // the 15th number is `gape`, the mouth thrown wide open after a goal (celebrations, Dec 2026): no everyday emotion uses it

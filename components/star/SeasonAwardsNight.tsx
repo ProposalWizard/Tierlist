@@ -18,6 +18,7 @@
 import { seasonLabelOf } from "@/lib/star/goalClip/reel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setMusicScene, clearMusicScene } from "@/lib/star/gameMusic";
+import { titleWon } from "@/lib/star/musicMoments";
 import type { CareerState } from "@/lib/star/types";
 import type { AwardWinner } from "@/lib/star/seasonAwards";
 import { awardsPlan, awardAt, beatAt, skipTarget, personId, type AwardsPlan, type AwardCall } from "@/lib/star/awardsNight";
@@ -38,6 +39,7 @@ import Headshot3D, { HeadshotCareer, useHeadshotId } from "./Headshot3D";
 import { signing3dBlocker } from "./SigningScene3D";
 import { useYouLook } from "./Farewell";
 import { headshotLookFor } from "@/lib/star/headshot3d/look";
+import { realLooksReady } from "@/lib/star/realLooks";
 import { toonYou } from "@/lib/star/style3d/toon/bodies";
 import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -52,10 +54,10 @@ export default function SeasonAwardsNight({ career, onContinue }: { career: Care
   const plan = useMemo(() => (stats ? awardsPlan(stats, seedOf(career)) : null), [stats, career]);
   const [stage, setStage] = useState<"night" | "result">("night");
   const night = stage === "night" && !!plan && plan.awards.length > 0;
-  // Game music: suspense while the awards are read, then a win if any of them was yours.
-  const won = (plan?.yourWins ?? 0) > 0;
+  // Game music: quiet while the awards are read, then the trophy lift if one was yours, or the league (lib/star/gameMusic.ts).
+  const won = (plan?.yourWins ?? 0) > 0 || titleWon(career);
   useEffect(() => {
-    setMusicScene("awards-night", { kind: "ballon-dor", won: night ? null : won }, 10);
+    setMusicScene("awards-night", { kind: "awards", won: night ? null : won }, 10);
   }, [night, won]);
   useEffect(() => () => clearMusicScene("awards-night"), []);
   if (!night || !plan) return <SeasonAwardsScreen career={career} onContinue={onContinue} />;
@@ -177,6 +179,7 @@ function PreloadFaces({ plan }: { plan: AwardsPlan }) {
     const seen = new Set<string>();
     const men = plan.awards.flatMap((a) => a.nominees).filter((n) => { const k = personId(n); if (seen.has(k)) return false; seen.add(k); return true; });
     void import("@/lib/star/headshot3d/maker").then(async ({ makeHeadshot }) => {
+      await realLooksReady();
       // In the order the cards come up: the first award's three first.
       for (const n of men) {
         if (dead) return;

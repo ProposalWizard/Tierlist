@@ -94,7 +94,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: true }], 1, false) === 2, "the open save will not open: New career in an empty slot, never over it");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: false }], 1, false) === null, "…and none empty: asks (null)");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: false }], 1, true) === null, "all full: asks (null), never overwrites");
-  const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx");
+  const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx") + read("components/star/menu/Sheet.tsx");
   check(/if \(id === "continue"\) p\.onContinue\(\)/.test(menu), "Continue is one call (one tap into the game)");
   check(/e\.key !== "Escape"/.test(menu) && /if \(sheet\) setSheet\(null\)/.test(menu) && /aria-label="Close"/.test(menu), "Escape and ✕ close a sheet; nothing traps");
   check(/lazyScreen\(\(\) => import\("@\/components\/star\/SaveSlotsPanel"\)\)/.test(menu), "the saves list is not in the first download");
@@ -147,7 +147,8 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
 // ── signed out: the title picture is the sign-in screen (card C1) ──
 {
   const page = read("app/star-dev/page.tsx"), signIn = read("components/star/menu/SignInScreen.tsx");
-  check(/if \(!signedIn\) \{[^}]*<SignInScreen next=\{GAME_PATH\} guest=\{guestAccountsOn\(\) \? <GuestPlayButton \/> : undefined\} \/>/.test(page), "a signed-out player gets the title picture; guest play's button only while it is on");
+  check(/if \(!signedIn\) \{[\s\S]{0,300}<SignInScreen next=\{GAME_PATH\} guest=\{noSignUpNeeded\(\) \? <GuestPlayButton onDevice=\{playFirstOn\(\) \? playWithoutAccount : undefined\} \/> : undefined\}/.test(page), "a signed-out player gets the title picture with Play now on it (Harry, 28 Dec 2026: the option without forcing it)");
+  check(/back=\{playFirstOn\(\) && accountSavesHere\(\) \? "account-here" : undefined\}/.test(page), "a browser with an account's careers on it shows Sign in first, so nobody starts again by mistake");
   check(/<IconBackdrop \/>/.test(signIn) && signInPlan("web", { guest: false, apple: false, appSignIn: false }).gold === "google" && /\/auth\/callback\?next=/.test(signIn), "one gold Google button on the golden ball, back into the game after");
   check(/\/auth\?next=/.test(signIn), "an account made with an email can still sign in");
 }
@@ -186,7 +187,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   const base = k(pl);
   check(k({ ...pl, player: { ...pl.player, skinTone: "dark" } }) !== base, "skin changes the picture");
   check(k({ ...pl, player: { ...pl.player, hairColour: "blond" } }) !== base, "hair colour changes the picture");
-  check(k({ ...pl, hair: "buzz.w.0.." }) !== base, "a barber's cut changes the picture");
+  check(k({ ...pl, hair: "own.w.0.1.1" }) !== base, "a trim (your hair back to its first length) changes the picture");
   check(k({ ...pl, player: { ...pl.player, club: "Arsenal" } }) !== base, "the club (kit) changes the picture");
   check(k({ ...pl, currentBoot: { ...pl.currentBoot, id: "elite-l5", baseId: "elite", level: 5 } }) !== base, "new boots change the picture");
   check(k({ ...pl, ownedItems: [] }) !== base, "taking off the shades and chain changes the picture");
