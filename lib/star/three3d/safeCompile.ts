@@ -59,7 +59,7 @@ type FullRenderer = CompileRenderer & {
  * A phone WITH the extension (Chrome on Android, Safari 17+) never comes
  * here: its programs build in the background and are only asked "done yet?".
  */
-async function compileInPieces(r: FullRenderer, scene: THREE.Object3D, camera: THREE.Camera, end: number): Promise<void> {
+async function compileInPieces(r: FullRenderer, scene: THREE.Object3D, camera: THREE.Camera, end: number, clip: Clip | null): Promise<void> {
   const rt = r.getRenderTarget(), tm = r.toneMapping;
   const objs: Obj[] = [];
   const keys = new Set<string>();
@@ -82,6 +82,7 @@ async function compileInPieces(r: FullRenderer, scene: THREE.Object3D, camera: T
     const nowT = r.getRenderTarget(), nowTm = r.toneMapping;
     let mats: unknown = null;
     try {
+      clip?.set(planesOf(o.material)); // (every piece: a picture drawn meanwhile leaves its own count behind)
       r.setRenderTarget(rt); r.toneMapping = tm;
       mats = r.compile(o, camera, scene);
     } catch { /* left to the whole-scene compile */ } finally { r.setRenderTarget(nowT); r.toneMapping = nowTm; }
@@ -119,6 +120,47 @@ async function finishOneAtATime(r: CompileRenderer, materials: unknown[], end: n
   }
 }
 
+/**
+ * CUT MATERIALS (29 Dec 2026). A material with its own clippingPlanes (the stand on the camera's side, engineView.ts) is a
+ * different shader from the same one uncut, and three.js's compile() does not look at the planes: it builds for however many
+ * the LAST DRAWN thing had. So a warm-up built the whole stadium uncut and the first picture built it all again, in one block
+ * (measured: 13 of 25 shaders twice, 0.75 s of a 1.2 s first picture). Here the count is set first, by drawing a one-triangle
+ * scene with that many planes into a 1-pixel picture; then the materials with that count are compiled.
+ */
+interface Clip { set(planes: number): void; dispose(): void }
+const planesOf = (m: unknown): number => (Array.isArray(m) ? m : m ? [m] : []).reduce((n: number, x) => Math.max(n, (x as { clippingPlanes?: unknown[] | null }).clippingPlanes?.length ?? 0), 0);
+function clipCounter(T: typeof THREE, r: FullRenderer & { render(s: THREE.Object3D, c: THREE.Camera): void }): Clip {
+  const rt = new T.WebGLRenderTarget(1, 1), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2), geo = new T.BufferGeometry(), mats: THREE.Material[] = [];
+  geo.setAttribute("position", new T.BufferAttribute(new Float32Array(9), 3));
+  return {
+    set(planes) {
+      const s = new T.Scene(), t = r.getRenderTarget();
+      if (planes) {
+        const m = new T.MeshBasicMaterial({ clippingPlanes: Array.from({ length: planes }, () => new T.Plane(new T.Vector3(0, 1, 0), 1e6)) }), o = new T.Mesh(geo, m);
+        o.frustumCulled = false; s.add(o); mats.push(m);
+      }
+      try { r.setRenderTarget(rt); r.render(s, cam); } finally { r.setRenderTarget(t); }
+    },
+    dispose() { rt.dispose(); geo.dispose(); mats.forEach((m) => m.dispose()); },
+  };
+}
+/** The whole scene, in turns by how many planes its materials are cut with. */
+function compileByClip(r: CompileRenderer, scene: THREE.Object3D, camera: THREE.Camera, clip: Clip): unknown[] {
+  const by = new Map<number, Obj[]>(), out = new Set<unknown>();
+  scene.traverse((o0) => { const o = o0 as Obj; if (o.material) { const n = planesOf(o.material); by.set(n, [...(by.get(n) ?? []), o]); } });
+  const all = new Map<Obj, unknown>();
+  by.forEach((list) => list.forEach((o) => all.set(o, o.material)));
+  try {
+    by.forEach((list, n) => {
+      all.forEach((_, o) => { o.material = undefined; });
+      for (const o of list) o.material = all.get(o);
+      clip.set(n);
+      for (const m of Array.from(r.compile(scene, camera) as Iterable<unknown>)) out.add(m);
+    });
+  } finally { all.forEach((m, o) => { o.material = m; }); }
+  return Array.from(out);
+}
+
 const isFull = (r: CompileRenderer): r is FullRenderer => {
   const f = r as Partial<FullRenderer>;
   return typeof f.getRenderTarget === "function" && typeof f.setRenderTarget === "function" && typeof f.toneMapping === "number";
@@ -129,25 +171,29 @@ export async function safeCompileAsync(
   scene: THREE.Object3D,
   camera: THREE.Camera,
   timeoutMs = SAFE_COMPILE_TIMEOUT_MS,
+  /** three itself: needed when some materials are cut by planes (clipCounter); without it they are built on first use. */
+  T?: typeof THREE,
 ): Promise<void> {
   const r = renderer as unknown as CompileRenderer;
+  const clip = T && isFull(r) && (r as unknown as { localClippingEnabled?: boolean }).localClippingEnabled ? clipCounter(T, r as FullRenderer & { render(s: THREE.Object3D, c: THREE.Camera): void }) : null;
   const end = Date.now() + timeoutMs;
   let parallel = false;
   try { parallel = !!r.extensions && r.extensions.get("KHR_parallel_shader_compile") != null; } catch { /* treat as absent */ }
   const rt0 = !parallel && isFull(r) ? { t: r.getRenderTarget(), tm: r.toneMapping } : null;
   if (rt0) {
-    try { await compileInPieces(r as FullRenderer, scene, camera, end - 500); } catch { /* the whole-scene compile below, as before */ }
+    try { await compileInPieces(r as FullRenderer, scene, camera, end - 500, clip); } catch { /* the whole-scene compile below, as before */ }
   }
   let materials: unknown[];
   const nowT = rt0 ? (r as FullRenderer).getRenderTarget() : null, nowTm = rt0 ? (r as FullRenderer).toneMapping : 0;
   try {
     // after pieces, under the caller's render target and tone mapping as they were when it called
     if (rt0) { (r as FullRenderer).setRenderTarget(rt0.t); (r as FullRenderer).toneMapping = rt0.tm; }
-    const out = r.compile(scene, camera);
+    const out = clip ? compileByClip(r, scene, camera, clip) : r.compile(scene, camera);
     materials = out && typeof (out as Iterable<unknown>)[Symbol.iterator] === "function" ? Array.from(out as Iterable<unknown>) : [];
   } catch {
     return; // nothing compiled up front: built on first use
   } finally {
+    clip?.dispose();
     if (rt0) { (r as FullRenderer).setRenderTarget(nowT); (r as FullRenderer).toneMapping = nowTm; }
   }
   // Without the parallel-compile extension a program reports ready at once

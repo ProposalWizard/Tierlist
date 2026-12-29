@@ -111,6 +111,8 @@ export interface EngineView {
   setVisible(on: boolean): void;
   /** The top strip of the picture (px) that the score lies over (Match3DLayer `wide`): the camera is set for the glass below it, and the picture runs on behind it. */
   setTopBar(px: number): void;
+  /** Takes these frames in without drawing them, and builds whatever shaders it needs in the background: the picture after is then a plain one. */
+  prepare(...fs: EngineFrame[]): Promise<void>;
   /** Everything it draws with is built (its look and shaders): before this, a first picture builds them all at once, on the page. */
   settled(): boolean;
   /** Still holds the one shared renderer, its canvas in this view (false: another 3D place took it; rebuild). */
@@ -3211,6 +3213,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     project: (x, y, z) => {
       const r = container.getBoundingClientRect(), v = tmpV.set(x - CX, z, y).project(camera);
       return v.z > 1 ? null : { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    },
+    prepare(...fs) {
+      const w = window as unknown as { __view3dSkipDraw?: boolean }, was = w.__view3dSkipDraw;
+      w.__view3dSkipDraw = true;
+      try { fs.forEach((f) => (this as EngineView).frame(f)); } finally { w.__view3dSkipDraw = was; }
+      return h ? h.compile(scene, camera) : Promise.resolve();
     },
     settled: () => hDone,
     setVisible(on) {

@@ -211,7 +211,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const [kick2dReady, setKick2dReady] = useState(false);
   const onRef = useRef(on);
   onRef.current = on;
-  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; next: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, next: 0, asked: -1e9, over: false });
+  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; /** The step whose men and shaders are made. */ built: number; next: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, built: -1, next: 0, asked: -1e9, over: false });
   /** It failed: the painted kick screen for the rest of this match. */
   const kick2dFailed = useCallback((why: string, e?: unknown) => {
     console.warn("Kick screen in the 2D match: the painted one from here,", why, e ?? "");
@@ -230,7 +230,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"], them: readonly string[] = []) => {
     const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
     if (!holder) return;
-    if (k.preparing !== v) { const W = (globalThis as unknown as { WeakRef?: new (o: object) => { deref(): object | undefined } }).WeakRef; if (W) kick2d.views.push(new W(v)); k.preparing = v; k.step = 0; k.next = 0; }
+    if (k.preparing !== v) { const W = (globalThis as unknown as { WeakRef?: new (o: object) => { deref(): object | undefined } }).WeakRef; if (W) kick2d.views.push(new W(v)); k.preparing = v; k.step = 0; k.built = -1; k.next = 0; }
     if (performance.now() < k.next) return;
     const us = whoRef.current ?? [], n = k.step, i = n - 3, who = i < 0 ? null : i % 2 ? them[i >> 1] : us[i >> 1], last = 3 + 2 * Math.max(us.length, them.length), good = Math.min(last, 11);
     if (i >= 0 && !who && n < last) { k.step++; if (k.step === good) { k.drawn = v; setKick2dReady(true); } return; }
@@ -239,14 +239,24 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     const f: EngineFrame = {
       t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height },
       ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, ring: null, goalSide: null, goalInView: true, clubs, aim: { from: p, to, power: 0.6 },
-      keeper: { x: 34, y: 1, dive: 0, saveLunge: 0, saveDir: 0, saveKind: null, idleT: 0, shirt: "#facc15", shorts: "#facc15", drawn: true },
-      figures: who ? [man(`${i % 2 ? "def" : "mate"}${(i >> 1) % 10}`, p.x, p.y - 9, i % 2 === 0, who)] : [],
+      keeper: { x: 34, y: 1, dive: 0, saveLunge: 0, saveDir: 0, saveKind: null, idleT: 0, shirt: "#facc15", shorts: "#facc15", drawn: n > 0 },
+      figures: who ? [man(`${i % 2 ? "def" : "mate"}${(i >> 1) % 10}`, p.x, p.y - 9, i % 2 === 0, who)] : n > 1 ? [man("you", p.x - 0.5, p.y + 0.6, true)] : [],
     };
-    const was = mssKickBall.ball3d;
-    holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
-    try { if (n < 3) v.frame(f); v.frame({ ...f, phase: "contact", t: f.t + 1 }); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; }
-    kick2d.log.push({ what: `prep ${n + 1}`, at: "commentary", ms: performance.now() - t0 });
-    k.step = n + 1; k.next = performance.now() + Math.max(60, performance.now() - t0);
+    // two turns for each: the men and the shaders are made with nothing drawn, then, once those are built, it is drawn
+    const unseen = <R,>(what: string, f: () => R): R => {
+      const was = mssKickBall.ball3d, t1 = performance.now();
+      holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
+      try { return f(); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; const ms = performance.now() - t1; kick2d.log.push({ what: `${what} ${n + 1}`, at: "commentary", ms }); k.next = performance.now() + Math.max(60, ms); }
+    };
+    const at = { ...f, phase: "contact" as const, t: f.t + 1 };
+    if (k.built !== n) {
+      const job = unseen("make", () => v.prepare(...(n < 3 ? [f, at] : [at])));
+      k.built = n; k.next = Infinity;
+      void job.catch(() => {}).then(() => { if (k.preparing === v) k.next = performance.now() + 60; });
+      return;
+    }
+    unseen("draw", () => v.frame(at));
+    k.step = n + 1;
     if (k.step === good || k.step === last) { k.drawn = v; setKick2dReady(true); }
     if (k.step >= last) k.next = Infinity;
   };
