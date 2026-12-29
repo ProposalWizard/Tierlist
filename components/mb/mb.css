@@ -183,3 +183,4 @@ body:has(.mb:is([data-screen="map"], [data-screen="tale"], [data-screen="old"]))
 .mb-wname .mb-saved { font-size: 13px; line-height: 1.2; opacity: 0.92; }
 /* A phone on its side: all four characters are seen at once. */
 @media (max-height: 520px) { .mb .mb-world .mb-cast { max-height: none; gap: 5px; } .mb .mb-world .mb-char { min-height: 46px; padding: 2px 12px 2px 8px !important; } .mb-world .mb-char span { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .mb .mb-pausecard > .mb-note { margin: 0 0 6px !important; } }
+.mb-crown { width: 22px; height: 18px; margin-left: 5px; vertical-align: -3px; }
