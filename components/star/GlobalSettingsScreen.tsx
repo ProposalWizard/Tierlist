@@ -6,7 +6,6 @@ import type { TourStep } from "@/lib/star/tours";
 import { RiseIn } from "./ui";
 import { Screen, ScreenHeader } from "./ui/Screen";
 import { SettingsTop, SettingsGroups } from "./DeviceSettings";
-import { TeamTools } from "./SettingsScreen";
 import type { CareerState } from "@/lib/star/types";
 import { useIsTester } from "@/lib/useIsAdmin";
 import { settingsLook } from "@/lib/star/settings/look";
@@ -28,6 +27,8 @@ import { moveSavesShown, moveSavesWords } from "@/lib/star/moveSavesShown";
  */
 
 const SettingsInGame = lazyScreen(() => import("./settings/SettingsInGame"));
+/** Its own download, and only for the team: a player never fetches it. */
+const TeamTools = lazyScreen(() => import("./SettingsScreen").then((m) => ({ default: m.TeamTools })));
 
 const GREEN = "#10b981";
 
