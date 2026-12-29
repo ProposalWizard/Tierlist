@@ -12,6 +12,7 @@ export interface App extends Client {
 const CLAUDE = ["https://claude.ai/api/mcp/auth_callback", "https://claude.com/api/mcp/auth_callback"];
 const CHATGPT = "https://chatgpt.com/connector_platform_oauth_redirect";
 export const KNOWN: App[] = [
+  { id: "https://chatgpt.com/oauth/codex/client.json", name: "Codex", redirects: ["http://127.0.0.1/callback", "http://localhost/callback"], via: "claude", sure: true },
   { id: "https://chatgpt.com/oauth/client.json", name: "ChatGPT", redirects: [CHATGPT], via: "claude", sure: true },
   { id: "https://claude.ai/oauth/mcp-oauth-client-metadata", name: "Claude", redirects: [CLAUDE[0]!], via: "claude", sure: true },
   { id: "https://claude.ai/oauth/claude-code-client-metadata", name: "Claude Code", redirects: ["http://localhost/callback", "http://127.0.0.1/callback"], via: "claude", sure: true },
