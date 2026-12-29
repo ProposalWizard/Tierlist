@@ -4,7 +4,7 @@ A robot played all 17 places start to bell with the normal controls, creatures o
 
 Works: every place and both bosses can be finished; no errors; 17 to 33 s at full speed (castle 66 s with film).
 
-To do, most important first:
+All ten are done (round 20, FACT-KIB-043). They were, most important first:
 1. Every place opens its own way. In 44 of the 64 the first row of pots stands in one of just three spots; places 17, 18, 20 and 25 share the first hill too.
 2. More going on: about 1 creature in the picture (reference: usually 2 to 4, by eye). Empty for longest: 24 (73% of the way), 29, 31, 28. The last third of 17, 18, 20, 28 and 33 brings nothing new.
 3. Each idea must be needed: 22 (water) can be done dry; 20 (climb) mostly runs right.

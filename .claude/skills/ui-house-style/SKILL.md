@@ -160,6 +160,15 @@ Newest first. Each is something that was actually said.
 - **Every world "with obviously the same level of detail as World 1 and 2".** (inferred) Shared parts (rafts, wheels, gates,
   things that slam or roll) are made of that world's own stuff, never garden parts in a snow world.
 
+### 29 Dec 2026 — Mo and Barry playtest findings (Mikey: "do all of them")
+- **"The aim is still to create an amazing game with the exact feel and look" of a console platformer.** The end of a
+  level is a celebration in the level (big letters, dance, fireworks), never a dark box with a button. (agreed finding)
+- **Nothing covers the hero or the boss.** The boss bar sits at the bottom; short words sit up by the counters, and what
+  an item does is said only the first two times on a device. (agreed finding)
+- **Every level opens its own way, and has 2 to 4 creatures in the picture.** No two levels start alike. Each world has
+  creatures of its own. (agreed finding)
+- **"There's a lot of messages there that's useless stuff."** Reports to Mikey are short.
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
