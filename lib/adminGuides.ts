@@ -2956,6 +2956,26 @@ export const ADMIN_GUIDES = {
     dev: "components/star/careers/ · lib/star/myCareers/ (look.ts holds the one switch, MY_CAREERS_LOOK) · public/star/careers/ (made with Higgsfield, 28 Dec 2026) · ?bare=1&look=grounds|pegs|colours&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
   },
 
+  "/star-settings-dev": {
+    title: "Settings choices",
+    what: "One new Settings page in three looks, to pick one from: Your ground (you from behind at your ground), Picture tiles (a photograph for every group) and Club colours (your shirt's colours fill the screen). Same groups, buttons and words in all three.",
+    buttons: [
+      {
+        items: [
+          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. All three looks change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
+          ["As the team", "Adds Team tools at the bottom, as testers and admins get it. A player never has it."],
+          ["Full screen", "Opens that one look full screen on this device. Back brings you here."],
+          ["In my game", "Shows that look in the real game, with your own career and account, on this device only. Tap it again to go back to the Settings the game has now."],
+          ["Sound, Music, Vibration and every other switch", "These are real: they change this device, as in the game."],
+          ["Sign in, Sign out, Delete my account", "They only show what would happen. No account is touched. Delete my account is drawn, not built, and is hidden in the game."],
+        ],
+      },
+    ],
+    saving: ["The switches and In my game are remembered on this device. Nothing is sent, and no career is changed."],
+    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps today's Settings until one of these is picked."],
+    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match[&team=1][&page=account|…|delete] for stills.",
+  },
+
   "/star-menu-dev": {
     title: "Main menu choices",
     what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",

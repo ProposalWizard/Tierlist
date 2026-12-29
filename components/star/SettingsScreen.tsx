@@ -35,7 +35,12 @@ import {
 import { PressButton, RiseIn, tint, useClubTheme } from "./ui";
 import { Screen, STUCK_BAR, ScreenHeader } from "./ui/Screen";
 import { SegTabs } from "./screenKit";
-import { SetCard, SetHead, SetNote, Switch } from "./settingsKit";
+import { SetCard, SetHead, SetNote, SetToggle, Switch } from "./settingsKit";
+import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
+import { settingsLook } from "@/lib/star/settings/look";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+
+const SettingsInGame = lazyScreen(() => import("./settings/SettingsInGame"));
 
 /**
  * SETTINGS — reskinned 28 Sep 2026 to the home screen's look (Harry: "all
@@ -124,7 +129,38 @@ interface Props {
 /** Dev tools' colours: one per card, so the block reads as its own zone. */
 const DEV = "#f59e0b";
 
-export default function SettingsScreen({
+/** The Settings the game has today, or the new ones once a look is picked (card C4, lib/star/settings/look.ts). */
+export default function SettingsScreen(p: Props) {
+  const [look] = useState(settingsLook);
+  const isTester = useIsTester();
+  if (!look) return <TodaysSettings {...p} />;
+  const saves = p.onCareers ? undefined : (
+    <SaveSlotsPanel saves={p.saves} activeSlot={p.activeSlot} onSwitch={p.onSwitchSave} onStartNew={p.onStartNewInSlot} onDelete={p.onDeleteSave} glow="#a46d17"
+      accountScope={p.moveSaves?.scope} currentCareer={p.career} onRestored={p.onRestoredSave} onSavesChanged={p.onSavesChanged} />
+  );
+  return (
+    <SettingsInGame look={look} place="career" career={p.career} slot={p.activeSlot} scope={p.moveSaves?.scope} onBack={p.onBack} onMainMenu={p.onExitToTitle} onExit={p.onExitCareer}
+      fullscreen={{ support: p.fullscreenSupport ?? "native", on: p.immersiveActive, onToggle: p.onToggleImmersive }} onCareers={p.onCareers} savesPanel={saves} onImported={p.moveSaves?.onImported}
+      you={p.onSetLook3d && { onLook: p.onSetLook3d, onBarber: p.onOpenBarber, onPenaltyRunup: p.onSetPenaltyRunup, onFreeKickRunup: p.onSetFreeKickRunup }}
+      team={isTester ? <TeamTools><DevTools {...p} /></TeamTools> : undefined} />
+  );
+}
+
+/** Team tools: every test switch, then the developer tools. Testers and admins only; a player's Settings never has them. */
+export function TeamTools({ children }: { children?: React.ReactNode }) {
+  const isAdmin = useIsAdmin();
+  const transitions = useTransitionsOn();
+  return (
+    <div className="space-y-2" data-team-tools>
+      <SpeedReadoutRow />
+      {isAdmin && <SetCard tone={DEV} className="px-3 py-1"><SetToggle label="Transition clips" on={transitions} onClick={() => setTransitionsOn(!transitions)} last /></SetCard>}
+      <UpdatesPanel glow={DEV} />
+      {children}
+    </div>
+  );
+}
+
+function TodaysSettings({
   career, onBack, onExitToTitle, onSkip, onAddMoney, onAddCoins,
   onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
   onSetPortrait, onOpenBarber, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
@@ -138,15 +174,10 @@ export default function SettingsScreen({
   // admin-only: it checks for itself.
   const isTester = useIsTester();
   const isAdmin = useIsAdmin();
-  const adminMode = useAdminMode();
   const [tab, setTab] = useState<"settings" | "updates" | "dev">("settings");
   const showDev = isTester && tab === "dev";
   // Settings → Updates: every New | Old update switch, for everyone (Leo, 14 Oct 2026).
   const showUpdates = tab === "updates";
-  // Developer info on screen (v0.15 item 24): the sub's planned minute and ladder.
-  const [devInfo, setDevInfoState] = useState<boolean>(() => devInfoOn());
-  const airborne = useAirborne();
-  const flipDevInfo = () => { const next = !devInfo; setDevInfoState(next); setDevInfo(next); };
 
   let rise = 0;
   const next = () => rise++;
@@ -302,7 +333,27 @@ export default function SettingsScreen({
 
       {/* ── DEVELOPER ── testers and admins only (Harry, 5 Oct 2026: "lock
           the doors", then tester access; 8 Oct 2026: its own tab). */}
-      {showDev && (<>
+      {showDev && <DevTools {...{ career, onSkip, onAddMoney, onAddCoins, onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam, onWatchReplay, onSaveReplay, onDeleteSavedReplay, onRefreshPhotos }} />}
+    </Screen>
+  );
+}
+
+/** The developer tools: testers and admins only. In the Dev tab today, on Team tools in the new Settings. */
+export function DevTools({
+  career, onSkip, onAddMoney, onAddCoins, onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
+  onWatchReplay, onSaveReplay, onDeleteSavedReplay, onRefreshPhotos,
+}: Pick<Props, "career" | "onSkip" | "onAddMoney" | "onAddCoins" | "onSetCaptain" | "onSetReputation" | "onSetFame" | "onMaxSkills" | "onUnlockTraining" | "onSetHappiness" | "onSwitchClub" | "devTeam"
+  | "onWatchReplay" | "onSaveReplay" | "onDeleteSavedReplay" | "onRefreshPhotos">) {
+  const isAdmin = useIsAdmin();
+  const adminMode = useAdminMode();
+  // Developer info on screen (v0.15 item 24): the sub's planned minute and ladder.
+  const [devInfo, setDevInfoState] = useState<boolean>(() => devInfoOn());
+  const airborne = useAirborne();
+  const flipDevInfo = () => { const next = !devInfo; setDevInfoState(next); setDevInfo(next); };
+  let rise = 0;
+  const next = () => rise++;
+  return (
+    <>
       <p className="mt-2 px-0.5 text-[11px] font-semibold text-white">Testing and tuning options — not needed for normal play. A save that uses them is marked as a tester save.</p>
 
       {/* Admin mode + the way into the admin pages (Harry, 18 Oct 2026). */}
@@ -423,8 +474,7 @@ export default function SettingsScreen({
         onSaveReplay={onSaveReplay}
         onDeleteSavedReplay={onDeleteSavedReplay}
       />
-      </>)}
-    </Screen>
+    </>
   );
 }
 
