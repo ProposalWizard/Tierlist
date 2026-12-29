@@ -24,6 +24,8 @@ export interface Version {
   approvedBy: string | null; approvedAt: number | null; approvedVia: string | null;
   /** The secret half of this version's share link, when it has one. */
   share?: string | null;
+  /** The same for the link that also takes comments. */
+  talk?: string | null;
 }
 export interface FileRow {
   id: string; key: string; name: string; type: string; bytes: number | null; kind: "video" | "image" | "audio" | "doc" | "other";
@@ -54,6 +56,7 @@ export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;
   text: string; by: string; via: Via; label: string | null; at: number; doneBy: string | null; doneAt: number | null; parentId: string | null;
   /** Which picture of a static it is on, counted from 0. Null: all of them, or a video. */ page: number | null;
+  /** Put out of sight: not shown on the comment link. */ hiddenAt?: number | null;
 }
 
 export interface Group { id: string; name: string; sort: number; at: number }

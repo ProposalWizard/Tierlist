@@ -34,7 +34,7 @@ export function Yes() {
 export function Versions({ data, news, onUpload, onCompare }: { data: VideoData; /** A newer one has just come in, and the page says so. */ news: boolean; onUpload: () => void; /** Not there on a phone, or with one version. */ onCompare?: () => void }) {
   const room = useRoom(), { version: v, versions, video, open, phone } = room, { may, id: spaceId } = useSpace(), people = usePeople(), when = useWhen(), [noting, setNoting] = useState(false), [sharing, setSharing] = useState(false), share = useAct("version.share");
   const back = useAct("version.unapprove", { says: "The yes is taken back." }), remove = useAct("version.remove", { says: `Version ${v.n} is removed.` }), swap = useAct("post.version", { says: (r) => `The post now has version ${v.n}${r.state === "approved" ? "" : " and waits for a yes"}.` });
-  const shareLink = () => `${location.origin}/v/${spaceId}.${v.id}.${v.share}`;
+  const shareLink = (code: string) => `${location.origin}/v/${spaceId}.${v.id}.${code}`;
   const newest = versions[0]!, best = versions.find((x) => x.approved), used = data.posts.filter((p) => p.version.id === v.id && p.state !== "cancelled"), stuck = v.approved && best?.id === v.id ? data.posts.filter((p) => p.state === "approved" && p.version.n < v.n && !p.targets.some((t) => t.state === "done")) : [];
   // What comes after watching: a yes, or a better version. A phone has the first one under the picture; the other is in the menu there.
   const old = v.id !== newest.id, next = !phone && may.edit && !old && (!v.approved || v.openNotes > 0), yes = !phone && !v.approved && may.approve;
@@ -46,7 +46,7 @@ export function Versions({ data, news, onUpload, onCompare }: { data: VideoData;
           {!v.approved && !may.approve && <span className="dim s">Waiting for a yes</span>}
           <Menu end items={[
             { label: v.urls.length > 1 ? `Download ${v.urls.length} pictures` : "Download", icon: Download, onPick: () => void download(v.urls) },
-            may.edit && { label: "Share link", note: "Watch and download, no hub", icon: Share2, onPick: () => { setSharing(true); if (!v.share) void share.run({ id: v.id, on: true }); } },
+            may.edit && { label: "Share links", note: "Watch only, or with comments", icon: Share2, onPick: () => setSharing(true) },
             { label: "Copy a link to this version", icon: Link2, onPick: () => void copy(room.link({}), "Link copied.") },
             { label: "Copy its name", icon: TextCursorInput, onPick: () => void copyName(video, v.n) }, "line",
             may.edit && !next && { label: "Upload a new version", icon: Upload, onPick: onUpload }, !!onCompare && { label: "Compare two versions", icon: Columns2, onPick: onCompare },
@@ -63,9 +63,15 @@ export function Versions({ data, news, onUpload, onCompare }: { data: VideoData;
       {old && !news && <p className={cx(css.vsub, "dim")}>This is an older version. <Button text small onClick={() => open(newest.id)}>Watch version {newest.n}</Button></p>}
       {/* A post without a yes moves to the newest approved version by itself. One with a yes keeps what the yes was for. */ may.edit && stuck.map((p) => <Notice key={p.id} tone="warn" action={<Button small busy={swap.busy} onClick={() => void swap.run({ id: p.id, versionId: v.id })}>Use version {v.n}</Button>}>The post{p.at ? ` for ${when.at(p.at)}` : ""} still has version {p.version.n}.</Notice>)}
       {noting && <WhatChanged v={v} onClose={() => setNoting(false)} />}
-      {sharing && <Dialog title="Share link" onClose={() => setSharing(false)} foot={<>{v.share && <Button onClick={() => { void share.run({ id: v.id, on: false }); setSharing(false); }}>Turn it off</Button>}<Button go disabled={!v.share} onClick={() => void copy(shareLink(), "Share link copied.")}>Copy link</Button></>}>
-        <p>Anyone with this link can watch and download version {v.n}. They see nothing else in the hub.</p>
-        <p className="dim s" style={{ overflowWrap: "anywhere" }}>{v.share ? shareLink() : "Making it…"}</p>
+      {sharing && <Dialog title="Share links" onClose={() => setSharing(false)} foot={<Button onClick={() => setSharing(false)}>Done</Button>}>
+        {([["Watch only", "Watch and download version " + v.n + ".", false, v.share], ["Watch and comment", "The same, and they can leave comments. Comments show up here with your notes.", true, v.talk]] as const).map(([name, says, talk, code]) => <div key={name} style={{ marginBottom: 16 }}>
+          <p><b>{name}</b></p><p className="dim s">{says}</p>
+          {code && <p className="dim s" style={{ overflowWrap: "anywhere" }}>{shareLink(code)}</p>}
+          <div style={{ display: "flex", gap: 8, marginTop: 6 }}>{code
+            ? <><Button go small onClick={() => void copy(shareLink(code), "Share link copied.")}>Copy link</Button><Button small onClick={() => void share.run({ id: v.id, on: false, talk })}>Turn it off</Button></>
+            : <Button small onClick={() => void share.run({ id: v.id, on: true, talk })}>Make this link</Button>}</div>
+        </div>)}
+        <p className="dim s">Anyone with a link sees only this video, nothing else in the hub.</p>
       </Dialog>}
     </section>
   );

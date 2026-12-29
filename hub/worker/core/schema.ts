@@ -131,4 +131,8 @@ CREATE INDEX videosPartOf ON videos (partOf) WHERE partOf IS NOT NULL;
   /* 7: a link that lets anyone holding it watch and download one version, without the hub. Empty means there is none. */ `
 ALTER TABLE versions ADD COLUMN share TEXT;
 `,
+  /* 8: a second link that also lets its holder leave comments, and putting a comment out of sight. */ `
+ALTER TABLE versions ADD COLUMN talk TEXT;
+ALTER TABLE notes ADD COLUMN hiddenAt INTEGER;
+`,
 ];
