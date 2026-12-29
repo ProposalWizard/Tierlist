@@ -34,11 +34,16 @@ export const noteRules = {
     if (parent && c.who.via === "site") c.db.run("UPDATE notes SET doneAt=NULL, doneBy=NULL WHERE id=? AND doneAt IS NOT NULL", n.parentId); toFix(c, n);
     c.event("note_added", { videoId: v.id, text: `${label(v)}, version ${r.n}${n.atS != null ? ` at ${clip(n.atS)}` : n.page != null ? `, picture ${n.page + 1}` : ""}: ${a.text.slice(0, 140)}`, data: { noteId: n.id, versionId: r.id } }); c.touch("notes", "videos"); return n;
   }),
-  /** Your own words, and the moment they are about. */
-  "note.edit": action(z.object({ id: zId, text: zText(4000).optional(), atS: at, toS: at }).strict(), { may: "note" }, (c, a) => {
+  /** Your own words, the moment they are about, and what is marked on the picture. */
+  "note.edit": action(z.object({ id: zId, text: zText(4000).optional(), atS: at, toS: at, x: place, y: place, drawing: z.unknown().optional() }).strict(), { may: "note" }, (c, a) => {
     const n = note(c, a.id); if (n.by !== c.who.personId || n.via !== c.who.via) throw oops("no", "Only the person who wrote a note can change it.");
     if (a.text !== undefined) c.t.notes.patch(n.id, { text: a.text });
     if (a.atS !== undefined && !n.parentId) { const r = c.t.versions.get(n.versionId)!, m = moment(r, c.t.videos.get(n.videoId)!.kind === "static", a); c.db.run("UPDATE notes SET atS=?, toS=? WHERE id=?", m.atS, m.toS, n.id); }
+    if (a.x !== undefined && !n.parentId) { if ((a.x == null) !== (a.y == null)) throw oops("bad", "A point on the picture needs both x and y."); c.db.run("UPDATE notes SET x=?, y=? WHERE id=?", a.x ?? null, a.y ?? null, n.id); }
+    if (a.drawing !== undefined && !n.parentId) {
+      if (a.drawing != null && JSON.stringify(a.drawing).length > 40_000) throw oops("bad", "That drawing is too big. Clear it and draw a simpler one.");
+      const d = readDrawing(a.drawing); if (a.drawing != null && !d) throw oops("bad", "There is nothing in that drawing."); c.t.notes.patch(n.id, { drawing: d });
+    }
     c.touch("notes"); return note(c, n.id);
   }),
   /** Ticks notes off, or opens them again. When two people tick the same one, the first stays on it. */

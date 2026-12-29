@@ -94,6 +94,11 @@ function ownIdea(c: Ctx, v: T.Video) {
 }
 
 export const card = (c: Ctx, id: string) => videoCards(c, [c.t.videos.get(id)!])[0]!;
+/** A long video and what belongs to it: the long one first, then the others by number. Of a short with none: nothing. */
+function familyOf(c: Ctx, v: T.Video): T.VideoCard[] {
+  const top = v.kind === "long" ? v : v.partOf ? c.t.videos.get(v.partOf) : null; if (!top || (top.archivedAt && top.id !== v.id)) return [];
+  return videoCards(c, [top, ...c.t.videos.where("partOf=? AND (archivedAt IS NULL OR id=?) ORDER BY kind DESC, num", top.id, v.id)]);
+}
 export const label = (v: Pick<T.Video, "code" | "title">) => `${v.code} ${v.title}`;
 
 /** A video by name, for telling a person which ones were left alone. */
@@ -111,8 +116,13 @@ export interface NotebookRow {
 const fields = {
   title: zText(200).optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).nullable().optional(),
   hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), note: zMaybe(1000).optional(),
-  planDate: zDay.nullable().optional(), planTime: zClock.nullable().optional(), planAccounts: z.array(zId).max(40).nullable().optional(), words: zWords.nullable().optional(),
+  planDate: zDay.nullable().optional(), planTime: zClock.nullable().optional(), planAccounts: z.array(zId).max(40).nullable().optional(), words: zWords.nullable().optional(), /** The long video it belongs to. */ partOf: z.string().max(60).nullable().optional(),
 };
+/** A short or a static can belong to a long video. One step only: a long one never belongs to another. */
+function belongs(c: Ctx, kind: Kind, to: string | null | undefined): string | null | undefined {
+  if (!to) return to === undefined ? undefined : null; if (kind === "long") throw oops("bad", "A long video can't belong to another one. A short can belong to it."); const v = findVideo(c, to);
+  if (v.kind !== "long") throw oops("bad", `${label(v)} is a ${KIND_NAMES[v.kind].toLowerCase()}. Only a long video can have others that belong to it.`); return v.id;
+}
 
 export const videoRules = {
   "video.create": action(z.object({ ...fields, title: zText(200), num: z.number().int().min(1).max(99999).optional(), swipeId: zId.optional(), script: z.string().max(100_000).optional() }).strict(), {}, (c, a) => {
@@ -123,7 +133,7 @@ export const videoRules = {
     const v = c.t.videos.insert({
       id: newId("v"), kind, num, code: pad(num), title: a.title, stage: a.stage ?? (a.script?.trim() ? "script" : "idea"), who: a.who ? c.person(a.who) : a.who === null || c.who.via === "bot" ? null : (c.t.people.get(c.who.personId)?.id ?? null),
       hook: useChoice(c, "hook", a.hook ?? swipe?.hook), series: useChoice(c, "series", a.series), audience: useChoice(c, "audience", a.audience), note: a.note ?? null,
-      planDate: a.planDate ?? null, planTime: a.planTime ?? null, planAccounts: a.planAccounts ?? null, words: a.words ?? null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: swipe?.id ?? null,
+      planDate: a.planDate ?? null, planTime: a.planTime ?? null, planAccounts: a.planAccounts ?? null, words: a.words ?? null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: swipe?.id ?? null, partOf: belongs(c, kind, a.partOf) ?? null,
       by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, stageAt: c.now, archivedAt: null,
     });
     if (swipe) c.db.run("INSERT OR IGNORE INTO videoSwipes (videoId,swipeId,at) VALUES (?,?,?)", v.id, swipe.id, c.now);
@@ -138,7 +148,9 @@ export const videoRules = {
     if (a.kind !== undefined && a.kind !== v.kind) {
       if (c.count("SELECT count(*) n FROM published WHERE videoId=?", v.id)) throw oops("no", "This has already been posted, so its format can't change.");
       p.kind = a.kind; const want = a.num ?? v.num, clash = c.t.videos.first("kind=? AND num=?", a.kind, want), num = clash ? nextNum(c, a.kind) : want; if (num !== v.num) { p.num = num; p.code = pad(num); }
+      if (a.kind === "long") p.partOf = null; if (v.kind === "long") c.db.run("UPDATE videos SET partOf=NULL WHERE partOf=?", v.id);
     }
+    if (a.partOf !== undefined) p.partOf = belongs(c, a.kind ?? v.kind, a.partOf);
     if (a.who !== undefined) p.who = a.who ? c.person(a.who) : null;
     if (a.hook !== undefined) p.hook = useChoice(c, "hook", a.hook);
     if (a.series !== undefined) p.series = useChoice(c, "series", a.series);
@@ -236,7 +248,7 @@ export const videoRules = {
   "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "numbers", "events"], z.object({ id: zId }).strict(), (c, a) => {
     const v = findVideo(c, a.id);
     return {
-      video: card(c, v.id), versions: versionViews(c, c.t.versions.where("videoId=? ORDER BY n DESC", v.id)),
+      video: card(c, v.id), family: familyOf(c, v), versions: versionViews(c, c.t.versions.where("videoId=? ORDER BY n DESC", v.id)),
       docs: c.db.all<Pick<T.Doc, "id" | "kind" | "title" | "rev" | "changedAt" | "changedBy" | "changedVia">>("SELECT id,kind,title,rev,changedAt,changedBy,changedVia FROM docs WHERE videoId=? AND archivedAt IS NULL ORDER BY kind DESC, at", v.id),
       boards: c.t.boards.where("videoId=? AND archivedAt IS NULL ORDER BY at", v.id),
       examples: c.db.all<{ swipeId: string }>("SELECT swipeId FROM videoSwipes WHERE videoId=? ORDER BY at", v.id).map((r) => r.swipeId),

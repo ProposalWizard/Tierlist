@@ -124,4 +124,8 @@ ALTER TABLE posts ADD COLUMN again TEXT;
      (its film is still elsewhere), and so is a video whose newest cut has its yes. */ `
 UPDATE videos SET stage='ready' WHERE stage='review' AND (latestVersionId IS NULL OR approvedVersionId=latestVersionId);
 `,
+  /* 6: a short can belong to a long video: cut from it, or made to lead people to it. The long one shows its shorts, and each of them leads back. */ `
+ALTER TABLE videos ADD COLUMN partOf TEXT;
+CREATE INDEX videosPartOf ON videos (partOf) WHERE partOf IS NOT NULL;
+`,
 ];
