@@ -5,3 +5,4 @@
 .you-pic img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
 .you-ground { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .you-him { height: var(--you-tall, 100%); width: auto; top: var(--you-top, 0%); left: var(--you-x, 50%); transform: translateX(-50%); }
+.yc-pic.you-pic { opacity: 1; }

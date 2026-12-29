@@ -24,7 +24,7 @@ async function letters(at: HTMLElement | null): Promise<string> {
 }
 
 /** Paint `make` into this box and fade it in; a picture that cannot be made leaves the card's plain dark. */
-function usePainted(make: (block: string) => Promise<HTMLCanvasElement | HTMLCanvasElement[]>, key: string): [RefObject<HTMLDivElement>, boolean] {
+export function usePainted(make: (block: string) => Promise<HTMLCanvasElement | HTMLCanvasElement[]>, key: string): [RefObject<HTMLDivElement>, boolean] {
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -36,24 +36,27 @@ function usePainted(make: (block: string) => Promise<HTMLCanvasElement | HTMLCan
   return [box, ready];
 }
 
-const keyOf = (p: Place) => [p.name, p.club, p.career?.squadNumber, p.career?.hair, p.career?.player.skinTone, p.career?.player.hairColour, stageOfPlace(p), JSON.stringify(p.career?.clubKits?.[p.club ?? ""] ?? 0)].join("|");
-const youIn = (p: Place, wide: boolean, block: string) => paintMenu({
+export const keyOf = (p: Place) => [p.name, p.club, p.career?.squadNumber, p.career?.hair, p.career?.player.skinTone, p.career?.player.hairColour, stageOfPlace(p), JSON.stringify(p.career?.clubKits?.[p.club ?? ""] ?? 0)].join("|");
+export const youIn = (p: Place, wide: boolean, block: string) => paintMenu({
   look: "you", stage: stageOfPlace(p), wide, kit: kitOfPlace(p), name: shirtName(p), number: p.career?.squadNumber ?? 9, club: p.club ?? "",
   skin: skinToneHex(p.career?.player.skinTone), hair: p.career ? hairShape(p.career) : "short", hairHex: hairColourHex(p.career?.player.hairColour), block, hand: block,
 });
 
-/** You at your ground. `wide`: a long card (a phone); else a tall one (a computer). */
-export const GroundPicture = ({ p, wide }: { p: Place; wide: boolean }) => <YouPicture career={p.career} ground={stageOfPlace(p)} painted={<PaintedPicture p={p} wide={wide} />} />;
+/** You at your ground. `wide`: a long card (a phone); else a tall one (a computer). `full`: the whole painted ground, to fill a screen behind other things. */
+export function GroundPicture({ p, wide, full }: { p: Place; wide: boolean; full?: boolean }) {
+  const painted = <PaintedPicture p={p} wide={wide} full={full} />;
+  return full ? painted : <YouPicture className="yc-pic" career={p.career} ground={stageOfPlace(p)} painted={painted} />;
+}
 
-function PaintedPicture({ p, wide }: { p: Place; wide: boolean }) {
+function PaintedPicture({ p, wide, full }: { p: Place; wide: boolean; full?: boolean }) {
   const [box, ready] = usePainted(async (block) => {
     const { back } = await youIn(p, wide, block);
-    if (!wide) return back;
+    if (!wide || full) return back;
     // you, head to the hem of the shirt, two thirds across: the rest of the wide picture is let go
     const W = back.width, H = back.height, h = Math.round(H * 0.64), w = Math.round(h * 1.72), c = canvas(w, h);
     ctxOf(c).drawImage(back, Math.round(W * 0.4995 - w * 0.735), Math.round(H * 0.125), w, h, 0, 0, w, h);
     return c;
-  }, `${keyOf(p)}|${wide}`);
+  }, `${keyOf(p)}|${wide}|${!!full}`);
   return <div ref={box} className="yc-pic" data-ready={ready ? "" : undefined} aria-hidden />;
 }
 

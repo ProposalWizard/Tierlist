@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { planGoal, pathAt, type GoalPlan, type RecreateMatch } from "@/lib/star/goalRecreate/plan";
 import { SAMPLE_MATCH } from "@/lib/star/goalRecreate/sample";
 import { cutsOf, SLOW2 } from "@/lib/star/goalRecreate/v2cuts";
+import { goalCam } from "@/lib/star/goalRecreate/goalCam";
 import { PRO_CLUBS_CAM, makeProClubsCam, stepProClubsCam, proClubsFov, toThree } from "@/lib/star/three3d/proClubsCam";
 
 const CX = 34;
@@ -204,7 +205,7 @@ export default function GoalRecreate3Dv2({ goalIndex, take, match: given, live =
         if (take === "replay") want = "replay";
         else if (tau < C.toPro) want = "tv";
         else if (tau < C.toLine) want = "pro";
-        else if (tau < C.toHero) want = "line";
+        else if (tau < C.toHero) want = live ? "goal" : "line"; // today's goal on Home: the ball is seen going in (M68)
         else want = "hero";
         const cut = want !== shot;
         shot = want;
@@ -221,6 +222,8 @@ export default function GoalRecreate3Dv2({ goalIndex, take, match: given, live =
           if (cut) pro.started = false;
           const c = stepProClubsCam(pro, { you: { x: scorer.x, y: scorer.y, vx: scorer.vx, vy: scorer.vy }, ball: { x: b.x, y: b.y, z: b.z }, attack: { x: (Gx + CX) / 2, y: 0 } }, dt);
           pos = c.pos; look = c.look; fov = proClubsFov(aspect);
+        } else if (want === "goal") {
+          ({ pos, look, fov } = goalCam(S, Gx, ball, tall));
         } else if (want === "line") {
           // the keeper, the ball and the net: look between the strike and the goal mouth, leaning to the ball
           const aim = lerpP({ x: S.x, y: S.y * 0.8, z: 0.9 }, { x: scorer.x, y: scorer.y, z: 1.0 }, 0.5);

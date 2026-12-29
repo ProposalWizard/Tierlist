@@ -741,7 +741,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // drill it was dismissed on (so it does not open again on that drill).
   const [drillHelp, setDrillHelp] = useState(false);
   const [drillAutoDone, setDrillAutoDone] = useState<string | null>(null);
-  const [drillRun, setDrillRun] = useState(0);
   // A locked button's line, as a toast (Sponsors before it opens).
   const [lockNote, setLockNote] = useState<string | null>(null);
   const showLock = useCallback((msg: string) => {
@@ -4116,6 +4115,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onBack={() => setGlobalSettings(false)}
         fullscreen={{ support: immersive.support, on: immersive.active, onToggle: immersive.toggle }}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
+        career={career}
+        slot={activeSlot}
+        onCareers={() => setCareersOpen("play")}
       />
     );
   }
@@ -4598,9 +4600,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       if (drillAuto) {
         setDrillAutoDone(drillKey);
         if (career.unlocks) setCareer(c => (c ? markSeen(c, `drill-${trainingSkill}`) : c));
-        // Vision's countdown runs on its own: start it again now the
-        // tutorial is out of the way, so no try is lost behind it.
-        if (trainingSkill === "vision") setDrillRun(r => r + 1);
       }
       setDrillHelp(false);
     };
@@ -4608,7 +4607,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <PitchScope>
         <DrillIntroOff>
           <TrainingMinigame
-            key={`${drillKey}-${drillRun}`}
+            key={drillKey}
+            waiting={drillAuto || drillHelp}
             skill={trainingSkill}
             trainingLevel={trainingLevel}
             levelStars={starsOf(career, trainingSkill)}
