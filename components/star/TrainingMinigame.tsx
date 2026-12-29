@@ -599,6 +599,7 @@ function StrikeDrill({
         : o === "saved" || o === "tipped" ? "SAVED"
         : o === "caught" ? "CAUGHT"
         : o === "post" ? "OFF THE POST"
+        : o === "tackled" && !info.ball ? "MISSED IT" // no kick at all: a cross you never went for
         : o === "blocked" || o === "tackled" ? "BLOCKED"
         : o === "over" ? "OVER"
         : "WIDE";
