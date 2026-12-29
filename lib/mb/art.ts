@@ -45,7 +45,7 @@ export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", p
 const place = (theme: string) => PLACES[SEEN_AS[theme] ?? theme];
 export const pictured = (theme: string) => !!place(theme);
 
-/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 4;
+/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 5;
 const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
 /** The looks of each world, in order: outside, then the rooms under it. */
 export const WORLD_LOOKS: string[][] = [["plot", "roots", "shed"], ["hearth", "flue"], ["sands", "reef"], ["snow", "ice"], ["fair", "tent"], ["brass", "pipes"], ["cake", "truffle"], ["dragon", "keep"]];
