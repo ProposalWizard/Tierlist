@@ -115,11 +115,11 @@ level = smooth(level, SR // 2); duck = smooth(duck, SR // 3) * smooth(hush, SR /
 mix += bed * level[:, None]; mus = np.zeros((N, 2), np.float32)
 for name, a, b, g, *off in E['music']:                       # name, from, to (seconds), loudness
     if name in ('', None): continue
-    m = snd(f'star/music/{name}.mp3'); m = m[int(off[0] * SR):] if off else m; b = min(b, total); n = int((b - a) * SR); xf = SR * 2; out = np.zeros((n + len(m), 2), np.float32); r = np.linspace(0, 1, xf, dtype=np.float32)[:, None]; j = 0; first = True
+    full = snd(f'star/music/{name}.mp3'); m = full; b = min(b, total); n = int((b - a) * SR); xf = SR * 2; out = np.zeros((n + len(m), 2), np.float32); skip = int(off[0] * SR) % max(1, len(m) - 2 * xf) if off else 0; r = np.linspace(0, 1, xf, dtype=np.float32)[:, None]; j = 0; first = True
     while j < n:
-        q = m.copy(); q[-xf:] *= r[::-1]
+        q = (full[skip:] if first else full).copy(); q[-xf:] *= r[::-1]
         if not first: q[:xf] *= r
-        out[j:j + len(m)] += q; j += len(m) - xf; first = False
+        out[j:j + len(q)] += q; j += len(q) - xf; first = False
     out = out[:n]; fd = min(SR, n // 3); out[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; i0 = int(a * SR); e = min(N, i0 + n); mus[i0:e] += out[:e - i0] * g
 VOICE = '--no-voice' not in sys.argv; vt = np.zeros((N, 2), np.float32); dip = np.ones(N, np.float32)
 for name, a in (E.get('voice', []) if VOICE else []):

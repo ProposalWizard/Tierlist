@@ -172,5 +172,5 @@ if __name__ == '__main__':
     for k in todo:
         t0 = sum(g['secs'] for g in f.seg); f.room = list(ROOMS).index(k) + 1; ROOMS[k](); T = np.cumsum([t0] + [g['secs'] for g in f.seg]); e = [i for i, g in enumerate(f.seg) if g['o'].get('night')]; end = round(sum(g['secs'] for g in f.seg), 2)
         if not e: f.music.append([MUSIC[k], round(t0, 2), end, .3]); continue
-        a, b = float(T[e[0]]), float(T[e[-1] + 1]); f.music += [[MUSIC[k], round(t0, 2), round(a, 2), .3], ['11-final-boss', round(a, 2), round(b, 2), .5, 20], [MUSIC[k], round(b, 2), end, .3, round(b, 2)]]
+        a, b = float(T[e[0]]), float(T[e[-1] + 1]); f.music += [[MUSIC[k], round(t0, 2), round(a, 2), .3], ['11-final-boss', round(a, 2), round(b, 2), .5, 0], [MUSIC[k], round(b, 2), end, .3, round(b, 2)]]
     f.write()
