@@ -22,6 +22,8 @@ export interface StorySave {
   half?: StoryState | null;
   /** Endings found, the first one first. */
   endings: string[];
+  /** The most stars each level of the map has had (levels.ts). */
+  stars?: Record<string, number>;
 }
 
 export const emptySave = (): StorySave => ({ v: 1, now: null, starts: {}, half: null, endings: [] });
@@ -61,6 +63,7 @@ export function readSave(book: StoryBook, store: StoryStore = browserStore): Sto
   return {
     v: 1, now: mend(book, raw.now), starts, half: mend(book, raw.half),
     endings: Array.isArray(raw.endings) ? raw.endings.filter((e): e is string => typeof e === "string" && ids.includes(e)) : [],
+    ...(record(raw.stars) ? { stars: Object.fromEntries(Object.entries(raw.stars).filter((e): e is [string, number] => !!book.matches[e[0]] && [1, 2, 3].includes(e[1] as number))) } : null),
   };
 }
 export const writeSave = (s: StorySave, store: StoryStore = browserStore): void => store.set(JSON.stringify(s));

@@ -41,6 +41,12 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — story mode's level map (Harry)
+- **"nah the rest screen sucks we want that mini star soccer candy crush stuff."** Said of a dark page with an energy
+  bar and "Rest your legs / Work on your left". A page that asks you to pick a chore is dead. Between levels: a bright
+  winding map, numbered levels with stars, one big green Play (RUL-UI-020, `components/star/storyMode/LevelMap.tsx`).
+  Story mode only; the career keeps its own screens.
+
 ### 28 Dec 2026 — saves: "my careers", never our plumbing (Harry)
 - **"In general D is confusing and looks bad - think it needs a big revamp."** Said of every Saves card: phone copy
   against online copy, "not checked online", Backups, three warning bars and four button styles, in a panel at the
