@@ -528,10 +528,10 @@
 "clip": "clips/C1.mp4",
 "clipNote": "Play now, no sign-up. A real first match is won, and the card comes up on Home: +2 energy cans for signing in. After Google the same career carries on. Google's own page is left out, and the sign-in is a pretend one on our test copy. No sound",
 "reply": {
-"state": "Built: play first",
-"text": "Play now is the big gold button and nobody has to sign in. After a first win, a first season or Today's goal, one card offers it, at most once a session and always with Later.\nReasons to sign in: the career is saved and works on any device, 2 energy cans, Knowitball XP earned so far moves over, and 150 XP a day.\nNeeds your yes: every signed-in player starts getting the 150 XP a day when this goes live.\nStill missing for the app stores: a Delete my account button and Apple's own sign-in. The sign-in in the film is a pretend one."
+"state": "Yes, you can play without signing in",
+"text": "On the website, Play now is the big gold button and needs no account. Sign in with Google is the small button under it, for people who want it.\nAfter a first win, a first season or Today's goal, one card offers sign-in, at most once a session and always with Later.\nWhy sign in: the career is saved and works on any device, 2 energy cans, the Knowitball XP earned so far moves over, and 150 XP a day.\nNeeds your yes: every signed-in player starts getting the 150 XP a day when this goes live.\nThe sign-in in the film is a pretend one."
 },
-"again": "2026-12-29T20:15:00.000Z",
+"again": "2026-12-29T20:20:00.000Z",
 "pack": "p02"
 },
 {
@@ -661,8 +661,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Changed",
-"text": "The picture came from our own test copy, where everybody counts as an admin, so real players did not see Test career. One real gap is now closed: a phone that had once opened it could keep opening it. Now only an admin can."
+"state": "Settings overhaul started",
+"text": "You said saves should have their own section with the account settings, and that Settings needs a complete overhaul. I agree. Being designed now: saves and account together in one place, and everything else sorted into a few clear groups. Looks to pick from will show here.\nThe test career only ever opens for admins now."
 },
 "again": null,
 "pack": "p02"
