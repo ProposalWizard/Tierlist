@@ -629,19 +629,21 @@
   "picture": true
  },
  "B6": {
-  "status": "partly",
-  "what": "Four main themes to choose from, plus the first one played small then huge, on the card. Nothing in the game plays them yet.",
-  "differs": "Harry picks first, then the winner goes in",
-  "check": "Card B6, five clips; the map of which moments have music is B6-map.md",
-  "numbers": "All five at -16 LUFS, none clip, tune found in 300 of 302 notes; the eleven sit at -18 to -22",
+  "status": "built",
+  "what": "Under the lights is the game's tune: full on the main menu, calmer on Home, training, shop, garden and casino, with its own version for signing, matchday, finals, trophies, promotion, relegation, retirement and Golden Ball night.",
+  "differs": "Game music is still off until a player switches it on, so most players will not hear it. The match music is unchanged.",
+  "check": "Turn on Game music, restart the game, tap to start. Then sign for a club or play a cup final.",
+  "numbers": "16 new pieces. Music files 6.1 MB before, 12.3 MB after, each loaded only when its moment is near.",
   "files": [
-   "tools/game-music/themekit.py",
-   "tools/game-music/themes.py",
-   "tools/game-music/themes_check.py",
-   "tools/game-music/themes/"
+   "lib/star/musicMoments.ts",
+   "lib/star/gameMusic.ts",
+   "lib/star/loading/introSound.ts",
+   "components/star/useSignedMusic.ts",
+   "public/star/music/",
+   "tools/game-music/moments.py"
   ],
-  "commit": "3aa9d1bc8 (work: 115f96346)",
-  "seen": false
+  "commit": "de8a5a2f9",
+  "seen": true
  },
  "B5": {
   "status": "built",
@@ -799,19 +801,125 @@
   "seen": true,
   "picture": true
  },
+ "1": {
+  "status": "done",
+  "what": "Home player's boots stay flat while he celebrates; the black sole no longer faces you.",
+  "differs": "The bad foot was during the celebration, not after it.",
+  "check": "Home, tap the player.",
+  "numbers": "fist celebration: left toe cap 59° up to 0°, boot roll 20/25° to 0°",
+  "files": [
+   "lib/star/three3d/standing.ts",
+   "tests/star/levelFeet.mts",
+   "scripts/people3d/footRoll.mts"
+  ],
+  "commit": "a98df6e4f",
+  "seen": "clip test page, feet half in frame; not on Home"
+ },
+ "2": {
+  "status": "left",
+  "what": "Go to training still points at the Training tab. Harry chose that on 1 Oct 2026.",
+  "differs": "Nothing changed.",
+  "check": "Harry decides.",
+  "numbers": "",
+  "files": [
+   "components/star/PointerTour.tsx"
+  ],
+  "commit": "",
+  "seen": "read in the code"
+ },
+ "3": {
+  "status": "done",
+  "what": "After signing, Breaking News covers the screen at once: no flash of Home, no jump in his size.",
+  "differs": "",
+  "check": "Sign, skip the scene.",
+  "numbers": "",
+  "files": [
+   "app/star-dev/page.tsx",
+   "components/star/HomeHub.tsx"
+  ],
+  "commit": "cae07a75e",
+  "seen": "not seen running"
+ },
+ "4": {
+  "status": "done",
+  "what": "The name, age and money bar has a solid background on Settings, Investments, Ownership and Sponsors.",
+  "differs": "",
+  "check": "Settings, Career & saves, scroll.",
+  "numbers": "",
+  "files": [
+   "components/star/ui/Screen.tsx"
+  ],
+  "commit": "21fafb053",
+  "seen": "not seen running"
+ },
+ "5": {
+  "status": "done",
+  "what": "Real players are drawn as themselves on team sheets. A real player with no data gets a neutral look.",
+  "differs": "The live game had the same fault: looks were a random pick.",
+  "check": "Team sheet against Man City.",
+  "numbers": "3,404 of 4,959 players have a look; 1,034 from the two photo tables, the rest judged by eye from their portraits",
+  "files": [
+   "lib/star/realLooks.ts",
+   "lib/star/data/playerLooks.json",
+   "scripts/likeness/"
+  ],
+  "commit": "08e976ae6",
+  "seen": "seen on the farewell team sheet, 10 real players"
+ },
+ "6": {
+  "status": "done",
+  "what": "Surnames stay whole everywhere: Van Dijk, not Dijk.",
+  "differs": "",
+  "check": "Farewell list.",
+  "numbers": "16 names tested",
+  "files": [
+   "lib/surname.ts",
+   "tests/star/surname.mts"
+  ],
+  "commit": "92a89e89a",
+  "seen": "seen on the farewell list and team sheet"
+ },
+ "7": {
+  "status": "done",
+  "what": "The no boots line only shows once the Shop is open.",
+  "differs": "",
+  "check": "Home and the line-up before the Shop opens.",
+  "numbers": "",
+  "files": [
+   "components/star/HomeHub.tsx",
+   "components/star/LineupIntro.tsx",
+   "app/star-dev/page.tsx"
+  ],
+  "commit": "cff270a1b",
+  "seen": "not seen running"
+ },
+ "8": {
+  "status": "done",
+  "what": "A club has one strength everywhere: Man City are 85 in the Community Shield and the league.",
+  "differs": "Season 1 shield is harder now.",
+  "check": "Community Shield, season 1.",
+  "numbers": "80 careers: shield wins 76% to 60%; European wins 4.3 to 4.0 a season",
+  "files": [
+   "lib/star/opponentStrength.ts",
+   "scripts/soak/measureOpponents.mts"
+  ],
+  "commit": "42a383c8b",
+  "seen": "tested and measured, not seen running"
+ },
  "M51": {
   "status": "built",
   "what": "From 85 minutes, level or one down, your chance now has a heartbeat and rising crowd, slow motion if it is going in, a huge roar and the commentator's late call, for every player. No banner.",
-  "differs": null,
+  "differs": "Slow motion was seen and measured; the heartbeat, roar and late call need your ears",
   "check": "A match, 85 minutes on, level or one goal down, sound on",
-  "numbers": null,
+  "numbers": "The ball slows to about 3 tenths of its speed just before the goal",
   "files": [
    "lib/star/leoUpdate.ts",
    "lib/star/bigMoment.ts",
    "components/star/CanvasMatch.tsx"
   ],
   "commit": "3dd644ec6",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "M52": {
   "status": "built",
@@ -825,7 +933,8 @@
    "public/sfx/match-post.mp3"
   ],
   "commit": "a2faa80d6",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M54": {
   "status": "built",
@@ -841,7 +950,8 @@
    "lib/star/types.ts"
   ],
   "commit": "7f79d6e02",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M59": {
   "status": "built",
@@ -855,7 +965,8 @@
    "components/star/Casino.tsx"
   ],
   "commit": "46a6776a6",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M58": {
   "status": "built",
@@ -868,34 +979,38 @@
    "lib/adminRegistry.ts"
   ],
   "commit": "4875e23b4",
-  "seen": false
+  "seen": true,
+  "picture": false
  },
  "M60": {
   "status": "built",
   "what": "The five story games on the pitch keep Stop and the story line above the picture and the score below it, so nothing covers the play.",
-  "differs": "Head tennis stays, because headers are back in the game. Only the duel was looked at while running; the other four use the same frame",
+  "differs": "Head tennis stays, because headers are back. Small print beside two score boxes was shortened after the second look",
   "check": "A story with a duel, penalties, head tennis, the charity match or fives",
   "numbers": null,
   "files": [
    "components/star/life/StoryModes.tsx",
    "components/star/life/StoryModes2.tsx"
   ],
-  "commit": "cb2b6175b",
-  "seen": true
+  "commit": "cb2b6175b, da5806394",
+  "seen": true,
+  "picture": true
  },
  "D1": {
   "status": "built",
-  "what": "After your first match the browser is asked, once per device, to keep this game's saves when the phone fills up. If it says no, nothing changes.",
-  "differs": "Not tried on a real phone. The browser decides, not us.",
-  "check": "Nothing to see, except a small box in Firefox after a match",
+  "what": "Saves are now one page, My careers, in three looks on a test page. One tap plays a career. Rare messages share one card. The game keeps today's saves until Harry picks.",
+  "differs": "The game is not switched over. Tapping In my game on the test page tries a look in the real game, on that device only.",
+  "check": "The live account: sign in, Try again, two versions and the other device card.",
   "numbers": null,
   "files": [
-   "lib/star/keepStorage.ts",
-   "lib/star/useMatchMark.ts",
-   "tests/star/keepStorage.mts"
+   "lib/star/myCareers/",
+   "components/star/careers/",
+   "app/star-careers-dev/page.tsx",
+   "components/star/SettingsScreen.tsx",
+   "tests/star/myCareers.mts"
   ],
-  "commit": "122bdfd3",
-  "seen": false
+  "commit": "4f073bdec",
+  "seen": true
  },
  "D2": {
   "status": "built",
@@ -1048,7 +1163,7 @@
  "M2": {
   "status": "built",
   "what": "In a new career the first help line waits until the ball is yours, says less, and an arrow shows which way to pull.",
-  "differs": "Second look: the stamina bar and Power shot button showed through the line; now hidden until it goes",
+  "differs": "Second look: the stamina bar and Power shot button showed through the line; fixed",
   "check": "New career, first chance of the first match",
   "numbers": null,
   "files": [
@@ -1056,21 +1171,23 @@
    "lib/star/pullHint.ts"
   ],
   "commit": "eadb7a750, fd27a584b",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M3": {
   "status": "built",
   "what": "On a computer the match sits on the left and a live map of the whole pitch on the right, with the keys written under it. Phones are unchanged.",
   "differs": null,
   "check": "Play a match on a computer, window wider than a phone",
-  "numbers": "Match picture on a phone: 366 of 390 wide, as before",
+  "numbers": "On a computer the match is 384 wide and the map 815",
   "files": [
    "components/star/PcMatchLayout.tsx",
    "lib/star/pcMatch.ts",
    "components/star/ElevenRadar.tsx"
   ],
   "commit": "c486dd261",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "M7": {
   "status": "built",
@@ -1083,7 +1200,8 @@
    "lib/star/energyForecast.ts"
   ],
   "commit": "953621582, fd27a584b",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M8": {
   "status": "built",
@@ -1096,7 +1214,8 @@
    "lib/star/halfTime.ts"
   ],
   "commit": "6402a7c4c",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M9": {
   "status": "built",
@@ -1109,19 +1228,21 @@
    "lib/star/subBoard.ts"
   ],
   "commit": "b4c5b52ae",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M34": {
   "status": "built",
-  "what": "On your first chance as captain one clear box says how to order a run and a lay-off, once. After that a small line only confirms your orders.",
-  "differs": "Second look: the box never appeared for anybody, because the game marked it as seen before kick-off; fixed",
+  "what": "Your first chance as captain shows one clear box: drag a team-mate and he runs, tap him for a lay-off. Once only. After that a small line just confirms your orders.",
+  "differs": "Second look: nobody ever saw the box, because the game ticked it off before kick-off; fixed",
   "check": "As a new captain, the first chance from open play",
   "numbers": null,
   "files": [
    "components/star/CanvasMatch.tsx"
   ],
   "commit": "4149d9925, 590b1cac0",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "M42": {
   "status": "built",
@@ -1134,7 +1255,8 @@
    "lib/star/airborneChance.ts"
   ],
   "commit": "ea8e3a4c6",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M43": {
   "status": "built",
@@ -1147,7 +1269,8 @@
    "lib/star/mikeyPopups.ts"
   ],
   "commit": "e67964ce5",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M55": {
   "status": "built",
@@ -1160,7 +1283,8 @@
    "lib/star/secondLeg.ts"
   ],
   "commit": "2a434c112",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M25": {
   "status": "built",
@@ -1347,6 +1471,22 @@
   "seen": true,
   "picture": true
  },
+ "E1": {
+  "what": "Phones on Low 3D quality show your real 3D player on the main menu, made once and kept. While a slow phone makes it, or with no 3D, the flat man wears your skin, hair and drawn face.",
+  "differs": "Not timed on a real old phone. A computer drawing 3D without its graphics chip keeps the flat man, because making the picture froze its menu.",
+  "check": "Settings, 3D quality Low, then the main menu: first the flat man, then your real player.",
+  "numbers": "No graphics chip, busy test machine: made in 17 to 41 seconds with two freezes of about 15 seconds. After a refresh the kept picture shows at once.",
+  "files": [
+   "components/star/menu/MenuPlayer.tsx",
+   "lib/star/menu/menuPlayerTry.ts",
+   "tests/star/mainMenu.mts",
+   "brain/fact/FACT-UI-060.md"
+  ],
+  "seen": true,
+  "status": "built",
+  "commit": "7b45d411e a4c2758f4 65b6f88a7",
+  "picture": true
+ },
  "cookies": [],
  "origins": [],
  "M56": {
@@ -1387,7 +1527,8 @@
   "numbers": null,
   "files": [],
   "commit": null,
-  "seen": false
+  "seen": false,
+  "picture": false
  },
  "M66": {
   "status": "built",
@@ -1401,27 +1542,29 @@
    "components/star/UpdatesPanel.tsx"
   ],
   "commit": "29d46f3e0",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M67": {
   "status": "built",
   "what": "About 1 chance in 10 in open play is copied from a real match, for every position. On for everyone, and both switches are gone.",
-  "differs": "On already on the Harry branch: play three matches before it goes live. The spare Chances switch went too.",
+  "differs": "Second look: in 9 of 100 the picture lost the ball; fixed with the usual smooth camera. Play three matches before it goes live",
   "check": "Play a match; or add ?realmoments=every to the game's address",
-  "numbers": "Striker 6.7% to 10.1% of open-play chances, winger 4.0% to 10.1%",
+  "numbers": "Striker 6.7% to 10.1% of open-play chances, winger 4.0% to 10.1%. Ball lost over 0.3 s: 8.9% to 0%",
   "files": [
    "lib/star/fhr/realMomentHighlights.ts",
    "lib/star/fhr/realMomentToggle.ts",
    "lib/star/fhr/preloadRealMoments.ts",
    "app/api/star/real-moments/route.ts"
   ],
-  "commit": "4d787c6bf",
-  "seen": false
+  "commit": "4d787c6bf, ff1c6298f, 5d0b3f358",
+  "seen": true,
+  "picture": true
  },
  "M62": {
   "status": "built",
-  "what": "Four match test pages are deleted because their ideas are in the game: Leo's Oct 13 update, Dribble on a stick, PC match and Shootout habits. Six stay.",
-  "differs": "Leo was not asked first, and two of the four were Leo's. The Oct 13 switches are still in Settings, Updates",
+  "what": "Four match test pages whose ideas are in the game are deleted: Leo's Oct 13 update, Dribble on a stick, PC match, Shootout habits. Six stay.",
+  "differs": "Nobody asked Leo first; two of the four were Leo's. The Oct 13 switches are still in Settings, Updates",
   "check": "Admin menu, Match tests: six pages",
   "numbers": "11 pages to 6 (Five-a-side went with M58)",
   "files": [
@@ -1429,12 +1572,13 @@
    "lib/adminGuides.ts"
   ],
   "commit": "b525db32a",
-  "seen": false
+  "seen": true,
+  "picture": false
  },
  "M63": {
   "status": "built",
-  "what": "Every check on the card that was red is green again. Two were real faults and are fixed; the others followed the game or ran too slowly. Rule: nothing goes live while one is red.",
-  "differs": "Seven men in four of your long-shot drawings moved, at most 2.7 metres: please look",
+  "what": "Every red check on the card is green. Two were real faults, now fixed; the rest were out of date or too slow. New rule: nothing goes live while one is red.",
+  "differs": "Seven men moved in four of your long-shot drawings, at most 2.7 metres: please look",
   "check": "The before and after picture of the four drawings",
   "numbers": "Long-shot faults 36 in 300 to 9. Simulated passes forward 49% to 51% in the worst match. Two checks: about an hour to 49 seconds, 38 minutes to 5",
   "files": [
@@ -1444,7 +1588,21 @@
    "tests/star/README.md"
   ],
   "commit": "a3d437f0a",
-  "seen": true
+  "seen": true,
+  "picture": false
+ },
+ "A1": {
+  "what": "On a phone the lock page's join button now stays inside its margins; its words shrink slightly on narrow phones. The launch switch was not touched.",
+  "differs": "Nothing put live: that and the launch switch are Harry's.",
+  "check": "The lock page on a phone: the green join button lines up with the box above it.",
+  "numbers": "Before: 11 px past the margin. After: 0 (button and box both 16 to 374 px on a 390 px phone, measured again on the finished game).",
+  "files": [
+   "components/home/home.css"
+  ],
+  "seen": true,
+  "status": "built",
+  "commit": "e0d8abfba",
+  "picture": true
  },
  "M44": {
   "status": "built",
@@ -1830,35 +1988,6 @@
   ],
   "commit": "b192b49b, 44232f81",
   "seen": true,
-  "picture": true
- },
- "A1": {
-  "what": "On a phone the lock page's join button now stays inside its margins; its words shrink slightly on narrow phones. The launch switch was not touched.",
-  "differs": "Nothing put live: that and the launch switch are Harry's.",
-  "check": "The lock page on a phone: the green join button lines up with the box above it.",
-  "numbers": "Before: 11 px past the margin. After: 0 (button and box both 16 to 374 px on a 390 px phone, measured again on the finished game).",
-  "files": [
-   "components/home/home.css"
-  ],
-  "seen": true,
-  "status": "built",
-  "commit": "e0d8abfba",
-  "picture": true
- },
- "E1": {
-  "what": "Phones on Low 3D quality show your real 3D player on the main menu, made once and kept. While a slow phone makes it, or with no 3D, the flat man wears your skin, hair and drawn face.",
-  "differs": "Not timed on a real old phone. A computer drawing 3D without its graphics chip keeps the flat man, because making the picture froze its menu.",
-  "check": "Settings, 3D quality Low, then the main menu: first the flat man, then your real player.",
-  "numbers": "No graphics chip, busy test machine: made in 17 to 41 seconds with two freezes of about 15 seconds. After a refresh the kept picture shows at once.",
-  "files": [
-   "components/star/menu/MenuPlayer.tsx",
-   "lib/star/menu/menuPlayerTry.ts",
-   "tests/star/mainMenu.mts",
-   "brain/fact/FACT-UI-060.md"
-  ],
-  "seen": true,
-  "status": "built",
-  "commit": "7b45d411e a4c2758f4 65b6f88a7",
   "picture": true
  },
  "E2": {
