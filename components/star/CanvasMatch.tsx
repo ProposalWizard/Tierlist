@@ -90,7 +90,7 @@ import { playLateGoalCall, preloadLateGoalCalls } from "@/lib/star/lateCommentar
 import { finaliseMatch, liveRating, regressForMinutes, fairRating } from "@/lib/star/matchStats";
 import { goalZone, passGrade, missKind } from "@/lib/star/chanceRating";
 import { runStretch } from "@/lib/star/stretchRun";
-import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLOOR, type HookReason } from "@/lib/star/selection";
+import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, TIRED_WARNING_FROM, type HookReason } from "@/lib/star/selection";
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
 import SecondLegLine from "./SecondLegLine";
@@ -2677,13 +2677,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setPause({ cta: "Watch the rest", onContinue: () => { setSubBoard(null); setPause(null); } });
   }, [log]);
   // …and one warning line first, when your energy drops to where it can happen.
-  const tiredFloor = subOnRef.current ? SUB_TIRED_FROM : HOOK_LEGS_FLOOR;
   useEffect(() => {
-    if (liveEnergy >= tiredFloor + 15) tiredWarnedRef.current = false;
-    if (!matchMode || phase !== "feed" || farewell || youAreOff || neverHookedRef.current || tiredWarnedRef.current || liveEnergy >= tiredFloor || matchMinute <= 0) return;
+    if (liveEnergy >= TIRED_WARNING_FROM + 15) tiredWarnedRef.current = false;
+    if (!matchMode || phase !== "feed" || farewell || youAreOff || neverHookedRef.current || tiredWarnedRef.current || liveEnergy >= TIRED_WARNING_FROM || matchMinute <= 0) return;
     if (matchMinute >= (hookedAtRef.current ?? Infinity)) return;
     tiredWarnedRef.current = true;
-    setLog(l => [...l, logLine(tiredWarning(tiredFloor, energyModeRef.current), "warn", matchMinuteRef.current)]);
+    setLog(l => [...l, logLine(tiredWarning(TIRED_WARNING_FROM, energyModeRef.current), "warn", matchMinuteRef.current)]);
   }, [liveEnergy, phase, matchMinute]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Other scores, revealed as the clock passes each goal (item 35) ──
