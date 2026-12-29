@@ -1751,7 +1751,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: [
       "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button for the switch.",
-      "The page people land on: shared, at once, in the same table (rows home_page_coming_soon and home_page_closed_beta; no row = today's page).",
+      "The page people land on: shared, at once, in the same table (rows home_page_coming_soon and home_page_closed_beta; no row = The trailer in Coming soon, One kick in Closed beta).",
       "App links: shared, saved by \"Save app links\", in the same table (rows app_link_app_store and app_link_steam).",
       "The numbers are only read, never saved. In Supabase they are in star_careers (updated_at), beta_queue and beta_signups, and in one row in the view launch_numbers once supabase/migrations/launch_numbers.sql is run.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",

@@ -14,6 +14,7 @@ import {
 } from "@/lib/star/visionRound";
 import { VISION_SCENE, VisionClock, VisionCredit, VisionRings, visionRings, type VisionRing } from "./visionMarks";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { shownSkill } from "@/lib/star/rating";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
 import { ensureTrainingLevels } from "@/lib/star/trainingLevelStore";
 import { mulberry32 } from "@/lib/star/season";
@@ -90,6 +91,8 @@ interface Props {
   skill: keyof Skills;
   /** Your club's colour, to light the drill like the Home screens. */
   glow?: string;
+  /** Its "How it works" card is open: the drill holds still until it is closed (M28). */
+  waiting?: boolean;
   /** Which of the skill's 90 training levels is being played (lib/star/trainingLevels.ts). */
   trainingLevel: number;
   /** The career's stars on this skill's levels: the end screen then shows what
@@ -187,6 +190,8 @@ const SKILL_LOOK: Record<keyof Skills, { icon: string; label: string; accent: st
   aerial: { icon: "🤸", label: "Aerial", accent: "#2dd4bf" },
 };
 
+/** The "How it works" card is over the drill: nothing may start, move or run out until it is closed. */
+const DrillWaiting = createContext(false);
 const DrillLook = createContext<{ skill: keyof Skills; glow: string }>({ skill: "pace", glow: "#2F6F4E" });
 
 function Shell({
@@ -606,6 +611,10 @@ function StrikeDrill({
     attempt(ok);
   }, [attempt]);
 
+  // Held on its first picture while the "How it works" card is over it.
+  const waiting = useContext(DrillWaiting), parentFrame = useContext(EngineFrameContext);
+  const waitFrame = useMemo((): EngineFrameObserver | null => (waiting ? { onFrame: () => {}, ...parentFrame, hold: true, holdPaint: true } : parentFrame), [waiting, parentFrame]);
+
   // Your Aerial rides on the kick skills, so the strike screen can show your jump.
   const kickSkills = useMemo(() => ({ power: skills.power, technique: skills.technique, aerial: skills.aerial }), [skills.power, skills.technique, skills.aerial]);
   const instruction = kind === "aerial"
@@ -621,6 +630,7 @@ function StrikeDrill({
       <div className="relative">
         {/* Stays up after the last try: the stars come 0.85 s later, the match's next chance 1.6 s later.
             (It used to go at once, and the word for your best kick flashed over an empty page.) */}
+        <EngineFrameContext.Provider value={waitFrame}>
         <EngineFeature
           openOn={openOn}
           onChanceResolved={onChanceResolved}
@@ -632,6 +642,7 @@ function StrikeDrill({
           seed={seedRef.current}
           scene={view.openGoal ? { ...DRILL_SCENE.power, keeper: false } : DRILL_SCENE[kind]}
         />
+        </EngineFrameContext.Provider>
         {brief && (
           // Bottom-left, on the grass (Mikey's phone test, 17 Nov 2026: at the top
           // it sat over the goal, then over "Where do you strike it?").
@@ -657,6 +668,7 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
   const { results, attempt } = useTries(onFinish);
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null);
   const [runKey, setRunKey] = useState(0);
+  const waiting = useContext(DrillWaiting);
   const cfg = override ?? levelConfig("pace", trainingLevel);
   // The drill's chaser count, in the real run's waves of up to `waveMax`.
   const waveSizes = useMemo(() => {
@@ -688,6 +700,7 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
         <FirstPersonDribble
           key={runKey}
           embedded
+          hold={waiting}
           seed={levelSeedOf("pace", trainingLevel, cfg)}
           pace={cfg.runPace}
           oppStrength={cfg.oppStrength}
@@ -790,6 +803,20 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
 
   // The countdown (and so the clock) only runs while the pitch is on screen.
   const onScreen = useMostlyOnScreen(mineRef);
+  // The "How it works" card is up: no countdown, no clock, and the picture is
+  // covered (you may not study it). The clocks carry on where they stopped.
+  const waiting = useContext(DrillWaiting);
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
+  useEffect(() => {
+    if (!waiting) return;
+    const from = performance.now();
+    return () => {
+      const gone = performance.now() - from;
+      goAtRef.current += gone;
+      if (pullAtRef.current !== null) pullAtRef.current += gone;
+    };
+  }, [waiting]);
 
   // A fresh try: the countdown again, nothing answered.
   useEffect(() => {
@@ -809,7 +836,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
 
   // 3, 2, 1 a beat apart, then GO: the picture and the clock start together.
   useEffect(() => {
-    if (phase !== "count" || !pic || !onScreen) return;
+    if (phase !== "count" || !pic || !onScreen || waiting) return;
     const t = window.setTimeout(() => {
       if (count > 1) setCount(count - 1);
       else {
@@ -818,7 +845,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
       }
     }, 650);
     return () => window.clearTimeout(t);
-  }, [phase, count, pic, onScreen]);
+  }, [phase, count, pic, onScreen, waiting]);
 
   /** Ring the right man (and the wrong man you picked) where the match drew them. */
   const ringMen = useCallback((picked: number | null) => {
@@ -855,7 +882,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      if (phaseRef.current !== "play") return;
+      if (phaseRef.current !== "play" || waitingRef.current) return;
       const now = performance.now();
       const p = picRef.current;
       if (!p) return;
@@ -876,7 +903,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
   // The match's own frames: where everyone is drawn, and (kick levels) the
   // moment your pull starts (the aim arrow appears) and is let go.
   const observer = useMemo((): EngineFrameObserver => ({
-    hold,
+    hold: hold || waiting,
     attach: (wrap) => { pitchRef.current = wrap; },
     onFrame: (f) => {
       frameRef.current = f;
@@ -885,7 +912,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
       if (f.aim && picRef.current) aimedRef.current = aimedMan(picRef.current, { x: f.aim.to.x - f.aim.from.x, y: f.aim.to.y - f.aim.from.y });
       if (letGoAtRef.current === null && f.phase !== "aim") letGoAtRef.current = performance.now();
     },
-  }), [hold, cfg.kick]);
+  }), [hold, waiting, cfg.kick]);
 
   // The picture for this try, as the engine's Scenario. Kept, so what the
   // engine does to it (who took the ball, offside) can be read back.
@@ -992,6 +1019,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
             <div className="mt-3 text-base font-black text-emerald-300">{cfg.kick ? "Who gets the pass? Kick it to him" : "Who gets the pass?"}</div>
           </div>
         )}
+        {waiting && phase === "play" && <div className="absolute inset-0 z-40 bg-gray-950" />}
         {verdict && <Flash text={verdict.word} good={verdict.ok} />}
       </div>
       {real && pic && <VisionCredit pic={pic} told={phase === "result"} />}
@@ -1012,7 +1040,8 @@ function PointBar({ levelStars, trainingLevel, stars, skills }: { levelStars: nu
   const frames = useMemo(() => {
     const before = { skills, trainingStars: { [skill]: levelStars } } as unknown as CareerState;
     const after = applyLevelResult(before, skill, trainingLevel, stars).career;
-    const from = Math.round(skills[skill]), gained = Math.round(after.skills[skill]) - from;
+    // The number Training and Skills show you (shownSkill), not the raw one behind it.
+    const from = Math.round(shownSkill(skills[skill])), gained = Math.round(shownSkill(after.skills[skill])) - from;
     const bar = (c: CareerState) => Math.max(3, nextPoint(totalStars(starsOf(c, skill))) * 100);
     const each = Math.min(420, 1300 / Math.max(1, gained));
     const out: { value: number; bar: number; glide: number; ms: number }[] = [{ value: from, bar: bar(before), glide: 0, ms: 700 }];
@@ -1091,7 +1120,7 @@ export default function TrainingMinigame(props: Props) {
     <DrillLook.Provider value={{ skill: props.skill, glow: props.glow ?? "#2F6F4E" }}>
       <KitStyles />
       <style>{`@keyframes kib-pop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}.kib-pop{animation:kib-pop 420ms cubic-bezier(.2,.9,.25,1) both}`}</style>
-      <TrainingMinigameInner {...props} />
+      <DrillWaiting.Provider value={!!props.waiting}><TrainingMinigameInner {...props} /></DrillWaiting.Provider>
     </DrillLook.Provider>
   );
 }
