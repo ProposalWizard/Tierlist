@@ -183,4 +183,4 @@
 .yc-cut[data-ready] { opacity: 1; } .yc-cut > canvas { display: block; height: 100%; width: auto; }
 
 /* where he stands in the careers row (YouPicture.tsx) */
-.kst-mine { --you-tall: 168%; --you-top: -5%; --you-x: 74%; }
+:is(.kst-mine, .kst-lead) { --you-tall: 160%; --you-top: -4%; --you-x: 76%; }

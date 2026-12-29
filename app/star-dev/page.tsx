@@ -2839,6 +2839,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setContractOfferReason(null);
     setInvestmentsEntry(null);
     setUnlockedAchievements([]);
+    setOffMatchAch(null); setMatchToasts([]); // the other career's pop-ups are not this one's
     setEarnPops([]);
     prevCareerRef.current = null;
     setRatingChange(null);
