@@ -66,7 +66,7 @@ export default function GoalRecreate3Dv2({ goalIndex, take, match: given, live =
     const match = given ?? readMatch();
     const goal = match.goals[Math.max(0, Math.min(match.goals.length - 1, goalIndex))];
     if (!goal) { setStatus("no goals in this match"); return; }
-    const plan: GoalPlan = planGoal(goal, { seed: 1 });
+    const plan: GoalPlan = planGoal(goal, { seed: 1, clearOfKeeper: live });
     const hasAssist = plan.actors.some((a) => a.id === "assist");
     const C = cutsOf(plan, hasAssist);
     const gk = Array.from(goal.scorerName + goal.minute).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 97;
