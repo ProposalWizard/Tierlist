@@ -18,7 +18,7 @@ function outside(far: number, mid: number, a: string, b: string, c: string, near
 /** Blocks and jars are the same everywhere, so they are one set of pictures. */
 const SAME = new Set(["crate", "block", "jar", "shelf", "cloud0", "cloud1", "cloud2"]);
 /** Which places have pictures. A place that is not here is still drawn the old way. */
-const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number; /** the colour its clouds are */ tint?: string; /** how far what only decorates steps back into the shade, so what matters stands out: near strip and middle strip, then what grows on the ground */ shade?: [string, string, string] }>> = {
+export const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number; /** the colour its clouds are */ tint?: string; /** how far what only decorates steps back into the shade, so what matters stands out: near strip and middle strip, then what grows on the ground */ shade?: [string, string, string] }>> = {
   /* The clean garden (29 Dec 2026): Mikey's own picture far off, then two rows of plain hills (tools/mb/art/clean.py, clean_plants.py). */
   plot: { clouds: 3, plants: [["sunflower", 2], ["toadstools", 2], ["daisies", 3], ["bush", 2]],
     back: [{ f: "far", z: -64, w: 94.5, h: 26.5, y: -7.5, flip: true, under: "#7fcf86" }, { f: "mid", z: -40, w: 64, h: 16, y: -9.5, under: "#4fbf6e" }, { f: "near", z: -22, w: 42, h: 6.56, y: -6.6, under: "#38ad52" }] },

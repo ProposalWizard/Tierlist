@@ -19,7 +19,7 @@
  */
 import { Make, type Level } from "./make";
 export interface WorldInfo { name: string; sub: string; first: number }
-export const WORLDS: WorldInfo[] = [{ name: "The Kitchen Garden", sub: "World 1", first: 16 }, { name: "Ember Mountain", sub: "World 2", first: 24 }];
+export const WORLDS: WorldInfo[] = [{ name: "The Kitchen Garden", sub: "World 1", first: 16 }, { name: "Ember Mountain", sub: "World 2", first: 24 }, { name: "The Sunny Isles", sub: "World 3", first: 32 }, { name: "The Snow Peaks", sub: "World 4", first: 40 }, { name: "The Night Carnival", sub: "World 5", first: 48 }, { name: "The Steam Works", sub: "World 6", first: 56 }, { name: "Cake Mountain", sub: "World 7", first: 64 }, { name: "The Dragon's Back", sub: "World 8", first: 72 }];
 
 /* ── Pieces with more than one way through (27 Dec 2026) ── */
 interface Extra { roof?: number; /** what waits on top */ pots?: string; foe?: "chick" | "burr" | "dozer" | "cinder" | "toad"; /** steam in the tunnel: [where, when] */ burn?: [number, number][]; /** no lantern at the end */ dim?: boolean }
@@ -171,4 +171,4 @@ function nest() {
   a = m.land(20, 5); m.roof(a, a + 20, 37).box(a + 18, 5, 2, 20).row(a + 2, 8, "=====").row(a + 9, 11, "ccccc").row(a + 3, 14, "=====").swing(a + 8, 25, 7, 3).row(a + 10, 16, "=====").row(a + 3, 19, "ccccc").row(a + 9, 22, "ccccc").row(a + 14, 24, "====").row(a, 25, "===").seed(a + 1, 26).tide(a, 5, 18, 17, 20, { x: a + 4, y: 8, w: 14, h: 6 }); a = m.land(12, 25); m.roof(a, a + 12, 36).lamp(a + 3, 25).row(a + 6, 28, "BWB");
   a = m.land(2, 25); m.roof(a, a + 2, 31).box(a, 25, 2, 6, "E"); a = m.land(30, 18); m.row(a + 6, 21, "===").row(a + 21, 21, "==="); m.boss = { shut: true, a, b: a + 30, y: 18, hops: false, kind: "teapot", hp: 6, name: "Pilfer's Teapot" }; const g = m.land(2, 18); m.box(g, 18, 2, 14, "G"); a = m.land(30, 18); m.wind(a + 2, 18, 3, 9).row(a + 7, 24, "cc").swing(a + 9, 35, 7.6, 2.6).row(a + 12, 25, "cc").foe("wasp", a + 13, a + 17, 29, { amp: 2 }).bell(a + 19, 18); m.extra = { air: "high" }; m.mood("fire", 0, 0, 100, 40); return m.done(31, "Pilfer's Peak", "hearth");
 }
-export const WORLD_PLACES = (): Level[] => [peas(), sprinkler(), under(), beanpole(), hill(), butt(), compost(), shed(), grate(), kettle(), logs(), bellows(), chimney(), ash(), mantel(), nest()];
+export const WORLD_PLACES = (): Level[] => [peas(), sprinkler(), under(), beanpole(), hill(), butt(), compost(), shed(), grate(), kettle(), logs(), bellows(), chimney(), ash(), mantel(), nest(), ...Array.from({ length: 48 }, () => peas())];
