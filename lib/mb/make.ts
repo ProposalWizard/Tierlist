@@ -2,6 +2,8 @@
 import { SLOPE, type Air } from "./sim";
 export type Theme = "meadow" | "cave" | "tree" | "dusk" | "frost" | "night" | "pond" | "plot" | "roots" | "shed" | "hearth" | "flue" | "sands" | "reef" | "snow" | "ice" | "fair" | "tent" | "brass" | "pipes" | "cake" | "truffle" | "dragon" | "keep";
 /** Places with a wall behind them instead of a sky. */ export const ROOMS = new Set<Theme>(["roots", "shed", "flue", "reef", "ice", "tent", "pipes", "truffle", "keep"]);
+/** Which world's machines a place uses: what slams down, rolls, swings (tools/mb/art/gear.py). "" = the garden's and Ember Mountain's. */
+export const gearOf = (theme: string) => { const n = [["sands", "reef"], ["snow", "ice"], ["fair", "tent"], ["brass", "pipes"], ["cake", "truffle"], ["dragon", "keep"]].findIndex((q) => q.includes(theme)); return n < 0 ? "" : `gear${n + 3}`; };
 /** Places whose creatures, jets and pits are fire and black stone. */ export const FIERY = new Set<string>(["hearth", "flue", "dragon", "keep"]);
 export interface Foe { kind: "dozer" | "drip" | "burr" | "moth" | "toad" | "pill" | "fin" | "jelly" | "mole" | "wasp" | "spider" | "chick" | "cinder" | "spud" | "spark" | "goon"; /** the ground under a pill bug, four a tile, so it can roll over hills */ ys?: number[]; a: number; b: number; y: number; speed: number; phase: number; amp: number; face: 1 | -1 }
 export interface Lift { x: number; y: number; n: number; dx: number; dy: number; every: number; phase: number; /** on a water wheel: x, y is the hub and r how far out */ r?: number }

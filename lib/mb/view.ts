@@ -8,6 +8,7 @@
  */
 import * as THREE from "three"; import type { Hero } from "./who";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { gearOf } from "./make";
 import { bossMesh, bugMesh, SOFT, WET, elbows, hero, type Body, type Boss, type Bug } from "./cast";
 import { at, ball, C, clay, damp, fade, merge, noise, outline, paint, petal, rnd, rod, spin, surfaces, U, WALKS, nobody } from "./clay";
 import { cloudArt, mix } from "./ink"; import { SEEN_AS, blockPaint, blockShape, cloudPics, dimmed, hung, jarPaint, jarShape, pic, pictured, shelves } from "./art";
@@ -142,7 +143,7 @@ export class View {
     lv.seeds.forEach((s) => { const g = new THREE.Group(), m = new THREE.Mesh(T("seed"), S({ ...SOFT, roughness: 0.14, emissive: "#ffb020", emissiveIntensity: 0.22 })); g.add(m); g.position.set(s.x + 0.5, s.y + 0.5, 0); this.world.add(g); this.seeds.push(g); });
     yield; lv.lamps.forEach((l) => { const g = new THREE.Group(), m = S({ color: "#fff1c0", emissive: "#ffb040", emissiveIntensity: 0, roughness: 0.4 }), post = new THREE.Mesh(T("lamp"), S({ ...SOFT, roughness: 0.2 })); post.castShadow = true; const b = new THREE.Mesh(T("lamp.glass"), m); g.add(post, b); g.position.set(l.x, l.y, 0); this.world.add(g); this.lamps.push({ g, m }); });
     { const g = new THREE.Group(), f = new THREE.Mesh(T("goal"), S(SOFT)), lf = new THREE.Mesh(T("goal.leaf"), S({ ...SOFT, side: THREE.DoubleSide, color: C(L.leaf[1]) })); f.castShadow = lf.castShadow = true; const b = new THREE.Group(); b.position.set(0, lv.goal.tall ? BELL_TOP + 1.3 : 4.2, -0.5); if (lv.goal.tall) f.scale.y = lf.scale.y = (BELL_TOP + 1.3) / 4.2; const q = new THREE.Mesh(T("bell"), S({ metalness: 0.4, roughness: 0.14, rim: 0.3, emissive: "#a05a00", emissiveIntensity: 0.15 })); q.castShadow = true; b.add(q); g.add(f, lf, b); g.position.set(lv.goal.x, lv.goal.y, 0); this.world.add(g); this.bell = b; }
-    yield; for (const f of lv.foes) { yield; const q = bugMesh(f.kind, ember(f.kind === "goon" ? "" : lv.theme)); if (ember(lv.theme)) outline(q.g, 0.05, EDGE); else outline(q.g, 0.034); this.world.add(q.g); this.foes.push(q); }
+    yield; for (const f of lv.foes) { yield; const q = bugMesh(f.kind, ember(f.kind === "goon" ? "" : lv.theme), gearOf(lv.theme)); if (ember(lv.theme)) outline(q.g, 0.05, EDGE); else outline(q.g, 0.034); this.world.add(q.g); this.foes.push(q); }
     yield; lv.lifts.forEach((l, li) => { const g = new THREE.Group(), n = l.n < 3 ? 2 : 3, m = new THREE.Mesh(T(`raft${n}`), S(SOFT)), q = new THREE.Mesh(T(`raft${n}.petal`), S({ ...SOFT, color: C(L.flower[li % 2 ? 0 : 3]) })); for (const o of [m, q]) { o.scale.x = l.n / n; o.castShadow = o.receiveShadow = true; g.add(o); } this.world.add(g); this.lifts.push(g); }); if (lv.boss) { this.boss = bossMesh(lv.boss.kind); outline(this.boss.g, 0.05); this.world.add(this.boss.g); }
     // Water wheels: one hub and its spokes for each set of platforms.
     const hubs = new Map<string, { x: number; y: number; r: number; k: number; every: number }>(); for (const l of lv.lifts) if (l.r) { const k = `${l.x},${l.y}`, h = hubs.get(k); if (h) h.k++; else hubs.set(k, { x: l.x, y: l.y, r: l.r, k: 1, every: l.every }); }
