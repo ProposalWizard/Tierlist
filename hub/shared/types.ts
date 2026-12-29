@@ -22,6 +22,8 @@ export interface Version {
   sheetId: string | null; note: string | null;
   seconds: number | null; width: number | null; height: number | null; by: string; via: Via; label: string | null; at: number;
   approvedBy: string | null; approvedAt: number | null; approvedVia: string | null;
+  /** The secret half of this version's share link, when it has one. */
+  share?: string | null;
 }
 export interface FileRow {
   id: string; key: string; name: string; type: string; bytes: number | null; kind: "video" | "image" | "audio" | "doc" | "other";

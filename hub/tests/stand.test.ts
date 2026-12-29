@@ -136,7 +136,7 @@ describe("the videos that were here before there was a stage Ready", () => {
     const n = MIGRATIONS.findIndex((m) => /SET stage='ready'/.test(m)); expect(n).toBeGreaterThan(3); const { w, make, send, yes, note, stage } = start();
     const film = make("No film here", { stage: "review" }).id, done = make("With its yes").id, look = make("Not looked at").id, newer = make("A newer one came in").id, idea = make("An idea").id; for (const id of [done, look, newer]) send(id); yes(done); yes(newer); send(newer); note(look);
     // As it was before this step: everything that was finished stood at Review.
-    w.db.run("UPDATE videos SET stage='review' WHERE stage='ready'"); w.db.run("DROP INDEX videosPartOf"); w.db.run("ALTER TABLE videos DROP COLUMN partOf"); w.db.run("UPDATE meta SET value=? WHERE key='schema'", String(n)); migrate(w.db);
+    w.db.run("UPDATE videos SET stage='review' WHERE stage='ready'"); w.db.run("DROP INDEX videosPartOf"); w.db.run("ALTER TABLE videos DROP COLUMN partOf"); w.db.run("ALTER TABLE versions DROP COLUMN share"); w.db.run("UPDATE meta SET value=? WHERE key='schema'", String(n)); migrate(w.db);
     expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]); migrate(w.db); expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]);
     const empty = memoryDb(); migrate(empty); expect(empty.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]);
   });

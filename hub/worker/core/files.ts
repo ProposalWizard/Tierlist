@@ -1,4 +1,5 @@
 /** Files and versions: who uploaded what, and which cut is approved. */
+import { same, token } from "../lib/secret";
 import { saySeconds, sayTime } from "../../shared/page";
 import { addDays, clip, midWhen, niceDay } from "../../shared/time";
 import type * as T from "../../shared/types";
@@ -188,6 +189,17 @@ export const fileRules = {
     c.db.run("UPDATE versions SET approvedBy=NULL, approvedAt=NULL, approvedVia=NULL WHERE id=?", r.id); syncApproved(c, r.videoId);
     const v = c.t.videos.get(r.videoId)!; if (v.stage === "ready" && !v.approvedVersionId) setStage(c, v, "review", true); c.event("version_unapproved", { videoId: v.id, text: `${label(v)}, version ${r.n}` }); c.touch("videos", "posts"); return { ok: true };
   }),
+  /** A link anyone can open to watch and download this version, and nothing else. Only a person on the site makes or ends one. */
+  "version.share": action(z.object({ id: zId, on: z.boolean() }).strict(), { site: true }, (c, a) => {
+    const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
+    const share = a.on ? (r.share ?? token(16)) : null; if (share !== (r.share ?? null)) { c.t.versions.patch(r.id, { share }); c.touch("videos"); } return { share };
+  }),
+  /** What a share link's page may know. Only the hub's own server asks, for whoever holds the link. */
+  "share.look": query(["videos", "files"], z.object({ id: zId, share: z.string().min(16).max(64) }).strict(), (c, a) => {
+    const r = c.t.versions.get(a.id), v = r && c.t.videos.get(r.videoId); if (!r?.share || !same(r.share, a.share) || !v || v.archivedAt) return null;
+    const ready = (id: string | null) => { const f = id ? c.t.files.get(id) : null; return f && f.state === "ready" ? f : null; };
+    return { title: v.title, n: r.n, poster: ready(r.posterId)?.key ?? null, files: r.files.flatMap((id) => ready(id) ?? []).map((f) => ({ key: f.key, kind: f.kind, name: f.name })) };
+  }, { hub: true, fresh: true }),
   "version.note": action(z.object({ id: zId, note: zMaybe(1000) }).strict(), {}, (c, a) => { if (!c.t.versions.get(a.id)) throw oops("gone", "That version is gone."); c.t.versions.patch(a.id, { note: a.note ?? "" }); c.touch("videos", "files"); return { ok: true }; }),
   "version.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is already gone.");

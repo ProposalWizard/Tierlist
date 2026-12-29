@@ -128,4 +128,7 @@ UPDATE videos SET stage='ready' WHERE stage='review' AND (latestVersionId IS NUL
 ALTER TABLE videos ADD COLUMN partOf TEXT;
 CREATE INDEX videosPartOf ON videos (partOf) WHERE partOf IS NOT NULL;
 `,
+  /* 7: a link that lets anyone holding it watch and download one version, without the hub. Empty means there is none. */ `
+ALTER TABLE versions ADD COLUMN share TEXT;
+`,
 ];
