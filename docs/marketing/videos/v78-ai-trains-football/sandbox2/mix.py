@@ -105,6 +105,7 @@ for s in seg:
     if hud.get('lightsT') is not None: put(whoosh(.8), t + hud['lightsT'], .16); put(S['level-up'], t + hud['lightsT'] + .8, .4)
     for z in s.get('sfx', []): put(S[z[0]], t + z[1], z[2])
     t += s['secs']
+    if s['o'].get('cutsound'): e_ = int(t * SR); k_ = int(.06 * SR); mix[e_ - k_:e_] *= np.linspace(1, 0, k_, dtype=np.float32)[:, None]; mix[e_:] = 0      # nothing rings on past this cut
 
 
 def smooth(x, k):
