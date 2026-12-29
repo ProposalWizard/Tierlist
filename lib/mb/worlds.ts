@@ -39,16 +39,19 @@ function shaft(m: Make, up: number, o: Extra = {}) {
  */
 
 /* ── World 1: the Kitchen Garden ── */
-/** 1 — run, jump, the bean, and the first spinning jump. */
+/** 1 — rolling hills, the bean, a high road over the tops of the pods, and the first spinning jump. Nothing can hurt you until the second hill. */
 function peas() {
-  const m = new Make(); let a = m.land(22, 3); m.row(8, 3, "dd").row(12, 6, "%B%").foe("chick", 16, 20, 3);
-  m.hill(6); a = m.land(8); m.arc(a + 5, 9, 7, 1).foe("chick", a + 2, a + 6, 6); m.gap(4); a = m.land(12, 5); m.row(a + 3, 8, "%o%o%").row(a + 4, 12, "ddd").foe("dozer", a + 5, a + 10, 5);
-  // Seed 1: up the pea pods, one jump after another.
-  m.row(a + 8, 11, "===").row(a + 4, 14, "===").row(a + 8, 17, "===").seed(a + 9, 18); m.hill(3); a = m.land(10); m.foe("burr", a + 3, a + 7, 3).row(a + 4, 7, "ddd").lamp(a + 9);
+  const m = new Make(26); let a = m.land(20, 3); m.row(9, 3, "ddd").row(13, 6, "%B%");
+  m.rise(5); a = m.land(7); m.row(a + 1, 5, "d d d"); m.rise(4); a = m.land(10); m.row(a + 2, 7, "o%o").foe("chick", a + 4, a + 9, 4);
+  m.rise(7); a = m.land(9); m.foe("dozer", a + 2, a + 7, 7).row(a + 7, 10, "====").row(a + 7, 11, "dddd"); m.rise(4); a = m.land(14); m.row(a + 3, 7, "%o%o%").foe("dozer", a + 5, a + 11, 4);
+  // Seed 1, and the high road: up the pods, then along them to the chime.
+  m.row(a + 9, 11, "===").row(a + 5, 14, "===").row(a + 9, 17, "===").seed(a + 10, 18).row(a + 15, 12, "=====").row(a + 23, 13, "=====").row(a + 31, 13, "=====").chime(a + 24, 14, 7, [[27, 15], [29, 16], [30, 16], [32, 15], [34, 15], [36, 14], [38, 12], [39, 10]].map(([x, y]) => [a + x, y] as [number, number]));
+  m.arc(a + 12, 7, 6, 1); m.gap(3); a = m.land(5, 5); m.rise(7); a = m.land(7); m.foe("chick", a + 1, a + 5, 7); m.rise(3); a = m.land(10); m.foe("burr", a + 3, a + 7, 3).row(a + 4, 7, "ddd").lamp(a + 9);
   m.gap(3); a = m.land(4, 4); m.gap(4); a = m.land(4, 6); m.gap(4); a = m.land(16, 4); m.row(a + 2, 7, "%F%").foe("chick", a + 5, a + 9, 4).foe("chick", a + 8, a + 13, 4).row(a + 11, 7, "ooo");
   // Seed 2: slam through the crates into the mouse hole.
   a = m.land(14, 8); m.box(a + 4, 4, 8, 3, " ").row(a + 5, 7, "xx").row(a + 5, 4, "ddd").seed(a + 10, 4).foe("dozer", a + 7, a + 12, 8); m.gap(6); m.arc(a + 14, 11, 6, 2);
-  a = m.land(12, 6); m.put(a + 5, 6, "S").row(a + 9, 14, "====").row(a + 9, 15, "dddd").foe("moth", a + 1, a + 9, 10); m.row(a + 14, 17, "===").seed(a + 15, 18); m.gap(5); m.top = 4; crawl(m, 8, { pots: "oo", foe: "chick" }); a = m.land(8, 4); m.foe("dozer", a + 1, a + 6, 4); m.hill(7); m.land(5); a = m.gap(6); m.row(a + 1, 8, "==="); a = m.land(20, 4); m.row(a, 10, "===").row(a, 11, "d d").foe("chick", a + 1, a + 5, 4).bell(a + 8); return m.done(16, "Pea Pod Row", "plot");
+  a = m.land(12, 6); m.put(a + 5, 6, "S").row(a + 9, 14, "====").row(a + 9, 15, "dddd").foe("moth", a + 1, a + 9, 10); m.row(a + 14, 17, "===").seed(a + 15, 18); m.rise(4); a = m.land(4); m.gap(5); crawl(m, 8, { pots: "oo", foe: "chick" });
+  a = m.land(8, 4); m.foe("dozer", a + 1, a + 6, 4); m.rise(7); a = m.land(6); m.row(a + 1, 7, "d d d"); m.rise(5); m.land(3); a = m.gap(6); m.row(a + 1, 7, "==="); a = m.land(24, 4); m.row(a, 10, "===").row(a, 11, "d d").foe("dozer", a + 1, a + 6, 4).bell(a + 10); return m.done(16, "Pea Pod Row", "plot");
 }
 /** 2 — sprinklers: columns of water that lift you, on and off. */
 function sprinkler() {

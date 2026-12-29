@@ -48,7 +48,7 @@ export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "o
 export const MAX_HEARTS = 2;
 
 /** Slopes: how high the ground is at the left and right edge of the tile. */
-export const SLOPE: Record<string, [number, number]> = { "/": [0, 1], "\\": [1, 0], a: [0, 0.5], b: [0.5, 1], e: [1, 0.5], f: [0.5, 0] };
+export const SLOPE: Record<string, [number, number]> = { "/": [0, 1], "\\": [1, 0], a: [0, 0.5], b: [0.5, 1], e: [1, 0.5], f: [0.5, 0], /* long rolling hills: a quarter of a tile at a time where a hill begins and ends */ "1": [0, 0.25], "2": [0.25, 0.5], "3": [0.5, 0.75], "4": [0.75, 1], "5": [0.25, 0.75], "6": [0.25, 0], "7": [0.5, 0.25], "8": [0.75, 0.5], "9": [1, 0.75], "0": [0.75, 0.25] };
 export const POP_X = 1.2, POP_Y = 1.4;
 /* ── things that are only a function of time ── */
 const part = (v: number) => v - Math.floor(v), soft = (u: number) => u * u * (3 - 2 * u);
@@ -363,7 +363,7 @@ export class World {
     // Jumps.
     if (!p.ground) p.landT = this.t; p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt); if (p.ground) { p.hops = 0; p.hopped = p.whirl = p.flown = false; } if (p.wall) p.hopped = p.whirl = false;
     if (p.buf > 0 && p.slam === 0 && !p.swim) {
-      if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = 17.2 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.5 + p.chain * 1.3 - (p.carry ? 1.5 : 0); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
+      if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = 17.9 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.9 + p.chain * 0.85 - (p.carry ? 1.5 : 0); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
       else if (p.wall || (p.wallT > 0 && !p.whirl)) { const s = (p.wall || p.wallS) as 1 | -1; p.vy = 16.2; p.vx = -s * 8.4; p.face = -s as 1 | -1; p.lock = 0.16; p.kick = push === s ? WALL_KICK : 0; p.kickD = s; p.buf = 0; p.wall = 0; p.wallT = 0; p.hopped = p.whirl = false; this.say("wall", p.x + HW * -p.face, p.y + 0.5, p.id); }
       else if (press && p.power === "hopper" && !p.hopped && !p.carry) { p.hopped = true; p.vy = 16.4; p.buf = 0; this.say("hop", p.x, p.y, p.id); }
       else if (press && p.twirl <= 0 && p.vy < 9 && p.power !== "kite") { p.twirl = 0.42; p.vy = Math.max(p.vy, p.vy < -4 ? -1 : 2.5); this.say("twirl", p.x, p.y + 0.5, p.id); }

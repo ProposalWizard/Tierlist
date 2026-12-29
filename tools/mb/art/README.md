@@ -6,6 +6,9 @@ Every piece is modelled in code, photographed in Blender in soft sunlight, and u
 - `plot.py`: World 1, the kitchen garden. One function a layer: `far`, `mid`, `near` (backgrounds that repeat), `soil`, `trim`
   (turf), `cap` and `side` (ends of the ground), `lawn`, `cloud0-2`, blocks and pots (`thing`), plants (`plant`).
 - `pack.py`: adds air, shade and clean edges, and writes `public/mb/art/plot/*.webp`. `-s` files are for weak phones.
+- `clean.py` and `clean_plants.py` (29 Dec 2026): the garden the game uses now, after Mikey's pictures. `clean.py <out folder> [names]`
+  paints ground, blocks, clouds and hills straight into the game's files, seconds each, no `pack.py`; `far` is cut from
+  `garden-back.webp`. `clean_plants.py <out> <name>` makes the plants. `plot.py` is the older, leafy garden.
 - `places.py`: `roots` (underground) and `shed` (castles). Its `hearth` and `flue` are the old fireplace, replaced by `volcano.py`.
   `python places.py <place> <layer or thing> out.png [size]`; the things of each place are in `PROPS`.
 - `sheet.py`: a test sheet of single things.

@@ -62,6 +62,13 @@ export class Make {
   pool(n: number, floor: number, top = this.top) { const a = this.at; this.land(n, floor); this.top = top; this.waters.push({ x: a, y: floor, w: n, h: top - floor - 0.25 }); return a; }
   /** Ground that climbs or drops to `h`: gentle (two tiles for each one up) or steep. */
   hill(h: number, steep = false) { const a = this.at, up = h > this.top, n = Math.abs(h - this.top), base = this.top; for (let i = 0; i < n; i++) { const y = up ? base + i : base - i - 1; for (const c of steep ? [up ? "/" : "\\"] : up ? ["a", "b"] : ["e", "f"]) { this.land(1, y); this.put(this.at - 1, y, c); } } this.top = h; return a; }
+  /** A smooth hill up or down to `h`: it starts gently, runs steadily and rounds off at the top. */
+  rise(h: number) {
+    const up = h > this.top, n = Math.abs(h - this.top), base = Math.min(this.top, h), run = n === 1 ? [1, 2, 1] : [1, 1, ...Array.from({ length: 2 * n - 2 }, () => 2), 1, 1], a = this.at; let q = 0;
+    const l = run.map((k) => { const o = [q, q + k]; q += k; return o; }); if (!up) l.reverse();
+    for (const [lo, hi] of l) { const y = Math.floor(lo / 4), s = (lo - y * 4) / 4, e = (hi - y * 4) / 4, c = Object.keys(SLOPE).find((k) => SLOPE[k][0] === (up ? s : e) && SLOPE[k][1] === (up ? e : s))!; this.land(1, base + y); this.put(this.at - 1, base + y, c); }
+    this.top = h; return a;
+  }
   /** A pill bug rolling between a and b over whatever ground is there. */
   roll(a: number, b: number, speed = 3.4) { const ys: number[] = []; for (let i = 0; i <= (b - a) * 4; i++) { const x = a + 0.5 + i / 4, tx = Math.floor(x); let y = 0; while (y < this.H && this.g[y][tx] === "#") y++; const s = SLOPE[this.g[y]?.[tx]]; ys.push(s ? y + s[0] + (s[1] - s[0]) * (x - tx) : y); } return this.foe("pill", a, b, ys[0], { speed, ys }); }
   /** Rounds the steps outdoors into little hills, wherever nothing stands in the way. */

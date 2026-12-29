@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 29 Dec 2026 — Mo and Barry: Mikey's own pictures are the target look (Mikey)
+- **Mikey supplied four pictures of a finished level, a garden background and a ladybird, and said "I want you to do it all".**
+  The bar: few, big, round, glossy shapes; smooth orange earth in waves; one round grass edge; a deep blue sky; giant
+  pale vegetables far behind; few plants. No leaves, soil grain or small scattered things.
+- (inferred) What you play with is strong in colour, what is behind is pale. An enemy never has the colour of the
+  ground behind it (the green snail became purple).
+
 ### 28 Dec 2026 — Mo and Barry: a fight you can win clean, an ending that is a film, a map with clear paths (Mikey, second playtest)
 - **"You should be able to jump on his head to attack him basically at any point."** A boss's head is always open to a jump, and it never costs you a life. ~~Only when he is dazed.~~ Give the arena things to jump from (two ledges). Prove it can be done without losing a life: the test player was touched 6 times a fight, now 2, best 0.
 - **"They should just become regular walls so you're barricaded in."** A shut gate is a wall you can hang on and jump off. Never move the player because they touched it.
