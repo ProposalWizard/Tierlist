@@ -41,6 +41,20 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 29 Dec 2026 — Mo and Barry: Mikey's own pictures are the target look (Mikey)
+- **Mikey supplied four pictures of a finished level, a garden background and a ladybird, and said "I want you to do it all".**
+  The bar: few, big, round, glossy shapes; smooth orange earth in waves; one round grass edge; a deep blue sky; giant
+  pale vegetables far behind; few plants. No leaves, soil grain or small scattered things.
+- (inferred) What you play with is strong in colour, what is behind is pale. An enemy never has the colour of the
+  ground behind it (the green snail became purple).
+
+### 28 Dec 2026 — Mo and Barry: a fight you can win clean, an ending that is a film, a map with clear paths (Mikey, second playtest)
+- **"You should be able to jump on his head to attack him basically at any point."** A boss's head is always open to a jump, and it never costs you a life. ~~Only when he is dazed.~~ Give the arena things to jump from (two ledges). Prove it can be done without losing a life: the test player was touched 6 times a fight, now 2, best 0.
+- **"They should just become regular walls so you're barricaded in."** A shut gate is a wall you can hang on and jump off. Never move the player because they touched it.
+- **"A little bit longer and more of a proper like animation rather than just the game kind of movement."** An ending is a short film (8 to 18 seconds): its own camera shots with cuts and close-ups, people who act (cheer, get a fright, reach out, shake their heads), a sound on every beat. Never the game's own jumps and the game's own camera. (`shotAt` in `lib/mb/pilfer.ts`)
+- **"It's covering the pathway … and you can walk through it."** On a map nothing stands on a path, and nothing in front hides one from the camera. Check with `node tools/mb/cover.mjs`.
+- **"The music does keep cutting in and out … it like gets reset by opening an item."** Music never stops, dips or starts again for a sound, a voice or a pop-up. Check with `node tools/mb/tune.mjs` (0 silences).
+
 ### 28 Dec 2026 — Mo and Barry: boss fights, endings and dangers you can see (Mikey)
 - **"Either I can damage him or I can't."** Touching a boss always means one thing, and you can see which: weak spot
   open = a hit, else it hurts. Never a harmless bounce that does nothing.
@@ -136,6 +150,24 @@ Newest first. Each is something that was actually said.
 - **The last level of a world is its own place**, never a copy of the one before it.
 - **A fight must end the way the story says.** A boss who is in the next scene does not explode.
 - **"Not sure how saving works."** If something saves by itself, the screen says so, small.
+
+### 29 Dec 2026 — Mo and Barry, Stage 1 played (Mikey)
+- **"The jumping felt pretty good. Hills, I didn't really notice. Seeing enemies felt alright … Fun … it was fine."** A hill
+  has to be tall and long enough to be noticed without being told (inferred: 5 blocks or more, one early in the level).
+- **"Is [it] at Mario standard? No, definitely not … The old model is still, yeah … They need the same care as the
+  ladybird."** One old model on the screen makes the whole screen look old. A new look is not finished until every
+  hero, creature, boss and machine in the picture is at the newest standard.
+- **Every world "with obviously the same level of detail as World 1 and 2".** (inferred) Shared parts (rafts, wheels, gates,
+  things that slam or roll) are made of that world's own stuff, never garden parts in a snow world.
+
+### 29 Dec 2026 — Mo and Barry playtest findings (Mikey: "do all of them")
+- **"The aim is still to create an amazing game with the exact feel and look" of a console platformer.** The end of a
+  level is a celebration in the level (big letters, dance, fireworks), never a dark box with a button. (agreed finding)
+- **Nothing covers the hero or the boss.** The boss bar sits at the bottom; short words sit up by the counters, and what
+  an item does is said only the first two times on a device. (agreed finding)
+- **Every level opens its own way, and has 2 to 4 creatures in the picture.** No two levels start alike. Each world has
+  creatures of its own. (agreed finding)
+- **"There's a lot of messages there that's useless stuff."** Reports to Mikey are short.
 
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,

@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot } from "./pilfer";
+import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit): tall with a power; a suit picked up when small takes you straight there (Mikey, 28 Dec 2026). Each hit takes you down one stage.
@@ -44,11 +44,11 @@ export const GRAB = 1.5;
 export const LIVES = 5, DROPS_A_LIFE = 50, START_HEARTS = 1;
 const down = (p: Player) => p.off || p.out > 0 || p.drift || p.gone || p.away;
 export interface Leaf { x: number; y: number; vx: number; t: number; mine: boolean; /** a hot seed bounces along the ground */ hot?: boolean; vy?: number; /** a step ago, and the true place while a picture is drawn (World.between) */ ox?: number; oy?: number; nx?: number; ny?: number }
-export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff" | "hop" | "chime" | "allin" | "both" | "skid" | "splash" | "stroke" | "slide" | "squash" | "grow" | "shrink" | "fly" | "crack" | "plate" | "tide" | "burn" | "fizz"; x: number; y: number; id?: number; v?: number };
+export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff" | "hop" | "chime" | "allin" | "both" | "skid" | "splash" | "stroke" | "slide" | "squash" | "grow" | "shrink" | "fly" | "crack" | "plate" | "tide" | "burn" | "fizz" | "duet" | "pad"; x: number; y: number; id?: number; v?: number };
 export const MAX_HEARTS = 2;
 
 /** Slopes: how high the ground is at the left and right edge of the tile. */
-export const SLOPE: Record<string, [number, number]> = { "/": [0, 1], "\\": [1, 0], a: [0, 0.5], b: [0.5, 1], e: [1, 0.5], f: [0.5, 0] };
+export const SLOPE: Record<string, [number, number]> = { "/": [0, 1], "\\": [1, 0], a: [0, 0.5], b: [0.5, 1], e: [1, 0.5], f: [0.5, 0], /* long rolling hills: a quarter of a tile at a time where a hill begins and ends */ "1": [0, 0.25], "2": [0.25, 0.5], "3": [0.5, 0.75], "4": [0.75, 1], "5": [0.25, 0.75], "6": [0.25, 0], "7": [0.5, 0.25], "8": [0.75, 0.5], "9": [1, 0.75], "0": [0.75, 0.25] };
 export const POP_X = 1.2, POP_Y = 1.4;
 /* ── things that are only a function of time ── */
 const part = (v: number) => v - Math.floor(v), soft = (u: number) => u * u * (3 - 2 * u);
@@ -94,16 +94,27 @@ export function rollerAt(r: Roller, u: number): { x: number; y: number; a: numbe
   if (x < r.to) return { x, y: Math.max(r.y - r.r, restAt(r, x)), a: -(x - r.x) / r.r, go: true }; const w = v - run, X = r.to + Math.min(r.r + 0.5, w * r.speed), y = Math.max(r.y - sink(w - 0.1), restAt(r, X)); return y < -8 ? null : { x: X, y, a: -(x - r.x) / r.r, go: y > r.y - 1 };
 }
 export const CRUMB = 0.55, CRUMB_BACK = 4;
+/** The friends' pads (Mikey, 29 Dec 2026: playing with friends "is the best part"): one of you on each, and it rains drops. Whoever catches the most, catches the most. */
+export const RAIN = 24, RAIN_SECS = 8.6;
+export const padOf = (d: { x: number; w: number }, k: number) => d.x + d.w * k;
+/** Where drop j of the rain is, `u` seconds after it began; nothing before it falls or once it has soaked away. */
+export function rainAt(d: { x: number; y: number; w: number }, j: number, u: number): { x: number; y: number; flat: number } | null { const v = u - 0.7 - j * 0.24; if (v < 0) return null; const x = d.x + d.w / 2 + (part(Math.sin((j + 1) * 12.9898) * 43758.5453) * 2 - 1) * (d.w / 2 + 0.7), fall = 8 / 6.5, rest = v - fall; return rest > 1.5 ? null : { x, y: d.y + Math.max(0, 8 - 6.5 * v), flat: Math.max(0, rest) }; }
 export const MUD_EVERY = 2.6;
 /** The mud ball a toad has in the air now. */
 export function mudAt(f: Foe, t: number): { x: number; y: number } | null { const u = (((t / MUD_EVERY + f.phase) % 1) + 1) % 1 * MUD_EVERY; if (u > 1.9) return null; return { x: f.a + f.face * (0.5 + 4.6 * u), y: f.y + 0.7 + 7.5 * u - 6.2 * u * u }; }
 export function liftAt(l: Lift, t: number) { if (l.r) { const a = (t / l.every + l.phase) * 6.283185; return { x: l.x + Math.cos(a) * l.r - l.n / 2, y: l.y + Math.sin(a) * l.r }; } const s = (1 - Math.cos((t / l.every + l.phase) * 6.283185)) / 2; return { x: l.x + l.dx * s, y: l.y + l.dy * s }; }
 
-export interface BossState { hp: number; t0: number; side: 1 | -1 }
+export interface BossState { hp: number; t0: number; side: 1 | -1; /** where he was when he was hit: he tumbles from there back into his fight */ x?: number; y?: number }
+/** Seconds he tumbles after a hit: he cannot be hit again and does nobody any harm. */ export const KNOCK = 0.85;
+/** These two can be jumped on at any moment (Mikey, 28 Dec 2026: "you should be able to jump on his head to attack him basically at any point"). */ export const anytime = (lv: Level) => !!lv.boss?.shut;
 export const BOSS_HP = 4; export const hpOf = (lv: Level) => lv.boss?.hp ?? BOSS_HP;
 export const BOSS_W = 1.5, BOSS_H = 2.1;
-/** The beetle king: shakes, charges across, then sits dazed. */
 export function bossAt(lv: Level, b: BossState, t: number) {
+  const o = bossWay(lv, b, t), d = t - b.t0; if (b.x === undefined || b.y === undefined || d >= KNOCK || !b.hp) return o;
+  const u = soft(Math.max(0, d) / KNOCK); return { x: b.x + (o.x - b.x) * u, y: b.y + (o.y - b.y) * u + Math.sin(u * Math.PI) * 1.6, mode: "spin" as const, dir: o.dir };
+}
+/** The beetle king: shakes, charges across, then sits dazed. */
+function bossWay(lv: Level, b: BossState, t: number) {
   const A = lv.boss!, d0 = Math.max(0, t - b.t0), mid = (A.a + A.b) / 2, full = hpOf(lv), mad = full - b.hp; if (A.kind === "magpie") return pilferAt(A, b, t);
   if (A.kind === "carp") { // waits under the water, leaps for a bank, flops about, leaps back in
     const cyc = 6.4 - mad * 0.5, wait = 1.9 - mad * 0.25, n = Math.floor(d0 / cyc), v = d0 - n * cyc, to = ((n % 2 ? 1 : -1) * b.side) as 1 | -1, bank = to < 0 ? A.a + 2.6 : A.b - 2.6, low = A.y - 3.4, leap = 1.15, flop = cyc - wait - leap * 2;
@@ -124,6 +135,15 @@ export function bossAt(lv: Level, b: BossState, t: number) {
     if (v < F) { const i = Math.floor(v / fly), u = v / fly - i, k = i % 2 ? -from : from; return { x: X(k) + (X(-k) - X(k)) * soft(u), y: top + bob, mode: "spin" as const, dir: -k }; }
     const end = sweeps % 2 ? -from : from, x = X(end); if (v < F + 0.6) { const u = (v - F) / 0.6; return { x, y: top + bob + (A.y - top - bob) * u * u, mode: "dash" as const, dir: -end }; } if (v < F + 3) return { x, y: A.y, mode: "dazed" as const, dir: -end }; const u = (v - F - 3) / 0.7; return { x, y: A.y + (top + bob - A.y) * soft(u), mode: "spin" as const, dir: -end };
   }
+  if (A.kind === "slush") { // King Slush: three great leaps across his hall; every landing sends a ripple along the floor and shakes the icicles down
+    const { v, from, hop, k, air } = slushTurn(b, d0, mad), l = A.a + 2, r = A.b - 2, X = (s: number) => (s < 0 ? l : r); if (d0 < 1) return { x: X(b.side), y: A.y, mode: "spin" as const, dir: -b.side };
+    if (v < 0.8) return { x: X(from) + Math.sin(v * 50) * 0.06, y: A.y, mode: "shake" as const, dir: -from }; const u = (v - 0.8) / hop; if (u >= k) return { x: X(-from), y: A.y, mode: "dazed" as const, dir: from }; const i = Math.floor(u), q = Math.min(1, (u - i) / air); return { x: X(from) + ((X(-from) - X(from)) * (i + q)) / k, y: A.y + Math.sin(q * Math.PI) * 4.4, mode: "dash" as const, dir: -from };
+  }
+  if (A.kind === "icing") { // Sir Sprinkle: throws cherries, lowers his lance and runs; from half way he turns and runs back too; then the lance is stuck in the wall
+    const { v, from, run, k, aim } = knightTurn(b, d0, mad), l = A.a + 2.4, r = A.b - 2.4, X = (s: number) => (s < 0 ? l : r); if (d0 < 1) return { x: X(b.side), y: A.y, mode: "spin" as const, dir: -b.side };
+    if (v < aim) return { x: X(from), y: A.y + Math.abs(Math.sin(v * 6)) * 0.12, mode: "shake" as const, dir: -from }; const u = (v - aim) / (run + 0.45), i = Math.floor(u), s = (i % 2 ? -from : from) as 1 | -1; if (i >= k) { const e = (k % 2 ? -from : from) as 1 | -1; return { x: X(e), y: A.y, mode: "dazed" as const, dir: e }; }
+    const q = Math.min(1, ((u - i) * (run + 0.45)) / run); return { x: X(s) + (X(-s) - X(s)) * q * q * (3 - 2 * q), y: A.y, mode: q >= 1 && i + 1 < k ? "shake" as const : "dash" as const, dir: -s };
+  }
   const dash = 2.1 - (full - b.hp) * 0.28, cyc = 0.9 + dash + 1.9, u = Math.max(0, t - b.t0 - 1.2), n = Math.floor(u / cyc), v = u - n * cyc, from = (n % 2 === 0 ? b.side : -b.side) as 1 | -1, l = A.a + 1.8, r = A.b - 1.8, X = (s: number) => (s < 0 ? l : r);
   if (t - b.t0 < 1.2) return { x: X(b.side), y: A.y, mode: "spin" as const, dir: -b.side };
   if (v < 0.9) return { x: X(from) + Math.sin(v * 60) * 0.07, y: A.y, mode: "shake" as const, dir: -from };
@@ -131,9 +151,15 @@ export function bossAt(lv: Level, b: BossState, t: number) {
   return { x: X(-from), y: A.y, mode: "dazed" as const, dir: from };
 }
 
+const slushTurn = (b: BossState, d0: number, mad: number) => { const k = 3, hop = 1.05 - mad * 0.05, cyc = 0.8 + hop * k + 2.1, u = Math.max(0, d0 - 1), n = Math.floor(u / cyc); return { n, k, hop, air: 0.8, v: u - n * cyc, cyc, from: (n % 2 ? -b.side : b.side) as 1 | -1 }; };
+const knightTurn = (b: BossState, d0: number, mad: number) => { const k = b.hp <= 4 ? 2 : 1, run = 1.75 - mad * 0.09, aim = 1.9, cyc = aim + (run + 0.45) * k + 2.1, u = Math.max(0, d0 - 1), n = Math.floor(u / cyc); return { n, k, run, aim, v: u - n * cyc, cyc, from: (k === 2 || n % 2 === 0 ? b.side : -b.side) as 1 | -1 }; };
 /** What the boss has thrown or dropped, now. */
 export function bossShots(lv: Level, b: BossState, t: number): Shot[] {
   const A = lv.boss!, d0 = t - b.t0, mad = hpOf(lv) - b.hp, out: Shot[] = []; if (b.hp <= 0 || d0 < 0) return out; if (A.kind === "magpie") return pilferShots(A, b, t);
+  if (A.kind === "slush" && d0 > 1) { const { n, k, hop, v, from, air } = slushTurn(b, d0, mad), l = A.a + 2, r = A.b - 2; for (let i = 1; i <= k; i++) { const at = 0.8 + hop * (i - 1 + air), w = v - at; if (w < 0) continue; const x = (from < 0 ? l : r) + ((from < 0 ? r - l : l - r) * i) / k;
+      if (w < 0.8) for (const s of [-1, 1]) { const q = x + s * (1.2 + w * 7); if (q > A.a + 0.5 && q < A.b - 0.5) out.push({ x: q, y: A.y + 0.25, a: s, k: 2 }); }
+      for (let j = 0; j < (mad >= 3 ? 2 : 1); j++) { const fall = (w - 0.35 - j * 0.3) / 0.85; if (fall > 0 && fall < 1) out.push({ x: A.a + 3 + ((i * 7 + n * 11 + j * 13 + b.hp * 5) % Math.floor(A.b - A.a - 5)), y: A.y + 10.5 - 10.2 * fall * fall, a: 0, k: 0 }); } } }
+  if (A.kind === "icing" && d0 > 1) { const { n, v, from, aim } = knightTurn(b, d0, mad), X = from < 0 ? A.a + 2.4 : A.b - 2.4, N = 2 + Math.floor(mad / 2); for (let i = 0; i < N; i++) { const u = (v - 0.45 - i * 0.34) / 1.35; if (u > 0 && u < 1 && v < aim + 1.6) out.push({ x: X - from * (1 + u * (4.5 + ((i * 6 + n * 5 + b.hp * 3) % 15))), y: A.y + 1.8 + 11 * u - 13 * u * u, a: u * 9, k: 0 }); } }
   if (A.kind === "teapot") { const fly = 4.6 - mad * 0.32, sweeps = mad >= 3 ? 2 : 1, cyc = fly * sweeps + 3.7, gap = mad >= 3 ? 0.85 : 1.05; for (let i = 0; i < Math.floor((fly * sweeps) / gap); i++) { const at = 0.5 + i * gap, n = Math.floor((d0 - at) / cyc); if (n < 0) continue; const u = d0 - at - n * cyc, o = bossAt(lv, b, b.t0 + n * cyc + at); if (u < 0.95) out.push({ x: o.x, y: o.y + 0.3 + (A.y + 0.4 - o.y - 0.3) * (u / 0.95) ** 2, a: u * 5, k: 0 }); else if (u < 2.1) for (const k of mad >= 2 ? [-1, 1] : [o.dir]) { const x = o.x + k * (u - 0.95) * 3.4; if (x > A.a + 0.6 && x < A.b - 0.6) out.push({ x, y: A.y + 0.4, a: u * 8, k: 0 }); } } }
   return out;
 }
@@ -150,11 +176,11 @@ export interface Rush { n: number; t0: number; got: Set<number>; done: boolean }
 /** The things out of one pot, one word for each: up to four players, up to four things. */ const THINGS = ["i", "j", "y", "z"];
 export class World {
   t = 0; p: Player[] = []; marks = new Set<string>(); fx: Fx[] = []; /** marks made here since last asked, for the other phone */ news: string[] = [];
-  leaves: Leaf[] = []; items = new Map<string, Item>(); /** the things that jumped out of a pot and are on their way */ rolling = new Map<string, Roll>(); /** the chimes: which try, when it began, what has been caught */ rush: Rush[] = []; /** when the bell was first rung; the level ends when both have, or a little later */ ring = 0; /** both rang it */ both = false; popped = new Map<string, number>(); deadAt = new Map<number, number>();
+  leaves: Leaf[] = []; items = new Map<string, Item>(); /** the things that jumped out of a pot and are on their way */ rolling = new Map<string, Roll>(); /** the chimes: which try, when it began, what has been caught */ rush: Rush[] = []; /** the friends' pads: when the rain began, which drops are gone, who caught how many */ duet: { t0: number; got: Set<number>; by: number[] }[] = []; /** when the bell was first rung; the level ends when both have, or a little later */ ring = 0; /** both rang it */ both = false; popped = new Map<string, number>(); deadAt = new Map<number, number>();
   lamp = -1; boss: BossState | null = null; won = 0; drops = 0; seeds = 0; /** ledges that gave way: when */ crumbs = new Map<string, number>(); /** when each button was last pressed */ plateAt: number[] = []; /** rising heat: which time, and since when */ tides: { n: number; t0: number }[] = []; /** the garden roller, the same way */ rolls: { n: number; t0: number }[] = []; /** below this somebody has fallen out: just under the bottom of the picture (the view sets it for this phone) */ deep = -2.5; /** one screen: how far apart they may be (0 = as far as they like) */ tether = 0; falls = 0; /** seconds before somebody lets go because the other phone has said nothing about it */ patience = 0.6; private clock = 0; resets = 0; /** drops carried over towards the next extra life */ bank = 0; /** true while old marks are being handed over */ replay = false; /** numbers the words between the two; Duo starts it somewhere new each time a level is joined */ seq = 0; private said = new Set<string>();
   /** `mine`: which players this phone moves. The rest are puppets. */
   constructor(readonly lv: Level, readonly mine: Seat[], count: number, /** how many things come out of a pot: one for everybody who was there when the level began, the same number on every phone */ readonly share = count) {
-    this.plateAt = (lv.plates ?? []).map(() => -99); this.tides = (lv.tides ?? []).map(() => ({ n: 0, t0: -99 })); this.rolls = (lv.rollers ?? []).map(() => ({ n: 0, t0: -99 })); this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.sit(i);
+    this.plateAt = (lv.plates ?? []).map(() => -99); this.tides = (lv.tides ?? []).map(() => ({ n: 0, t0: -99 })); this.rolls = (lv.rollers ?? []).map(() => ({ n: 0, t0: -99 })); this.duet = (lv.duets ?? []).map(() => ({ t0: -99, got: new Set<number>(), by: [0, 0, 0, 0] })); this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.sit(i);
   }
   /** Somebody takes a seat, at the start or while the others are already playing. */
   sit(id: number) { while (this.p.length <= id) { const i = this.p.length; this.p.push({ id: i as Seat, off: true, load: -1, by: -1, x: this.lv.start.x - i * 1.1, y: this.lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, spinHeld: true, whirl: false, flown: false, shots: 0, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, skid: false, rang: 0, puffT: 0, swim: false, slope: 0, slide: false, jet: false, wallS: 0, wallT: 0, kick: 0, kickD: 0, dive: false, downHeld: false }); } this.p[id].off = false; return this.p[id]; }
@@ -170,23 +196,28 @@ export class World {
   /** How high the rising heat stands now, or -99. */
   tide(i: number) { const d = this.lv.tides![i], s = this.tides[i], u = this.t - s.t0; if (!s.n || u < 0 || u > d.secs + 3.5) return -99; return d.y + d.h * Math.min(1, u / d.secs) - Math.max(0, u - d.secs - 2.5) * d.h; }
   /** The boss is done with and the way on is open. Pilfer gets away first. */
-  get beaten() { const b = this.boss; return !!b && b.hp === 0 && (this.lv.boss?.kind !== "magpie" || this.t - b.t0 > END); }
+  get beaten() { const b = this.boss; return !!b && b.hp === 0 && (this.lv.boss?.kind !== "magpie" || this.t - b.t0 > (this.lv.boss.last ? 4 : END)); }
   /** The battle zone (Mikey, 28 Dec 2026: "a battle zone, which you enter. Where you can't escape from and you respawn in there"): from half a second into the fight until it is won, nobody is outside it. */
   get zone() { const A = this.lv.boss, b = this.boss; return A?.shut && b && !this.beaten && this.t - b.t0 > SHUT ? A : null; }
   /** Pilfer's getaway is being shown: how many seconds in, or -1. Nobody can do anything until it is over. */
-  get scene() { const b = this.boss, e = b && b.hp === 0 && this.lv.boss?.kind === "magpie" ? this.t - b.t0 : -1; return e >= 0 && e <= END ? e : -1; }
+  get scene() { const b = this.boss, e = b && b.hp === 0 && this.lv.boss?.kind === "magpie" && !this.lv.boss.last ? this.t - b.t0 : -1; return e >= 0 && e <= END ? e : -1; }
   /** Where you come back to while the fight is on: inside, on the side he is not. */
   private inside(A: NonNullable<Level["boss"]>) { return { x: bossAt(this.lv, this.boss!, this.t).x > (A.a + A.b) / 2 ? A.a + 4.2 : A.b - 4.2, y: A.y }; }
-  private struck = new Set<number>(); private posed = new Set<number>();
+  private struck = new Map<number, { x: number; y: number; e: number }>(); private posed = new Set<number>();
+  /** From the blast on, every phone acts out everybody itself: the film is the same everywhere, and news from the others would be late (duo.ts leaves them alone). */
+  acting(i: number) { return this.scene >= 0 && this.struck.has(i); }
   /** The getaway, for the players of this phone: they stop, are blasted through the air by the gang, and lie there until it is over. */
   private play(p: Player, e: number) {
     const A = this.lv.boss!, i = p.id; if (p.gone || p.away || (p.out > 0 && !p.lives)) return;
-    if (!this.posed.has(i)) { this.posed.add(i); if (p.out > 0 || p.drift) { p.out = 0; p.x = A.a + 3 + i * 1.8; p.y = A.y; p.vx = p.vy = 0; } p.drift = p.up = p.carry = p.duck = p.slide = p.whirl = p.glide = false; p.by = p.load = -1; p.slam = p.buf = p.lock = p.inv = p.twirl = p.dizzy = 0; p.held = p.ranHeld = p.spinHeld = true; }
-    const o = pilferEnd(A, this.boss!, this.t); if (!this.struck.has(i)) { p.face = o.x > p.x ? 1 : -1; if (e > BLAST && (o.front < p.x + 0.9 || e > BLAST + 1.25)) { this.struck.add(i); p.vy = 17.5; p.vx = Math.max(-20, Math.min(6, (A.a + 2.2 + i * 1.75 - p.x) / 0.87)); p.ground = false; p.lift = -1; p.lock = 3; this.say("slam", p.x, p.y + 0.5, p.id); this.say("hurt", p.x, p.y + 0.6, p.id); } }
-    else { p.face = 1; if (!p.ground) p.vx = Math.max(-20, Math.min(20, (A.a + 2.2 + i * 1.75 - p.x) * 4)); /* everybody to a spot of their own */ else { p.lock = 0; p.vx *= Math.max(0, 1 - 9 * STEP); } }
+    const own = this.mine.includes(i); if (own && !this.posed.has(i)) { this.posed.add(i); if (p.out > 0 || p.drift) { p.out = 0; p.x = A.a + 3 + i * 1.8; p.y = A.y; p.vx = p.vy = 0; } p.drift = p.up = p.carry = p.duck = p.slide = p.whirl = p.glide = false; p.by = p.load = -1; p.slam = p.buf = p.lock = p.inv = p.twirl = p.dizzy = 0; p.held = p.ranHeld = p.spinHeld = true; }
+    const o = pilferEnd(A, this.boss!, this.t), hit = this.struck.get(i); if (!hit) {
+      if (blastAt(o, p.x)) { this.struck.set(i, { x: p.x, y: p.y, e }); this.say("slam", p.x, p.y + 0.5, p.id); if (own) this.say("hurt", p.x, p.y + 0.6, p.id); p.lift = -1; return; } if (!own) return;
+      const go = huddle(A, i) - p.x; if (e > 0.35 && e < ALARM && Math.abs(go) > 0.06) { p.vx = Math.sign(go) * Math.min(8.4, Math.abs(go) * 7); p.face = go > 0 ? 1 : -1; } else { p.vx = p.ground ? 0 : p.vx * 0.98; p.face = 1; } p.lock = 0.1; return; }
+    // Through the air on a curve of its own, slower than anything in play, and one bounce.
+    const to = bedOf(A, i), u = Math.min(1, (e - hit.e) / FLIGHT), v = (e - hit.e - FLIGHT) / 0.34; p.face = 1; p.lock = 1; if (v >= 1) { p.x = to; p.vx = 0; if (!own) { p.y = A.y; p.vy = 0; p.ground = true; } return; } const x = p.x, y = p.y; p.x = hit.x + (to + 0.7 - hit.x) * u - (v > 0 ? 0.7 * v : 0); p.y = v > 0 ? A.y + Math.sin(v * Math.PI) * 0.5 : hit.y + (A.y - hit.y) * u + 4 * u * (1 - u) * 4.6; p.vx = (p.x - x) / STEP; p.vy = (p.y - y) / STEP; p.ground = false;
   }
-  /** Keeps everybody in the battle zone, and fetches whoever is still outside when the gate falls. */
-  private keepIn(A: NonNullable<Level["boss"]>) { for (const i of this.mine) { const p = this.p[i], lo = A.a + HW + 0.02, hi = A.b - HW - 0.02; if (!p || p.off || p.gone || p.away || p.out > 0 || p.up || (p.x >= lo && p.x <= hi)) continue; if (p.drift || (p.y < A.y + 3 && p.x > lo - 1 && p.x < hi + 1)) { p.x = Math.max(lo, Math.min(hi, p.x)); if (p.vx * (p.x - (A.a + A.b) / 2) > 0) p.vx = 0; } else { if (p.carry) this.letGo(p, false); const s = this.inside(A); p.x = s.x - i * 0.9; p.y = s.y; p.vx = p.vy = 0; p.ground = true; p.slam = 0; p.lift = -1; p.inv = 2; p.held = true; this.say("back", p.x, p.y, p.id); } } }
+  /** The two gates are plain walls: you can lean on them, slide down them and jump off them (Mikey, 28 Dec 2026: "they should just become regular walls"). Only somebody who is really outside, or in the gateway when the gate falls, is put inside. */
+  private keepIn(A: NonNullable<Level["boss"]>) { for (const i of this.mine) { const p = this.p[i], lo = A.a + HW, hi = A.b - HW; if (!p || p.off || p.gone || p.away || p.out > 0 || p.up || (p.x > lo - 0.02 && p.x < hi + 0.02)) continue; if (p.drift || (p.x > lo - 0.9 && p.x < hi + 0.9)) { p.x = Math.max(lo, Math.min(hi, p.x)); if (p.vx * (p.x - (A.a + A.b) / 2) > 0) p.vx = 0; } else { if (p.carry) this.letGo(p, false); const s = this.inside(A); p.x = s.x - i * 0.9; p.y = s.y; p.vx = p.vy = 0; p.ground = true; p.slam = 0; p.lift = -1; p.inv = 2; p.held = true; this.say("back", p.x, p.y, p.id); } } }
   /** Where the grindstone is, if it is about. */
   roller(i: number) { const s = this.rolls[i]; return s.n ? rollerAt(this.lv.rollers![i], this.t - s.t0) : null; }
   /** What the air is like here, for the sound of a voice. */
@@ -208,7 +239,7 @@ export class World {
   /** Something happened, here or on the other phone. Safe to repeat. */
   mark(m: string, by?: number): boolean {
     const k = m[0];
-    if (k === "b") { const [hp, t0, side] = m.slice(1).split("@").map(Number); if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1 }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || this.lv.boss!.kind === "magpie" ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
+    if (k === "b") { const [hp, t0, side, x, y] = m.slice(1).split("@").map(Number), B = this.lv.boss; if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1, ...(B && Number.isFinite(x) && Number.isFinite(y) ? { x: Math.max(B.a, Math.min(B.b, x)), y: Math.max(B.y - 4, Math.min(B.y + 12, y)) } : {}) }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || (this.lv.boss!.kind === "magpie" && !this.lv.boss!.last) ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
     if (k === "x") { if (this.said.has(m)) return false; this.said.add(m); this.meet(m); this.news.push(m); return true; }
     if (k === "k") { const [a, c, e] = m.slice(1).split(",").map(Number), id = `${a},${c}`; if (this.lv.g[c]?.[a] !== "c" || !Number.isFinite(e) || e / 100 < (this.crumbs.get(id) ?? -99) + CRUMB_BACK - 0.5) return false; this.crumbs.set(id, e / 100); this.say("crack", a + 0.5, c + 1); this.news.push(m); return true; }
     if (k === "t") { const [a, e] = m.slice(1).split(",").map(Number), q = this.lv.plates?.[a]; if (!q || !Number.isFinite(e) || e / 100 < this.plateAt[a] + 0.8) return false; this.plateAt[a] = e / 100; this.say("plate", q.x + 0.5, q.y); this.news.push(m); return true; }
@@ -231,6 +262,8 @@ export class World {
     else if (k === "g") { const p = this.p[a], h = Math.max(1, Math.min(3, c || 1)); if (!p || p.rang) return false; p.rang = h; if (!this.ring) this.ring = this.t || 0.001; this.bankDrops(h * 5); this.say("goal", this.lv.goal.x, this.lv.goal.y + 2.5, a, h); if (h === 3 && !this.replay && this.mine.includes(p.id)) this.life(p); const all = this.here; if (all.length > 1 && all.every((q) => q.rang)) { this.both = true; this.bankDrops(10); this.say("both", this.lv.goal.x, this.lv.goal.y + 3); } }
     else if (k === "c") { const r = this.rush[a]; if (!r || r.done || !(c > r.n) || !Number.isFinite(e)) return false; r.n = c; r.t0 = e / 100; r.got = new Set(); const o = this.lv.rushes[a]; this.say("chime", o.x + 0.5, o.y + 1); }
     else if (k === "e") { const r = this.rush[a], o = this.lv.rushes[a]; if (!r || !o?.drops[c] || r.n !== e) return false; r.got.add(c); this.bankDrops(1); if (by !== undefined && this.mine.includes(by as Seat)) this.p[by].got++; this.say("drop", o.drops[c].x + 0.5, o.drops[c].y + 0.5); if (r.got.size === o.drops.length) { r.done = true; this.say("allin", o.drops[c].x, o.drops[c].y + 1); if (!this.replay) for (const i of this.mine) this.life(this.p[i]); } }
+    else if (k === "a") { const o = this.duet[a], d = this.lv.duets?.[a]; if (!o || !d || !Number.isFinite(e)) return false; if (o.t0 < 0) this.say("duet", d.x + d.w / 2, d.y + 2); o.t0 = o.t0 < 0 ? e / 100 : Math.min(o.t0, e / 100); } // two pairs at the same moment: the earlier counts everywhere
+    else if (k === "u") { const o = this.duet[a], d = this.lv.duets?.[a]; if (!o || !d || !(c >= 0 && c < RAIN) || !(e >= 0 && e < SEATS)) return false; o.by[e]++; if (!o.got.has(c)) { o.got.add(c); this.bankDrops(1); } if (this.mine.includes(e as Seat) && this.p[e] && !this.replay) this.p[e].got++; const q = rainAt(d, c, this.t - o.t0); if (q) this.say("drop", q.x, q.y + 0.5); }
     else return false;
     this.marks.add(m); this.news.push(m); return true;
   }
@@ -239,6 +272,10 @@ export class World {
   private life(p?: Player) { if (!p || p.gone) return; p.lives = Math.min(99, p.lives + 1); this.say("life", p.x, p.y + 1, p.id); }
   /** Can this chime's drops be caught now? */
   live(i: number) { const r = this.rush[i]; return !!r && r.n > 0 && !r.done && this.t - r.t0 < this.lv.rushes[i].secs && this.t - r.t0 > -1; }
+  /** Which of the pair of pads he is standing on: 0, 1, or -1. */
+  onPad(d: { x: number; y: number; w: number }, p: Player) { return !p.ground || Math.abs(p.y - d.y) > 0.4 ? -1 : [0, 1].findIndex((k) => Math.abs(padOf(d, k) - p.x) < 0.95); }
+  /** Who has picked up the most drops: wears the crown. Nobody, alone or level. */
+  get best() { const l = this.here; if (l.length < 2) return -1; const a = l.slice().sort((p, q) => q.got - p.got); return a[0].got >= 5 && a[0].got > a[1].got ? a[0].id : -1; }
   /** The strength of the warm wind here: 0 or 1. */
   wind(x: number, y: number) { return this.lv.winds.some((v) => x > v.x && x < v.x + v.w && y >= v.y - 0.1 && y < v.y + v.h) ? 1 : 0; }
   private bankDrops(n: number) { const was = Math.floor((this.bank + this.drops) / DROPS_A_LIFE); this.drops += n; if (!this.replay && Math.floor((this.bank + this.drops) / DROPS_A_LIFE) > was) for (const i of this.mine) { const p = this.p[i]; this.life(p); } }
@@ -267,7 +304,7 @@ export class World {
   private restart() { for (const d of this.tides) d.t0 = -99; for (const d of this.rolls) d.t0 = -99; if (this.replay) return; const s = this.lampSpot(); for (const i of this.mine) { const p = this.p[i]; if (!p) continue; if (p.gone) { p.gone = false; p.lives = LIVES; } p.out = 0; p.drift = p.up = p.carry = p.duck = false; p.load = p.by = -1; p.x = s.x - i * 0.9; p.y = s.y; if (!this.free(p.x, p.y + 0.02) || !this.under(p.x, p.y)) p.x = s.x; p.vx = p.vy = 0; p.ground = true; p.inv = 2; p.held = true; p.slam = 0; p.hearts = START_HEARTS; this.say("back", p.x, p.y, p.id); } }
 
   /** Everything so far, for a friend who has just come (back) in. */
-  all() { return [...Array.from(this.marks), ...Array.from(this.crumbs, ([k, t]) => `k${k},${Math.round(t * 100)}`), ...this.plateAt.map((t, i) => (t > -99 ? `t${i},${Math.round(t * 100)}` : "")).filter(Boolean), ...this.tides.map((d, i) => (d.n ? `h${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...this.rolls.map((d, i) => (d.n ? `w${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...(this.boss ? [`b${this.boss.hp}@${this.boss.t0}@${this.boss.side}`] : [])]; }
+  all() { return [...Array.from(this.marks), ...Array.from(this.crumbs, ([k, t]) => `k${k},${Math.round(t * 100)}`), ...this.plateAt.map((t, i) => (t > -99 ? `t${i},${Math.round(t * 100)}` : "")).filter(Boolean), ...this.tides.map((d, i) => (d.n ? `h${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...this.rolls.map((d, i) => (d.n ? `w${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...(this.boss ? [`b${this.boss.hp}@${this.boss.t0}@${this.boss.side}${this.boss.x !== undefined && this.boss.y !== undefined ? `@${this.boss.x.toFixed(2)}@${this.boss.y.toFixed(2)}` : ""}`] : [])]; }
   takeNews() { const n = this.news; this.news = []; return n; } takeFx() { const f = this.fx; this.fx = []; return f; }
 
   /** Run `dt` real seconds. `rate` nudges the clock to match the friend's. */
@@ -281,7 +318,7 @@ export class World {
   between() {
     const k = Math.max(0, Math.min(1, this.clock / STEP)), N = this.now; N[SEATS * 2] = this.t; if (this.t - this.wasT < 0.05 && this.t > this.wasT) this.t = this.wasT + (this.t - this.wasT) * k;
     const mid = (a: number | undefined, b: number) => (a === undefined || !(Math.abs(b - a) < 0.9) ? b : a + (b - a) * k);
-    for (const p of this.p) { const i = p.id * 2; N[i] = p.x; N[i + 1] = p.y; if (this.mine.includes(p.id)) { const x = mid(this.was[i], p.x), y = Math.abs(p.x - x) < 0.9 && Math.abs(p.x - this.was[i]) < 0.9 ? mid(this.was[i + 1], p.y) : p.y; p.x = x; p.y = y; } }
+    for (const p of this.p) { const i = p.id * 2; N[i] = p.x; N[i + 1] = p.y; if (this.mine.includes(p.id) || this.acting(p.id)) { const x = mid(this.was[i], p.x), y = Math.abs(p.x - x) < 0.9 && Math.abs(p.x - this.was[i]) < 0.9 ? mid(this.was[i + 1], p.y) : p.y; p.x = x; p.y = y; } }
     for (const p of this.p) if (p.up && !this.mine.includes(p.id) && this.mine.includes(p.by as Seat)) { const c = p.by * 2; p.x += this.p[p.by].x - N[c]; p.y += this.p[p.by].y - N[c + 1]; }
     for (const l of this.leaves) { l.nx = l.x; l.ny = l.y; l.x = mid(l.ox, l.x); l.y = mid(l.oy, l.y); } for (const r of Array.from(this.rolling.values())) { r.nx = r.x; r.ny = r.y; r.x = mid(r.ox, r.x); r.y = mid(r.oy, r.y); }
   }
@@ -289,7 +326,7 @@ export class World {
   exact() { const N = this.now; this.t = N[SEATS * 2]; for (const p of this.p) { p.x = N[p.id * 2]; p.y = N[p.id * 2 + 1]; } for (const l of this.leaves) if (l.nx !== undefined) { l.x = l.nx; l.y = l.ny!; } for (const r of Array.from(this.rolling.values())) if (r.nx !== undefined) { r.x = r.nx; r.y = r.ny!; } }
   step(input: (i: number) => Input, adv = STEP) {
     const t0 = this.t; this.t += adv; for (const q of this.p) { q.puffT = q.drift ? q.puffT + STEP : 0; if (!this.mine.includes(q.id)) { q.swim = this.wet(q.x, q.y + 0.5); q.slope = q.ground ? this.surf(q.x, q.y)?.up ?? 0 : 0; } }
-    const e = this.scene; for (const i of this.mine) if (this.p[i]) { if (e >= 0) this.play(this.p[i], e); this.move(this.p[i], e >= 0 ? HELD : this.won || this.p[i].rang ? REST : input(i), t0); } if (this.zone) this.keepIn(this.zone);
+    const e = this.scene; for (const i of this.mine) if (this.p[i]) { if (e >= 0) this.play(this.p[i], e); this.move(this.p[i], e >= 0 ? HELD : this.won || this.p[i].rang ? REST : input(i), t0); } if (e >= 0) for (const q of this.p) if (!q.off && !this.mine.includes(q.id)) this.play(q, e); if (this.zone) this.keepIn(this.zone);
     this.roll();
     if (this.ring && !this.won) { const slow = this.p.some((q) => !q.off && !q.rang && !q.gone && !q.away && !q.out); if (this.t - this.ring > (slow ? RING_WAIT : 0.6)) this.won = this.t; }
     for (const l of this.leaves) { l.t += STEP; l.x += l.vx * STEP; l.vx *= 1 - 0.5 * STEP; if (l.hot) { l.vy = l.vy! - 34 * STEP; l.y += l.vy * STEP; if (l.vy < 0 && (this.solid(Math.floor(l.x), Math.floor(l.y - 0.18)) || (this.surf(l.x, l.y)?.h ?? -9) > l.y - 0.18)) l.vy = 9; } const hit = this.solid(Math.floor(l.x), Math.floor(l.y)); if (hit) { if (l.hot) { this.say("fizz", l.x, l.y); if (l.mine && this.tile(Math.floor(l.x), Math.floor(l.y)) === "x") this.mark(`p${Math.floor(l.x)},${Math.floor(l.y)}`); } l.t = 9; } if (l.mine) this.leafHits(l); } this.leaves = this.leaves.filter((l) => l.t < 1.3);
@@ -298,10 +335,11 @@ export class World {
   }
   leaf(x: number, y: number, face: number, mine: boolean, hot = false) { this.leaves.push({ x: x + face * 0.4, y: y + (hot ? 0.9 : 0.6), vx: face * (hot ? 13 : 15), t: 0, mine, hot, vy: hot ? 1 : 0 }); }
   private leafHits(l: Leaf) {
-    for (let i = 0; i < this.lv.foes.length; i++) { const f = this.lv.foes[i]; if (Math.abs(f.a - l.x) > 30 || this.deadAt.has(i)) continue; const q = foeAt(f, this.t); if (Math.abs(q.x - l.x) < 0.6 && l.y > q.y - 0.1 && l.y < q.y + 1.1 && !q.hide) { l.t = 9; if (f.kind === "spud" || f.kind === "spark") this.say("fizz", l.x, l.y); else this.mark("f" + i); return; } } if (l.hot && this.boss && this.boss.hp > 0) { const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - l.x) < BOSS_W && l.y > q.y && l.y < q.y + BOSS_H + 0.3) { l.t = 9; if (q.mode === "dazed") this.hitBoss(q.x); else this.say("fizz", l.x, l.y); } }
+    for (let i = 0; i < this.lv.foes.length; i++) { const f = this.lv.foes[i]; if (Math.abs(f.a - l.x) > 30 || this.deadAt.has(i)) continue; const q = foeAt(f, this.t); if (Math.abs(q.x - l.x) < 0.6 && l.y > q.y - 0.1 && l.y < q.y + 1.1 && !q.hide) { l.t = 9; if (f.kind === "spud" || f.kind === "spark") this.say("fizz", l.x, l.y); else this.mark("f" + i); return; } } if (l.hot && this.boss && this.boss.hp > 0) { const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - l.x) < BOSS_W && l.y > q.y && l.y < q.y + BOSS_H + 0.3) { l.t = 9; if (this.soft) this.hitBoss(q.x); else this.say("fizz", l.x, l.y); } }
   }
 
-  private hitBoss(x: number) { this.mark(`b${this.boss!.hp - 1}@${this.t.toFixed(2)}@${x > (this.lv.boss!.a + this.lv.boss!.b) / 2 ? 1 : -1}`); }
+  /** Can he be hurt now? */ get soft() { const b = this.boss; return !!b && b.hp > 0 && (anytime(this.lv) ? this.t - b.t0 > KNOCK || b.hp === hpOf(this.lv) : bossAt(this.lv, b, this.t).mode === "dazed"); }
+  private hitBoss(x: number) { const q = bossAt(this.lv, this.boss!, this.t); this.mark(`b${this.boss!.hp - 1}@${this.t.toFixed(2)}@${x > (this.lv.boss!.a + this.lv.boss!.b) / 2 ? 1 : -1}${anytime(this.lv) ? `@${q.x.toFixed(2)}@${q.y.toFixed(2)}` : ""}`); }
   /** The bean: you shoot up a stage. If the roof is low you stay ducked until there is room. */
   private grow(p: Player) { p.hearts = 2; if (!this.free(p.x, p.y, TALL2)) p.duck = true; this.say("grow", p.x, p.y + 0.8, p.id); }
   private lampSpot() { if (this.zone) return this.inside(this.zone); const l = this.lamp >= 0 ? this.lv.lamps[this.lamp] : null; return l ? { x: l.x, y: l.y } : { x: this.lv.start.x, y: this.lv.start.y }; }
@@ -351,7 +389,7 @@ export class World {
     // Jumps.
     if (!p.ground) p.landT = this.t; p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt); if (p.ground) { p.hops = 0; p.hopped = p.whirl = p.flown = false; } if (p.wall) p.hopped = p.whirl = false;
     if (p.buf > 0 && p.slam === 0 && !p.swim) {
-      if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = 17.2 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.5 + p.chain * 1.3 - (p.carry ? 1.5 : 0); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
+      if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = 17.9 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.9 + p.chain * 0.85 - (p.carry ? 1.5 : 0); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
       else if (p.wall || (p.wallT > 0 && !p.whirl)) { const s = (p.wall || p.wallS) as 1 | -1; p.vy = 16.2; p.vx = -s * 8.4; p.face = -s as 1 | -1; p.lock = 0.16; p.kick = push === s ? WALL_KICK : 0; p.kickD = s; p.buf = 0; p.wall = 0; p.wallT = 0; p.hopped = p.whirl = false; this.say("wall", p.x + HW * -p.face, p.y + 0.5, p.id); }
       else if (press && p.power === "hopper" && !p.hopped && !p.carry) { p.hopped = true; p.vy = 16.4; p.buf = 0; this.say("hop", p.x, p.y, p.id); }
       else if (press && p.twirl <= 0 && p.vy < 9 && p.power !== "kite") { p.twirl = 0.42; p.vy = Math.max(p.vy, p.vy < -4 ? -1 : 2.5); this.say("twirl", p.x, p.y + 0.5, p.id); }
@@ -432,6 +470,7 @@ export class World {
     this.lv.seeds.forEach((s, i) => { if (!(this.seeds & (1 << i)) && Math.abs(s.x + 0.5 - p.x) < 0.85 && s.y + 0.5 > p.y - 0.3 && s.y + 0.5 < p.y + T + 0.4) this.mark("s" + i); });
     this.lv.lamps.forEach((l, i) => { if (Math.abs(l.x - p.x) < 0.9 && p.y >= l.y - 0.5 && p.y < l.y + 4 && !this.marks.has("l" + i)) { if (this.mark("l" + i) && p.hearts < 2) this.grow(p); } });
     this.lv.rushes.forEach((r, i) => { const s = this.rush[i]; if (s.done) return; if (this.live(i)) r.drops.forEach((d, j) => { if (!s.got.has(j) && Math.abs(d.x + 0.5 - p.x) < 0.8 && d.y + 0.5 > p.y - 0.3 && d.y + 0.5 < p.y + T + 0.3) this.mark(`e${i},${j},${s.n}`, p.id); }); else if (Math.abs(r.x + 0.5 - p.x) < 0.8 && p.y < r.y + 1.6 && p.y > r.y - 1) this.mark(`c${i},${s.n + 1},${Math.round(this.t * 100)}`); });
+    if (this.here.length > 1) this.lv.duets?.forEach((d, i) => { const o = this.duet[i], u = this.t - o.t0; if (o.t0 < 0) { const k = this.onPad(d, p); if (k >= 0) for (const q of this.p) if (q.id > p.id && !down(q) && this.onPad(d, q) === 1 - k) { this.mark(`a${i},0,${Math.round(this.t * 100)}`); break; } } else if (u < RAIN_SECS) for (let j = 0; j < RAIN; j++) if (!o.got.has(j)) { const q = rainAt(d, j, u); if (q && Math.abs(q.x - p.x) < 0.75 && q.y + 0.8 > p.y && q.y < p.y + T) this.mark(`u${i},${j},${p.id}`, p.id); } });
     for (let i = 0; i < (this.lv.plates?.length ?? 0); i++) { const q = this.lv.plates![i]; if (Math.abs(q.x + 0.5 - p.x) < 0.85 && p.y < q.y + 0.35 && p.y > q.y - 0.2 && this.plate(i) < this.lv.plates![i].secs - 1) this.mark(`t${i},${Math.round(this.t * 100)}`); }
     for (let i = 0; i < (this.lv.tides?.length ?? 0); i++) { const d = this.lv.tides![i], y = this.tide(i); if (y === -99) { const b = d.on; if (this.t - this.tides[i].t0 > d.secs + 3.5 && p.x > b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h) this.mark(`h${i},${this.tides[i].n + 1},${Math.round(this.t * 100)}`); } else if (p.x > d.x && p.x < d.x + d.w && p.y < y - 0.1 && p.y > d.y - 1) { this.say("burn", p.x, y, p.id); this.hurt(p, p.x); if (!p.out) { p.vy = 19; p.ground = false; p.lift = -1; } return; } }
     for (const j of this.lv.jets ?? []) if (j.kind === "burn" && p.x > j.x - 0.15 && p.x < j.x + j.w + 0.15 && p.y < j.y + j.h && p.y + T > j.y && jetOn(j, this.t) > 0.5) this.hurt(p, j.x + j.w / 2);
@@ -457,9 +496,9 @@ export class World {
       if (u && u.up > 0.7 && Math.abs(u.x - p.x) < 1.15 && p.vy < 0 && !p.ground && p.y < u.y + 0.8) { p.vy = 20; p.slam = 0; p.held = true; this.say("spring", u.x, u.y, p.id); this.hitBoss((A.a + A.b) / 2 + (partOf(b.hp - 1) === 3 ? p.x - (A.a + A.b) / 2 : 0)); } }
     if (this.boss && this.boss.hp > 0) {
       const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - p.x) < BOSS_W * 0.8 && p.y < q.y + BOSS_H && p.y + T > q.y) {
-        if (p.vy < 0 && p.y > q.y + BOSS_H * 0.5 && !p.swim) { // Either it hurts him or it does not (Mikey, 28 Dec 2026): you are always thrown off to the side, so nobody can keep bouncing on a head, and Pilfer's spiked lid is on whenever he is not dazed.
-          const A = this.lv.boss!, mid = (A.a + A.b) / 2, s = Math.min(q.x - A.a, A.b - q.x) < 5 ? (q.x < mid ? 1 : -1) : p.x < q.x ? -1 : 1; p.vy = q.mode === "dazed" ? 15 : 12; p.vx = s * 8.5; p.lock = 0.35; p.ground = false; p.whirl = p.whirl && q.mode !== "dazed"; if (p.slam < 0) p.slam = 0;
-          if (q.mode === "dazed") { p.inv = Math.max(p.inv, 0.9); this.hitBoss(q.x); } else { this.say("bounce", p.x, p.y, p.id); if (A.kind === "magpie" && q.mode !== "spin" && !p.whirl) this.hurt(p, p.x - s); } } else if (q.mode !== "spin" && q.mode !== "dazed") this.hurt(p, q.x);
+        const any = anytime(this.lv), head = !p.ground && (any ? p.vy < 2 && p.y > q.y + BOSS_H * 0.42 : p.vy < 0 && p.y > q.y + BOSS_H * 0.5); if (any && p.ground && p.y > q.y + BOSS_H * 0.6) { /* he goes by under the ledge you stand on */ } else if (head && !p.swim) { // You are always thrown off to the side, so nobody can keep bouncing on a head (Mikey, 28 Dec 2026). The two of the castles are hurt by every jump on the head but for the moment they are still tumbling from the last one.
+          const A = this.lv.boss!, mid = (A.a + A.b) / 2, s = any /* he tumbles to the near end, you to the middle */ || Math.min(q.x - A.a, A.b - q.x) < 5 ? (q.x < mid ? 1 : -1) : p.x < q.x ? -1 : 1; const hit = this.soft; p.vy = hit ? 15 : 12; p.vx = s * 8.5; p.lock = 0.35; p.ground = false; p.whirl = p.whirl && !hit; if (p.slam < 0) p.slam = 0;
+          if (hit) { p.inv = Math.max(p.inv, 0.9); this.hitBoss(q.x); } else this.say("bounce", p.x, p.y, p.id); } else if (q.mode !== "spin" && q.mode !== "dazed") this.hurt(p, q.x);
       }
       for (const o of bossShots(this.lv, this.boss, this.t)) if (Math.abs(o.x - p.x) < (o.k === 1 ? 0.72 : 0.66) && o.y + (o.k === 2 ? 0.2 : 0.35) > p.y && o.y - 0.35 < p.y + T) { if (o.k === 1 && p.vy < 1 && !p.ground && p.y > o.y - 0.15) { p.vy = p.held ? 17.5 : 12; this.say("bounce", p.x, p.y, p.id); } else this.hurt(p, o.x); }
     }
