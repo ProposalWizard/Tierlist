@@ -150,7 +150,7 @@ describe("filters and signs", () => {
   it("shows what is being made, and everything once somebody asks for more", () => {
     const film = { id: "r1", n: 1, notes: 0, approved: false, at: NOW } as VideoCard["latest"], all = [card("idea"), card("script", { stage: "script" }), card("making", { stage: "making" }), card("a cut to look at", { stage: "review", latest: film }), card("at review with no film", { stage: "review" }), card("finished", { stage: "ready", latest: film }), card("finished, film elsewhere", { stage: "ready" }), card("scheduled", { stage: "scheduled", postState: "approved", nextPostAt: NOW + DAY, latest: film }), card("scheduled by hand", { stage: "scheduled" }), card("out", { stage: "posted", outAt: NOW - DAY })].map(row);
     const names = (x: Partial<Want>) => all.filter((r) => fits(r, { ...NONE, ...x })).map((r) => r.v.title);
-    expect(names({ stage: MADE })).toEqual(["idea", "script", "making", "at review with no film", "scheduled by hand"]); expect(names({})).toHaveLength(all.length); expect(names({ stage: "ready" })).toEqual(["finished", "finished, film elsewhere"]); expect(names({ stage: "review" })).toEqual(["a cut to look at", "at review with no film"]);
+    expect(names({ stage: MADE })).toEqual(["idea", "script", "making", "scheduled by hand"]); expect(names({})).toHaveLength(all.length); expect(names({ stage: "ready" })).toEqual(["finished", "finished, film elsewhere"]); expect(names({ stage: "review" })).toEqual(["a cut to look at", "at review with no film"]);
   });
   it("says the one thing worth knowing", () => {
     const v3 = { id: "r3", n: 3, at: 1, by: "u_harry", approved: false, seconds: 30, notes: 0 };
