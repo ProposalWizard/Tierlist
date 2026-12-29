@@ -5,7 +5,7 @@
 body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
 <script>
 // Matchweek simulator: ten games on one clock (Mikey, 29 Dec 2026). data.json comes from batch/matchweek/matchweek.py; read batch/matchweek/README.md
-const X=document.getElementById('c').getContext('2d'),W=1080,H=1920,X0=58,X1=954,TOP=462,PITCH=108,BH=94,SX=400,GX0=456,GX1=932,HOME='#2be38c',AWAY='#35d3ff';let D,IM={},F=[],FT;
+const X=document.getElementById('c').getContext('2d'),W=1080,H=1920,X0=92,X1=988,TOP=462,PITCH=108,BH=94,SX=434,GX0=490,GX1=966,HOME='#2be38c',AWAY='#35d3ff';let D,IM={},F=[],FT;
 const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
 window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');for(const m of d.matches)for(const c of[m.h,m.a])IM[c.badge]=await load(c.badge);IM.brand=await load(d.brand);d.matches.forEach((m,i)=>{m.cap=cap(X1-X0,i);place(m)});FT=tm(D.L)};
 window.DUR=()=>FT+.4+D.end;const tm=u=>D.T0+u/D.rate+(u>45+D.a1?D.ht:0);

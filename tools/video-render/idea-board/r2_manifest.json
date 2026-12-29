@@ -5051,12 +5051,6 @@
   "sha256": "6e41d1033de89178",
   "ok": true
  },
- "board/b-mwsim18.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-mwsim18-e99444.mp4",
-  "bytes": 22160379,
-  "sha256": "24afe4eae8265e3a",
-  "ok": true
- },
  "board/b-squad-tottenham-brighton.mp4": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-tottenham-brighton-e1ef48.mp4",
   "bytes": 3857018,
@@ -5073,6 +5067,24 @@
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squad-tottenham-brighton-aa7daa.jpg",
   "bytes": 326795,
   "sha256": "5a92ee765b85b1c7",
+  "ok": true
+ },
+ "board/b-mwsim18.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-mwsim18-747a88.mp4",
+  "bytes": 22054767,
+  "sha256": "37b5271ef7d4f13f",
+  "ok": true
+ },
+ "board/b-squad-tottenham-brighton-xmas.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-tottenham-brighton-xmas-de0f4a.mp4",
+  "bytes": 6536826,
+  "sha256": "7233ec723ff3e166",
+  "ok": true
+ },
+ "thumbnails/board/b-squad-tottenham-brighton-xmas.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squad-tottenham-brighton-xmas-1658f2.jpg",
+  "bytes": 378187,
+  "sha256": "d6649f7224106f21",
   "ok": true
  }
 }

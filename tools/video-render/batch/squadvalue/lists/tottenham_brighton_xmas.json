@@ -1,0 +1,115 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "headNorm": true,
+ "home": {
+  "name": "Tottenham",
+  "espn": 367,
+  "fill": "#a9b7e6",
+  "block": "#0a1030",
+  "ink": "#0a1030"
+ },
+ "away": {
+  "name": "Brighton",
+  "espn": 331,
+  "fill": "#1f62c9",
+  "block": "#0a2a6b",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Solanke",
+   "homeM": 30,
+   "homeId": 225539,
+   "away": "Kostoulas",
+   "awayM": 65,
+   "awayId": 73885
+  },
+  {
+   "home": "Kudus",
+   "homeM": 56,
+   "homeId": 245155,
+   "away": "Gómez",
+   "awayM": 45,
+   "awayId": 269278
+  },
+  {
+   "home": "Williams-Barnett",
+   "homeM": 55,
+   "homeId": "williamsbarnett",
+   "away": "De Cuyper",
+   "awayM": 67,
+   "awayId": 251479
+  },
+  {
+   "home": "Maddison",
+   "homeM": 45,
+   "homeId": 220697,
+   "away": "Ayari",
+   "awayM": 50,
+   "awayId": 257400
+  },
+  {
+   "home": "Fernandes",
+   "homeM": 55,
+   "homeId": 270857,
+   "away": "Groß",
+   "awayM": 7,
+   "awayId": 190765
+  },
+  {
+   "home": "Tonali",
+   "homeM": 84,
+   "homeId": 241096,
+   "away": "Chema Andrés",
+   "awayM": 35,
+   "awayId": 75056
+  },
+  {
+   "home": "Porro",
+   "homeM": 52,
+   "homeId": 243576,
+   "away": "Kadıoğlu",
+   "awayM": 41,
+   "awayId": 235152
+  },
+  {
+   "home": "Van Hecke",
+   "homeM": 66,
+   "homeId": 258908,
+   "away": "Vušković",
+   "awayM": 99,
+   "awayId": 275192
+  },
+  {
+   "home": "Van de Ven",
+   "homeM": 64,
+   "homeId": 264453,
+   "away": "Struijk",
+   "awayM": 23,
+   "awayId": 239360
+  },
+  {
+   "home": "Robertson",
+   "homeM": 5,
+   "homeId": 216267,
+   "away": "Boscagli",
+   "awayM": 26,
+   "awayId": 225863
+  },
+  {
+   "home": "Kinský",
+   "homeM": 60,
+   "homeId": 73580,
+   "away": "Verbruggen",
+   "awayM": 75,
+   "awayId": 258498
+  }
+ ],
+ "rowBeats": 2.5,
+ "xmas": true
+}

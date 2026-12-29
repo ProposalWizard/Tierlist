@@ -23,6 +23,7 @@ Tottenham 1-2 Brighton
 3. `bash make.sh lists/mw19.txt <work>` (work = a folder in .recordings/). It stops with a plain message if goals and score do not agree. Look at stills before sending: intro, a goal, half time, full time.
 
 ## How the video works (locked)
+The block of games is centred on the screen (x 92 to 988, Mikey 29 Dec 2026: "centrally placed"). Do not move it left again.
 0 s badges rush together game by game, bang, and fly to their places; clock starts at 0.5 s, 2.13 match minutes a second; half time 2 s; full time tags run down the list, losers fade, then "WHAT ARE YOUR PREDICTIONS?". About 52 s.
 The graph is who is on top (green home, blue away). It is made up: it wanders, leans to the winner, builds up for 5 minutes before every goal and drops after it. Never call it real data.
 A goal: net over the score, the number flips green, sparks off the card, crowd cheer. A red card: the card flashes red and shakes.
