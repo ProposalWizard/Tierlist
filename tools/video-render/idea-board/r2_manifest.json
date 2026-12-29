@@ -5050,5 +5050,29 @@
   "bytes": 441520,
   "sha256": "6e41d1033de89178",
   "ok": true
+ },
+ "board/b-mwsim18.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-mwsim18-e99444.mp4",
+  "bytes": 22160379,
+  "sha256": "24afe4eae8265e3a",
+  "ok": true
+ },
+ "board/b-squad-tottenham-brighton.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-tottenham-brighton-e1ef48.mp4",
+  "bytes": 3857018,
+  "sha256": "e18006fc443769f7",
+  "ok": true
+ },
+ "thumbnails/board/b-mwsim18.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-mwsim18-c2da59.jpg",
+  "bytes": 410290,
+  "sha256": "8d2eaaa3e4e37ce1",
+  "ok": true
+ },
+ "thumbnails/board/b-squad-tottenham-brighton.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squad-tottenham-brighton-aa7daa.jpg",
+  "bytes": 326795,
+  "sha256": "5a92ee765b85b1c7",
+  "ok": true
  }
 }

@@ -8,5 +8,6 @@ const args = ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS)
 args.push("-t", String(dur), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium"); if (music) args.push("-c:a", "aac", "-b:a", "160k", "-af", `afade=t=out:st=${dur - 1.2}:d=1.2`, "-shortest"); args.push("-movflags", "+faststart", out);
 const ff = spawn("ffmpeg", args, { stdio: ["pipe", "inherit", "inherit"] });
 if (process.env.STILLS) { for (const s of process.env.STILLS.split(",")) { await p.evaluate((t) => window.draw(t), +s); fs.writeFileSync(`still_${s}.jpg`, Buffer.from(await p.evaluate(() => document.getElementById("c").toDataURL("image/jpeg", 0.9).split(",")[1]), "base64")); } process.exit(0); }
-for (let f = 0; f < Math.ceil(dur * FPS); f++) { const b64 = await p.evaluate((t) => { window.draw(t); return document.getElementById("c").toDataURL("image/jpeg", 0.92).split(",")[1]; }, f / FPS); if (!ff.stdin.write(Buffer.from(b64, "base64"))) await new Promise(r => ff.stdin.once("drain", r)); }
+const f0 = +(process.env.FROM || 0), f1 = Math.min(Math.ceil(dur * FPS), +(process.env.TO || 1e9)); // FROM/TO: render part of the video (frames)
+for (let f = f0; f < f1; f++) { const b64 = await p.evaluate((t) => { window.draw(t); return document.getElementById("c").toDataURL("image/jpeg", 0.92).split(",")[1]; }, f / FPS); if (!ff.stdin.write(Buffer.from(b64, "base64"))) await new Promise(r => ff.stdin.once("drain", r)); }
 ff.stdin.end(); await new Promise(r => ff.on("close", r)); await br.close(); console.log("done", out, dur.toFixed(1) + "s");
