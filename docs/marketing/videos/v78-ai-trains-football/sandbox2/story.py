@@ -95,6 +95,7 @@ def lineup(at):
 
 
 def final():
+    f.D['11v11_final'] = dict(f.D['11v11_final'], total=226000)      # the save point is match 226,001: a batch finishes together
     r = RES['11v11']; t = '11v11_final'; w = r['won']; star = dict(star=1)
     back = {k: (3.4 + 1.9 * ((k % 11 - 1) // 5), (-1 if k < 11 else 1) * (1.6 + 1.75 * ((k % 11 - 1) % 5))) for k in range(22) if k % 11}
     m = f.look('11v11_g0', games=8)[1][2][2]; f.add('11v11_g0', m, 0, 225, 7.5, [y('*Eleven* of each. Still one brain.', 2.0, 4.8), y(f'Find {C}. Find {G}.', 4.9)], dict(fly={'from': '5v5', 'secs': 2.6}, copy=dict(n=5, at=2.7)), prev='5v5')
@@ -110,9 +111,27 @@ def final():
     f.jump('11v11_g4200', t, 3.0, [y('*226,000 attempts* each. This is the last one.', .1)])
     lead = int(r['head_start'][1] > r['head_start'][0]); n = [f.lights.count(0), f.lights.count(1)]
     f.add(t, lineup({0: (0, -1.25), 11: (0, 1.25), 'ball': (-1.2, 0), **back}), 0, 290, 9.4, [y('226,000 attempts.', .4, 1.9), y('They have started *dressing the part*.', 2.0, 5.2), y(f'{N[lead]} won more points, {max(n)} - {min(n)}. So he starts *1 - 0 up*.', 5.4)], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='THE FINAL', clock=0, noscore=1))
-    f.final(r, FILM('11v11'), dict(open=[y(f'{C} or {G}? *Say it now.*', 1.2, 5.5)], goals=GOALS, half=[y('Half time. They swap *ends*.', .1)], end=[y(END, 2.2)]), o=star)
+    # the one real final, 28 Dec 2026: Chad 2 - 0 (he started 1 - 0 up). Every moment below is where it happened in the match; a "save" is a ball that was going in
+    H = FILM('11v11'); q = dict(board=dict(live=1, n=None, point='THE FINAL', share=None, add=[0, 0])); assert r['score'] == [0, 2] and w == 1
+    def fast(h, a, z):
+        n = float(np.clip((z - a) / 30 / 22, 1.0, 3.0))
+        if z - a > 45: f.add(t, H[h], a, z, n, o=star, quick=1, speed=round((z - a) / 30 / n, 3), length=180 * (2 - h), **board(h))
+    board = lambda h: dict(board=dict(q['board'], half=h))
+    def show(h, a, z, says, push=None, extra=0, **k): f.add(t, H[h], a, z, (z - a) / 30 + extra, says, dict(star, **({'push': push} if push else {})), length=180 * (2 - h), **k, **board(h))
+    near = lambda k, at, amt=.72: dict(at=at, len=.8, amt=amt, k=k)
+    f.banner(t, H[0], 'THE FINAL', star, length=360, **board(0)); show(0, 0, 270, [y(f'{C} or {G}? *Say it now.*', 1.2, 5.5)])
+    fast(0, 270, 540); show(0, 540, 690, [y(f'{C} 7, from his *own half*.', .7, 2.6), y('No.', 3.4)], near(11, 2.4, .4))
+    fast(0, 690, 880); show(0, 880, 1050, [y(f'{C} *stops* it.', 2.8)], near(0, 1.7))
+    fast(0, 1050, 4260); show(0, 4260, 4450, [y(f'{G} *saves* it!', 3.75)], near(11, 2.8))
+    fast(0, 4450, 4630); show(0, 4630, 4885, [y(f"+{G}+'s team. *2 - 0*.", 8.7, 10.6), y(f'{C} needs *two* now.', 10.8)], dict(at=7.6, len=1., amt=.5, k=21), 4.4, goal=4884, who=1, own=False, drop=[], net=1)
+    fast(0, 4891, 5400); show(1, 0, 190, [y('Half time. They swap *ends*.', .1, 2.4), y(f'{G} saves it!', 4.35)], dict(at=3.4, len=.8, amt=.5, k=11))
+    fast(1, 190, 690); show(1, 690, 850, [y(f'So does {C}!', 2.75)], near(0, 1.9))
+    fast(1, 850, 2580); show(1, 2580, 2750, [y(f'{G} *again*!', 3.95)], dict(at=2.6, len=1., amt=.4, k=11))
+    fast(1, 2750, 2900); show(1, 2900, 3090, [y(f'{C} is *close* now.', .6, 2.8), y(f'{G}. *Again.*', 3.7)], near(11, 2.7, .5))
+    fast(1, 3090, 3330); show(1, 3330, 3510, [y('On the *line*!', 4.3)], near(11, 3.2, .6))
+    fast(1, 3510, 4741)
+    g = f.add(t, H[1], 4741, 5400, 22 + 5.4, [y(f'{G} wins, *2 - 0*.', 22.3, 24.3), y('That was football, *by the way*.', 24.5)], dict(star, push=dict(at=22.2, len=1.6, amt=.5, k=11)), goal=5400, who=1, drop=list(range(11)), length=179.999, **board(1)); g['after'] = [0, 2]
     f.add(t, lineup({11 * w: (0, -2.3), 'ball': (-.6, -.9)}), 0, 300, 9.5, [], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='', clock=0, noscore=1))['hud'].update(hero=None, room=0)
-GOALS, END = [], 'Same again tomorrow?'
 ROOMS = dict(one=one, bar=bar, three=three, dark=dark, five=five, final=final)
 if __name__ == '__main__':
     todo = sys.argv[1:] or list(ROOMS)
