@@ -366,5 +366,13 @@
   "added": "2026-12-28T19:54:00Z",
   "title": "Progress 28 Dec: Mo and Barry four players, Ember Mountain",
   "prompt": "Daily progress update, 27 Dec 19:54 to 28 Dec 19:54 (UK).\nAll of today's work is on Mo and Barry (team and testers only, at /mb).\n\nMikey (PRs #870, #871, #872 and #873, from a Mo and Barry chat):\n- Up to four players: in the lobby, on the map, at the gate and in every place, with group voice chat, a direct line between phones, and two new characters, Pip and Dilly.\n- Even movement, steadier friends and no standstills.\n- Ember Mountain (World 2): a real castle and fight, four characters, one team bag, and no freeze on the way into World 2.\n- A proper battle zone and ending for Lord Pilfer, and clearer dangers in Ember Mountain.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest for this game is 0.166 Leo: Mo and Barry, an online two-player platformer (in Admin, Patch notes)."
+ },
+ {
+  "id": "progress-2026-12-29",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-29T19:54:00Z",
+  "title": "Progress 29 Dec: Mo and Barry eight worlds, clean look, ending",
+  "prompt": "Daily progress update, 28 Dec 19:54 to 29 Dec 19:54 (UK).\nAll of today's work is on Mo and Barry (team and testers only, at /mb).\n\nMikey (PRs #874, #875 and #876, from a Mo and Barry chat):\n- A fair Pilfer fight, walls you can jump off, a filmed ending, clear map paths and music that never cuts.\n- The clean garden look: Pea Pod Row rebuilt, smooth hills, a new ladybird, and heroes and enemies remade after Mikey's pictures.\n- Eight worlds: six new world maps, the 48 places of worlds 3 to 8, King Slush, Sir Sprinkle, the last fight with Pilfer, and a night-party ending with fireworks.\n- Each world has its own slammers, rafts, wheels, gates and swings; pads for two friends and a crown for whoever has the most.\n- After a playtest of worlds 1, 2 and Golden Beach: heroes with real legs, quiet stretches filled, fairer timed ledges, and a boss bar that sits on the ground.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new note in Admin. Mikey's chat made a private patch notes page for Mo and Barry (listed in tools/mb/PATCHNOTES.md). Latest in Admin for this game is 0.166 Leo."
  }
 ]
