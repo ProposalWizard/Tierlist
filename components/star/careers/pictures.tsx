@@ -6,12 +6,13 @@
  */
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { hairColourHex, skinToneHex } from "@/lib/star/playerIdentity";
+import { surnameOf } from "@/lib/surname";
 import { hairShape, kitDesign, stageOf, type KitDesign, type Stage } from "@/lib/star/menu/career/look";
 import { canvas, ctxOf, paintMenu } from "@/lib/star/menu/career/paint";
 import type { Place } from "@/lib/star/myCareers/cards";
 import YouPicture from "../YouPicture";
 
-export const shirtName = (p: Place) => (p.career?.player.nickname?.trim() || p.career?.player.lastName || p.name.trim().split(/\s+/).slice(-1)[0] || "");
+export const shirtName = (p: Place) => (p.career?.player.nickname?.trim() || p.career?.player.lastName || surnameOf(p.name) || "");
 export const stageOfPlace = (p: Place): Stage => (p.career ? stageOf(p.career, p.club) : p.club ? "top" : "new");
 export const kitOfPlace = (p: Place): KitDesign | null => (p.club ? kitDesign(p.club, p.career?.clubKits) : null);
 
