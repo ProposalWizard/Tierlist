@@ -4120,6 +4120,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onBack={() => setGlobalSettings(false)}
         fullscreen={{ support: immersive.support, on: immersive.active, onToggle: immersive.toggle }}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
+        career={career}
+        slot={activeSlot}
+        onCareers={myCareersLook ? () => setCareersOpen("play") : undefined}
       />
     );
   }

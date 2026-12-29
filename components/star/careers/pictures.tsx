@@ -39,16 +39,16 @@ const youIn = (p: Place, wide: boolean, block: string) => paintMenu({
   skin: skinToneHex(p.career?.player.skinTone), hair: p.career ? hairShape(p.career) : "short", hairHex: hairColourHex(p.career?.player.hairColour), block, hand: block,
 });
 
-/** You from behind at the ground your career has reached: `wide` for a phone's long card, the tall picture for a computer. */
-export function GroundPicture({ p, wide }: { p: Place; wide: boolean }) {
+/** You from behind at the ground your career has reached: `wide` for a phone's long card, the tall picture for a computer; `full`: the whole wide picture, to fill a computer's screen. */
+export function GroundPicture({ p, wide, full }: { p: Place; wide: boolean; full?: boolean }) {
   const [box, ready] = usePainted(async (block) => {
     const { back } = await youIn(p, wide, block);
-    if (!wide) return back;
+    if (!wide || full) return back;
     // you, head to the hem of the shirt, two thirds across: the rest of the wide picture is let go
     const W = back.width, H = back.height, h = Math.round(H * 0.64), w = Math.round(h * 1.72), c = canvas(w, h);
     ctxOf(c).drawImage(back, Math.round(W * 0.4995 - w * 0.735), Math.round(H * 0.125), w, h, 0, 0, w, h);
     return c;
-  }, `${keyOf(p)}|${wide}`);
+  }, `${keyOf(p)}|${wide}|${!!full}`);
   return <div ref={box} className="yc-pic" data-ready={ready ? "" : undefined} aria-hidden />;
 }
 
