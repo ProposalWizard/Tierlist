@@ -1,5 +1,5 @@
 /**
- * EVERY HEAD YOU CAN CHOOSE HAS ITS PICTURE (29 Dec 2026: nine new haircuts reached Settings → Your look with no picture file,
+ * EVERY HEAD YOU CAN CHOOSE HAS ITS PICTURE (29 Dec 2026: ten new haircuts reached Settings → Your look with no picture file,
  * and showed as broken pictures). The picker is components/star/HeadPicker.tsx, in the player maker and in Settings.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
