@@ -130,6 +130,15 @@ function bossWay(lv: Level, b: BossState, t: number) {
     if (v < F) { const i = Math.floor(v / fly), u = v / fly - i, k = i % 2 ? -from : from; return { x: X(k) + (X(-k) - X(k)) * soft(u), y: top + bob, mode: "spin" as const, dir: -k }; }
     const end = sweeps % 2 ? -from : from, x = X(end); if (v < F + 0.6) { const u = (v - F) / 0.6; return { x, y: top + bob + (A.y - top - bob) * u * u, mode: "dash" as const, dir: -end }; } if (v < F + 3) return { x, y: A.y, mode: "dazed" as const, dir: -end }; const u = (v - F - 3) / 0.7; return { x, y: A.y + (top + bob - A.y) * soft(u), mode: "spin" as const, dir: -end };
   }
+  if (A.kind === "slush") { // King Slush: three great leaps across his hall; every landing sends a ripple along the floor and shakes the icicles down
+    const { v, from, hop, k, air } = slushTurn(b, d0, mad), l = A.a + 2, r = A.b - 2, X = (s: number) => (s < 0 ? l : r); if (d0 < 1) return { x: X(b.side), y: A.y, mode: "spin" as const, dir: -b.side };
+    if (v < 0.8) return { x: X(from) + Math.sin(v * 50) * 0.06, y: A.y, mode: "shake" as const, dir: -from }; const u = (v - 0.8) / hop; if (u >= k) return { x: X(-from), y: A.y, mode: "dazed" as const, dir: from }; const i = Math.floor(u), q = Math.min(1, (u - i) / air); return { x: X(from) + ((X(-from) - X(from)) * (i + q)) / k, y: A.y + Math.sin(q * Math.PI) * 4.4, mode: "dash" as const, dir: -from };
+  }
+  if (A.kind === "icing") { // Sir Sprinkle: throws cherries, lowers his lance and runs; from half way he turns and runs back too; then the lance is stuck in the wall
+    const { v, from, run, k, aim } = knightTurn(b, d0, mad), l = A.a + 2.4, r = A.b - 2.4, X = (s: number) => (s < 0 ? l : r); if (d0 < 1) return { x: X(b.side), y: A.y, mode: "spin" as const, dir: -b.side };
+    if (v < aim) return { x: X(from), y: A.y + Math.abs(Math.sin(v * 6)) * 0.12, mode: "shake" as const, dir: -from }; const u = (v - aim) / (run + 0.45), i = Math.floor(u), s = (i % 2 ? -from : from) as 1 | -1; if (i >= k) { const e = (k % 2 ? -from : from) as 1 | -1; return { x: X(e), y: A.y, mode: "dazed" as const, dir: e }; }
+    const q = Math.min(1, ((u - i) * (run + 0.45)) / run); return { x: X(s) + (X(-s) - X(s)) * q * q * (3 - 2 * q), y: A.y, mode: q >= 1 && i + 1 < k ? "shake" as const : "dash" as const, dir: -s };
+  }
   const dash = 2.1 - (full - b.hp) * 0.28, cyc = 0.9 + dash + 1.9, u = Math.max(0, t - b.t0 - 1.2), n = Math.floor(u / cyc), v = u - n * cyc, from = (n % 2 === 0 ? b.side : -b.side) as 1 | -1, l = A.a + 1.8, r = A.b - 1.8, X = (s: number) => (s < 0 ? l : r);
   if (t - b.t0 < 1.2) return { x: X(b.side), y: A.y, mode: "spin" as const, dir: -b.side };
   if (v < 0.9) return { x: X(from) + Math.sin(v * 60) * 0.07, y: A.y, mode: "shake" as const, dir: -from };
@@ -137,9 +146,15 @@ function bossWay(lv: Level, b: BossState, t: number) {
   return { x: X(-from), y: A.y, mode: "dazed" as const, dir: from };
 }
 
+const slushTurn = (b: BossState, d0: number, mad: number) => { const k = 3, hop = 1.05 - mad * 0.05, cyc = 0.8 + hop * k + 2.1, u = Math.max(0, d0 - 1), n = Math.floor(u / cyc); return { n, k, hop, air: 0.8, v: u - n * cyc, cyc, from: (n % 2 ? -b.side : b.side) as 1 | -1 }; };
+const knightTurn = (b: BossState, d0: number, mad: number) => { const k = b.hp <= 4 ? 2 : 1, run = 1.75 - mad * 0.09, aim = 1.9, cyc = aim + (run + 0.45) * k + 2.1, u = Math.max(0, d0 - 1), n = Math.floor(u / cyc); return { n, k, run, aim, v: u - n * cyc, cyc, from: (k === 2 || n % 2 === 0 ? b.side : -b.side) as 1 | -1 }; };
 /** What the boss has thrown or dropped, now. */
 export function bossShots(lv: Level, b: BossState, t: number): Shot[] {
   const A = lv.boss!, d0 = t - b.t0, mad = hpOf(lv) - b.hp, out: Shot[] = []; if (b.hp <= 0 || d0 < 0) return out; if (A.kind === "magpie") return pilferShots(A, b, t);
+  if (A.kind === "slush" && d0 > 1) { const { n, k, hop, v, from, air } = slushTurn(b, d0, mad), l = A.a + 2, r = A.b - 2; for (let i = 1; i <= k; i++) { const at = 0.8 + hop * (i - 1 + air), w = v - at; if (w < 0) continue; const x = (from < 0 ? l : r) + ((from < 0 ? r - l : l - r) * i) / k;
+      if (w < 0.8) for (const s of [-1, 1]) { const q = x + s * (1.2 + w * 7); if (q > A.a + 0.5 && q < A.b - 0.5) out.push({ x: q, y: A.y + 0.25, a: s, k: 2 }); }
+      for (let j = 0; j < (mad >= 3 ? 2 : 1); j++) { const fall = (w - 0.35 - j * 0.3) / 0.85; if (fall > 0 && fall < 1) out.push({ x: A.a + 3 + ((i * 7 + n * 11 + j * 13 + b.hp * 5) % Math.floor(A.b - A.a - 5)), y: A.y + 10.5 - 10.2 * fall * fall, a: 0, k: 0 }); } } }
+  if (A.kind === "icing" && d0 > 1) { const { n, v, from, aim } = knightTurn(b, d0, mad), X = from < 0 ? A.a + 2.4 : A.b - 2.4, N = 2 + Math.floor(mad / 2); for (let i = 0; i < N; i++) { const u = (v - 0.45 - i * 0.34) / 1.35; if (u > 0 && u < 1 && v < aim + 1.6) out.push({ x: X - from * (1 + u * (4.5 + ((i * 6 + n * 5 + b.hp * 3) % 15))), y: A.y + 1.8 + 11 * u - 13 * u * u, a: u * 9, k: 0 }); } }
   if (A.kind === "teapot") { const fly = 4.6 - mad * 0.32, sweeps = mad >= 3 ? 2 : 1, cyc = fly * sweeps + 3.7, gap = mad >= 3 ? 0.85 : 1.05; for (let i = 0; i < Math.floor((fly * sweeps) / gap); i++) { const at = 0.5 + i * gap, n = Math.floor((d0 - at) / cyc); if (n < 0) continue; const u = d0 - at - n * cyc, o = bossAt(lv, b, b.t0 + n * cyc + at); if (u < 0.95) out.push({ x: o.x, y: o.y + 0.3 + (A.y + 0.4 - o.y - 0.3) * (u / 0.95) ** 2, a: u * 5, k: 0 }); else if (u < 2.1) for (const k of mad >= 2 ? [-1, 1] : [o.dir]) { const x = o.x + k * (u - 0.95) * 3.4; if (x > A.a + 0.6 && x < A.b - 0.6) out.push({ x, y: A.y + 0.4, a: u * 8, k: 0 }); } } }
   return out;
 }
@@ -176,11 +191,11 @@ export class World {
   /** How high the rising heat stands now, or -99. */
   tide(i: number) { const d = this.lv.tides![i], s = this.tides[i], u = this.t - s.t0; if (!s.n || u < 0 || u > d.secs + 3.5) return -99; return d.y + d.h * Math.min(1, u / d.secs) - Math.max(0, u - d.secs - 2.5) * d.h; }
   /** The boss is done with and the way on is open. Pilfer gets away first. */
-  get beaten() { const b = this.boss; return !!b && b.hp === 0 && (this.lv.boss?.kind !== "magpie" || this.t - b.t0 > END); }
+  get beaten() { const b = this.boss; return !!b && b.hp === 0 && (this.lv.boss?.kind !== "magpie" || this.t - b.t0 > (this.lv.boss.last ? 4 : END)); }
   /** The battle zone (Mikey, 28 Dec 2026: "a battle zone, which you enter. Where you can't escape from and you respawn in there"): from half a second into the fight until it is won, nobody is outside it. */
   get zone() { const A = this.lv.boss, b = this.boss; return A?.shut && b && !this.beaten && this.t - b.t0 > SHUT ? A : null; }
   /** Pilfer's getaway is being shown: how many seconds in, or -1. Nobody can do anything until it is over. */
-  get scene() { const b = this.boss, e = b && b.hp === 0 && this.lv.boss?.kind === "magpie" ? this.t - b.t0 : -1; return e >= 0 && e <= END ? e : -1; }
+  get scene() { const b = this.boss, e = b && b.hp === 0 && this.lv.boss?.kind === "magpie" && !this.lv.boss.last ? this.t - b.t0 : -1; return e >= 0 && e <= END ? e : -1; }
   /** Where you come back to while the fight is on: inside, on the side he is not. */
   private inside(A: NonNullable<Level["boss"]>) { return { x: bossAt(this.lv, this.boss!, this.t).x > (A.a + A.b) / 2 ? A.a + 4.2 : A.b - 4.2, y: A.y }; }
   private struck = new Map<number, { x: number; y: number; e: number }>(); private posed = new Set<number>();
@@ -219,7 +234,7 @@ export class World {
   /** Something happened, here or on the other phone. Safe to repeat. */
   mark(m: string, by?: number): boolean {
     const k = m[0];
-    if (k === "b") { const [hp, t0, side, x, y] = m.slice(1).split("@").map(Number), B = this.lv.boss; if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1, ...(B && Number.isFinite(x) && Number.isFinite(y) ? { x: Math.max(B.a, Math.min(B.b, x)), y: Math.max(B.y - 4, Math.min(B.y + 12, y)) } : {}) }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || this.lv.boss!.kind === "magpie" ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
+    if (k === "b") { const [hp, t0, side, x, y] = m.slice(1).split("@").map(Number), B = this.lv.boss; if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1, ...(B && Number.isFinite(x) && Number.isFinite(y) ? { x: Math.max(B.a, Math.min(B.b, x)), y: Math.max(B.y - 4, Math.min(B.y + 12, y)) } : {}) }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || (this.lv.boss!.kind === "magpie" && !this.lv.boss!.last) ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
     if (k === "x") { if (this.said.has(m)) return false; this.said.add(m); this.meet(m); this.news.push(m); return true; }
     if (k === "k") { const [a, c, e] = m.slice(1).split(",").map(Number), id = `${a},${c}`; if (this.lv.g[c]?.[a] !== "c" || !Number.isFinite(e) || e / 100 < (this.crumbs.get(id) ?? -99) + CRUMB_BACK - 0.5) return false; this.crumbs.set(id, e / 100); this.say("crack", a + 0.5, c + 1); this.news.push(m); return true; }
     if (k === "t") { const [a, e] = m.slice(1).split(",").map(Number), q = this.lv.plates?.[a]; if (!q || !Number.isFinite(e) || e / 100 < this.plateAt[a] + 0.8) return false; this.plateAt[a] = e / 100; this.say("plate", q.x + 0.5, q.y); this.news.push(m); return true; }
