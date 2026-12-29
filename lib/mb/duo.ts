@@ -18,7 +18,7 @@ import { LEVELS } from "./levels"; import { tidyCast, tidyChar, type Char } from
 import { join, later, newTrip, tidyMoves, tidyTrip, type Game, type Trip } from "./map";
 import { LIVES, POWERS, SEATS, tallOf, World, type Player, type Power, type Seat } from "./sim";
 
-export const VERSION = 20;
+export const VERSION = 21;
 const HELLO = 1000, /** phone to phone */ FAST = 50, /** over the channel, for 2, 3 and 4 of us: it carries about 100 messages a second for everybody together, and each one counts once for every phone */ BEAT = [100, 100, 100, 145, 240], LOST = 9000, AWAY = 3500; /** how long nobody waits for a phone that will not finish loading */ const SLOW = 15000;
 /** After a stop both count down this long, so nobody is caught out. */ export const COUNT = 1800;
 /** The game stands still for everybody: [how often this changed in this place, on, who (their seat), 1 = their phone went to another screen]. */
