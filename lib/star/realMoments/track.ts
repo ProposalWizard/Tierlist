@@ -16,6 +16,7 @@ import type { Scenario, Vec2 } from "../canvasEngine";
 import { leadInEntities, type LeadIn } from "../leadIn";
 import type { RealTrack } from "./types";
 import { isAirKind, airWaitZ, type AirHeighted } from "../airDrawings";
+import { surnameOf } from "@/lib/surname";
 
 export type TrackSide = "you" | "mate" | "opp" | "keeper";
 
@@ -72,7 +73,7 @@ export function passesInTrack(b: RealBuildUp, upTo = b.durS): { start: number; e
   return out;
 }
 
-const lastName = (n: string) => n.trim().split(/\s+/).slice(-1)[0] ?? "";
+const lastName = (n: string) => surnameOf(n);
 
 /**
  * The real movement before a SHOT as a lead-in for the chance `sc`

@@ -29,6 +29,7 @@
  */
 import { byFixtureDate } from "@/lib/star/competitions";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CareerState, Fixture } from "@/lib/star/types";
 import { KIB_CANS, kibCanPrice, type KibCan } from "@/lib/star/shopData";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
@@ -150,7 +151,8 @@ function useRoom() {
     if (!root) return;
     const read = () => { lastRoom = root.clientHeight; setRoom(lastRoom); };
     read();
-    const ro = new ResizeObserver(read);
+    // At once, before the phone draws: a frame later he was seen small, then full size.
+    const ro = new ResizeObserver(() => { if (root.clientHeight !== lastRoom) flushSync(read); });
     ro.observe(root);
     return () => ro.disconnect();
   }, []);
@@ -656,6 +658,8 @@ function BootsLine({ career }: { career: CareerState }) {
   const b = career.currentBoot;
   const left = b?.matches ?? 0;
   const gives = [b?.power ? `Pow +${b.power}` : "", b?.technique ? `Tec +${b.technique}` : "", b?.curve ? "Curve" : "", b?.extraTouch ? "Extra touch" : ""].filter(Boolean).join(" · ");
+  // No boots yet and the Shop still shut (the first games of a new career): nothing to say. The row keeps its height.
+  if (left <= 0 && !isOpen(career, "shop")) return <div data-home-boots="none" aria-hidden className="mt-1 shrink-0" style={{ height: BOOTS_H }} />;
   return (
     <div data-home-boots className="relative z-10 mt-1 flex shrink-0 items-center" style={{ height: BOOTS_H }}>
       <div className="flex max-w-full items-center gap-1.5 rounded-[4px] px-2 py-1 text-[11px] font-black leading-none text-white" style={{ background: "rgba(5,8,15,.72)", boxShadow: "inset 0 0 0 1px rgba(251,146,60,.55)" }}>

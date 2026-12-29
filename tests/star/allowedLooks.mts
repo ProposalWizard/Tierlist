@@ -60,7 +60,7 @@ for (let i = 0; i < 5000; i++) {
   if (i % 10 === 0) ok(JSON.stringify(L) === JSON.stringify(personLook(id, role, { age, club: "Everton" })), `${id}: another look the second time`);
   if (i % 5 === 0) man(`${role} ${id} (no age)`, personLook(id, role, {}));
 }
-ok([...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS].every((h) => heads.get(h)), `every allowed head is used (${[...heads]})`);
+ok([...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS].filter(A.isAllowedHead).every((h) => heads.get(h)), `every allowed head is used (${[...heads]})`);
 // ── every preset, as written and seeded; a scene's cast ──
 for (const p of ALL_PRESETS) { man(`preset ${p.id}`, presetLook(p, p.id, p.roles[0], { exact: true })); for (let i = 0; i < 6; i++) man(`preset ${p.id} #${i}`, personLook(`p-${i}`, p.roles[0], { preset: p.id })); }
 for (let s = 0; s < 40; s++) for (const L of castScene(["manager", "staff", "player", "player", "agent", "fan"].map((role, i) => ({ id: `s${s}-${i}`, role: role as never })))) man(`scene ${s} ${L.id}`, L);

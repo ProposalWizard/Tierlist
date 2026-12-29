@@ -632,7 +632,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const [propsG, charG, animG, gardenAnimG] = await Promise.all(newPerson ? [
     load("/star/garden3d/props.glb"),
     // only the heads the garden shows: you, the bench team-mates, the men on the pitch (toonHeadsFor)
-    loadPeople3d(loader, personModel, people3dLook(), toonHeadsFor([{ you: true }, ...(data.mates ?? []).slice(0, 3).map((n, i) => ({ who: data.mateIds?.[i] ?? `garden-mate-${n}` })), ...[0, 1, 2, 3, 4].map((i) => ({ who: `garden-bench-${i}` }))])).then((g: any) => { loaded++; return g; }),
+    loadPeople3d(loader, personModel, people3dLook(), toonHeadsFor([{ you: true }, ...(data.mates ?? []).slice(0, 3).map((n, i) => ({ who: data.mateIds?.[i] ?? `garden-mate-${n}` })), ...[0, 1, 2, 3, 4].map((i) => ({ who: data.mateIds?.[3 + i] ?? `garden-bench-${i}` }))])).then((g: any) => { loaded++; return g; }),
     loadPeople3d(loader, "anims", people3dLook()).then((g: any) => { loaded++; return g; }),
     Promise.resolve(null),
   ] : [
@@ -2203,7 +2203,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
       const acts: Record<string, any> = {};
       if (newPerson) {
         const SK = SkeletonUtils.default ?? SkeletonUtils;
-        const m: Person3D = makePerson3d(THREE, SK, charG, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: false, who: `garden-bench-${i}` });
+        const m: Person3D = makePerson3d(THREE, SK, charG, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: false, who: data.mateIds?.[3 + i] ?? `garden-bench-${i}` });
         outlines.push(m.outline);
         // a kick-about in the club's training wear (real cloth), no match kit, no number
         dressPerson3d(THREE, m, { skin: SKINS[i], hair: HAIR[i % 3], kit: data.kit, number: null });

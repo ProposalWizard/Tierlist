@@ -21,8 +21,10 @@ import type { HairTexture } from "../style3d/toon/hairStyles";
 import type { Heritage, HairId } from "./presets";
 import { SKIN_TONES } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
+import { realLookOf } from "../realLooks";
 import { ageLook, greyAt } from "./age";
 import { toonBrowDark, toonSkinHex } from "./paint";
+import { FACES, faceSuits } from "./faces";
 import { PLACES, placesOf, type Place } from "./places";
 
 export interface AllowedHead {
@@ -51,14 +53,22 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h4: { beard: ["none"], textures: S, from: 19, to: 99, places: [...EURO, "latin", "middleEast", "southAsia"] },          // (a day's stubble is part of his picture: not a boy's)
   h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2, places: [...EURO, "eastAsia", "southEastAsia"] },
   h6: { beard: ["none", "own"], textures: S, from: 18, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
-  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 70, places: [...BLACK, "pacific", "northAfrica"] },   // (sculpted from the Curls: any colour, grey too)
-  h11: { off: true, beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
+  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 60, places: [...BLACK, "pacific", "northAfrica"] },
+  h11: { beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
   h12: { beard: ["none"], textures: ["coily"], from: 15, to: 45, places: BLACK },
-  h13: { off: true, beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
+  h13: { beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
   h14: { beard: ["none"], textures: ["curly", "wavy"], from: 0, to: 45, places: [...MED, "mixed", "southAsia", "pacific", "northEurope"] },
   h15: { beard: ["none", "own"], textures: S, from: 19, to: 60, places: [...MED, "northEurope", "southAsia"] },
+  // (28 Dec 2026, one of our own modelled hairstyles sunk into the head: tools/heads3d graft)
+  h16: { beard: ["none"], textures: ["coily"], from: 14, to: 40, places: BLACK },
+  h17: { beard: ["none"], textures: S, from: 16, to: 70, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
+  h18: { beard: ["none", "own"], textures: S, from: 20, to: 50, places: [...MED, "northEurope", "southAsia"] },
+  h19: { beard: ["none"], textures: ["coily"], from: 16, to: 45, places: BLACK },
+  h21: { off: true, beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
+  h22: { off: true, beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
+  h23: { beard: ["none", "own"], textures: C, from: 20, to: 50, places: [...BLACK, ...MED] },
   // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
-  m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
+  m2: { off: true, beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
   m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, suit: true },
 };
 /** The most grey the curls and the suit heads take: past it the haircut's edge shows as a line. */
@@ -175,6 +185,21 @@ export interface WholeLook {
   skinIndex: number; /** as painted */ skin: string;
   hairId: HairId; /** as drawn, any grey mixed in */ hair: string; grey: number; browDark: number;
   head: ToonHead; beard: boolean; cut: PlainCut; body: ToonBody;
+  /** His face's shape (faces.ts). */
+  face: string;
+}
+
+/** A real player's words (realLooks.ts) in this file's own: his hair's colour, its kind, and the heads with that haircut. */
+const REAL_HAIR: Record<string, HairId> = { black: "black", "dark-brown": "darkBrown", brown: "brown", "light-brown": "chestnut", blonde: "blond", "dyed-blonde": "blond", ginger: "ginger" };
+const REAL_HEADS: Record<string, readonly ToonHead[]> = {
+  afro: ["h11", "h1"], braids: ["h13", "h19"], "twists-or-dreads": ["h12", "h19", "h13"], "curly-short": ["h14", "h1", "h23"], long: ["h4", "h15", "h18"], "bun-or-ponytail": ["h4", "h18", "h19"], quiff: ["h2", "h15", "h17"], buzz: ["h10", "h6", "h1"],
+  short: ["h10", "h6", "h2", "h17", "h1", "h5", "h23"], bald: ["h22"], shaved: ["h22"],
+};
+function realTexture(style: string, skin: number, r: number): HairTexture {
+  if (/afro|braid|twist/.test(style)) return "coily";
+  if (/curl/.test(style)) return skin >= 5 ? "coily" : "curly";
+  if (/quiff|bun|long/.test(style)) return skin >= 6 ? "coily" : skin >= 3 ? "wavy" : "straight";
+  return skin >= 6 ? "coily" : skin === 5 ? (r < 0.6 ? "coily" : "curly") : skin >= 3 && r < 0.5 ? "wavy" : "straight";
 }
 
 /** 0 … 1 from his id, well mixed (two questions about one man must not get answers that move together). */
@@ -201,8 +226,12 @@ const BUILD = (pos = ""): [number, number, number] => /^(GK|KEEPER)$/.test(pos) 
  */
 export function wholeLook(asked0: Who): WholeLook {
   // (what the career knows of him fills in what this screen did not say)
-  const one = oneId(asked0.id), kn = knownPerson(one), w: Who = kn ? { ...asked0, id: one, nation: asked0.nation ?? kn.nation, age: asked0.age ?? kn.age, position: asked0.position ?? kn.position } : asked0;
-  const id = w.id, age = w.age ?? Math.round(w.staff ? 34 + 30 * u01(id, "years") : 19 + 12 * u01(id, "years"));
+  const one = oneId(asked0.id), kn = knownPerson(one), w: Who = kn ? { ...asked0, id: one, nation: asked0.nation ?? kn.nation, age: asked0.age ?? kn.age, position: asked0.position ?? kn.position } : { ...asked0 };
+  // (a real player: his own skin, hair and beard, read from his photos; the same man by whichever of his ids a screen has.
+  // A bare short number is a place in a drill or a list, not a real man's)
+  const real = w.staff || /^\d{1,3}$/.test(w.id) ? null : realLookOf(w.id), num = real && /(?:^|_)(\d{2,})$/.exec(w.id)?.[1], RS = real && w.skin === undefined ? SKIN_TONES.findIndex((t) => t.id === real.skinTone) : -1;
+  if (real) { if (RS >= 0) w.skin = RS; w.hairId ??= REAL_HAIR[real.hairColour ?? ""] ?? "darkBrown"; w.beard ??= real.facialHair === "beard" || real.facialHair === "goatee"; }
+  const id = num ? `sf_${num}` : w.id, age = w.age ?? Math.round(w.staff ? 34 + 30 * u01(id, "years") : 19 + 12 * u01(id, "years"));
   let mix = Object.entries(placesOf(w.nation)) as [Place, number][];
   if (w.skin !== undefined) {
     // (his skin is known: only the places it is found in; if it is found in none, the nearest)
@@ -211,7 +240,7 @@ export function wholeLook(asked0: Who): WholeLook {
   }
   const place = byWeight(mix, u01(id, "place")), P = PLACES[place];
   const skinIndex = Math.min(SKIN_TONES.length - 1, Math.max(0, w.skin ?? byWeight(P.skin, u01(id, "tone"))));
-  const texture = byWeight(P.texture, u01(id, "texture")), hairId = w.hairId ?? byWeight(P.hair, u01(id, "colour"));
+  const texture = real ? realTexture(real.hairStyle ?? "short", skinIndex, u01(id, "texture")) : byWeight(P.texture, u01(id, "texture")), hairId = w.hairId ?? byWeight(P.hair, u01(id, "colour"));
   const dark = hairId === "black" || hairId === "darkBrown" || hairId === "brown", curls = texture === "curly" || texture === "coily";
   const asked = w.grey ?? (!w.staff && age < 39 ? 0 : greyAt(id, ageLook(id, age))),   // (a player is not grey: it would change his head)
     grey = w.grey === undefined && asked < 0.15 ? 0 : asked;
@@ -220,15 +249,19 @@ export function wholeLook(asked0: Who): WholeLook {
     return !r.off && r.textures.includes(texture) && (!r.places || r.places.includes(place)) && age >= r.from && age <= r.to && (!r.dark || dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!w.staff);
   });
   const beards = w.beard === undefined ? fits : fits.filter((h) => ALLOWED_HEADS[h]!.beard.includes(w.beard ? "own" : "none"));
-  const from = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
+  const all = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
+  // (a real man: the heads with his kind of haircut, when there is one)
+  const his = real ? REAL_HEADS[real.hairStyle ?? ""] : undefined, near = his ? all.filter((h) => his.includes(h)) : [], from = near.length ? near : all;
   // (each head has its own number for him and the highest wins, so a head that joins or leaves the list moves as few people as possible)
   const head = from.reduce((a, b) => (u01(id, `head-${b}`) > u01(id, `head-${a}`) ? b : a));
   const own = ALLOWED_HEADS[head]!.beard;
   const beard = own.length === 2 ? age >= BEARD_FROM_AGE && (w.beard ?? (grey > CROP_GREY_BEARD || u01(id, "beard") < 0.75)) : own[0] === "own";
+  // (his face: like the head, the highest of his own numbers, so nobody else changes when one joins the list. It does not follow his hair)
+  const face = FACES.filter((f) => faceSuits(f, place, age)).reduce((a, b) => (u01(id, `face-${b.id}`) > u01(id, `face-${a.id}`) ? b : a)).id;
   const hair = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", w.grey !== undefined ? grey : grey ** 1.7);
   return {
     id, place, heritage: P.heritage, texture, age, skinIndex, skin: toonSkinHex(skinIndex), hairId, hair: allowedHair(head, hair, 0).hair ?? hair, grey,
-    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "frame")),
+    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), face, body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "frame")),
   };
 }
 

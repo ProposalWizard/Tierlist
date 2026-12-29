@@ -118,6 +118,8 @@ function countFirstMatch(career: CareerState, userId: string, isGuest: boolean):
   track("first_match_played", { is_guest: isGuest });
 }
 
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+
 const SEEN_KEY = "kib-guest-prompt-seen-v1";
 /** who → when the Today's goal card last showed. */
 const GOAL_KEY = "kib-guest-prompt-goal-v1";
@@ -189,7 +191,7 @@ export default function GuestSavePrompt({ career, scope, home }: {
   const s = career?.careerStats;
   const name = career ? `${career.player.firstName} ${career.player.lastName}` : "";
   const playerLine = career && s
-    ? `${name} · ${s.appearances} game${s.appearances === 1 ? "" : "s"} · ${s.goals} goal${s.goals === 1 ? "" : "s"}`
+    ? [name, count(s.appearances, "game"), s.goals > 0 ? count(s.goals, "goal") : s.assists > 0 ? count(s.assists, "assist") : ""].filter(Boolean).join(" · ")
     : undefined;
 
   const later = () => { track("guest_prompt_later", { variant: show }); setShow(null); setError(null); };

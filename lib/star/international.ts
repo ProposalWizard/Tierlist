@@ -37,6 +37,7 @@ import type { ClubKits } from "./kits";
 import { nationWornKits } from "./data/nationKits";
 import { myNation, squadFor, squadAsLeague, nationStrengthNow } from "./intl/career";
 import { rankingStrength, nationFor } from "./intl/nations";
+import { surnameOf } from "@/lib/surname";
 
 const TOURNAMENT_NAMES = new Set(["World Cup", "European Championship", "Copa América", "Africa Cup of Nations", "Asian Cup", "Gold Cup", "OFC Nations Cup"]);
 
@@ -332,7 +333,7 @@ const SLOTS: SquadPlayer["position"][] = [
 
 function fromLeague(p: LeaguePlayer, nation: string): SquadPlayer {
   return {
-    id: `intl_${p.id}`, name: p.name, shortName: p.name.split(" ").slice(-1)[0],
+    id: `intl_${p.id}`, name: p.name, shortName: surnameOf(p.name),
     position: p.position, seasonGoals: 0, seasonAssists: 0, careerGoals: 0, careerAssists: 0,
     overall: p.overall, imageUrl: p.image, nationality: nation, age: p.age, positions: p.positions,
   } as SquadPlayer;
@@ -373,7 +374,7 @@ export function nationalSquad(career: CareerState): { players: SquadPlayer[]; re
     // A name that sounds like the nation (nationNames.ts), not a club squad's.
     const name = names[i] ?? g.name;
     out.push({
-      ...g, id, name, shortName: name.split(" ").slice(-1)[0], position: pos, nationality: nation,
+      ...g, id, name, shortName: surnameOf(name), position: pos, nationality: nation,
       overall: Math.max(40, Math.min(92, strength - 6 + ((i * 7) % 9) - 4)),
       imageUrl: fakeFaceFor(`${nation}:${id}`),
     });

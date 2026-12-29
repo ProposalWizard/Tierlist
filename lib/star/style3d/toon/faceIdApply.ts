@@ -23,6 +23,9 @@ import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
 import { applyToonFaceShapeRaw } from "./faceShapeApply";
 import { TOON_PAINTED_BEARD, wearOwnBeard } from "./faceClean";
 import type { FaceId } from "./faceId";
+import { NEW_HEADS } from "./newHeads";
+import { faceById } from "../../people/faces";
+import { wearMould } from "./mould";
 import { BEARD_AXIS, BEARD_FIT, wearBeard } from "./beardShell";
 import type { FaceShape } from "./faceShape";
 import { evenScalp } from "./scalp";
@@ -30,6 +33,13 @@ import { growHair, HAIR_FULL_WEEKS } from "./hairGrow";
 import { dropBun } from "./noBun";
 
 type Three = typeof THREE;
+
+/** The middle line of each file's painted brows, measured on the picture (28 Dec 2026): faceIdShader.ts uFiBrL. The Fringe has none: his hair hangs in them. */
+const BROW_LINE: Partial<Record<string, { line: [number, number, number, number]; skin: [number, number, number] }>> = {
+  h1: { line: [1.6742, 0.00719, -0.00311, -0.00495], skin: [1.07, 1.12, 1.18] }, h2: { line: [1.68568, 0.00481, -0.00457, -0.00545], skin: [0.98, 1, 1] },
+  h4: { line: [1.6696, 0.0085, -0.0027, -0.0085], skin: [1.05, 1.06, 1.15] }, h6: { line: [1.6944, 0.0083, -0.0006, -0.0078], skin: [0.99, 1.01, 1.02] },
+  m2: { line: [1.69591, 0.00104, -0.0042, -0.00038], skin: [1.08, 1.12, 1.06] }, m3: { line: [1.69591, 0.00104, -0.0042, -0.00038], skin: [1.08, 1.12, 1.06] },
+};
 
 /** The heads whose own picture has a beard painted in (it is painted out up close; his own is put on). */
 export { TOON_PAINTED_BEARD };   // (h3, h7, h8, h9: out of the files themselves since 28 Dec 2026, tools/faces3d/bake.py)
@@ -152,6 +162,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!lm || !u.uFiLm1) return false;
   const man = /^[hm]\d/.test(p.toonHead) && !/^toon-[wk]\d/.test(String(p.meta.file ?? "")), bald = (u.uHairCut?.value.x ?? 0) >= 0.85;
+  if (man) wearMould(T, p, opts.exact ? undefined : f.mould);   // (his face's shape, before anything else is put on it)
   setAgeBody(p, f.ageLook?.body ?? null);
   if (f.noBun && !opts.exact) dropBun(T, p, lm);
   if (!opts.noMould && !opts.light && !opts.exact) {
@@ -172,6 +183,13 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiMouth.value.set(Math.min(0.03, Math.max(0.022, lm.mouth[2])), 0.0068, 0.0088, 0.85);   // (w: how much of the lips' own pink he keeps)
   // (the brows as painted, for everyone: each head has its own since 28 Dec 2026 (tools/faces3d/bake.py), and thinning them in the shader broke them up)
   u.uFiBrowA.value.set(0, 1, 0, 0);
+  // (… until his own are drawn on their line, a man with a face from people/faces.ts: a painted one is one shape for everybody)
+  {
+    const line = man && !opts.exact ? BROW_LINE[NEW_HEADS[p.toonHead]?.base ?? p.toonHead] : undefined, b = faceById(f.mould)?.brow, old = Math.max(0, Math.min(1, (f.age - 0.35) / 0.5));
+    if (line && b) {
+      u.uFiBrL.value.set(...line.line); u.uFiBrS.value.set(...line.skin); u.uFiBrM.value.set(0.0055 * b[0] * (1 - 0.1 * old) * (f.young ? 0.86 : 1), b[1] + 0.25 * old, b[2], b[3]); u.uFiBrN.value.set(b[4], b[5], 0.94 - 0.14 * old, old);
+    } else u.uFiBrL.value.set(0, 0, 0, 0);
+  }
   u.uFiMarks.value.set(0, opts.light ? 0 : Math.max(0, f.age), 0, 0);
   if (u.uFiGrey) u.uFiGrey.value = f.temple ?? 0;
   { const sk = u.uSkinTone.value as THREE.Vector3, S = { r: sk.x, g: sk.y, b: sk.z }, hk = u.uHairK.value as THREE.Vector3;
