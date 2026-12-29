@@ -255,7 +255,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       void job.catch(() => {}).then(() => { if (k.preparing === v) k.next = performance.now() + 60; });
       return;
     }
-    unseen("draw", () => v.frame(at));
+    unseen("draw", () => { if (n === 2) v.frame(f); v.frame(at); }); // (you are only seen before the camera comes down to your eyes)
     k.step = n + 1;
     if (k.step === good || k.step === last) { k.drawn = v; setKick2dReady(true); }
     if (k.step >= last) k.next = Infinity;

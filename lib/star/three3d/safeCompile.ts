@@ -127,22 +127,28 @@ async function finishOneAtATime(r: CompileRenderer, materials: unknown[], end: n
  * (measured: 13 of 25 shaders twice, 0.75 s of a 1.2 s first picture). Here the count is set first, by drawing a one-triangle
  * scene with that many planes into a 1-pixel picture; then the materials with that count are compiled.
  */
-interface Clip { set(planes: number): void; dispose(): void }
+interface Clip { set(planes: number): void }
+/** One for each renderer, kept: its few small shaders are built once. */
+const counters = new WeakMap<object, Clip>();
 const planesOf = (m: unknown): number => (Array.isArray(m) ? m : m ? [m] : []).reduce((n: number, x) => Math.max(n, (x as { clippingPlanes?: unknown[] | null }).clippingPlanes?.length ?? 0), 0);
 function clipCounter(T: typeof THREE, r: FullRenderer & { render(s: THREE.Object3D, c: THREE.Camera): void }): Clip {
-  const rt = new T.WebGLRenderTarget(1, 1), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2), geo = new T.BufferGeometry(), mats: THREE.Material[] = [];
+  const made = counters.get(r);
+  if (made) return made;
+  const rt = new T.WebGLRenderTarget(1, 1), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2), geo = new T.BufferGeometry(), scenes = new Map<number, THREE.Scene>();
   geo.setAttribute("position", new T.BufferAttribute(new Float32Array(9), 3));
-  return {
+  const clip: Clip = {
     set(planes) {
-      const s = new T.Scene(), t = r.getRenderTarget();
-      if (planes) {
+      const s = scenes.get(planes) ?? new T.Scene(), t = r.getRenderTarget();
+      if (planes && !scenes.has(planes)) {
         const m = new T.MeshBasicMaterial({ clippingPlanes: Array.from({ length: planes }, () => new T.Plane(new T.Vector3(0, 1, 0), 1e6)) }), o = new T.Mesh(geo, m);
-        o.frustumCulled = false; s.add(o); mats.push(m);
+        o.frustumCulled = false; s.add(o);
       }
+      scenes.set(planes, s);
       try { r.setRenderTarget(rt); r.render(s, cam); } finally { r.setRenderTarget(t); }
     },
-    dispose() { rt.dispose(); geo.dispose(); mats.forEach((m) => m.dispose()); },
   };
+  counters.set(r, clip);
+  return clip;
 }
 /** The whole scene, in turns by how many planes its materials are cut with. */
 function compileByClip(r: CompileRenderer, scene: THREE.Object3D, camera: THREE.Camera, clip: Clip): unknown[] {
@@ -193,7 +199,6 @@ export async function safeCompileAsync(
   } catch {
     return; // nothing compiled up front: built on first use
   } finally {
-    clip?.dispose();
     if (rt0) { (r as FullRenderer).setRenderTarget(nowT); (r as FullRenderer).toneMapping = nowTm; }
   }
   // Without the parallel-compile extension a program reports ready at once
