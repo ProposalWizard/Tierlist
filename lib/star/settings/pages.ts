@@ -9,7 +9,7 @@ import type { DeviceId } from "./device";
 export type PageId = "first" | "account" | "match" | "graphics" | "you" | "help" | "team" | "packs" | "openings" | "code" | "careers" | "delete" | "credits";
 export const PAGE_TITLE: Record<PageId, string> = {
   first: "Settings", account: "Account and saves", match: "Match", graphics: "Graphics", you: "Your player", help: "Help", team: "Team tools",
-  packs: "Texture pack", openings: "Opening", code: "Move a career", careers: "My careers", delete: "Delete my account", credits: "Thank you",
+  packs: "Texture pack", openings: "Opening", code: "Move a career", careers: "Your careers", delete: "Delete my account", credits: "Thank you",
 };
 
 /** Rows that are not a plain switch, choice or slider: each is drawn by its own piece (components/star/settings/rows). */

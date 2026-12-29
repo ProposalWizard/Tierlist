@@ -3,7 +3,7 @@ import type { CareerState, StarPlayer } from "../../lib/star/types";
 
 /**
  * Multiple save slots — see the "Saves" section of Settings
- * (components/star/SaveSlotsPanel.tsx) and lib/star/storage.ts's slotScope.
+ * (components/star/careers/MyCareers.tsx) and lib/star/storage.ts's slotScope.
  *
  * The one thing that actually matters here, above everything else: an
  * account that never opens the new saves screen must see ZERO change in

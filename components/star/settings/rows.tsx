@@ -49,8 +49,8 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
     return (
       <div className="kst-mine" data-set="careers">
         {p && <GroundPicture p={p} wide />}
-        <button type="button" className="kst-tap" aria-label="My careers" onClick={() => (c.onCareers ? c.onCareers() : c.open("careers"))} />
-        <div className="kst-mine-w"><b className="mm-display">My careers</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
+        <button type="button" className="kst-tap" aria-label="Your careers" onClick={() => (c.onCareers ? c.onCareers() : c.open("careers"))} />
+        <div className="kst-mine-w"><b className="mm-display">Your careers</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
         <Chevron />
       </div>
     );

@@ -31,10 +31,8 @@ import Air, { Glow } from "./Air";
 import "../mainMenu.css";
 import "./careerMenu.css";
 
-const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
 const HowToPlay = lazyScreen(() => import("../HowToPlay"));
 const MenuCredits = lazyScreen(() => import("../MenuCredits"));
-const ReplaceSaves = lazyScreen(() => import("../ReplaceSaves"));
 
 const LABEL: Record<MenuItem, string> = { continue: "Continue", story: "Story", load: "Load", new: "New career", settings: "Settings" };
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -49,24 +47,24 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
   const theme = club ? clubTheme(club, career) : null;
   const items = menuItems(!!career);
   const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
-  const [sheet, setSheet] = useState<null | "load" | "credits" | "full" | "how">(null);
+  const [sheet, setSheet] = useState<null | "credits" | "how">(null);
 
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { for (const x of [SaveSlotsPanel, ReplaceSaves, HowToPlay, MenuCredits]) void x.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { for (const x of [HowToPlay, MenuCredits]) void x.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
   const goRef = useRef<HTMLButtonElement>(null);
   const newCareer = useCallback(() => {
     const slot = newCareerSlot(saves, activeSlot, !!career);
-    if (slot === null) { if (p.onCareers) p.onCareers("replace"); else setSheet("full"); }
+    if (slot === null) p.onCareers("replace");
     else p.onNewGameInSlot(slot);
   }, [saves, activeSlot, career, p]);
 
   const go = (id: MenuItem) => {
     if (id === "continue") p.onContinue();
-    else if (id === "load") { if (p.onCareers) p.onCareers("play"); else setSheet("load"); }
+    else if (id === "load") p.onCareers("play");
     else if (id === "new") newCareer();
     else if (id === "story") p.onStory?.();
     else p.onSettings?.();
@@ -154,15 +152,6 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
         </nav>
       </div>
 
-      {sheet === "full" && <Sheet title="Choose a save to replace" onClose={() => setSheet(null)}><ReplaceSaves saves={saves} activeSlot={activeSlot} onReplace={p.onReplaceSlot} /></Sheet>}
-      {sheet === "load" && (
-        <Sheet title="Load" onClose={() => setSheet(null)}>
-          <div className="mm-saves">
-            <SaveSlotsPanel saves={saves} activeSlot={activeSlot} onSwitch={(s) => { setSheet(null); p.onLoadSlot(s); }} onStartNew={(s) => { setSheet(null); p.onNewGameInSlot(s); }}
-              onDelete={p.onDeleteSlot} glow="#f5b83d" accountScope={p.accountScope} currentCareer={career} onRestored={p.onRestored} onSavesChanged={p.onSavesChanged} fetchOnline={p.fetchOnline} />
-          </div>
-        </Sheet>
-      )}
       {sheet === "how" && <HowToPlay onClose={() => setSheet(null)} />}
       {sheet === "credits" && <Sheet title="Credits" onClose={() => setSheet(null)}><MenuCredits /></Sheet>}
     </div>

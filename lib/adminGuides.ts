@@ -349,22 +349,6 @@ export const ADMIN_GUIDES = {
     ],
     dev: "app/star-guest-dev/page.tsx, ReadyList.tsx (lib/guest/ready.ts, app/api/admin/guest-ready); switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
-  "/star-saves-dev": {
-    title: "Save messages",
-    what: "Every message about saving in one place, with made-up careers: the bars at the top of the screen, the pop-up after you refresh during a match, the last-saved lines, a save that won't open, and the backups list with copies kept by your account. Most of them only show when something goes wrong, so this is where to read the words.",
-    buttons: [
-      { group: "The page", items: [
-        ["The buttons on the bars", "Do nothing here. In the game they close the bar, or open the choice."],
-        ["Show it", "The pop-up you get when the page was refreshed during a match."],
-        ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
-        ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
-        ["The phone app's sign-in card", "How Settings will look in the phone app once its optional Google sign-in is switched on: signed out, backed up, and signed out by itself. Built, off, and not tested on a real phone. The buttons do nothing here."],
-      ] },
-    ],
-    saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
-    inGame: ["Everything here is in the game. The account copies need the star_career_history.sql table, which has not been run. The 'we put your money back' bar needs the save check switched from noting to blocking."],
-    dev: "app/star-saves-dev/page.tsx; bars components/star/SaveBars.tsx + SaveBar.tsx, words lib/star/saveBarWords.ts; lines components/star/SaveTimesLines.tsx; pop-up components/star/MatchNotFinished.tsx + lib/star/matchMark.ts; won't open components/star/SaveWontOpen.tsx; backups components/star/SaveBackupsView.tsx + lib/star/accountHistory.ts.",
-  },
   "/star-awards-night-dev": {
     title: "Season awards night",
     what: "The season's awards read out in a small hall: the host calls each award, the three nominees show, then the winner walks up from his table and lifts the trophy. Made-up results: you win 2 of the 5 (Golden Boot, Player of the Season) and lose 3.",
@@ -2937,23 +2921,22 @@ export const ADMIN_GUIDES = {
   },
 
   "/star-careers-dev": {
-    title: "My careers choices",
-    what: "Three looks for the My careers page (where your saves live), to pick one from: Your grounds (you from behind at your ground), Dressing room (your shirt on its peg, trophies on the shelf) and Club colours (posters). Same buttons and words in all three.",
+    title: "Your careers",
+    what: "The page that holds your careers: each card is your own 3D player as he is in that career, his face, hair, age, kit and number, in front of the ground he has reached. Made-up careers here.",
     buttons: [
       {
         items: [
-          ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. All three looks change with it. These are made-up players at real clubs."],
+          ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. These are made-up players at real clubs."],
           ["New career, all taken", "Shows the page as New career opens it when every place is taken: each card says Replace."],
-          ["Full screen", "Opens that one look full screen on this device. Playing a career only says its name. Tap to come back."],
-          ["In my game", "Shows that look in the real game, with your own careers, on this device only. Tap it again to go back to the saves the game has now. How a save is kept does not change."],
+          ["Full screen", "Opens the page full screen on this device. Playing a career only says its name. Tap to come back."],
           ["The three dots on a card", "Go back to an earlier save, Send us a problem, Delete career. They work on the made-up careers only."],
           ["See every message", "Every rare message about a save, side by side, in the one design."],
         ],
       },
     ],
-    saving: ["Nothing on this page is saved or sent. Only In my game is remembered, on this device."],
-    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps the saves the game has until one of these is picked."],
-    dev: "components/star/careers/ · lib/star/myCareers/ (look.ts holds the one switch, MY_CAREERS_LOOK) · public/star/careers/ (made with Higgsfield, 28 Dec 2026) · ?bare=1&look=grounds|pegs|colours&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
+    saving: ["No save is read, changed or sent. The players' pictures are kept on this device, so the page opens at once next time."],
+    inGame: ["Load on the main menu, New career when every place is taken, and Your careers in Settings open this page with your own careers. The messages show by themselves when they are true, never during a match."],
+    dev: "components/star/careers/ · lib/star/myCareers/ (the title: cards.ts CAREERS_TITLE) · the picture of your player: components/star/YouPicture.tsx + lib/star/youPicture/ (look.ts who he is, make.ts the one 3D drawing, store.ts where it is kept) · grounds public/star/grounds/ (tools/grounds/clean.py) · ?bare=1&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
   },
 
   "/star-settings-dev": {
@@ -3022,7 +3005,7 @@ export const ADMIN_GUIDES = {
           ["Switching saves (3 s)", "The main menu where a save takes 3 seconds to come: press Load, then a save. The menu stays, then the golden ball says Loading your career."],
           ["Openings to unlock", "The Opening picker from Settings, with two buttons that pretend you won a trophy or the Golden Ball. It changes the real choice on this phone."],
           ["The music button (top right, on each menu)", "Turns the game's music on or off on this phone. The same switch as Settings, Game music."],
-          ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
+          ["?bare=1&menu=legend (in the address)", "That menu on its own, for stills. menu is one of none, nonleague, championship, premier, legend."],
           ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
           ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
         ],

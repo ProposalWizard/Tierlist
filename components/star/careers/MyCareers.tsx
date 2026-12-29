@@ -1,21 +1,20 @@
 "use client";
 
 /**
- * MY CAREERS (card D1; Harry, 28 Dec 2026: "in general D is confusing and looks bad - think it needs a big revamp").
+ * YOUR CAREERS (card D1; Harry, 28 Dec 2026: "in general D is confusing and looks bad - think it needs a big revamp"; 29 Dec:
+ * "your grounds but change the name and make it so it's your 3d character at that time in the save").
  *
  * One page for everything about saves, the way a player thinks of them: three careers. A tap plays one. Under each name
  * one small line: Saved, Saving, or Only on this phone with the one button that fixes it. The three dots hold the rest:
  * go back to an earlier save, send us a problem, delete (a clear question, then Undo). With every place taken, New
  * career opens this same page and each card asks "Replace?" instead (card E3).
  *
- * `look` is one of three ways to draw the cards (lib/star/myCareers/look.ts); the flow is the same in all of them.
  * What happens to a save is ways.ts: the game's own functions, a copy always kept first.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { thisDeviceKind, type SaveClash, type SaveSlotSummary } from "@/lib/star/storage";
-import type { CareersLook } from "@/lib/star/myCareers/look";
-import { bringBack, careerPlace, earlierRows, firstNameOf, placeLine, places, pointWords, stateLine, version, type Place } from "@/lib/star/myCareers/cards";
+import { CAREERS_TITLE, bringBack, careerPlace, earlierRows, firstNameOf, placeLine, places, pointWords, stateLine, version, type Place } from "@/lib/star/myCareers/cards";
 import { NOT_CHANGED, askDelete, askGoBack, askReplace, twoVersions, wontOpen } from "@/lib/star/myCareers/messages";
 import { keepOther, problemReport, realWays, type CareersWays } from "@/lib/star/myCareers/ways";
 import type { OnlineCheck, OnlineSlot } from "@/lib/star/onlineSlots";
@@ -26,12 +25,11 @@ import { TEAM_EMAIL } from "@/lib/star/tellUs";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import SaveMessage, { GoldButton } from "./SaveMessage";
 import { DotsMenu, EarlierPage, ProblemCard, TwoSides, type CareersLookProps, type Overlay } from "./parts";
-import { Colours, Grounds, Pegs } from "./looks";
+import { Careers } from "./looks";
 import "../menu/mainMenu.css";
 import "./careers.css";
 
 export interface MyCareersProps {
-  look: CareersLook;
   scope: string;
   saves: SaveSlotSummary[];
   activeSlot: number;
@@ -193,16 +191,15 @@ export default function MyCareers(q: MyCareersProps) {
   const look: CareersLookProps = { cards, lines, backs, replace, onTap: play, onFix: fix, onDots: (p) => setOver({ kind: "menu", slot: p.slot }), onBringBack: (p) => {
     const b = backs.get(p.slot); if (b) void put(p.slot, b.id, null).then((ok) => say(ok === false ? NOT_CHANGED : `${b.playerName} is back`));
   } };
-  const Look = q.look === "pegs" ? Pegs : q.look === "colours" ? Colours : Grounds;
   const now = ways.now();
 
   return (
-    <div className={`mm-root yc-root ${pitchFont.variable}`} data-look={q.look} data-yc-replace={replace ? "" : undefined}>
+    <div className={`mm-root yc-root ${pitchFont.variable}`} data-yc-replace={replace ? "" : undefined}>
       <header className="yc-head">
         <button type="button" className="yc-back" onClick={q.onClose} aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 4.500L7.500 12l7.500 7.500" /></svg></button>
-        <h1 className="mm-display">{replace ? <>All three are taken<small>Pick one to replace</small></> : "My careers"}</h1>
+        <h1 className="mm-display">{replace ? <>All three are taken<small>Pick one to replace</small></> : CAREERS_TITLE}</h1>
       </header>
-      <Look {...look} />
+      <Careers {...look} />
       {q.foot && <div className="yc-foot">{q.foot}</div>}
 
       {said && <div className="yc-said" role="status"><span>{said.words}</span>{said.undo && <button type="button" data-yc-undo onClick={said.undo}>Undo</button>}</div>}

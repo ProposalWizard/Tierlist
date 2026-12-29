@@ -168,3 +168,19 @@
 /* a small phone */
 @media (max-height: 720px) and (max-width: 899px) { .kst-first { gap: 8px; padding-top: 8px; } .kst-root .kst-quick button { min-height: 86px; } .kst-root[data-look="colours"] .kst-group { min-height: 58px; } .kst-root[data-look="colours"] .kst-group b { font-size: 24px; } .kst-root[data-look="colours"] .kst-lead { min-height: 150px; } .kst-root[data-look="pictures"] .kst-group { min-height: 92px; } .kst-root[data-look="pictures"] .kst-groups { min-height: 192px; } .kst-root[data-look="pictures"] .kst-lead { min-height: 128px; } }
 @media (prefers-reduced-motion: reduce) { .kst-sw i { transition: none; } }
+
+/* you on your club's colours (lookPictures.tsx) */
+.yc-colours { position: absolute; inset: 0; container-type: size; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.16), transparent 45%, rgba(0,0,0,.35)), var(--a); }
+.yc-colours::before { content: ""; position: absolute; inset: 0; opacity: .9; }
+.yc-colours[data-pattern="stripes"]::before { background: repeating-linear-gradient(90deg, transparent 0 11%, var(--b) 11% 22%); }
+.yc-colours[data-pattern="hoops"]::before { background: repeating-linear-gradient(180deg, transparent 0 12%, var(--b) 12% 24%); }
+.yc-colours[data-pattern="halves"]::before { background: linear-gradient(90deg, transparent 50%, var(--b) 50%); }
+.yc-colours[data-pattern="quarters"]::before { background: conic-gradient(var(--b) 25%, transparent 0 50%, var(--b) 0 75%, transparent 0); }
+.yc-colours:is([data-pattern="plain"], [data-pattern="sleeves"], [data-pattern="band"], [data-pattern="centre"])::before { background: linear-gradient(112deg, transparent 56%, var(--b) 56% 72%, transparent 72% 77%, var(--b) 77% 81%, transparent 81%); }
+.yc-colours::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 70% at 66% 40%, rgba(255,250,235,.3), transparent 70%); }
+.yc-colours > b { position: absolute; z-index: 1; left: 5cqw; top: -4cqh; font-size: min(74cqh, 60cqw); line-height: 1.2; color: rgba(255,255,255,.17); }
+.yc-cut { position: absolute; z-index: 1; left: 50%; top: -2cqh; height: 112cqh; transform: translateX(-50%); opacity: 0; transition: opacity 200ms linear; filter: drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
+.yc-cut[data-ready] { opacity: 1; } .yc-cut > canvas { display: block; height: 100%; width: auto; }
+
+/* where he stands in the careers row (YouPicture.tsx) */
+.kst-mine { --you-tall: 168%; --you-top: -5%; --you-x: 74%; }
