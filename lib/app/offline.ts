@@ -128,7 +128,7 @@ export async function installOffline(): Promise<void> {
       const u = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
       if (u.origin === window.location.origin && isSaveRoute(u.pathname)) {
         const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-        return (await answerFromAccount(u, { method, headers: init?.headers, body: init?.body, signal: init?.signal })) ?? signedOutAnswer(u.pathname, method);
+        return (await answerFromAccount(u, { method, headers: init?.headers, body: init?.body, signal: init?.signal, keepalive: init?.keepalive })) ?? signedOutAnswer(u.pathname, method);
       }
     }
     try {

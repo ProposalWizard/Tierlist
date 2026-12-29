@@ -207,6 +207,8 @@ exactly today's bodies. You never pick a file yourself:
   tag:dir/fit.glb[:suit]` → `node scripts/people3d/toon-hands.mjs star/people3d/toon-<tag>.glb` (the one made hand,
   with a thumb that works; add the body to its `BODIES` table) → a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
   `TOON_HEADS` in `bodies.ts` → `node scripts/assets3d-manifest.mjs`.
+- A head a player can choose (`TOON_PLAYER_HEADS`) needs its picture: `node scripts/people3d/head-pictures.mjs`, look at
+  its `--sheet`, then `node scripts/perf3d/asset-versions.mjs` (`tests/star/headPictures.mts` fails without one).
   Inputs live in `tools/modeltest/` (one folder per tag).
 
 ### The loading screen (27 Nov 2026)
