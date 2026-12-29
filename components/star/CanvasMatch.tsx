@@ -1637,6 +1637,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * cross is struck; it arrives at D. After a build-up it is the build-up's own cross.
    */
   const airLabRef = useRef<{ sc: Scenario; path: CrossPath; t: number; done: boolean } | null>(null);
+  /** A cross you never went for, still flying on past you (drawing only). */
+  const airPastRef = useRef<{ sc: Scenario; path: CrossPath; t: number; at: number } | null>(null);
   /** What your thumb has done with it: holding (up he goes), and the hit, kept until the ball reaches you. */
   const airInRef = useRef<{ sc: Scenario; held: boolean; out: AirStrikeOut | null; move: AerialMove | null } | null>(null);
   /** The chance's own frame, while the camera is closer for the cross (lib/star/airLive.ts). */
@@ -5888,7 +5890,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       }
     }
     // Live chances: the pass still coming to you (or, missed, rolling on).
-    const liveAt = !ball && !leadRef.current ? liveBallNow(sc) : null;
+    const past = airPastRef.current?.sc === sc ? airPastRef.current : null;
+    const liveAt = !ball && !leadRef.current ? liveBallNow(sc) ?? (past ? airBallAt(past.path, past.t + (performance.now() - past.at) / 1000) : null) : null;
     const ballAt0 = headerBallAt ?? (ball ? { x: ball.pos.x, y: ball.pos.y, z: ball.z }
       : liveAt ? { x: liveAt.x, y: liveAt.y, z: liveAt.z }
       : onTheSpot ? (crossAt ?? { x: sc.ball.x, y: sc.ball.y, z: leadRef.current?.z ?? airZ }) : null);
@@ -6808,7 +6811,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (!leadRef.current && airLabRef.current) airLabRef.current.t += dt;
     const inp = airIn(sc);
     const spot = leadRef.current ? leadRef.current.ball : sc.ball;
-    if (aerialMovesOn() && sceneRef.current?.you !== false && (inp.held || inp.out || airModeNow(sc) !== "beat")) {
+    if (aerialMovesOn() && sceneRef.current?.you !== false && (inp.held || (inp.out && !inp.out.untouched) || airModeNow(sc) !== "beat")) {
       const kind = sc.kind as AirKind, tech = careerRef.current?.skills.technique ?? skills.technique;
       const before = airBallAt({ durS: lab.D, at: (t) => (leadRef.current ? leadRef.current.lead.ballAt(leadRef.current.lead.durS - lab.D + t) : airLabRef.current!.path.at(t)) }, 0);
       let move = inp.move ?? forcedAerialMove(kind) ?? pickAerialMove({
@@ -6827,6 +6830,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           aerialRef.current = { sc, move, e: Math.min(e, dt), preS: 0, foot: 1, from: { x: sc.player.x, y: sc.player.y }, ballFrom: lab.at, opened: false, struck: null, contactBall: null, probe: null };
         } else ar.e = Math.min(e, ar.e + dt * 2.5);
       }
+    }
+    if (inp.out?.untouched && !leadRef.current && airLabRef.current) {
+      // Never went for it: no touch, so never a shot. The cross runs on and the chance is gone.
+      const L = airLabRef.current;
+      L.done = true;
+      airPastRef.current = { sc, path: L.path, t: L.t, at: performance.now() };
+      airCrossOnRef.current = false; setAirCrossOnState(false);
+      resolveOutcome("tackled", "MISSED IT");
+      pushLine("He never goes for it, and the cross runs past him. Chance gone.");
+      return;
     }
     if (inp.out && !leadRef.current && lab.t >= lab.D) {
       const out = inp.out;
@@ -7529,7 +7542,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   useEffect(() => {
     const loop = (ts: number) => {
       // held by the screen (its Settings open): nothing moves, and no jump on return
-      if (frameObsRef.current?.hold) { lastTsRef.current = ts; rafRef.current = requestAnimationFrame(loop); return; }
+      if (frameObsRef.current?.hold) { if (frameObsRef.current.holdPaint) render(); lastTsRef.current = ts; rafRef.current = requestAnimationFrame(loop); return; }
       const last = lastTsRef.current ?? ts;
       let dt = (ts - last) / 1000;
       lastTsRef.current = ts;
@@ -8667,7 +8680,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // …and it says WHICH thing happened. Both used to read BLOCKED, including
       // the one the outcome text called DISPOSSESSED, so the banner and the line
       // under it disagreed about your own move.
-      showAction(res === "blocked" ? "BLOCKED" : "INTERCEPTED");
+      showAction(word ?? (res === "blocked" ? "BLOCKED" : "INTERCEPTED"));
       nudge(0.18, 0.14);
       playSave();
     } else if (res === "offside") {
