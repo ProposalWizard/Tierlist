@@ -37,7 +37,10 @@ check(walk(CAREER_WAIT.other, 500).first === 0, "with no menu under it, the gold
 const page = read("app/star-dev/page.tsx");
 check(!/Loading career…<\/div>/.test(page), "the dark 'Loading career…' screen is gone from the New UI");
 check(/<CareerWait \/>/.test(page) && /setCareerWait\(\{ loading: cloudLoading, menu: menuDuringLoad \}\)/.test(page), "the page says when a save is loading");
-for (const h of ["handleTitleNewGame", "handleTitleLoad", "handleDeleteSave"]) check(page.includes(`{cloudLoading ? () => {} : ${h}}`), `${h}: nothing on the held menu may touch a save while one is loading`);
+check(page.includes("{cloudLoading ? () => {} : handleTitleNewGame}"), "handleTitleNewGame: nothing on the held menu may touch a save while one is loading");
+// (29 Dec 2026, card D1: Load, Delete and Replace live on the careers page, which does not open while a save is loading)
+const careersAt = page.indexOf("if (careersOpen && !cloudLoading)"), careers = page.slice(careersAt, page.indexOf("if (hallOpen)", careersAt));
+for (const h of ["handleTitleLoad", "handleDeleteSave", "handleReplaceSave"]) check(careersAt > 0 && careers.includes(h) && !page.slice(page.indexOf("<MainMenu")).slice(0, 2500).includes(h), `${h}: only on the careers page, never while a save is loading`);
 
 if (problems.length) { console.error(`careerWait: ${problems.length} problem(s)\n  ` + problems.join("\n  ")); process.exit(1); }
 console.log("careerWait: ok");

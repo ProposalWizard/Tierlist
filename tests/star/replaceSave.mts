@@ -75,6 +75,6 @@ const page = fs.readFileSync("app/star-dev/page.tsx", "utf8");
 const h = page.slice(page.indexOf("const handleReplaceSave"), page.indexOf("const handleTitleLoad"));
 check(h.indexOf("copyBeforeReplace") > 0 && h.indexOf("copyBeforeReplace") < h.indexOf("clearCareer(") && /return false;/.test(h), "the game copies before it clears");
 check(/!wanted\(\)\) return false/.test(h), "closing the list while it copies clears nothing");
-check(/onReplaceSlot=\{(cloudLoading \? async \(\) => false : )?handleReplaceSave\}/.test(page), "the menu's Replace button does it (never while a save is still loading)");
+check(/if \(careersOpen && !cloudLoading\)[\s\S]{0,1200}onReplace=\{\(slot, wanted\) => handleReplaceSave\(slot, wanted\)/.test(page), "the careers page's Replace button does it (never while a save is still loading)");
 if (bad) { console.error(`replaceSave: ${bad} bad`); process.exit(1); }
 console.log("replaceSave: ok");
