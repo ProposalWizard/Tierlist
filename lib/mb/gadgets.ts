@@ -5,10 +5,10 @@
  * Everything is worked out from the level clock (sim.ts, pilfer.ts), so every phone sees the same. Shapes: tools/mb/art/castle.py, ember.py.
  */
 import * as THREE from "three"; import { at, ball, clay, damp, merge, outline, paint, rod } from "./clay"; import { bugMesh, SOFT, WET, wick, type Bug } from "./cast"; import { many } from "./garden"; import { sculpted } from "./sculpt";
-import type { Level } from "./levels"; import { bossShots, foeAt, SPUD_HIGH, stampAt, type World } from "./sim"; import { ALARM, BLAST, caged, cageAt, cageOpen, GANG, gangAt, GRAB, OFF, pilferButton, pilferEnd, THROW, wickEnd } from "./pilfer";
+import { FIERY } from "./make"; import type { Level } from "./levels"; import { bossShots, foeAt, SPUD_HIGH, stampAt, type World } from "./sim"; import { ALARM, BLAST, caged, cageAt, cageOpen, GANG, gangAt, GRAB, OFF, pilferButton, pilferEnd, THROW, wickEnd } from "./pilfer";
 type Puff = (x: number, y: number, n: number, c: string[], o?: { v?: number; up?: number; g?: number; s?: number; life?: number }) => void;
 /** The light line round whatever can hurt you on Ember Mountain: dark lines vanish there, against dark rock and orange leaves. */ export const EDGE = "#ffeec4";
-/** Which places use Ember Mountain's creatures and stone. */ export const ember = (theme: string) => theme === "hearth" || theme === "flue";
+/** Which places use Ember Mountain's creatures and stone. */ export const ember = (theme: string) => FIERY.has(theme);
 const K = (n: string) => sculpted("castle", n), DUST = ["#e8d8c8", "#c8b4a8"], HOT = ["#ffd24a", "#ff7a2a"];
 interface Cart { g: THREE.Group; flap: THREE.Object3D; foes: number[]; x: number; y: number; dir: 1 | -1 }
 export class Gadgets {

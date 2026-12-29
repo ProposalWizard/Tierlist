@@ -3,12 +3,12 @@
  * as the sculpted picture (sim.ts) and never changes them, so two phones can play together in different looks. Drawings: sprites.ts.
  * Nothing here touches the graphics chip's 3D side, which is also why it runs on a weak phone.
  */
-import { TINT, type Hero } from "./who"; import { blend, Brush, canvas, dip, ink, tone } from "./brush"; import type { Pack } from "./packs"; import type { Level } from "./make"; import type { Look } from "./view";
+import { TINT, type Hero } from "./who"; import { blend, Brush, canvas, dip, ink, tone } from "./brush"; import type { Pack } from "./packs"; import { FIERY, ROOMS, type Level } from "./make"; import type { Look } from "./view";
 import { bossAt, BELL_MID, BELL_TOP, bossShots, CRUMB, CRUMB_BACK, foeAt, isHot, isPot, jetOn, jetSoon, liftAt, mudAt, POT, SLOPE, SPUD_HIGH, stampAt, swingAt, type Fx, type Player, type World } from "./sim";
 import { ALARM, BLAST, blastAt, caged, CATCH, CHEER, CRASH, FLIGHT, OFF, SIT_UP, WAKE, cageAt, cageOpen, GANG, gangAt, pilferButton, pilferEnd, wickEnd } from "./pilfer";
 import * as S from "./sprites";
 const T = 16, DEEP = 9, rnd = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, fl = Math.floor;
-const INSIDE = new Set(["cave", "roots", "shed", "flue"]);
+const INSIDE = new Set<string>([...Array.from(ROOMS), "cave"]);
 type Pic = HTMLCanvasElement; export interface Speck { x: number; y: number; s: number; t: number; life: number; r: number }
 export class Pixel {
   el = canvas(4, 4); private g = this.el.getContext("2d", { willReadFrequently: false })!; private art = new Map<string, Pic>(); private lv!: Level; private L!: Look; private chunks = new Map<number, Pic>(); private fill: Pic[] = []; private back: { c: Pic; k: number; y: number }[] = []; private sky!: Pic; private hid: number[] = []; private run = [0, 0, 0, 0]; private spring = new Map<string, number>(); private bellT = 9; private dim = canvas(4, 4); private x0 = 0; private y0 = 0; private W = 4; private H = 4; private roll = new Map<number, number>(); private shake = 0; private hurt = 9; private t = 0;
@@ -20,7 +20,7 @@ export class Pixel {
 
   /* ── the ground ── */
   private soils() {
-    const L = this.L, th = this.lv.theme, wood = th === "shed", stone = th === "hearth" || th === "flue"; this.fill = Array.from({ length: 8 }, (_, i) => {
+    const L = this.L, th = this.lv.theme, wood = th === "shed" || th === "tent", stone = FIERY.has(th) || th === "brass" || th === "pipes"; this.fill = Array.from({ length: 8 }, (_, i) => {
       const deep = i > 3, v = i % 4, b = new Brush(T, T), m = deep ? blend(L.soil, L.soil2, 0.5) : L.soil, [hi, , lo] = tone(m, deep ? 0.5 : 0.75); b.box(0, 0, T, T, m);
       if (wood) { for (const y of [0, 8]) { b.box(0, y, T, 1, hi).box(0, y + 7, T, 1, lo); for (let k = 0; k < 3; k++) { const x = fl(rnd(v * 7 + y + k) * 12); b.box(x, y + 2 + k * 2, 3 + k, 1, blend(m, lo, 0.5)); } } b.box(v * 4, 0, 1, 8, lo).box((v * 4 + 8) % 16, 8, 1, 8, lo); }
       else if (stone) { b.box(0, 0, T, T, lo); for (const [x, y, w, h] of [[[0, 0, 9, 8], [10, 0, 6, 6], [0, 9, 5, 7], [6, 9, 10, 7]], [[0, 0, 6, 6], [7, 0, 9, 9], [0, 7, 6, 9], [7, 10, 9, 6]], [[0, 0, 11, 7], [12, 0, 4, 7], [0, 8, 7, 8], [8, 8, 8, 8]], [[0, 0, 7, 9], [8, 0, 8, 5], [0, 10, 7, 6], [8, 6, 8, 10]]][v]) { b.box(x, y, w - 1, h - 1, m).box(x, y, w - 2, 1, hi).box(x, y, 1, h - 2, hi).px(x, y, lo).px(x + w - 2, y + h - 2, lo).px(x + w - 2, y, lo); } }
@@ -133,7 +133,7 @@ export class Pixel {
   private goon(x: number, y: number, face: number, i: number) { const f = fl(this.t * 9 + i) % 2; this.put(this.pic("goon" + f, () => S.goonArt(f)), x, y - 0.06 + (f ? 0.1 : 0), face < 0); }
   /** The big moving things of the castles (gadgets.ts shows the same in the sculpted look). */
   private behind(w: World, near: (x: number, k?: number) => boolean, hop: number) {
-    const lv = this.lv, t = w.t, hot = lv.theme === "hearth" || lv.theme === "flue";
+    const lv = this.lv, t = w.t, hot = FIERY.has(lv.theme);
     for (const s of lv.stamps ?? []) { const X = s.x + s.w / 2; if (!near(X, 5)) continue; const o = stampAt(s, t), dx = o.soon ? Math.sin(t * 60) * 0.07 : 0; this.wire(X, o.y + s.h, X, o.y + s.h + 16, "#8a86a8", 3); const wd = Math.round(s.w * T), h = Math.round(s.h * T); this.put(this.pic(`stamp${wd}x${h}${o.fall || o.hit ? 1 : 0}`, () => S.stampArt(wd, h, o.fall || o.hit)), X + dx, o.y - 0.06); }
     (lv.rollers ?? []).forEach((r, i) => { const o = w.roller(i); if (!o || !near(o.x, 8)) return; if (o.hide) { for (let k = 0; k < 7; k++) { const u = (t * 1.6 + k * 0.37) % 1; this.rect(r.x - 2 + ((k * 13) % 7) * 0.62, r.y + 10.8 - 9 * u * u, 0.22, 0.22, "#e8d8c8", 1 - u); } return; } const n = ((fl((o.a / 6.283) * -8) % 4) + 4) % 4; this.put(this.pic("roll" + n, () => S.rollerArt(Math.round(r.r * T), n)), o.x, o.y - 0.06); });
     const seen = new Set<string>(); lv.foes.forEach((f, i) => { if (f.kind !== "spud") return; const x = (f.face > 0 ? f.a : f.b) - f.face * 2.2, y = f.ys![f.face > 0 ? 0 : f.ys!.length - 1], a = foeAt(f, t); if (a.burst !== undefined && !w.deadAt.has(i) && near(a.x)) for (let k = 0; k < 9; k++) { const u = a.burst, q = k * 0.7; this.rect(a.x + Math.cos(q) * u * 1.9, a.y + 0.6 + Math.sin(q) * u * 1.5 - u * u, 0.28 * (1 - u) + 0.05, 0.28 * (1 - u) + 0.05, hot ? ["#ffd24a", "#ff7a2a", "#5a4a6a"][k % 3] : ["#e8b46a", "#b8783a", "#ffe0a8"][k % 3]); }

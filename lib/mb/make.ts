@@ -1,6 +1,8 @@
 /** lib/mb/make.ts — what a place is made of, and the helper that lays one out. The places themselves are in levels.ts (the first sixteen) and worlds.ts. */
 import { SLOPE, type Air } from "./sim";
-export type Theme = "meadow" | "cave" | "tree" | "dusk" | "frost" | "night" | "pond" | "plot" | "roots" | "shed" | "hearth" | "flue";
+export type Theme = "meadow" | "cave" | "tree" | "dusk" | "frost" | "night" | "pond" | "plot" | "roots" | "shed" | "hearth" | "flue" | "sands" | "reef" | "snow" | "ice" | "fair" | "tent" | "brass" | "pipes" | "cake" | "truffle" | "dragon" | "keep";
+/** Places with a wall behind them instead of a sky. */ export const ROOMS = new Set<Theme>(["roots", "shed", "flue", "reef", "ice", "tent", "pipes", "truffle", "keep"]);
+/** Places whose creatures, jets and pits are fire and black stone. */ export const FIERY = new Set<string>(["hearth", "flue", "dragon", "keep"]);
 export interface Foe { kind: "dozer" | "drip" | "burr" | "moth" | "toad" | "pill" | "fin" | "jelly" | "mole" | "wasp" | "spider" | "chick" | "cinder" | "spud" | "spark" | "goon"; /** the ground under a pill bug, four a tile, so it can roll over hills */ ys?: number[]; a: number; b: number; y: number; speed: number; phase: number; amp: number; face: 1 | -1 }
 export interface Lift { x: number; y: number; n: number; dx: number; dy: number; every: number; phase: number; /** on a water wheel: x, y is the hub and r how far out */ r?: number }
 export interface Box { x: number; y: number; w: number; h: number }
@@ -78,7 +80,7 @@ export class Make {
       run.forEach((c, i) => { const y = lo + n - 1 - Math.floor(i / 2); for (let j = lo; j < y; j++) this.g[j][c] = "#"; this.g[y][c] = up ? (i % 2 ? "a" : "b") : i % 2 ? "f" : "e"; }); }
     return this;
   }
-  done(id: number, name: string, theme: Theme): Level { this.fill(0); for (const r of this.rollers) { r.beds = []; for (let x = Math.floor(r.x) - 4; x < r.to + 6; x++) if (this.g[r.y - 1]?.[x] === "#") { const l = r.beds[r.beds.length - 1]; if (l && l[1] === x) l[1]++; else r.beds.push([x, x + 1]); } } if (!["cave", "roots", "shed", "flue", "hearth"].includes(theme)) this.soften(); return { id, name, theme, ice: theme === "frost", w: this.at, h: this.H, g: this.g, start: { x: 4.5, y: this.startY }, goal: this.goal, seeds: this.seeds, lamps: this.lamps, foes: this.foes, lifts: this.lifts, winds: this.winds, waters: this.waters, hollows: this.hollows, rushes: this.rushes, bark: this.bark, boss: this.boss, jets: this.jets, swings: this.swings, plates: this.plates, tides: this.tides, stamps: this.stamps, rollers: this.rollers, hots: this.hots, moods: this.moods, ...this.extra }; }
+  done(id: number, name: string, theme: Theme): Level { this.fill(0); for (const r of this.rollers) { r.beds = []; for (let x = Math.floor(r.x) - 4; x < r.to + 6; x++) if (this.g[r.y - 1]?.[x] === "#") { const l = r.beds[r.beds.length - 1]; if (l && l[1] === x) l[1]++; else r.beds.push([x, x + 1]); } } if (theme !== "cave" && theme !== "hearth" && theme !== "brass" && !ROOMS.has(theme)) this.soften(); return { id, name, theme, ice: theme === "frost" || theme === "ice", w: this.at, h: this.H, g: this.g, start: { x: 4.5, y: this.startY }, goal: this.goal, seeds: this.seeds, lamps: this.lamps, foes: this.foes, lifts: this.lifts, winds: this.winds, waters: this.waters, hollows: this.hollows, rushes: this.rushes, bark: this.bark, boss: this.boss, jets: this.jets, swings: this.swings, plates: this.plates, tides: this.tides, stamps: this.stamps, rollers: this.rollers, hots: this.hots, moods: this.moods, ...this.extra }; }
   startY = 3;
 }
 

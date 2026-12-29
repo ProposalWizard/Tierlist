@@ -1,7 +1,7 @@
 /** lib/mb/sound.ts — every sound and tune is made here, live, from simple waves. All tunes are our own. */
 import type { Theme } from "./levels";
 import type { Air, Fx } from "./sim";
-type Tune = Theme | "title" | "boss" | "map" | "map2" | "tale" | "hut";
+type Tune = Theme | "title" | "boss" | "map" | "map2" | "map3" | "map4" | "map5" | "map6" | "map7" | "map8" | "tale" | "hut";
 /** Notes are steps of the scale (0 = home note, 7 = an octave up); "." rests, "-" holds. Eight to a bar. */
 const TUNES: Record<Tune, { bpm: number; key: number; minor?: boolean; chords: number[]; a: string; b: string; swing?: number; lead: OscillatorType }> = {
   title: { bpm: 104, key: 55, chords: [0, 4, 5, 3], a: "4 . 2 4 6 - . 5 | 4 . 1 . 3 - - . | 2 . 4 2 7 - . 6 | 5 . 3 5 4 - - .", b: "7 . 6 7 9 - . 7 | 6 . 4 . 8 - - . | 7 . 5 4 2 - 4 . | 5 . 6 . 7 - - .", swing: 0.12, lead: "triangle" },
@@ -17,6 +17,24 @@ const TUNES: Record<Tune, { bpm: number; key: number; minor?: boolean; chords: n
   shed: { bpm: 138, key: 49, minor: true, chords: [0, 0, 3, 4], a: "0 . 2 4 . 2 0 . | 7 . 4 . 2 . 4 . | 3 . 5 7 . 5 3 . | 4 . 6 . 8 . 6 .", b: "9 . 7 . 8 . 6 . | 7 . 4 . 9 - . . | 10 . 7 . 5 . 7 . | 8 . 6 8 11 - . .", lead: "square" },
   hearth: { bpm: 116, key: 52, minor: true, chords: [0, 6, 5, 4], a: "4 . . 7 . 4 . 2 | 3 . . 6 . - . . | 2 . 5 . 7 . 5 . | 4 . 6 4 1 - . .", b: "11 . 9 . 7 . 9 . | 10 . 8 . 6 - . . | 9 . 7 5 . 7 . 9 | 8 . . 6 . 4 . 6", swing: 0.18, lead: "triangle" },
   flue: { bpm: 128, key: 50, minor: true, chords: [0, 5, 0, 4], a: "0 . 0 4 . 0 . 5 | 5 . 5 7 . 4 . . | 0 . 0 4 . 7 . 8 | 6 . 4 . 1 . 4 .", b: "7 . 9 . 7 . 4 . | 9 . 7 . 5 . 2 . | 7 . 9 . 11 . 9 . | 8 - . 6 4 - . .", lead: "sine" },
+  sands: { bpm: 124, key: 57, chords: [0, 3, 4, 0], a: "4 . 4 2 . 4 5 . | 7 . 5 . 3 . 5 . | 6 . 6 4 . 6 8 . | 7 . 4 2 0 - . .", b: "9 . 11 . 9 7 . 9 | 10 . 7 . 5 - . . | 8 . 6 8 . 9 8 . | 7 - . 9 11 - . .", swing: 0.2, lead: "triangle" },
+  reef: { bpm: 98, key: 55, chords: [0, 5, 3, 4], a: "4 - . 7 . . 9 . | 7 - . 5 . . 4 . | 3 - . 5 . . 7 . | 6 - . 4 . . . .", b: "11 - . 9 . 7 . . | 9 - . 12 . 9 . . | 10 - . 7 . 5 . . | 8 - 6 . 4 - . .", swing: 0.1, lead: "sine" },
+  snow: { bpm: 128, key: 60, chords: [0, 4, 5, 3], a: "4 . 2 4 7 . 4 . | 6 . 4 1 . 4 . . | 7 . 5 7 9 . 7 . | 5 . 3 . 5 - . .", b: "9 . 9 7 . 9 11 . | 8 . 6 . 4 . 6 . | 9 . 7 5 . 7 9 . | 10 . 7 . 5 7 . .", swing: 0.14, lead: "triangle" },
+  ice: { bpm: 106, key: 58, minor: true, chords: [0, 3, 5, 4], a: "7 . . 4 . 9 . . | 5 . . 3 . 7 . . | 9 . . 7 . 5 . . | 8 . . 6 . 4 . .", b: "11 . 9 . 7 . 4 . | 10 . 7 . 5 . 3 . | 12 . 9 . 7 . 5 . | 11 - . 8 6 - . .", lead: "sine" },
+  fair: { bpm: 144, key: 56, chords: [0, 4, 0, 4], a: "4 5 4 2 . 0 . 2 | 1 . 4 . 6 . 4 . | 4 5 4 2 . 4 7 . | 6 . 4 1 0 - . .", b: "7 . 9 7 . 4 . 7 | 8 . 6 . 4 . 6 8 | 9 . 11 9 . 7 . 4 | 6 . 8 . 7 - . .", swing: 0.24, lead: "triangle" },
+  tent: { bpm: 152, key: 53, minor: true, chords: [0, 4, 0, 4], a: "0 . 4 . 0 . 4 5 | 4 . 1 . 4 - . . | 7 . 4 . 7 . 9 7 | 6 . 4 . 0 . . .", b: "9 8 7 . 4 . 7 . | 8 7 6 . 4 . 1 . | 9 . 11 . 9 7 4 . | 6 . 8 . 7 - . .", swing: 0.1, lead: "square" },
+  brass: { bpm: 118, key: 53, chords: [0, 0, 3, 4], a: "0 . 0 2 4 . 2 . | 0 . 0 2 4 - . . | 3 . 3 5 7 . 5 . | 4 . 6 . 4 1 . .", b: "7 . 4 . 7 9 . 7 | 7 . 4 . 2 - . . | 10 . 7 . 5 7 . 5 | 6 . 4 6 8 - . .", swing: 0.2, lead: "square" },
+  pipes: { bpm: 132, key: 49, minor: true, chords: [0, 0, 5, 4], a: "0 . . 0 4 . 0 . | 2 . . 0 4 . . . | 5 . . 5 9 . 5 . | 4 . . 6 8 . 4 .", b: "7 . 6 . 7 . 4 . | 9 . 7 . 4 - . . | 9 . 7 . 5 . 4 . | 6 . 8 . 11 - . .", lead: "triangle" },
+  cake: { bpm: 136, key: 61, chords: [0, 5, 1, 4], a: "7 . 4 . 2 4 . 7 | 9 . 7 . 5 - . . | 8 . 5 . 3 5 . 1 | 4 . 6 . 8 . 6 4", b: "9 . 11 9 7 . 9 . | 12 . 9 . 7 - . . | 10 . 8 . 5 . 8 . | 8 6 4 . 7 - . .", swing: 0.22, lead: "triangle" },
+  truffle: { bpm: 102, key: 54, minor: true, chords: [0, 3, 6, 4], a: "4 . 2 . 0 . 2 . | 5 . 3 . 5 7 . . | 6 . 8 . 6 . 3 . | 4 - . 1 . 4 . .", b: "7 . 9 7 . 4 . . | 10 . 7 . 5 . 7 . | 8 . 10 8 . 6 . . | 8 . 6 . 4 - . .", swing: 0.26, lead: "sine" },
+  dragon: { bpm: 130, key: 50, minor: true, chords: [0, 6, 5, 4], a: "0 . 4 . 7 - . 6 | 6 . 3 . 1 - . . | 5 . 2 5 9 - . 7 | 8 . 6 . 4 - . .", b: "11 - . 9 7 . 9 . | 10 - . 8 6 . 8 . | 9 - . 7 5 . 7 9 | 8 . 6 8 11 - . .", lead: "sawtooth" },
+  keep: { bpm: 122, key: 48, minor: true, chords: [0, 5, 3, 4], a: "0 - . 2 4 . 2 . | 5 - . 4 2 . . . | 3 - . 5 7 . 5 . | 4 - . 6 8 - . .", b: "9 . 7 . 4 . 7 . | 9 . 7 . 5 - . . | 10 . 7 . 3 . 5 . | 8 . 6 . 4 . 1 .", lead: "square" },
+  map3: { bpm: 106, key: 57, chords: [0, 3, 0, 4], a: "4 . 2 . 4 7 . . | 5 . 3 . 5 - . . | 4 . 7 . 9 . 7 . | 6 . 4 . 1 - . .", b: "9 . 11 . 9 . 7 . | 7 . 10 . 7 . 5 . | 9 . 7 . 4 . 2 . | 4 . 6 . 8 - . .", swing: 0.22, lead: "triangle" },
+  map4: { bpm: 112, key: 60, chords: [0, 5, 3, 4], a: "7 . 4 . 2 . . . | 5 . 7 . 9 . . . | 7 . 5 . 3 . 5 . | 4 . 6 . 8 - . .", b: "11 . 9 . 7 . 4 . | 9 . 12 . 9 - . . | 10 . 7 . 5 . 3 . | 6 . 8 . 4 - . .", swing: 0.12, lead: "sine" },
+  map5: { bpm: 126, key: 56, chords: [0, 4, 3, 4], a: "4 . 2 0 . 2 4 . | 6 . 4 1 . 4 . . | 5 . 3 0 . 3 5 . | 4 . 6 . 8 . . .", b: "9 . 7 4 . 7 9 . | 8 . 6 . 4 - . . | 7 . 10 7 . 5 . . | 6 . 4 . 7 - . .", swing: 0.26, lead: "triangle" },
+  map6: { bpm: 108, key: 53, chords: [0, 0, 3, 4], a: "0 . 2 . 4 . 2 . | 0 . 4 . 2 - . . | 3 . 5 . 7 . 5 . | 4 . 1 . 4 - . .", b: "7 . 9 . 7 . 4 . | 7 . 4 . 2 . 4 . | 10 . 7 . 5 . 7 . | 8 . 6 . 4 . . .", swing: 0.2, lead: "square" },
+  map7: { bpm: 116, key: 61, chords: [0, 1, 5, 4], a: "7 . 4 7 . 9 . . | 8 . 5 . 3 - . . | 9 . 7 . 5 . 7 . | 6 . 4 . 8 . . .", b: "9 . 11 . 9 . 7 . | 10 . 8 . 5 - . . | 12 . 9 . 7 . 5 . | 8 . 6 . 7 - . .", swing: 0.24, lead: "triangle" },
+  map8: { bpm: 96, key: 50, minor: true, chords: [0, 6, 5, 4], a: "0 - . 4 . . 7 . | 6 - . 3 . . 1 . | 5 - . 9 . . 7 . | 8 - . 6 4 - . .", b: "11 - . 9 . 7 . . | 10 - . 8 . 6 . . | 9 - . 7 . 5 . . | 8 . 6 . 11 - . .", lead: "sawtooth" },
   map: { bpm: 100, key: 60, chords: [0, 4, 3, 4], a: "0 . 4 . 2 . 4 . | 1 . 4 . 6 . 4 . | 3 . 7 . 5 . 3 . | 4 . 1 . 4 - . .", b: "7 . 4 . 9 . 7 . | 8 . 6 . 4 . . . | 7 . 5 . 3 . 5 . | 6 . 4 . 8 - . .", swing: 0.2, lead: "triangle" },
   map2: { bpm: 104, key: 53, minor: true, chords: [0, 3, 6, 4], a: "0 . 2 4 . . 7 . | 5 . 3 . 5 - . . | 6 . 8 . 6 . 3 . | 4 . 6 . 4 - . .", b: "9 . 7 . . 4 7 . | 10 . 7 . 5 - . . | 8 . 6 . 10 . 8 . | 8 . 6 4 . 1 . .", swing: 0.2, lead: "triangle" },
   tale: { bpm: 84, key: 55, minor: true, chords: [0, 5, 3, 4], a: "4 - . . 2 . 4 . | 5 - . . 7 - . . | 3 - . 5 . 7 . . | 6 - . . 4 - . .", b: "9 - . 7 . 4 . . | 9 - . . 5 - . . | 7 - . 5 . 3 . . | 8 - . . 6 - . .", lead: "sine" },
