@@ -163,6 +163,7 @@ import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, 
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
+import { clearOf } from "@/lib/star/clearOf";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import DribbleStick from "./DribbleStick";
@@ -1637,6 +1638,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * cross is struck; it arrives at D. After a build-up it is the build-up's own cross.
    */
   const airLabRef = useRef<{ sc: Scenario; path: CrossPath; t: number; done: boolean } | null>(null);
+  /** Where you are DRAWN during a header or volley (off your own spot, to meet the ball). */
+  const airYouRef = useRef<{ sc: Scenario; x: number; y: number } | null>(null);
   /** A cross you never went for, still flying on past you (drawing only). */
   const airPastRef = useRef<{ sc: Scenario; path: CrossPath; t: number; at: number } | null>(null);
   /** What your thumb has done with it: holding (up he goes), and the hit, kept until the ball reaches you. */
@@ -4297,6 +4300,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // After your goal (celebration.ts roomFor): anyone on your run steps aside, in 2D and 3D alike.
       const cr = celebRef.current;
       if (cr && opts.sid !== "you" && phaseRef.current === "result") ({ x, y } = roomFor(cr.plan, { x, y }, performance.now() / 1000 - cr.t0));
+      // Your header or volley: nobody stands where you jump and land (M26). Drawing only.
+      const air = airYouRef.current;
+      if (air?.sc === sc && opts.sid !== "you") ({ x, y } = clearOf(air, { x, y }));
       if (rec) {
         const sid = opts.sid ?? `fig${rec.figures.length}`;
         const them = shirt === theirKit().shirt || sid.startsWith("def") || sid.startsWith("chase");
@@ -5253,6 +5259,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         }
       }
     }
+    airYouRef.current = !auto && youShown && (aerialFig || hb) ? { sc, x: youX, y: youY } : null;
     if (auto) {
       footballer(tx, ty, R, takerKit.shirt, takerKit.trim, {
         anim: youFeelAnim,
