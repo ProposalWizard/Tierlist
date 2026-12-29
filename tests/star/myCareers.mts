@@ -24,7 +24,7 @@ const S = await import("../../lib/star/storage");
 const C = await import("../../lib/star/myCareers/cards");
 const M = await import("../../lib/star/myCareers/messages");
 const { realWays, problemReport } = await import("../../lib/star/myCareers/ways");
-const { MY_CAREERS_LOOK, CAREERS_TRY_KEY, careersLook } = await import("../../lib/star/myCareers/look");
+const { youLook } = await import("../../lib/star/youPicture/look");
 const { sampleMenuCareer } = await import("../../lib/star/menu/sampleCareers");
 const { sampleCareers, SAMPLE_SETS } = await import("../../lib/star/myCareers/sample");
 const legend = sampleMenuCareer("legend")!, champ = sampleMenuCareer("championship")!, non = sampleMenuCareer("nonleague")!;
@@ -160,14 +160,29 @@ console.log("try again");
   check(!a.signedIn() && sent.length === 0, "not signed in: nothing is sent");
 }
 
-console.log("the switch, and the wiring");
+console.log("his picture: who he is in that save");
 {
-  check(MY_CAREERS_LOOK === null && careersLook() === null, "the game keeps today's saves until Harry picks");
-  store.set(CAREERS_TRY_KEY, "pegs"); check(careersLook() === "pegs", "trying one in the game is for this device only"); store.set(CAREERS_TRY_KEY, "junk"); check(careersLook() === null, "and an unknown one is today's saves"); store.delete(CAREERS_TRY_KEY);
+  const L = (c: CareerState) => youLook(c)!.key, k = L(champ), club = champ.player.club;
+  check(k === L(JSON.parse(JSON.stringify(champ))) && k === L({ ...champ, week: champ.week + 3, money: 1 } as CareerState), "the same man, the same picture: a week or money never draws him again");
+  check(k !== L({ ...champ, squadNumber: 77 } as CareerState), "a new number is a new picture");
+  const kits = { home: { shirt: "#123456", trim: "#abcdef", shorts: "#123456", socks: "#123456" }, away: { shirt: "#ffffff", trim: "#000000" } };
+  const mine = youLook({ ...champ, clubKits: { ...champ.clubKits, [club]: kits } } as unknown as CareerState)!;
+  check(mine.key !== k && mine.kit.shirt === "#123456", "the kit of that save is the kit he wears");
+  check(k !== L({ ...champ, player: { ...champ.player, skinTone: (champ.player.skinTone ?? 0) === 0 ? 3 : 0 } } as unknown as CareerState), "another look is another picture");
+  check(k !== youLook(champ, "leg")!.key && k !== youLook(champ, "new")!.key, "and another ground, for its light");
+  check(new Set([legend, champ, non].map(L)).size === 3, "three careers, three pictures");
+  check(youLook(null) === null && youLook({} as CareerState) === null, "no career or a broken one: none, the painted player stands in");
+  const make = fs.readFileSync("lib/star/youPicture/make.ts", "utf8");
+  check(!/setToonYou\(/.test(make) && /dispose/.test(make), "drawing another career never changes the one being played, and lets go of the 3D after");
+}
+
+console.log("the wiring");
+{
   const page = fs.readFileSync("app/star-dev/page.tsx", "utf8"), bars = fs.readFileSync("components/star/SaveBars.tsx", "utf8"), msgs = fs.readFileSync("components/star/careers/SaveMessages.tsx", "utf8");
-  check(/if \(myCareersLook && careersOpen && !cloudLoading\)/.test(page) && /onCareers=\{myCareersLook \?/.test(page), "the page opens only when a look is picked, and never while a career is loading");
+  check(/if \(careersOpen && !cloudLoading\)/.test(page) && /onCareers=\{setCareersOpen\}/.test(page) && /onCareers=\{\(\) => setCareersOpen\("play"\)\}/.test(page), "Load, New career when full and Settings open it, never while a career is loading");
+  check(/<ClashAtLoad\b/.test(page), "two versions of a career: the same page's card asks");
   check(/onDelete=\{handleDeleteSave\}/.test(page) && /handleReplaceSave\(slot, wanted\)/.test(page), "delete and replace are the game's own, copy first");
-  check(/if \(mine\) return <SaveMessages \/>/.test(bars) && /if \(inMatch\) return null;/.test(msgs), "the messages take over from the bars, and none shows during a match");
+  check(/return <SaveMessages \/>/.test(bars) && /if \(inMatch\) return null;/.test(msgs), "every save message is one card, and none shows during a match");
   for (const s of SAMPLE_SETS) { const x = sampleCareers(s.id); check(x.saves().length === 3 && !!x.ways, `test page: ${s.label}`); }
 }
 

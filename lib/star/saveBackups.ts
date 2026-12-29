@@ -1,6 +1,6 @@
 /**
  * lib/star/saveBackups.ts — what the Backups list in Settings → Saves shows
- * (components/star/SaveBackupsView.tsx), worked out without a browser.
+ * (components/star/careers/), worked out without a browser.
  *
  * Harry, 28 Nov 2026: his saves were "cooked — completely different on my
  * phone and pc". Saves are now one set per account (lib/star/onlineSlots.ts),
