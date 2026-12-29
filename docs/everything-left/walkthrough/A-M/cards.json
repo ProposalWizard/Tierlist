@@ -655,16 +655,52 @@
 "status": "built",
 "what": "The phone app can offer Back up your careers with Google in Settings. It still starts and plays with no signal and no account. Signed in, the same careers show on the website. Off.",
 "differs": "NOT TESTED ON A REAL PHONE. Off until Mikey agrees to change the no sign-in rule. Only the card itself was looked at.",
-"check": "Open /star-saves-dev, scroll to the last panel to see the card. Mikey: yes or no?",
+"check": "Settings today, 37 rows, beside the new first page",
 "numbers": null,
 "seen": false
 },
 "clip": null,
 "reply": {
-"state": "Settings overhaul started",
-"text": "You said saves should have their own section with the account settings, and that Settings needs a complete overhaul. I agree. Being designed now: saves and account together in one place, and everything else sorted into a few clear groups. Looks to pick from will show here.\nThe test career only ever opens for admins now."
+"state": "Pick a look for the new Settings",
+"text": "Settings was one long page with 37 rows. Now it is one screen with 9 things to tap.\nAccount and saves comes first, in its own section. Sound, music, vibration and full screen are one tap. Everything else is in four groups: Match, Graphics, Your player, Help.\nTest switches move to a Team tools page that players never see.\nDelete my account is drawn, not built. The game keeps today's Settings until you pick."
 },
-"again": null,
+"again": "2026-12-29T21:45:00.000Z",
+"choices": {
+"ask": "Which Settings?",
+"list": [
+{
+"name": "Your ground",
+"line": "Your own 3D player at his ground fills the screen. Account and saves first, then one-tap switches and four groups.",
+"pics": [
+"choices/C4/a-phone.jpg",
+"choices/C4/a-account.jpg"
+],
+"clip": "choices/C4/a.mp4",
+"pc": "choices/C4/a-pc.jpg"
+},
+{
+"name": "Picture tiles",
+"line": "Every group is a photograph: your player, a match ball, a TV camera, your shirt, the dugout. Each page opens under its own picture.",
+"pics": [
+"choices/C4/b-phone.jpg",
+"choices/C4/b-account.jpg"
+],
+"clip": "choices/C4/b.mp4",
+"pc": "choices/C4/b-pc.jpg"
+},
+{
+"name": "Club colours",
+"line": "The whole page wears your club's colours, with your player on top. Change club and Settings changes with you.",
+"pics": [
+"choices/C4/c-phone.jpg",
+"choices/C4/c-account.jpg"
+],
+"clip": "choices/C4/c.mp4",
+"pc": "choices/C4/c-pc.jpg"
+}
+],
+"note": "My pick is Your ground: it matches the careers page you chose, so the two feel like one game. All three have the same buttons, and every setting is kept. Test switches move to a Team tools page only we see. Delete my account is drawn, not built. The game keeps today's Settings until you pick."
+},
 "pack": "p02"
 },
 {
@@ -4456,14 +4492,19 @@
 "realPic": "real/M9.jpg",
 "built": {
 "status": "built",
-"what": "A yellow line warns you before you come off. Then the fourth official's board shows your number, who comes on, and why.",
+"what": "The commentary warns you when your energy drops under 25, also when you came on as a substitute.",
 "differs": null,
-"check": "Start a match tired and play on High",
-"numbers": "Test match from 45 energy on High: warned at 77', off at 84'",
-"seen": true
+"check": "Come on as a substitute and run on High",
+"numbers": "Substitutes: under 10 before, under 25 now",
+"seen": false
 },
 "clip": "clips/M9.mp4",
 "clipNote": "A warning first, then the board: your number, who, why",
+"reply": {
+"state": "Fixed",
+"text": "The tiredness warning now comes when energy drops under 25, for everybody. Before, substitutes only got it under 10. When you are taken off has not changed."
+},
+"again": null,
 "pack": "p14"
 },
 {
@@ -5110,14 +5151,19 @@
 "realPic": "real/M26.jpg",
 "built": {
 "status": "built",
-"what": "Volleys are back. A ring on the grass closes as the ball drops. Drag back to aim and let go as it closes. The kick animations play.",
+"what": "In a header or volley the men near you are drawn at least 1.3 m from you.",
 "differs": null,
-"check": "A match as a striker, or Training, Aerial.",
-"numbers": "Goals from 100 volleys at Aerial 60: 36 before, 18 now (target about 20). Volleys were 0% of chances, now 4.5% for a striker.",
+"check": "Score a volley with a marker close",
+"numbers": null,
 "seen": true
 },
 "clip": "clips/M26.mp4",
 "clipNote": "Drag back to aim, let go as the ring closes",
+"reply": {
+"state": "Fixed",
+"text": "A defender could be drawn standing on top of you in a volley or header. Now he is always drawn beside you."
+},
+"again": null,
 "pack": "p16"
 },
 {
@@ -5188,14 +5234,19 @@
 "realPic": "real/M28.jpg",
 "built": {
 "status": "built",
-"what": "Aerial is the sixth stat on your card and in Training. The header drill uses the match's own controls. The kit man throws you the ball for volleys and headers, and the timing bar now fits the phone.",
+"what": "Every drill waits until its card is closed. Leaving the Aerial drill alone now gives three misses and no stars. The end screen shows the same skill number as Training.",
 "differs": null,
-"check": "Home, swipe to Stats. Training, Aerial. The kit man's hundred balls story.",
-"numbers": null,
+"check": "Training, Aerial, level 1: touch nothing",
+"numbers": "Aerial left alone: 2 stars in 12 s before, 0 stars now. Result screen 40 to 41 before, starts at 58 now",
 "seen": true
 },
 "clip": "clips/M28.mp4",
 "clipNote": "Aerial is back in Training: the same header control as the match",
+"reply": {
+"state": "Fixed: the drill passed itself",
+"text": "While filming we saw balls start behind the How it works card, and doing nothing still gave 2 stars. Now nothing starts until you close the card, and doing nothing scores nothing.\nThe result screen also showed a different Aerial number from Training. Now it is the same number."
+},
+"again": null,
 "pack": "p16"
 },
 {
@@ -5314,7 +5365,14 @@
 "M26"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "A lost chance shows one message, not two.",
+"differs": "Seen for a header and a volley left alone; the pass that runs past you is by the code only",
+"check": "Let a pass run past you on the live-chance test page",
+"numbers": null,
+"seen": true
+},
 "clip": "clips/M31.mp4",
 "clipNote": "Test only, off for players: strike the pass as it arrives",
 "pack": "p16"
@@ -5395,14 +5453,19 @@
 "realPic": "real/M35.jpg",
 "built": {
 "status": "built",
-"what": "Power shot (Power 60, button bottom right), Call for it (Vision 60), step-over (Technique 65) and knuckleball (Power 70, Technique 60) are out for everyone who has the stat, old careers too.",
-"differs": "All four came out together, not one update at a time.",
-"check": "A match with Power 60: the button is bottom right, clear of the stamina bar.",
-"numbers": "Step-over, men beaten in 100: 85 without, 88 with Technique 65, 89 with 95.",
+"what": "The power shot shows the normal match ball and plain words.",
+"differs": null,
+"check": "Arm the power shot, aim, let go",
+"numbers": null,
 "seen": true
 },
 "clip": "clips/M35.mp4",
 "clipNote": "Power shot: arm it, let go, tap the green circle fast",
+"reply": {
+"state": "Tidied",
+"text": "The power shot screen now has the real match ball and plain words."
+},
+"again": null,
 "pack": "p17"
 },
 {
@@ -6056,6 +6119,11 @@
 },
 "clip": "clips/M56.mp4",
 "clipNote": "Your mark out of ten, and what made it",
+"reply": {
+"state": "One thing to decide",
+"text": "Pay is now in pounds everywhere.\nAn achievement pop-up can still cover Total Cash and Continue for about 2 seconds. I suggest it waits until you press Continue. Say in the note if you want something else."
+},
+"again": null,
 "pack": "p19"
 },
 {
@@ -6545,6 +6613,11 @@
 },
 "clip": "clips/M68.mp4",
 "clipNote": "Today's real goal on Home: watch it, then score it yourself",
+"reply": {
+"state": "Fixed: you now see the ball go in",
+"text": "There are 121 daily goals. By our sums the old camera lost the ball at the line in 120 of them, and in about 74 the ball went in through the keeper. Both are now none. Only 6 of the 121 have been watched by eye so far."
+},
+"again": null,
 "pack": "p20"
 }
 ]
