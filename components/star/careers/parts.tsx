@@ -1,13 +1,13 @@
 "use client";
 
-/** The pieces every look of My careers shares: the small line, the three dots, their card, and the pages behind them. */
+/** The pieces of the careers page: the small line, the three dots, their card, and the pages behind them. */
 import { useState } from "react";
 import OurTrophy, { trophyDrawScale } from "../menu/OurTrophy";
 import type { BackupRow } from "@/lib/star/saveBackups";
 import { FIX_WORDS, type Earlier, type Place, type StateLine, type Version } from "@/lib/star/myCareers/cards";
 import type { Message } from "@/lib/star/myCareers/messages";
 import SaveMessage, { GoldButton } from "./SaveMessage";
-import { ColoursPicture } from "./pictures";
+import { GroundPicture } from "./pictures";
 
 export type Overlay =
   | { kind: "menu" | "delete" | "replace" | "problem" | "earlier" | "wont-open" | "two"; slot: number }
@@ -117,7 +117,7 @@ export function TwoSides({ m, a, b, onKeep, onBoth, onLater, note, bare }: {
 }) {
   const side = (v: Version, which: "local" | "cloud") => (
     <div className="yc-side" data-yc-side={which}>
-      <div className="yc-side-pic"><ColoursPicture p={v.place} /><b className="yc-side-where">{v.where}</b></div>
+      <div className="yc-side-pic"><GroundPicture p={v.place} wide={false} /><b className="yc-side-where">{v.where}</b></div>
       <b className="yc-side-name">{v.place.name}</b>
       <small>{v.line}</small>
       <small>{v.stats}</small>

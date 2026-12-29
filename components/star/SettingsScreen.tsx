@@ -24,7 +24,11 @@ import type { PlayerSearchHit } from "@/lib/star/devTeam";
 import PortraitPicker from "./PortraitPicker";
 import YourLookPanel from "./YourLookPanel";
 import GoalReplaysPanel from "./GoalReplaysPanel";
-import SaveSlotsPanel from "./SaveSlotsPanel";
+import GuestSaveCard from "../guest/GuestSaveCard";
+import AppBackupCard from "../app/AppBackupCard";
+import { noSignUpNeeded } from "@/lib/guest/config";
+import { APP_SIGN_IN } from "@/lib/app/signInState";
+import { PACKED_APP } from "@/lib/app/packed";
 import MoveSavesPanel from "./MoveSavesPanel";
 import { moveSavesShown } from "@/lib/star/moveSavesShown";
 import RefreshPhotosPanel from "./RefreshPhotosPanel";
@@ -95,10 +99,10 @@ interface Props {
   onDeleteSave: (slot: number) => void;
   /** "Move my saves" (MoveSavesPanel): whose saves, and what to do once a
    *  pasted code has been written. Absent: the panel is not shown. */
-  /** My careers (card D1) in place of the Saves panel. */
-  onCareers?: () => void;
+  /** Opens your careers (card D1, components/star/careers/CareersPage.tsx). */
+  onCareers: () => void;
   moveSaves?: { scope: string; onImported: (openSlot: number) => void };
-  /** Saves → Backups restored a backup (SaveSlotsPanel's onRestored). */
+  /** Saves → Backups restored a backup (the careers page). */
   onRestoredSave?: (slot: number, career: CareerState, closed: boolean) => void;
   /** A slot changed on this device: read the Saves list again. */
   onSavesChanged?: () => void;
@@ -213,21 +217,9 @@ export default function SettingsScreen({
         </div>
       </SetCard>}
 
-      {/* with My careers picked (card D1) the saves have their own page, opened from the row at the top of Settings */}
-      {!onCareers && (
-      <SaveSlotsPanel
-        saves={saves}
-        activeSlot={activeSlot}
-        onSwitch={onSwitchSave}
-        onStartNew={onStartNewInSlot}
-        onDelete={onDeleteSave}
-        glow={glow}
-        accountScope={moveSaves?.scope}
-        currentCareer={career}
-        onRestored={onRestoredSave}
-        onSavesChanged={onSavesChanged}
-      />
-      )}
+      {/* the careers have their own page (card D1): the row at the top of Settings opens it */}
+      {!PACKED_APP && noSignUpNeeded() && <GuestSaveCard scope={moveSaves?.scope} />}
+      {APP_SIGN_IN && <AppBackupCard />}
       {moveSaves && moveSavesShown() && <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={glow} />}
 
       {onExitCareer && (
@@ -276,18 +268,18 @@ export default function SettingsScreen({
       {!showDev && !showUpdates && (<>
         {/* the speed readout (lib/star/three3d/frameMeterPref.ts): testers only, off by default */}
         {isTester && <RiseIn index={next()}><SpeedReadoutRow /></RiseIn>}
-        {onCareers && <RiseIn index={next()} className="mb-2">
+        <RiseIn index={next()} className="mb-2">
         <PressButton data-my-careers variant="secondary" size="none" onClick={onCareers} className="flex min-h-[54px] w-full items-center justify-between rounded-xl px-4 text-[17px] font-black text-white">
-          My careers <span aria-hidden>›</span>
+          Your careers <span aria-hidden>›</span>
         </PressButton>
-        </RiseIn>}
+        </RiseIn>
         <RiseIn index={next()}>
           <SettingsTop glow={glow} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
         </RiseIn>
         <RiseIn index={next()}>
           <SettingsGroups
             glow={glow}
-            extra={[{ id: "career", title: onCareers ? "Career" : "Career & saves", sub: PHOTO_FACES ? "Photo, run-ups, face editors, saves, exit" : onCareers ? "Your look, run-ups, exit" : "Your look, run-ups, saves, exit", content: careerAndSaves }]}
+            extra={[{ id: "career", title: "Career", sub: PHOTO_FACES ? "Photo, run-ups, face editors, saves, exit" : "Your look, run-ups, exit", content: careerAndSaves }]}
           />
         </RiseIn>
         {/* A save a cheat has touched (lib/star/godMode.ts). Shown to everyone. */}

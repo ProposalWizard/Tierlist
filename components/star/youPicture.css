@@ -1,0 +1,7 @@
+/* You at your ground (YouPicture.tsx). The box is the caller's; these three place him in it:
+   --you-tall how tall his picture is (his frame runs from just over his head to his shins), --you-x where the middle of him
+   is across the box, --you-top how far down the box the frame starts. */
+.you-pic { position: absolute; inset: 0; overflow: hidden; background: #0b0a08; }
+.you-pic img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.you-ground { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.you-him { height: var(--you-tall, 100%); width: auto; top: var(--you-top, 0%); left: var(--you-x, 50%); transform: translateX(-50%); }
