@@ -17,19 +17,19 @@
  * New letters: B bean pot · F chilli pot · W wing pot · c ledge that gives way ·
  * < > moving belt · q a bridge that is only there while its button counts down.
  */
-import { Make, type Level } from "./make";
+import { ISLES } from "./isles"; import { SHOWS } from "./shows"; import { PEAKS } from "./peaks"; import { Make, type Level } from "./make";
 export interface WorldInfo { name: string; sub: string; first: number }
-export const WORLDS: WorldInfo[] = [{ name: "The Kitchen Garden", sub: "World 1", first: 16 }, { name: "Ember Mountain", sub: "World 2", first: 24 }];
+export const WORLDS: WorldInfo[] = [{ name: "The Kitchen Garden", sub: "World 1", first: 16 }, { name: "Ember Mountain", sub: "World 2", first: 24 }, { name: "The Sunny Isles", sub: "World 3", first: 32 }, { name: "The Snow Peaks", sub: "World 4", first: 40 }, { name: "The Night Carnival", sub: "World 5", first: 48 }, { name: "The Steam Works", sub: "World 6", first: 56 }, { name: "Cake Mountain", sub: "World 7", first: 64 }, { name: "The Dragon's Back", sub: "World 8", first: 72 }];
 
 /* ── Pieces with more than one way through (27 Dec 2026) ── */
-interface Extra { roof?: number; /** what waits on top */ pots?: string; foe?: "chick" | "burr" | "dozer" | "cinder" | "toad"; /** steam in the tunnel: [where, when] */ burn?: [number, number][]; /** no lantern at the end */ dim?: boolean }
+export interface Extra { roof?: number; /** what waits on top */ pots?: string; foe?: "chick" | "burr" | "dozer" | "cinder" | "toad" | "goon"; /** steam in the tunnel: [where, when] */ burn?: [number, number][]; /** no lantern at the end */ dim?: boolean }
 /** A low tunnel, one tile high: crawl it for the drops, or climb over it for the pots and whatever walks there. */
-function crawl(m: Make, n: number, o: Extra = {}) {
+export function crawl(m: Make, n: number, o: Extra = {}) {
   const h = m.top, a = m.land(n + 7, h); if (o.roof) m.roof(a, a + n + 7, o.roof); m.box(a + 4, h + 1, n, 4).row(a, h + 2, "==").row(a + 5, h, "d ".repeat(Math.floor(n / 2) - 1)); for (const [x, t] of o.burn ?? []) m.jet("burn", a + 4 + x, h, 1, 1, 2.8, 0.42, t);
   if (o.pots) m.row(a + 4 + Math.floor((n - o.pots.length) / 2), h + 8, o.pots); if (o.foe) m.foe(o.foe, a + 5, a + 2 + n, h + 5); if (!o.dim) m.lamp(a + n + 5, h); return a;
 }
 /** Up between two walls, jumping from one to the other. The next ground is `up` higher. */
-function shaft(m: Make, up: number, o: Extra = {}) {
+export function shaft(m: Make, up: number, o: Extra = {}) {
   const h = m.top, a = m.land(8, h); if (o.roof) m.roof(a, a + 16, o.roof); m.box(a + 3, h + 3, 2, up); for (let y = h + 4, k = 0; y < h + up; y += 3, k++) m.put(a + (k % 2 ? 7 : 5), y, "d"); const b = m.land(8, h + up); if (o.roof) m.roof(b, b + 8, o.roof); if (o.pots) m.row(b + 3, h + up + 3, o.pots); if (o.foe) m.foe(o.foe, b + 2, b + 5, h + up); if (!o.dim) m.lamp(b + 6, h + up); return b;
 }
 /*
@@ -39,28 +39,34 @@ function shaft(m: Make, up: number, o: Extra = {}) {
  */
 
 /* ── World 1: the Kitchen Garden ── */
-/** 1 — rolling hills, the bean, a high road over the tops of the pods, and the first spinning jump. Nothing can hurt you until the second hill. */
+/**
+ * 1 — big rolling hills (Mikey, 29 Dec 2026: "Hills, I didn't really notice"): the first one fills the picture within
+ * five seconds, and there is always another behind it. Run up, slide down through whoever walks at the bottom. The
+ * bean, a high road over the deepest valley, and the first spinning jump. Nothing can hurt you until the second hill.
+ */
 function peas() {
-  const m = new Make(26); let a = m.land(20, 3); m.row(9, 3, "ddd").row(13, 6, "%B%");
-  m.rise(5); a = m.land(7); m.row(a + 1, 5, "d d d"); m.rise(4); a = m.land(10); m.row(a + 2, 7, "o%o").foe("chick", a + 4, a + 9, 4);
-  m.rise(7); a = m.land(9); m.foe("dozer", a + 2, a + 7, 7).row(a + 7, 10, "====").row(a + 7, 11, "dddd"); m.rise(4); a = m.land(14); m.row(a + 3, 7, "%o%o%").foe("dozer", a + 5, a + 11, 4);
-  // Seed 1, and the high road: up the pods, then along them to the chime.
-  m.row(a + 9, 11, "===").row(a + 5, 14, "===").row(a + 9, 17, "===").seed(a + 10, 18).row(a + 15, 12, "=====").row(a + 23, 13, "=====").row(a + 31, 13, "=====").chime(a + 24, 14, 7, [[27, 15], [29, 16], [30, 16], [32, 15], [34, 15], [36, 14], [38, 12], [39, 10]].map(([x, y]) => [a + x, y] as [number, number]));
-  m.arc(a + 12, 7, 6, 1); m.gap(3); a = m.land(5, 5); m.rise(7); a = m.land(7); m.foe("chick", a + 1, a + 5, 7); m.rise(3); a = m.land(10); m.foe("burr", a + 3, a + 7, 3).row(a + 4, 7, "ddd").lamp(a + 9);
-  m.gap(3); a = m.land(4, 4); m.gap(4); a = m.land(4, 6); m.gap(4); a = m.land(16, 4); m.row(a + 2, 7, "%F%").foe("chick", a + 5, a + 9, 4).foe("chick", a + 8, a + 13, 4).row(a + 11, 7, "ooo");
+  const m = new Make(28); let a = m.land(13, 3); m.row(8, 6, "%B%"); let b = m.rise(8); m.trail(b + 2, b + 12); a = m.land(9); m.row(a + 3, 11, "o%o").foe("chick", a + 4, a + 7, 8);
+  b = m.rise(3); m.trail(b, b + 11); a = m.land(12); m.foe("chick", a + 1, a + 5, 3).foe("chick", a + 4, a + 9, 3).row(a + 4, 6, "%o%o%");
+  // Two humps, then the big one.
+  m.rise(7); a = m.land(6); m.foe("dozer", a + 1, a + 4, 7).row(a + 1, 10, "ddd"); m.rise(4); m.land(5); b = m.rise(10); m.trail(b + 2, b + 14); a = m.land(9); m.lamp(a + 1).foe("chick", a + 3, a + 7, 10);
+  // Seed 1, and the high road: over the valley, from pod to pod, to the chime.
+  m.row(a + 9, 13, "=====").row(a + 17, 14, "=====").row(a + 25, 14, "=====").row(a + 33, 17, "===").seed(a + 34, 18).chime(a + 10, 14, 7, [[13, 15], [15, 16], [17, 16], [19, 15], [21, 15], [23, 17], [25, 16], [28, 15]].map(([x, y]) => [a + x, y] as [number, number]));
+  b = m.rise(4); m.trail(b, b + 13); a = m.land(12); m.foe("burr", a + 5, a + 9, 4).row(a + 3, 7, "%F%"); m.rise(8); a = m.land(6); m.foe("dozer", a + 1, a + 4, 8);
+  m.gap(4); m.arc(a + 6, 11, 4, 1); m.land(5, 7); m.gap(4); m.land(5, 9); m.gap(4); a = m.land(15, 5); m.lamp(a + 1).foe("chick", a + 5, a + 9, 5).foe("chick", a + 8, a + 12, 5).row(a + 6, 8, "ooo");
   // Seed 2: slam through the crates into the mouse hole.
-  a = m.land(14, 8); m.box(a + 4, 4, 8, 3, " ").row(a + 5, 7, "xx").row(a + 5, 4, "ddd").seed(a + 10, 4).foe("dozer", a + 7, a + 12, 8); m.gap(6); m.arc(a + 14, 11, 6, 2);
-  a = m.land(12, 6); m.put(a + 5, 6, "S").row(a + 9, 14, "====").row(a + 9, 15, "dddd").foe("moth", a + 1, a + 9, 10); m.row(a + 14, 17, "===").seed(a + 15, 18); m.rise(4); a = m.land(4); m.gap(5); crawl(m, 8, { pots: "oo", foe: "chick" });
-  a = m.land(8, 4); m.foe("dozer", a + 1, a + 6, 4); m.rise(7); a = m.land(6); m.row(a + 1, 7, "d d d"); m.rise(5); m.land(3); a = m.gap(6); m.row(a + 1, 7, "==="); a = m.land(24, 4); m.row(a, 10, "===").row(a, 11, "d d").foe("dozer", a + 1, a + 6, 4).bell(a + 10); return m.done(16, "Pea Pod Row", "plot");
+  a = m.land(14, 9); m.box(a + 4, 5, 8, 3, " ").row(a + 5, 8, "xx").row(a + 5, 5, "ddd").seed(a + 10, 5).foe("dozer", a + 7, a + 12, 9); m.gap(6); m.arc(a + 14, 12, 6, 2);
+  a = m.land(12, 7); m.put(a + 5, 7, "S").row(a + 9, 15, "====").row(a + 9, 16, "dddd").foe("moth", a + 1, a + 9, 11); m.row(a + 14, 18, "===").seed(a + 15, 19); m.rise(4); m.land(4); m.gap(5); crawl(m, 8, { pots: "oo", foe: "chick" });
+  // The last hill is the highest, and all the way down is for sliding.
+  b = m.rise(12); m.trail(b + 2, b + 18); a = m.land(8); m.row(a + 2, 15, "%o%"); b = m.rise(4); m.trail(b, b + 17); m.foe("chick", b + 18, b + 21, 4).foe("chick", b + 20, b + 24, 4); a = m.land(28); m.row(a + 2, 10, "===").row(a + 2, 11, "d d").bell(a + 14); return m.done(16, "Pea Pod Row", "plot");
 }
 /** 2 — sprinklers: columns of water that lift you, on and off. */
 function sprinkler() {
-  const m = new Make(28); let a = m.land(18, 3); m.row(8, 6, "oBo").foe("chick", 12, 16, 3); a = m.land(8, 3); m.jet("lift", a + 4, 3, 3, 8, 4, 0.75).row(a + 4, 8, "ddd"); a = m.land(12, 9); m.foe("dozer", a + 3, a + 9, 9).row(a + 4, 12, "o%o");
+  const m = new Make(28); let a = m.land(12, 3), b = 0; m.row(8, 6, "oBo"); b = m.rise(7); m.trail(b + 2, b + 10); a = m.land(7); m.foe("chick", a + 1, a + 5, 7); m.rise(3); a = m.land(8, 3); m.jet("lift", a + 4, 3, 3, 8, 4, 0.75).row(a + 4, 8, "ddd"); a = m.land(12, 9); m.foe("dozer", a + 3, a + 9, 9).row(a + 4, 12, "o%o");
   a = m.gap(16); m.row(a + 2, 5, "====").jet("lift", a + 3, 6, 2, 8, 4, 0.65).row(a + 9, 5, "====").jet("lift", a + 10, 6, 2, 8, 4, 0.65, 0.5).arc(a + 5, 12, 5, 1).seed(a + 10, 15); a = m.land(10, 7); m.lamp(a + 2).foe("burr", a + 5, a + 8, 7);
   a = m.gap(10); m.lift(a + 1, 7, 3, 4, 0, 5).arc(a + 2, 10, 7, 1); a = m.land(18, 4); m.row(a + 3, 7, "%W%").foe("chick", a + 6, a + 11, 4).foe("chick", a + 9, a + 15, 4); m.jet("lift", a + 13, 4, 2, 13, 4.4, 0.6).row(a + 16, 18, "====").seed(a + 18, 19);
   // A wall to get over: the water is the only way.
   a = m.land(6, 14); m.foe("moth", a + 1, a + 7, 17); m.gap(4); a = m.land(8, 9); m.lamp(a + 3); a = m.gap(22); m.row(a, 6, "======").jet("lift", a + 2, 7, 2, 7, 3.6, 0.65).row(a + 8, 6, "======").jet("lift", a + 10, 7, 2, 7, 3.6, 0.65, 0.35).row(a + 16, 6, "======").jet("lift", a + 18, 7, 2, 7, 3.6, 0.65, 0.7).arc(a + 5, 13, 4, 1).arc(a + 13, 13, 4, 1).row(a + 14, 3, "===").seed(a + 15, 4).put(a + 14, 4, "S");
-  a = m.land(12, 7); m.foe("dozer", a + 3, a + 9, 7).row(a + 5, 10, "ooo"); shaft(m, 6, { pots: "o%" }); m.hill(4, true); a = m.land(24); m.jet("lift", a + 4, 4, 2, 10, 4, 0.55).row(a + 8, 10, "===").row(a + 8, 12, "ddd").bell(a + 16); return m.done(17, "The Sprinkler", "plot");
+  a = m.land(12, 7); m.foe("dozer", a + 3, a + 9, 7).row(a + 5, 10, "ooo"); b = m.rise(12); m.trail(b + 2, b + 12); a = m.land(7); m.foe("burr", a + 2, a + 5, 12); b = m.rise(5); m.trail(b, b + 15); shaft(m, 6, { pots: "o%" }); b = m.rise(4); m.trail(b, b + 15); a = m.land(24); m.jet("lift", a + 4, 4, 2, 10, 4, 0.55).row(a + 8, 10, "===").row(a + 8, 12, "ddd").bell(a + 16); return m.done(17, "The Sprinkler", "plot");
 }
 /** 3 — under the rows: dark earth, old roots that give way under you. */
 function under() {
@@ -73,7 +79,7 @@ function under() {
 }
 /** 4 — up the beanpoles, past swinging watering cans. */
 function beanpole() {
-  const m = new Make(40); let a = m.land(16, 3); m.row(8, 6, "oBo").foe("chick", 10, 14, 3); a = m.land(8, 6); m.swing(a + 4, 15, 6.6, 3.4); a = m.land(8, 9); m.foe("dozer", a + 1, a + 6, 9); a = m.gap(12); m.row(a + 1, 11, "===").swing(a + 6, 20, 7, 3.2, 0.2).row(a + 8, 12, "===").arc(a + 3, 15, 6, 1); a = m.land(8, 13); m.lamp(a + 2).row(a + 5, 16, "%W%");
+  const m = new Make(40); let a = m.land(16, 3); m.row(8, 6, "oBo").foe("chick", 10, 14, 3); a = m.rise(9); m.trail(a + 2, a + 14).swing(a + 7, 16, 7, 3.4); a = m.land(8, 9); m.foe("dozer", a + 1, a + 6, 9); a = m.gap(12); m.row(a + 1, 11, "===").swing(a + 6, 20, 7, 3.2, 0.2).row(a + 8, 12, "===").arc(a + 3, 15, 6, 1); a = m.land(8, 13); m.lamp(a + 2).row(a + 5, 16, "%W%");
   a = m.gap(13); m.lift(a + 1, 13, 3, 0, 6, 5).lift(a + 6, 20, 3, 0, -6, 5).row(a + 10, 18, "===").foe("moth", a + 1, a + 9, 21).row(a + 1, 24, "===").seed(a + 2, 25); a = m.land(9, 20); m.foe("burr", a + 3, a + 7, 20); a = m.gap(14); m.swing(a + 3, 29, 7.4, 3.6).row(a + 2, 20, "==").row(a + 6, 22, "==").swing(a + 9, 31, 7.4, 3.6, 0.5).row(a + 10, 23, "===").arc(a + 4, 26, 7, 1);
   a = m.land(8, 24); m.lamp(a + 3); // Seed 2: under the ledge, back the way you came.
   m.row(a - 7, 17, "====").seed(a - 5, 18).put(a - 7, 18, "S"); a = m.gap(10); m.row(a + 1, 26, "===").row(a + 6, 28, "===").swing(a + 5, 37, 7.6, 3).row(a + 1, 31, "===").seed(a + 2, 33); a = m.land(10, 28); m.foe("chick", a + 2, a + 8, 28).row(a + 4, 31, "ooo"); m.gap(6); m.arc(a + 10, 30, 6, 1); a = m.land(6, 23); shaft(m, 7, { foe: "chick" }); a = m.gap(6); m.arc(a, 32, 6, 1); a = m.land(6, 23); a = m.gap(9); m.swing(a + 4, 35, 7.6, 3).row(a + 3, 24, "=="); a = m.land(18, 18); m.row(a, 25, "==").put(a, 27, "d").bell(a + 7, 18); return m.done(19, "Beanpole Climb", "plot");
@@ -124,14 +130,14 @@ function shed() {
 /* ── World 2: Ember Mountain ── */
 /** 1 — the shore of the lava: hot gaps and cinders that glow and go dark. */
 function grate() {
-  const m = new Make(26); let a = m.land(18, 3); m.row(8, 6, "oBo").foe("cinder", 12, 16, 3); m.hot(5); a = m.land(10, 4); m.foe("cinder", a + 2, a + 7, 4).row(a + 3, 7, "%o%"); m.hot(6); m.arc(a + 10, 7, 6, 2); a = m.land(5, 6); a = m.hot(14); m.row(a + 1, 6, "===").row(a + 6, 7, "===").row(a + 11, 6, "==").foe("spark", a + 4, a + 4, 1, { amp: 8 }).foe("spark", a + 9, a + 9, 1, { amp: 8 }).row(a + 6, 12, "===").seed(a + 7, 13).put(a + 7, 8, "S"); a = m.land(10, 5); m.lamp(a + 2).foe("dozer", a + 4, a + 8, 5).row(a + 6, 8, "W");
+  const m = new Make(26); let a = m.land(12, 3); m.row(8, 6, "oBo"); a = m.rise(8); m.trail(a + 2, a + 12); a = m.land(8); m.foe("cinder", a + 2, a + 6, 8); m.rise(4); m.land(4); m.hot(5); a = m.land(10, 4); m.foe("cinder", a + 2, a + 7, 4).row(a + 3, 7, "%o%"); m.hot(6); m.arc(a + 10, 7, 6, 2); a = m.land(5, 6); a = m.hot(14); m.row(a + 1, 6, "===").row(a + 6, 7, "===").row(a + 11, 6, "==").foe("spark", a + 4, a + 4, 1, { amp: 8 }).foe("spark", a + 9, a + 9, 1, { amp: 8 }).row(a + 6, 12, "===").seed(a + 7, 13).put(a + 7, 8, "S"); a = m.land(10, 5); m.lamp(a + 2).foe("dozer", a + 4, a + 8, 5).row(a + 6, 8, "W");
   a = m.land(12, 9); m.box(a + 3, 5, 8, 3, " ").row(a + 4, 8, "xx").seed(a + 9, 5).foe("cinder", a + 6, a + 10, 9); m.hot(7); m.arc(a + 12, 12, 7, 1); a = m.land(4, 7); m.hot(6); a = m.land(4, 7); m.hot(6); a = m.land(14, 5); m.lamp(a + 2).foe("cinder", a + 4, a + 8, 5).foe("cinder", a + 7, a + 12, 5);
-  a = m.hot(16); m.lift(a + 1, 5, 3, 9, 0, 6).foe("spark", a + 5, a + 5, 1, { amp: 7 }).foe("spark", a + 10, a + 10, 1, { amp: 7 }).row(a + 12, 11, "===").seed(a + 13, 12); a = m.land(8, 6); m.row(a + 3, 9, "ooo"); m.land(4, 8); m.hot(4); m.top = 4; crawl(m, 10, { burn: [[4, 0]], pots: "%o%", foe: "cinder" }); a = m.hot(16); m.row(a + 1, 3, "===").row(a + 7, 3, "===").row(a + 13, 3, "==").foe("moth", a + 2, a + 7, 7).foe("moth", a + 8, a + 13, 8, { phase: 0.5 }); a = m.land(16, 4); m.bell(a + 3); m.extra = { air: "fire" }; return m.done(24, "Cinder Shore", "hearth");
+  a = m.hot(16); m.lift(a + 1, 5, 3, 9, 0, 6).foe("spark", a + 5, a + 5, 1, { amp: 7 }).foe("spark", a + 10, a + 10, 1, { amp: 7 }).row(a + 12, 11, "===").seed(a + 13, 12); a = m.land(6, 6); m.row(a + 2, 9, "ooo"); m.rise(11); a = m.land(6); m.foe("dozer", a + 1, a + 4, 11); a = m.rise(6); m.trail(a, a + 11); m.land(3); m.hot(4); m.top = 4; crawl(m, 10, { burn: [[4, 0]], pots: "%o%", foe: "cinder" }); a = m.hot(16); m.row(a + 1, 3, "===").row(a + 7, 3, "===").row(a + 13, 3, "==").foe("moth", a + 2, a + 7, 7).foe("moth", a + 8, a + 13, 8, { phase: 0.5 }); a = m.land(16, 4); m.bell(a + 3); m.extra = { air: "fire" }; return m.done(24, "Cinder Shore", "hearth");
 }
 /** 2 — geysers: steam that burns, steam that lifts. */
 function kettle() {
   const m = new Make(30); let a = m.land(16, 3), b = 0; m.row(8, 6, "oBo"); a = m.land(20, 3); m.jet("burn", a + 3, 3, 1, 5, 3.2, 0.4).jet("burn", a + 9, 3, 1, 5, 3.2, 0.4, 0.33).jet("burn", a + 15, 3, 1, 5, 3.2, 0.4, 0.66).row(a + 5, 3, "ddd").row(a + 11, 3, "ddd").foe("cinder", a + 16, a + 18, 3); a = m.hot(9); m.row(a + 3, 5, "=====").jet("lift", a + 4, 6, 3, 9, 4, 0.65).arc(a + 2, 14, 5, 0); a = m.land(12, 11); m.lamp(a + 2, 11).foe("dozer", a + 4, a + 9, 11).row(a + 6, 14, "%W%");
-  a = m.hot(20, 3); m.row(a + 1, 9, "=====").jet("lift", a + 3, 10, 2, 7, 3.6, 0.62).jet("burn", a + 7, 4, 1, 14, 3, 0.3).row(a + 9, 9, "====").jet("lift", a + 9, 10, 2, 8, 3.6, 0.62, 0.4).jet("burn", a + 14, 4, 1, 14, 3, 0.3, 0.5).row(a + 15, 9, "=====").row(a + 11, 17, "===").seed(a + 12, 18); a = m.land(9, 9); m.lamp(a + 3, 9); a = m.land(24, 5); m.jet("burn", a + 4, 5, 2, 4, 2.8, 0.45).jet("burn", a + 9, 5, 2, 4, 2.8, 0.45, 0.5).row(a + 13, 8, "%F%").foe("cinder", a + 12, a + 16, 5).jet("lift", a + 19, 5, 2, 12, 4, 0.6).row(a + 14, 17, "====").seed(a + 15, 18).jet("burn", a + 17, 18, 1, 4, 3, 0.45);
+  a = m.hot(20, 3); m.row(a + 1, 9, "=====").jet("lift", a + 3, 10, 2, 7, 3.6, 0.62).jet("burn", a + 7, 4, 1, 14, 3, 0.3).row(a + 9, 9, "====").jet("lift", a + 9, 10, 2, 8, 3.6, 0.62, 0.4).jet("burn", a + 14, 4, 1, 14, 3, 0.3, 0.5).row(a + 15, 9, "=====").row(a + 11, 17, "===").seed(a + 12, 18); a = m.land(9, 9); m.lamp(a + 3, 9); a = m.rise(5); m.trail(a, a + 10); a = m.land(24, 5); m.jet("burn", a + 4, 5, 2, 4, 2.8, 0.45).jet("burn", a + 9, 5, 2, 4, 2.8, 0.45, 0.5).row(a + 13, 8, "%F%").foe("cinder", a + 12, a + 16, 5).jet("lift", a + 19, 5, 2, 12, 4, 0.6).row(a + 14, 17, "====").seed(a + 15, 18).jet("burn", a + 17, 18, 1, 4, 3, 0.45);
   a = m.land(8, 14); m.foe("burr", a + 3, a + 6, 14); a = m.hot(12, 3); m.row(a + 1, 12, "ccc").row(a + 6, 11, "ccc").jet("burn", a + 4, 4, 1, 12, 3, 0.4).row(a + 8, 6, "===").put(a + 10, 7, "S").seed(a + 8, 7); m.land(6, 9); b = shaft(m, 8, { pots: "%o%", foe: "cinder" }); m.jet("burn", b - 2, 9, 1, 4, 3.4, 0.35); a = m.land(26, 5); m.jet("lift", a + 3, 5, 2, 10, 4, 0.5).jet("burn", a + 7, 5, 1, 12, 3, 0.4).row(a + 9, 11, "==").bell(a + 16); m.extra = { air: "fire" }; return m.done(25, "Geyser Field", "hearth");
 }
 /** 3 — rolling boulders, and slopes to slide down through them. */
@@ -171,4 +177,4 @@ function nest() {
   a = m.land(20, 5); m.roof(a, a + 20, 37).box(a + 18, 5, 2, 20).row(a + 2, 8, "=====").row(a + 9, 11, "ccccc").row(a + 3, 14, "=====").swing(a + 8, 25, 7, 3).row(a + 10, 16, "=====").row(a + 3, 19, "ccccc").row(a + 9, 22, "ccccc").row(a + 14, 24, "====").row(a, 25, "===").seed(a + 1, 26).tide(a, 5, 18, 17, 20, { x: a + 4, y: 8, w: 14, h: 6 }); a = m.land(12, 25); m.roof(a, a + 12, 36).lamp(a + 3, 25).row(a + 6, 28, "BWB");
   a = m.land(2, 25); m.roof(a, a + 2, 31).box(a, 25, 2, 6, "E"); a = m.land(30, 18); m.row(a + 6, 21, "===").row(a + 21, 21, "==="); m.boss = { shut: true, a, b: a + 30, y: 18, hops: false, kind: "teapot", hp: 6, name: "Pilfer's Teapot" }; const g = m.land(2, 18); m.box(g, 18, 2, 14, "G"); a = m.land(30, 18); m.wind(a + 2, 18, 3, 9).row(a + 7, 24, "cc").swing(a + 9, 35, 7.6, 2.6).row(a + 12, 25, "cc").foe("wasp", a + 13, a + 17, 29, { amp: 2 }).bell(a + 19, 18); m.extra = { air: "high" }; m.mood("fire", 0, 0, 100, 40); return m.done(31, "Pilfer's Peak", "hearth");
 }
-export const WORLD_PLACES = (): Level[] => [peas(), sprinkler(), under(), beanpole(), hill(), butt(), compost(), shed(), grate(), kettle(), logs(), bellows(), chimney(), ash(), mantel(), nest()];
+export const WORLD_PLACES = (): Level[] => [peas(), sprinkler(), under(), beanpole(), hill(), butt(), compost(), shed(), grate(), kettle(), logs(), bellows(), chimney(), ash(), mantel(), nest(), ...ISLES(), ...SHOWS(), ...PEAKS()];

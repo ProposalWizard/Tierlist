@@ -12,33 +12,49 @@ import type { Look } from "./view";
 
 type Strip = { f: string; z: number; w: number; h: number; y: number; /** what carries on below it, and above it */ under?: string; over?: string; /** hung again the other way round, so its ends always meet */ flip?: boolean };
 /** A room: a wall that fades into the dark above, what stands and hangs in front of it, and what is close by. */
-function inside(dark: string, mid: string, near: string): Strip[] { return [{ f: "far", z: -40, w: 64, h: 32, y: -11, under: dark, over: dark }, { f: "mid", z: -26, w: 48, h: 22, y: -8.6, under: mid }, { f: "near", z: -14, w: 34, h: 12, y: -8, under: near }]; }
+function inside(dark: string, mid: string, near: string): Strip[] { return [{ f: "far", z: -40, w: 64, h: 32, y: -11, under: dark, over: dark }, { f: "mid", z: -26, w: 48, h: 26, y: -8.6, under: mid }, { f: "near", z: -14, w: 34, h: 12, y: -8, under: near }]; }
+/** Under the sky: far shapes, a middle row and a near one, each as tall as it was painted. */
+function outside(far: number, mid: number, a: string, b: string, c: string, near = 6.56): Strip[] { return [{ f: "far", z: -64, w: 94, h: far, y: -4.5, under: a }, { f: "mid", z: -40, w: 64, h: mid, y: -7.5, under: b }, { f: "near", z: -22, w: 42, h: near, y: -6.6, under: c }]; }
 /** Blocks and jars are the same everywhere, so they are one set of pictures. */
-const SAME = new Set(["crate", "block", "jar", "shelf"]);
+const SAME = new Set(["crate", "block", "jar", "shelf", "cloud0", "cloud1", "cloud2"]);
 /** Which places have pictures. A place that is not here is still drawn the old way. */
-const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number; /** how far what only decorates steps back into the shade, so what matters stands out: near strip and middle strip, then what grows on the ground */ shade?: [string, string, string] }>> = {
+export const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number; /** the colour its clouds are */ tint?: string; /** how far what only decorates steps back into the shade, so what matters stands out: near strip and middle strip, then what grows on the ground */ shade?: [string, string, string] }>> = {
   /* The clean garden (29 Dec 2026): Mikey's own picture far off, then two rows of plain hills (tools/mb/art/clean.py, clean_plants.py). */
   plot: { clouds: 3, plants: [["sunflower", 2], ["toadstools", 2], ["daisies", 3], ["bush", 2]],
     back: [{ f: "far", z: -64, w: 94.5, h: 26.5, y: -7.5, flip: true, under: "#7fcf86" }, { f: "mid", z: -40, w: 64, h: 16, y: -9.5, under: "#4fbf6e" }, { f: "near", z: -22, w: 42, h: 6.56, y: -6.6, under: "#38ad52" }] },
-  roots: { clouds: 0, plants: [["glowcaps", 3], ["goldcaps", 2], ["fern", 3], ["rocks", 1.5]], back: inside("#26306e", "#123f48", "#0f4a48") },
-  shed: { clouds: 0, plants: [["pots", 2], ["candles", 2], ["crop", 2], ["yarn", 2]], back: inside("#40244e", "#6e3c3c", "#8a4a34") },
-  /* Ember Mountain (28 Dec 2026): hearth is out on the mountain, flue the crystal caves inside it (tools/mb/art/volcano.py) */
-  hearth: { clouds: 0, shade: ["#8672ae", "#c8b2dc", "#7d6aa6"], plants: [["flowers", 3], ["crystal", 2], ["columns", 2], ["bush", 2]], back: [{ f: "far", z: -64, w: 98, h: 34.6, y: -12.5 }, { f: "mid", z: -36, w: 62, h: 23.6, y: -8 }, { f: "near", z: -20, w: 42, h: 13.5, y: -7.4, under: "#43304c" }] },
-  flue: { clouds: 0, shade: ["#ffffff", "#ffffff", "#8c86b8"], plants: [["pinks", 3], ["blues", 3], ["columns", 1.5], ["rocks", 2]], back: inside("#221f52", "#2c2760", "#36316c") },
+  /* The rest of the eight worlds (29 Dec 2026), painted the same way: tools/mb/art/clean_worlds.py, clean_places.py, plants_worlds.py. */
+  roots: { clouds: 0, plants: [["glowcaps", 3], ["goldcaps", 2], ["fern", 2.5], ["rocks", 1]], back: inside("#1f2f78", "#1f8a7c", "#156a68") },
+  shed: { clouds: 0, plants: [["pots", 2], ["candles", 1.5], ["crop", 2.5], ["yarn", 2]], back: inside("#96482c", "#8a4426", "#8a4426") },
+  hearth: { clouds: 0, plants: [["flowers", 3], ["crystal", 2], ["columns", 1], ["bush", 2]], back: outside(34, 24, "#a04c92", "#4a2f74", "#38245e", 13.5) },
+  flue: { clouds: 0, plants: [["pinks", 3], ["blues", 3], ["columns", 1], ["rocks", 1.5]], back: inside("#2c1c78", "#33228a", "#2a1c7c") },
+  sands: { clouds: 3, plants: [["palm", 3], ["hibiscus", 2.5], ["shells", 1.5], ["starfish", 1.5]], back: outside(28, 16, "#18a8d8", "#0f98cc", "#f0b85a") },
+  reef: { clouds: 0, plants: [["coral", 3], ["tubes", 2], ["weed", 3], ["clam", 1.5]], back: inside("#1484cc", "#1a58a8", "#e8b868") },
+  snow: { clouds: 3, plants: [["pine", 3], ["snowman", 1], ["holly", 2], ["snowdrops", 2]], back: outside(30, 16, "#a8d4f8", "#9ccef5", "#a4d2f6") },
+  ice: { clouds: 0, plants: [["icicles", 3], ["violets", 2], ["frostcaps", 2.5], ["iceballs", 1.5]], back: inside("#2458ac", "#4aa8e4", "#5ab4e8") },
+  fair: { clouds: 0, plants: [["balloons", 2], ["popcorn", 1.5], ["lamppost", 2], ["tulips", 3]], back: outside(34, 16, "#232a7c", "#1a2060", "#161c58") },
+  tent: { clouds: 0, plants: [["drum", 2], ["juggle", 2], ["floss", 2], ["startop", 1.5]], back: inside("#5a1c84", "#5a1c84", "#8a2440") },
+  brass: { clouds: 3, tint: "#fff0dc", plants: [["valve", 2], ["gauge", 1.5], ["cogs", 2.5], ["copperfern", 3]], back: outside(32, 18, "#a4583a", "#8a4632", "#6a3630") },
+  pipes: { clouds: 0, plants: [["valve", 2], ["gauge", 2], ["kettle", 2], ["barrel", 2]], back: inside("#4a2638", "#4a2638", "#6a343c") },
+  cake: { clouds: 3, tint: "#fff0f8", plants: [["lollipop", 3], ["cupcake", 2], ["cane", 2], ["gumdrops", 2.5]], back: outside(33, 16, "#ff9ac8", "#ffb0d4", "#ff82b8") },
+  truffle: { clouds: 0, plants: [["macarons", 2], ["cherries", 2], ["wafer", 2], ["lollipop", 1.5]], back: inside("#4c2230", "#7a3c30", "#5e2c2a") },
+  dragon: { clouds: 3, tint: "#c8688a", plants: [["emberflowers", 3], ["horns", 1.5], ["spikes", 2], ["torch", 1.5]], back: outside(34, 18, "#5c3068", "#34184c", "#2a1240") },
+  keep: { clouds: 0, plants: [["knight", 1.5], ["urn", 2], ["candelabra", 2], ["torch", 2]], back: inside("#2c1c4c", "#2c1c4c", "#4c3270") },
 };
 /** The old places that wear a new one's pictures. */
 export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", pond: "plot", cave: "roots" };
 const place = (theme: string) => PLACES[SEEN_AS[theme] ?? theme];
 export const pictured = (theme: string) => !!place(theme);
 
-/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 3;
+/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 4;
 const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
-let stocked = false;
-/** Brings in the pictures of the other places quietly, one at a time, so walking into one never waits for the line. */
-export function stock(low: boolean) {
-  const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (stocked || typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return; stocked = true;
-  const list = ["hearth", "roots", "shed", "flue", "plot"].flatMap((t) => [...LAYERS.map((f, i) => (low && i < 3 ? `${f}-s` : f)), ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f)));
-  const all = list.length; const next = () => { if (list.length === all) { soon("foes"); soon("bosses"); } if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) return; if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
+/** The looks of each world, in order: outside, then the rooms under it. */
+export const WORLD_LOOKS: string[][] = [["plot", "roots", "shed"], ["hearth", "flue"], ["sands", "reef"], ["snow", "ice"], ["fair", "tent"], ["brass", "pipes"], ["cake", "truffle"], ["dragon", "keep"]];
+const stocked = new Set<string>(); let list: string[] = [], busy = false;
+/** Brings in the pictures of the world you are in, and the one after it, quietly, one at a time, so walking into a place never waits for the line. */
+export function stock(low: boolean, world = 0) {
+  const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return;
+  for (const t of [...(WORLD_LOOKS[world] ?? []), ...(WORLD_LOOKS[world + 1] ?? [])]) if (!stocked.has(t)) { stocked.add(t); list.push(...[...LAYERS.map((f, i) => (low && i < 3 ? `${f}-s` : f)), ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f))); }
+  if (busy || !list.length) return; busy = true; let first = true; const next = () => { if (first) { first = false; soon("foes"); soon("bosses"); for (const w of [world, world + 1]) if (w > 1 && w < 8) { soon(`gear${w + 1}`); soon(`ride${w + 1}`); } } if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { busy = false; return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
 }
 
 /* ── fetching ── the cover stays up until every picture a place needs is here (view.ts asks). */
@@ -79,7 +95,7 @@ export function dressGround(world: THREE.Group, theme: string, chains: [number, 
   const color = new THREE.Color(dim, dim, dim); lawn.hang(world, { map: pic(theme, "lawn", true), color, side: THREE.DoubleSide }); side.hang(world, { map: pic(theme, "side", true), color, ...cut, side: THREE.DoubleSide }, 1); turf.hang(world, { map: pic(theme, "trim", true), color, ...cut }, 2); caps.hang(world, { map: pic(theme, "cap"), color, ...cut, side: THREE.DoubleSide }, 3);
 }
 
-const GROWS = new Set(["sunflower", "daisies", "fern", "crop"]);
+const GROWS = new Set(["sunflower", "daisies", "fern", "crop", "palm", "hibiscus", "weed", "coral", "snowdrops", "tulips", "balloons", "flowers", "emberflowers", "copperfern"]);
 /** A cut-out that stands in the garden and moves with the wind, the music and whoever runs past. */
 function standing(map: THREE.Texture, color: THREE.Color, sway: number) {
   const m = flat({ map, color, ...cut, side: THREE.DoubleSide, alphaTest: 0.02 }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, { uSway: { value: sway } }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform float uSway;\n${SWAY}`).replace("#include <project_vertex>", "vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec4 wpS = modelMatrix * mvPosition; wpS.xyz += swayBy(wpS.xyz, max(0.0, position.y) * uSway); mvPosition = viewMatrix * wpS; gl_Position = projectionMatrix * mvPosition;"); }; m.customProgramCacheKey = () => "standing"; return m;
@@ -96,7 +112,7 @@ export function backdrop(world: THREE.Group, theme: string, lv: Level, low: bool
     if (solid) for (let y = c.y + c.h * 0.87; y < lv.h + 6; y += c.h * 0.87) { const g = new THREE.BufferGeometry(), q: number[] = [], u: number[] = [], k: number[] = [], sh = (a + y * 3.7) / c.w, row = (v0: number, v1: number, a0: number, a1: number) => { for (const [x, v, o] of [[a, v0, a0], [b, v0, a0], [b, v1, a1], [a, v0, a0], [b, v1, a1], [a, v1, a1]]) { q.push(x, y + v * c.h, c.z + 0.05); u.push((x - a) / c.w + sh, v); k.push(1, 1, 1, o); } }; row(0, 0.14, 0, 1); row(0.14, 1, 1, 1); g.setAttribute("position", new THREE.Float32BufferAttribute(q, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(k, 4)); const m = new THREE.Mesh(g, flat({ map, color, vertexColors: true, ...cut })); m.frustumCulled = false; m.renderOrder = -8; world.add(m); }
   });
 }
-export const cloudPics = (theme: string, dim: number) => Array.from({ length: place(theme)!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * (theme === "plot" ? 1 : 0.8), dim * (theme === "plot" ? 1 : 0.84), dim * (theme === "plot" ? 1 : 0.9)), ...cut }));
+export const cloudPics = (theme: string, dim: number) => Array.from({ length: place(theme)!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: C(place(theme)!.tint ?? "#ffffff").multiplyScalar(dim), ...cut }));
 
 /** A block with a carved face: the picture in front, the same wood on its top and sides. */
 export function blockShape(depth: number) { const g = new THREE.BoxGeometry(1, 1, depth), u = g.attributes.uv as THREE.BufferAttribute, c = new Float32Array(u.count * 3), tone = [0.72, 0.72, 1.12, 0.5, 1, 1]; for (let i = 0; i < u.count; i++) { const f = Math.floor(i / 4); if (f < 4) { const a = u.getX(i), b = u.getY(i); if (f < 2) u.setXY(i, 0.02 + a * 0.06, b); else u.setXY(i, a, 0.93 + b * 0.05); } c.fill(tone[f], i * 3, i * 3 + 3); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; }

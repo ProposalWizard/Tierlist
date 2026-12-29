@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { finish, MAPS, newTrip, type Trip } from "../../lib/mb/map"; import { CLEAR, curve, offWay, signAt, HALF, keepOn, nearest, NEAR, PACE, reach, spotOf, stopAt, stroll, wayTo, type Walker } from "../../lib/mb/roam";
 const at = (x: number, z: number): Walker => ({ x, z, vx: 0, vz: 0, ry: 0 });
-for (const W of [0, 1]) { let t: Trip = { ...newTrip(), world: W, done: W ? 0xff : 0 }; const m = MAPS[W];
+for (const W of MAPS.keys()) { let t: Trip = { ...newTrip(), world: W, done: W > 1 ? 0xffff : W ? 0xff : 0, more: newTrip().more.map((_, i) => (i + 2 < W ? 255 : 0)) }; const m = MAPS[W];
   // Nothing in the way: paths stay clear of other stops, and of each other away from their ends.
   m.edges.forEach(([a, b], e) => { const l = curve(W, e); assert.ok(Math.hypot(l[0].x - m.nodes[a].x, l[0].z - m.nodes[a].z) < 0.01 && Math.hypot(l[l.length - 1].x - m.nodes[b].x, l[l.length - 1].z - m.nodes[b].z) < 0.01); m.nodes.forEach((n, i) => { if (i !== a && i !== b) assert.ok(nearest(l, n.x, n.z).d > CLEAR + HALF, `world ${W + 1}: path ${a}-${b} runs through stop ${i}`); if (i !== 0 || true) assert.ok(nearest(l, n.x + n.ox, n.z + n.oz).d > (n.kind === "castle" ? 4 : 2.7), `world ${W + 1}: path ${a}-${b} runs through the landmark of ${i} (${nearest(l, n.x + n.ox, n.z + n.oz).d.toFixed(1)})`); }); });
   // No signpost stands on a path (Mikey, 28 Dec 2026: "it's covering the pathway"); what hides one from the camera: tools/mb/cover.mjs.
