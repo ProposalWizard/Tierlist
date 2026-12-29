@@ -3762,8 +3762,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       fouled();
       return;
     }
-    resolveOutcome("tackled");
-    showAction(why === "letgo" ? "CHANCE GONE" : "CLOSED DOWN");
+    resolveOutcome("tackled", why === "letgo" ? "CHANCE GONE" : "CLOSED DOWN");
     pushLine(why === "letgo" ? "Hesitates, lets it go — and the chance is gone." : "Closed down before he could play it!");
   };
   /**
@@ -7153,8 +7152,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     thumbOriginRef.current = null;
     setAim(null);
     try { window.dispatchEvent(new CustomEvent("kib-live-swing", { detail: { hit: false, why: "tackled", touch: !!lv.touch } })); } catch { /* no window */ }
-    resolveOutcome("tackled");
-    showAction("TACKLED");
+    resolveOutcome("tackled", "TACKLED");
     pushLine(lv.touch ? "A defender gets back and nicks it off him before he can get there." : "He's closed down and robbed before he can get it under control.");
   };
   /** The keeper rushing at you on a live chance (a one-on-one), or null. */
@@ -7348,8 +7346,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     dragRef.current = null;
     thumbOriginRef.current = null;
     setAim(null);
-    resolveOutcome("tackled");
-    showAction(why === "closed" ? "CLOSED DOWN" : swung ? "FRESH AIR" : "MISSED IT");
+    resolveOutcome("tackled", why === "closed" ? "CLOSED DOWN" : swung ? "FRESH AIR" : "MISSED IT");
     if (why === "closed") { pushLine("He takes too long on the ball and they close him down."); return; }
     pushLine(swung
       ? (early ? `${playerLabel()} swings too early — fresh air!` : `${playerLabel()} swings too late — it's gone past him.`)
@@ -8456,7 +8453,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     window.setTimeout(run, left);
   };
 
-  const resolveOutcome = (res: Outcome) => {
+  /** `word`: what the pop-up says for a chance lost without a kick, in place of BLOCKED / INTERCEPTED (one message, never two). */
+  const resolveOutcome = (res: Outcome, word?: string) => {
     setOutcome(res);
     setPhase("result");
     // A clean clearance ended it: hold the hand-back until the boot is off
