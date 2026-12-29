@@ -33,7 +33,7 @@ export interface Player {
   coyote: number; buf: number; held: boolean; ranHeld: boolean; spinHeld: boolean; /** in a spinning jump: prickly things only bounce him */ whirl: boolean; /** the wing suit has already lifted him since he last stood */ flown: boolean; /** seeds thrown in this burst */ shots: number; lock: number; lift: number; cool: number;
   lives: number; /** how many times he has run out of lives */ conts: number; /** no lives left: sits out until a lantern, a restart or the next place */ gone: boolean; /** drops he picked up himself */ got: number;
   /** riding a jet of water */ jet: boolean; duck: boolean; /** holding the friend up */ carry: boolean; /** being held up */ up: boolean; upT: number; chain: number; landT: number; twirl: number; dizzy: number; slamT: number; /** the second jump is spent */ hopped: boolean; /** turning at speed */ skid: boolean; /** how well he rang the bell: 0 not yet, 1 to 3 */ rang: number; /** seconds in the puff */ puffT: number; swim: boolean; /** the ground under him: which way is up, 0 = flat */ slope: -1 | 0 | 1; /** sliding on his belly: squashes what he hits */ slide: boolean;
-  /** the wall he last touched, and for how much longer a jump still counts as off it */ wallS: -1 | 0 | 1; wallT: number; /** after a wall jump: still pushing the way he was pushing (`kickD`) does nothing for this long */ kick: number; kickD: -1 | 0 | 1; /** the speed of the ride he stands on */ rode: number; /** thrown straight up: goes the full height with nothing held */ loft: boolean; /** down was pressed since he left the ground, so it is a slam and not a crouch that ran out of floor */ dive: boolean; downHeld: boolean;
+  /** the wall he last touched, and for how much longer a jump still counts as off it */ wallS: -1 | 0 | 1; wallT: number; /** leaning on something that will not move (for the picture) */ shove: number; /** after a wall jump: still pushing the way he was pushing (`kickD`) does nothing for this long */ kick: number; kickD: -1 | 0 | 1; /** the speed of the ride he stands on */ rode: number; /** thrown straight up: goes the full height with nothing held */ loft: boolean; /** down was pressed since he left the ground, so it is a slam and not a crouch that ran out of floor */ dive: boolean; downHeld: boolean;
 }
 /** Forgiving walls (Leo, 27 Dec 2026: "add a little leniency there"): a jump counts this near a wall and this long after it, facing any way, and holding on towards the wall is ignored this long. */
 export const WALL_NEAR = 0.2, WALL_LATE = 0.2, WALL_KICK = 0.45;
@@ -44,7 +44,7 @@ export const GRAB = 1.5;
 export const LIVES = 5, DROPS_A_LIFE = 50, START_HEARTS = 1;
 const down = (p: Player) => p.off || p.out > 0 || p.drift || p.gone || p.away;
 export interface Leaf { x: number; y: number; vx: number; t: number; mine: boolean; /** a hot seed bounces along the ground */ hot?: boolean; vy?: number; /** a step ago, and the true place while a picture is drawn (World.between) */ ox?: number; oy?: number; nx?: number; ny?: number }
-export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff" | "hop" | "chime" | "allin" | "both" | "skid" | "splash" | "stroke" | "slide" | "squash" | "grow" | "shrink" | "fly" | "crack" | "plate" | "tide" | "burn" | "fizz" | "duet" | "pad" | "pull" | "chip" | "ride" | "spot" | "sly" | "drain"; x: number; y: number; id?: number; v?: number };
+export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff" | "hop" | "chime" | "allin" | "both" | "skid" | "splash" | "stroke" | "slide" | "squash" | "grow" | "shrink" | "fly" | "crack" | "plate" | "tide" | "burn" | "fizz" | "duet" | "pad" | "pull" | "chip" | "ride" | "spot" | "sly" | "drain"; x: number; y: number; id?: number; v?: number; /** which creature or prize it is */ what?: string };
 export const MAX_HEARTS = 2;
 
 /** Slopes: how high the ground is at the left and right edge of the tile. */
@@ -180,6 +180,7 @@ export function bossShots(lv: Level, b: BossState, t: number): Shot[] {
 export const RING_WAIT = 5, HOPS_A_LIFE = 5;
 const SOLID = new Set(["#", "o", "K", "L", "H", "J", "P", "C", "B", "F", "W", "x", "G", "E", "%", "<", ">", "c", "q", "Q"]);
 export const isPot = (c: string) => c === "o" || c in POT;
+/** "Jump higher": about 5.4 blocks instead of 4.75. */ export const HIGH = 1.066;
 export type Air = "open" | "water" | "high" | "rain" | "storm" | "fire" | "cave";
 /** Something out of a pot: it pops up (or down, if the pot was slammed), slides along, drops off ledges and turns at walls. Each has its own way of moving. */
 export interface Roll { x: number; y: number; vx: number; vy: number; ground: boolean; /** the clock it has been worked out to */ at: number; /** when it came out */ t0: number; /** as with Leaf */ ox?: number; oy?: number; nx?: number; ny?: number }
@@ -220,7 +221,7 @@ export class World {
   /** Where the thing that chases you is. */
   run_(i: number) { const s = this.runs[i]; return s.n ? chaseAt(this.lv.chases![i], this.t - s.t0) : null; }
   /** Somebody takes a seat, at the start or while the others are already playing. */
-  sit(id: number) { while (this.p.length <= id) { const i = this.p.length; this.p.push({ id: i as Seat, off: true, load: -1, by: -1, x: this.lv.start.x - i * 1.1, y: this.lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, spinHeld: true, whirl: false, flown: false, shots: 0, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, skid: false, rang: 0, puffT: 0, swim: false, slope: 0, slide: false, jet: false, wallS: 0, wallT: 0, kick: 0, kickD: 0, dive: false, downHeld: false, rode: 0, loft: false }); } this.p[id].off = false; return this.p[id]; }
+  sit(id: number) { while (this.p.length <= id) { const i = this.p.length; this.p.push({ id: i as Seat, off: true, load: -1, by: -1, x: this.lv.start.x - i * 1.1, y: this.lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, spinHeld: true, whirl: false, flown: false, shots: 0, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, skid: false, rang: 0, puffT: 0, swim: false, slope: 0, slide: false, jet: false, wallS: 0, wallT: 0, shove: 0, kick: 0, kickD: 0, dive: false, downHeld: false, rode: 0, loft: false }); } this.p[id].off = false; return this.p[id]; }
   /** Everybody who is here. */
   get here() { return this.p.filter((q) => !q.off); }
   /** The nearest friend who is up and about. */
@@ -265,7 +266,8 @@ export class World {
   /** The friend he can pick up from here: the nearest one standing within reach. */
   reach(p: Player): Player | undefined { let best: Player | undefined, bd = GRAB; for (const q of this.p) { const d = Math.abs(q.x - p.x); if (q !== p && !down(q) && !q.up && !q.carry && q.ground && d < bd && Math.abs(q.y - p.y) < 0.6) { bd = d; best = q; } } return best; }
   solid(tx: number, ty: number) { return SOLID.has(this.tile(tx, ty)); }
-  private say(e: Fx["e"], x: number, y: number, id?: number, v?: number) { this.fx.push({ e, x, y, id, v }); }
+  /** the "Jump higher" setting, being tried out (Mikey, 29 Dec 2026): only for the players on this device */ high = false;
+  private say(e: Fx["e"], x: number, y: number, id?: number, v?: number, what?: string) { this.fx.push({ e, x, y, id, v, what }); }
 
   /** Riding a jet of water (Mikey, 26 Dec 2026: "I can get really close, but I can't actually get it"). It carries you up and holds you at the top; a fresh jump there is a full jump, and going off the side throws you clear. */
   private ride(p: Player, k: Input, dir: number, g: number, dt: number) {
@@ -298,7 +300,7 @@ export class World {
     else if (k === "p") { const t = this.lv.g[c]?.[a]; if (!t || !(isPot(t) || t === "x")) return false; this.say("pot", a + 0.5, c + 0.5); if (t === "o") { this.bankDrops(3); this.popped.set(m, this.t); } else if (t !== "x") { for (const n of THINGS.slice(0, this.share)) this.items.set(`${n}${a},${c}`, POT[t]); this.trim(a, c); } }
     else if (THINGS.includes(k)) { // everybody gets a thing out of a pot, each a real one: whoever touches it has it and it is gone on every screen. Two touching the same one before the word got across: both keep it, and one of the others goes instead.
       this.marks.add(m); this.news.push(m); this.trim(a, c); return true; }
-    else if (k === "f") { const f = this.lv.foes[a]; if (!f) return false; this.deadAt.set(a, this.t); const q = this.foe(a); this.say("stomp", q.x, q.y + 0.4); }
+    else if (k === "f") { const f = this.lv.foes[a]; if (!f) return false; this.deadAt.set(a, this.t); const q = this.foe(a); this.say("stomp", q.x, q.y + 0.4, undefined, undefined, f.kind); }
     else if (k === "l") { const l = this.lv.lamps[a]; if (!l) return false; if (a > this.lamp) this.lamp = a; if (!this.replay) for (const i of this.mine) if (this.p[i]?.gone) this.back(this.p[i]); this.say("lamp", l.x, l.y + 1.5); }
     else if (k === "g") { const p = this.p[a], h = Math.max(1, Math.min(3, c || 1)); if (!p || p.rang) return false; p.rang = h; if (!this.ring) this.ring = this.t || 0.001; this.bankDrops(h * 5); const B = e === 1 && this.lv.sly ? this.lv.sly : this.lv.goal; if (B !== this.lv.goal) { this.sly = true; this.say("sly", B.x, B.y + 3, a); } this.say("goal", B.x, B.y + 2.5, a, h); if (h === 3 && !this.replay && this.mine.includes(p.id)) this.life(p); const all = this.here; if (all.length > 1 && all.every((q) => q.rang)) { this.both = true; this.bankDrops(10); this.say("both", this.lv.goal.x, this.lv.goal.y + 3); } }
     else if (k === "c") { const r = this.rush[a]; if (!r || r.done || !(c > r.n) || !Number.isFinite(e)) return false; r.n = c; r.t0 = e / 100; r.got = new Set(); const o = this.lv.rushes[a]; this.say("chime", o.x + 0.5, o.y + 1); }
@@ -395,7 +397,7 @@ export class World {
 
   private move(p: Player, k: Input, t0: number) {
     const dt = STEP; p.inv = Math.max(0, p.inv - dt); p.cool = Math.max(0, p.cool - dt);
-    p.dizzy = Math.max(0, p.dizzy - dt); p.twirl = Math.max(0, p.twirl - dt); if (p.gone) return; if (p.out) { p.out -= dt; if (p.out <= 0) { p.out = 0; this.comeBack(p); } return; }
+    p.dizzy = Math.max(0, p.dizzy - dt); p.shove = Math.max(0, p.shove - dt); p.twirl = Math.max(0, p.twirl - dt); if (p.gone) return; if (p.out) { p.out -= dt; if (p.out <= 0) { p.out = 0; this.comeBack(p); } return; }
     const press = k.jump && !p.held, fire = !!k.act, act = fire && !p.ranHeld; p.held = k.jump; const spin = !!k.spin && !p.spinHeld; p.spinHeld = !!k.spin; p.ranHeld = fire; p.buf = press ? 0.12 : Math.max(0, p.buf - dt); p.lock = Math.max(0, p.lock - dt);
     if (k.down && !p.downHeld && !p.ground) p.dive = true; if (!k.down || p.ground) p.dive = false; p.downHeld = k.down; p.kick = Math.max(0, p.kick - dt); p.wallT = p.ground || p.swim ? 0 : Math.max(0, p.wallT - dt);
     const pal = this.pal(p); if (p.drift) { const by = this.p.find((q) => q !== p && !down(q) && this.popping(q, p)); if (by) { this.popOut(p, by); return; } }
@@ -432,7 +434,7 @@ export class World {
     // Jumps.
     if (!p.ground) p.landT = this.t; p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt); if (p.ground) { p.hops = 0; p.hopped = p.whirl = p.flown = false; } if (p.wall) p.hopped = p.whirl = false;
     if (p.buf > 0 && p.slam === 0 && !p.swim) {
-      if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = 17.9 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.9 + p.chain * 0.85 - (p.carry ? 1.5 : 0); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
+      if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = (17.9 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.9 + p.chain * 0.85 - (p.carry ? 1.5 : 0)) * (this.high ? HIGH : 1); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
       else if (p.wall || (p.wallT > 0 && !p.whirl)) { const s = (p.wall || p.wallS) as 1 | -1; p.vy = 16.2; p.vx = -s * 8.4; p.face = -s as 1 | -1; p.lock = 0.16; p.kick = push === s ? WALL_KICK : 0; p.kickD = s; p.buf = 0; p.wall = 0; p.wallT = 0; p.hopped = p.whirl = false; this.say("wall", p.x + HW * -p.face, p.y + 0.5, p.id); }
       else if (press && p.power === "hopper" && !p.hopped && !p.carry) { p.hopped = true; p.vy = 16.4; p.buf = 0; this.say("hop", p.x, p.y, p.id); }
       else if (press && p.twirl <= 0 && p.vy < 9 && p.power !== "kite") { p.twirl = 0.42; p.vy = Math.max(p.vy, p.vy < -4 ? -1 : 2.5); this.say("twirl", p.x, p.y + 0.5, p.id); }
@@ -460,7 +462,7 @@ export class World {
     if (p.lift >= 0) { const l = this.lv.lifts[p.lift], a = liftAt(l, t0), b = liftAt(l, this.t); const far = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 0.6; if (far) p.lift = -1; else { p.x += b.x - a.x; p.y = b.y; if (l.path) { ride = (b.x - a.x) / (this.t - t0 || dt); on = p.lift; } } }
     // Sideways.
     const wasAir = !p.ground, vy0 = p.vy; p.x += p.vx * dt; p.wall = 0; const onHill = p.slope !== 0, y0 = Math.floor(p.y + (onHill || this.surf(p.x, p.y) ? 0.6 : 0.02)), y1 = Math.floor(p.y + H - 0.02);
-    for (const s of [-1, 1] as const) { const ex = Math.floor(p.x + s * HW); let hit = false, slide = false; for (let ty = y0; ty <= y1; ty++) if (this.solid(ex, ty)) { if (p.slide && Math.abs(p.vx) > 7 && this.tile(ex, ty) === "x") { this.mark(`p${ex},${ty}`); continue; } hit = true; if (ty > 0) slide = true; } if (hit) { p.x = s > 0 ? ex - HW - 0.0005 : ex + 1 + HW + 0.0005; if (p.vx * s > 0) p.vx = 0; if (slide && !p.ground && p.vy < 6 && dir === s && this.solid(ex, Math.floor(p.y + 0.6))) p.wall = s; } }
+    for (const s of [-1, 1] as const) { const ex = Math.floor(p.x + s * HW); let hit = false, slide = false; for (let ty = y0; ty <= y1; ty++) if (this.solid(ex, ty)) { if (p.slide && Math.abs(p.vx) > 7 && this.tile(ex, ty) === "x") { this.mark(`p${ex},${ty}`); continue; } hit = true; if (ty > 0) slide = true; } if (hit) { p.x = s > 0 ? ex - HW - 0.0005 : ex + 1 + HW + 0.0005; if (p.vx * s > 0) p.vx = 0; if (p.ground && dir === s && !p.duck) p.shove = 0.15; if (slide && !p.ground && p.vy < 6 && dir === s && this.solid(ex, Math.floor(p.y + 0.6))) p.wall = s; } }
     if (!p.ground && !p.swim && p.slam === 0) for (const s of [-1, 1] as const) { const ex = Math.floor(p.x + s * (HW + WALL_NEAR)); if (this.solid(ex, Math.floor(p.y + 0.15)) && this.solid(ex, Math.floor(p.y + 0.6))) { p.wallS = s; p.wallT = WALL_LATE; if (p.wall === s) break; } }
     // Up and down.
     const feet = p.y; if (onHill && p.vy <= 0 && p.slam === 0 && !p.swim) p.vy = Math.min(p.vy, -12); p.y += p.vy * dt; p.slope = 0; p.ground = false; const xa = Math.floor(p.x - HW + 0.03), xb = Math.floor(p.x + HW - 0.03);
@@ -502,7 +504,7 @@ export class World {
     }
   }
 
-  private take(p: Player, id: string) { const it = this.items.get(id); if (!it || this.t <= 0 || this.marks.has(`${id},${p.id}`)) return; this.mark(`${id},${p.id}`); if (it === "clover") this.life(p); else if (p.hearts < 2) { this.grow(p); if (it !== "heart") { p.power = it; this.say("power", p.x, p.y + 1, p.id); } } else if (it === "heart") { this.mark(`m${++this.seq},5`); this.say("heart", p.x, p.y + 1, p.id); } else { p.power = it; this.say("power", p.x, p.y + 1, p.id); } }
+  private take(p: Player, id: string) { const it = this.items.get(id); if (!it || this.t <= 0 || this.marks.has(`${id},${p.id}`)) return; this.mark(`${id},${p.id}`); if (it === "clover") this.life(p); else if (p.hearts < 2) { this.grow(p); if (it !== "heart") { p.power = it; this.say("power", p.x, p.y + 1, p.id, undefined, it); } } else if (it === "heart") { this.mark(`m${++this.seq},5`); this.say("heart", p.x, p.y + 1, p.id); } else { p.power = it; this.say("power", p.x, p.y + 1, p.id, undefined, it); } }
 
   private touch(p: Player) {
     const x0 = Math.floor(p.x - REACH_W), x1 = Math.floor(p.x + REACH_W), y0 = Math.floor(p.y), T = tallOf(p), y1 = Math.floor(p.y + T);
