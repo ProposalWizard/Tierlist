@@ -614,6 +614,25 @@
   "seen": false,
   "picture": false
  },
+ "D1": {
+  "status": "built",
+  "what": "Load, a full New career and Settings open Choose your career: three cards, each with that career's own 3D player, facing us, at the ground he has reached. One tap plays. The old saves panel and warning bars are gone.",
+  "differs": "He faces us, so his name is on the card and his number is on his chest.",
+  "check": "Tap Load on the menu, see your players, tap one.",
+  "numbers": "First ever opening 1.9 s to the first player, 4.8 s for all three (computer with no graphics chip); next time 0.02 s after the page. Memory +126 MB while drawing, back down within 14 s. 21 to 25 KB a picture. All 26 test files pass.",
+  "files": [
+   "components/star/YouPicture.tsx",
+   "lib/star/youPicture/look.ts",
+   "lib/star/youPicture/make.ts",
+   "lib/star/youPicture/store.ts",
+   "components/star/careers/MyCareers.tsx",
+   "app/star-dev/page.tsx",
+   "public/star/grounds/",
+   "tests/star/myCareers.mts"
+  ],
+  "commit": "0224f84c2",
+  "seen": true
+ },
  "B4": {
   "status": "built",
   "what": "On a computer the opening now says Click to start and Click to skip. Phones and tablets still say Tap.",
@@ -995,22 +1014,6 @@
   "commit": "cb2b6175b, da5806394",
   "seen": true,
   "picture": true
- },
- "D1": {
-  "status": "built",
-  "what": "Saves are now one page, My careers, in three looks on a test page. One tap plays a career. Rare messages share one card. The game keeps today's saves until Harry picks.",
-  "differs": "The game is not switched over. Tapping In my game on the test page tries a look in the real game, on that device only.",
-  "check": "The live account: sign in, Try again, two versions and the other device card.",
-  "numbers": null,
-  "files": [
-   "lib/star/myCareers/",
-   "components/star/careers/",
-   "app/star-careers-dev/page.tsx",
-   "components/star/SettingsScreen.tsx",
-   "tests/star/myCareers.mts"
-  ],
-  "commit": "4f073bdec",
-  "seen": true
  },
  "D2": {
   "status": "built",
