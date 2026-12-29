@@ -151,6 +151,15 @@ Newest first. Each is something that was actually said.
 - **A fight must end the way the story says.** A boss who is in the next scene does not explode.
 - **"Not sure how saving works."** If something saves by itself, the screen says so, small.
 
+### 29 Dec 2026 — Mo and Barry, Stage 1 played (Mikey)
+- **"The jumping felt pretty good. Hills, I didn't really notice. Seeing enemies felt alright … Fun … it was fine."** A hill
+  has to be tall and long enough to be noticed without being told (inferred: 5 blocks or more, one early in the level).
+- **"Is [it] at Mario standard? No, definitely not … The old model is still, yeah … They need the same care as the
+  ladybird."** One old model on the screen makes the whole screen look old. A new look is not finished until every
+  hero, creature, boss and machine in the picture is at the newest standard.
+- **Every world "with obviously the same level of detail as World 1 and 2".** (inferred) Shared parts (rafts, wheels, gates,
+  things that slam or roll) are made of that world's own stuff, never garden parts in a snow world.
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the

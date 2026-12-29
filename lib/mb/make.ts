@@ -4,6 +4,8 @@ export type Theme = "meadow" | "cave" | "tree" | "dusk" | "frost" | "night" | "p
 /** Places with a wall behind them instead of a sky. */ export const ROOMS = new Set<Theme>(["roots", "shed", "flue", "reef", "ice", "tent", "pipes", "truffle", "keep"]);
 /** Which world's machines a place uses: what slams down, rolls, swings (tools/mb/art/gear.py). "" = the garden's and Ember Mountain's. */
 export const gearOf = (theme: string) => { const n = [["sands", "reef"], ["snow", "ice"], ["fair", "tent"], ["brass", "pipes"], ["cake", "truffle"], ["dragon", "keep"]].findIndex((q) => q.includes(theme)); return n < 0 ? "" : `gear${n + 3}`; };
+/** And its own rafts, wheels, giving-way boards and gate blocks (tools/mb/art/ride.py). */
+export const rideOf = (theme: string) => gearOf(theme).replace("gear", "ride");
 /** Places whose creatures, jets and pits are fire and black stone. */ export const FIERY = new Set<string>(["hearth", "flue", "dragon", "keep"]);
 export interface Foe { kind: "dozer" | "drip" | "burr" | "moth" | "toad" | "pill" | "fin" | "jelly" | "mole" | "wasp" | "spider" | "chick" | "cinder" | "spud" | "spark" | "goon"; /** the ground under a pill bug, four a tile, so it can roll over hills */ ys?: number[]; a: number; b: number; y: number; speed: number; phase: number; amp: number; face: 1 | -1 }
 export interface Lift { x: number; y: number; n: number; dx: number; dy: number; every: number; phase: number; /** on a water wheel: x, y is the hub and r how far out */ r?: number }
@@ -73,6 +75,8 @@ export class Make {
     for (const [lo, hi] of l) { const y = Math.floor(lo / 4), s = (lo - y * 4) / 4, e = (hi - y * 4) / 4, c = Object.keys(SLOPE).find((k) => SLOPE[k][0] === (up ? s : e) && SLOPE[k][1] === (up ? e : s))!; this.land(1, base + y); this.put(this.at - 1, base + y, c); }
     this.top = h; return a;
   }
+  /** Drops that follow the ground from a to b: up a hill and down the other side. */
+  trail(a: number, b: number, step = 2) { for (let x = a; x < b; x += step) { let y = 0; while (y < this.H && this.g[y][x] !== " ") y++; if (y && (this.g[y + 1]?.[x] ?? "#") === " ") this.put(x, y + 1, "d"); } return this; }
   /** A pill bug rolling between a and b over whatever ground is there. */
   roll(a: number, b: number, speed = 3.4) { const ys: number[] = []; for (let i = 0; i <= (b - a) * 4; i++) { const x = a + 0.5 + i / 4, tx = Math.floor(x); let y = 0; while (y < this.H && this.g[y][tx] === "#") y++; const s = SLOPE[this.g[y]?.[tx]]; ys.push(s ? y + s[0] + (s[1] - s[0]) * (x - tx) : y); } return this.foe("pill", a, b, ys[0], { speed, ys }); }
   /** Rounds the steps outdoors into little hills, wherever nothing stands in the way. */
