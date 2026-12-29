@@ -121,7 +121,8 @@ async function headSheet(list: [string, string][]): Promise<string> {
   const x = c.getContext("2d")!;
   x.fillStyle = "#16302a"; x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = "#fff"; x.font = "700 17px DejaVu Sans, sans-serif"; x.textAlign = "center"; x.imageSmoothingQuality = "high";
-  for (const [i, [name, src]] of list.entries()) {
+  for (let i = 0; i < list.length; i++) {
+    const [name, src] = list[i];
     const left = (i % cols) * W, top = Math.floor(i / cols) * H, img = new Image();
     img.src = src;
     await img.decode().then(() => x.drawImage(img, left + 10, top + 10, 200, 200)).catch(() => {});
