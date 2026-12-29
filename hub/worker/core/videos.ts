@@ -115,7 +115,7 @@ export interface NotebookRow {
 
 const fields = {
   title: zText(200).optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).nullable().optional(),
-  hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), note: zMaybe(1000).optional(),
+  hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), note: zMaybe(4000).optional(),
   planDate: zDay.nullable().optional(), planTime: zClock.nullable().optional(), planAccounts: z.array(zId).max(40).nullable().optional(), words: zWords.nullable().optional(), /** The long video it belongs to. */ partOf: z.string().max(60).nullable().optional(),
 };
 /** A short or a static can belong to a long video. One step only: a long one never belongs to another. */

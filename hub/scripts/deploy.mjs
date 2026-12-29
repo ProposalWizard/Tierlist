@@ -52,7 +52,7 @@ step("Storage"); { const r = await cf(["r2", "bucket", "list"]); if (!r.ok) { co
 
 // The master secret is made once and never again: it opens every saved login. If we can't tell whether it exists, we stop.
 step("Secrets"); const list = await cf(["secret", "list", "--name", NAME, "--format", "json"]), fresh = !list.ok && /10007|does not exist|not found/i.test(list.out); if (!list.ok && !fresh) { console.log(list.out.slice(-800)); stop("couldn't tell whether the hub already has its master secret, so nothing was changed."); }
-const there = fresh ? [] : listIn(list.out).map((s) => s.name), setup = (TEST && !KEEP) || has("first") || has("content") || has("links") || has("restore") || has("frameio") ? randomBytes(32).toString("base64url") : null;
+const there = fresh ? [] : listIn(list.out).map((s) => s.name), setup = (TEST && !KEEP) || has("first") || has("content") || has("links") || has("restore") || has("frameio") || has("shorts3d") ? randomBytes(32).toString("base64url") : null;
 const secrets = { ...(there.includes("HUB_SECRET") ? {} : { HUB_SECRET: randomBytes(32).toString("base64url") }), ...(setup ? { HUB_SETUP_KEY: setup } : {}) }; console.log(there.includes("HUB_SECRET") ? "The master secret stays as it is." : "First time: a new master secret was made."); 
 const dir = mkdtempSync(join(tmpdir(), "hub-")), file = join(dir, "s.json"); const tidy = () => rmSync(dir, { recursive: true, force: true }); process.on("exit", tidy);
 
@@ -101,6 +101,10 @@ if (setup) {
         // The hub ties a post it finds to a video with the same words by itself. Say so where our list knows better: a person puts that right on Results.
         const codeOf = new Map(v.map((x) => [x.id, `${x.kind} ${x.num}`])); for (const p of all.published) { const m = /^(short|long|static) (\d+)$/.exec(p.video ?? ""), row = m && out.find((x) => x.link === p.link), is = row && codeOf.get(row.videoId); if (row && is !== `${m[1]} ${Number(m[2])}`) console.log(`Tied to another video: "${p.title.slice(0, 60)}" is ${m[1]} ${m[2]}, the hub says ${is ?? "none"}.`); }
         for (let i = 0, was = ""; i < 30; i++) { const w = await ask("swipes.list"), a = (await ask("accounts.list")).accounts, yes = w.filter((x) => x.thumb).length, wait = w.filter((x) => x.looking).length, line = `${yes} of ${w.length} examples have their picture${wait ? `, ${wait} to go` : ""}. ${a.filter((x) => x.syncedAt || x.syncNote).map((x) => `${x.name}: ${x.syncNote ?? "numbers read"}`).join(". ")}`; if (line !== was) console.log(was = line); if (!wait && a.some((x) => x.syncedAt)) break; await sleep(10_000); }
+      }
+      if (has("shorts3d")) {
+        step("Adding the 3D short films"); const r = spawnSync("node", [join(ROOT, "scripts/shorts3d.mjs"), "--site", SITE, "--space", s.spaces.Knowitball], { stdio: "inherit", env: { ...process.env, HUB_SETUP_KEY: setup } });
+        if (r.status) console.log("Some films did not go in. Run it again to try those.");
       }
       if (has("frameio")) {
         step("Copying from Frame.io"); const i = process.argv.indexOf("--"), r = spawnSync("node", [join(ROOT, "scripts/frameio.mjs"), "--site", SITE, "--space", s.spaces.Knowitball, "--as", "Harry", ...(i < 0 ? [] : process.argv.slice(i + 1))], { stdio: "inherit", env: { ...process.env, HUB_SETUP_KEY: setup } });
