@@ -106,7 +106,8 @@
 .kst-back { position: absolute; inset: 0; z-index: 0; overflow: hidden; } .kst-back .yc-pic { position: absolute; inset: 24px 0 auto; height: auto; aspect-ratio: 9 / 16; }
 .kst-park { position: absolute; inset: 0; background: url(/star/menu/you/new-wide.webp) 100% 32% / 232% auto #150d06; } .kst-back .kst-park { inset: 0; background: url(/star/menu/ball/new.webp) 50% 20% / cover; }
 .kst-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 26%, rgba(6,3,1,.66) 46%, #080502 66%); }
-.kst-root[data-look="ground"] .kst-first { justify-content: flex-end; }
+/* pushed down by the top margin, never by justify-content: a page taller than the screen must still scroll to its top */
+.kst-root[data-look="ground"] .kst-first > :first-child { margin-top: auto; }
 .kst-root[data-look="ground"] .kst-groups { grid-template-columns: 1fr 1fr; } .kst-root[data-look="ground"] .kst-group { min-height: 64px; padding: 8px 6px 8px 11px; gap: 10px; }
 .kst-root[data-look="ground"] :is(.kst-group small, .kst-group .kst-chev) { display: none; } .kst-root[data-look="ground"] .kst-group b { font-size: 20px; }
 .kst-root[data-look="ground"]:not([data-page="first"], [data-wide]) .kst-shade { background: linear-gradient(180deg, rgba(6,3,1,.8), rgba(6,3,1,.88) 55%, #080502 80%); }
@@ -147,7 +148,7 @@
 /* ── a computer ── */
 .kst-root[data-wide] .kst-bar { background: none; box-shadow: none; min-height: 76px; padding: 18px 20px 8px; } .kst-root[data-wide] .kst-bar h1 { font-size: 42px; }
 .kst-root[data-wide]:not([data-look="pictures"]) .kst-home { flex: none; width: min(460px, 42vw); margin-left: clamp(16px, 3vw, 64px); }
-.kst-root[data-wide]:not([data-look="pictures"]) .kst-first { justify-content: center; padding-bottom: 24px; }
+.kst-root[data-wide]:not([data-look="pictures"]) .kst-first { padding-bottom: 24px; } .kst-root[data-wide][data-look="ground"] .kst-first > :last-child { margin-bottom: auto; }
 .kst-root[data-wide]:not([data-look="pictures"]) .kst-page { flex: none; width: min(620px, 48vw); align-self: flex-start; max-height: calc(100% - 44px); margin: 22px auto 22px clamp(16px, 2.4vw, 48px); border-radius: 24px; overflow: hidden; background: rgba(12,7,3,.94); box-shadow: inset 0 0 0 1.5px rgba(255,214,120,.4), 0 30px 80px -20px #000; }
 .kst-root[data-wide] .kst-page .kst-bar { min-height: 62px; padding: 12px 16px 6px 10px; } .kst-root[data-wide] .kst-page .kst-bar h1 { font-size: 32px; }
 .kst-root[data-wide] .kst-group[data-on], .kst-root[data-wide] .kst-lead[data-on] { box-shadow: inset 0 0 0 2.5px #ffd24a, 0 0 26px -6px rgba(255,200,80,.7) !important; }
@@ -155,7 +156,7 @@
 .kst-root[data-wide][data-look="ground"] .kst-back { left: 14%; } .kst-root[data-wide][data-look="ground"] .kst-shade { background: linear-gradient(90deg, #080502 0, rgba(8,5,2,.82) 22%, rgba(8,5,2,.1) 48%, transparent), linear-gradient(0deg, rgba(8,5,2,.7), transparent 30%); }
 .kst-root[data-wide][data-look="colours"] .kst-back .yc-colours { inset: 0; height: 100%; } .kst-root[data-wide][data-look="colours"] .kst-back .yc-cut { left: 72%; top: 4cqh; height: 128cqh; }
 .kst-root[data-wide][data-look="colours"] .kst-back .yc-colours > b { left: 40cqw; font-size: 74cqh; } .kst-root[data-wide][data-look="colours"] .kst-back .kst-shade { background: linear-gradient(90deg, var(--deep) 0, color-mix(in srgb, var(--deep) 88%, transparent) 36%, transparent 58%); }
-.kst-root[data-wide][data-look="colours"] .kst-home { margin-left: 0; width: min(500px, 42vw); background: var(--deep); box-shadow: 6px 0 0 var(--b), 30px 0 60px -10px rgba(0,0,0,.6); } .kst-root[data-wide][data-look="colours"] .kst-first { justify-content: flex-start; } .kst-root[data-wide][data-look="colours"] .kst-lead { min-height: 130px; flex: none; } .kst-root[data-wide][data-look="colours"] .kst-lead b { max-width: none; }
+.kst-root[data-wide][data-look="colours"] .kst-home { margin-left: 0; width: min(500px, 42vw); background: var(--deep); box-shadow: 6px 0 0 var(--b), 30px 0 60px -10px rgba(0,0,0,.6); } .kst-root[data-wide][data-look="colours"] .kst-lead { min-height: 130px; flex: none; } .kst-root[data-wide][data-look="colours"] .kst-lead b { max-width: none; }
 .kst-root[data-wide][data-look="colours"] .kst-group { min-height: 88px; } .kst-root[data-wide][data-look="colours"] .kst-page { border-radius: 6px; background: var(--deep); }
 .kst-root[data-wide][data-look="pictures"] :is(.kst-home, .kst-page) { max-width: 1240px; margin: 0 auto; }
 .kst-root[data-wide][data-look="pictures"] .kst-first { display: grid; grid-template: minmax(0, 1fr) auto auto / 1.05fr 1.6fr; gap: 16px; padding: 6px 24px 14px; } .kst-root[data-wide][data-look="pictures"] .kst-lead { grid-row: 1; align-items: flex-end; padding: 0 16px 20px 20px; } .kst-root[data-wide][data-look="pictures"] .kst-lead b { font-size: 34px; }
@@ -165,6 +166,8 @@
 .kst-root[data-wide][data-look="pictures"] .kst-foot { grid-column: 1 / -1; grid-row: 3; }
 .kst-root[data-wide][data-look="pictures"] .kst-body:has(.kst-banner) { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; padding: 6px 24px 26px; overflow: hidden; } .kst-root[data-wide][data-look="pictures"] .kst-banner { height: 100%; border-radius: 24px; } .kst-root[data-wide][data-look="pictures"] .kst-body:has(.kst-banner) > .kst-in { width: 100%; max-width: none; margin: 0; padding: 0 2px 10px; overflow-y: auto; }
 @media (hover: hover) and (pointer: fine) { .kst-root .kst-group:hover, .kst-lead:has(.kst-tap:hover), .kst-root .kst-quick button:hover { filter: brightness(1.12); } .kst-root .kst-row:is(button, a):hover { background: rgba(255,214,120,.07); } .kst-root .kst-foot button:hover { color: #fff; } }
-/* a small phone */
+/* a small phone, and a phone on its side */
+@media (max-width: 379px) { .kst-quick button b { font-size: 12.5px; } }
+@media (orientation: landscape) and (max-height: 500px) { .kst-bar { min-height: 50px; padding-top: calc(3px + env(safe-area-inset-top)); padding-bottom: 3px; } .kst-root .kst-quick button { min-height: 60px; flex-direction: row; justify-content: center; gap: 12px; } .kst-root[data-look="colours"] .kst-lead b { max-width: none; } .kst-root[data-look="colours"] .kst-groups { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 720px) and (max-width: 899px) { .kst-first { gap: 8px; padding-top: 8px; } .kst-root .kst-quick button { min-height: 86px; } .kst-root[data-look="colours"] .kst-group { min-height: 58px; } .kst-root[data-look="colours"] .kst-group b { font-size: 24px; } .kst-root[data-look="colours"] .kst-lead { min-height: 150px; } .kst-root[data-look="pictures"] .kst-group { min-height: 92px; } .kst-root[data-look="pictures"] .kst-groups { min-height: 192px; } .kst-root[data-look="pictures"] .kst-lead { min-height: 128px; } }
 @media (prefers-reduced-motion: reduce) { .kst-sw i { transition: none; } }

@@ -41,6 +41,19 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
+- **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
+  anyway)."** Account and saves is the first and biggest thing in Settings: who you are, My careers, sign out.
+- (inferred, waiting for his pick of three looks) The first page fits one phone screen (360x640 too) and never
+  scrolls: account, four one-tap switches (sound, music, vibration, full screen), four groups (Match, Graphics, Your
+  player, Help). A group opens its own page; Back puts you where you were. One switch, one gold button, one quiet button.
+- (inferred, cards E4 and M36) A test switch or team tool is never on a player's page: they are on Team tools, seen by
+  testers and admins only. A new setting gets a line in `lib/star/settings/pages.ts`; the test fails without one.
+- (measured) Today: 37 rows for a player, 3,966 px with every group open (4.7 screens). New: 844 px, 9 things to tap, 26
+  rows kept, 11 test switches moved to Team tools, none deleted. (FACT-UI-064, `/star-settings-dev`)
+- (seen, my own fault) `justify-content: flex-end` on a page that can be taller than the screen hides its top for good:
+  push it down with a top margin of `auto`.
+
 ### 28 Dec 2026 — story mode's level map (Harry)
 - **"nah the rest screen sucks we want that mini star soccer candy crush stuff."** Said of a dark page with an energy
   bar and "Rest your legs / Work on your left". A page that asks you to pick a chore is dead. Between levels: a bright

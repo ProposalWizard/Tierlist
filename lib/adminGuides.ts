@@ -2963,6 +2963,7 @@ export const ADMIN_GUIDES = {
       {
         items: [
           ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. All three looks change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
+          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The pictures and colours change with the club."],
           ["As the team", "Adds Team tools at the bottom, as testers and admins get it. A player never has it."],
           ["Full screen", "Opens that one look full screen on this device. Back brings you here."],
           ["In my game", "Shows that look in the real game, with your own career and account, on this device only. Tap it again to go back to the Settings the game has now."],
@@ -2973,7 +2974,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["The switches and In my game are remembered on this device. Nothing is sent, and no career is changed."],
     inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps today's Settings until one of these is picked."],
-    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match[&team=1][&page=account|…|delete] for stills.",
+    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
   },
 
   "/star-menu-dev": {
