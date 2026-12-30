@@ -1,4 +1,5 @@
-import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot, underSettings } from "../../lib/star/navReturn";
+import { readFileSync } from "node:fs";
+import { openFrom, backFrom, backLabelFor, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot, underSettings } from "../../lib/star/navReturn";
 
 /** Back goes back (navigation round 1): a screen returns to where it was opened from. */
 const problems: string[] = [];
@@ -86,6 +87,16 @@ check(underSettings(talks, "settings") === "transfer-request-talk", "a refresh i
 check(underSettings(talks, "face-editor") === "transfer-request-talk", "and one screen deeper too");
 check(underSettings([], "settings", "contract-renewal") === "contract-renewal", "Settings from the main menu keeps the renewal under it");
 check(underSettings([], "settings") === "settings" && underSettings(talks, "season-awards") === "season-awards", "any other screen is itself");
+
+// W2 (30 Dec 2026): the ways in that used to forget. Each opens from any screen, so each remembers the one on show.
+const TRAINING: NavSpot = { phase: "skills", nav: "skills", trainingTab: "training" };
+check(backFrom(openFrom([], TRAINING, "shop-kib"), "shop-kib").spot?.trainingTab === "training", "the energy can on Training goes back to Training");
+check(backFrom(openFrom([], { phase: "league", nav: "league" }, "achievements"), "achievements").spot?.phase === "league", "See all achievements on the League goes back to the League");
+check(backFrom(openFrom([], { phase: "youth" }, "league"), "league").spot?.phase === "youth", "the League from the youth team goes back to the youth team");
+check(backLabelFor(backFrom(openFrom([], { phase: "garden" }, "casino-3d"), "casino-3d").spot) === "Garden", "the casino's Back says Garden when you walked in from it");
+const page = readFileSync(new URL("../../app/star-dev/page.tsx", import.meta.url), "utf8");
+for (const to of ["shop-kib", "shop-boots", "shop-lifestyle", "store", "trophies", "ownership", "reputation"])
+  check(!page.includes(`setPhase("${to}")`) || (to === "ownership" && page.split(`setPhase("${to}")`).length === 2), `${to} is opened without remembering where from`);
 
 if (problems.length) {
   console.log("FAIL");
