@@ -1,0 +1,10 @@
+// Puts the whole game in www/, ready for the app: one script, every picture and sound. Nothing is fetched while playing.
+//   node scripts/build-www.mjs
+import fs from "node:fs"; import path from "node:path"; import { build } from "esbuild";
+const HERE = new URL("../", import.meta.url).pathname, ROOT = path.join(HERE, ".."), OUT = path.join(HERE, "www"), PUB = path.join(ROOT, "public");
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "sfx"), { recursive: true });
+await build({ entryPoints: { game: path.join(HERE, "src/app.js") }, bundle: true, format: "iife", minify: true, outdir: path.join(OUT, "js"), jsx: "automatic", target: ["es2021", "safari16"], tsconfig: path.join(ROOT, "tsconfig.json"), nodePaths: [path.join(ROOT, "node_modules")], define: { "process.env.NODE_ENV": '"production"' }, loader: { ".woff2": "file" }, external: ["*.woff2"], legalComments: "none" });
+fs.cpSync(path.join(PUB, "mind-the-window"), path.join(OUT, "mind-the-window"), { recursive: true });
+for (const n of ["goal-net", "crowd-groan", "crowd-cheer-small", "ui-tap"]) fs.copyFileSync(path.join(PUB, "sfx", `${n}.mp3`), path.join(OUT, "sfx", `${n}.mp3`));
+fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Mind the Window</title><link rel="stylesheet" href="js/game.css"><style>html,body{margin:0;height:100%;background:#1b140c;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style></head><body><div id="root"></div><script>globalThis.__KIB_ASSETS=".";globalThis.__TOSS_GAME=1</script><script src="js/game.js"></script></body></html>`);
+const all = fs.readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()); console.log(`www: ${all.length} files, ${(all.reduce((n, e) => n + fs.statSync(path.join(e.parentPath, e.name)).size, 0) / 1e6).toFixed(1)} MB`);

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mind the Window</string>
+    <string name="title_activity_main">Mind the Window</string>
+    <string name="package_name">uk.co.knowitball.mindthewindow</string>
+    <string name="custom_url_scheme">uk.co.knowitball.mindthewindow</string>
+</resources>

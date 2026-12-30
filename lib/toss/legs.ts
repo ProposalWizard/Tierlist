@@ -30,7 +30,7 @@ export function leg(l: Level, k: number): Level {
   return all[k];
 }
 /** Is there anything solid at this spot? */
-const solid = (l: Level, x: number, y: number, z: number, r: number) => { const p = v3(x, y, z), S = SETS[l.set]!; return y < r || S.parts().some((c) => touch(c, p, r)); };
+const solid = (l: Level, x: number, y: number, z: number, r: number) => { const p = v3(x, y, z), S = SETS[l.set]!; return y - (S.ground.hill?.(x, z, { h: 0, x: 0, z: 0 }).h ?? 0) < r || S.parts().some((c) => touch(c, p, r)); };
 /**
  * Leg `k`, taken from where the ball really stopped at the end of the kick before (`was`, finished).
  * On something that carries the ball it is the same place on that toy. The camera goes with it.

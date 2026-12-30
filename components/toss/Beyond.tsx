@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import type { SetId } from "../../lib/toss/types";
 import { WORLDS } from "../../lib/toss/worlds";
+import { shell } from "./shell";
 import { ART } from "./worlds";
 
 const W = 390, STEP = 172, TOP = 210;
@@ -61,6 +62,6 @@ export function Beyond({ skip, go, near }: { skip: number; go: (w: SetId) => voi
       </g>)}
     </svg>
     {moon && open && <button className="mw-moonway" style={{ top: `${(92 / H) * 100}%` }} onClick={() => go(moon.id)}>{moon.name}</button>}
-    {far.map(({ i }) => { const w = WORLDS[i + 1], style = { top: `${((base(i) + 12) / H) * 100}%` }; return w.levels.length && ART[w.id] ? <button key={w.id} style={style} onClick={() => go(w.id)}>{w.name}</button> : <b key={w.id} style={style}>{w.name}</b>; })}
+    {far.map(({ i }) => { const w = WORLDS[i + 1], style = { top: `${((base(i) + 12) / H) * 100}%` }; return w.levels.length && ART[w.id] ? <button key={w.id} style={style} onClick={() => go(w.id)}>{w.name}</button> : /* the shops do not take an app that names things it has not got */ shell() ? null : <b key={w.id} style={style}>{w.name}</b>; })}
   </div>;
 }

@@ -155,6 +155,22 @@
 .mw-got ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; font-size: 19px; }
 .mw-got a.mw-go { display: block; text-decoration: none; }
 
+/* The one thing for sale (app only). */
+.mw-unlock h2 { margin: 18px 0 6px; font: 400 min(16vw, 66px)/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-align: center; }
+.mw-unlock > p { margin: 0 auto; max-width: 300px; text-align: center; font-size: 20px; line-height: 1.25; }
+.mw-unlock footer { margin-top: 14px; }
+.mw-unlock footer small { display: block; min-height: 26px; padding-top: 6px; text-align: center; font-size: 17px; color: var(--gold); }
+.mw-unlock footer div { display: flex; justify-content: center; gap: 28px; }
+.mw-unlock a, .mw-privacy { color: #e6d3b4; text-decoration: none; }
+.mw-unlock .mw-go[disabled] { opacity: .7; }
+.mw-worlds { flex: 1; min-height: 0; display: flex; gap: 4px; margin: 0 -16px; }
+.mw-worlds figure { flex: 1; margin: 0; background: #060608 center 70% / cover; display: flex; align-items: flex-end; }
+.mw-worlds figcaption { width: 100%; padding: 40px 6px 10px; text-align: center; background: linear-gradient(transparent, rgba(14, 8, 0, .8)); font: 400 26px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
+.mw-shut { position: absolute; left: 0; right: 0; top: 46%; text-align: center; }
+.mw-shut p { margin: 0 0 12px; font-size: 21px; text-shadow: 0 1px 8px rgba(20, 10, 0, .8); }
+.mw .mw-map .mw-near .mw-shut .mw-buy { position: static !important; transform: none; display: block; margin: 0 auto; width: 210px; height: 62px; background: #fff8ea; color: #1b140c; font: 400 30px/62px "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: none; box-shadow: 0 5px 0 #b99b6b; }
+.mw-privacy { text-align: center; font-size: 16px; }
+
 /* Offered only after a few misses, up out of the thumb's way. */
 .mw-aid { position: absolute; top: calc(var(--t) + 58px); right: 8px; display: grid; gap: 2px; justify-items: end; filter: drop-shadow(0 1px 5px rgba(20, 10, 0, .7)); }
 .mw-aid button { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; }

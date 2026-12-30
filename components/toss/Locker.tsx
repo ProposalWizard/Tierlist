@@ -12,6 +12,7 @@ import { asset } from "./asset";
 import type { Snap, Toss } from "./game";
 import { Back, Line, Magnet, Tick } from "./icons";
 import { due, gifts, nearly } from "./save";
+import { shell } from "./shell";
 import { ART } from "./worlds";
 
 const ball = (id: string) => asset(`/mind-the-window/balls/${id}.webp`), prize = (id: string) => asset(`/mind-the-window/prizes/${id}.webp`);
@@ -51,5 +52,6 @@ export function LockerPage({ game, s, links, click }: { game: Toss; s: Snap; /**
     <section><h3>Found<em>{n}/{SECRETS.length}</em></h3><div className="mw-shelf">{SECRETS.map((x) => { const own = save.found.includes(x.id); return <button key={x.id} disabled={!own} aria-label={own ? x.name : `Hidden in ${WORLDS.find((w) => w.id === x.world)!.name}`} {...click(() => setSee(x))}><img src={prize(x.id)} alt="" draggable={false} /><span>{own ? x.game.replace("Knowitball ", "").replace("Road to the ", "") : WORLDS.find((w) => w.id === x.world)!.name.replace(/^The /, "")}</span></button>; })}</div></section>
     <section className="mw-helps">{(["line", "magnet"] as HelpId[]).map((h) => { const { Icon, name, say } = HELP[h]; return <div key={h}><Icon size={34} /><p><b>{name}</b>{say}</p><strong>{save[h]}</strong></div>; })}</section>
     {M && <section className="mw-moon" {...(k >= 1 || ALL_OPEN ? click(() => game.map(M.id)) : {})}><i style={{ backgroundImage: `url(${asset(`/mind-the-window/${M.id}/map.webp`)})` }} /><p><b>{k >= 1 || ALL_OPEN ? M.name : "Somewhere else"}</b>{k < 1 && "Every star, everything hidden"}<u role="progressbar" aria-label="How near it is" aria-valuenow={Math.round(k * 100)}><s style={{ width: `${Math.max(1.5, k * 100)}%` }} /></u></p></section>}
+    {shell() && <a className="mw-text mw-privacy" href={shell()!.privacy} target="_blank" rel="noopener">Privacy</a>}
   </div>;
 }

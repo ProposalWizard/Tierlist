@@ -9,7 +9,7 @@
  */
 import { BOUNCE_H, BOUNCE_VZ, GROUND_FRICTION } from "../star/play3d/constants";
 
-export type SurfaceId = "grass" | "slab" | "brick" | "fence" | "shed" | "felt" | "plastic" | "metal" | "rubber" | "clay" | "glass" | "cloth" | "mat" | "soil" | "leaf" | "bark" | "steel" | "wood" | "net" | "water" | "tarmac" | "pave" | "canvas" | "roof" | "deck" | "seat" | "slate" | "panel";
+export type SurfaceId = "grass" | "slab" | "brick" | "fence" | "shed" | "felt" | "plastic" | "metal" | "rubber" | "clay" | "glass" | "cloth" | "mat" | "soil" | "leaf" | "bark" | "steel" | "wood" | "net" | "water" | "tarmac" | "pave" | "canvas" | "roof" | "deck" | "seat" | "slate" | "panel" | "dust" | "glaze" | "foil";
 export interface Surface { e: number; grip: number; mu: number; roll: number }
 
 /** A hollow ball keeps 1 − 0.4·grip of its sideways speed, so this is the grip that gives BOUNCE_H. */
@@ -45,4 +45,8 @@ export const SURF: Record<SurfaceId, Surface> = {
   deck: { e: 0.5, grip: 0.7, mu: 0.8, roll: 1.8 },
   seat: { e: 0.25, grip: 0.7, mu: 0.8, roll: 2.5 },
   slate: { e: 0.62, grip: 0.4, mu: 0.45, roll: 0.7 },
+  // the Moon. `roll` is against Earth's pull: up there everything rolls about five times further
+  dust: { e: 0.62, grip: 0.5, mu: 0.6, roll: 6.5 },
+  glaze: { e: 0.55, grip: 0.4, mu: 0.5, roll: 0.9 },
+  foil: { e: 0.95, grip: 0.3, mu: 0.4, roll: 1.4 },
 };

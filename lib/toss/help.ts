@@ -9,5 +9,5 @@ export function draw(s: Sim) {
   const flat = Math.hypot(p.x - m.p.x - m.n.x * side, p.y - m.p.y - m.n.y * side, p.z - m.p.z - m.n.z * side), far = Math.hypot(flat, side); if (far > NEAR * 1.5 || flat > NEAR) return;
   const lift = flat > m.r * 0.6 ? Math.min(0.5, 0.16 + flat * 0.4) : -0.12, tx = m.p.x + m.n.x * lift - p.x, ty = m.p.y + m.n.y * lift - p.y, tz = m.p.z + m.n.z * lift - p.z, d = Math.hypot(tx, ty, tz) || 1;
   const wide = m.n.y > 0.5 && m.r > 0.6 /* a skylight wants breaking, not a tap */, sp = Math.min(wide ? 14 : 6, Math.max(wide ? 8 : 2.2, Math.hypot(v.x, v.y, v.z))), k = 1 - Math.exp(-STEP * 13);
-  v.x += ((tx / d) * sp - v.x) * k; v.y += ((ty / d) * sp - v.y) * k + 9.8 * STEP * 0.8; v.z += ((tz / d) * sp - v.z) * k;
+  v.x += ((tx / d) * sp - v.x) * k; v.y += ((ty / d) * sp - v.y) * k + 9.8 * s.gk * STEP * 0.8; v.z += ((tz / d) * sp - v.z) * k;
 }

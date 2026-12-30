@@ -6,6 +6,7 @@ import { ALL_OPEN, LEVELS, WORLDS } from "../../lib/toss/worlds";
 import { asset } from "./asset";
 import { Back, Locker, Star } from "./icons";
 import { due, isOpen, nearly, type Save, starsOf } from "./save";
+import { paidFor } from "./shell";
 import { Beyond } from "./Beyond";
 import { ART } from "./worlds";
 
@@ -16,7 +17,7 @@ function paint(stops: [number, number][], open: number) {
 /** Worlds that stand one after another from the garden are shown for real; the rest are shapes in the distance. */
 const NEAR = (() => { let n = 0; while (n < WORLDS.length && WORLDS[n].levels.length && ART[WORLDS[n].id]) n++; return n; })();
 
-export function Journey({ save, here, live, total, open, go, home, canvas, away, all, locker }: { /** how many stars there are on the numbered way */ all: number; /** only once there is something in it */ locker?: () => void; save: Save; here: number; /** the world whose picture is moving behind the map */ live: SetId; total: number; open: (i: number) => void; go: (w: SetId) => void; home: () => void; canvas: HTMLElement; away: (on: boolean) => void }) {
+export function Journey({ save, here, live, total, open, go, home, canvas, away, all, locker, unlock }: { /** to the till: a world that has to be paid for (app only) */ unlock: () => void; /** how many stars there are on the numbered way */ all: number; /** only once there is something in it */ locker?: () => void; save: Save; here: number; /** the world whose picture is moving behind the map */ live: SetId; total: number; open: (i: number) => void; go: (w: SetId) => void; home: () => void; canvas: HTMLElement; away: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null), at = WORLDS.findIndex((w) => w.id === live), alone = !!WORLDS[at]?.secret /* the secret world has a map to itself */, up = alone ? 0 : at < NEAR ? at : -1;
   /** The world in view, and the one a tap is taking you to: a second tap counts on from there, even while the picture is still sliding. */
   const [see, setSee] = useState(Math.max(0, up)), [still, setStill] = useState(true), to = useRef(-1);
@@ -30,7 +31,7 @@ export function Journey({ save, here, live, total, open, go, home, canvas, away,
     <div ref={box} className="mw-map">
       {!alone && <Beyond skip={NEAR - 1} go={go} near={ALL_OPEN ? 1 : nearly(save)} />}
       {near.map((w, n) => { const { stops } = ART[w.id]!.map, first = LEVELS.indexOf(w.levels[0]), last = Math.max(...w.levels.map((_, i) => (isOpen(save, first + i) ? i : 0)));
-        return <div key={w.id} className="mw-near" data-live={n === up || undefined} style={n === up ? undefined : { backgroundImage: `url(${asset(`/mind-the-window/${w.id}/map.webp`)})` }}><h2>{w.name}</h2><svg aria-hidden>{paint(stops, last)}</svg>{w.levels.slice(0, stops.length).map((l, k) => { const i = first + k, ok = isOpen(save, i), [x, y] = stops[k]; return <button key={l.id} disabled={!ok} data-here={i === here || undefined} aria-label={`${i + 1}. ${l.name}${ok ? "" : ", locked"}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, transform: `scale(${(0.55 + y * 0.5).toFixed(3)})` }} onClick={() => open(i)}><b>{i + 1}</b>{ok && <span>{starsOf(save, l.id).map((on, j) => <Star key={j} size={19} on={on} />)}</span>}</button>; })}</div>; }).reverse()}
+        return <div key={w.id} className="mw-near" data-live={n === up || undefined} style={n === up ? undefined : { backgroundImage: `url(${asset(`/mind-the-window/${w.id}/map.webp`)})` }}><h2>{w.name}</h2>{!paidFor(WORLDS.indexOf(w)) ? <div className="mw-shut"><p>{w.levels.length} levels</p><button className="mw-buy" onClick={unlock}>Unlock</button></div> : <><svg aria-hidden>{paint(stops, last)}</svg>{w.levels.slice(0, stops.length).map((l, k) => { const i = first + k, ok = isOpen(save, i), [x, y] = stops[k]; return <button key={l.id} disabled={!ok} data-here={i === here || undefined} aria-label={`${i + 1}. ${l.name}${ok ? "" : ", locked"}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, transform: `scale(${(0.55 + y * 0.5).toFixed(3)})` }} onClick={() => open(i)}><b>{i + 1}</b>{ok && <span>{starsOf(save, l.id).map((on, j) => <Star key={j} size={19} on={on} />)}</span>}</button>; })}</>}</div>; }).reverse()}
     </div>
     {above && <nav className="mw-up" data-still={still || undefined}><button onClick={climb}><Back />{above.name}</button></nav>}
     <div className="mw-top"><button className="mw-name" aria-label="Back" onClick={alone ? () => go(WORLDS[NEAR - 1].id) : home}><Back /></button><span>{total}/{all}<Star size={24} on />{locker && <button aria-label="Locker" data-due={due(save) || undefined} onClick={locker}><Locker /></button>}</span></div>

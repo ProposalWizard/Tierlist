@@ -14,6 +14,7 @@ import { SECRETS, secretOf } from "../../lib/toss/secrets";
 import { Again, Back, Dare, Eye, Line, Loud, Magnet, Star } from "./icons";
 import { Journey } from "./Journey";
 import { GiftPage, LockerPage } from "./Locker";
+import { UnlockPage } from "./Unlock";
 import { due, gifts, isOpen, NUMBERED, starsAll } from "./save";
 import "./toss.css";
 
@@ -52,7 +53,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       {s.at === "load" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><svg viewBox="0 0 44 44" width="44" height="44" aria-label="Loading"><circle cx="22" cy="22" r="18" /><circle cx="22" cy="22" r="18" pathLength="1" style={{ strokeDashoffset: 1 - s.load }} /></svg></div>}
       {s.at === "broken" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><p>This phone couldn&apos;t open it.</p><button className="mw-go" onClick={() => location.reload()}>Try again</button></div>}
 
-      {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><div><button className="mw-text" {...click(() => game.map())}>Levels</button>{due(s.save) && <button className="mw-text mw-due" {...click(() => game.page("gift"))}>Daily gift</button>}</div></footer></div>}
+      {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><div><button className="mw-text" {...click(() => game.map())}>Levels</button>{(s.save.found.length > 0 || gifts(s.save)) && <button className="mw-text" {...click(() => game.page("locker"))}>Locker</button>}{due(s.save) && <button className="mw-text mw-due" {...click(() => game.page("gift"))}>Daily gift</button>}</div></footer></div>}
 
       {s.at === "play" && !s.gone && <>
         <div className="mw-shade" />
@@ -68,7 +69,8 @@ function Over({ game, links }: { game: Toss; links?: string }) {
         <footer><button className="mw-go" {...click(() => game.onward())}>{LEVELS[s.i + 1] && isOpen(s.save, s.i + 1) ? "Next" : "Levels"}</button><div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Again</button><button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button></div></footer>
       </div>}
       {s.at === "watch" && <div className="mw-watch" aria-hidden />}
-      {s.at === "map" && <Journey save={s.save} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
+      {s.at === "map" && <Journey save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
+      {s.at === "unlock" && <UnlockPage game={game} click={click} />}
       {s.at === "gift" && <GiftPage game={game} s={s} click={click} />}
       {s.at === "locker" && <LockerPage game={game} s={s} links={links} click={click} />}
     </div>

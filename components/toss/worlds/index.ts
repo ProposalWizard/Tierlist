@@ -2,11 +2,12 @@
 import type { SetId } from "../../../lib/toss/types";
 import type { WorldArt } from "./art";
 import { GARDEN_ART } from "./garden";
+import { MOON_ART } from "./moon";
 import { PLAYGROUND_ART } from "./playground";
 import { ROOFTOPS_ART } from "./rooftops";
 import { STREET_ART } from "./street";
 
 export const ART: { [K in SetId]?: WorldArt } = {
-  garden: GARDEN_ART, street: STREET_ART, playground: PLAYGROUND_ART, rooftops: ROOFTOPS_ART,
+  garden: GARDEN_ART, street: STREET_ART, playground: PLAYGROUND_ART, rooftops: ROOFTOPS_ART, moon: MOON_ART,
 };
 export type { WorldArt };

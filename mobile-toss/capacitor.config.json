@@ -1,0 +1,8 @@
+{
+  "appId": "uk.co.knowitball.mindthewindow",
+  "appName": "Mind the Window",
+  "webDir": "www",
+  "backgroundColor": "#1b140c",
+  "ios": { "contentInset": "never", "backgroundColor": "#1b140c" },
+  "android": { "backgroundColor": "#1b140c" }
+}

@@ -5,7 +5,7 @@
  *
  * Seven gifts in a row, each worth more than the one before, the seventh far more. The classic shape, with two kinder
  * choices: missing a day never sends you back to the start (the next gift just waits), and nothing pops up by itself.
- * On the day somebody first plays there is no gift at all: `giftsOn`.
+ * At the very start there is no gift at all, only playing: `giftsOn`.
  * Three weeks bring nine new balls; after that the same week comes round with helps in place of balls.
  * Every pick is fixed. Nothing is random and nothing here is for sale.
  */
@@ -34,10 +34,10 @@ export function gift(n: number): Gift {
 }
 /** Levels to have done before gifts begin: enough to know what a help is for. */
 export const FIRST = 3;
-export interface Gifted { /** the day the game was first played */ since: string; /** the last day a gift was taken */ last: string; /** how many have been taken */ taken: number }
-/** Is there a gift to have at all yet? Never on the first day: that day is only for playing. */
-export const giftsOn = (g: Gifted, today: string, done: number) => g.taken > 0 || (!!g.since && today > g.since && done >= FIRST);
+export interface Gifted { /** the last day a gift was taken */ last: string; /** how many have been taken */ taken: number }
+/** Is there a gift to have at all yet? Not at the very start: the first few levels are only for playing. */
+export const giftsOn = (g: Gifted, done: number) => g.taken > 0 || done >= FIRST;
 /** Is today's still there? Days are compared as words, so putting the phone's clock back wins nothing. */
-export const giftDue = (g: Gifted, today: string, done: number) => giftsOn(g, today, done) && today > g.last;
+export const giftDue = (g: Gifted, today: string, done: number) => giftsOn(g, done) && today > g.last;
 /** A day as the player sees it, midnight to midnight where they are. */
 export const dayOf = (t: Date, ahead = 0) => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + ahead), p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };

@@ -17,7 +17,8 @@ import { aimPath, BALL_R, Sim, STEP } from "../../lib/toss/sim";
 import { type Count, Judge } from "../../lib/toss/stars";
 import type { Ev, Kick, Level, SetId } from "../../lib/toss/types";
 import { leg, legFrom, legOfStar, legsOf } from "../../lib/toss/legs";
-import { ALL_OPEN, LEVELS } from "../../lib/toss/worlds";
+import { ALL_OPEN, LEVELS, worldOf } from "../../lib/toss/worlds";
+import { buzz, paidFor } from "./shell";
 import { baseShot, type Cut, cutsFor, Lean } from "./director";
 import { due, isOpen, keep, loadSave, type Save, starsOf, take, type Three } from "./save";
 import { Bits } from "./scene/bits";
@@ -29,7 +30,7 @@ import { Sound } from "./sound";
 import { ART } from "./worlds";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
-export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "broken";
+export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "unlock" | "broken";
 export interface Snap { at: At; /** kicks missed on this level, and the helps switched on for the next one */ missed: number; lined: boolean; drawn: boolean; /** the gift just taken */ gift?: Gift | null; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean }
 /** The drawn thumb: where it went down, where it is now. Moved straight, without asking React. */
 export interface Thumb { root: SVGSVGElement; line: SVGLineElement; from: SVGCircleElement; to: SVGCircleElement; trail: SVGPolylineElement }
@@ -91,7 +92,7 @@ export class Toss {
   async start() {
     try {
       this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (_r, i) => this.stage.setTier(([0, 0, 1, 2, 3] as Tier[])[i] ?? 3) }); this.gov.apply();
-      const ask = new URLSearchParams(location.search), skip = Number(ask.get("skip")) || 0; if (skip > 0 && ALL_OPEN) { /* while we build: pretend it is tomorrow, and that a few levels are done */ const o = this.snap.save, stars = { ...o.stars }; for (const l of LEVELS.slice(0, FIRST)) stars[l.id] ??= [true, false, false]; const save = { ...o, stars, ahead: o.ahead + Math.min(99, Math.round(skip)) }; keep(save); this.set({ save }); }
+      const ask = new URLSearchParams(location.search), skip = Number(ask.get("skip")) || 0; if ((skip > 0 || ask.has("three")) && ALL_OPEN) { /* while we build: pretend it is tomorrow, and that a few levels are done */ const o = this.snap.save, stars = { ...o.stars }; for (const l of LEVELS.slice(0, FIRST)) stars[l.id] ??= [true, false, false]; const save = { ...o, stars, ahead: o.ahead + Math.min(99, Math.round(skip)) }; keep(save); this.set({ save }); }
       const deep = ask.get("level"), i = deep ? LEVELS.findIndex((l, n) => l.id === deep || n + 1 === Number(deep)) : -1;
       await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (LEVELS[i]) this.open(i); else this.title();
       // ?film: nothing moves by itself; whoever is filming asks for each frame
@@ -128,7 +129,7 @@ export class Toss {
   // ------------------------------------------------------------ the locker and the daily gift
   private from: "title" | "map" = "title";
   /** A page over the picture: the game behind it stands still. */
-  page(at: "locker" | "gift") { if (this.snap.at === "title" || this.snap.at === "map") this.from = this.snap.at; this.set({ at, gift: null }); }
+  page(at: "locker" | "gift" | "unlock") { if (this.snap.at === "title" || this.snap.at === "map") this.from = this.snap.at; this.set({ at, gift: null }); }
   shut() { if (this.from === "map") this.map(); else this.title(); }
   /** Take today's. */
   claim() { const s = this.snap.save; if (!due(s)) return; const g = gift(s.taken), save = take(s, g); keep(save); this.set({ save, gift: g }); this.sound.play("three", 0.7, g.ball ? 1 : 1.2); if (g.ball) this.sound.play("cheer", 0.26, 1.06); navigator.vibrate?.(g.ball ? [14, 60, 14, 60, 30] : 14); }
@@ -140,14 +141,14 @@ export class Toss {
   /** The map has been scrolled up past the garden: there is nothing to draw. */
   away = false;
   again() { this.guide.last(null); this.lastKick = null; this.ghost = 0; if (this.k) { this.flight = null; this.lay(this.whole); } else this.reset(); this.set({ leg: 0, at: "play", flying: false, words: false, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
-  onward() { const i = this.snap.i + 1; if (LEVELS[i] && isOpen(this.snap.save, i)) this.open(i); else this.map(); }
+  onward() { const i = this.snap.i + 1; if (LEVELS[i] && isOpen(this.snap.save, i)) this.open(i); else if (LEVELS[i] && !paidFor(worldOf(LEVELS[i]))) { this.from = "map"; this.page("unlock"); } else this.map(); }
   /** Read the three dares out again. */
   say() { this.sound.wake(); this.set({ words: !this.snap.words }); }
   mute() { const muted = !this.snap.muted, save = { ...this.snap.save, muted }; this.sound.mute(muted); keep(save); this.set({ muted, save }); }
   private blind = false; private since = -1; private misses = 0;
 
   /** Lay a level out from its first kick: toys, camera, a fresh ball. */
-  private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.trip = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l.id === "map" ? this.stage.art!.map.shot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
+  private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.trip = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l.id === "map" ? this.stage.art!.map.shot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.bits.pull = this.sim.gk; this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
   private fresh() { this.pz = null; if (this.snap.prize) this.set({ prize: null }); OPEN.clear(); this.snap.save.found.forEach((x) => OPEN.add(`secret-${x}`)); this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; this.seat = this.seatWas = this.sim.ridden().d; this.off = { d: this.seat, v: { x: 0, y: 0, z: 0 } }; }
   private read = () => this.stage.views.map((v) => v.read(this.sim.toy(v.id)!));
   /** The three dares as they stand: ones won on an earlier kick stay won, ones for a later kick wait. */
@@ -270,7 +271,7 @@ export class Toss {
     for (; this.evi < ev.length && ev[this.evi].t <= this.play; this.evi++) {
       const e = ev[this.evi]; if (!live) continue; const pan = (p: V) => Math.max(-1, Math.min(1, PV.set(p.x, p.y, p.z).project(cam).x)) * 0.6;
       if (e.e === "hit") { this.sound.knock(e.surf, e.part, e.speed, pan(e.at), this.rate); this.bits.hit(e.surf, e.at, e.n, e.speed); if (e.surf === "water") this.stage.views.forEach((v) => v.id === e.toy && v.splash(e.t, e.at.x, e.at.z, Math.min(1.4, 0.4 + e.speed / 6))); if (e.bounce && e.surf !== "grass") { this.lean.shake(Math.min(0.42, e.speed * 0.05)); if (e.speed > 3) navigator.vibrate?.(6); } }
-      else if (e.e === "shut") { this.sound.play("lid", 1, 0.96 + Math.random() * 0.08); this.lean.shake(0.6); navigator.vibrate?.(22); }
+      else if (e.e === "shut") { this.sound.play("lid", 1, 0.96 + Math.random() * 0.08); this.lean.shake(0.6); buzz("knock"); }
       else if (e.e === "clunk") this.sound.play(e.toy === "ladder" ? "ladder" : e.surf === "clay" ? "clay" : "lidback", Math.min(0.9, 0.25 + e.speed * 0.16), 0.95 + Math.random() * 0.1, pan(e.at));
       else if (e.e === "does" && e.what === "found") this.find(e.toy, e.t); else if (e.e === "does") this.sound.does(e.toy, e.what, pan(e.at)); else if (e.e === "topple") this.sound.play("topple", 0.7); else if (e.e === "through") this.sound.play("whoosh", 0.9, 1.1);
     }
@@ -290,7 +291,7 @@ export class Toss {
   // ------------------------------------------------------------ winning
   private win(f: Flight) {
     this.reel.push({ level: this.level, flight: f }); const got = f.marks[f.marks.length - 1].c.map((c) => c.done) as Three, before = starsOf(this.snap.save, this.whole.id), best = before.map((b, i) => b || got[i]) as Three, fresh = got.map((g, i) => g && !before[i]) as Three, save = { ...this.snap.save, magnet: Math.max(0, this.snap.save.magnet - this.pulls.size) /* only used up by a kick that went in */, stars: { ...this.snap.save.stars, [this.whole.id]: best } };
-    keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.set({ at: "won", gone: false, flying: false, got, fresh, best, shown: 0, save }); navigator.vibrate?.([10, 40, 18]);
+    keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.set({ at: "won", gone: false, flying: false, got, fresh, best, shown: 0, save }); buzz("win");
   }
   private pop(dt: number) {
     this.wonAt += dt; const list = [0, 1, 2]; while (this.popped < 3 && this.wonAt > 0.12 + this.popped * 0.24) { const i = list[this.popped++]; if (this.snap.got[i]) this.sound.star(this.snap.got.slice(0, i).filter(Boolean).length); this.set({ shown: this.popped }); if (this.popped === 3) { const m = this.sim.toy(this.level.target)!.mouth(); if (this.snap.got.every(Boolean)) { this.sound.play("three", 0.7, 1, 0, 0.1); if (m && !this.calm) this.bits.cheer(m.p); } if (this.snap.best.every(Boolean) && this.snap.fresh.some(Boolean)) this.sound.play("cheer", 0.32, 1.06); } }

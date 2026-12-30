@@ -264,8 +264,10 @@ Newest first. Each is something that was actually said.
   collectible a game, enamel and gold, each shown with a way to its game on the site (no links in the app).
 - **"Make sure the reward gets better every day."** Every day beats the one before, day 7 by a lot; a test checks it.
 - **"When first starting the game you should just be playing, though, as to not overstimulate."** No gift, locker,
-  counter or pop-up on the first day. Extras are a word or a small picture you may tap, never put in front of you.
+  counter or pop-up at the very start. Extras are a word or a small picture you may tap, never put in front of you.
 - **"Getting all stars and collectibles unlocks a completely new world."** The secret is a place, not extra levels.
+- **"I don't see daily login or locker."** (31 Dec) Hiding them for the whole first day was too much: they appear on the
+  first screen once three levels are done, the same day.
 - (inferred) A missed day never sends you back; helps are offered only after misses.
 
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
