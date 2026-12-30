@@ -6265,7 +6265,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         >
           {[
             isOpen(career, "stats")
-              ? <StatsTabs key="stats" career={career} onRenew={() => setPhase("contract-renewal")} hallRecords={hallRecords} achievementsTop={career.unlocks ? <UnlockChallenges career={career} onGo={goStep} /> : undefined} />
+              ? <StatsTabs key="stats" career={career} onRenew={() => setPhase("contract-renewal")} onRetireAfter={(season) => setCareer((c) => (c ? { ...c, retireAfter: season ?? undefined } : c))} hallRecords={hallRecords} achievementsTop={career.unlocks ? <UnlockChallenges career={career} onGo={goStep} /> : undefined} />
               : <LockedPage key="stats" title="Stats" feature="stats" hint={lockHint(career, "stats")} />,
             <HomeHub
               key="home"

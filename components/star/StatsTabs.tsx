@@ -68,7 +68,7 @@ type View = (typeof VIEWS)[number]["id"];
 let lastView: View = "stats";
 
 interface StatsTabsProps {
-  career: CareerState; onRenew: () => void;
+  career: CareerState; onRenew: () => void; onRetireAfter?: (season: number | null) => void;
   /** Open on this tab. Otherwise the last one. */
   startView?: View;
   /** Your own retired careers' records (lib/star/hallRecords.ts). */
@@ -82,7 +82,7 @@ export default function StatsTabs(props: StatsTabsProps) {
   return wearsOld("stats") ? <StatsTabsOld {...props} /> : <StatsTabsNew {...props} />;
 }
 
-function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop }: StatsTabsProps) {
+function StatsTabsNew({ career, onRenew, onRetireAfter, hallRecords, startView, achievementsTop }: StatsTabsProps) {
   const [view, setViewState] = useState<View>(startView ?? lastView);
   const setView = (v: View) => { lastView = v; setViewState(v); };
   const { glow } = useClubTheme(career);
@@ -101,7 +101,7 @@ function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop
         {shown === "stats" && <StatsTab career={career} glow={glow} />}
         {shown === "records" && <Records career={career} glow={glow} hallRecords={hallRecords} />}
         {shown === "achievements" && <AchievementList career={career} top={achievementsTop} />}
-        {shown === "contract" && <ContractPaper career={career} onRenew={onRenew} />}
+        {shown === "contract" && <ContractPaper career={career} onRenew={onRenew} onRetireAfter={onRetireAfter} />}
         {shown === "goals" && goalsOn && <CareerGoalsGallery career={career} />}
       </RiseIn>
     </div>
