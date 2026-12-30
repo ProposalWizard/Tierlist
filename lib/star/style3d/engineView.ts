@@ -2173,7 +2173,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
    * ball is on. ONE distance for the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of
    * the picture. His own camera distance (camZoom.ts) moves it in or out from here. On and off softly, so the build-up before and the shot after join up.
    */
-  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.13, elev: [27, 43], sideDeg: 7, goalDeg: 9, inS: 0.7, turnS: 0.7, lens: 3, fast: 6.6 };
+  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.13, elev: [27, 48], sideDeg: 7, goalDeg: 9, inS: 0.7, turnS: 0.7, lens: 3, fast: 6.6 };
   const carryIn = { w: 0, yaw: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, t: -1 };
   const carryCam = (f: EngineFrame, s: CamSpec, W: number, H: number): CamSpec => {
     const C = CARRY_CAM, on = !!f.run?.carry, dt = carryIn.t < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - carryIn.t));

@@ -36,6 +36,8 @@ export const CARRY = {
   wins: [1.25, 0.32] as const, stands: 0.5, standsS: 0.14,
   lungeS: 0.4, lungeV: 7.6, downS: 0.75,
   body: 0.9,
+  /** The same straight run for this long (s) and they know where the ball will be. */
+  readS: 0.7,
   /** The first moments: he turns onto it and is away (m/s each second, s). */
   offAcc: 34, offS: 0.4,
   /** It is taken off him: how fast he pulls up, how long before he turns after the man, how fast he goes after him. */
@@ -66,6 +68,8 @@ export interface Carry {
   shown: CarryMove | null; did: string[];
   aiming: boolean; rate: number; t: number; pastT: number | null; beaten: number;
   end: { by: number } | null; lostT: number;
+  /** How plain he has been: 0 just changed way, pace or did something, 1 the same straight run for a while. A plain run is read. */
+  plain: number; way: Vec2;
   rng: () => number;
 }
 
@@ -89,7 +93,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
       };
     }),
     mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
-    move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, rng,
+    move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, plain: 0.4, way: { x: 0, y: -1 }, rng,
   };
 }
 
@@ -174,6 +178,8 @@ export function stepCarry(c: Carry, real: number): void {
   c.ball.x = clamp(c.ball.x, 0.4, 67.6); c.ball.y = Math.max(0.5, c.ball.y);
 
   // ── them ──
+  if (c.move || c.burstT > C.burstS - 0.3 || Math.abs(angle(c.way, c.head)) > 28) { c.plain = 0; c.way = { ...c.head }; } else c.plain = Math.min(1, c.plain + dt / C.readS);
+  const lag = 0.9 * (1 - 0.6 * c.plain), on2 = 0.2 + 0.06 * c.plain;
   const wins = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100);
   const goal = unit({ x: CX - c.p.x, y: -c.p.y - 0.5 });
   const line = c.men.map((m, i) => ({ i, d: Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) + (m.o.y > c.p.y + 0.5 ? 5 : 0) })).filter((m) => c.men[m.i].phase !== "down").sort((a, b) => a.d - b.d);
@@ -205,7 +211,7 @@ export function stepCarry(c: Carry, real: number): void {
       const g = { x: to.x - m.o.x, y: to.y - m.o.y }, l = len(g), k = Math.min(sp, l * 4) / Math.max(l, 1e-6);
       toward(m.v, { x: g.x * k, y: g.y * k }, 9.5 * dt);
       m.wait -= db < m.reach + 1.2 ? dt : 0;
-      if (db < m.reach && m.wait <= 0) { m.phase = "lunge"; m.t = 0; m.at = c.t; m.to = { x: c.ball.x + (m.eyes.x - c.p.x) * 0.9 + c.v.x * 0.2, y: c.ball.y + (m.eyes.y - c.p.y) * 0.9 + c.v.y * 0.2 }; m.wait = 0.8; }
+      if (db < m.reach && m.wait <= 0) { m.phase = "lunge"; m.t = 0; m.at = c.t; m.to = { x: c.ball.x + (m.eyes.x - c.p.x) * lag + c.v.x * on2, y: c.ball.y + (m.eyes.y - c.p.y) * lag + c.v.y * on2 }; m.wait = 0.8; }
       m.touch = db < C.stands ? m.touch + dt : 0;
       if (m.touch > C.standsS) { c.end = { by: i }; return; }                     // run into him
     }

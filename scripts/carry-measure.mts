@@ -15,8 +15,8 @@ for (const [who, technique, pace] of [["weak", 40, 50], ["middle", 65, 65], ["st
     const vs: number[] = [];
     for (let k = 0; k < 60 * 12 && !c.end; k++) {
       const m = manAhead(c), goalward = { x: (34 - c.p.x) * 0.05, y: -1 };
-      c.stick = m && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 4.2 ? { x: goalward.x * 0.5, y: -0.55 } : goalward;
-      if (m && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 3.4 && c.t > at) { side = h() < 0.75 ? (m.o.x + m.v.x * 0.3 > c.p.x ? -1 : 1) : -side; const a = (30 + h() * 65) * Math.PI / 180; flickCarry(c, { x: side * Math.sin(a), y: -Math.cos(a) }); at = c.t + 0.7 + h() * 0.4; }
+      c.stick = m && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 4.2 && !process.env.STRAIGHT ? { x: goalward.x * 0.5, y: -0.55 } : goalward;
+      if (m && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 3.4 && c.t > at && !process.env.STRAIGHT) { side = h() < 0.75 ? (m.o.x + m.v.x * 0.3 > c.p.x ? -1 : 1) : -side; const a = (30 + h() * 65) * Math.PI / 180; flickCarry(c, { x: side * Math.sin(a), y: -Math.cos(a) }); at = c.t + 0.7 + h() * 0.4; }
       stepCarry(c, 1 / 60); vs.push(Math.hypot(c.v.x, c.v.y));
       if (c.p.y < 13 + h() * 0.2) { shot++; break; }
     }

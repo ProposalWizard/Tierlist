@@ -7145,8 +7145,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (kind === "up") { k.stick = null; c.stick = null; return true; }
       st.hist.push({ x: e.clientX, y: e.clientY, t: now });
       while (st.hist.length > 1 && now - st.hist[0].t > 130) st.hist.shift();
-      const o = st.hist[0], w = canvasRef.current!.getBoundingClientRect().width, dx = e.clientX - o.x, dy = e.clientY - o.y, R = w * 0.12;
-      if (Math.hypot(dx, dy) > w * 0.14 && flickCarry(c, glassToPitch(dx, dy))) {
+      const o = st.hist[0], w = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), dx = e.clientX - o.x, dy = e.clientY - o.y, R = w * 0.12; // (under the 3D our own glass is wider than the phone: a thumb's snap is measured on the phone's)
+      if (Math.hypot(dx, dy) > w * 0.11 && flickCarry(c, glassToPitch(dx, dy))) {
         const l = Math.hypot(dx, dy); // the stick is out that way now, so he keeps going
         st.cx = e.clientX - (dx / l) * R; st.cy = e.clientY - (dy / l) * R; st.hist = [{ x: e.clientX, y: e.clientY, t: now }];
       }
