@@ -3,6 +3,7 @@
  * from a plain description of where everything is. It knows nothing about rules or thumbs.
  */
 import * as T from "three";
+import { facing } from "./ballLook";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { withMeshopt } from "../../../lib/star/three3d/meshopt";
 import { BALL_R, type Sim } from "../../../lib/toss/sim";
@@ -50,7 +51,7 @@ export class Stage {
     this.u = {
       uSunDir: { value: this.sunDir }, uSunK: { value: new T.Vector3() }, uEye: { value: new T.Vector3() }, uHaze: { value: new T.Vector3() }, uSh: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uAcross: { value: new T.Vector3() }, uAlong: { value: new T.Vector3() },
       uSheet: { value: null }, uGlow: { value: 0 }, uFloor: { value: 0 }, uGround: { value: null }, uGobo: { value: makeGobo() }, uPano: { value: null }, uShadow: { value: depth }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uShadowSoft: { value: 0.002 }, uBall: { value: new T.Vector4(0, -9, 0, 0) },
-      uBlock: { value: Array.from({ length: BLOCKS }, () => new T.Vector4()) }, uSway: { value: new T.Vector4() }, uFocus: { value: new T.Vector4(0.9, 9, 26, 1) }, uTime: { value: 0 }, uMid: { value: 1 },
+      uBlock: { value: Array.from({ length: BLOCKS }, () => new T.Vector4()) }, uSway: { value: new T.Vector4() }, uFocus: { value: new T.Vector4(0.9, 9, 26, 1) }, uTime: { value: 0 }, uLook: { value: 0 }, uMid: { value: 1 },
     };
   }
 
@@ -74,7 +75,7 @@ export class Stage {
     const parts = new Map<string, { geo: T.BufferGeometry; kind: string }[]>(); for (const g of shapes) { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const name = nameOf(m).replace(/\.wood$/, ""); m.geometry.userData.at = m.matrixWorld.clone(); const l = parts.get(name) ?? []; l.push({ geo: m.geometry, kind: (m.material as T.Material).name }); parts.set(name, l); }); } this.shapes = Array.from(parts.values()).flat().map((x) => x.geo);
     const mat = (k: string) => once(k, () => art.toy?.(k, u, P) ?? surface(u, P, false, looks[k] ?? looks.plain));
     this.kit = { u, pics: P, has: (n) => parts.has(n), get: (n) => { const l = parts.get(n); if (!l) throw new Error(`no toy part called ${n}`); return l.map((x) => x.geo); }, kinds: (n) => parts.get(n)!.map((x) => x.kind), mat, own: (n, make) => once(`own ${n}`, make) };
-    this.ball = new T.Group(); for (const x of parts.get("ball")!) { const m = new T.Mesh(x.geo, mat("ball")); m.applyMatrix4(x.geo.userData.at); this.ball.add(m); } this.scene.add(this.ball);
+    this.ball = new T.Group(); for (const x of parts.get("ball")!) { facing(x.geo, x.geo.userData.at); const m = new T.Mesh(x.geo, mat("ball")); m.applyMatrix4(x.geo.userData.at); this.ball.add(m); } this.scene.add(this.ball);
     this.extra = art.extra?.({ kit: this.kit, stage: this }) ?? null; if (this.extra) { this.add(this.extra.group, this.extra.materials); this.extra.tier?.(this.tier); }
     this.gl.setRenderTarget(this.map); this.gl.clear(); this.gl.setRenderTarget(null); // every shader reads this map: it has to exist even in a level that has no toys
   }
@@ -85,6 +86,8 @@ export class Stage {
     this.scene.traverse((o) => (o as T.Mesh).geometry?.dispose()); for (const g of this.shapes) g.dispose(); this.scene.clear(); for (const m of this.mats) m.dispose(); for (const t of this.pics) { (t.image as ImageBitmap | null)?.close?.(); t.dispose(); } this.mats = []; this.pics = []; this.still = []; this.shapes = []; this.lastPose = ""; this.art = null;
   }
 
+  /** What the ball is dressed as: its place in LOOKS (lib/toss/gifts.ts). */
+  dress(i: number) { this.u.uLook.value = i; }
   /** Other things to draw (dots, dust): their shaders follow the quality tier too. */
   add(o: T.Object3D, mats: T.ShaderMaterial[]) { this.scene.add(o); this.mats.push(...mats); if (this.tier === 3) for (const m of mats) { m.defines.DIRECT = ""; m.needsUpdate = true; } }
   /** Build every shader now, while the loading ring is up, so nothing hitches later. */

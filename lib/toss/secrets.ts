@@ -41,7 +41,7 @@ export const SECRETS: Secret[] = [
   { id: "grid", name: "Noughts and Crosses", as: "clock", game: "Tic Tac Toe", href: "/tic-tac-toe", world: "playground", level: "p10", at: [-0.1, 1.55, -5], yaw: 0 },
   { id: "card", name: "The First Pick", as: "brick", game: "Draft", href: "/draft", world: "street", level: "s04", at: [-5, 1.62, -0.5], yaw: 90 },
   { id: "stadium", name: "The Little Stadium", as: "alarm", game: "Knowitball Stadium Royale", href: "/stadium-royale", world: "street", level: "s09", at: [-5, 2.78, -10], yaw: 90 },
-  { id: "ball", name: "The Golden Ball", as: "gnome", game: "Road to the Golden Ball", href: "/star", world: "rooftops", level: "r02", at: [4.05, -1.2, -11.1], yaw: -14 },
+  { id: "ball", name: "The Golden Ball", as: "gnome", game: "Road to the Golden Ball", href: "/road-to-the-golden-ball", world: "rooftops", level: "r02", at: [4.05, -1.2, -11.1], yaw: -14 },
   { id: "window", name: "The Golden Window", as: "vent", game: "Mind the Window", href: "", world: "rooftops", level: "r06", at: [3.5, -0.75, -12], yaw: 0 },
 ];
 /** A level with what is hidden in it. */

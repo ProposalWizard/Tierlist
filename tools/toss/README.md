@@ -59,6 +59,13 @@ Needs Python 3.13 with `bpy==5.3.1`, `numpy`, `pillow`; and `esbuild`, `sharp`, 
 
 `THREADS` sets how many cores Blender takes (2 unless told).
 
+## The daily gift, the balls and the helps
+
+- `lib/toss/gifts.ts` is the seven days and the ten balls. `npx tsx tests/toss/gifts.mts` fails if any day is not better than the one before.
+- A ball's look is one branch in `components/toss/scene/ballLook.ts`; its picture comes from `node tools/toss/shelf.mjs --balls`.
+- `npx tsx tools/toss/magnet.mts` measures how much the magnet helps a rough kick.
+- `?skip=1` on the page jumps ahead one day each time it is loaded.
+
 ## Look and check
 - `node tools/toss/page.mjs --tools=DIR --out=OUT --serve=3111` : the game on a plain page, no Next.js.
 - `npx tsx tools/toss/cold.mts --url=…` : opens every level straight from another world's map with the game running by itself, and fails on any page error (the thumb test asks for each frame, so it cannot see faults while a world loads).

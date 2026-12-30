@@ -6,6 +6,8 @@
  * What you watch is that recording. So the game knows a near miss is coming and can slow down for
  * it, and "Watch it back" is the very same kick, never a second go at it.
  */
+import { FIRST, type Gift, gift, LOOKS, lookAt, type LookId } from "../../lib/toss/gifts";
+import { draw } from "../../lib/toss/help";
 import { secretOf, SHOW } from "../../lib/toss/secrets";
 import * as T from "three";
 import { Governor } from "../../lib/star/three3d/governor";
@@ -15,9 +17,9 @@ import { aimPath, BALL_R, Sim, STEP } from "../../lib/toss/sim";
 import { type Count, Judge } from "../../lib/toss/stars";
 import type { Ev, Kick, Level, SetId } from "../../lib/toss/types";
 import { leg, legFrom, legOfStar, legsOf } from "../../lib/toss/legs";
-import { LEVELS } from "../../lib/toss/worlds";
+import { ALL_OPEN, LEVELS } from "../../lib/toss/worlds";
 import { baseShot, type Cut, cutsFor, Lean } from "./director";
-import { isOpen, keep, loadSave, type Save, starsOf, type Three } from "./save";
+import { due, isOpen, keep, loadSave, type Save, starsOf, take, type Three } from "./save";
 import { Bits } from "./scene/bits";
 import { Guide } from "./scene/guide";
 import { Stage, type Shot, type Tier } from "./scene/stage";
@@ -27,8 +29,8 @@ import { Sound } from "./sound";
 import { ART } from "./worlds";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
-export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "broken";
-export interface Snap { at: At; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean }
+export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "broken";
+export interface Snap { at: At; /** kicks missed on this level, and the helps switched on for the next one */ missed: number; lined: boolean; drawn: boolean; /** the gift just taken */ gift?: Gift | null; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean }
 /** The drawn thumb: where it went down, where it is now. Moved straight, without asking React. */
 export interface Thumb { root: SVGSVGElement; line: SVGLineElement; from: SVGCircleElement; to: SVGCircleElement; trail: SVGPolylineElement }
 
@@ -44,14 +46,14 @@ interface Trip { t: number; secs: number; shot: Shot; way: T.CatmullRomCurve3; b
 /** One kick, written down. Frame 0 is the ball still on its spot. */
 class Flight {
   stills: Still[] = []; marks: { t: number; c: Count[] }[] = []; over = false; inAt = -1; /** how far the ball's seat had been carried when it was struck */ seat: V = { x: 0, y: 0, z: 0 }; end = 0; closest = 0; near = false; giveUp = 9; /** when something hidden was hit, and which */ found = -1; prize = ""; slow: [number, number, number][] = []; private tail = 0;
-  constructor(readonly sim: Sim, readonly judge: Judge, readonly kick: Kick, private read: () => Pose[], private count: () => Count[], private q: T.Quaternion) { this.note(); this.still(); }
+  constructor(readonly sim: Sim, readonly judge: Judge, readonly kick: Kick, private read: () => Pose[], private count: () => Count[], private q: T.Quaternion, private drawn = false) { this.note(); this.still(); }
   private note() { const c = this.count(), l = this.marks[this.marks.length - 1]; if (!l || c.some((x, i) => x.done !== l.c[i].done || x.dead !== l.c[i].dead || x.have !== l.c[i].have)) this.marks.push({ t: this.sim.air, c }); }
   private still() { const { p } = this.sim.ball, m = this.sim.toy(this.sim.level.target)!.mouth(); this.stills.push({ p: [p.x, p.y, p.z], q: this.q.clone(), poses: this.read(), gap: m ? Math.hypot(p.x - m.p.x, p.y - m.p.y, p.z - m.p.z) - m.r : 9 }); }
   /** Work ahead for a few milliseconds. */
   run(ms: number) {
     const t0 = performance.now(), s = this.sim;
     while (!this.over && performance.now() - t0 < ms) {
-      for (let i = 0; i < PER; i++) { s.step(); this.judge.read(s); const w = s.ball.w, a = Math.hypot(w.x, w.y, w.z); if (a > 1e-4) this.q.premultiply(DQ.setFromAxisAngle(AX.set(w.x / a, w.y / a, w.z / a), a * STEP)).normalize(); }
+      for (let i = 0; i < PER; i++) { if (this.drawn) draw(s); s.step(); this.judge.read(s); const w = s.ball.w, a = Math.hypot(w.x, w.y, w.z); if (a > 1e-4) this.q.premultiply(DQ.setFromAxisAngle(AX.set(w.x / a, w.y / a, w.z / a), a * STEP)).normalize(); }
       this.note(); this.still(); if (s.phase === "over" && (this.tail += 1 / RATE) > 0.4 && this.shown()) this.finish();
     }
   }
@@ -79,7 +81,7 @@ export class Toss {
 
   constructor(readonly root: HTMLElement, canvas: HTMLCanvasElement, private opt: { flick: boolean; film?: boolean }) {
     const save = loadSave(); this.calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches; this.lean.calm = this.calm;
-    this.snap = { at: "load", load: 0, i: 0, flying: false, words: false, counts: [], best: NONE, got: NONE, fresh: NONE, shown: 0, muted: save.muted, teach: false, save, world: "garden", leg: 0 };
+    this.snap = { at: "load", load: 0, i: 0, flying: false, words: false, counts: [], best: NONE, got: NONE, fresh: NONE, shown: 0, muted: save.muted, teach: false, save, world: "garden", leg: 0, missed: 0, lined: false, drawn: false };
     this.sound = new Sound(save.muted); this.stage = new Stage(canvas);
   }
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
@@ -89,7 +91,8 @@ export class Toss {
   async start() {
     try {
       this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (_r, i) => this.stage.setTier(([0, 0, 1, 2, 3] as Tier[])[i] ?? 3) }); this.gov.apply();
-      const deep = new URLSearchParams(location.search).get("level"), i = deep ? LEVELS.findIndex((l, n) => l.id === deep || n + 1 === Number(deep)) : -1;
+      const ask = new URLSearchParams(location.search), skip = Number(ask.get("skip")) || 0; if (skip > 0 && ALL_OPEN) { /* while we build: pretend it is tomorrow, and that a few levels are done */ const o = this.snap.save, stars = { ...o.stars }; for (const l of LEVELS.slice(0, FIRST)) stars[l.id] ??= [true, false, false]; const save = { ...o, stars, ahead: o.ahead + Math.min(99, Math.round(skip)) }; keep(save); this.set({ save }); }
+      const deep = ask.get("level"), i = deep ? LEVELS.findIndex((l, n) => l.id === deep || n + 1 === Number(deep)) : -1;
       await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (LEVELS[i]) this.open(i); else this.title();
       // ?film: nothing moves by itself; whoever is filming asks for each frame
       if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { if (this.snap.at === "load") return; this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); this.step(ms / 1000); };
@@ -100,7 +103,7 @@ export class Toss {
   private async into(set: SetId) {
     const art = ART[set]; if (!art) throw new Error(`no picture of ${set}`); if (this.stage.art === art) return; const s = this.stage;
     this.flight = null; this.grab = null; this.trip = null; this.set({ at: "load", load: 0, flying: false, words: false, teach: false });
-    await s.enter(art, (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); s.add(this.bits.group, this.bits.materials); this.fit(); s.setTier(s.tier);
+    await s.enter(art, (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); s.add(this.bits.group, this.bits.materials); this.fit(); s.setTier(s.tier);
     const all = [...LEVELS.filter((l) => l.set === set).flatMap((l) => Array.from({ length: legsOf(l) }, (_, k) => leg(l, k))), art.map.level, ...(set === "garden" ? [TITLE] : [])]; await s.warm(all, (l) => new Sim(l)); this.sound.world(art.voice ?? null); this.sound.bed(art.bed); this.set({ load: 1, world: set });
   }
   /** Do this in that world, going there first if need be. */
@@ -112,38 +115,50 @@ export class Toss {
   title() { this.there("garden", () => this.toTitle()); }
   private toTitle() { this.lay(TITLE); this.fade = 0; this.sound.evening(true); this.set({ at: "title", flying: false }); }
   /** Where Play goes: the first level you have not done, or the one you were on. */
-  get next() { const ids = LEVELS.map((l) => l.id), s = this.snap.save, k = ids.findIndex((id) => !starsOf(s, id).some(Boolean)), was = ids.indexOf(s.at); return was >= 0 && isOpen(s, was) ? was : k < 0 ? 0 : k; }
+  get next() { const ids = LEVELS.map((l) => l.id), s = this.snap.save, k = ids.findIndex((id, i) => !starsOf(s, id).some(Boolean) && isOpen(s, i)), was = ids.indexOf(s.at); return was >= 0 && isOpen(s, was) ? was : k < 0 ? 0 : k; }
   open(i: number) { this.there(LEVELS[i].set, () => this.toLevel(i)); }
   private toLevel(i: number) {
     const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
-    this.set({ at: "play", i, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, teach: i === 0 && !save.pulled, save, leg: 0 });
+    this.set({ at: "play", i, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, teach: i === 0 && !save.pulled, save, leg: 0, missed: 0, lined: false, drawn: false }); this.lineOut = false;
     if (l.opens && first && !this.calm) { const o = l.opens, b = baseShot(l), s = this.spot(); this.trip = { t: 0, secs: o.secs, shot: { at: new T.Vector3(...o.cam.at), look: new T.Vector3(...o.cam.look), fov: o.cam.fov, sharp: b.sharp }, way: new T.CatmullRomCurve3([new T.Vector3(...o.cam.at), ...(o.via ?? []).map((p) => new T.Vector3(...p)), b.at.clone()], false, "centripetal"), ball: { ...s }, q: SPOT_Q.clone() }; this.since = -o.secs; }
   }
   /** The way through all the worlds, standing in this one. */
   map(set: SetId = this.snap.world) { this.there(set, () => this.toMap()); }
   private toMap() { this.lay(this.stage.art!.map.level); this.fade = 0; this.away = false; this.sound.evening(true); this.set({ at: "map", flying: false, words: false, teach: false }); }
+  // ------------------------------------------------------------ the locker and the daily gift
+  private from: "title" | "map" = "title";
+  /** A page over the picture: the game behind it stands still. */
+  page(at: "locker" | "gift") { if (this.snap.at === "title" || this.snap.at === "map") this.from = this.snap.at; this.set({ at, gift: null }); }
+  shut() { if (this.from === "map") this.map(); else this.title(); }
+  /** Take today's. */
+  claim() { const s = this.snap.save; if (!due(s)) return; const g = gift(s.taken), save = take(s, g); keep(save); this.set({ save, gift: g }); this.sound.play("three", 0.7, g.ball ? 1 : 1.2); if (g.ball) this.sound.play("cheer", 0.26, 1.06); navigator.vibrate?.(g.ball ? [14, 60, 14, 60, 30] : 14); }
+  wear(id: LookId) { const s = this.snap.save; if (!s.balls.includes(id)) return; const save = { ...s, ball: id }; keep(save); this.stage.dress(lookAt(id)); this.set({ save }); }
+  /** Switch a help on or off for the next kick. A long line is used up when the ball goes, a magnet only if it goes in. */
+  help(k: "line" | "magnet") { const s = this.snap; if (s.flying) return; if (k === "line") { if (!this.lineOut && s.save.line > 0) this.set({ lined: !s.lined }); } else if (s.save.magnet > this.pulls.size) this.set({ drawn: !s.drawn }); }
+  /** The long line has been paid for on this level. */
+  private lineOut = false; /** which kicks of this go the magnet has had */ private pulls = new Set<number>();
   /** The map has been scrolled up past the garden: there is nothing to draw. */
   away = false;
   again() { this.guide.last(null); this.lastKick = null; this.ghost = 0; if (this.k) { this.flight = null; this.lay(this.whole); } else this.reset(); this.set({ leg: 0, at: "play", flying: false, words: false, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
-  onward() { const i = this.snap.i + 1; if (LEVELS[i]) this.open(i); else this.map(); }
+  onward() { const i = this.snap.i + 1; if (LEVELS[i] && isOpen(this.snap.save, i)) this.open(i); else this.map(); }
   /** Read the three dares out again. */
   say() { this.sound.wake(); this.set({ words: !this.snap.words }); }
   mute() { const muted = !this.snap.muted, save = { ...this.snap.save, muted }; this.sound.mute(muted); keep(save); this.set({ muted, save }); }
   private blind = false; private since = -1; private misses = 0;
 
   /** Lay a level out from its first kick: toys, camera, a fresh ball. */
-  private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.trip = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l.id === "map" ? this.stage.art!.map.shot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
+  private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.trip = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l.id === "map" ? this.stage.art!.map.shot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
   private fresh() { this.pz = null; if (this.snap.prize) this.set({ prize: null }); OPEN.clear(); this.snap.save.found.forEach((x) => OPEN.add(`secret-${x}`)); this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; this.seat = this.seatWas = this.sim.ridden().d; this.off = { d: this.seat, v: { x: 0, y: 0, z: 0 } }; }
   private read = () => this.stage.views.map((v) => v.read(this.sim.toy(v.id)!));
   /** The three dares as they stand: ones won on an earlier kick stay won, ones for a later kick wait. */
-  private count = () => { const j = this.judge, k = this.k, kept = this.kept; return this.whole.stars.map((s, i): Count => { const at = legOfStar(this.whole, s); return at === k ? j.star(i) : at < k ? { done: kept[i], dead: !kept[i], have: kept[i] ? 1 : 0, want: 1 } : { done: false, dead: false, have: 0, want: 1 }; }); };
+  private count = () => { const j = this.judge, k = this.k, kept = this.kept; return this.whole.stars.map((s, i): Count => { const at = legOfStar(this.whole, s); if (i && this.pulls.size) return { done: false, dead: true, have: 0, want: 1 }; /* the magnet only ever wins the first star */ return at === k ? j.star(i) : at < k ? { done: kept[i], dead: !kept[i], have: kept[i] ? 1 : 0, want: 1 } : { done: false, dead: false, have: 0, want: 1 }; }); };
   /** The ball's spot, wherever it has ridden to. */
   private spot(): V { const b = this.level.ball, d = this.seat; return { x: b[0] + d.x, y: b[1] + BALL_R + d.y, z: b[2] + d.z }; }
   private ride() { return this.sim.ride ? { d: this.seat, v: this.sim.ridden().v } : undefined; }
   /** A new ball on the same spot, everything back where it was, at once. */
   private reset() {
     const f = this.flight; if (f) { this.mend = { from: this.mix.map((p) => p.slice()), k: 0, secs: 0.24 }; const pts: V[] = []; for (let t = 0.03; t < Math.min(f.end, f.giveUp, 3); t += 0.034) pts.push(f.at(t)); this.guide.last(pts, 1); this.ghost = 1; }
-    this.flight = null; this.out = null; this.back = 0; this.reel.length = this.k; this.fresh(); this.poses = this.read(); this.prev = this.poses; this.drop = 0; if (this.snap.at === "play") { if (f && f.inAt < 0 && ++this.misses % 3 === 0) this.since = -0.3; this.set({ flying: false, counts: this.count() }); }
+    this.flight = null; this.out = null; this.back = 0; this.reel.length = this.k; this.fresh(); this.poses = this.read(); this.prev = this.poses; this.drop = 0; this.pulls.delete(this.k); if (this.snap.at === "play") { if (f && f.inAt < 0 && ++this.misses % 3 === 0) this.since = -0.3; this.set({ flying: false, missed: this.misses, counts: this.count() }); }
   }
 
   // ------------------------------------------------------------ the thumb
@@ -157,7 +172,7 @@ export class Toss {
     if (this.opt.flick) { const l = g.pts[g.pts.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > 3) g.pts.push([x, y, performance.now()]); this.thumb?.trail.setAttribute("points", g.pts.slice(-40).map((p) => `${p[0]},${p[1]}`).join(" ")); return; }
     this.aim = pull(this.level, g.dx / this.H, g.dy / this.H); this.thumbAt(g.x, g.y, x, y, this.aim?.power ?? 0);
     if (!this.aim) { this.guide.hide(); g.notch = 0; return; }
-    const i = this.snap.i; this.guide.show(aimPath(this.level, this.aim, i < 3 ? 0.62 : i < 7 ? 0.52 : 0.44, undefined, this.ride())); const n = Math.floor(this.aim.power * 12); if (n !== g.notch) { g.notch = n; this.sound.play("notch", 0.10 + this.aim.power * 0.16, 0.8 + this.aim.power * 0.5); navigator.vibrate?.(3); }
+    const i = this.snap.i; this.guide.show(aimPath(this.level, this.aim, this.snap.lined ? 1.3 : this.misses >= 4 ? 0.8 /* struggling: a longer look, and nobody says so */ : i < 3 ? 0.62 : i < 7 ? 0.52 : 0.44, this.snap.lined ? 0.06 : undefined, this.ride())); const n = Math.floor(this.aim.power * 12); if (n !== g.notch) { g.notch = n; this.sound.play("notch", 0.10 + this.aim.power * 0.16, 0.8 + this.aim.power * 0.5); navigator.vibrate?.(3); }
   }
   up(id: number, x: number, y: number, gone = false) {
     const g = this.grab; if (!g || g.id !== id) return; if (!gone) this.move(id, x, y); this.grab = null; this.thumbOff(); this.guide.hide(); const k = gone ? null : this.opt.flick ? this.flicked(g.pts) : this.aim; this.aim = null; if (k) this.shoot(k);
@@ -172,9 +187,9 @@ export class Toss {
   private thumbOff() { const t = this.thumb; if (t) { t.root.style.opacity = "0"; t.trail.setAttribute("points", ""); } }
 
   shoot(k: Kick) {
-    if (this.flight) return; const s = this.sim; this.guide.showTarget(-1); this.lastKick = k; this.drop = 1; this.mend = null; this.trip = null; s.kick(k); this.off = s.ridden(); this.flight = new Flight(s, this.judge, k, this.read, this.count, SPOT_Q.clone()); this.flight.seat = { ...this.off.d }; this.flight.run(4); this.play = 0; this.rate = 1; this.evi = 0; this.hold = this.calm ? 0 : HOLD; this.popped = 0;
+    if (this.flight) return; const s = this.sim; this.guide.showTarget(-1); this.lastKick = k; this.drop = 1; this.mend = null; this.trip = null; s.kick(k); this.off = s.ridden(); const drawn = this.snap.drawn; if (drawn) this.pulls.add(this.k); this.flight = new Flight(s, this.judge, k, this.read, this.count, SPOT_Q.clone(), drawn); this.flight.seat = { ...this.off.d }; this.flight.run(4); this.play = 0; this.rate = 1; this.evi = 0; this.hold = this.calm ? 0 : HOLD; this.popped = 0;
     const p = this.spot(), v = s.ball.v, sp = Math.hypot(v.x, v.z) || 1, d = { x: v.x / sp, y: 0, z: v.z / sp }; this.sound.play("kick", 0.55 + 0.45 * k.power, 0.94 + Math.random() * 0.1); this.bits.kick({ x: p.x, y: p.y - BALL_R, z: p.z }, d, k.power, this.under()); this.lean.shake(0.22 + 0.4 * k.power); this.lean.punch(0.35 + 0.75 * k.power); navigator.vibrate?.(8 + Math.round(k.power * 14));
-    const save = { ...this.snap.save, kicks: this.snap.save.kicks + 1, pulled: true }; keep(save); this.set({ flying: true, words: false, teach: false, save });
+    const o = this.snap.save, pay = this.snap.lined && !this.lineOut; if (pay) this.lineOut = true; const save = { ...o, kicks: o.kicks + 1, pulled: true, line: o.line - (pay ? 1 : 0) }; keep(save); this.set({ flying: true, words: false, teach: false, save, drawn: false });
   }
 
   /** What the ball is sitting on. */
@@ -182,7 +197,7 @@ export class Toss {
 
   // ------------------------------------------------------------ time
   private tick = (now: number) => {
-    this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "load" || (this.snap.at === "map" && this.away)) { /* between worlds: the new toys are out, but the ball is still in the old one */ this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
+    this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "load" || this.snap.at === "locker" || this.snap.at === "gift" || (this.snap.at === "map" && this.away)) { /* between worlds: the new toys are out, but the ball is still in the old one */ this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
   };
   /** The last kick lands on the train, and the train takes it away. */
   private out: { t: number; secs: number; from: number; way: T.CatmullRomCurve3; shot: Shot; now: Shot; ball: T.Vector3; /** what it rides away on: which toy, and where on it the ball sits */ on: { i: number; at: V } } | null = null;
@@ -205,7 +220,7 @@ export class Toss {
       shot = at === "title" ? titleShot(this.wall, this.calm) : at === "map" ? this.stage.art!.map.shot(this.wall, this.calm) : this.carried(this.lean.update(dt, { pull: this.aim?.power, home: true }), this.seat); if (this.trip) shot = this.travel(shot, dt);
     } else {
       if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
-      bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f);
+      bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f); { const L = LOOKS[lookAt(this.snap.save.ball)]; if (L.trail && !this.calm && this.hold <= 0 && this.play < (f.over ? f.end : 60) - 0.4) this.bits.trail(f.at(this.play), L.trail); }
       if (at === "watch") shot = this.watching(f); else { const m = this.sim.toy(this.level.target)!.mouth(), near = this.level.rolls ? 0 : f.over && (f.inAt >= 0 || f.near) ? Math.min(1, Math.max(0, (this.play - ((f.inAt >= 0 ? f.inAt : f.closest) - 0.55)) / 0.4)) : 0; const o = this.carry(), less = (p: V) => ({ x: p.x - o.x, y: p.y - o.y, z: p.z - o.z }); shot = this.carried(this.lean.update(dt, { ball: at === "won" ? undefined : less(f.at(this.play)), near, spot: m ? less(m.p) : undefined, off: this.sim.ride ? o : undefined, prize: this.pz ? { p: less(this.pz.p), k: smooth(Math.min(1, Math.max(0, (this.play - this.pz.t - 0.08) / 0.3))) * smooth(Math.min(1, Math.max(0, (this.pz.t + SHOW - 0.35 - this.play) / 0.3))) } : undefined }), o); }
       const V = this.last && at !== "watch" && f.inAt >= 0 && this.play > f.inAt + 0.3 && !this.busy ? this.whole.reveals : undefined; if (V) { this.back += dt; const k = smooth(Math.min(1, this.back / (this.calm ? 0.01 : V.secs))), c = V.cam; shot = { ...shot, at: shot.at.clone().lerp(new T.Vector3(...c.at), k), look: shot.look.clone().lerp(new T.Vector3(...c.look), k), fov: shot.fov + (c.fov - shot.fov) * k, sharp: [0.4, 80, 120] }; }
       if (this.out && at !== "watch") { shot = this.leaving(dt); if (at === "play" && this.out.t > this.out.secs * 0.86) this.win(f); } else if (at === "play" && f.over && f.inAt >= 0 && !this.busy && this.last && this.whole.leaves) { if (this.play > f.inAt + 0.16) this.leave(f, shot); }
@@ -274,7 +289,7 @@ export class Toss {
 
   // ------------------------------------------------------------ winning
   private win(f: Flight) {
-    this.reel.push({ level: this.level, flight: f }); const got = f.marks[f.marks.length - 1].c.map((c) => c.done) as Three, before = starsOf(this.snap.save, this.whole.id), best = before.map((b, i) => b || got[i]) as Three, fresh = got.map((g, i) => g && !before[i]) as Three, save = { ...this.snap.save, stars: { ...this.snap.save.stars, [this.whole.id]: best } };
+    this.reel.push({ level: this.level, flight: f }); const got = f.marks[f.marks.length - 1].c.map((c) => c.done) as Three, before = starsOf(this.snap.save, this.whole.id), best = before.map((b, i) => b || got[i]) as Three, fresh = got.map((g, i) => g && !before[i]) as Three, save = { ...this.snap.save, magnet: Math.max(0, this.snap.save.magnet - this.pulls.size) /* only used up by a kick that went in */, stars: { ...this.snap.save.stars, [this.whole.id]: best } };
     keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.set({ at: "won", gone: false, flying: false, got, fresh, best, shown: 0, save }); navigator.vibrate?.([10, 40, 18]);
   }
   private pop(dt: number) {

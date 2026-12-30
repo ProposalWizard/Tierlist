@@ -259,6 +259,15 @@ Newest first. Each is something that was actually said.
   situations, not one kind of question; thumbnails like a Roblox developer's, in our style; "Wet Tuesday" is a horrible name (it is
   Knowitball Stadium Royale).
 
+### 30 Dec 2026 (evening) — collectibles, the locker, the daily gift (Harry, Mind the Window)
+- **"The collectibles need to look better, on the site they should refer to other games as well."** One
+  collectible a game, enamel and gold, each shown with a way to its game on the site (no links in the app).
+- **"Make sure the reward gets better every day."** Every day beats the one before, day 7 by a lot; a test checks it.
+- **"When first starting the game you should just be playing, though, as to not overstimulate."** No gift, locker,
+  counter or pop-up on the first day. Extras are a word or a small picture you may tap, never put in front of you.
+- **"Getting all stars and collectibles unlocks a completely new world."** The secret is a place, not extra levels.
+- (inferred) A missed day never sends you back; helps are offered only after misses.
+
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.
 - **"Go back to the previous design for the shop ... just go back to exactly how it is right now."** Every restyle now keeps a frozen original and a one-word switch: `lib/star/screenLooks.ts` (`"new"` | `"old"` per screen), originals in `components/star/legacy-ui-2026-12/` (README). Do this for any future restyle he might want to undo. Not a Settings row (RUL-UI-001).

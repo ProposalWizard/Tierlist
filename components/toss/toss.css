@@ -78,6 +78,7 @@
 .mw-far svg { display: block; width: 100%; height: auto; }
 .mw-far button { pointer-events: auto; color: var(--gold) !important; opacity: 1 !important; padding: 6px 0; margin-top: -6px; }
 .mw-far b, .mw-far button { position: absolute; left: 50px; font-size: min(9.4vw, 40px); line-height: 1; letter-spacing: .01em; color: #fff8ea; opacity: .74; }
+.mw .mw-far .mw-moonway { left: 24px; width: calc(100% - 30px); height: min(30vw, 124px); display: flex; align-items: center; margin: 0; font: 400 42px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
 .mw-near { position: relative; height: 100%; z-index: 2; background: center / cover no-repeat; }
 .mw-near h2 { position: absolute; top: 40.5%; left: 0; right: 0; margin: 0; text-align: center; font: 400 min(9.4vw, 40px)/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 14px rgba(14, 10, 0, .7); }
 .mw-near > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -91,4 +92,77 @@
 .mw-near button[data-here] b { color: var(--gold); font-size: 62px; }
 .mw-near button[disabled] { cursor: default; }
 .mw-near button[disabled] b { opacity: .46; }
+
+/* The locker and the daily gift: things on a dark wall, no boxes. */
+.mw-page { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: radial-gradient(120% 60% at 50% 0, #4a3018, #1b140c 72%); padding: calc(var(--t) + 58px) 16px calc(var(--b) + 16px); overflow-y: auto; touch-action: pan-y; }
+.mw-page > .mw-top { background: none; padding: calc(var(--t) + 8px) 10px 0 8px; }
+.mw-page .mw-top button { width: auto; justify-content: flex-start; }
+.mw-top > span > button { width: 44px; height: 44px; margin: -10px -8px -10px 4px; display: grid; place-items: center; position: relative; }
+.mw-top [data-due]::after { content: ""; position: absolute; top: 6px; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); }
+.mw-word { font-size: 20px; height: 48px; line-height: 48px; padding: 0 6px !important; position: relative; }
+.mw-word[data-due], .mw .mw-due { color: var(--gold); }
+.mw-word[data-due]::after { display: none; }
+.mw-title footer div { display: flex; justify-content: center; gap: 34px; }
+.mw-page img { display: block; width: 100%; -webkit-user-drag: none; }
+.mw-page h3 { margin: 0 0 8px; display: flex; align-items: baseline; justify-content: space-between; font: 400 25px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
+.mw-page h3 em { font: 600 18px/1 "MW", "Barlow Semi Condensed", "Arial Narrow", sans-serif; text-transform: none; color: #e6d3b4; }
+.mw-locker { gap: 20px; justify-content: space-between; }
+.mw-balls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 4px; }
+.mw-balls button { position: relative; padding: 4px; }
+.mw-balls button[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--gold); }
+.mw-page button[disabled] { cursor: default; opacity: 1; }
+.mw-page button[disabled] img { filter: brightness(0) invert(1); opacity: .13; }
+.mw-shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
+.mw-shelf button { text-align: center; }
+.mw-shelf img { width: 100%; margin: 0 auto; }
+.mw-shelf button > span { display: block; border-top: 3px solid #7a5530; padding-top: 5px; font-size: 14.5px; line-height: 1.1; white-space: nowrap; }
+.mw-shelf button[disabled] > span { color: #bfa987; }
+.mw-helps { display: grid; gap: 10px; }
+.mw-helps > div { display: flex; align-items: center; gap: 12px; }
+.mw-helps p { margin: 0; flex: 1; font-size: 16px; color: #e6d3b4; }
+.mw-page p b, .mw-page li > b { display: block; font-size: 20px; line-height: 1.15; color: #fff8ea; }
+.mw-helps strong { font: 400 28px/1 "MW Big", "Anton", Impact, sans-serif; }
+.mw-moon { display: flex; align-items: center; gap: 14px; }
+.mw-moon i { width: 58px; height: 58px; flex: none; border-radius: 50%; background: #060608 center / cover; }
+.mw-moon p { flex: 1; margin: 0; font-size: 16px; color: #e6d3b4; }
+.mw-moon u { display: block; margin-top: 7px; height: 10px; background: rgba(255, 248, 234, .16); text-decoration: none; }
+.mw-moon s { display: block; height: 100%; background: var(--gold); }
+.mw-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.mw-in > span { display: flex; gap: 10px; }
+.mw-in i { display: flex; align-items: center; gap: 3px; font: 400 21px/1 "MW Big", "Anton", Impact, sans-serif; }
+.mw-gift ol { flex: 1; margin: 6px 0 14px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr 1.75fr; gap: 6px; min-height: 0; }
+.mw-gift li { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-bottom: 3px solid #7a5530; }
+.mw-gift li .mw-in { flex: 1; min-height: 0; }
+.mw-gift li .mw-in > img { width: min(23vw, 12.5vh); }
+.mw-gift li:last-child { grid-column: 1 / -1; border: 0; }
+.mw-gift li:last-child .mw-in > img { width: min(48vw, 24vh); filter: drop-shadow(0 0 30px rgba(255, 178, 50, .5)); }
+.mw-gift li:last-child > b { font-size: 26px; }
+.mw-gift li:last-child i { font-size: 27px; }
+.mw-gift li[data-now] { border-bottom-color: var(--gold); }
+.mw-gift li[data-now] > b { color: var(--gold); }
+.mw-gift li[data-now] .mw-in { transform: scale(1.14); }
+.mw-gift li[data-had] .mw-in, .mw-gift li[data-had] > b { opacity: .36; }
+.mw-gift li[data-had]:not(:last-child) .mw-in > span { visibility: hidden; }
+.mw-gift li[data-had] > svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -34%); color: var(--gold); stroke-width: 3.2; filter: drop-shadow(0 2px 6px #000); }
+.mw-gift footer p { height: 66px; line-height: 66px; margin: 0; text-align: center; font-size: 21px; }
+.mw-got { justify-content: space-between; }
+.mw-got > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.mw-got h2 { margin: 0; font: 400 min(15vw, 62px)/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
+.mw-got .mw-in > img { width: min(66vw, 36vh); filter: drop-shadow(0 0 40px rgba(255, 178, 50, .42)); }
+.mw-got .mw-in > span { gap: 34px; margin-top: 14px; }
+.mw-got .mw-in i { font-size: 44px; gap: 8px; }
+.mw-got p { margin: 0; font-size: 22px; }
+.mw-got ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; font-size: 19px; }
+.mw-got a.mw-go { display: block; text-decoration: none; }
+
+/* Offered only after a few misses, up out of the thumb's way. */
+.mw-aid { position: absolute; top: calc(var(--t) + 58px); right: 8px; display: grid; gap: 2px; justify-items: end; filter: drop-shadow(0 1px 5px rgba(20, 10, 0, .7)); }
+.mw-aid button { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; }
+.mw .mw-aid b { font: 600 19px/1 "MW", "Barlow Semi Condensed", "Arial Narrow", sans-serif; text-transform: none; }
+.mw-aid button[aria-pressed="true"] { color: var(--gold); }
+.mw-find { position: absolute; left: 0; right: 0; bottom: calc(var(--b) + 9vh); text-align: center; pointer-events: none; text-shadow: 0 2px 14px rgba(14, 8, 0, .85); }
+.mw-find b { display: block; font-size: min(11vw, 48px); line-height: 1.02; color: var(--gold); padding: 0 18px; }
+.mw-find span { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.mw-find i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff8ea; filter: drop-shadow(0 1px 3px rgba(14, 8, 0, .8)); }
+.mw-find i[data-on] { background: var(--gold); border-color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .mw-teach i, .mw-won li.got.in svg { animation: none; } }

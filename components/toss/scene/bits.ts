@@ -52,6 +52,8 @@ export class Bits {
     if (on === "wet") for (let i = 0; i < 18 + power * 34; i++) { const a = rnd(-1.2, 1.2), s = rnd(0.5, 3.4) * (0.5 + power), c = Math.cos(a), k = Math.sin(a); this.chip({ p: { x: p.x + rnd(-0.08, 0.08), y: p.y + 0.02, z: p.z + rnd(-0.08, 0.08) }, v: { x: (d.x * c - d.z * k) * s, y: rnd(0.6, 2.4) * (0.5 + power * 0.7), z: (d.z * c + d.x * k) * s }, size: rnd(0.003, 0.008), kind: 3, life: rnd(0.4, 0.8), drag: 0.8 }); }
     for (let i = 0; i < 4; i++) this.puff({ x: p.x + rnd(-0.06, 0.06), y: p.y + 0.04, z: p.z + rnd(-0.06, 0.06) }, { x: -d.x * rnd(0.1, 0.5), y: rnd(0.15, 0.4), z: -d.z * rnd(0.1, 0.5) }, rnd(0.03, 0.05), [0.4, 0.38, 0.34], 0.1 * (0.4 + power), 0.42);
   }
+  /** Sparks a special ball leaves behind it. */
+  trail(p: P, cols: [number, number, number][]) { this.chip({ p: { x: p.x + rnd(-0.06, 0.06), y: p.y + rnd(-0.06, 0.06), z: p.z + rnd(-0.06, 0.06) }, v: { x: rnd(-0.2, 0.2), y: rnd(-0.1, 0.35), z: rnd(-0.2, 0.2) }, size: rnd(0.008, 0.017), kind: 2, col: cols[Math.floor(Math.random() * cols.length)], life: rnd(0.35, 0.8), drag: 3, g: 0.8 }); }
   /** The ball meets something. */
   hit(surf: string, p: P, n: P, speed: number) {
     const k = Math.min(1, speed / 7); if (surf === "water") return this.splash(p, k); if (k < 0.12) return;

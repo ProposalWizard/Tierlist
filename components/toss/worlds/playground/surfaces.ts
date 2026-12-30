@@ -1,5 +1,6 @@
 /** What everything at the school is made of: old brick, slates, tarmac with worn paint, chipped gloss paint, and the frost on all of it. */
 import * as T from "three";
+import { DRESS } from "../../scene/ballLook";
 import G from "../../../../lib/toss/sets/playground.json";
 import { f, FILM, LIGHT, OUT } from "../../scene/glsl";
 import type { Pics, Uniforms } from "../../scene/materials";
@@ -7,7 +8,13 @@ import type { Pics, Uniforms } from "../../scene/materials";
 const VERT = /* glsl */ `
 attribute vec4 color; attribute vec4 color_1;
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vMore;
+#ifdef BALL
+attribute vec3 aDir; varying vec3 vB;
+#endif
 void main() {
+  #ifdef BALL
+    vB = aDir;
+  #endif
   vUv = uv * 16.; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
   #ifdef STILL
     vSoft = color.rgb * color.rgb * 6.; vMore = vec2(color.a * color.a * 6., color_1.a);
@@ -18,6 +25,9 @@ void main() {
 }`;
 
 const FRAG = /* glsl */ `
+#ifdef BALL
+${DRESS}
+#endif
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vMore;
 uniform sampler2D tD, tNR, tPaint; uniform float uBump, uRough, uShine;
 vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
@@ -47,6 +57,9 @@ void main() {
   #endif
   #ifdef BUMPS
     vec3 nr = texture2D(tNR, vUv).rgb; n = bump(n, vP, vUv, (nr.xy * 2. - 1.) * uBump); rough = clamp(nr.z * uRough, .1, 1.); crack = smoothstep(.55, 1., 1. - nr.z) * .0;
+  #endif
+  #ifdef BALL
+    vec4 dr = dress(alb, rough, luma(pic)); metal = dr.x > .5 ? dr.x : 0.; if (metal > .5) n = normalize(vN);
   #endif
   #ifdef STEEL
     vec4 sc = texture2D(uFrost, vUv * vec2(.35, 2.6)); metal = 1.; rough = .24 + .22 * sc.b + .1 * sc.r; n = normalize(n + (sc.r - .4) * .05 * vec3(1., 0., 1.)); alb = mix(vec3(.56, .58, .61), vec3(.40, .41, .43), sc.g);
@@ -110,6 +123,9 @@ void main() {
   #endif
   #ifdef ICE
     { float e = 1. - max(dot(n, v), 0.); col += (allRound(-n) * .35 + uSunK * sun * .8 * pow(max(dot(-v, uSunDir) * .5 + .5, 0.), 2.)) * vec3(.75, .88, 1.) * (.35 + .65 * e) * .7; }
+  #endif
+  #ifdef BALL
+    col += dr.yzw * .8 + mirror(reflect(-v, n), .1) * pow(1. - max(dot(n, v), 0.), 4.) * .5 * step(.01, dr.x);
   #endif
   #ifdef THIN
     col += alb * vec3(1.3, .95, .5) * uSunK * sun * max(-dot(n, uSunDir), 0.) * .5;

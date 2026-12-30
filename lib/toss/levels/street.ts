@@ -77,7 +77,7 @@ export const STREET_LEVELS: Level[] = [
     id: "s10", name: "Lights Out", set: "street", mood: { night: 1 },
     cam: { at: [-0.88, 1.35, 12.87], look: [2.6, 2.58, 2], fov: 58 }, ball: [0.55, 0, 8.9], reach: [2.6, 12], loft: [66, 58],
     toys: [AWNING, { kind: "lamp", id: "lamp", post: 0 }, { kind: "goal", id: "goal", at: [0, 0, -13], yaw: 0, w: 3.2, h: 1.9 }], target: "lamp", par: 5,
-    then: [{ free: true, cam: { at: [0, 1.4, 5], look: [0, 1, -13], fov: 60 }, ball: [0, 0, 1.4], reach: [5, 19], loft: [44, 36], target: "goal", secs: 1.1 }],
+    then: [{ free: true, cam: { at: [0, 1.4, 5], look: [0, 1, -13], fov: 60 }, ball: [0, 0, 1.4], reach: [1.6, 19], loft: [44, 36], target: "goal", secs: 1.1 }],
     stars: [{ icon: "lamp", say: "Hit the lamp", need: [], at: 0 }, { icon: "in", say: "Then score from where it stops", need: [] }, { icon: "straight", say: "Score without a bounce", need: [{ straight: true }] }],
   },
 ];

@@ -7,7 +7,7 @@ import { ALL_OPEN, WORLDS } from "../../lib/toss/worlds";
 import * as React from "react";
 
 (globalThis as { React?: unknown }).React = React; // the drawings are written in JSX
-const { D } = await import("../../components/toss/icons"), { SHARED } = await import("../../components/toss/scene/toys"), { ART } = await import("../../components/toss/worlds");
+await import("../../components/toss/scene/secret"); const { D } = await import("../../components/toss/icons"), { SHARED } = await import("../../components/toss/scene/toys"), { ART } = await import("../../components/toss/worlds");
 
 const pub = new URL("../../public/mind-the-window/", import.meta.url).pathname; let n = 0;
 for (const w of WORLDS.filter((x) => x.levels.length)) {

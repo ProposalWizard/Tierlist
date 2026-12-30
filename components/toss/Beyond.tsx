@@ -36,7 +36,8 @@ const tone = (i: number) => (i < 4 ? mix([62, 40, 26], [38, 30, 44], i / 4) : mi
 const DOTS = Array.from({ length: 46 }, (_, i) => [(i * 137.5) % W, ((i * i * 53.3) % 760) + 6, 0.5 + ((i * 7) % 5) * 0.16]);
 
 /** `skip`: how many worlds after the garden are real already and need no shape. */
-export function Beyond({ skip, go }: { skip: number; go: (w: SetId) => void }) {
+export function Beyond({ skip, go, near }: { skip: number; go: (w: SetId) => void; /** how close the secret world is, 1 = open */ near: number }) {
+  const moon = WORLDS.find((w) => w.secret && w.levels.length && ART[w.id]), open = near >= 1;
   const N = FAR.length - skip, H = TOP + STEP * N + 190, base = (i: number) => TOP + STEP * (N - (i - skip)) - 20, far = FAR.map((f, i) => ({ f, i })).slice(skip);
   return <div className="mw-far">
     <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
@@ -47,12 +48,19 @@ export function Beyond({ skip, go }: { skip: number; go: (w: SetId) => void }) {
       </defs>
       <rect width={W} height={H} fill="url(#mwsky)" />
       {DOTS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" opacity={0.7 * (1 - y / 800)} />)}
+      {moon && <g>
+        <circle cx="286" cy="150" r="104" fill="url(#mwlamp)" opacity={0.2 + 0.5 * near} />
+        <circle cx="286" cy="150" r="50" fill={open ? "#f4ecd8" : "#3b4058"} />
+        <g fill={open ? "#d8ccb2" : "#31364c"}><circle cx="268" cy="136" r="11" /><circle cx="300" cy="126" r="7" /><circle cx="304" cy="164" r="13" /><circle cx="276" cy="172" r="6" /><circle cx="322" cy="143" r="5" /></g>
+        {!open && <circle cx="286" cy="150" r="58" fill="none" stroke="#ffc24a" strokeWidth="4" pathLength="1" strokeDasharray={`${near} 1`} transform="rotate(-90 286 150)" />}
+      </g>}
       {[...far].reverse().map(({ f, i }) => <g key={i} transform={`translate(0 ${base(i)})`} fill={tone(i)}>
         {i === 8 && [70, 131, 259, 321].map((x) => <circle key={x} cx={x} cy="-124" r="86" fill="url(#mwlamp)" />)}{i === 6 && <circle cx="349" cy="-114" r="60" fill="url(#mwlamp)" />}{i === 1 && <circle cx="134" cy="-108" r="44" fill="url(#mwlamp)" />}
         <path d={f.d} fillRule={i === 4 ? "evenodd" : "nonzero"} />{f.line && <path d={f.line} fill="none" stroke={tone(i)} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />}<rect y="-1" width={W} height="96" fill={`url(#mwf${i})`} />
         {f.lit?.map(([x, y, w, h], k) => <rect key={k} x={x} y={y} width={w} height={h} fill={i > 5 ? "#fff6dc" : "#ffcf7d"} opacity=".92" />)}{f.more}
       </g>)}
     </svg>
+    {moon && open && <button className="mw-moonway" style={{ top: `${(92 / H) * 100}%` }} onClick={() => go(moon.id)}>{moon.name}</button>}
     {far.map(({ i }) => { const w = WORLDS[i + 1], style = { top: `${((base(i) + 12) / H) * 100}%` }; return w.levels.length && ART[w.id] ? <button key={w.id} style={style} onClick={() => go(w.id)}>{w.name}</button> : <b key={w.id} style={style}>{w.name}</b>; })}
   </div>;
 }
