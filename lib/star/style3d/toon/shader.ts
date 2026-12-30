@@ -370,7 +370,7 @@ const TOON_BODY = `
     float eT = p3SegT(r, eS, eE), eD = p3SegD(r, eS, eE, 0.0, 1.0), was = kit;
     // (a loose sleeve stands further from the bone than his side does at the armpit: what faces away from the arm's own middle is sleeve, what faces it is his side)
     float eOut = step(0.0, dot(vRestN, r - mix(eS, eE, clamp(eT, 0.0, 1.0))));
-    float eArm = step(0.12, abs(r.x)) * step(eD, mix(0.075, 0.15, eOut)) * step(0.05, eT);
+    float eArm = step(0.12, abs(r.x)) * step(eD, mix(0.11, mix(0.075, 0.15, eOut), smoothstep(0.5, 0.64, eT))) * step(0.05, eT);
     tnSlv = eArm;
     float eW = clamp(fwidth(kit), 0.02, 0.5), sharp = smoothstep(0.5 - eW, 0.5 + eW, kit);
     float eA = clamp(fwidth(eT), 0.002, 0.03);
@@ -557,7 +557,7 @@ ${TOON_FACE}
   bool tL = r.x > 0.0;
   vec3 tS = tL ? uShL : uShR; vec3 tE = tL ? uElL : uElR;
   float tTu = p3SegT(r, tS, tE);
-  float onArm = step(0.12, abs(r.x)) * step(p3SegD(r, tS, tE, 0.0, 1.0), 0.11) * step(0.05, tTu);
+  float onArm = uSuit < 0.5 ? tnSlv : step(0.12, abs(r.x)) * step(p3SegD(r, tS, tE, 0.0, 1.0), 0.11) * step(0.05, tTu);
   if (uSkinFx.y > 1.5) tnRegion = r.y > uFaceF.x - 0.005 ? 1.0 : abs(r.x) < 0.12 ? 2.0 : tTu < 1.0 ? 3.0 : p3SegT(r, tE, tL ? uWrL : uWrR) < 0.97 ? 4.0 : 5.0;
   vec3 part;
   if (uSuit > 0.5) {
@@ -606,10 +606,12 @@ ${TOON_FACE}
     if (pk > 0.5) {
       float sw = uPattern.y;
       float pat = 0.0;
-      if (pk < 1.5) pat = (1.0 - onArm) * step(0.5, fract(abs(r.x) / sw));
+      // (where a sleeve's colour starts: one upright line at the shoulder on every pattern; the arm's own round shape left teeth in the stripes)
+      float pArm = step(0.17, abs(r.x)) * max(onArm, step(p3SegD(r, tS, tE, -0.3, 1.0), 0.12));
+      if (pk < 1.5) pat = (1.0 - pArm) * step(0.5, fract(abs(r.x) / sw));
       else if (pk < 2.5) pat = step(0.5, fract((uKit2.x - r.y) / sw));
-      else if (pk < 3.5) pat = step(0.0, r.x) * (1.0 - onArm) + onArm * step(0.0, -r.x);
-      else pat = max(onArm, step(0.17, abs(r.x)) * step(p3SegD(r, tS, tE, -0.3, 1.0), 0.12));
+      else if (pk < 3.5) pat = step(0.0, r.x) * (1.0 - pArm) + pArm * step(0.0, -r.x);
+      else pat = pArm;
       // a plain panel behind the name and number on the back (as striped and hooped shirts have)
       float pTop = uNameOn > 0.5 ? uNameBox.y + uNameBox.w * 0.6 : uNumBox.y + uNumBox.w * 0.34;
       float panel = (uNumOn > 0.5 && r.z < 0.0 && vRestN.z < -0.25) ? step(abs(r.x), uNumBox.z * 0.42) * step(uNumBox.y - uNumBox.w * 0.36, r.y) * step(r.y, pTop) : 0.0;
@@ -711,6 +713,13 @@ ${TOON_FACE}
   // folds and smudges, at full strength, were blotches on a dark coat (the toon light gives the form)
   if (uSuit > 0.5) partShade = clamp(mix(1.0, partShade, 0.4), 0.8, 1.1);
   col = mix(col, part * partShade, kit);
+  // long sleeves under a short one (a keeper, a base layer): the whole arm, up under the cuff and round the elbow (the accessories below
+  // draw them as narrow tubes, and skin showed at the back of the arm)
+  if (uSuit < 0.5 && uSleeve.a > 0.5) {
+    vec3 wW = r.x > 0.0 ? uWrL : uWrR; float wT = p3SegT(r, tE, wW), wIn = step(0.0, dot(vRestN, r - mix(tE, wW, clamp(wT, 0.0, 1.0))));
+    float wFore = step(0.12, abs(r.x)) * step(-0.3, wT) * step(wT, 0.97) * step(p3SegD(r, tE, wW, 0.0, 1.0), mix(0.075, 0.13, wIn));
+    col = mix(col, uSleeve.rgb * clamp(mix(1.0, shade, 0.4), 0.8, 1.1), skin * (1.0 - kit) * max(tnSlv, wFore));
+  }
   tnSkin *= 1.0 - kit;
 ${INK_BODY}
   tnTone = max(tnSkin, tfEyesK);
