@@ -83,7 +83,8 @@ import { driveToTrainingOn } from "@/lib/star/drive3d/careerFlag";
 import { getPostMatchReactionsEnabled } from "@/lib/star/postMatchPrefs";
 import { selectionFor } from "@/lib/star/selection";
 import { setPieceDuties } from "@/lib/star/setPieces";
-import { devInfoOn } from "@/lib/star/matchDayPrefs";
+import { devInfoOn, setRivalTicks } from "@/lib/star/matchDayPrefs";
+import { nearestRivals } from "@/lib/star/liveScores";
 import { simulateOwnMatch } from "@/lib/star/simMatch";
 import { gymSkillBonus } from "@/lib/star/gym/effect";
 import { gymBack } from "@/lib/star/gym/homeGym";
@@ -578,6 +579,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => { setActiveFoot(careerFoot); }, [careerFoot]);
   // Every tap is felt on finger-down: press-in look + light haptic (lib/star/tapFeel.ts).
   useEffect(() => { installTapFeel(); }, []);
+  // Goal pop-ups from other games: your nearest rivals, until you tick clubs yourself (Y11).
+  useEffect(() => { setRivalTicks(career?.league?.length ? nearestRivals(career) : []); }, [career]);
   const [phase, setPhase] = useState<StarPhase>("profile-setup");
   const [activeNav, setActiveNav] = useState<NavTab | null>(null);
   const [trainingTab, setTrainingTab] = useState<"training" | "life">("training");
@@ -770,7 +773,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [matchLeft, setMatchLeft] = useState<boolean | null>(null);
   const pushNews = useCallback((...n: News[]) => { if (n.length) setNewsQueue(q => [...q, ...n]); }, []);
   const [currentDilemma, setCurrentDilemma] = useState<Dilemma | null>(null);
-  const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | null>(null);
+  const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | "league" | null>(null);
   /** Set right before jumping to "investments" from the Ownership hub, so a
    *  club card can open straight into that club's boardroom instead of
    *  making the player re-navigate through tabs they just came from. Reset
@@ -5070,7 +5073,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         kicker="Contract talks"
         wageNow={career.contract.wage}
         note="Every number here is a weekly wage."
-        openingKey={`${career.trial?.seed ?? 0}|${career.season}|${talkOffer.club}`}
+        openingKey={`${career.trial?.seed ?? career.player.lastName}|${career.season}|${talkOffer.club}`}
         // Once: a first contract has no haggling, so this is the first time (H2).
         tip={hasSeen(career, "wage-talks-tip") ? undefined : WAGE_TALKS_TIP}
         onDone={(finalWeekly) => {
@@ -5520,6 +5523,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         marketValue={Math.round(o.weekly * 1.2)}
         counterpartLabel={o.brand}
         counterpartRole="The sponsor"
+        openingKey={`${career.trial?.seed ?? career.player.lastName}|${career.season}|${o.id}`}
         valueLabel="Their offer, a week"
         valueIsTheirOffer
         initialState={{
@@ -6261,7 +6265,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         >
           {[
             isOpen(career, "stats")
-              ? <StatsTabs key="stats" career={career} onRenew={() => setPhase("contract-renewal")} hallRecords={hallRecords} achievementsTop={career.unlocks ? <UnlockChallenges career={career} onGo={goStep} /> : undefined} />
+              ? <StatsTabs key="stats" career={career} onRenew={() => setPhase("contract-renewal")} onRetireAfter={(season) => setCareer((c) => (c ? { ...c, retireAfter: season ?? undefined } : c))} hallRecords={hallRecords} achievementsTop={career.unlocks ? <UnlockChallenges career={career} onGo={goStep} /> : undefined} />
               : <LockedPage key="stats" title="Stats" feature="stats" hint={lockHint(career, "stats")} />,
             <HomeHub
               key="home"

@@ -77,7 +77,7 @@ const LINES: Record<CareerDivision, { up: number; po?: [number, number]; down: n
   championship: { up: 2, po: [3, 6], down: 3 },
   league_one: { up: 2, po: [3, 6], down: 4 },
   league_two: { up: 3, po: [4, 7], down: 2 },
-  national_league: { up: 1, po: [2, 5], down: 4 },
+  national_league: { up: 1, po: [2, 7], down: 4 },
   national_league_north: { up: 1, po: [2, 7], down: 4 },
   national_league_south: { up: 1, po: [2, 7], down: 4 },
 };

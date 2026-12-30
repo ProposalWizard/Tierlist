@@ -73,6 +73,7 @@ import { withSeasonHistory } from "./world/history";
 import { seedPlayOffs, settlePlayOffFixture, leagueSeasonComplete } from "./playoffs";
 import { resetLeagueSquads, syncLeagueStrengthFromSquads, growWonderkids, moveSquadsWithLadder } from "./leagueSquads";
 import { ageLeagueSquads, ageOwnSquad, clubLevelOf, worldSeedFor, AWAKE_DIVISIONS } from "./worldAgeing";
+import { holdTheTop } from "./worldTop";
 import { notableRetirements } from "./retirementNews";
 import { advanceIncumbencyWeek } from "./incumbency";
 import {
@@ -554,10 +555,18 @@ const FORM_OFFER_MIN_MATCHES = 5;
 // Check if the club should make an unsolicited early renewal offer.
 // Returns the reason if an offer is due, or null if nothing to offer.
 // Only fires when at least 2 seasons remain (end-of-contract flow handles the final year).
-export function checkForContractOffer(career: CareerState): "form" | "star" | null {
+export type ContractOfferReason = "form" | "star" | "league";
+/** The club comes to you once a season when you earn this much less than what it pays a man as good as you (R10). */
+export const UNDERPAID = 1.5;
+export function checkForContractOffer(career: CareerState): ContractOfferReason | null {
   if (career.contract.seasonsRemaining < 2) return null;
   // "An improved deal" has to be one: a club already paying you the most it can stays quiet (Everything Left N4).
   if (openingWage(career, true) <= career.contract.wage) return null;
+
+  // You came up with the club and still earn what the league below pays (R10, 30 Dec 2026): it puts that right early in
+  // the season, not up to three years later when the old deal ends.
+  if (!career.placement && !signedThisSeason(career) && career.contractFormOfferSeason !== career.season
+    && career.seasonStats.appearances >= 3 && openingWage(career, true) >= career.contract.wage * UNDERPAID) return "league";
 
   // Star milestone — lowest unmet threshold the player has now cleared
   const milestones = career.contractStarMilestones ?? [];
@@ -613,7 +622,7 @@ export function contractRunOut(career: CareerState): boolean {
 }
 
 // Mark the triggering milestone/season so the same offer doesn't fire again.
-export function markContractOfferUsed(career: CareerState, reason: "form" | "star"): CareerState {
+export function markContractOfferUsed(career: CareerState, reason: ContractOfferReason): CareerState {
   if (reason === "star") {
     const milestones = career.contractStarMilestones ?? [];
     const triggered = STAR_OFFER_MILESTONES.find(m => career.starRating >= m && !milestones.includes(m));
@@ -621,7 +630,7 @@ export function markContractOfferUsed(career: CareerState, reason: "form" | "sta
       return { ...career, contractStarMilestones: [...milestones, triggered] };
     }
   }
-  if (reason === "form") {
+  if (reason === "form" || reason === "league") {
     return { ...career, contractFormOfferSeason: career.season };
   }
   return career;
@@ -2021,6 +2030,9 @@ export function advanceSeason(
       const agedLeague = ageSome(grownLeague, career.clubLevels ?? {});
       const agedExternal = ageSome(grownExternal, agedLeague.clubLevels);
       const levels = agedExternal.clubLevels;
+      // Only so much room at the top, so a 90 means the same in season 15 as in season 1 (R2).
+      const [topLeague, topExternal] = worldAwake
+        ? holdTheTop([resetLeague, moved.externalSquads], [agedLeague.squads, agedExternal.squads]) : [agedLeague.squads, agedExternal.squads];
       const ownCopy = (career.leagueSquads ?? []).find(s => s.club === own)
         ?? (career.externalSquads ?? []).find(s => s.club === own);
       const ownLevel = levels[own] ?? (ownCopy ? clubLevelOf(levels, ownCopy) : undefined)
@@ -2038,8 +2050,8 @@ export function advanceSeason(
         own,
       );
       return {
-        leagueSquads: agedLeague.squads,
-        externalSquads: agedExternal.squads,
+        leagueSquads: topLeague,
+        externalSquads: topExternal,
         squad,
         lastRetirements,
         clubLevels: levels,
@@ -2067,7 +2079,8 @@ export function advanceSeason(
     contract: {
       ...contractForClubMove(career.contract,
         justTransferred || career.placement ? null : seasonClubMove(career.player.club, divisionOf(career), ladder)),
-      seasonsRemaining: career.contract.seasonsRemaining - 1,
+      // A deal signed this season starts to count next season (Q12): sign for three, play three.
+      seasonsRemaining: career.contract.seasonsRemaining - (career.contract.countsAfter === career.season ? 0 : 1),
     },
     ballonDorWins: career.ballonDorWins + (userWonBallonDor ? 1 : 0),
     // `squad` (season tallies reset, a year older) is set with the squads above.

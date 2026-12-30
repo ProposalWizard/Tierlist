@@ -291,7 +291,8 @@ export default function NegotiationScreen({
   function propose(value: number) {
     if (finished) return;
     if (!(value >= 1)) return;
-    const next = makeOffer(state, Math.max(1, Math.round(value)), Math.random);
+    // Keyed like the opening offer (N9): closing the game and asking for the same thing again gets the same answer.
+    const next = makeOffer(state, Math.max(1, Math.round(value)), openingKey ? openingRng(`${openingKey}|answer ${state.round + 1}`) : Math.random);
     setTyped(null);
     setState(next);
     setAmount(next.status === "negotiating" ? next.yourPosition : next.yourPosition);

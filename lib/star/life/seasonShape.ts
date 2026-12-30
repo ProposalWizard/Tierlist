@@ -19,7 +19,7 @@
  * A career with no real dates (no start year) reads the season by fraction instead.
  */
 import type { CareerState, LeagueTeam } from "../types";
-import { divisionOf, fixtureDate, matchweeksFor, relegationPlaces, type CareerDivision } from "../calendar";
+import { divisionOf, fixtureDate, matchweeksFor, relegationPlaces, sixClubPlayOffs, type CareerDivision } from "../calendar";
 import { autoPromotionPlaces } from "../playoffs";
 
 export const SEASON_PHASES = ["pre-season", "opening-day", "autumn", "christmas", "january", "run-in", "last-day", "over"] as const;
@@ -64,10 +64,10 @@ export function sortTable(league: LeagueTeam[]): LeagueTeam[] {
   return [...league].sort((a, b) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst) || b.goalsFor - a.goalsFor);
 }
 
-/** Play-off places after the automatic ones (none in the Premier League; North/South 2nd-7th). */
+/** Play-off places after the automatic ones (none in the Premier League; National League, North and South 2nd-7th). */
 export function playOffPlaces(d: CareerDivision): number {
   if (d === "premier") return 0;
-  if (d === "national_league_north" || d === "national_league_south") return 6;
+  if (sixClubPlayOffs(d)) return 6;
   return 4;
 }
 

@@ -1,5 +1,5 @@
 import type { CareerState, Fixture } from "./types";
-import { divisionOf } from "./calendar";
+import { divisionOf, type CareerDivision } from "./calendar";
 
 /**
  * RECORDS.
@@ -203,6 +203,9 @@ export function recordBeaten(c: CareerState, r: RecordDef): boolean {
   return r.progress(c) >= r.value;
 }
 
+/** Where your best season in a league is kept in `personalBests` (V25: leagueRecords.ts). */
+export const leagueBestKey = (division: CareerDivision, id: "goals" | "assists") => `${division}:${id}`;
+
 /**
  * Folds the season just finished into `personalBests`, taking the higher of
  * what was already locked in and what this season (or its best single match)
@@ -216,6 +219,10 @@ export function updatePersonalBests(c: CareerState): Record<string, number> {
     if (!r.seasonValue) continue;
     const v = r.seasonValue(c);
     if (v !== null) best[r.id] = Math.max(best[r.id] ?? 0, v);
+  }
+  for (const id of ["goals", "assists"] as const) {
+    const v = c.leagueSeasonStats?.[id] ?? 0, k = leagueBestKey(divisionOf(c), id);
+    if (v > (best[k] ?? 0)) best[k] = v;
   }
   return best;
 }

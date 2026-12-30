@@ -229,7 +229,7 @@ const RESUMABLE: StarPhase[] = [
 
 export interface SavedPhase {
   phase: StarPhase;
-  offerReason?: "form" | "star";
+  offerReason?: "form" | "star" | "league";
   /**
    * Whether the Ballon d'Or was won at the ceremony this phase follows.
    *
@@ -247,7 +247,7 @@ export interface SavedPhase {
  * player — see the note above `scoped()` for why this can no longer be
  * optional. Every call site knows which account (if any) it's acting for.
  */
-export function saveStarPhase(phase: StarPhase, scope: string, offerReason?: "form" | "star", wonBallonDor?: boolean) {
+export function saveStarPhase(phase: StarPhase, scope: string, offerReason?: "form" | "star" | "league", wonBallonDor?: boolean) {
   try {
     const key = scoped(PHASE_KEY, scope);
     if (!RESUMABLE.includes(phase)) { localStorage.removeItem(key); return; }
@@ -939,7 +939,7 @@ export function sanitizeSavedPhase(x: unknown): SavedPhase | null {
   const p = x as SavedPhase;
   if (typeof p.phase !== "string" || !RESUMABLE.includes(p.phase)) return null;
   const out: SavedPhase = { phase: p.phase };
-  if (p.offerReason === "form" || p.offerReason === "star") out.offerReason = p.offerReason;
+  if (p.offerReason === "form" || p.offerReason === "star" || p.offerReason === "league") out.offerReason = p.offerReason;
   if (typeof p.wonBallonDor === "boolean") out.wonBallonDor = p.wonBallonDor;
   return out;
 }

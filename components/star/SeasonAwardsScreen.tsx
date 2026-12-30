@@ -2,6 +2,7 @@
 import { useState } from "react";
 import TrophyImage from "./TrophyImage";
 import WorldPane from "./WorldPane";
+import SeasonChangesCard from "./SeasonChangesCard";
 import type { CareerState } from "@/lib/star/types";
 import { trophyWinners, type AwardWinner } from "@/lib/star/seasonAwards";
 import { kitsOf, labelInk } from "@/lib/star/kits";
@@ -252,6 +253,8 @@ function SeasonAwardsInner({ career, onContinue }: Props) {
             Season Awards
           </h1>
         </div>
+
+        <SeasonChangesCard career={career} />
 
         <div className="mt-4">
           <SectionLabel className="mb-1.5 text-amber-300/90">Trophies</SectionLabel>

@@ -150,7 +150,8 @@ async function squads(c: CareerState): Promise<CareerState> {
   return withLiveOpponents(c); // as the page does whenever the squads change
 }
 
-export async function robot(p: Profile, seed: number, seasons = 20, nation = "England", onSeason?: (c: CareerState, s: number) => void): Promise<Run> {
+export async function robot(p: Profile, seed: number, seasons = 20, nation = "England", onSeason?: (c: CareerState, s: number) => void,
+  /** The career as it stands when a season's last game is played, before the rollover. */ onEnd?: (c: CareerState, s: number) => void): Promise<Run> {
   const clubs = CLUBS[p.division];
   const player = { firstName: `Robot${seed}`, lastName: p.name, age: 17, skinTone: "light", club: clubs[(p.clubIndex + seed * 5) % clubs.length], clubBadge: null, position: "ST", nationality: nation, startYear: 2027 } as StarPlayer;
   let c = makeInitialCareer(player, [...clubs], p.division);
@@ -208,6 +209,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
       for (const k of TRAINED) if (c.skills[k] >= 100) run.maxed[k] ??= s;
     }
     // ── Season end, in the page's order ──
+    onEnd?.(c, s);
     const awarded = awardLeagueTrophyIfWon(c).career;
     let from: CareerState = { ...awarded, lastSeasonAwardStats: computeSeasonAwardStats(awarded) };
     const bdor = computeBallonDorShortlist(from).playerRank === 1;
@@ -246,5 +248,5 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
 /** A renewal with one right guess in the talks (+4%), three years, as ContractRenewal writes it. */
 function renew(c: CareerState, clubCame = false): CareerState {
   const wage = wageAfterCards(c, openingWage(c, clubCame), 1, false);
-  return { ...c, contract: { club: c.contract.club, ...renewalTerms(c, wage), seasonsRemaining: 3, signedSeason: c.season, ...offerClauses(c, wage, mulberry32(c.season * 71 + 13)) } };
+  return { ...c, contract: { club: c.contract.club, ...renewalTerms(c, wage), seasonsRemaining: 3, signedSeason: c.season, ...(clubCame ? { countsAfter: c.season } : {}), ...offerClauses(c, wage, mulberry32(c.season * 71 + 13)) } };
 }

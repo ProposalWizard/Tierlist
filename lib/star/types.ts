@@ -206,6 +206,8 @@ export interface Contract {
   releaseClause?: number;
   /** The season you last signed a new deal here: your club talks money once a season (lib/star/renewal.ts). */
   signedSeason?: number;
+  /** Signed during (or at the end of) this season: its years are counted from the season after (Q12). */
+  countsAfter?: number;
 }
 
 export interface SeasonStats {
@@ -1384,6 +1386,8 @@ export interface CareerState {
   transfers?: { season: number; from: string; to: string; fee: number; /** The wage at the club left (see TransferRecord, transfers.ts). */ fromWage?: number; window?: "january"; transferFee?: number }[];
   /** Hung up. The career is over and only the legacy screen remains. */
   retired?: boolean;
+  /** You chose to retire when this season ends (from 33; retirement.ts, R6). Undone any time before the season is over. */
+  retireAfter?: number;
   /** The last day (UTC, "2026-12-24") today's goal on Home paid its can (dailyGoal.ts). */
   dailyGoalDay?: string;
   /** The star level the Golden Pass has paid its cans up to (lib/star/gemShop.ts). Who owns the pass is never in the save. */
