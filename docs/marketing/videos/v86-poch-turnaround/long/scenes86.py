@@ -15,7 +15,7 @@ def _mu(skin, num, back, **k): return _p(RED_, (242, 242, 242), (24, 24, 28), sk
 def _aw(skin, num, back, **k): return _p(BLU, (242, 242, 242), BLU, skin, num, back, **k)
 LT, MD, DK = (226, 184, 152), (176, 126, 94), (112, 76, 56)
 F.KITS.update(
-    br=_mu(LT, "8", "BRUNO", beard=(50, 36, 26)), rash=_mu(MD, "10", "RASHFORD"), tiel=_mu(MD, "18", "TIELEMANS"), mount=_mu(LT, "7", "MOUNT", hair=(90, 64, 40)), dorgu=_mu(DK, "13", "DORGU"), mbeu=_mu(DK, "19", "MBEUMO"), lam=dict(_mu(LT, "31", "LAMMENS", hair=(120, 86, 50)), shirt=(222, 176, 50), shorts=(222, 176, 50), socks=(222, 176, 50), gloves=(244, 244, 244)),
+    br=_mu(LT, "8", "BRUNO", beard=(50, 36, 26)), rash=_mu(MD, "9", "RASHFORD"), tiel=_mu(MD, "18", "TIELEMANS"), mount=_mu(LT, "7", "MOUNT", hair=(90, 64, 40)), dorgu=_mu(DK, "13", "DORGU"), mbeu=_mu(DK, "19", "MBEUMO"), lam=dict(_mu(LT, "31", "LAMMENS", hair=(120, 86, 50)), shirt=(222, 176, 50), shorts=(222, 176, 50), socks=(222, 176, 50), gloves=(244, 244, 244)),
     u0=_mu(LT, "6", "UNITED"), u1=_mu(MD, "5", "UNITED"), u2=_mu(DK, "4", "UNITED"),
     abr=_aw(LT, "8", "BRUNO", beard=(50, 36, 26)), adorgu=_aw(DK, "13", "DORGU"), adalot=_aw(LT, "2", "DALOT"), amount=_aw(LT, "7", "MOUNT", hair=(90, 64, 40)), a0=_aw(LT, "6", "UNITED"), a1=_aw(MD, "5", "UNITED"), a2=_aw(DK, "4", "UNITED"),
     ars=_p((214, 24, 36), (244, 244, 246), (244, 244, 246), MD, "9", "ARSENAL", sleeve=(244, 244, 246)), ars2=_p((214, 24, 36), (244, 244, 246), (244, 244, 246), LT, "4", "ARSENAL", sleeve=(244, 244, 246)),
