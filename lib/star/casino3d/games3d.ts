@@ -208,11 +208,13 @@ export function buildGames(ctx: GamesCtx): Games3D {
 
   // ═══ BLACKJACK ══════════════════════════════════════════════════════════
   const backT = tex(cardBackCanvas());
-  const backM = std({ map: backT, roughness: 0.6 });
+  // toned down from pure white: under the table's lamp a shiny white card burned out and its suit faded (O39)
+  const cardMat = (map: any) => new THREE.MeshLambertMaterial({ map, color: "#aaa59c" });
+  const backM = cardMat(backT);
   const faceMs = new Map<string, any>();
   const faceM = (c: Card) => {
     const k = c.rank + c.suit;
-    if (!faceMs.has(k)) faceMs.set(k, std({ map: tex(cardFaceCanvas(c)), roughness: 0.6 }));
+    if (!faceMs.has(k)) faceMs.set(k, cardMat(tex(cardFaceCanvas(c))));
     return faceMs.get(k);
   };
   const CW = 0.125, CH = 0.175;

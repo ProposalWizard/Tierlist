@@ -2,7 +2,7 @@ import type { CareerState, LeagueTeam, LeagueSquad } from "./types";
 import { rateClub, squadRating, type RatingTier } from "./world/clubRating";
 import { finishWorld } from "./world";
 import { sortLeague, simulateFixtureScore, mulberry32 } from "./season";
-import { divisionOf, divisionRank, type CareerDivision } from "./calendar";
+import { divisionOf, divisionRank, sixClubPlayOffs, type CareerDivision } from "./calendar";
 import {
   PREMIER_LEAGUE_CLUBS, CHAMPIONSHIP_CLUBS,
   LEAGUE_ONE_CLUBS, LEAGUE_TWO_CLUBS, NATIONAL_LEAGUE_CLUBS,
@@ -370,6 +370,11 @@ export function resolveRegionalPlayOffs(
   };
 }
 
+/** The play-offs by this division's own real rule (P18: the National League is 2nd to 7th, as its regions are). */
+function playOffFor(division: CareerDivision, table: LeagueTeam[], strength: Map<string, number>, rng: () => number, auto: number) {
+  return sixClubPlayOffs(division) ? resolveRegionalPlayOffs(table, strength, rng) : resolvePlayOffs(table, strength, rng, auto);
+}
+
 // ── Self-healing: a division is always exactly the right size ──────────────
 
 const PREMIER_SIZE = PREMIER_LEAGUE_CLUBS.length;
@@ -665,7 +670,7 @@ export function resolveLadder(career: CareerState, rng: () => number): LadderOut
   const worldPromoted = (div: CareerDivision, count: number): string[] | null => {
     const t = worldSorted(div);
     if (!t) return null;
-    const po = resolvePlayOffs(t, strength, rng, count - 1);
+    const po = playOffFor(div, t, strength, rng, count - 1);
     if (po) worldPlayOffs.push({ division: div, result: po });
     const auto = t.slice(0, count - 1).map(x => x.name);
     return po ? [...auto, po.promoted] : t.slice(0, count).map(x => x.name);
@@ -697,7 +702,7 @@ export function resolveLadder(career: CareerState, rng: () => number): LadderOut
       // result is the truth and must not be re-rolled here. Everybody
       // else's is simulated as normal.
       const played = career.playOffState?.promoted;
-      playOffs = played ? null : resolvePlayOffs(career.league, strength, rng, count - 1);
+      playOffs = played ? null : playOffFor(division, career.league, strength, rng, count - 1);
       const auto = names.slice(0, count - 1);
       const last = played ?? playOffs?.promoted;
       promoted = last ? [...auto, last] : auto;
@@ -717,7 +722,7 @@ export function resolveLadder(career: CareerState, rng: () => number): LadderOut
   //
   // Four down, two up from each region. Same rule as every boundary above:
   // the division you played is decided by its real table (and, in a region,
-  // by its real play-offs — 2nd to 5th, one place, see playoffs.ts); every
+  // by its real play-offs — 2nd to 7th, one place, see playoffs.ts); every
   // other is a weighted draw.
   const playingNationalLeague = division === "national_league";
   const relegatedFromNationalLeague = playingNationalLeague

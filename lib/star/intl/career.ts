@@ -38,7 +38,7 @@
 import type { CareerState, Fixture, MatchStats, SquadPlayer, LeaguePlayer, Trophy, Competition } from "../types";
 import { worldAt } from "./replay";
 import { type World, type WorldMatch, type WorldInputs, type CompKind } from "./world";
-import { nationFor, rankingStrength } from "./nations";
+import { nationFor, rankOf, rankingStrength } from "./nations";
 import { windowFor, type WindowKind } from "./windows";
 import { winnerOf, loserOf, played, rngFor, table } from "./engine";
 import {
@@ -268,10 +268,20 @@ export function managerAfterClubMatch(career: CareerState, rating: number | null
   return { ...career, intl: { ...s, manager: Math.round(clamp100(bar) * 10) / 10 } };
 }
 
+/** The nations ranked this high pick nobody below League One (P16: England called up National League players). */
+export const BIG_NATION_RANK = 30;
+const BIG_NATION_FROM: CareerDivision[] = ["premier", "championship", "league_one"];
+
+/** Your league is too low for your country's squad, however well you play in it. A smaller nation looks anywhere. */
+export function leagueTooLow(career: CareerState): boolean {
+  return rankOf(intlOf(career).nation) <= BIG_NATION_RANK && !BIG_NATION_FROM.includes(divisionOf(career));
+}
+
 /** One plain line for Relations and the call-up screen. */
 export function managerLine(career: CareerState): string {
   const s = intlOf(career);
   const n = s.nation;
+  if (leagueTooLow(career)) return `${n}'s manager only picks men from League One and up.`;
   if (s.manager >= SURE_START) return `${n}'s manager writes you down first, then the other ten.`;
   if (s.manager >= START_AT) return `${n}'s manager has you down to start.`;
   if (s.manager >= SQUAD_AT) return `${n}'s manager has you in his squad. For now.`;
@@ -440,7 +450,7 @@ export interface IntlDecision {
 }
 
 export function callUpChanceFor(career: CareerState, period?: Period): number {
-  if (career.injury) return 0;
+  if (career.injury || leagueTooLow(career)) return 0;
   const s = intlOf(career);
   // In the squads before a tournament: the men in the last squads go.
   const lastCalled = Object.values(s.periods).slice(-3).filter((p) => p.called).length;
@@ -457,6 +467,7 @@ export function decide(career: CareerState, period: Period): IntlDecision {
   const starter = s.manager >= START_AT;
   const reason = career.injury ? "You're injured, so he's left you out."
     : called ? (starter ? "You're one of the first names he writes down." : "You're in the squad. Now get in the team.")
+    : leagueTooLow(career) ? `${s.nation} only pick men from League One and up.`
     : s.manager < 15 ? `${s.nation}'s manager isn't looking at you yet.`
     : "Close. Not this time. Keep playing like that.";
   return { period, nation: s.nation, called, chance, starter, reason, manager: s.manager, line: managerLine(career) };

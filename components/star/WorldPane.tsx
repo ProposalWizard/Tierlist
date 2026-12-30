@@ -14,7 +14,7 @@ import { leadersFor } from "@/lib/star/intl/editionLeaders";
 import { intlCompetitions, intlCompView, intlCompScorers, fullRanking } from "@/lib/star/intl/compView";
 import { cupScorers } from "@/lib/star/world/cupScorers";
 import { ownEuroScorers } from "@/lib/star/world/ownEuroScorers";
-import { intlOf, worldOf as intlWorldOf } from "@/lib/star/intl/career";
+import { dutyNow, intlOf, worldOf as intlWorldOf } from "@/lib/star/intl/career";
 import { seasonQualifiers } from "@/lib/star/qualification";
 import type { CompKind } from "@/lib/star/intl/world";
 import { topOf, ownLeagueTop, type ScorerRow } from "@/lib/star/world/summary";
@@ -77,7 +77,7 @@ const LINES: Record<CareerDivision, { up: number; po?: [number, number]; down: n
   championship: { up: 2, po: [3, 6], down: 3 },
   league_one: { up: 2, po: [3, 6], down: 4 },
   league_two: { up: 3, po: [4, 7], down: 2 },
-  national_league: { up: 1, po: [2, 5], down: 4 },
+  national_league: { up: 1, po: [2, 7], down: 4 },
   national_league_north: { up: 1, po: [2, 7], down: 4 },
   national_league_south: { up: 1, po: [2, 7], down: 4 },
 };
@@ -109,7 +109,10 @@ function NowPane({ career, final, onLast }: { career: CareerState; final: boolea
   const { glow } = useClubTheme(career);
   const world = useMemo<WorldState>(() => (final || !nextFixtureFor(career) ? finishWorld(career) : worldOf(career)), [career, final]);
   const yours = divisionOf(career);
-  const [key, setKey] = useState<string>(yours);
+  // Away with your country: it opens on the tournament, or on your nation in a break, your club's league is one Change away (P12, 30 Dec 2026).
+  const [key, setKey] = useState<string>(() => {
+    try { const d = final ? null : dutyNow(career); return !d ? yours : d.period.kind === "tournament" && d.period.comp ? `intl:${d.period.comp}` : "nation"; } catch { return yours; }
+  });
   const [choosing, setChoosing] = useState(false);
   const nation = useMemo(() => { try { return intlOf(career).nation; } catch { return null; } }, [career]);
   const intl = useMemo<Comp[]>(() => {
@@ -216,7 +219,7 @@ function Table({ rows, glow, you, zone }: { rows: LeagueTeam[]; glow: string; yo
         const z = zone?.(i + 1, rows.length) ?? null;
         const isYou = t.name === you;
         return (
-          <div key={t.name} className={`relative grid ${COLS} items-center py-1.5 text-[11px] font-bold text-white ${isYou ? "rounded-md" : i % 2 === 0 ? "bg-white/[0.035]" : ""}`} style={isYou ? youRowStyle(glow) : undefined}>
+          <div key={t.name} data-inked={isYou || undefined} className={`relative grid ${COLS} items-center py-1.5 text-[11px] font-bold text-white ${isYou ? "rounded-md" : i % 2 === 0 ? "bg-white/[0.035]" : ""}`} style={isYou ? youRowStyle(glow) : undefined}>
             {z && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: z }} />}
             <div className="text-center font-black">{i + 1}</div>
             <div className="flex min-w-0 items-center gap-1.5"><ClubBadge club={t.name} size={15} /><span className="truncate">{shortClub(t.name)}</span></div>

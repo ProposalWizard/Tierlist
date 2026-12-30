@@ -47,7 +47,7 @@ export function SegTabs<T extends string>({ tabs, value, onChange, small = false
     // The phone's League app is ~200 px wide: equal fifths cut "Fixtures"
     // off, so each tab takes the width its word needs and is lit itself.
     return (
-      <div className={`flex gap-0.5 rounded-xl bg-black/30 p-1 ${className}`} style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
+      <div data-seg-tabs className={`flex gap-0.5 rounded-xl bg-black/30 p-1 ${className}`} style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
         {tabs.map(([t, label]) => (
           <button
             key={t}
@@ -63,7 +63,7 @@ export function SegTabs<T extends string>({ tabs, value, onChange, small = false
     );
   }
   return (
-    <div className={`relative grid rounded-xl bg-black/30 p-1 ${className}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
+    <div data-seg-tabs className={`relative grid rounded-xl bg-black/30 p-1 ${className}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
       {/* The lit tab sits on the one you pick. */}
       <div
         aria-hidden

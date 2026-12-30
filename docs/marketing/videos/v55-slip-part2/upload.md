@@ -4,6 +4,14 @@ Written 17 Dec 2026 with the `youtube-upload-copy` skill; description, chapters 
 Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.1.mp4` (guide voice, 3:37; v6's picture with sound effects; v6 itself has voice and music only). When Harry records, the
 chapter times below change: `long/drop_in.py` prints the new ones (or `python3 long/chapters55.py`).
 
+## IN USE from 30 Dec 2026 (the words below this section are the older version)
+Harry, 30 Dec: "match Cunha vid thumb and title". The exact words are in the hub on long 008.
+- Title: Why Does Bellingham Always Fall Over? (It's On Purpose)
+- OUT: Wed 30 Dec 2026, 15:16, https://www.youtube.com/watch?v=wyv8XCOmicI
+- Thumbnail: `.recordings/thumbs/v55-slip-part2/recommended-3/1_the-bellingham-fall.png` (`thumbs/round5_cunha_match.py`, same builder as the Cunha one)
+- Turned down: WHO, ME? / red card / AGAIN?, and "Is Bellingham A Diver, Or Just That Good?"
+- Tags lead with what people type: "bellingham dive", "dive or not", "dive red card". Never "cheating" in the title or tags (his private life).
+
 ## Title research (from `saturation.md`, 293 niche videos, 14 Dec)
 - Words the winners use: the player's name first; "floor", "fall", "dive", "on purpose", "explained"; a question or a short claim.
 - The exact search ("Bellingham always on the floor") has no long video. The 7 recent "floor" videos are all the Alavés red card.

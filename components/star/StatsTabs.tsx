@@ -17,17 +17,19 @@
  *                cabinet, goals and assists by season, per club, one
  *                International row. Sharpness, energy, fame, standing, the
  *                board, the manager, boots and skills are not on this page.
- *   Records      your bests open; real-world records and Hall of Fame folded.
+ *   Records      your league's records and your bests open; real-world records and Hall of Fame folded.
  *   Achievements the whole list, rarity only (no XP), no box of its own.
  *   Contract     on paper, like the one you signed.
  *
  * Numbers come from lib/star/careerOverview.ts and careerRecords.ts.
  */
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { careerOverview } from "@/lib/star/careerOverview";
 import { rivalGoalsNow, rivalSurname } from "@/lib/star/goldenRival";
 import { RECORDS } from "@/lib/star/records";
+import { loadLeagueRecords, type LeagueRecord } from "@/lib/star/leagueRecords";
+import { divisionOf, leagueNameFor } from "@/lib/star/calendar";
 import { hallChases, amount, surnameOf, type HallRecord } from "@/lib/star/hallRecords";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsOf } from "@/lib/star/kits";
@@ -66,7 +68,7 @@ type View = (typeof VIEWS)[number]["id"];
 let lastView: View = "stats";
 
 interface StatsTabsProps {
-  career: CareerState; onRenew: () => void;
+  career: CareerState; onRenew: () => void; onRetireAfter?: (season: number | null) => void;
   /** Open on this tab. Otherwise the last one. */
   startView?: View;
   /** Your own retired careers' records (lib/star/hallRecords.ts). */
@@ -80,7 +82,7 @@ export default function StatsTabs(props: StatsTabsProps) {
   return wearsOld("stats") ? <StatsTabsOld {...props} /> : <StatsTabsNew {...props} />;
 }
 
-function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop }: StatsTabsProps) {
+function StatsTabsNew({ career, onRenew, onRetireAfter, hallRecords, startView, achievementsTop }: StatsTabsProps) {
   const [view, setViewState] = useState<View>(startView ?? lastView);
   const setView = (v: View) => { lastView = v; setViewState(v); };
   const { glow } = useClubTheme(career);
@@ -99,7 +101,7 @@ function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop
         {shown === "stats" && <StatsTab career={career} glow={glow} />}
         {shown === "records" && <Records career={career} glow={glow} hallRecords={hallRecords} />}
         {shown === "achievements" && <AchievementList career={career} top={achievementsTop} />}
-        {shown === "contract" && <ContractPaper career={career} onRenew={onRenew} />}
+        {shown === "contract" && <ContractPaper career={career} onRenew={onRenew} onRetireAfter={onRetireAfter} />}
         {shown === "goals" && goalsOn && <CareerGoalsGallery career={career} />}
       </RiseIn>
     </div>
@@ -153,7 +155,7 @@ function SeasonPanel({ career, glow }: { career: CareerState; glow: string }) {
   ];
   return (
     <ClubCard glow={glow} className="flex flex-1 flex-col overflow-hidden" data-season-panel>
-      <div className="grid grid-cols-[1fr_38px_40px] items-end gap-1 border-b border-white/10 bg-black/20 px-2.5 py-1.5 text-[8.5px] font-black uppercase tracking-wider">
+      <div className="grid grid-cols-[1fr_38px_40px] items-end gap-1 border-b border-white/10 bg-black/20 px-2.5 py-1.5 text-[9px] font-black uppercase tracking-tight">
         <span className="text-amber-300">Season</span>
         <span className="text-center text-white/60">Now</span>
         <span className="text-center text-white/85">Career</span>
@@ -348,6 +350,44 @@ function HallRecordsCard({ career, glow, book }: { career: CareerState; glow: st
   );
 }
 
+/** The records of the league you play in (V25, 30 Dec 2026). The Premier League has its own list below. */
+function LeagueRecordsCard({ career, glow }: { career: CareerState; glow: string }) {
+  const [list, setList] = useState<LeagueRecord[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadLeagueRecords(career).then((l) => { if (live) setList(l); }).catch(() => {});
+    return () => { live = false; };
+  }, [career]);
+  if (divisionOf(career) === "premier") return null;
+  return (
+    <Fold id="league" glow={glow} title={`${leagueNameFor(divisionOf(career))} records`} startOpen>
+      {list.map(({ id, label, holder, now, best }) => {
+        const yours = !!holder && best >= holder.n;
+        return (
+          <div key={id} data-league-record={id} className="border-t border-white/5 py-1.5 first:border-t-0">
+            <div className="flex items-center gap-2">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.04] text-[15px] ring-1 ring-white/10">{id === "goals" ? "⚽" : "🎯"}</span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-black text-white">{label}</div>
+                <div className={`truncate text-[11px] font-bold ${yours ? "text-emerald-300" : "text-white/65"}`}>
+                  {!holder ? "Not set yet. This season sets it." : yours ? "Yours" : `${holder.name}, ${short(holder.club)}, ${holder.season}`}
+                </div>
+              </div>
+              <div className={`shrink-0 text-[17px] font-black tabular-nums ${yours ? "text-emerald-300" : "text-yellow-200"}`}>{!holder ? "—" : yours ? best : holder.n}</div>
+            </div>
+            {holder && !yours && (
+              <div className="mt-1 flex items-center gap-2 pl-9">
+                <StatBar value={Math.max(3, Math.min(100, Math.round((now / holder.n) * 100)))} colors={["#f59e0b", "#fde047"]} className="h-1.5 flex-1" sheen={false} />
+                <span className="shrink-0 text-[11px] font-black tabular-nums text-white/75">this season {now}</span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </Fold>
+  );
+}
+
 function Records({ career, glow, hallRecords }: { career: CareerState; glow: string; hallRecords?: HallRecord[] }) {
   const b = career.careerBests ?? {};
   const s = (n: number) => `Season ${seasonLabel(career, n)}`;
@@ -355,6 +395,7 @@ function Records({ career, glow, hallRecords }: { career: CareerState; glow: str
   const beaten = RECORDS.filter((r) => r.progress(career) >= r.value).length;
   return (
     <>
+      <LeagueRecordsCard career={career} glow={glow} />
       {/* Open to start, folds away on a tap (Mikey, 23 Oct 2026). */}
       <Fold id="bests" glow={glow} title="Your bests" startOpen>
         {fresh && <div className="mb-1.5 text-[10px] font-bold text-white/55">Furthest goal/assist and match bests start counting from now on this save.</div>}

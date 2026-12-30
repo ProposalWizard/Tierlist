@@ -38,11 +38,11 @@ def prj(f):
         for p in sorted(glob.glob(WK+'/'+FRD+'/prj_*.json'),key=os.path.getmtime): PR.update(json.load(open(p)))
     return PR.get(str(f))
 def row(q,lead):
-    n=C.NAME[q];im=Image.new('RGBA',(372,72));d=ImageDraw.Draw(im);d.rounded_rectangle([4,4,364,64],15,fill=(255,206,58,248) if lead else (13,16,34,222));im.alpha_composite(Q.badge(n,50),(76,9));f=PX(29);f=PX(int(29*min(1,205/f.getlength(n))));d.text((138,35),n,font=f,fill=(16,18,34,255) if lead else (255,255,255,255),anchor='lm');return spr(im)
+    n=C.NAME[q];im=Image.new('RGBA',(372,72));d=ImageDraw.Draw(im);d.rounded_rectangle([4,4,364,64],15,fill=((214,24,40,250) if C.DOWN else (255,206,58,248)) if lead else (13,16,34,222));im.alpha_composite(Q.badge(n,50),(76,9));f=PX(29);f=PX(int(29*min(1,205/f.getlength(n))));d.text((138,35),n,font=f,fill=(16,18,34,255) if lead and not C.DOWN else (255,255,255,255),anchor='lm');return spr(im)
 def tag(q,lead):
-    n=C.NAME[q];f=PX(30);w=int(f.getlength(n))+44;im=Image.new('RGBA',(w+8,76));d=ImageDraw.Draw(im);c=(255,206,58,255) if lead else (255,255,255,255);d.polygon([(w/2-10,50),(w/2+18,50),(w/2+4,70)],fill=c);d.rounded_rectangle([4,4,w+4,54],14,fill=c);d.text((w/2+4,30),n,font=f,fill=(14,18,36,255),anchor='mm');return spr(im)
+    n=C.NAME[q];f=PX(30);w=int(f.getlength(n))+44;im=Image.new('RGBA',(w+8,76));d=ImageDraw.Draw(im);c=((226,30,46,255) if C.DOWN else (255,206,58,255)) if lead else (255,255,255,255);d.polygon([(w/2-10,50),(w/2+18,50),(w/2+4,70)],fill=c);d.rounded_rectangle([4,4,w+4,54],14,fill=c);d.text((w/2+4,30),n,font=f,fill=(255,255,255,255) if lead and C.DOWN else (14,18,36,255),anchor='mm');return spr(im)
 def header():
-    im=Image.new('RGBA',(X,190));f=Q.TT(56);ls=['Marble race: who wins','the Premier League? 🏆'];m=Image.new('L',im.size);d=ImageDraw.Draw(m);R=[];ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);h=76
+    im=Image.new('RGBA',(X,190));f=Q.TT(56);ls=['Marble race: who wins','the Premier League? 🏆'] if not C.DOWN else ['Marble race: first one','home gets relegated 📉'];m=Image.new('L',im.size);d=ImageDraw.Draw(m);R=[];ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);h=76
     for i,t in enumerate(ls): em=t[-1] if ord(t[-1])>0x2600 else '';t=t[:-1].rstrip() if em else t;w=f.getlength(t)+(72 if em else 0);R.append((t,em,w));d.rounded_rectangle((540-w/2-24,8+i*74,540+w/2+24,8+i*74+h),17,fill=255)
     m=m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:max(0,min(255,int((v-128)*6+128))));im=Image.new('RGBA',im.size,(255,255,255,0));im.putalpha(m);d=ImageDraw.Draw(im)
     for i,(t,em,w) in enumerate(R):
@@ -67,16 +67,20 @@ def photo(w):
     t=cached('pf',lambda:Q.txt('PHOTO FINISH',AN(120),(16,18,34,255),(255,255,255,255),pad=(34,4)));put(i,t,540-t[1].shape[1]/2,270)
     if w<PR_: t=cached(('pw',int(w*3)%3),lambda:Q.txt('CHECKING'+'.'*(1+int(w*3)%3),AN(64),(255,206,58,255),(13,16,34,235),pad=(30,4)));put(i,t,540-t[1].shape[1]/2,1330)
     else:
-        for n_,(tx,bg,fg,dy) in enumerate(((f'1ST  {C.CAST[0]}',(214,24,40,255),(255,255,255,255),-1),(f'2ND  {C.CAST[1]}',(255,255,255,255),(16,18,34,255),1))):
+        for n_,(tx,bg,fg,dy) in enumerate(((f'{"DOWN" if C.DOWN else "1ST"}  {C.CAST[0]}',(214,24,40,255),(255,255,255,255),-1),(f'{"SAFE" if C.DOWN else "2ND"}  {C.CAST[1]}',(255,255,255,255),(16,18,34,255),1))):
             x,y=T(*(A_,B_)[n_][:2]);t=cached(('pr',n_),lambda:Q.txt(tx,AN(66),fg,bg,pad=(26,4)));h,wd=t[1].shape[:2];put(i,t,min(X-wd-30,max(30,x-wd/2)),y-A_[2]*z-h-14 if dy<0 else y+A_[2]*z+10,k)
         t=cached('pg',lambda:Q.txt(f'BY {round(GAPP()*100)}% OF A MARBLE',AN(60),(16,18,34,255),(255,206,58,255),pad=(28,4)));put(i,t,540-t[1].shape[1]/2,1400,k)
     if w<.16: i=cv2.addWeighted(i,w/.16,np.full_like(i,255),1-w/.16,0)
     return i
+def rain(i,f):
+    g=np.random.default_rng(f*7+3);L=np.zeros((Y//2,X//2),np.uint8)
+    for x,y,n,b in zip(g.uniform(-40,X/2,150),g.uniform(-80,Y/2,150),g.uniform(18,52,150),g.uniform(60,170,150)): cv2.line(L,(int(x),int(y)),(int(x+n*.16),int(y+n)),int(b),1,cv2.LINE_AA)
+    return cv2.add(i,np.repeat((cv2.resize(L,(X,Y))*.42).astype(np.uint8)[...,None],3,2))
 def picture(u):
     return live(u) if u<=FV else photo((u-FV-1)/FPS) if u<=FV+FP else live(u-FP)
 def live(f):
     v=f/FPS;i=cv2.imread(f'{WK}/{FRD}/{f:05d}.jpg')
-    i=cv2.resize(i,(X,Y),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);b=cv2.GaussianBlur(i,(0,0),1.5);i=np.clip(i+(i-b)*.5,0,255);i=np.clip((i-128)*1.05+132,0,255).astype(np.uint8)
+    i=cv2.resize(i,(X,Y),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);b=cv2.GaussianBlur(i,(0,0),1.5);i=np.clip(i+(i-b)*.5,0,255);i=np.clip((i-128)*1.05+132,0,255).astype(np.uint8);i=rain(i,f) if C.DOWN else i
     pj=prj(f);r=np.argsort(POS[f]);HE=7.0;end=v>C.VEND
     if pj and v>.9 and not end:   # who the front two are, right above their marbles
         for k in(1,0):
@@ -86,7 +90,7 @@ def live(f):
     if a>0: put(i,cached('hd',header),0,250,a)
     if v>HE+.15 and v<=C.VEND:
         aa=min(1,(v-HE-.15)/.3)
-        for k in range(5): p=cached(('pl',k),lambda k=k:Q.txt(str(k+1),AN(38),(255,255,255,255),stroke=5));put(i,p,66-p[1].shape[1]/2,270+k*66,aa)
+        for k in range(5): p=cached(('pl',k),lambda k=k:Q.txt(str(20-k if C.DOWN else k+1),AN(38),(255,255,255,255),stroke=5));put(i,p,66-p[1].shape[1]/2,270+k*66,aa)
         for q in sorted(range(20),key=lambda q:-POS[f][q]):
             y=POS[f][q]
             if y<4.6: put(i,cached(('row',q,y<.5),lambda:row(q,y<.5)),92,272+y*66,aa*min(1,max(0,(4.6-y)/.4)))
@@ -96,7 +100,7 @@ def live(f):
     lg=cached('lg',Q.logo);put(i,lg,540-lg[1].shape[1]/2,1560)
     w=v-C.VEND
     if w>.03:
-        for q,(tx,y,fn,cl,bg,dl) in enumerate(((C.CAST[0],345,AN(160),(255,255,255,255),None,.05),('WIN THE LEAGUE',508,AN(96),(16,18,34,255),(255,206,58,255),.20),('WHO DID YOU HAVE?',1430,PX(46),(255,255,255,255),(214,24,40,255),1.0))):
+        for q,(tx,y,fn,cl,bg,dl) in enumerate(((C.CAST[0],345,AN(160),(255,255,255,255),None,.05),('RELEGATED' if C.DOWN else 'WIN THE LEAGUE',508,AN(96),(255,255,255,255) if C.DOWN else (16,18,34,255),(214,24,40,255) if C.DOWN else (255,206,58,255),.20),('WHO GOES DOWN WITH THEM?' if C.DOWN else 'WHO DID YOU HAVE?',1430,PX(46),(255,255,255,255),(214,24,40,255),1.0))):
             if w>dl: h=min(1,(w-dl)/.18);p=cached(('e',q),lambda:Q.txt(tx,fn,cl,bg,pad=(34,6),stroke=0 if bg else 9));put(i,p,540-p[1].shape[1]/2,y-p[1].shape[0]/2+20*(1-h)**2,h)
     return i
 # ------------------------------------------------------------------ sound
@@ -139,7 +143,8 @@ def sound():
     def wh(d,f=2850): x=tt(d);tr=.5+.5*np.sign(np.sin(2*np.pi*31*x));p=2*np.pi*np.cumsum(f+90*np.sin(2*np.pi*31*x))/SR;return (np.sin(p)+.3*np.sin(2*p)+.1*rg.normal(0,1,len(x)))*(.35+.65*tr)*np.minimum(1,x/.01)*np.minimum(1,(d-x)/.03)
     sl=load(FO+'gate_slam.mp3');sl/=np.abs(sl).max();put_(E,wh(.38),ko-.10,.17);put_(E,sl,ko,.45);put_(E,wh(.25),C.vt(C.HARR)-2.4,.13);put_(E,wh(.5),C.vt(C.HARR)-2.05,.13);put_(E,wh(.38),ho-.12,.17);put_(E,sl,ho,.5)
     for i,d in enumerate((.18,.18,.6)): put_(E,wh(d),ve+PH+.1+i*.30,.10)
-    put_(M,Z.chant(C.CAST[0],TOT-(ve+PR_)-.05),ve+PR_,1.9)      # the winners sing
+    put_(M,Z.chant('DOWN' if C.DOWN else C.CAST[0],TOT-(ve+PR_)-.05),ve+PR_,1.9)      # the winners sing
+    if C.DOWN: rn=load(Q.REPO+'/public/mind-the-window/sound/street/rain.mp3');rn=np.tile(rn,(1+N//max(1,len(rn)),1))[:N];A[:N]+=rn/max(1e-6,np.abs(rn).max())*.05
     x=tt(1.2);put_(E,np.sin(2*np.pi*np.cumsum(46+130*np.exp(-x*30))/SR)*np.exp(-x*4.5),ve+PR_,.9)
     x=tt(.09);sh=rg.normal(0,1,len(x))*(np.exp(-x*160)+.8*np.exp(-((x-.045)/.006)**2));put_(E,bp(sh,900,7000),ve+.01,1.1)      # the shutter
     for q in range(4): x=tt(.35);th=np.sin(2*np.pi*np.cumsum(48+90*np.exp(-x*32))/SR)*np.exp(-x*10);put_(E,th,ve+.30+q*.38,.42);put_(E,th,ve+.42+q*.38,.24)      # a heartbeat while they look at it

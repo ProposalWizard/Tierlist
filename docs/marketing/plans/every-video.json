@@ -4,13 +4,13 @@
     {
       "id": "v55-slip-part2",
       "img": "bell",
-      "date": "The day your voice is in",
-      "title": "Why Is Bellingham Always On The Floor?",
+      "date": "Wed 30 Dec, 15:16",
+      "title": "Why Does Bellingham Always Fall Over? (It's On Purpose)",
       "len": "3:37 long, plus a short",
-      "state": "ready",
-      "stateText": "Finished. Waiting for your voice.",
-      "you": "20 min",
-      "youDo": "Read 38 lines off the teleprompter. No camera.",
+      "state": "paste",
+      "stateText": "Out on YouTube.",
+      "you": "Done",
+      "youDo": "Nothing left to film.",
       "open": "He shoots, he goes down, and the question is on screen from the first frame. The red card at 0:13. Then your line: \"So is it cheating, or the reason he's one of the best players in the world?\"",
       "beats": [
         [
@@ -50,7 +50,7 @@
           "https://f.io/4-z83W5M"
         ]
       ],
-      "nextDo": "It only needs your voice: 38 lines, about 20 minutes.",
+      "nextDo": "Read the click rate at 1,000 impressions. Under 3% = new thumbnail.",
       "sheet": "all-bell",
       "sheetNote": "The three for YouTube to test against each other. The top one goes first.",
       "short": "Already cut: 40 seconds, the same argument, and it ends by asking if he is cheating."

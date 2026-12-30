@@ -141,8 +141,9 @@ export function HelpDot({ text, className = "" }: { text: string; className?: st
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="What is this?"
+        data-help-dot
         aria-expanded={open}
-        className="kib-press grid h-[22px] w-[22px] place-items-center text-[13px] font-black leading-none text-white"
+        className="kib-press relative grid h-[22px] w-[22px] place-items-center text-[13px] font-black leading-none text-white"
         style={{ background: open ? "rgba(251,191,36,.9)" : "rgba(255,255,255,.14)", color: open ? "#111827" : "#fff", borderRadius: 2, boxShadow: "inset 0 0 0 1px var(--sk-edge, rgba(255,255,255,.3))" }}
       >
         ?

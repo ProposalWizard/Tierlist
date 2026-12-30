@@ -92,7 +92,7 @@ export function LeagueDropdown({ career, glow, onOpen }: { career: CareerState; 
   // Open, "Full table" sits in the bar between the league and your position,
   // and the rows below carry no second copy of the name or the position.
   return (
-    <div className="relative z-20" style={open ? { background: "rgb(4,16,10)", boxShadow: "0 8px 18px rgba(0,0,0,.5)" } : undefined}>
+    <div data-inked className="relative z-20" style={open ? { background: "rgb(4,16,10)", boxShadow: "0 8px 18px rgba(0,0,0,.5)" } : undefined}>
       <div
         role="button"
         tabIndex={0}

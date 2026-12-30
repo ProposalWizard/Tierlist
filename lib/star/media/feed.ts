@@ -199,8 +199,10 @@ export function generateForInternational(
     { id: `intl-${result}`, subject: { kind: "club", name: nation }, baseImportance: 56, tags: ["international", "stat", "opinion"],
       facts: { ...shared, result }, window: "instant" },
   ];
-  // The summer tournament won (tournament.ts sets yourExit on the final).
-  if (fixture.round === "Final" && after.tournament?.season === after.season && after.tournament.yourExit === "Winners") {
+  // A tournament won with your country: the old summer tournament says so itself, the international world by the trophy
+  // it gives (it never reached the phone before: P12, 30 Dec 2026).
+  const wonIt = (after.trophies ?? []).length > (before.trophies ?? []).length && after.trophies[after.trophies.length - 1].club === nation;
+  if (wonIt || (fixture.round === "Final" && after.tournament?.season === after.season && after.tournament.yourExit === "Winners")) {
     events.push({ id: "intl-trophy", subject: { kind: "club", name: nation }, baseImportance: 100, tags: ["international", "trophy"],
       facts: { ...shared, tournament: fixture.competition ?? "tournament" }, window: "instant" });
   }

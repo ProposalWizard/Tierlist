@@ -75,7 +75,7 @@ import { clampBoom, type V3 } from "./camera";
 import { withMeshopt } from "../three3d/meshopt";
 import { addClips, ClipPlayer, loadAnims3d, withMocapOwn } from "../three3d/footballAnims";
 import {
-  carpetCanvas, panelCanvas, feltCanvas, layoutCanvas, slotScreenCanvas, marqueeCanvas,
+  carpetCanvas, panelCanvas, blackjackFeltCanvas, layoutCanvas, slotScreenCanvas, marqueeCanvas,
   oddsBoardCanvas, drawRaceScreen, goalieScreenCanvas,
 } from "./textures";
 import {
@@ -442,14 +442,13 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     bg.add(g);
     bg.userData.table = g;
     add(new THREE.CylinderGeometry(BJ.r, BJ.r, 0.14, 40, 1, false, -Math.PI / 2, Math.PI), darkWoodM, 0, 0.8, 0, g);
-    const feltLines = ["", "", "", "WINS PAY 1 TO 1", "Dealer stands on 17"];
     if (mats) {
       // New: the house felt, lit, with the printed lines on a clear layer over it
       const fg = new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI);
       metresUV(fg, 2 * (BJ.r - 0.12), 2 * (BJ.r - 0.12));
       add(fg, mats.felt({ colour: "#11703d" }), 0, 0.875, 0, g, -Math.PI / 2);
-      add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), mat("#ffffff", { map: canvasTex(feltCanvas(feltLines, 512, 256, false)), roughness: 0.95, transparent: true, depthWrite: false }), 0, 0.879, 0, g, -Math.PI / 2);
-    } else add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), basic(canvasTex(feltCanvas(feltLines)), { toneMapped: true }), 0, 0.875, 0, g, -Math.PI / 2);
+      add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), mat("#ffffff", { map: canvasTex(blackjackFeltCanvas(false)), roughness: 0.95, transparent: true, depthWrite: false }), 0, 0.879, 0, g, -Math.PI / 2);
+    } else add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), basic(canvasTex(blackjackFeltCanvas()), { toneMapped: true }), 0, 0.875, 0, g, -Math.PI / 2);
     box(BJ.r * 2, 0.16, 0.12, darkWoodM, 0, 0.8, -0.04, g);
     add(new THREE.CylinderGeometry(0.45, 0.6, 0.75, 20), darkWoodM, 0, 0.375, 0.5, g);
     // the dealer's chip rack and the card shoe
