@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — the Hall of Fame: no painted ball (Harry)
+- **"This dead 2d golden ball has to go, the whole hall of fame could look way better - need options".** A trophy on a
+  player's page is a picture of our own 3D trophy with real light on it, never a flat drawing. Three looks wait for his
+  pick on `/star-hall-dev` (FACT-UI-072).
+- (inferred, waiting for his pick) An empty Hall shows the career being played now, unlit, with one line on what turns
+  the light on. Never question marks.
+
 ### 30 Dec 2026 — the kick-ups loading screen is gone (Harry)
 - **"this loading screen with the kick ups has to go aswell."** Every 3D place now loads behind a still of itself, its
   name low left and the small ring (RUL-UI-023). No ball, no counter, no "Tap as it lands". The still never moves
