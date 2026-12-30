@@ -41,7 +41,8 @@ export const BALL_TYPES: readonly BallType[] = [
 export const SLOW_AT_BOTTOM = 1.33;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Its flight from `from` to `spot`, reaching you `endZ` m up (absent: the type's own height). `level`: 0 the bottom of the ladder … 1 the Premier League. */
-export function flightOf(b: BallType, from: P2, spot: P2, level = 1, endZ = b.arc[b.arc.length - 1].z, minS = 0): CrossPath {
+export function flightOf(b: BallType, from0: P2, spot0: P2, level = 1, endZ = b.arc[b.arc.length - 1].z, minS = 0): CrossPath {
+  const from = { x: from0.x, y: from0.y }, spot = { x: spot0.x, y: spot0.y }; // (copies: the build-up moves the match's own ball about while this runs)
   const durS = Math.max(minS, clamp(Math.hypot(spot.x - from.x, spot.y - from.y) / b.pace, b.dur[0], b.dur[1]) * (SLOW_AT_BOTTOM + (1 - SLOW_AT_BOTTOM) * clamp(level, 0, 1)));
   return {
     durS,
