@@ -1,5 +1,5 @@
 /** A ball that comes to you, from your own eyes (style3d/eyeView.ts, ballTypes.ts): npx tsx tests/star/eyeView.mts */
-import { EYE, eyeBall, eyeBallT, eyeCam, type EyeBall, EDGE, eyeClear } from "../../lib/star/style3d/eyeView";
+import { EYE, eyeBall, eyeBallT, eyeCam, type EyeBall, EDGE, eyeClear, eyeFade } from "../../lib/star/style3d/eyeView";
 import { BALL_TYPES, ballPath } from "../../lib/star/style3d/ballTypes";
 import { AIR_TAP_POWER, airTapAimX } from "../../lib/star/airTap";
 import { airStrike, eyesStrike } from "../../lib/star/airControl";
@@ -56,16 +56,27 @@ for (const flip of [false, true]) for (const [x, y, fx, fy] of [[40, 4, 66, 3], 
   }
   ok(out <= 0.32, `served (${spot.x},${y}): out of the picture ${out.toFixed(2)} s`);
 }
-// nobody near you is cut in half by the picture's edge as you hit it, and nobody else is moved
+// a man near you: off the picture's edge as you hit it if 2 m is enough, never further from where he is, never sliding
+let cut = 0, clear = 0;
 for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
   const spot = { x: 34, y: 10 }, p = ballPath(b, spot, side, 0), a = { t: p.durS, D: p.durS, spot, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
   for (let x = 24; x <= 44; x += 0.23) for (let y = 3; y < 14; y += 0.37) {
     const [q] = eyeClear([{ x, y }], a, 0.15, ASP), m = { x: x + (q?.x ?? 0), y: y + (q?.y ?? 0) }, dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = Math.abs(dx * Math.cos(yaw) - dy * Math.sin(yaw)), lim = Math.tan((v.fov / 2) * RAD) * ASP * fw;
-    if (q) ok(Math.hypot(q.x, q.y) <= Math.hypot(EDGE.most, EDGE.room) && Math.hypot(x - v.pos[0], y - v.pos[2]) < EDGE.near + EDGE.room, b.id + ": only a man near you is moved, and no further than out of your way");
-    if (fw > 0.4) ok(Math.hypot(m.x - v.pos[0], m.y - v.pos[2]) > EDGE.room - 0.05, b.id + ": nobody in front of you stands in your face");
-    if (fw > 0.4 && Math.hypot(fw, sd) < EDGE.near) ok(Math.abs(sd - lim) >= EDGE.half - 1e-6, b.id + ": nobody cut by the edge");
+    if (q) ok(Math.hypot(q.x, q.y) <= 2, b.id + ": nobody is drawn more than 2 m from where he is");
+    const line = (X: number, Y: number) => Math.sign((34 - v.pos[0]) * (Y - v.pos[2]) + v.pos[2] * (X - v.pos[0]));
+    ok(line(x, y) === line(m.x, m.y), b.id + ": nobody is drawn across the line from you to the goal");
+    if (fw > 0.4 && Math.hypot(fw, sd) < EDGE.near && Math.abs(sd - lim) < EDGE.half - 1e-6) cut++; else clear++;
+    for (const t of [-0.5, 0.2 * p.durS, 0.6 * p.durS]) { const [w] = eyeClear([{ x, y }], { ...a, t }, 0.15, ASP); ok(Math.hypot((w?.x ?? 0) - (q?.x ?? 0), (w?.y ?? 0) - (q?.y ?? 0)) < 1e-9, b.id + ": he does not slide while you wait"); if (x > 24.5) break; }
   }
 }
+ok(cut / (cut + clear) < 0.03, `cut by the edge at the hit: ${cut} of ${cut + clear} spots`);
+lines.push(`Cut by the edge as you hit it (2 m was not enough): ${cut} of ${cut + clear} spots`);
+// two men: nobody is drawn on another, or passes in front of or behind one he was not in front of or behind
+{ const b = BALL_TYPES[0], spot = { x: 34, y: 10 }, p = ballPath(b, spot, 1, 0), a = { t: 0.5, D: p.durS, spot, from: p.at(0), at: p.at }, v = eyeCam({ ...a, t: a.D }, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
+  const see = (m: { x: number; y: number }) => { const dx = m.x - v.pos[0], dy = v.pos[2] - m.y; return [dx * Math.sin(yaw) + dy * Math.cos(yaw), dx * Math.cos(yaw) - dy * Math.sin(yaw)]; };
+  for (let k = 0; k < 4000; k++) { const R = (n: number) => { const s = Math.sin((k + 1) * n) * 43758.5; return s - Math.floor(s); }, men = [0, 1, 2, 3].map((i) => ({ x: 28 + 12 * R(12.9 + i * 3.1), y: 4 + 14 * R(78.2 + i * 5.7) })), o = eyeClear(men, a, 0.15, ASP), at = men.map((m, i) => ({ x: m.x + (o[i]?.x ?? 0), y: m.y + (o[i]?.y ?? 0) }));
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const was = Math.hypot(men[i].x - men[j].x, men[i].y - men[j].y), now = Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y); ok(now >= Math.min(EDGE.apart, was) - 1e-6, "two men on one spot"); const A = see(at[i]), B = see(at[j]), a0 = see(men[i])[0] - see(men[j])[0]; if ((o[i] || o[j]) && Math.abs(A[1] - B[1]) < EDGE.wide) ok(a0 * (A[0] - B[0]) >= 0, "one man in front of another he was behind"); } } }
+ok(eyeFade(3) === 1 && eyeFade(1) === EDGE.fade && eyeFade(1.8) > EDGE.fade && eyeFade(1.8) < 1, "a man in your face is part see-through, one further off is solid");
 // the drawn clock: 0 at 0, there at D, only ever forward
 for (const D of [0.6, 1, 1.5, 2.2]) { ok(Math.abs(eyeBallT(D, D) - D) < 1e-9 && eyeBallT(0, D) === 0, "clock ends"); let l = -1; for (let t = 0; t < D + 0.3; t += 0.01) { const u = eyeBallT(t, D); ok(u >= l && u - l < 0.05 || l < 0, "clock runs on"); l = u; } }
 // the same timing as today's volley and header: same dt, same aim, same power = the same strike

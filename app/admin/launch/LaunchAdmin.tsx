@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { BroadcastPage, Panel, Note } from "@/components/admin/broadcast/BroadcastPage";
-import { LAUNCH_MODES, LOCKED_MODES, LOCK_PAGES, MODE_WORDS, NO_APP_LINKS, PICKED_PAGES, type AppLinkId, type AppLinks, type LaunchMode, type LockPageChoice } from "@/lib/beta/launchMode";
+import { LAUNCH_MODES, LOCKED_MODES, LOCK_MIX, LOCK_PAGES, MODE_WORDS, NO_APP_LINKS, PICKED_PAGES, type AppLinkId, type AppLinks, type LaunchMode, type LockPageChoice } from "@/lib/beta/launchMode";
 import BetaQueuePanel from "./BetaQueuePanel";
 
 interface Players { now: number | null; day: number | null; week: number | null; saves: number | null }
@@ -151,11 +151,11 @@ export default function LaunchAdmin() {
                 <div key={m} role="group" aria-label={`Page in ${MODE_WORDS[m].name}`} data-lock-pages={m}>
                   <b className="mb-1 block text-sm">{MODE_WORDS[m].name}</b>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {[{ id: "0", name: "Today's page", slug: "today" }, ...LOCK_PAGES].map((p) => {
+                    {[{ id: LOCK_MIX, name: "Trailer or One kick, at random", slug: "mix" }, ...LOCK_PAGES, { id: "0", name: "Today's page", slug: "today" }].map((p) => {
                       const on = now === p.id;
                       return (
                         <button key={p.id} disabled={busy || locked || on} aria-pressed={on} data-lock-page={p.id}
-                          onClick={() => post({ page: { mode: m, id: p.id } }, `Saved. In ${MODE_WORDS[m].name} the home page now shows ${p.id === "0" ? "today's page" : p.name.toLowerCase()}, within about a minute.`)}
+                          onClick={() => post({ page: { mode: m, id: p.id } }, `Saved. In ${MODE_WORDS[m].name} the home page now shows ${p.id === "0" ? "today's page" : p.id === LOCK_MIX ? "the trailer or One kick, at random" : p.name.toLowerCase()}, within about a minute.`)}
                           className={`grid gap-1 rounded-xl border p-1.5 text-left text-xs font-bold ${locked ? "opacity-60" : ""} ${on ? "border-emerald-600 bg-emerald-600 text-white" : "border-gray-400/50"}`}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={`/home/lock/pick-${p.slug}.webp`} width={180} height={300} alt="" loading="lazy" decoding="async" className="block w-full rounded-lg" />

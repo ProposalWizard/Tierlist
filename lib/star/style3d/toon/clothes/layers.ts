@@ -156,3 +156,27 @@ export function inkWithout(index: ArrayLike<number>, covered: Uint8Array): numbe
   for (let t = 0; t < index.length; t += 3) if (covered[index[t]] !== 1 && covered[index[t + 1]] !== 1 && covered[index[t + 2]] !== 1) keep.push(index[t], index[t + 1], index[t + 2]);
   return keep;
 }
+
+/**
+ * A PIECE LAID ON CLOTH (a hood's pouch, a scarf's ends): puts a point `th` metres outside the cloth nearest to it and
+ * gives it that cloth's bones, so it moves with it. `at`: the cloth's points that count.
+ */
+export function layOn(pos: ArrayLike<number>, nor: ArrayLike<number>, si: ArrayLike<number>, sw: ArrayLike<number>, at: number[]) {
+  return (p: number[], th: number): { p: number[]; skin: [number, number][] } => {
+    const cur = p.slice(), bones = new Map<number, number>(), K = Math.min(10, at.length);
+    for (let pass = 0; pass < 3; pass++) {
+      const near: { i: number; d: number }[] = at.map((i) => ({ i, d: Math.hypot(pos[i * 3] - cur[0], pos[i * 3 + 1] - cur[1], pos[i * 3 + 2] - cur[2]) }));
+      near.sort((a, b) => a.d - b.d); near.length = K;
+      const n = [0, 0, 0], reach = (near[K - 1]?.d ?? 0) * 1.02 + 1e-5; let gap = 0, W = 0; bones.clear();
+      for (const { i, d } of near) {
+        const w = (1 - d / reach) ** 2 + 1e-4; let g = 0; W += w;
+        for (let q = 0; q < 3; q++) { n[q] += nor[i * 3 + q] * w; g += (cur[q] - pos[i * 3 + q]) * nor[i * 3 + q]; }
+        gap += g * w;
+        for (let q = 0; q < 4; q++) { const s = sw[i * 4 + q]; if (s) bones.set(si[i * 4 + q], (bones.get(si[i * 4 + q]) ?? 0) + s * w); }
+      }
+      const l = Math.hypot(n[0], n[1], n[2]) || 1; for (let q = 0; q < 3; q++) cur[q] += (n[q] / l) * (th - gap / (W || 1));
+    }
+    const top = Array.from(bones).sort((a, b) => b[1] - a[1]).slice(0, 4), t = top.reduce((a, [, w]) => a + w, 0) || 1;
+    return { p: cur, skin: Array.from({ length: 4 }, (_, q) => [top[q]?.[0] ?? 0, (top[q]?.[1] ?? 0) / t] as [number, number]) };
+  };
+}

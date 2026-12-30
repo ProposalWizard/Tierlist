@@ -16,6 +16,7 @@ import type { EngineFrame, EngineFrameFigure, EngineFrameRun } from "../engineFr
 import { isSold, skillMove, SOLD_PLAY } from "../skillMoves";
 import { addClips, type ClipPlayer } from "../three3d/footballAnims";
 import type { Person3D } from "../people3d";
+import { dropOff, seenFrom } from "./keepApart";
 import { clipToSide, loadSkillSet, MIRROR, nudgeAt, skillBallAt, type SkillInfo, type SkillSet } from "./skillClips";
 
 type Three = typeof import("three");
@@ -29,6 +30,8 @@ export interface SkillBody {
   x: number; y: number; vx: number; vy: number; yaw: number;
   pinUntil?: number;
   turn?: unknown;
+  /** He steps aside this much this frame (m): keepApart.ts. */
+  aside?: { x: number; y: number };
 }
 
 export const SKILL_PLAY = {
@@ -94,6 +97,8 @@ interface Playing {
   leave: { t: number; foot: "L" | "R" };
   /** Real seconds since it began; since he left it (-1: still in it); and how far the clip had turned him by then. */
   age: number; out: number; turned: number;
+  /** After you: his pace (m/s), and when his loop last changed. */
+  sp?: number; loopT?: number; side?: 1 | -1; nth?: number;
   /** Where he stands, the pace he came in with, and the way the clip's straight on points. */
   x: number; y: number; vx: number; vy: number; yaw: number;
   /** Where the clip had his hips a frame ago (his frame, metres). */
@@ -106,6 +111,8 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   let set: SkillSet | null = given ?? null, asked = !!given;
   let run: EngineFrameRun | null = null, now = 0;
   let you: { x: number; y: number } | null = null, dressed = false;
+  /** You as you are drawn, and your pace (a frame old for the men before you). */
+  let me: SkillBody | null = null, lens: { x: number; y: number } | null = null;
   const plays = new Map<SkillBody, Playing>(), done = new WeakMap<SkillBody, number>();
   const ready = new WeakSet<Person3D>();
   const q = new T.Quaternion(), v = new T.Vector3();
@@ -246,15 +253,25 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     }
     // up, round and after you
     P.out += dt;
-    const w = Math.max(0, 1 - P.out / S.fadeOut), to = you ? Math.atan2(you.x - P.x, you.y - P.y) : Math.PI;
-    let head = P.yaw + P.turned;
+    const w = Math.max(0, 1 - P.out / S.fadeOut), at = me ?? you, most = (k.chase ?? SOLD_PLAY.chase) * run!.rate;
+    let head = P.yaw + P.turned, to = at ? Math.atan2(at.x - P.x, at.y - P.y) : Math.PI, sp = most;
+    if (at && lens && !run!.bare) {
+      // out of it: he drops off, out to his own side, and jogs after you behind (keepApart.ts)
+      const size = b.p.root.scale.x || 1, s = seenFrom(lens, at, P);
+      if (!P.side) { P.side = Math.abs(s.out) > 0.2 ? (s.out > 0 ? 1 : -1) : k.dir; P.nth = Array.from(plays.values()).filter((o) => o !== P && o.side === P!.side).length; }
+      const go = dropOff(lens, at, P, P.side, P.nth!, me ? -(me.vx * s.bx + me.vy * s.by) : 0, size), v = Math.hypot(go.x, go.y);
+      if (v > 0.5) to = Math.atan2(go.x, go.y);
+      P.sp = (P.sp ?? most) + (v * Math.max(0, Math.cos(wrap(to - head))) - (P.sp ?? most)) * Math.min(1, dt * 7);
+      sp = P.sp;
+    }
     const turn = Math.max(-S.hunt * dt, Math.min(S.hunt * dt, wrap(to - head)));
     P.yaw += turn; head += turn;
-    const sp = (k.chase ?? SOLD_PLAY.chase) * run!.rate;
     b.vx = Math.sin(head) * sp; b.vy = Math.cos(head) * sp;
-    b.x = P.x += b.vx * dt; b.y = P.y += b.vy * dt;
+    b.x = P.x += b.vx * dt + (b.aside?.x ?? 0); b.y = P.y += b.vy * dt + (b.aside?.y ?? 0);
     b.yaw = P.yaw + P.turned * (1 - w);                         // as the clip fades his root takes over the turn it had given him
     if (b.state !== P.state) { b.play.play(P.state, { fade: 0 }); b.state = P.state; } // the run put him back on its own spot
+    const loop = sp > 2.2 ? (/^(run|jog|sprint)$/.test(P.state) ? P.state : b.play.has("run") ? "run" : "jog") : sp > 0.4 ? "walk" : "idle"; // at your back he slows with you
+    if (loop !== P.state && P.out > S.fadeOut && now - (P.loopT ?? -9) > 0.3 && b.play.has(loop)) { P.loopT = now; b.play.play(loop, { fade: 0.25 }); b.state = P.state = loop; }
     const own = info(P.state)?.speed, a = b.p.actions[P.state];
     if (a && typeof own === "number") a.timeScale = Math.max(0.5, Math.min(1.8, sp / own));
     b.play.update(dt);
@@ -268,18 +285,20 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
 
   return {
     /** Once a frame, before the men. The clips load when a run begins (under 250 KB, once). */
-    frame(f: EngineFrame) {
+    frame(f: EngineFrame, from?: { x: number; y: number }) {
+      lens = from ?? null;
       now = f.t;
       run = f.run ?? null;
       dressed = false;
       you = run ? f.figures?.find((g) => g.sid === "you") ?? null : null;
       if (run && !asked) { asked = true; loadSkillSet(T, loader).then((s) => { set = s; }).catch((e) => { console.error("skill moves", e); }); }
       drawMarks();
-      if (!run) plays.clear();
+      if (!run) { plays.clear(); me = null; }
     },
     /** One man, one frame. True: he is posed, turned and stood (b.x, b.y, b.yaw); there is nothing else to do. */
     step(b: SkillBody, fig: EngineFrameFigure, dt: number): boolean {
       if (!run) return false;
+      if (fig.sid === "you") me = b;
       const mine = fig.sid === "you", his = !mine && /^td\d+$/.test(fig.sid);
       if (!mine && !his && !fig.skill) return false;
       if (!ready.has(b.p)) {                                    // one man a frame: no hitch as a run begins
