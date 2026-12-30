@@ -119,7 +119,7 @@ function useWideWindow(want: boolean): boolean {
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false, ground, place, people, wide = false }: { children: ReactNode; /** Squad ids of who is likely to be seen, your team first (createEngineView `people`). */ people?: readonly string[]; /** How big the ground is, how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground, place, people, rivals, wide = false }: { children: ReactNode; /** Squad ids of who is likely to be seen, your team first (createEngineView `people`). */ people?: readonly string[]; /** The other team's eleven, asked when the 3D is built: only the heads these men wear are fetched. */ rivals?: () => readonly string[]; /** How big the ground is, how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
   const on = useMatchView3d() === "on";
   const wideWindow = useWideWindow(wide);
   const ev = useRef<EngineView | null>(null);
@@ -132,6 +132,8 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   placeRef.current = place;
   const whoRef = useRef(people);
   whoRef.current = people;
+  const rivalsRef = useRef(rivals);
+  rivalsRef.current = rivals;
   const box = useRef<{ wrap: HTMLDivElement; canvas: HTMLCanvasElement } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "off" | "lost">("idle");
   const statusRef = useRef(status);
@@ -175,7 +177,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       rebuildRef.current?.();
     };
     void Promise.all([import("@/lib/star/style3d/engineView"), realLooksReady()]).then(([{ createEngineView }]) =>
-      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, people: whoRef.current, onContextLost, onContextRestored }))
+      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, people: whoRef.current && [...whoRef.current, ...(rivalsRef.current?.() ?? [])], onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }
         ev.current = v;

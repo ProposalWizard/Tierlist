@@ -19,7 +19,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, toonHeadsFor, SE
 import { people3dLook } from "../look3d";
 import { loadMocap, mergeClips } from "../three3d/footballAnims";
 import { personLook } from "../people/presets";
-import { womanLook } from "../people/women";
+import { womanLook, type WomanBody } from "../people/women";
 import { kidLook } from "../people/kids";
 import { guardRand } from "../guardOfHonour";
 import type { CrowdDress, CrowdGroup, CrowdKind, CrowdMood, CrowdPose } from "./cast";
@@ -83,7 +83,7 @@ export interface CrowdLookIn {
   /** The men's heads this crowd may wear (the scene's own, plus a few: CROWD_BUDGET.newHeads). */
   heads: readonly ToonHead[];
   /** The women's and kids' bodies it may use. */
-  women: readonly ("w1" | "w2")[];
+  women: readonly WomanBody[];
   /** No separate hair piece (one draw fewer: far stands). */
   noHair?: boolean;
   /** Photographed only from behind: the shirt the coat's colour (a white shirt's edges, at a card's few
@@ -134,7 +134,7 @@ function ownLook(i: CrowdLookIn): any {
   }
   // her age within the bodies this crowd may use (w1 to 43, w2 from 58)
   const old = i.women.includes("w2") && u01(i.id, "crowd-age") < 0.3;
-  const l: any = womanLook(i.id, i.dress === "smart" ? "broadsheet" : "fan", { age: old ? 60 + Math.round(u01(i.id, "crowd-age2") * 10) : 22 + Math.round(u01(i.id, "crowd-age2") * 20), outfit: i.dress === "smart" ? "smart" : (u01(i.id, "crowd-outfit") < 0.75 ? "fan" : "hoodie") });
+  const l: any = womanLook(i.id, i.dress === "smart" ? "broadsheet" : "fan", { only: i.women, age: old ? 60 + Math.round(u01(i.id, "crowd-age2") * 10) : 22 + Math.round(u01(i.id, "crowd-age2") * 20), outfit: i.dress === "smart" ? "smart" : (u01(i.id, "crowd-outfit") < 0.75 ? "fan" : "hoodie") });
   if (i.group && l.cloth === "fan") recolour(l, i.group);
   return l;
 }

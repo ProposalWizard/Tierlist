@@ -255,6 +255,76 @@ export interface ToonHairOn {
   dispose(): void;
 }
 
+/** The swing's numbers for one person. */
+export function swingUniforms(T: Three, p: Person3D, lift = 0): SwingUniforms {
+  const J = (p.meta.joints as Record<string, [number, number, number]>).Head ?? [0, p.meta.face.eyeY - 0.03, 0.03];
+  return { uSwing: { value: new T.Vector3() }, uSwingC: { value: new T.Vector3(0, J[2] - 0.015, TOON_HAIR_SWING.length) }, uSwingTop: { value: new T.Vector2(p.meta.face.eyeY + 0.015 + lift, TOON_HAIR_SWING.lift) }, uShA: { value: [new T.Vector4(), new T.Vector4()] }, uShB: { value: [new T.Vector4(), new T.Vector4()] } };
+}
+/** Hair sculpted into a body's own mesh (the new women, people/womenHair.ts) swings by the same rule: this material's points with an aSwing move. */
+export function swingOn(mat: THREE.Material, sw: SwingUniforms): void {
+  const own = mat.onBeforeCompile, key = mat.customProgramCacheKey?.bind(mat);
+  mat.onBeforeCompile = function (sh, r) { own.call(mat, sh, r); Object.assign(sh.uniforms, sw); sh.vertexShader = sh.vertexShader.replace("void main() {", `${SWING_PARS}\nvoid main() {`).replace("#include <skinning_vertex>", `${SWING_VERT}\n#include <skinning_vertex>`); };
+  mat.customProgramCacheKey = () => `${key ? key() : ""}-swing`; mat.needsUpdate = true;
+}
+/** What moves it: call `update` once a frame, after the pose. */
+export function hairSpring(T: Three, p: Person3D, sw: SwingUniforms | null, shoulderK = 1): { update(dt: number): void; settle(): void } {
+  const bones = p.body.skeleton.bones, J = (p.meta.joints as Record<string, [number, number, number]>).Head ?? [0, p.meta.face.eyeY - 0.03, 0.03];
+  // one weight on a spring, trailing a point behind and below the head (rest pose → world by the head bone's own skin matrix)
+  const head = p.bones.Head;
+  const hi = bones.indexOf(head);
+  const skinM = new T.Matrix4(), inv3 = new T.Matrix3(), target = new T.Vector3(), q = new T.Vector3(), vel = new T.Vector3(), off = new T.Vector3();
+  const anchor = new T.Vector3(0, J[1] - 0.12, J[2] - 0.12);
+  let live = false;
+  const aim = () => {
+    head.updateWorldMatrix(true, false);
+    skinM.multiplyMatrices(head.matrixWorld, p.body.skeleton.boneInverses[hi]).multiply(p.body.bindMatrix);
+    target.copy(anchor).applyMatrix4(skinM);
+  };
+  // the shoulders in the head's rest pose (the space the hair's vertices are in): each a tapered tube from the
+  // collarbone's start to the shoulder joint, its radius the shoulder's own (a share of the shoulder span) plus the
+  // shirt (SHOULDER_R); hair the head carries round past them is pushed out over the top (SWING_VERT)
+  const shBones = (["Left", "Right"] as const).map((s) => [p.bones[`${s}Shoulder`], p.bones[`${s}Arm`]] as const);
+  const sa = new T.Vector3(), sb = new T.Vector3(), skInv = new T.Matrix4();
+  const shoulders = () => {
+    if (!sw || shBones.some(([a, b]) => !a || !b) || NO_SHOULDERS) return;
+    skInv.copy(skinM).invert();
+    const span = shBones[0][1].getWorldPosition(sa).distanceTo(shBones[1][1].getWorldPosition(sb));
+    const scale = new T.Vector3().setFromMatrixScale(skinM).x || 1;
+    const r = (span / scale) * SHOULDER_R * shoulderK;
+    shBones.forEach(([a, b], k) => {
+      a.getWorldPosition(sa).applyMatrix4(skInv); b.getWorldPosition(sb).applyMatrix4(skInv);
+      sw.uShA.value[k].set(sa.x, sa.y, sa.z, r * 0.55); sw.uShB.value[k].set(sb.x, sb.y, sb.z, r);
+    });
+  };
+  const settle = () => { if (!sw) return; aim(); q.copy(target); vel.set(0, 0, 0); sw.uSwing.value.set(0, 0, 0); live = true; shoulders(); };
+  const update = (dt: number) => {
+    if (!sw || !(dt > 0)) return;
+    if (!live) { settle(); return; }
+    aim();
+    // moved somewhere else in one frame (a cut, a teleport): start again at rest
+    if (q.distanceTo(target) > 0.6) { settle(); return; }
+    const S = TOON_HAIR_SWING;
+    let left = Math.min(dt, 0.1);
+    while (left > 1e-5) {
+      const h = Math.min(left, 1 / 90);
+      vel.x += (S.stiffness * (target.x - q.x) - S.damping * vel.x) * h;
+      vel.y += (S.stiffness * (target.y - q.y) - S.damping * vel.y) * h;
+      vel.z += (S.stiffness * (target.z - q.z) - S.damping * vel.z) * h;
+      q.addScaledVector(vel, h);
+      left -= h;
+    }
+    // how far the weight trails, in the head's own rest pose, never more than `max`
+    off.subVectors(q, target);
+    inv3.setFromMatrix4(skinM).invert();
+    off.applyMatrix3(inv3).multiplyScalar(S.amount);
+    const l = off.length();
+    if (l > S.max) off.multiplyScalar(S.max / l);
+    sw.uSwing.value.copy(off);
+    shoulders();
+  };
+  return { update, settle };
+}
+
 /**
  * Put a loaded hair file on a person (a head that wears hair: toonHairFits). `outline`: the ink
  * line's width in metres (0 none; default the person's own). Returns null on a head that wears
@@ -286,7 +356,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   const uv1 = geo.getAttribute("uv1");
   const swings = !!uv1 && !!(g.scene.userData as { swing?: boolean }).swing && !!p.bones.Head;
   const J = (p.meta.joints as Record<string, [number, number, number]>).Head ?? [0, p.meta.face.eyeY - 0.03, 0.03];
-  const sw: SwingUniforms | null = swings ? { uSwing: { value: new T.Vector3() }, uSwingC: { value: new T.Vector3(0, J[2] - 0.015, TOON_HAIR_SWING.length) }, uSwingTop: { value: new T.Vector2(p.meta.face.eyeY + 0.015 + lift, TOON_HAIR_SWING.lift) }, uShA: { value: [new T.Vector4(), new T.Vector4()] }, uShB: { value: [new T.Vector4(), new T.Vector4()] } } : null;
+  const sw: SwingUniforms | null = swings ? swingUniforms(T, p, lift) : null;
   if (swings) geo.setAttribute("aSwing", uv1);
   // grown out since it was cut (hairGrow.ts): the same length the hair on his own head has
   const floats = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => { const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } return f; };
@@ -324,59 +394,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   // under a cap he already wears (accessories.ts): pressed in under its crown, as the hair on his head is
   const press = (p as Person3D & { capPress?: ((m: THREE.SkinnedMesh) => number) | null }).capPress;
   if (press) press(mesh);
-  // one weight on a spring, trailing a point behind and below the head (rest pose → world by the head bone's own skin matrix)
-  const head = p.bones.Head;
-  const hi = bones.indexOf(head);
-  const skinM = new T.Matrix4(), inv3 = new T.Matrix3(), target = new T.Vector3(), q = new T.Vector3(), vel = new T.Vector3(), off = new T.Vector3();
-  const anchor = new T.Vector3(0, J[1] - 0.12, J[2] - 0.12);
-  let live = false;
-  const aim = () => {
-    head.updateWorldMatrix(true, false);
-    skinM.multiplyMatrices(head.matrixWorld, p.body.skeleton.boneInverses[hi]).multiply(p.body.bindMatrix);
-    target.copy(anchor).applyMatrix4(skinM);
-  };
-  // the shoulders in the head's rest pose (the space the hair's vertices are in): each a tapered tube from the
-  // collarbone's start to the shoulder joint, its radius the shoulder's own (a share of the shoulder span) plus the
-  // shirt (SHOULDER_R); hair the head carries round past them is pushed out over the top (SWING_VERT)
-  const shBones = (["Left", "Right"] as const).map((s) => [p.bones[`${s}Shoulder`], p.bones[`${s}Arm`]] as const);
-  const sa = new T.Vector3(), sb = new T.Vector3(), skInv = new T.Matrix4();
-  const shoulders = () => {
-    if (!sw || shBones.some(([a, b]) => !a || !b) || NO_SHOULDERS) return;
-    skInv.copy(skinM).invert();
-    const span = shBones[0][1].getWorldPosition(sa).distanceTo(shBones[1][1].getWorldPosition(sb));
-    const scale = new T.Vector3().setFromMatrixScale(skinM).x || 1;
-    const r = (span / scale) * SHOULDER_R;
-    shBones.forEach(([a, b], k) => {
-      a.getWorldPosition(sa).applyMatrix4(skInv); b.getWorldPosition(sb).applyMatrix4(skInv);
-      sw.uShA.value[k].set(sa.x, sa.y, sa.z, r * 0.55); sw.uShB.value[k].set(sb.x, sb.y, sb.z, r);
-    });
-  };
-  const settle = () => { if (!sw) return; aim(); q.copy(target); vel.set(0, 0, 0); sw.uSwing.value.set(0, 0, 0); live = true; shoulders(); };
-  const update = (dt: number) => {
-    if (!sw || !(dt > 0)) return;
-    if (!live) { settle(); return; }
-    aim();
-    // moved somewhere else in one frame (a cut, a teleport): start again at rest
-    if (q.distanceTo(target) > 0.6) { settle(); return; }
-    const S = TOON_HAIR_SWING;
-    let left = Math.min(dt, 0.1);
-    while (left > 1e-5) {
-      const h = Math.min(left, 1 / 90);
-      vel.x += (S.stiffness * (target.x - q.x) - S.damping * vel.x) * h;
-      vel.y += (S.stiffness * (target.y - q.y) - S.damping * vel.y) * h;
-      vel.z += (S.stiffness * (target.z - q.z) - S.damping * vel.z) * h;
-      q.addScaledVector(vel, h);
-      left -= h;
-    }
-    // how far the weight trails, in the head's own rest pose, never more than `max`
-    off.subVectors(q, target);
-    inv3.setFromMatrix4(skinM).invert();
-    off.applyMatrix3(inv3).multiplyScalar(S.amount);
-    const l = off.length();
-    if (l > S.max) off.multiplyScalar(S.max / l);
-    sw.uSwing.value.copy(off);
-    shoulders();
-  };
+  const { update, settle } = hairSpring(T, p, sw);
   return {
     hair, mesh, outline, swings, update, settle, grow,
     dispose() {

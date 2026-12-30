@@ -43,6 +43,8 @@ import {
   type Person3D, type PersonModel,
 } from "./people3d";
 import { people3dLook } from "./look3d";
+import { managerLook3d } from "./managerFace";
+import { wearMould } from "./style3d/toon/mould";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "./three3d/quality";
 import { rememberGpu } from "./three3d/perf";
 import { withMeshopt } from "./three3d/meshopt";
@@ -314,8 +316,9 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
   // The window view loads with the people (it was fetched afterwards, so a
   // first frame, or a held still, showed a black pane where the stadium is).
   const winTexP = texLoader.loadAsync(SIGNING3D_FILES.window).catch(() => new T.Texture());
+  const boss3d = managerLook3d(opts.manager, opts.contract.managerName);
   const [anims, bossGltf, youGltf0] = await Promise.all([
-    loadPeople3d(loader, "anims"), loadPeople3d(loader, "manager", BODY), loadPeople3d(loader, youModel0, BODY, [toonYou().head]),
+    loadPeople3d(loader, "anims"), loadPeople3d(loader, "manager", BODY, [boss3d.head]), loadPeople3d(loader, youModel0, BODY, [toonYou().head]),
   ]);
   let aviatorsGltf: GLTF | null = null;
   const loadAviators = async () => {
@@ -328,7 +331,7 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
 
   // ── People ──
   const makePerson = (gltf: GLTF, model: PersonModel, facing: 1 | -1): Person => {
-    const p3 = makePerson3d(T, SkeletonUtils, gltf, anims, { outline: prof.outlines ? 0.0035 : 0, outlineNear: ONE ? 1.6 : undefined, you: model !== "manager", smartSeat: true, who: model === "manager" ? "signing-manager" : undefined });
+    const p3 = makePerson3d(T, SkeletonUtils, gltf, anims, { outline: prof.outlines ? 0.0035 : 0, outlineNear: ONE ? 1.6 : undefined, you: model !== "manager", smartSeat: true, who: model === "manager" ? "signing-manager" : undefined, toonHead: model === "manager" ? boss3d.head : undefined });
     const seatZ = facing === 1 ? -SEAT_Z : SEAT_Z;
     p3.root.position.set(0, 0, seatZ);
     p3.root.rotation.y = facing === 1 ? 0 : Math.PI;
@@ -346,7 +349,9 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
   };
 
   const boss = makePerson(bossGltf, "manager", 1);
-  dressPerson3d(T, boss, { skin: opts.manager.skin, hair: opts.manager.hairColour, grey: opts.manager.bald ? 0.85 : opts.manager.grey });
+  if (boss.toonHead) wearMould(T, boss, boss3d.face);
+  dressPerson3d(T, boss, boss.toonHead ? { skin: opts.manager.skin, hair: boss3d.hair, hairCut: boss3d.hairCut, browDark: 0.2 }
+    : { skin: opts.manager.skin, hair: opts.manager.hairColour, grey: opts.manager.bald ? 0.85 : opts.manager.grey });
   let you = makePerson(youGltf0, youModel0, -1);
 
   // You: kit, number, face, accessories, aviators. A different hair style is

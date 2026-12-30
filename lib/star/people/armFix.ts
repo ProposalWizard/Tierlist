@@ -17,15 +17,19 @@
 import type * as THREE from "three";
 import DATA from "./armFixData.json";
 
+import { NEW_WOMEN } from "./newWomenFaces";
 type Three = typeof import("three");
 /** One clip on one body: samples a second, and for each arm bone, a turn per sample (x, y, z in thousandths; w is
  *  positive and follows from them; the clip's own local rotation is multiplied by it on the right). */
 export interface ArmFixClip { fps: number; n: number; bones: Record<string, number[]> }
 export const ARM_FIX = DATA as unknown as Record<string, Record<string, ArmFixClip>>;
 
+/** Whose arms a file has: a new woman wears one of the first two women's bodies. */
+export const armBody = (model: string): string => { const b = NEW_WOMEN[model.replace("toon-", "")]?.body; return b ? `toon-${b}` : model; };
+
 const done = new WeakMap<THREE.AnimationClip, string>();
 export function applyArmFix(T: Three, clip: THREE.AnimationClip, model: string): boolean {
-  const fix = ARM_FIX[model]?.[clip.name];
+  const fix = ARM_FIX[armBody(model)]?.[clip.name];
   if (!fix || done.get(clip) === model) return false;
   // test pages only: ?armfix=0 shows the clip as it was (the before picture)
   if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("armfix") === "0") return false;

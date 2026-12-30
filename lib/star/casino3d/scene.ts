@@ -49,12 +49,11 @@
  * are not worked out.
  */
 import { installAssetVersions } from "../three3d/assetUrl";
-import { toonYou, TOON_SUIT_HEADS } from "../style3d/toon/bodies";
 import { turnTo } from "../three3d/animBlend";
 import { strideFor, type GaitBlend } from "../three3d/gaitBlend";
 import { neonCanvas, numberCanvas, blobCanvas } from "../shop3d/textures";
 import { dressInKit, type KitColours } from "../shop3d/scene";
-import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, type Person3D } from "../people3d";
+import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, toonHeadsFor, type Person3D } from "../people3d";
 import { ownMotion, lifeSeed, type OwnMotion } from "../people/life";
 import { addToonFace, blinkAt, wanderGaze, type ToonFaceRig } from "../style3d/toon/face";
 import { people3dLook } from "../look3d";
@@ -617,7 +616,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     const SkeletonUtils = await import("three/examples/jsm/utils/SkeletonUtils.js");
     const model = playerModelFor(opts.player?.hairStyle);
     const [g, a, cas] = await Promise.all([
-      loadPeople3d(loader, model, people3dLook(), [toonYou().head, ...TOON_SUIT_HEADS]), loadPeople3d(loader, "anims"),
+      loadPeople3d(loader, model, people3dLook(), toonHeadsFor([{ you: true }, ...(["croupier", "dealer", "bartender", "slots", "leaner", "slots"] as const).map((r, i) => ({ who: `casino-${r}-${i}`, suit: true }))])), loadPeople3d(loader, "anims"),
       loadAnims3d(loader, "casino").catch((e) => { console.error("casino clips", e); return null; }),
     ]);
     // ── The casino's people: the same body, on the casino clips. The tables

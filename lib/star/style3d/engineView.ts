@@ -55,7 +55,7 @@ import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
 import { knownPerson } from "../people/known";
 import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
-import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
+import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
@@ -79,7 +79,7 @@ import { createReach, glance, READY, readyPose, smooth as ease, SPREAD, spreadAt
 import { lostStep, ON_BALL, touchLead, tripAt } from "./onTheBall";
 import { createLean } from "./boneLean";
 import { SETTLED_FINGERS, settledPose, WAITING, waitingAt } from "./kickStance";
-import { BLEND, blendFor, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
+import { BLEND, blendFor, facesNow, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
 import { kickStyleFor, type KickStyle } from "./kickStyle";
 import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
@@ -208,6 +208,8 @@ type Body = {
   /** The real player he is (EngineFrameFigure.who); absent: a slot with nobody named in it. */
   who?: string;
   p: Person3D; play: ClipPlayer; look: PersonLook;
+  /** His own head, while it is on its way (`fetchHead`). */
+  headDue?: ToonHead;
   sid: string; as?: string; kitKey: string; faceUrl?: string; faceAsked?: boolean;
   x: number; y: number; vx: number; vy: number; yaw: number;
   state: string; onceLeft: number; lastAct: number; kicking: boolean;
@@ -312,8 +314,12 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
   const body = people3dLook();
   // Settings → Look → "Players in a 3D match" (toon/matchLook.ts): realistic players by default; Style A stays in cut scenes
   const mStyle = matchPlayerStyle();
+  // ONLY THE HEADS ITS MEN WEAR (28 Dec 2026): yours and those of the men named in `people` (both squads). It was every head there is,
+  // 2.7 MB at sixteen of them. A man nobody named (a mode that does not say who plays keeps them all) has his fetched when he appears.
+  const named = mStyle === "new" && matchPlayersStyleLook() === "styleA" && !storyOn() && o.people?.length ? o.people : null;
+  const headsIn: ToonHead[] = named ? Array.from(new Set([toonYou().head, ...named.map((id) => playerLookFor({ id }).head)])) : [...TOON_PLAYER_HEADS, ...(storyOn() ? storyHeads() : [])];
   const [model, animG, fb] = await Promise.all([
-    loadPeople3d(loader, "player", body, storyOn() ? [...TOON_PLAYER_HEADS, ...storyHeads()] : TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
+    loadPeople3d(loader, "player", body, headsIn, mStyle), loadPeople3d(loader, "anims", body),
     loadAnims3d(loader, "football").catch(() => null),
   ]);
   // the men's own faces and hairlines (toon/matchFace.ts); on Low they keep the head file's
@@ -772,7 +778,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const spares = { push: (p: Person3D) => bin(p.toonHead).push(p), pop: () => Array.from(spareBins.values()).find((l) => l.length)?.pop() };
   let built = 0;
   const buildShell = (th?: ToonHead) => {
-    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
+    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? headsIn[built % headsIn.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
     giveRun(p); if (fb) addClips(THREE, p, fb as any);
     homeLight(p);
     cullWhole(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
@@ -800,7 +806,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const manLook = (sid: string, who = sid) => playerLookFor({ id: who, position: sid === "keeper" ? "GK" : undefined });
   const headOf = (sid: string): ToonHead | undefined => (toonOn ? storyMan(sid)?.head ?? (sid === "you" ? toonYou().head : homeMen ? manLook(sid).head : toonHeadFor(sid)) : undefined);
   const spareQueue = toonOn && homeMen && !storyOn() && o.people?.length
-    ? [toonYou().head, ...o.people.slice(0, Math.max(6, SPARE_TARGET) - 1).map((id) => manLook("mate0", id).head)]
+    ? [toonYou().head, ...o.people.slice(0, 14).map((id) => manLook("mate0", id).head)]
     : LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
   for (let i = 0; i < 6 && spareQueue.length; i++) { spares.push(buildShell(spareQueue.shift())); await new Promise((r) => setTimeout(r, 0)); } // (one at a time: the page gets a turn between)
   const topUpSpares = () => { if (spareQueue.length && built < SPARE_TARGET + 6) spares.push(buildShell(spareQueue.shift())); };
@@ -933,6 +939,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };
   };
+  /** A man whose head was not fetched: he plays in one that was, for the moment it takes, and is then made again in his own. */
+  const lateHeads = new Set<ToonHead>();
+  const fetchHead = (b: Body, h: ToonHead) => {
+    b.headDue = h;
+    if (lateHeads.has(h)) return;
+    lateHeads.add(h);
+    const at = TOON_ALL_HEADS.indexOf(h), set = (model as unknown as { toonBodies: unknown[] }).toonBodies;
+    loadPeople3d(loader, "player", body, [h], mStyle).then((g) => {
+      set[at] = (g as unknown as { toonBodies: unknown[] }).toonBodies[at];
+      for (const m of list.filter((x) => x.headDue === h)) {
+        m.p.root.visible = false; root.remove(m.p.root); list.splice(list.indexOf(m), 1);
+        if (bodies.get(m.sid) === m) bodies.delete(m.sid);
+      }
+    }).catch((e) => { lateHeads.delete(h); console.warn("[match] a head did not load", h, e); });
+  };
   let bodyFrame = 0;
   const bodyFor = (sid: string, shirt: string, shorts: string, face?: string, who?: string): Body => {
     let b = bodies.get(sid);
@@ -947,7 +968,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // story mode: "you" can be Marv for one kick and Jamie for the next. Each keeps his own body
     const as = sid === "you" ? storyMan(sid)?.key : undefined;
     if (as && b && b.as !== as) { bodies.delete(sid); bodies.set(`you:${b.as}`, b); b = bodies.get(`you:${as}`); if (b) { bodies.delete(`you:${as}`); bodies.set(sid, b); } }
-    if (!b) { b = makeBody(sid, shirt, shorts, who); b.as = as; b.who = who; bodies.set(sid, b); list.push(b); }
+    if (!b) { b = makeBody(sid, shirt, shorts, who); b.as = as; b.who = who; bodies.set(sid, b); list.push(b);
+      if (named && sid !== "you") { const h = manLook(sid, who).head; if (b.p.toonHead && b.p.toonHead !== h) fetchHead(b, h); } }
     const key = `${shirt}|${shorts}`;
     if (b.kitKey !== key) { b.kitKey = key; b.look.kit = storyKit(shirt, shorts) ?? { shirt, trim: shorts }; dressPerson3d(THREE, b.p, b.look); }
     if (face && face !== b.faceUrl) {
@@ -1250,8 +1272,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     else if (!b.turn && want !== null) {
       const d = wrapPi(want - b.yaw);
       const aiming = fig.sid === "you" && (!!f.aim || f.phase === "aim" || f.phase === "runup" || f.phase === "contact");
-      if (!aiming && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
-      else turnTo(b, want, dt, sp > 0.7 ? 7 : 4);
+      if (!aiming && !fig.shields && !fig.tell && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
+      else turnTo(b, want, dt, fig.shields ? 11 : sp > 0.7 ? 7 : 4);
     }
     // After your goal (lib/star/celebration.ts): the move you equipped, at exactly the 2D's moment
     // in it. The 2D moves him along the grass (a knee slide, a jog with his arms up); his hips stay put.
@@ -1377,7 +1399,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       } else {
         if (b.outWalk && (u > 2.4 || sp < MO.idleBelow)) b.outWalk = undefined;
         if (b.jockey) jockey(b, fig, u); else {
-          const g = b.outWalk ? "walk" : gaitFor(b, sp, u);
+          const g0 = b.outWalk ? "walk" : gaitFor(b, sp, u), g = fig.tell && (g0 === "run" || g0 === "sprint") ? "jog" : g0; // (nobody runs flat out backwards)
           if (f.phase !== "flight") b.watch = undefined;
           startLoopM(b, g === "idle" && b.watch ? "ready_shuffle" : g, g === "idle" && b.watch ? 0.35 : undefined); // his kick is still on its way: up on his toes, watching it
         }
@@ -1386,7 +1408,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a stride as long as his drawn legs: the feet stay where they land
     const mine = ownRun && isOwnRun(b.state) ? runInfoOf(b.p, b.state) : undefined; // his own legs' pace
     const cs = info(b.state)?.speed, pace = mine ? sp / (mine.speed * b.p.root.scale.z * b.p.root.children[0].scale.z) : typeof cs === "number" && cs > 0 ? u / cs : 0;
-    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * (b.jockey && b.backing ? -1 : 1);
+    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * ((b.jockey && b.backing) || (fig.tell && b.vx * Math.sin(b.yaw) + b.vy * Math.cos(b.yaw) < -0.3) ? -1 : 1);
     b.play.update(dt);
     b.p.mixer.update(dt);
     if (sDraw && b.state === "idle" && fig.sid === "you") readyStance(b);
@@ -1554,10 +1576,40 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (Math.abs(m.chest) > 0.01) for (const n of ["Spine", "Spine01", "Spine02"]) lean1(b.p, n, [0, 1, 0], (m.chest / 3) * deg);
     if (Math.abs(m.look) > 0.01) { lean1(b.p, "neck", [0, 1, 0], m.look * 0.45 * deg); lean1(b.p, "Head", [0, 1, 0], m.look * 0.55 * deg); }
   };
+  /**
+   * The man you are taking on tells you what he is about to do (takeOn.ts), in his whole body, to be read from behind you:
+   * his weight thrown over one knee, a dive in low with an arm out, or back on his heels with his hands up. `k` 0..1.
+   */
+  const tellPose = (b: Body, tell: NonNullable<EngineFrameFigure["tell"]>) => {
+    const k = tell.k, left = tell.dir * Math.cos(b.yaw) >= 0 ? 1 : -1; // +1: to his own left
+    if (k <= 0) return;
+    if (tell.kind === "lean") {
+      const over: [number, number, number] = [-Math.sin(b.yaw), 0, Math.cos(b.yaw)]; // across the picture, however he stands
+      lean1(b.p, "Spine", over, -tell.dir * 20 * k); lean1(b.p, "Spine02", over, -tell.dir * 14 * k); lean1(b.p, "Head", over, tell.dir * 14 * k);
+      for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+        const on = s === left; // the leg his weight has gone over bends; the other is left out straight
+        lean1(b.p, `${side}UpLeg`, [0, 0, 1], s * (on ? 14 : 24) * k); lean1(b.p, `${side}UpLeg`, [1, 0, 0], (on ? -34 : 0) * k);
+        lean1(b.p, `${side}Leg`, [1, 0, 0], (on ? 48 : 0) * k); lean1(b.p, `${side}Foot`, [1, 0, 0], (on ? -14 : 0) * k);
+        lean1(b.p, `${side}Arm`, [0, 0, 1], s * (on ? 30 : 55) * k);
+      }
+    } else if (tell.kind === "dive") {
+      lean1(b.p, "Spine", [1, 0, 0], 26 * k); lean1(b.p, "Spine02", [1, 0, 0], 20 * k); lean1(b.p, "neck", [1, 0, 0], -28 * k);
+      const f = left > 0 ? "Left" : "Right", o = left > 0 ? "Right" : "Left";
+      lean1(b.p, `${f}UpLeg`, [1, 0, 0], -52 * k); lean1(b.p, `${f}Leg`, [1, 0, 0], 38 * k);
+      lean1(b.p, `${o}UpLeg`, [1, 0, 0], 22 * k); lean1(b.p, `${o}Leg`, [1, 0, 0], 26 * k);
+      lean1(b.p, "LeftArm", [0, 0, 1], 48 * k); lean1(b.p, "RightArm", [0, 0, 1], -48 * k);
+    } else {
+      lean1(b.p, "Spine", [1, 0, 0], -16 * k); lean1(b.p, "Spine02", [1, 0, 0], -10 * k); lean1(b.p, "neck", [1, 0, 0], 16 * k);
+      for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+        lean1(b.p, `${side}UpLeg`, [0, 0, 1], s * 12 * k); lean1(b.p, `${side}UpLeg`, [1, 0, 0], -26 * k); lean1(b.p, `${side}Leg`, [1, 0, 0], 26 * k);
+        lean1(b.p, `${side}Arm`, [0, 0, 1], s * 40 * k); lean1(b.p, `${side}Arm`, [1, 0, 0], -30 * k);
+      }
+    }
+  };
   /** Is he holding up a man on the ball? He faces it side on, showing him away from the middle of the goal: +1 opened to his left, -1 to his right. */
   const holdsUp = (b: Body, fig: EngineFrameFigure, f: EngineFrame, sp: number): number => {
     const bl = f.ball;
-    if (fig.team !== "them" || fig.skill || !bl || f.goalSide || f.phase === "result" || (f.phase === "flight" && Math.hypot(bl.vx, bl.vy) > 9)) return 0;
+    if (fig.team !== "them" || fig.skill || fig.tell || !bl || f.goalSide || f.phase === "result" || (f.phase === "flight" && Math.hypot(bl.vx, bl.vy) > 9)) return 0;
     const d = Math.hypot(bl.x - b.x, bl.y - b.y), on = b.jockey ? 1 : 0;
     if (d < 0.7 || d > (on ? 10 : 8.5) || sp > (on ? 3.4 : 2.7) || b.y > bl.y + 1.5) return 0;
     return b.jockey || (bl.x - CX >= 0 ? 1 : -1);
@@ -1686,15 +1738,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // your celebration: a slide or a jog on faces where he goes; a move on the spot turns back to the pitch
       want = sp > 0.9 ? yawOf(Math.atan2(b.vy, b.vx)) : yawOf(Math.atan2(HALF_W_CELEB - b.y, CX - b.x));
     } else if (fig.sid === "you" && lost && b.trip === undefined) want = yawOf(Math.atan2(lost.man.y - b.y, lost.man.x - b.x)); // his balance back: after the man who took it
+    else if (fig.shields) want = yawOf(Math.atan2(fig.shields.y - b.y, fig.shields.x - b.x)); // your body between him and the ball: side on, away from him
+    else if (fig.tell && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)); // the man you are taking on: square to the ball, going back on his heels
     else if (b.jockey && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) + b.jockey * JOCKEY_OPEN;
-    else if (sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7)) want = yawOf(Math.atan2(b.vy, b.vx));
-    else if (fig.sid === "you" && f.aim) want = yawOf(Math.atan2(f.aim.to.y - f.aim.from.y, f.aim.to.x - f.aim.from.x));
-    else if (fig.sid === "you" && f.phase === "aim" && bl && animFix && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.6) {
-      // the stance: looking down his run at the ball (a penalty, a free kick, a corner, open play)
-      want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
-    }
-    else if (fig.sid === "you" && (f.phase === "aim" || f.phase === "runup")) want = yawOf(Math.atan2(0 - b.y, CX - b.x));
-    else if (bl && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.4) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
+    else want = facesNow({ you: fig.sid === "you", x: b.x, y: b.y, vx: b.vx, vy: b.vy, runs: sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7), ball: bl, aim: f.aim, phase: f.phase, goalX: CX, stance: animFix });
     if (fresh && mo && want !== null) { b.yaw = want; b.turn = undefined; b.unturn = undefined; }
     if (cr?.on) { b.vx *= 0.8; b.vy *= 0.8; b.play.update(dt); b.p.mixer.update(dt); }
     else if (mo) moveMocap(b, fig, f, dt, sp, want);
@@ -1728,8 +1775,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (animFix && b.sid !== "keeper") {
       if (b.state.startsWith("once:") || b.state.startsWith("wind:") || b.state.startsWith("shot1:") || b.state.startsWith("celeb:")) b.pinUntil = nowT + 0.4;
       if (b.pinUntil !== undefined && nowT < b.pinUntil) pinHips(b.p);
+      else if (b.unturn) pinHips(b.p); // a step round fading out: he stays on his spot (its own travel carried him off it, up to 1.75 m, and back)
     }
     if (mo && dt > 0) weigh(b, f, dt);
+    if (mo && dt > 0 && fig.tell) tellPose(b, fig.tell);
     if (mo && dt > 0) waitsToGo(b, fig, f, dt, sp);
     if (mo && dt > 0 && b.strike) settle(b, b.strike.clip, dt, f.phase === "contact" && !b.swing, f.phase === "contact" ? 1 : fig.kickIn === undefined ? 0 : fig.kickIn - dt); else if (!b.strike) b.settle = 0;
     // Mocap, a left-foot kick: kick_l's ball sits further on than shot_r's, so he stands back by the difference
@@ -2979,7 +3028,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const goes = you2d && dt > 0 ? Math.hypot(at.x - you2d.x, at.y - you2d.y) / dt : 0;
           you2d = { ...at };
           if (f.phase !== "result" || chanceCut || !b0?.init) lost = null;
-          if (b0?.init && wasPhase === "tdDribble" && f.phase === "result" && Math.hypot(b0.vx, b0.vy) > 2) {
+          if (b0?.init && wasPhase === "tdDribble" && f.phase === "result" && !f.run?.through && Math.hypot(b0.vx, b0.vy) > 2) {
             let man: { x: number; y: number } | null = null, near = 6;
             for (const q of f.figures) if (q.team === "them") { const d = Math.hypot(q.x - b0.x, q.y - b0.y); if (d < near) { near = d; man = { x: q.x, y: q.y }; } }
             if (man) { lost = { man, t: 0, x: b0.x, y: b0.y, ...lostStep(b0.vx, b0.vy, b0, man) }; b0.trip = 0; }

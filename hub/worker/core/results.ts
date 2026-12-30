@@ -12,7 +12,7 @@ import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
 import { fillAges, keepReading, typedNumbers } from "./readings";
 import { allCards } from "./cards";
 import { each, posterOf, postViews, SHOWN, urlOf } from "./views";
-import { addDays } from "../../shared/time";
+import { addDays, dayOf } from "../../shared/time";
 import { choicesOf } from "./settings";
 import { clean, tidyTags } from "../../shared/words";
 import { knownSwipe, lookSoon } from "./swipes";
@@ -75,6 +75,19 @@ const calm = (c: Ctx, p: T.Published) => { const age = c.now - p.at; return p.nu
 /** Meta and TikTok sign the links of their pictures anew every time they are asked, and the end stands in them. The one in here will do until its last two days. */
 const lasts = (link: string | null, now: number) => { const m = /[?&](?:oe=([0-9a-f]{8})|x-expires=(\d{10}))\b/i.exec(link ?? ""); return !!m && (m[1] ? parseInt(m[1], 16) : Number(m[2])) * 1000 - now > 2 * DAY; };
 /** Writes down what a reading says about a post, in one go. `said`: what it says besides the numbers. */
+/** A day of thumbnail views and clicks at a time. The totals only count for a post that went out since the first day we have: for an older one they would be a part, shown as the whole. */
+type Reach = { since: string; days: Record<string, [number, number]> };
+function addReach(c: Ctx, p: T.Published, got: Reach) {
+  const row = c.db.all<{ data: string }>("SELECT data FROM details WHERE publishedId=? AND kind='reach'", p.id)[0], old = row ? (JSON.parse(row.data) as Reach) : null;
+  const all: Reach = { since: old && old.since < got.since ? old.since : got.since, days: { ...old?.days, ...got.days } };
+  c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,'reach',?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, c.now, JSON.stringify(all));
+  if (dayOf(p.at, "America/Los_Angeles") < all.since) return;
+  const rows = Object.values(all.days), impressions = rows.reduce((s, [n]) => s + n, 0), clicks = rows.reduce((s, [n, r]) => s + n * r, 0);
+  saveNumbers(c, p, { impressions, clickRate: impressions ? clicks / impressions : null });
+}
+export type Change = { n: number; at: number; by: string; said: string | null; state: "waiting" | "done" | "failed"; why?: string; want: { title?: string; description?: string; tags?: string[]; coverId?: string; oldCover?: string | null }; before?: { title: string; description: string; tags: string[]; cover: string | null } };
+export const changesOf = (c: Ctx, id: string): Change[] => { const r = c.db.all<{ data: string }>("SELECT data FROM details WHERE publishedId=? AND kind='changes'", id)[0]; return r ? (JSON.parse(r.data) as Change[]) : []; };
+const keepChanges = (c: Ctx, id: string, list: Change[]) => c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,'changes',?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", id, c.now, JSON.stringify(list.slice(-20)));
 function saveNumbers(c: Ctx, p: T.Published, n: Partial<T.Numbers>, said: Partial<T.Published> = {}) {
   const set = Object.fromEntries(Object.entries(n).filter(([, v]) => v != null).map(([k, v]) => [k, ["avgPct", "avgSeconds", "minutes", "clickRate", "skipRate"].includes(k) ? v : Math.round(v as number)])) as Partial<T.Numbers>;
   const news = Object.keys(set).length > 0 && !(calm(c, p) && Object.entries(set).every(([k, v]) => p[k as keyof T.Numbers] === v));
@@ -98,7 +111,7 @@ function hits(c: Ctx, accountId: string) {
 
 export const resultRules = {
   /** Everything a platform told us, saved in one go. Posts the hub did not make are added too. */
-  "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
+  "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries", "reach"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
     const acc = c.t.accounts.get(a.accountId); if (!acc) return { found: 0 }; let found = 0, other = false, known = false;
     const by = (ids: string[]) => { for (const id of ids) { const p = c.t.published.first("accountId=? AND externalId=?", acc.id, id); if (p) return p; } return null; };
     // Only a post nobody knew is looked for among the videos.
@@ -119,7 +132,7 @@ export const resultRules = {
     }
     for (const id of a.gone ?? []) { const p = by([id]); if (p && !p.goneAt) { c.t.published.patch(p.id, { goneAt: c.now }); other = true; known ||= !!p.videoId; } }
     for (const d of a.days ?? []) c.db.run("INSERT INTO days (accountId,day,followers,views,reach,minutes) VALUES (?,?,?,?,?,?) ON CONFLICT(accountId,day) DO UPDATE SET followers=coalesce(excluded.followers,followers), views=coalesce(excluded.views,views), reach=coalesce(excluded.reach,reach), minutes=coalesce(excluded.minutes,minutes) WHERE excluded.followers<>coalesce(followers,-1) OR excluded.views<>coalesce(views,-1) OR excluded.reach<>coalesce(reach,-1) OR excluded.minutes<>coalesce(minutes,-1)", acc.id, d.day, d.followers ?? null, d.views ?? null, d.reach ?? null, d.minutes ?? null);
-    for (const d of a.details ?? []) { const p = by([d.externalId]); if (p) c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,?,?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, d.kind, c.now, JSON.stringify(d.data)); }
+    for (const d of a.details ?? []) { const p = by([d.externalId]); if (p && d.kind === "reach") addReach(c, p, d.data as Reach); else if (p) c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,?,?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, d.kind, c.now, JSON.stringify(d.data)); }
     for (const g of a.comments ?? []) { const p = by([g.externalId]); if (p) for (const m of g.list) c.db.run("INSERT INTO comments (id,publishedId,externalId,author,text,likes,at,replies,replied) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(publishedId,externalId) DO UPDATE SET text=excluded.text, likes=excluded.likes, replies=excluded.replies, replied=max(replied,excluded.replied) WHERE text<>excluded.text OR likes<>excluded.likes OR replies<>excluded.replies OR replied<excluded.replied", newId("o"), p.id, m.externalId, m.author, m.text, m.likes, m.at, m.replies, m.replied ? 1 : 0); }
     const about = Object.entries(a.profile ?? {}).filter(([k, v]) => v && v !== acc[k as "handle"] && !(k === "pictureUrl" && lasts(acc.pictureUrl, c.now))); for (const [k, v] of about) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v, acc.id);
     if (a.done) c.db.run("UPDATE accounts SET syncedAt=?, syncNote=? WHERE id=?", c.now, a.note ?? null, acc.id);
@@ -146,6 +159,27 @@ export const resultRules = {
     const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)), [x, y] = sidesOf(g.rows, a.rows, a.cols);
     // Asked for one thing only: by itself it says more than against the time of day.
     return { text: summary(g, sc, r, [x, a.rows && !a.cols && y === "time" ? "hook" : y], a.say) };
+  }),
+  /** A new title, description, tags or cover for a video that is already out on YouTube. It takes a yes: a person on the site, or their own words from a chat that may pass them on.
+   *  The hub writes down what was there, so it can go back, and when it changed, so the click rate before and after can be compared. */
+  "published.change": action(z.object({ id: zId, title: z.string().max(100).optional(), description: z.string().max(5000).optional(), tags: z.array(z.string().max(100)).max(40).optional(), /** Use the cover picture the video has now. */ cover: z.boolean().optional(), /** Put back what was there before this change. */ undo: z.number().int().min(1).optional(), said: z.string().max(500).optional() }).strict(), { may: "approve" }, (c, a) => {
+    const p = c.t.published.get(a.id); if (!p || p.goneAt) throw oops("gone", "That post is gone."); const acc = c.t.accounts.get(p.accountId)!;
+    if (acc.platform !== "youtube" || !p.externalId) throw oops("bad", "Only a video that is out on YouTube can be changed from here."); if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
+    const list = changesOf(c, p.id); if (list.some((x) => x.state === "waiting")) throw oops("clash", "A change to this video is on its way already. Wait a moment.");
+    const title = a.title?.trim(); if (title !== undefined && (!title || /[<>]/.test(title))) throw oops("bad", "YouTube wants a title, without < or >."); if (a.description && /[<>]/.test(a.description)) throw oops("bad", "YouTube takes no < or > in a description.");
+    let coverId: string | undefined; if (a.cover) { const v = p.videoId ? c.t.videos.get(p.videoId) : null; if (!v?.coverId) throw oops("bad", "This video has no cover picture in the hub. Put one on it first."); coverId = v.coverId; }
+    const want: Change["want"] = { ...(title !== undefined ? { title } : {}), ...(a.description !== undefined ? { description: a.description } : {}), ...(a.tags !== undefined ? { tags: a.tags } : {}), ...(coverId ? { coverId } : {}) };
+    if (a.undo !== undefined) { const old = list.find((x) => x.n === a.undo && x.state === "done"); if (!old?.before) throw oops("gone", "There is nothing to put back for that one."); const b = old.before;
+      Object.assign(want, old.want.title !== undefined ? { title: b.title } : {}, old.want.description !== undefined ? { description: b.description } : {}, old.want.tags !== undefined ? { tags: b.tags } : {}, old.want.coverId || old.want.oldCover ? { oldCover: b.cover } : {}); }
+    if (!Object.keys(want).length) throw oops("bad", "Say what to change: the title, the description, the tags or the cover.");
+    const n = (list.at(-1)?.n ?? 0) + 1; keepChanges(c, p.id, [...list, { n, at: c.now, by: c.who.personId ?? "", said: a.said?.trim() || null, want, state: "waiting" }]);
+    c.job("yt.change", p.id); c.touch("results"); return { n };
+  }),
+  "published.changed": action(z.object({ id: zId, n: z.number().int(), before: z.object({ title: z.string(), description: z.string(), tags: z.array(z.string()), cover: z.string().nullable() }).optional(), state: z.enum(["done", "failed"]).optional(), why: z.string().max(500).optional() }).strict(), { hub: true }, (c, a) => {
+    const p = c.t.published.get(a.id); if (!p) return { ok: true }; const list = changesOf(c, p.id), x = list.find((i) => i.n === a.n); if (!x) return { ok: true };
+    Object.assign(x, a.before ? { before: a.before } : {}, a.state ? { state: a.state, at: c.now } : {}, a.why ? { why: a.why } : {}); keepChanges(c, p.id, list);
+    if (a.state === "done" && x.want.title !== undefined) c.t.published.patch(p.id, { title: x.want.title }); if (a.state === "done" && x.want.description !== undefined) c.t.published.patch(p.id, { caption: x.want.description });
+    c.touch("results"); return { ok: true };
   }),
   "published.get": query(["results", "numbers", "comments", "accounts", "videos"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];

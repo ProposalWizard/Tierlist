@@ -265,7 +265,7 @@ export default function BenchPeoplePage() {
         } else if (q.get("allheads") !== null) {
           // one person's FaceId on each of the 12 heads (which heads read as a lean adult)
           const l = people[Number(q.get("allheads")) % people.length];
-          const heads = (q.get("heads")?.split(",") ?? ["h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9", "m1", "m2", "m3"]) as ToonHead[];
+          const heads = (q.get("heads")?.split(",") ?? ["h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9", "m1"]) as ToonHead[];
           for (const head of heads) for (const v of q.get("views")?.split(",") ?? ["front", "34"])
             cards.push({ title: `${head} · ${l.faceId.faceBuild}`, sub: v, look: { ...l, head, hairMesh: undefined }, fid: { yaw: YAW[v], on: true } });
         } else if (q.get("sliders") !== null) {
@@ -325,7 +325,7 @@ export default function BenchPeoplePage() {
           };
           const list: [ToonHead, ToonFaceId, number][] = [
             ...FS.TOON_FACE_IDS.map((f) => ["h3", f, TONE[f] ?? 3] as [ToonHead, ToonFaceId, number]),
-            ["h7", "w4", 1], ["h8", "w1", 0], ["h9", "a3", 6], ["h8", "a2", 7], ["m2", "m1", 3], ["m3", "w2", 1], ["h9", "s2", 4], ["h1", "c1", 4], ["h2", "w3", 0], ["h5", "e1", 2],
+            ["h7", "w4", 1], ["h8", "w1", 0], ["h9", "a3", 6], ["h8", "a2", 7], ["h9", "s2", 4], ["h1", "c1", 4], ["h2", "w3", 0], ["h5", "e1", 2],
           ];
           list.forEach(([head, face, tone], i) => {
             const [hair0, colour, beard] = WEAR[face] ?? [null, "black", "clean"];
@@ -338,7 +338,7 @@ export default function BenchPeoplePage() {
           });
         } else {
           const { TOON_HEAD_LABEL } = await import("@/lib/star/style3d/toon/bodies");
-          const heads = (q.get("heads")?.split(",") ?? ["h3", "h7", "h8", "h9", "m2", "m3"]) as ToonHead[];
+          const heads = (q.get("heads")?.split(",") ?? ["h3", "h7", "h8", "h9"]) as ToonHead[];
           const tone = Number(q.get("tone") ?? 5);
           const hairPick = q.get("hair") as ToonHair | null;
           heads.forEach((head, hi) => {

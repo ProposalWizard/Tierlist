@@ -306,7 +306,7 @@ dimensions=ageGroup,gender&metrics=viewerPercentage            (optional filters
 
 ## 7. Reporting API (thumbnail impressions and click rate)
 
-The hub does not use it yet. Whoever builds it in also adds it to the steps under Settings, App keys: a person has to switch it on.
+The hub reads it (worker/engine/platforms/youtube-numbers.ts, `reach`). A person has to switch the API on in Google Cloud (Settings, App keys).
 
 These are not in `reports.query`'s metric list; use the bulk Reporting API.
 

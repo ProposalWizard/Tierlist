@@ -16,6 +16,8 @@ import { TOON_FACE_FILE_LANDMARKS } from "../../lib/star/style3d/toon/faceFileLa
 import { TOON_ALL_HEADS, TOON_SHAPE_HEADS, type ToonHead } from "../../lib/star/style3d/toon/bodies";
 import { personLook } from "../../lib/star/people/presets";
 import { womanLook } from "../../lib/star/people/women";
+import { WOMAN_WHO } from "../../lib/star/people/womenWho";
+import type { NewWomanBody } from "../../lib/star/people/women";
 import { registerWomenFaces } from "../../lib/star/people/women3d";
 import { CAST_IDS, castMember } from "../../lib/star/storyMode/cast";
 import { wearMould } from "../../lib/star/style3d/toon/mould";
@@ -75,6 +77,7 @@ const MOVE: Face = { spacing: 0.025, eyeW: 0.02, eyeH: 0.05, level: 0.012, toNos
  * His own face's shape (people/faces.ts, RUL-3D-034: "different FACES, not one face with new hair") may be this far from the head
  * file's: more than a build's small changes, never so far that an eye or a mouth stops being a man's. Everything else (his build's
  * shape, an expression) is measured from his own face, with the limits above.
+ * FROZEN (28 Dec 2026): never raise these to let a face through; change the face. Passing is not a pass by eye.
  */
 const OWN: Face = { spacing: 0.07, eyeW: 0.05, eyeH: 0.06, level: 0.008, toNose: 0.06, toMouth: 0.09, mouthW: 0.09, toChin: 0.14 };
 let mostOwn: Partial<Face> = {};
@@ -128,7 +131,7 @@ for (const l of looks) {
   if (STRAP_HEADS.includes(l.head)) { const b = coveredBeard(l.head, l.faceId, l.faceId.young); ok(b.beardCheek >= 0.7 && b.beardChin >= 0.7 && (b.beardLen > 0.1 || b.beardDensity >= 0.4), `${l.id} (${l.head}): nothing over the strap painted on his jaw`); }
   if (["h1", "h2", "h5"].includes(l.head) && l.kit) ok(l.age <= 31, `${l.id}: a boy's face (${l.head}) at ${l.age}`);
 }
-for (let i = 0; i < 200; i++) { const l = womanLook(`w-${i}`, "partner", {}); ok(l.woman === "w1", `woman ${i}: ${l.woman} at ${l.age}`); }
+for (let i = 0; i < 200; i++) { const l = womanLook(`w-${i}`, "partner", {}); const who = WOMAN_WHO[l.woman as NewWomanBody]; ok(who ? who.stages.includes(l.age < 20 ? 0 : l.age < 58 ? 1 : 2) : l.woman === "w1", `woman ${i}: ${l.woman} at ${l.age}`); }
 
 const say = (m: Partial<Face>) => Object.entries(m).map(([k, v]) => `${k} ${((v as number) * 100).toFixed(1)}%`).join(", ");
 console.log(`  at rest, the most any of ${faces} faces is off his own face: ${say(most)}\n  the most his own face is off the head file's: ${say(mostOwn)}\n  in ${Object.keys(TOON_EXPRESSIONS).length} expressions: ${say(mostMove)}`);

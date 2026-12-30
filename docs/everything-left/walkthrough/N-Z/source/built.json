@@ -1,0 +1,893 @@
+{
+ "O21": {
+  "status": "built",
+  "what": "In three of the kicking games the words, target and score were off the top of the phone. Now each fits one screen, with your own player in your kit.",
+  "differs": null,
+  "check": "The six games",
+  "numbers": "They were up to 1,178 pixels tall on an 844 pixel phone",
+  "seen": true,
+  "clipNote": "All six games. \"Test Gaffer\" is only the test page's name for him",
+  "now": "In three kicking games the words, the target and the score were off the top of the phone."
+ },
+ "O31": {
+  "status": "built",
+  "what": "33 different things instead of five levels of nearly everything. New pictures, new prices, and what you buy stands in your home. Boots and cans stay as they were.",
+  "differs": null,
+  "check": "Top: before. Below: new",
+  "numbers": "£100,000 used to buy 27 of the 33. Now it buys 17.",
+  "seen": true,
+  "pair": 1,
+  "now": "Nearly everything came in five levels, 161 things in all, and £100,000 bought most of what mattered."
+ },
+ "W25": {
+  "status": "built",
+  "what": "The end of a season runs as one flow: video, awards, then next season. It goes with the season video on card W13.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn the new season end on?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The end of a season"
+ },
+ "N4": {
+  "status": "built",
+  "what": "The mid-season offer comes from how good you are and what your club pays. Each right card adds 4%. It is never a pay cut.",
+  "differs": null,
+  "check": "Top: before. Bottom: new",
+  "numbers": "A player who stayed with one club up to the Championship earned about £240 a week. Now £1,770.",
+  "seen": true,
+  "pair": 1,
+  "now": "The \"improved deal\" was the wage you already had. A wrong card could cut it."
+ },
+ "X45": {
+  "status": "built",
+  "what": "The first download is smaller: 1,377 KB, was 1,455 KB.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "The game's first download was 1,455 KB, over our own limit of 1,400 KB."
+ },
+ "W14": {
+  "status": "built",
+  "what": "Your goals are kept in a gallery you can open any time. It is the same thing as the Goals tab on card O1.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn the goals gallery on, with O1?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The gallery"
+ },
+ "U7": {
+  "status": "built",
+  "what": "No free points when you are tired. You can still play a drill for fun with no energy. It says you get no points.",
+  "differs": "List seen. The result screen was not.",
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "You could play a 3D drill with no energy left and still be paid for it."
+ },
+ "Q12": {
+  "status": "built",
+  "what": "Sign for three years and you now start next season with three left, not two. The same for a new deal at your own club halfway through a season.",
+  "differs": "A deal signed because the old one ran out counts from that season at once, because the season has only just begun.",
+  "check": "Move club in the summer, then Stats, Contract, Seasons left.",
+  "numbers": "Signed for three: started with 2, now 3 (20 summers checked)",
+  "seen": false,
+  "files": [
+   "components/star/SecondaryScreens.tsx",
+   "lib/star/careerFlow.ts",
+   "lib/star/transfers.ts",
+   "lib/star/types.ts",
+   "tests/star/contractRunsOut.mts"
+  ],
+  "commit": "962c9d63c"
+ },
+ "W18": {
+  "status": "built",
+  "what": "The new goalkeeper catches and dives are on for every player on our branch, in the one Natural look.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "reply": {
+   "state": "You turned it on, card M37",
+   "text": "It goes live with the next push."
+  },
+  "now": "The keeper could push a shot away before he had moved."
+ },
+ "Y6": {
+  "status": "built",
+  "what": "Every tap in the signing scene now moves the talk on.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "A tap in the signing scene was ignored until the line had finished."
+ },
+ "O32": {
+  "status": "built",
+  "what": "Getting caught now tells you, your ban is no longer called an injury, and the warning is no longer hidden by the Buy button.",
+  "differs": "Almost nobody meets a banned pair: you must pay the FA £356,000 of influence to get one banned.",
+  "check": "What happens now when you buy a banned pair",
+  "numbers": "Caught 1 in 4 times, about 1 in 11 with a lawyer",
+  "seen": true,
+  "pair": 1,
+  "ask": "pick",
+  "question": "Should the FA ban a pair of boots now and then?",
+  "options": [
+   "Yes, once every two or three seasons",
+   "Cut banned boots",
+   "Leave it as it is"
+  ],
+  "now": "The Buy button hid the warning, getting caught said nothing, and your ban was called an injury."
+ },
+ "P18": {
+  "status": "built",
+  "what": "Finish 2nd to 7th in the National League and you are in the play-offs. Six clubs, one match a tie, the higher club at home. The table marks all six.",
+  "differs": "The final is at the higher club's ground, like North and South. In real life it is at a neutral ground.",
+  "check": "League, National League table: the green line runs to 7th.",
+  "numbers": "Clubs in the play-offs: 4 before, 6 now",
+  "seen": true,
+  "files": [
+   "components/star/LeagueScreen.tsx",
+   "components/star/WorldPane.tsx",
+   "lib/star/calendar.ts",
+   "lib/star/life/seasonShape.ts",
+   "lib/star/playoffs.ts",
+   "lib/star/promotion.ts",
+   "tests/star/regionalLadder.mts"
+  ],
+  "commit": "7c91fc3f8"
+ },
+ "O25": {
+  "status": "built",
+  "what": "Rest is automatic now: every free day gives energy back by itself. There is no rest button to use or forget.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "You had to remember to press Rest to get energy back."
+ },
+ "O19": {
+  "status": "built",
+  "what": "Part of the slower climb: 90 levels a skill, and stars are worth less the better you are.",
+  "differs": "Answered by card O18: pick the climb there.",
+  "check": "Grey is before, blue is now",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "now": "Each drill had 30 levels, and the later ones looked much like the early ones."
+ },
+ "P4": {
+  "status": "already",
+  "what": "Winning the Lower League Trophy already gives 2 fame and 2 reputation at the end of the season, so nothing was changed. A test career went from 23 to 25 fame because of it.",
+  "differs": "The game never tells you why your fame moved. That silence is the real gap, for every trophy.",
+  "check": "Win it, then compare your fame next season.",
+  "numbers": "Fame next season: 23 without the trophy, 25 with it",
+  "seen": false,
+  "files": [],
+  "commit": null
+ },
+ "W9": {
+  "status": "built",
+  "what": "From 85 minutes, when you are level or one goal behind: a heartbeat, a rising crowd, and slow motion as the shot goes in. It never changes the result.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "clipNote": "A late chance with the big moment on",
+  "reply": {
+   "state": "You turned it on, card M51",
+   "text": "On for every player on our branch: heartbeat, crowd and slow motion, no banner. This film shows it."
+  },
+  "now": "A last-minute chance looked and sounded the same as any other."
+ },
+ "V17": {
+  "status": "built",
+  "what": "Homes and everything else have new prices, from £90 to £10m, so they fit every league better.",
+  "differs": null,
+  "check": "Top: before. Below: new",
+  "numbers": "33 things. A top career still has the jet and the island to save for in season 20",
+  "seen": true,
+  "pair": 1,
+  "now": "Prices were the same in every league. In the National League a flat cost 113 weeks of wage, in the Premier League less than one."
+ },
+ "Y14": {
+  "status": "built",
+  "what": "Shop pictures are the right size. The cap was huge and squeezed the words into a thin strip.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "The cap picture was huge and squeezed the words into a thin strip."
+ },
+ "W26": {
+  "status": "built",
+  "what": "All 22 bug fixes are on for every player on our branch.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "reply": {
+   "state": "You said: Turn on",
+   "text": "Done. It goes live with the next push."
+  },
+  "now": "22 bug fixes were finished but switched off, so players still had the bugs."
+ },
+ "U11": {
+  "status": "built",
+  "what": "The clock is in every 3D place. The casino, street and barber now have it. Tap it to go to the match.",
+  "differs": "Clock seen. Going to the match from it was not tapped.",
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "The \"Go to the match\" clock was missing from the casino, the street and the barber."
+ },
+ "Y3": {
+  "status": "built",
+  "what": "Promoted clubs say Promoted. Three clubs all said Finished 24th.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "Three clubs that came up all said \"Finished 24th\"."
+ },
+ "N6": {
+  "status": "built",
+  "what": "The phone shows how close you are to the armband and what is next. It is a little easier to earn.",
+  "differs": null,
+  "check": "Top: before. Bottom: new",
+  "numbers": "Captain by season three or four if you play the Team game now and then",
+  "seen": true,
+  "pair": 1,
+  "now": "Nothing told you how to get the armband or how close you were."
+ },
+ "R5": {
+  "status": "built",
+  "what": "The last season says it is the last. It now says careers last 20 seasons, and when you retire.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "Nothing said that the next season was your last."
+ },
+ "O37": {
+  "status": "built",
+  "what": "19 of the 50 prizes did nothing. Now every prize is real and stands where you would look for it. The top half can be reached.",
+  "differs": "Nobody loses a level. Careers above 30 jump up when it goes live.",
+  "check": "Top: before. Below: new",
+  "numbers": "Everybody was stuck by level 49. A normal career ends near 67, a brilliant one reaches 90.",
+  "seen": true,
+  "pair": 1,
+  "now": "19 of the 50 prizes did nothing. The Locker just said \"Soon\". Nobody could pass level 49."
+ },
+ "N1": {
+  "status": "nothing to do",
+  "what": "You kept the full-time screen, so nothing changed.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "reply": {
+   "state": "You said: Keep full-time screen",
+   "text": "Kept as it is. Nothing to decide here."
+  }
+ },
+ "O18": {
+  "status": "built",
+  "what": "Each skill has 90 levels in three sets of 30. Stars are worth less the better you are, so being a 99 takes years. Old saves keep every point.",
+  "differs": "This is the slow climb. Another chat built a faster one on the same day, so one of the two has to go.",
+  "check": "Grey is before, blue is now",
+  "numbers": "Keenest player: a 99 in season 7, was 4. A good player who buys no cans: season 18, was 8.",
+  "seen": true,
+  "pair": 1,
+  "ask": "pick",
+  "question": "Two climbs were built on the same day. Which one do you want?",
+  "options": [
+   "Slow: 99 after many seasons",
+   "Faster climb from the other chat"
+  ],
+  "now": "Each skill had 30 levels. A keen player was a 99 in season 4, and an average one in season 10."
+ },
+ "W17": {
+  "status": "built",
+  "what": "Rain, wind and dry pitches change how the ball moves. The line-up now says Windy, Rain or Clear and how good the pitch is.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "reply": {
+   "state": "You turned it on, card M1",
+   "text": "On for every player on our branch. It goes live with the next push."
+  },
+  "now": "Wind and rain moved the ball in secret. Nothing on screen told you."
+ },
+ "O15": {
+  "status": "built",
+  "what": "Your mum, agent, gaffer and physio text about your real last match, your deal, who is next and how tired you are.",
+  "differs": null,
+  "check": "Top: before. Below: new",
+  "numbers": "138 texts, was 4. Nothing comes back inside five weeks.",
+  "seen": true,
+  "pair": 1,
+  "now": "The phone had four texts and sent the same words every week."
+ },
+ "P16": {
+  "status": "built",
+  "what": "England, and every nation in the top 30, only call you up once you play in League One or higher. The call-up page says so in one line.",
+  "differs": "Smaller nations can still pick you from any league.",
+  "check": "Phone, Relations, the national manager's line.",
+  "numbers": "Called up below League One in the first two seasons: 4 of 12 careers before, 0 of 12 now",
+  "seen": false,
+  "files": [
+   "lib/star/intl/career.ts",
+   "tests/star/international.mts"
+  ],
+  "commit": "80b349f0c"
+ },
+ "O49": {
+  "status": "built",
+  "what": "Every screen now shows our own trophies: Stats, Hall of Fame, season awards, Golden Ball night, the share picture, home, garden. Each cup has its own coloured band.",
+  "differs": "The nine trophies and awards that had only an emoji now have a picture too. The old pictures are still in the files, used by nothing.",
+  "check": "The two sheets, then Stats and the share picture",
+  "numbers": "Real trophies on screen: 14 before, 0 now. Our designs: 23, no two alike",
+  "seen": true,
+  "files": [
+   "components/star/CareerOverview.tsx",
+   "components/star/TrophyImage.tsx",
+   "components/star/menu/OurTrophy.tsx",
+   "lib/star/ourTrophy.ts",
+   "lib/star/trophyArt.ts",
+   "tests/star/trophyArt.mts"
+  ],
+  "commit": "585c7474a"
+ },
+ "Y15": {
+  "status": "built",
+  "what": "The eye button works in the gyms. It turned yellow but the view did not change until you walked.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "The eye button turned yellow, but the view did not change until you walked."
+ },
+ "Y5": {
+  "status": "built",
+  "what": "Drawn faces everywhere. Photo-style faces were still on the farewell, Star Pass, Relations, the squad list, the news and several small games. A new test stops them coming back.",
+  "differs": "Seen on 8 screens. Another 8 were changed but not looked at.",
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "Photo-style faces were still on the farewell, the Star Pass, the squad list and other screens."
+ },
+ "O26": {
+  "what": "Nothing is changed yet. The picture shows the old one next to the story version that would replace it. Both are switched off today.",
+  "differs": null,
+  "check": "Old on the left, story version on the right",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "question": "Drop the 22 old dilemmas and let the life stories replace them?",
+  "options": [
+   "Drop the old ones",
+   "Keep both"
+  ],
+  "fixNote": "Real pictures. Top: the old one. Below: the story version"
+ },
+ "Q11": {
+  "status": "built",
+  "what": "A career can no longer hit a dead end. If your contract ran out and nobody renewed it, you were stuck. Now you pick a new club.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "If your contract ran out and nobody renewed it, your career was stuck for good."
+ },
+ "Y10": {
+  "status": "built",
+  "what": "A tap closes the achievement pop-up, so it no longer sits over the Contract tab.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "The achievement pop-up sat over the Contract tab and would not go away."
+ },
+ "W10": {
+  "status": "built",
+  "what": "The feed after a match moves faster. It is on for every player on our branch.",
+  "differs": null,
+  "check": "The feed after a match",
+  "numbers": null,
+  "seen": true,
+  "reply": {
+   "state": "You said: Turn it on",
+   "text": "Done. It goes live with the next push."
+  },
+  "clipNote": "From when it was first built",
+  "now": "The feed after a match was slow to scroll and open."
+ },
+ "V6": {
+  "status": "built",
+  "what": "Part of the slower climb: 90 levels a skill, and stars are worth less the better you are.",
+  "differs": "Answered by card O18: pick the climb there.",
+  "check": "Grey is before, blue is now",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "now": "Your rating climbed at the same speed all the way, so stars were a 99 by season 4 to 8."
+ },
+ "P17": {
+  "status": "built",
+  "what": "A Premier League club in Europe never plays on back to back days now. The FA Cup fifth round, quarter-final and semi-final moved to free weeks.",
+  "differs": "To make room, that club's League Cup semi-final is played in December. A season already under way keeps its old dates.",
+  "check": "League, Results, for a Premier League club in Europe.",
+  "numbers": "Back to back games: 20 in 10 play-off seasons before, 0 now",
+  "seen": false,
+  "files": [
+   "lib/star/calendar.ts",
+   "lib/star/competitions.ts",
+   "tests/star/fixtureClashes.mts"
+  ],
+  "commit": "523549c50"
+ },
+ "O3": {
+  "status": "built",
+  "what": "One record was out of date. James Milner (658) has passed Gareth Barry (653).",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "One record to chase was out of date: Gareth Barry with 653 games."
+ },
+ "O44": {
+  "status": "nothing to do",
+  "what": "Same as O1. The Goals tab on Stats already lists every goal of your career and plays the real recording. Say yes to O1 and players have their replays.",
+  "differs": "The admin list in Settings is an older tool that plays the chance again from scratch. It should stay with the team.",
+  "check": "Stats, Goals, once O1 is turned on",
+  "numbers": null,
+  "seen": false,
+  "files": [],
+  "commit": null
+ },
+ "O29": {
+  "what": "Nothing is changed yet. The picture shows the old one next to the story version that would replace it. Both are switched off today.",
+  "differs": null,
+  "check": "Old on the left, story version on the right",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "question": "Drop the old press conference and keep the story press room?",
+  "options": [
+   "Drop the old one",
+   "Keep both"
+  ],
+  "fixNote": "Real pictures. Top: the old one. Below: the story version"
+ },
+ "Q9": {
+  "status": "nothing to do",
+  "what": "Taken off the list. Nothing was changed.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "reply": {
+   "state": "You said: non problem, remove this",
+   "text": "Off the list. Nothing to decide here."
+  }
+ },
+ "Y2": {
+  "status": "built",
+  "what": "The cup final has a score and a winner. Finals were never saved, so the bracket ended blank.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "The final was never saved, so the bracket ended blank: no score, no winner."
+ },
+ "Y1": {
+  "status": "built",
+  "what": "One wage number in transfer talks. The header and the card gave different offers. Now both read the same number, with your wage beside it.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "The top of the talks and the card below it showed different offers."
+ },
+ "O1": {
+  "status": "built",
+  "what": "Every goal you score is saved in a Goals tab on Stats. Tap one to watch it. Players do not have it yet.",
+  "differs": null,
+  "check": "Stats, Goals tab",
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn the Goals tab on for every player?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The Goals tab in a sample career, with one goal played"
+ },
+ "X39": {
+  "status": "built",
+  "what": "If the club list is slow, a saved copy shows after 4 seconds. It used to leave players waiting 30 seconds.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "Draft's first screen could wait 30 seconds and then fail."
+ },
+ "U24": {
+  "status": "built",
+  "what": "Drills open from the training ground. With the drive on, the 3D drills could not be reached at all.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "With the drive on, the 3D drills could not be reached at all."
+ },
+ "X40": {
+  "status": "built",
+  "what": "The old goal replay test page is gone. It was stopping every release.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "reply": {
+   "state": "You said: Delete the test page",
+   "text": "Done."
+  },
+  "now": "An old test page failed a safety check, and that stopped every release."
+ },
+ "W12": {
+  "status": "built",
+  "what": "Once a month there is a poll for the goal of the month, with the goals to watch.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn on Goal of the Month?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The monthly vote"
+ },
+ "Q10": {
+  "status": "built",
+  "what": "The first card on Season Awards: who went up and down in your league, your club lit. Under it, only the numbers that change for you next season, such as wage, contract and age.",
+  "differs": "The numbers hold if you stay. If you have to leave your club, it leaves out the wage and the league.",
+  "check": "End of Season on Home, then the top of Season Awards.",
+  "numbers": null,
+  "seen": true,
+  "files": [
+   "components/star/SeasonAwardsScreen.tsx",
+   "components/star/SeasonChangesCard.tsx",
+   "lib/star/seasonChanges.ts",
+   "scripts/soak/robotCareer.mts",
+   "tests/star/seasonChanges.mts"
+  ],
+  "commit": "131a9d02c"
+ },
+ "O48": {
+  "status": "already",
+  "what": "No real player's name is left on anything a player can buy, win or read. The run-ups have their own names: Power Stance, The Whip, The Calm Curl.",
+  "differs": "Old patch notes and an admin guide still name the players. Only the team sees those. A new check stops a name coming back.",
+  "check": "Store, Animations, free kick run-ups",
+  "numbers": "Names on things for sale: 7 before 24 December, 0 now",
+  "seen": true,
+  "files": [
+   "tests/star/sellNoNames.mts"
+  ],
+  "commit": "ad68cb451"
+ },
+ "N3": {
+  "status": "built",
+  "what": "Deadline Day opens on the news: your club first, then the three dearest deals. Every club is one tap away.",
+  "differs": null,
+  "check": "Top: before. Bottom: new",
+  "numbers": "It opened on \"No incomings. No outgoings.\" in 9 of 10 windows",
+  "seen": true,
+  "pair": 1,
+  "now": "It opened on 20 club buttons and \"No incomings. No outgoings.\" You had to hunt for the news."
+ },
+ "Y20": {
+  "status": "built",
+  "what": "The League table stops at the bar. Rows used to show through the buttons.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "League table rows showed through the buttons at the bottom."
+ },
+ "V14": {
+  "status": "built",
+  "what": "The shop sells one of each item, as you asked. A better home rests you more, and TVs, consoles and paintings stand in your home.",
+  "differs": null,
+  "check": "Top: before. Below: new",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "now": "Most items came in five levels and did nothing except raise your fame."
+ },
+ "W11": {
+  "status": "built",
+  "what": "After a match you see your own goal straight away, not a loading box.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn on the goal video straight away?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "Your goal at the top of the feed"
+ },
+ "Y18": {
+  "status": "built",
+  "what": "Your head no longer covers the manager. The camera moved for upright phones. One tap now also shows the whole line (Y6).",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "On a phone held upright, your own head covered the manager."
+ },
+ "V4": {
+  "status": "built",
+  "what": "Part of the slower climb: 90 levels a skill, and stars are worth less the better you are.",
+  "differs": "Answered by card O18: pick the climb there.",
+  "check": "Grey is before, blue is now",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "now": "Each skill had 30 levels, so a good player was a 99 in season 8."
+ },
+ "V9": {
+  "status": "built",
+  "what": "The special rewards are part of the new Star Pass: all 50 prizes are real and the top half can be reached.",
+  "differs": null,
+  "check": "Top: before. Below: new",
+  "numbers": null,
+  "seen": true,
+  "pair": 1,
+  "now": "The special rewards had no level of their own and some did nothing."
+ },
+ "O8": {
+  "status": "built",
+  "what": "Two achievements could never be earned and a third needed them. Fixed.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": false,
+  "now": "Two achievements could never be earned, and a third needed them."
+ },
+ "P7": {
+  "status": "built",
+  "what": "The Rule Book said UEFA runs the Conference League, which nobody can enter. That name is gone. The League list, the transfer list and the awards already left it out.",
+  "differs": "The admin page that sets star points still lists it. Players never see that page.",
+  "check": "Phone, Owner, rule book, then UEFA.",
+  "numbers": null,
+  "seen": true,
+  "files": [
+   "lib/star/governingBodies.ts"
+  ],
+  "commit": "ef4912887"
+ },
+ "O20": {
+  "status": "built",
+  "what": "The free kick drill could not be passed from level 2 up. Now it can. All five drills are in this film.",
+  "differs": null,
+  "check": "The five drills, easy and hard",
+  "numbers": "A good player passes 97 in 100 tries at level 1 and 47 in 100 at level 30",
+  "seen": true,
+  "ask": "pick",
+  "question": "Do you want to change any of the five?",
+  "options": [
+   "Keep all five",
+   "Change one, see my note"
+  ],
+  "clipNote": "All five drills at level 1 and at a harder level",
+  "now": "The free kick drill could not be passed from level 2 up."
+ },
+ "W8": {
+  "status": "partly",
+  "what": "You asked for a full rebuild with real celebrations. The first two of 17 are done, with a reacting crowd, team-mates and TV cameras. They are on a test page, not in matches yet.",
+  "differs": "The moves are real ones, the names are ours. Not tried on a real phone, and the sound was not heard.",
+  "check": "The test page for celebrations",
+  "numbers": null,
+  "seen": true,
+  "ask": "pick",
+  "question": "Shall I build the other 15 like these two?",
+  "options": [
+   "Build the rest",
+   "Change these first, see my note"
+  ],
+  "clipNote": "The Long Slide",
+  "films": [
+   {
+    "name": "The Big Landing",
+    "src": "clips/W8b.mp4"
+   },
+   {
+    "name": "The slide today, then the new one",
+    "src": "clips/W8c.mp4"
+   }
+  ],
+  "reply": {
+   "state": "You said: completely revamp it",
+   "text": "Two are finished for you to judge before I make the other 15."
+  },
+  "now": "Goal celebrations were short and stiff, and many were hard to tell apart."
+ },
+ "W15": {
+  "status": "built",
+  "what": "The awards night plays in 3D when the phone can run it, and shows the plain page when not.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn the 3D awards night on?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The awards night"
+ },
+ "U25": {
+  "status": "built",
+  "what": "A way out when the drive's 3D fails. It was a black screen with no button.",
+  "differs": "Seen at the training ground. The drive uses the same card but was not seen.",
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "If the 3D failed on the drive you got a black screen with no button."
+ },
+ "N2": {
+  "status": "built",
+  "what": "The results page no longer shows who you have drawn before the draw. The draw has a real bowl of balls.",
+  "differs": "No limit on screens was needed: 8 in 10 matches go straight from the feed to Home.",
+  "check": "Top: before. Bottom: new",
+  "numbers": "77% of 1,438 matches: feed, then Home",
+  "seen": true,
+  "pair": 1,
+  "now": "The results page showed who you had drawn, and only then came the draw. There was no surprise left."
+ },
+ "O47": {
+  "status": "built",
+  "what": "Kickabout shows your goals, how many you have scored in a row and your best ever. The best is kept in your career.",
+  "differs": "Two faults fixed: it stopped after 6 chances on a full time screen with made up pay, and the bottom of the pitch was cut off.",
+  "check": "Phone, Kickabout, the numbers at the top right",
+  "numbers": "It stopped after 6 chances; now 10 in a row played with no stop",
+  "seen": true,
+  "files": [
+   "components/star/CanvasMatch.tsx",
+   "components/star/PhoneHome.tsx",
+   "lib/star/kickabout.ts",
+   "lib/star/types.ts",
+   "tests/star/kickabout.mts"
+  ],
+  "commit": "2b92a24f1"
+ },
+ "U27": {
+  "status": "built",
+  "what": "The drawn garden has all its doors. If 3D fails, you can still reach your house, the shops, training and the casino.",
+  "differs": null,
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "If the garden's 3D failed, you could not reach your house, the shops, training or the casino."
+ },
+ "Q1": {
+  "status": "built",
+  "what": "When the season is over, the End of Season button on Home pulses slowly in gold with a bright edge, like PLAY does. It stays still if your phone asks for less movement.",
+  "differs": null,
+  "check": "Finish a season and look at Home.",
+  "numbers": null,
+  "seen": true,
+  "files": [
+   "components/star/HomeHub.tsx",
+   "components/star/ui/kit.css"
+  ],
+  "commit": "f5438f5ef"
+ },
+ "Y8": {
+  "status": "built",
+  "what": "Fame and Rep explain themselves. Tap a number on Home to read what it means. The achievement pop-up now closes on a tap too (Y10).",
+  "differs": "Seen on a small test page, not in a full career.",
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "Fame and Rep on Home did nothing when tapped."
+ },
+ "W16": {
+  "status": "built",
+  "what": "Goals and celebrations move smoothly instead of in small jumps.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn smooth goals on?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The new smooth movement"
+ },
+ "O5": {
+  "status": "built",
+  "what": "There were two copies of the seasons page. The spare one on the test page is gone.",
+  "differs": null,
+  "check": "Stats, All seasons",
+  "numbers": null,
+  "seen": true,
+  "now": "Two copies of the seasons page existed, and the Home arrow sat on top of your numbers."
+ },
+ "P14": {
+  "status": "built",
+  "what": "The first card on Season Awards: who went up and down in your league, your club lit. Under it, only the numbers that change for you next season, such as wage, contract and age.",
+  "differs": "The numbers hold if you stay. If you have to leave your club, it leaves out the wage and the league.",
+  "check": "End of Season on Home, then the top of Season Awards.",
+  "numbers": null,
+  "seen": true,
+  "files": [
+   "components/star/SeasonAwardsScreen.tsx",
+   "components/star/SeasonChangesCard.tsx",
+   "lib/star/seasonChanges.ts",
+   "scripts/soak/robotCareer.mts",
+   "tests/star/seasonChanges.mts"
+  ],
+  "commit": "131a9d02c"
+ },
+ "W13": {
+  "status": "built",
+  "what": "At the end of a season you get a short video of your best moments, with a Skip.",
+  "differs": null,
+  "check": null,
+  "numbers": null,
+  "seen": true,
+  "ask": "off",
+  "question": "Turn the season video on?",
+  "options": [
+   "Turn it on",
+   "Leave it off"
+  ],
+  "clipNote": "The end of a season"
+ },
+ "X46": {
+  "status": "already",
+  "what": "The page already has the same admin lock as the other admin pages. It was added on 28 December.",
+  "differs": "Checked by the test that reads every admin page's lock, not by signing in.",
+  "check": "Nothing to look at",
+  "numbers": "Admin and test pages without a lock: 0",
+  "seen": false,
+  "files": [
+   "app/admin/new-look/layout.tsx"
+  ],
+  "commit": "a3d437f0a"
+ },
+ "X6": {
+  "status": "built",
+  "what": "One tap makes one room. Eight fast taps now ask for one room. The button says it is working.",
+  "differs": "Seen, with a pretend sign-in.",
+  "check": "The new screen",
+  "numbers": null,
+  "seen": true,
+  "now": "Create Room showed nothing after a tap, so people tapped again. One group made 49 rooms in a minute."
+ }
+}
