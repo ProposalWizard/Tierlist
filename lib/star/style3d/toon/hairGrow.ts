@@ -66,7 +66,7 @@ function hang(out: number[], x: number, y: number, z: number, nx: number, ny: nu
 }
 
 /** The last week a head's hair still looks good grown out (seen on the growth sheets, 28 Dec 2026): it stops there until the barber. */
-const LAST_WEEK: Partial<Record<string, number>> = { h1: 16, h10: 6, h11: 10, h15: 12 };
+const LAST_WEEK: Partial<Record<string, number>> = { h1: 16, h10: 6, h11: 10 };
 
 const HAIR_AT = new Map<string, Float32Array>();
 /** How much hair each point of this head carries, read from the head's own picture. */

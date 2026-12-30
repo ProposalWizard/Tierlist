@@ -324,16 +324,15 @@ def h14(h):
     w.done()
 
 def h15(h):
-    """SWEPT BACK: one solid mass of longer hair combed straight back off the face, over the tops of the ears to the nape, in broad strands with a
-    soft parting between them. (It was loose clumps laid on the scalp: they stood up as torn spikes with gaps.)"""
-    h.ear = .06; al, v = close(h, -.012, .02, True); up = np.maximum(v, sm(h.eyeY + .075, h.eyeY + .095, h.P[:, 1])) * sm(h.eyeY + .02, h.eyeY + .055, h.P[:, 1]); dome(h, up, .985); even(h, np.where(up > .01, 1 - up, 0) * .8, 10, .5)
-    a = h.at(al); c = h.eyeY + .035
-    def strand(P):   # (which strand: fanned round the head on top and at the sides, straight down at the back; a slow wave along it)
-        x, y, z = P[..., 0], P[..., 1] - c, P[..., 2]; k = sm(-.03, -.085, z); return (np.arctan2(x + .006, np.maximum(y, -.02) + .03) / .5) * (1 - k) + (x / .044) * k + .16 * np.sin(z * 42 + x * 18)
-    def groove(P): s_ = strand(P); return np.exp(-((s_ - np.round(s_ - .5) - .5) / .2) ** 2)
-    x, y, z = h.P[:, 0], h.P[:, 1] - h.eyeY, h.P[:, 2]; f = sm(.05, .115, z); top = sm(.05, .11, y); side = sm(.0, .05, y)
-    raise_(h, np.minimum(a, 1) * np.maximum(up, sm(.0, .03, y) * v) * (.0075 * side + (.0125 + .0065 * f * sm(.125, .09, y)) * top) * (1 - .6 * groove(h.P)))
-    p = np.nan_to_num(h.pos); paint(h, al, .0045, .55, .6 * groove(p) * sm(.03, .06, p[..., 1] - h.eyeY), np.array([1, 1, .22]))
+    """LONG HAIR: swept back off the face, to the collar; the Crop's face, clean, a leaner jaw"""
+    h.ear = .06; al, v = close(h, -.012, .02, True); scalp(h, al, v); w = Grow(h, 13); v = np.concatenate([v, np.ones(plug(h, al, w))]); R = w.rng
+    rt = np.vstack([w.roots((v > .5) & (h.P[:, 1] > h.eyeY + .05) & (h.P[:, 2] > .08), .024), w.roots((v > .55) & (h.P[:, 1] > h.eyeY + .012) & (h.P[:, 2] < .075), .049)])
+    for p in rt:
+        f = sm(.04, .13, p[2]); side = np.sign(p[0]) if abs(p[0]) > .012 else R.choice([-1, 1]); top = sm(.05, .13, p[1] - h.eyeY); r = .0165 + .003 * R.random()
+        path = w.comb(p, np.array([side * .16, .05, -1.]) + R.normal(size=3) * .05, .085 + .13 * top + .06 * f + .02 * R.random(), h.eyeY - .125 - .02 * R.random(), lift=.004 + .012 * top + .006 * R.random())
+        if ((path[1:, 2] > .085) & (path[1:, 1] < h.eyeY + .04)).any(): continue   # (never over his face)
+        n = len(path); w.tube(path, r * np.concatenate([[.5], np.full(n - 4, 1.1), [1., .8, .25]]), 5, flat=.42, light=.35 + .5 * R.random(), sway=sm(h.eyeY + .02, h.eyeY - .13, path[:, 1]))
+    w.done()
 
 PIECES = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pieces.npz'))   # (hair_pieces.mjs; 'skull' is the h3 head they were modelled on)
 def radius(surf, c0, V, soft=.004):

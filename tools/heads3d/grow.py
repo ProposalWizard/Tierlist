@@ -40,7 +40,7 @@ class Grow:
             for k in range(sides): a0, a1 = i * sides + k, i * sides + (k + 1) % sides; F += [(a0, a1, a0 + sides), (a1, a1 + sides, a0 + sides)]
         t = (n - 1) * sides
         for k in range(sides): F.append((t - sides + k, t - sides + (k + 1) % sides, t))
-        g.add(np.vstack(P), g.uv(np.concatenate(S), np.concatenate(L)), np.array(F)[:, ::-1])
+        g.add(np.vstack(P), g.uv(np.concatenate(S), np.concatenate(L)), np.array(F))   # (as listed they face OUT: turned round here until 30 Dec 2026, and every loc, curl and lock was seen from its inside)
     def roots(g, ok, gap, front=None):
         """places on the scalp, evenly spread (no two nearer than gap), the front ones first"""
         s = np.where(ok)[0]; o = g.rng.permutation(s); o = o if front is None else o[np.argsort(-front[o], kind='stable')]; out = []
