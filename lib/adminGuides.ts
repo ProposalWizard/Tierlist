@@ -1708,7 +1708,7 @@ export const ADMIN_GUIDES = {
         ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
       { group: "The page people land on", items: [
-        ["Coming soon row / Closed beta row", "Which page the home shows in that position: today's page, The tunnel, The trial letter, The trailer or One kick. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
+        ["Coming soon row / Closed beta row", "Which page the home shows in that position: The trailer or One kick at random (a new roll about once a minute), The tunnel, The trailer, One kick, or today's page. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
         ["Look at one", "Opens a page in a new tab at any time, whatever the switch says. At the bottom of it you can change to another page or to the Coming soon words."],
       ] },
       { group: "App links", items: [
@@ -1745,7 +1745,7 @@ export const ADMIN_GUIDES = {
     ],
     inGame: [
       "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
-      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
+      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
       "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
