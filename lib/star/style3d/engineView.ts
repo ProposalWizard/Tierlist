@@ -40,7 +40,8 @@ import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp 
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
 import { cullWhole } from "../three3d/cullPeople";
-import { eyeBall, eyeCam, eyeClear } from "./eyeView";
+import { eyeBall, eyeCam, eyeClear, eyeFade, EDGE } from "./eyeView";
+import { fadeMan } from "./fadeMan";
 import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
 import { smallBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
@@ -2843,7 +2844,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const e = f.air, br = BALL_R * SIZE3D.ball;
         const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at! }, br, camera.aspect, calm);
         eyeSide.clear(); f.figures.forEach((g, i) => { const b = by[i]; if (b && g.sid !== "you") eyeSide.set(g.sid, b); });
-      } else if (eyeSide.size) eyeSide.forEach((b, id) => { const q = f.phase === "aim" ? 0 : Math.exp(-dt / 0.2); b.x *= q; b.y *= q; if (Math.hypot(b.x, b.y) < 0.01) eyeSide.delete(id); });
+      } else if (eyeSide.size) eyeSide.forEach((b, id) => { const d = Math.hypot(b.x, b.y), q = f.phase === "aim" || d < 0.01 ? 0 : Math.max(0, 1 - (EDGE.back * dt) / d); b.x *= q; b.y *= q; if (!q) eyeSide.delete(id); }); // (at a jog, never a slide)
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
       chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
       opened = prevPhase === null || chanceCut ? 0 : opened + dt;
@@ -3150,7 +3151,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const yb = bodies.get("you"); if (yb && Math.hypot(yb.p.root.position.x - camera.position.x, 1 - camera.position.y, yb.p.root.position.z - camera.position.z) < (eb || kick.low ? 99 : 2.6)) yb.p.root.visible = false;
         // a man standing between the lens and the ball, or beside the lens, would fill the picture: he is not drawn for this view
         const kb = f.ball ?? takerBall, reach = kb ? 0.7 * Math.hypot(kick.pos.x - (kb.x - CX), kick.pos.z - kb.y) : 0;
-        for (const b of list) if (b.sid !== "you" && kick.w > 0.3 && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
+        if (!eb) for (const b of list) if (b.sid !== "you" && kick.w > 0.3 && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
       }
       if (eb) {
         const away = Math.max(0, -mssV.copy(ball.position).applyMatrix4(camera.matrixWorldInverse).z), H = Math.max(1, size.h - topBar), q = container.getBoundingClientRect();
@@ -3178,6 +3179,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
       }
       ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.w > 0.4); }); // (no ink line round a ball this near)
+      // from your own eyes nobody comes and goes: a man in your face is drawn part see-through (eyeView.ts)
+      for (const b of list) fadeMan(b.p.root, eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : 1);
       for (const b of list) b.shown = b.p.root.visible;
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
