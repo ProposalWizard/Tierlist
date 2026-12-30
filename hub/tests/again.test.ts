@@ -96,7 +96,7 @@ describe("a hub that stands one step before this one", () => {
   /** The same content, in tables that were made without this step. */
   function before(full: Db): Db {
     const db = memoryDb(), later = MIGRATIONS.splice(mine); try { migrate(db); } finally { MIGRATIONS.push(...later); }
-    for (const t of names(db)) if (t !== "meta") { db.run(`DELETE FROM ${t}`); for (const { again: _, ...r } of full.all<Record<string, Val>>(`SELECT * FROM ${t}`)) db.run(`INSERT INTO ${t} (${Object.keys(r).map((k) => `"${k}"`).join(",")}) VALUES (${Object.keys(r).map(() => "?").join(",")})`, ...Object.values(r)); }
+    for (const t of names(db)) if (t !== "meta") { db.run(`DELETE FROM ${t}`); const has = new Set(db.all<{ name: string }>(`SELECT name FROM pragma_table_info('${t}')`).map((c) => c.name)); for (const x of full.all<Record<string, Val>>(`SELECT * FROM ${t}`)) { const r = Object.fromEntries(Object.entries(x).filter(([k]) => has.has(k))); db.run(`INSERT INTO ${t} (${Object.keys(r).map((k) => `"${k}"`).join(",")}) VALUES (${Object.keys(r).map(() => "?").join(",")})`, ...Object.values(r)); } }
     return db;
   }
   const all = (db: Db, tables: string[]) => Object.fromEntries(tables.map((t) => [t, db.all<Record<string, Val>>(`SELECT * FROM ${t}${t === "meta" ? " WHERE key<>'schema'" : ""}`)]));
@@ -107,7 +107,7 @@ describe("a hub that stands one step before this one", () => {
     const over = send(v, [a], 2, true), first = send(u, [a], 3), next = send(u, [a], 4, true), plain = send(v, [b], 5), wait = w.as(harry, "post.prepare", { videoId: v, at: START + 6 * HOUR, accounts: [{ accountId: a }], repeatOk: true }).id;
     w.db.run(`${OLD} WHERE id=?`, first);
     const old = before(w.db), tables = names(old), was = all(old, tables); expect(was.posts![0]).not.toHaveProperty("again"); expect(was.posts!.filter((p) => p.repeatOk === 1)).toHaveLength(4); expect(was.posts!.length + was.targets!.length + was.jobs!.length).toBeGreaterThan(12);
-    migrate(old); migrate(old); expect(old.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]); expect(all(old, tables)).toEqual({ ...was, posts: was.posts!.map((p) => ({ ...p, again: null })) }); expect(run(old, harry, w.out, "videos.list", {}).result).toEqual(w.as(harry, "videos.list", {}));
+    migrate(old); migrate(old); expect(old.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]); expect(all(old, tables)).toEqual({ ...was, posts: was.posts!.map((p) => ({ ...p, again: null })), videos: was.videos!.map((v) => ({ ...v, partOf: null })), versions: was.versions!.map((v) => ({ ...v, share: null, talk: null })), notes: was.notes!.map((v) => ({ ...v, hiddenAt: null })) }); expect(run(old, harry, w.out, "videos.list", {}).result).toEqual(w.as(harry, "videos.list", {}));
 
     const as = <N extends RuleName>(name: N, args: ArgsOf<N>) => run(old, harry, w.out, name, args).result, stops = (id: string) => as("post.get", { id }).problems.filter((p) => p.level === "stop").map((p) => p.text);
     const already = (id: string) => within(old, HUB, w.out, (c) => outThere(c, c.t.posts.get(id)!, c.t.targets.first("postId=?", id)!, "P")).result;

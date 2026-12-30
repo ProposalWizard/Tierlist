@@ -11,7 +11,7 @@ import { alike } from "./order";
 import css from "./plan.module.css";
 
 /** What is already filled in: a day from the calendar, an example from the swipe file. */
-export type Start = Partial<Pick<ArgsOf<"video.create">, "title" | "kind" | "hook" | "series" | "audience" | "who" | "planDate" | "planTime" | "note" | "swipeId">>;
+export type Start = Partial<Pick<ArgsOf<"video.create">, "title" | "kind" | "hook" | "series" | "audience" | "who" | "planDate" | "planTime" | "note" | "swipeId" | "partOf">>;
 export function NewVideo({ onClose, start = {}, onMade }: { onClose: () => void; start?: Start; /** Called with the new video. Without it the new video's page opens. */ onMade?: (v: { id: string; code: string; title: string }) => void }) {
   const space = useSpace(), { person } = useMe(), [, go] = useLocation(), box = useRef<HTMLInputElement>(null), [why, setWhy] = useState<string | null>(null), [last, setLast] = useState<{ id: string; code: string; title: string } | null>(null);
   const [f, setF] = useState({ title: start.title ?? "", kind: start.kind ?? "short", who: start.who === undefined ? person.id : start.who, hook: start.hook, series: start.series ?? null, audience: start.audience ?? null, planDate: start.planDate ?? null, planTime: start.planTime ?? null, note: start.note ?? null });
@@ -20,7 +20,7 @@ export function NewVideo({ onClose, start = {}, onMade }: { onClose: () => void;
   const hook = f.hook === undefined ? from?.hook ?? null : f.hook, make = useNew(setWhy);
   const save = async (more: boolean) => {
     const title = f.title.trim(); if (!title) { setWhy("Give it a title."); box.current?.focus(); return; } if (make.busy) return;
-    const v = await make.run({ ...f, title, hook, ...(start.swipeId ? { swipeId: start.swipeId } : {}) }); if (!v) return;
+    const v = await make.run({ ...f, title, hook, ...(start.swipeId ? { swipeId: start.swipeId } : {}), ...(start.partOf && f.kind !== "long" ? { partOf: start.partOf } : {}) }); if (!v) return;
     if (more) { setLast(v); put({ title: "" }); box.current?.focus(); return; }
     onClose(); if (onMade) onMade(v); else { void warm(space.id, "video.get", { id: v.id }); go(`/video/${v.id}`); }
   };

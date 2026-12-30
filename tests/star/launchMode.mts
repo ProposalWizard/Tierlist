@@ -1,4 +1,4 @@
-import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, cleanWaveSize, placesLine, LAUNCH_MODES, MODE_WORDS, LOCK_PAGES, LOCK_PAGE_KEYS, cleanLockPage } from "../../lib/beta/launchMode";
+import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, cleanWaveSize, placesLine, LAUNCH_MODES, MODE_WORDS, LOCK_PAGES, LOCK_PAGE_KEYS, cleanLockPage, PICKED_PAGES } from "../../lib/beta/launchMode";
 
 /** The launch switch (Harry, 28 Nov 2026): parsing, where the mode comes from, who may play, the home button. */
 const problems: string[] = [];
@@ -39,8 +39,9 @@ for (const m of LAUNCH_MODES) check((m === "live" ? heroButton(m, "/g").tag === 
 check(cleanWaveSize("40") === 40 && cleanWaveSize(0) === 25 && cleanWaveSize("x") === 25 && cleanWaveSize(9999) === 500, "wave size: a whole number 1 to 500, else 25");
 check(placesLine("closed_beta", 25) === "25 places in the next wave" && placesLine("coming_soon", 1) === "1 place in the first wave", "places line");
 
-// The page people land on (card A1, 28 Dec 2026): nothing or junk = today's page.
+// The page people land on (card A1, 28 Dec 2026): "0" or junk = today's page.
 check(cleanLockPage("3") === "3" && cleanLockPage("0") === null && cleanLockPage(undefined) === null && cleanLockPage("9") === null, "lock page: 1 to 4, else today's");
+check(PICKED_PAGES.coming_soon === "3" && PICKED_PAGES.closed_beta === "4", "no row: The trailer in Coming soon, One kick in Closed beta");
 check(new Set(LOCK_PAGES.map((p) => p.source)).size === 4 && LOCK_PAGES.every((p) => p.source.length <= 40) && LOCK_PAGE_KEYS.coming_soon !== LOCK_PAGE_KEYS.closed_beta, "lock pages: own source each, own row per mode");
 
 // The app links (Harry, 5 Dec 2026): https only, nothing else ever reaches the home.

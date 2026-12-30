@@ -3,9 +3,10 @@ id: FACT-DAT-026
 type: fact
 client: dat
 tags: [ui, career, data]
-status: live
+status: superseded
+superseded_by: FACT-DAT-027
 date: 2026-12-28
-source: "lib/star/myCareers/look.ts:1-30"
+source: "lib/star/myCareers/cards.ts:1-30"
 summary: My careers (three looks of one saves screen) is built and OFF until Harry picks; one line in lib/star/myCareers/look.ts puts it in the game. How a save is kept did not change.
 ---
 Built 28 Dec 2026 (card D1, Harry: "in general D is confusing and looks bad - think it needs a big revamp"), on Harry only.

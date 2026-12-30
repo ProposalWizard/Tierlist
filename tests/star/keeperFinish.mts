@@ -27,7 +27,9 @@ const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  
  *  keeperFinish itself changed. */
 // 22 Oct 2026: the shots it fires changed (shotModel.ts spread cut by a third,
 // Mikey's playtest), not the keeper: was dd696eda.
-const OLD_HASH = "60cc6413";
+// 25 Dec 2026: your own long shot is a gamble that grows with you (longShot.ts, card M17), not the keeper: was 60cc6413.
+// Checked 29 Dec: with LONG_SHOT.from past the pitch, 60cc6413 again.
+const OLD_HASH = "725e8e22";
 
 function fingerprint(): string {
   let h = 2166136261 >>> 0;

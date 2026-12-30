@@ -8,5 +8,5 @@ for d in map(Path, sys.argv[2:]):
     for s in E['segments']:
         p = O / f"{s['match']}.json"
         if not p.exists(): os.symlink((d / f"{s['match']}.json").resolve(), p)
-    S += E['segments']; L += l; M += [[a, round(b + t, 2), round(c + t, 2), g] for a, b, c, g in E['music']]; t += sum(s['secs'] for s in E['segments'])
+    S += E['segments']; L += l; M += [[a, round(b + t, 2), round(c + t, 2), *g] for a, b, c, *g in E['music']]; t += sum(s['secs'] for s in E['segments'])
 json.dump(dict(fps=E['fps'], size=E['size'], segments=S, music=M), open(O / 'edit.json', 'w')); open(O / 'list.txt', 'w').write('\n'.join(L)); print(f'{int(t // 60)}:{t % 60:04.1f}  end')

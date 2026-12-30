@@ -48,7 +48,9 @@ export function keeperFingerprint(): { hash: string; n: number } {
 /*  Re-recorded 25 Dec 2026 (was 949e583e): headers (M25) and volleys (M26) are
  *  back. With both switched off, 949e583e again.
  *  Then 99fc0ee9 with the new corners (card M22): with NEW_DRAWINGS.M22 off, 7f232cd3. */
-export const KEEPER_FINGERPRINT_BEFORE = "99fc0ee9";
+// Taken again (was 99fc0ee9): M63 (28 Dec 2026) moved the men in two drawn chances off each other (authoredScenarios.json). Checked 29 Dec: with
+// those drawings as before it, 99fc0ee9 again, so only the drawings moved it.
+export const KEEPER_FINGERPRINT_BEFORE = "39758eb2";
 
 if (process.argv[1]?.endsWith("fingerprint.mts")) {
   const store = new Map<string, string>();
