@@ -2711,7 +2711,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const drawEdges = (f: EngineFrame) => {
     const air = f.phase === "aim" && f.air && f.air.t >= 0 ? f.air : null; // a cross to you: one arrow, for the ball while it is off the picture
     const eyes = mssEye.on && f.air?.eyes && f.air.at ? f.air : null; // from your own eyes the ball is drawn on its own clock; before it is struck no arrows
-    const seen = eyes && air ? eyeBall({ t: eyes.t, D: eyes.D, spot: eyes.spot, from: eyes.from, at: eyes.at! }) : f.ball;
+    const seen = eyes && air ? eyeBall({ t: eyes.t, D: eyes.D, spot: eyes.spot, from: eyes.from, at: eyes.at!, feel: eyes.feel }) : f.ball;
     const aim = f.phase === "aim" && (air || !f.leadIn) && !(eyes && !air) && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
     const at = !gameCam || !camNow ? null : air ? air.spot : aim ? f.grabAt ?? f.ball : run ? f.figures.find((q) => q.sid === "you") ?? null : null;
     edgeSvg.style.opacity = at ? "0.85" : "0";
@@ -2842,7 +2842,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // your own eyes: nobody cut in half by the edge as you hit it (eyeView.ts eyeClear); back to his place once you have
       if (f.phase === "aim" && f.air?.eyes && f.air.at) {
         const e = f.air, br = BALL_R * SIZE3D.ball;
-        const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at! }, br, camera.aspect, calm);
+        const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm);
         eyeSide.clear(); f.figures.forEach((g, i) => { const b = by[i]; if (b && g.sid !== "you") eyeSide.set(g.sid, b); });
       } else if (eyeSide.size) eyeSide.forEach((b, id) => { const d = Math.hypot(b.x, b.y), q = f.phase === "aim" || d < 0.01 ? 0 : Math.max(0, 1 - (EDGE.back * dt) / d); b.x *= q; b.y *= q; if (!q) eyeSide.delete(id); }); // (at a jog, never a slide)
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
@@ -2892,7 +2892,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // out again from the tap, so the kick itself is seen from the play distance
       // a ball that comes to you, from your own eyes (eyeView.ts): straight there, on the man who has it
       const ea = mssFlags().kickScreen && gameCam && f.phase === "aim" && f.air?.eyes && f.air.at ? f.air : null;
-      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at! } : null, eb = eye ? eyeBall(eye) : null;
+      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at!, feel: ea.feel } : null, eb = eye ? eyeBall(eye) : null;
       if (eye && eb) {
         if (!mssEye.on) kick.yaw = kick.pitch = 0;
         const br = BALL_R * SIZE3D.ball;
@@ -2901,7 +2901,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const v = eyeCam(eye, br, calm, { yaw: kick.yaw, pitch: kick.pitch }, camera.aspect);
         kick.live = true; kick.t = 0; kick.tapAt = 0; kick.w = 1; kick.fov = v.fov;
         kick.at.set(eb.x - CX, eb.z + br, eb.y); kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]);
-        mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
+        mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]); if (v.roll) mssCamObj.rotateZ((-v.roll * Math.PI) / 180);
         kick.q.copy(mssCamObj.quaternion);
         mssCamObj.fov = v.fov; mssCamObj.aspect = camera.aspect; mssCamObj.updateProjectionMatrix(); mssCamObj.updateMatrixWorld();
         mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
