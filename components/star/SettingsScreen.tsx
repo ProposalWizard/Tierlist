@@ -277,7 +277,7 @@ function TodaysSettings({
         kickerColor={tint(glow, 0.55)}
         onBack={onBack}
         right={onExitToTitle && (
-          <PressButton variant="secondary" size="sm" onClick={onExitToTitle} className="normal-case tracking-normal">
+          <PressButton variant="secondary" size="sm" data-reach onClick={onExitToTitle} className="normal-case tracking-normal">
             ⌂ Main menu
           </PressButton>
         )}

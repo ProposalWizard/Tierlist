@@ -153,7 +153,7 @@ function SeasonPanel({ career, glow }: { career: CareerState; glow: string }) {
   ];
   return (
     <ClubCard glow={glow} className="flex flex-1 flex-col overflow-hidden" data-season-panel>
-      <div className="grid grid-cols-[1fr_38px_40px] items-end gap-1 border-b border-white/10 bg-black/20 px-2.5 py-1.5 text-[8.5px] font-black uppercase tracking-wider">
+      <div className="grid grid-cols-[1fr_38px_40px] items-end gap-1 border-b border-white/10 bg-black/20 px-2.5 py-1.5 text-[9px] font-black uppercase tracking-tight">
         <span className="text-amber-300">Season</span>
         <span className="text-center text-white/60">Now</span>
         <span className="text-center text-white/85">Career</span>

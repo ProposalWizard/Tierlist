@@ -362,7 +362,7 @@ export function SeasonList({ o, newestFirst = false, awardsFor }: {
   const rows = newestFirst ? [...o.seasons].reverse() : o.seasons;
   return (
     <>
-      <div className="mt-3 grid grid-cols-[50px_1fr_26px_26px_34px] items-end gap-1 px-2 text-[9.5px] font-black uppercase tracking-wider text-white/55">
+      <div className="mt-3 grid grid-cols-[50px_1fr_26px_26px_34px] items-end gap-1 px-2 text-[9.5px] font-black uppercase tracking-normal text-white/55">
         <span>Season</span><span>Club</span><span className="text-center">G</span><span className="text-center">A</span><span className="text-center">Avg</span>
       </div>
       <div className="mt-1 space-y-1">

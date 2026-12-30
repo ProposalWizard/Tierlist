@@ -216,7 +216,7 @@ function Table({ rows, glow, you, zone }: { rows: LeagueTeam[]; glow: string; yo
         const z = zone?.(i + 1, rows.length) ?? null;
         const isYou = t.name === you;
         return (
-          <div key={t.name} className={`relative grid ${COLS} items-center py-1.5 text-[11px] font-bold text-white ${isYou ? "rounded-md" : i % 2 === 0 ? "bg-white/[0.035]" : ""}`} style={isYou ? youRowStyle(glow) : undefined}>
+          <div key={t.name} data-inked={isYou || undefined} className={`relative grid ${COLS} items-center py-1.5 text-[11px] font-bold text-white ${isYou ? "rounded-md" : i % 2 === 0 ? "bg-white/[0.035]" : ""}`} style={isYou ? youRowStyle(glow) : undefined}>
             {z && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: z }} />}
             <div className="text-center font-black">{i + 1}</div>
             <div className="flex min-w-0 items-center gap-1.5"><ClubBadge club={t.name} size={15} /><span className="truncate">{shortClub(t.name)}</span></div>
