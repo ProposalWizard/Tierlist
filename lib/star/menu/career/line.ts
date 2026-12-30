@@ -30,7 +30,7 @@ export function bottomLine(d: Design, has: LineHas): { line: LineItem[]; more: L
 
 /** Letter widths of the system's heavy text at 1 px, the widest of the usual ones (Roboto, San Francisco, Segoe UI, bold). */
 const WIDE: Record<string, number> = { " ": 0.28, i: 0.29, l: 0.29, t: 0.37, f: 0.37, r: 0.4, c: 0.54, s: 0.54, e: 0.58, a: 0.57, o: 0.61, d: 0.61, n: 0.6, w: 0.8, m: 0.9, M: 0.92, H: 0.75, N: 0.77, A: 0.71, C: 0.69, P: 0.67, S: 0.65, F: 0.58, L: 0.57, g: 0.61, h: 0.6, p: 0.61, v: 0.56, y: 0.56 };
-export const textWide = (s: string, px: number) => [...s].reduce((w, c) => w + (WIDE[c] ?? 0.62), 0) * px;
+export const textWide = (s: string, px: number) => Array.from(s).reduce((w, c) => w + (WIDE[c] ?? 0.62), 0) * px;
 /** The sizes careerMenu.css gives the line (its test reads them there too): the margin each side, the letters' size, and the
  *  least space between two words. */
 export const LINE_CSS = { side: 14, sideSmall: 10, px: 13, pxSmall: 12, gap: 6 } as const;
