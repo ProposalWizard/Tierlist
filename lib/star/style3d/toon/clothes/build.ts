@@ -311,12 +311,14 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       let low = 9; for (let i = 0; i < o.n; i++) if (armOf(i) < 0.2) low = Math.min(low, at(i, 1));
       const top = low + gm.hemSmooth, near = Uint8Array.from({ length: o.n }, (_, i) => (at(i, 1) < top && armOf(i) < 0.2 ? 1 : 0)), was: number[][] = [];
       for (let i = 0; i < o.n; i++) if (at(i, 1) < top + 0.04 && armOf(i) < 0.2) was.push(polar(i));
-      o.relax(30, 0.6, 0, (i) => near[i] > 0, true);
+      const old = o.pos.slice(); o.relax(30, 0.6, 0, (i) => near[i] > 0, true);
       for (let i = 0; i < o.n; i++) if (near[i]) {
         const [t, y, r] = polar(i); let R = 0, W = 0; for (const q of was) { let d = Math.abs(q[0] - t); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.5) continue; const w = Math.exp(-((d / 0.16) ** 2) - ((q[1] - y) / 0.018) ** 2); R += q[2] * w; W += w; }
         if (W < 1e-6 || r < 1e-4) continue; const k = 1 + (R / W / r - 1) * ss(top + 0.012, top, y); o.pos[i * 3] = H[0] + (at(i, 0) - H[0]) * k; o.pos[i * 3 + 2] = H[2] + (at(i, 2) - H[2]) * k;
       }
       o.faceNormals(); o.relax(4, 0.5, 8, (i) => near[i] > 0);
+      // (its place in the cloth slides with it: a pattern drawn by place was still pleated)
+      for (let i = 0; i < o.n * 3; i++) if (near[Math.floor(i / 3)]) o.rest[i] += o.pos[i] - old[i];
     }
     // (between the legs the two tubes met in a crumple: a dark smudge at the top of the trousers)
     if (gm.shape?.legs) { const cy = L("LeftUpLeg")[1] - 0.05; o.faceNormals(); o.relax(14, 0.55, 10, (i) => Math.abs(o.pos[i * 3]) < 0.075 && Math.abs(o.pos[i * 3 + 1] - cy) < 0.1); }
@@ -613,6 +615,11 @@ class Out {
     for (const side of [1, -1]) {
       const at = new Set<number>(); for (const e of ring) for (const v of e) if (Math.abs(this.band[v * 4 + 1]) < 0.004 && Math.sign(this.pos[v * 3]) === side) at.add(v);
       if (at.size < 8) continue;
+      // (and it lies in one flat plane: a point left where three edges met made a notch in the cuff)
+      const c = [0, 0, 0], nn = [0, 0, 0]; at.forEach((v) => { for (let k = 0; k < 3; k++) c[k] += this.pos[v * 3 + k] / at.size; });
+      for (const [a, b] of ring) if (at.has(a) && at.has(b)) { const A = [0, 1, 2].map((k) => this.pos[a * 3 + k] - c[k]), B = [0, 1, 2].map((k) => this.pos[b * 3 + k] - c[k]); for (let k = 0; k < 3; k++) nn[k] += A[(k + 1) % 3] * B[(k + 2) % 3] - A[(k + 2) % 3] * B[(k + 1) % 3]; }
+      const nl = Math.hypot(nn[0], nn[1], nn[2]);
+      if (nl > 1e-6) at.forEach((v) => { let d = 0; for (let k = 0; k < 3; k++) d += (this.pos[v * 3 + k] - c[k]) * nn[k] / nl; d = Math.max(-0.012, Math.min(0.012, d)); for (let k = 0; k < 3; k++) this.pos[v * 3 + k] -= nn[k] / nl * d; });
       const m = new Map<number, number>(); at.forEach((v) => { for (let q = 0; q < 4; q++) { const w = this.sw[v * 4 + q]; if (w) m.set(this.si[v * 4 + q], (m.get(this.si[v * 4 + q]) ?? 0) + w); } });
       const top = Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 2), t = top.reduce((a, [, w]) => a + w, 0) || 1, P = Array.from(at, (v) => [this.pos[v * 3], this.pos[v * 3 + 1], this.pos[v * 3 + 2]]);
       for (let i = 0; i < this.n0; i++) {
