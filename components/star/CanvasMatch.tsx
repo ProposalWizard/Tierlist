@@ -51,7 +51,7 @@ import { inTestArea } from "@/lib/star/testArea";
 import { setBallPhysics, realBallOn } from "@/lib/star/ballPhysics";
 import { getTuning } from "@/lib/star/tuningStore";
 import type { FpIdentity } from "@/lib/star/firstPersonDribble";
-import { newTakeOn, takeOnChance, takeOnMan, type TakeOnFlick, knockedOn, runsOn, shielding, takeOnAfter } from "@/lib/star/takeOn";
+import { newTakeOn, takeOnChance, takeOnMan, type TakeOnFlick, knockedOn, runsOn, shielding, takeOnAfter, taken, carriesOff, type Taken } from "@/lib/star/takeOn";
 import { SKILL_MOVES, flickKind, manGoingIn, moveForFlick, sellMen, skillMove, type GoneIn, type ThumbPoint } from "@/lib/star/skillMoves";
 import {
   PITCH_W, HALF_LEN, CX, GOAL_W,
@@ -1554,6 +1554,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const takeOnWonRef = useRef<number | null>(null);
   /** His pace as the run goes (m/s): what he carries on with once it is won (a picture only). */
   const tdPaceRef = useRef({ x: 0, y: 0 });
+  /** Taken off you on the match's own run: the man who won it goes away with the ball while the match says so. Looks only. */
+  const tdTakenRef = useRef<Taken | null>(null);
   const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
   /** W A S D is driving the run with the ball. */
   const tdKeysRef = useRef(false);
@@ -4597,12 +4599,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // the new dribble: knocked on past him, or with his body between the ball and the man; else as always
         const one = td.takeOn, sh = one ? shielding(td) : null, w = sh?.k ?? 0;
         const by0 = td.y - lead - (one ? knockedOn(td) : 0);
-        const bx = one?.gone ? one.gone.ball.x : tdBallRef.current.x * (1 - w) + (sh?.ball.x ?? 0) * w, by = one?.gone ? one.gone.ball.y : by0 * (1 - w) + (sh?.ball.y ?? 0) * w;
+        const gone = one ? one.gone : tdTakenRef.current;
+        const bx = gone ? gone.ball.x : tdBallRef.current.x * (1 - w) + (sh?.ball.x ?? 0) * w, by = gone ? gone.ball.y : by0 * (1 - w) + (sh?.ball.y ?? 0) * w;
         tdBallAt = { x: bx, y: by };
-        if (one) takeOnBallRef.current = tdBallAt;
+        takeOnBallRef.current = tdBallAt;
         const drawTdBall = () => {
           // (the new dribble from above: at the side of his boots, where his own body does not hide it)
-          const flat = one && !one.gone && w < 0.5 && !frameObsRef.current?.hide2D, sd = bx < td.x ? -1 : 1;
+          const flat = one && !gone && w < 0.5 && !frameObsRef.current?.hide2D, sd = bx < td.x ? -1 : 1;
           const { px, py, scale } = toPx(flat ? td.x + sd * Math.max(0.55, Math.abs(bx - td.x)) : bx, flat ? td.y - 0.1 - knockedOn(td) : by);
           const br = BALL_PX * scale;
           if (nv && matchBallLook() === "new") { drawMatchBall(ctx, px, py, py, br, seamRef.current, 0, 1); return; }
@@ -7635,6 +7638,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (phaseRef.current === "tdDribble" && tdRef.current) { applyTdKeys(tdRef.current); if (tdRef.current.takeOn) takeOnHold(tdRef.current, dt); stepTopDownPicture(tdRef.current, dt); }
       if (phaseRef.current === "result" && tdRef.current?.takeOn) { takeOnAfter(tdRef.current, dt, takeOnBallRef.current); stepTopDownPicture(tdRef.current, dt); }
       else if (phaseRef.current === "result" && tdRef.current?.phase === "clear") { runsOn(tdRef.current, tdPaceRef.current, dt); stepTopDownPicture(tdRef.current, dt); }
+      else if (phaseRef.current === "result" && tdRef.current?.phase === "lost" && !tdRef.current.pass && tdRef.current.lostTo !== null) {
+        const man = tdRef.current.defenders[tdRef.current.lostTo];
+        carriesOff((tdTakenRef.current ??= taken(tdRef.current, man, takeOnBallRef.current)), man, dt);
+      }
       if (phaseRef.current === "tdDribble" && tdRef.current && !tdReadyRef.current) {
         const run = tdRef.current;
         const was = { x: run.x, y: run.y };
@@ -9275,6 +9282,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     tdStickRef.current = null;
     tdTapRef.current = null;
     tdRef.current = run;
+    tdTakenRef.current = null;
     tdReadyRef.current = true;
     setTdReady(true);
     tdNoteCountRef.current = 0;

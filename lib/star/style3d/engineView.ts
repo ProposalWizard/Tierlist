@@ -2790,7 +2790,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let youOff: { x: number; y: number; yaw: number; out: OutStep } | null = null;
   let you2d: { x: number; y: number } | null = null;
   /** You lost the ball at a run: who took it, where you are, the pace you stumble on with, and what it settles to. */
-  let lost: { man: { x: number; y: number }; t: number; x: number; y: number; vx: number; vy: number; px: number; py: number } | null = null;
+  let lost: { sid: string; man: { x: number; y: number }; t: number; x: number; y: number; vx: number; vy: number; px: number; py: number } | null = null;
   let wasPhase = "";
   /** Your dribble: how far into a stride since the touch, and how much of the ball is drawn there. */
   const carry = { u: 0, w: 0 };
@@ -3065,12 +3065,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           you2d = { ...at };
           if (f.phase !== "result" || chanceCut || !b0?.init) lost = null;
           if (b0?.init && wasPhase === "tdDribble" && f.phase === "result" && !f.run?.through && Math.hypot(b0.vx, b0.vy) > 2) {
-            let man: { x: number; y: number } | null = null, near = 6;
-            for (const q of f.figures) if (q.team === "them") { const d = Math.hypot(q.x - b0.x, q.y - b0.y); if (d < near) { near = d; man = { x: q.x, y: q.y }; } }
-            if (man) { lost = { man, t: 0, x: b0.x, y: b0.y, ...lostStep(b0.vx, b0.vy, b0, man) }; b0.trip = 0; }
+            let man: { x: number; y: number } | null = null, near = 6, sid = "";
+            for (const q of f.figures) if (q.team === "them") { const d = Math.hypot(q.x - b0.x, q.y - b0.y); if (d < near) { near = d; man = { x: q.x, y: q.y }; sid = q.sid; } }
+            if (man) { lost = { sid, man, t: 0, x: b0.x, y: b0.y, ...lostStep(b0.vx, b0.vy, b0, man) }; b0.trip = 0; }
           }
           wasPhase = f.phase;
           if (lost && b0) {
+            const q0 = f.figures.find((q) => q.sid === lost!.sid);
+            if (q0) { lost.man.x = q0.x; lost.man.y = q0.y; } // he goes away with it: your eyes go after him
             lost.t += dt;
             const w = Math.min(1, lost.t / ON_BALL.ease), e = w * w * (3 - 2 * w), q = b0.trip === undefined ? Math.exp(-dt * ON_BALL.stop) : 1;
             lost.px *= q; lost.py *= q;
