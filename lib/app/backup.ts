@@ -75,7 +75,7 @@ export function isSaveRoute(path: string): boolean {
  * offline.ts gives its usual "no account" answer. Throws with no signal, exactly
  * as a website request would, so the game keeps its copy and tries again.
  */
-export async function answerFromAccount(url: URL, init: { method: string; headers?: HeadersInit; body?: BodyInit | null; signal?: AbortSignal | null }): Promise<Response | null> {
+export async function answerFromAccount(url: URL, init: { method: string; headers?: HeadersInit; body?: BodyInit | null; signal?: AbortSignal | null; keepalive?: boolean }): Promise<Response | null> {
   if (!APP_SIGN_IN || !isSaveRoute(url.pathname) || !appBackupOn()) return null;
   if (noSignal()) throw new TypeError("no signal");
   const go = async (): Promise<Response | null> => {
@@ -84,7 +84,7 @@ export async function answerFromAccount(url: URL, init: { method: string; header
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${t}`);
     return (send ?? fetch)(`${SITE}${url.pathname}${url.search}`, {
-      method: init.method, headers, body: init.body ?? undefined, signal: init.signal ?? undefined, credentials: "omit", cache: "no-store",
+      method: init.method, headers, body: init.body ?? undefined, signal: init.signal ?? undefined, keepalive: init.keepalive, credentials: "omit", cache: "no-store",
     });
   };
   return within(go(), init.method === "GET" ? ASK_MS : SEND_MS);

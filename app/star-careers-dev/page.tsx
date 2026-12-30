@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * MY CAREERS CHOICES: the test page (card D1; Harry, 28 Dec 2026: "in general D is confusing and looks bad - think it
- * needs a big revamp"). Three looks for the My careers page, one flow, and every rare message about a save in the one
- * design. Made-up careers only (lib/star/myCareers/sample.ts): nothing here reads, writes or sends a save.
- *   ?bare=1&look=grounds|pegs|colours&set=full|two|first|guest|signal|broken|clash[&mode=replace][&from=menu]   one look, full screen
+ * YOUR CAREERS: the test page (card D1; Harry, 29 Dec 2026: "your grounds but change the name and make it so it's your 3d
+ * character at that time in the save"). The page that holds your careers, with made-up ones, and every rare message about a
+ * save. Made-up careers only (lib/star/myCareers/sample.ts): nothing here reads, writes or sends a save.
+ *   ?bare=1&set=full|two|first|guest|signal|broken|clash[&mode=replace][&from=menu]   the page, full screen
  *   ?bare=messages   every message, side by side
  */
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Btn, Label, Note, Pill } from "@/components/admin/broadcast/BroadcastPage";
@@ -19,7 +19,6 @@ import { TwoSides } from "@/components/star/careers/parts";
 import { GroundPicture } from "@/components/star/careers/pictures";
 import type { CareerState } from "@/lib/star/types";
 import { pitchFont } from "@/components/star/ui/pitchFont";
-import { CAREERS_LOOKS, CAREERS_TRY_KEY, careersLook, type CareersLook } from "@/lib/star/myCareers/look";
 import { askDelete, matchLeft, notSaving, otherDevice, putBack, twoVersions, wontOpen } from "@/lib/star/myCareers/messages";
 import { careerPlace, version } from "@/lib/star/myCareers/cards";
 import { SAMPLE_SETS, sampleCareers, type SampleSet } from "@/lib/star/myCareers/sample";
@@ -32,50 +31,40 @@ export default function CareersDevPage() {
 function CareersDev() {
   const q = useSearchParams();
   const [set, setSet] = useState<SampleSet>("full"), [replace, setReplace] = useState(false);
-  const [inGame, setInGame] = useState<CareersLook | null>(null);
-  useEffect(() => setInGame(careersLook()), []);
-  const tryIt = (l: CareersLook | null) => { try { if (l) localStorage.setItem(CAREERS_TRY_KEY, l); else localStorage.removeItem(CAREERS_TRY_KEY); } catch { /* not kept */ } setInGame(careersLook()); };
   if (q.get("bare") === "messages") return <Messages />;
-  if (q.get("bare") === "1") return <Bare look={(q.get("look") ?? "grounds") as CareersLook} set={(q.get("set") ?? "full") as SampleSet} replace={q.get("mode") === "replace"} from={q.get("from")} />;
-  const url = (look: CareersLook) => `/star-careers-dev?${new URLSearchParams({ bare: "1", look, set, ...(replace && { mode: "replace" }) })}`;
+  if (q.get("bare") === "1") return <Bare set={(q.get("set") ?? "full") as SampleSet} replace={q.get("mode") === "replace"} from={q.get("from")} />;
+  const url = `/star-careers-dev?${new URLSearchParams({ bare: "1", set, ...(replace && { mode: "replace" }) })}`;
   return (
     <>
-      <BroadcastPage title="My careers choices" sub="Three looks for the page that holds your careers. The game keeps the saves it has until one is picked." width={1400}>
+      <BroadcastPage title="Your careers" sub="The page that holds your careers: your own 3D player as he is in each one." width={1400}>
         <Label>What is saved</Label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 18px" }}>
           {SAMPLE_SETS.map((s) => <Pill key={s.id} on={set === s.id} onClick={() => setSet(s.id)}>{s.label}</Pill>)}
           <Pill on={replace} onClick={() => setReplace(!replace)}>New career, all taken</Pill>
         </div>
-        <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
-          {CAREERS_LOOKS.map((l) => (
-            <div key={l.id}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}><b style={{ fontSize: 18 }}>{l.label}</b><Btn onClick={() => window.open(url(l.id), "_self")} title="This look full screen, on this device">Full screen</Btn><Pill on={inGame === l.id} onClick={() => tryIt(inGame === l.id ? null : l.id)}>In my game</Pill></div>
-              <div style={{ width: 312, height: 675, overflow: "hidden", borderRadius: 26, background: "#000" }}>
-                <iframe key={url(l.id)} src={url(l.id)} title={l.label} style={{ width: 390, height: 844, border: 0, transform: "scale(.8)", transformOrigin: "0 0" }} />
-              </div>
-            </div>
-          ))}
+        <div style={{ width: 312, height: 675, overflow: "hidden", borderRadius: 26, background: "#000" }}>
+          <iframe key={url} src={url} title="Your careers" style={{ width: 390, height: 844, border: 0, transform: "scale(.8)", transformOrigin: "0 0" }} />
         </div>
-        <div style={{ margin: "22px 0 8px" }}><Btn onClick={() => window.open("/star-careers-dev?bare=messages", "_self")} title="Every message about a save, side by side">See every message</Btn></div>
-        <Note>Made-up careers here. &quot;In my game&quot; shows that look in the real game, with your own careers, on this device only. Tap it again to go back.</Note>
+        <div style={{ margin: "18px 0 8px", display: "flex", gap: 10, flexWrap: "wrap" }}><Btn onClick={() => window.open(url, "_self")} title="The page full screen, on this device">Full screen</Btn><Btn onClick={() => window.open("/star-careers-dev?bare=messages", "_self")} title="Every message about a save, side by side">See every message</Btn></div>
+        <Note>Made-up careers here. In the game the same page opens from Load on the main menu and from Settings, with your own.</Note>
       </BroadcastPage>
       <PageGuide page="/star-careers-dev" corner="bottom-left" />
     </>
   );
 }
 
-function Bare({ look, set, replace, from }: { look: CareersLook; set: SampleSet; replace: boolean; from: string | null }) {
+function Bare({ set, replace, from }: { set: SampleSet; replace: boolean; from: string | null }) {
   const s = useMemo(() => sampleCareers(set), [set]);
   const [n, setN] = useState(0);
   const [on, setOn] = useState<string | null>(null), [slot, setSlot] = useState(0);
   const saves = useMemo(() => s.saves(), [s, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const bump = () => setN((v) => v + 1);
   const [menu, setMenu] = useState(from === "menu");
-  if (menu) { const no = () => {}; return <CareerMenu look="you" forceIn career={s.careers.get(1) ?? null} saves={sampleMenuSaves("premier")} activeSlot={1} onCareers={() => setMenu(false)} onContinue={no} onNewGameInSlot={no} onLoadSlot={no} onDeleteSlot={no} onReplaceSlot={async () => false} onSettings={no} fetchOnline={async () => ({ check: "ok", slots: [] })} />; }
+  if (menu) { const no = () => {}; return <CareerMenu look="you" forceIn career={s.careers.get(1) ?? null} saves={sampleMenuSaves("premier")} activeSlot={1} onCareers={() => setMenu(false)} onContinue={no} onNewGameInSlot={no} onSettings={no} />; }
   if (on) return <Playing words={on} career={s.careers.get(slot)} onBack={() => setOn(null)} />;
   const name = (slot: number) => { const c = s.careers.get(slot); return c ? `${c.player.firstName} ${c.player.lastName}` : "New career"; };
   return (
-    <MyCareers look={look} scope="test-page" saves={saves} activeSlot={1} currentCareer={s.careers.get(1) ?? null} ways={s.ways} mode={replace ? "replace" : "play"}
+    <MyCareers scope="test-page" saves={saves} activeSlot={1} currentCareer={s.careers.get(1) ?? null} ways={s.ways} mode={replace ? "replace" : "play"}
       onPlay={(n_) => { setSlot(n_); setOn(name(n_)); }} onNew={() => { setSlot(0); setOn("New career"); }} onDelete={(slot) => { s.remove(slot); bump(); }}
       onReplace={async (slot) => { s.remove(slot); setOn("New career"); return true; }} onRestored={bump} onSavesChanged={bump}
       onSignIn={() => setOn("Sign in with Google")} onClose={() => (from === "menu" ? setMenu(true) : setOn("The main menu"))} />

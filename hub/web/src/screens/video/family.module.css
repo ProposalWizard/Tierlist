@@ -1,0 +1,20 @@
+/* A YouTube video and its shorts, above the title. On a phone the row scrolls sideways. */
+.kin { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; overflow-x: auto; scrollbar-width: none; }
+.kin::-webkit-scrollbar { display: none; } .kin > button { flex: none; } .kin > button:only-child { margin-left: -11px; }
+.one { flex: 0 1 auto; display: flex; align-items: center; gap: 9px; min-width: 112px; max-width: 262px; padding: 5px 12px 5px 5px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; }
+.one:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .one:hover { background: var(--soft); } }
+.one.on { border-color: var(--act); box-shadow: inset 0 0 0 1px var(--act); background: var(--goodwash); }
+.pic { flex: none; width: 27px; height: 48px; border-radius: 5px; } .pic.flat { width: 76px; height: 43px; }
+.one > span:last-child { min-width: 0; }
+.one b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.one i { font-style: normal; font-weight: 500; }
+.one small { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--dim); white-space: nowrap; }
+.one em { font-style: normal; font-weight: 600; color: var(--warn); }
+@media (max-width: 860px) { .kin { margin: 0 -16px 8px; padding: 0 16px; } .one { flex: none; min-width: 0; } .one i { display: none; } }
+
+/* ---- which ones belong together ---- */
+.pick.pick { height: min(86dvh, 820px); }
+.head { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; margin-bottom: 6px; background: var(--raise); } .head > :first-child { flex: 1; min-width: 0; } .head > button { flex: none; }
+@media (max-width: 860px) { .pick.pick { height: 100dvh; } }
+.part > h3 { font: 700 16px/1.2 var(--head); padding: 14px 8px 6px; } .part > h3 span { font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; }

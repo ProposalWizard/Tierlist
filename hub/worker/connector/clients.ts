@@ -1,6 +1,6 @@
 /**
  * Which apps may ask to come in, and the only places a person may be sent back to with a code.
- * Claude's two documents are copied here word for word, so nothing is ever fetched from an address a stranger gives us.
+ * Claude's and ChatGPT's documents are copied here, so nothing is ever fetched from an address a stranger gives us.
  */
 import type { Client } from "../core/book";
 
@@ -10,12 +10,15 @@ export interface App extends Client {
   sure: boolean;
 }
 const CLAUDE = ["https://claude.ai/api/mcp/auth_callback", "https://claude.com/api/mcp/auth_callback"];
+const CHATGPT = "https://chatgpt.com/connector_platform_oauth_redirect";
 export const KNOWN: App[] = [
+  { id: "https://chatgpt.com/oauth/codex/client.json", name: "Codex", redirects: ["http://127.0.0.1/callback", "http://localhost/callback"], via: "claude", sure: true },
+  { id: "https://chatgpt.com/oauth/client.json", name: "ChatGPT", redirects: [CHATGPT], via: "claude", sure: true },
   { id: "https://claude.ai/oauth/mcp-oauth-client-metadata", name: "Claude", redirects: [CLAUDE[0]!], via: "claude", sure: true },
   { id: "https://claude.ai/oauth/claude-code-client-metadata", name: "Claude Code", redirects: ["http://localhost/callback", "http://127.0.0.1/callback"], via: "claude", sure: true },
 ];
 /** The web addresses an app that introduces itself may use. Exact, letter for letter. The last is the one Grok's tools document. */
-const WEB = [...CLAUDE, "https://www.cursor.com/agents/mcp/oauth/callback"];
+const WEB = [...CLAUDE, CHATGPT, "https://www.cursor.com/agents/mcp/oauth/callback"];
 
 const parse = (s: string) => { try { return new URL(s); } catch { return null; } };
 const plain = (u: URL) => !u.username && !u.password && !u.search && !u.hash;

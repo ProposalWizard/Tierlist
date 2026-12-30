@@ -254,6 +254,8 @@ export interface EngineFrameObserver {
    * commentary waits. Lifting it carries on exactly where it stopped.
    */
   hold?: boolean;
+  /** …but keep drawing the still picture while held (a drill behind its "How it works" card). */
+  holdPaint?: boolean;
   /**
    * The screen's picture is still being built (the 3D view loading). A lead-in
    * (CanvasMatch's `leadIn`) waits on its first frame until it is ready, so

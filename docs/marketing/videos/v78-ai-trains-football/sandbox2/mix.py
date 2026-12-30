@@ -55,7 +55,14 @@ def point():
 
 
 for t_ in (0, 1): S |= {f'happy{t_}': happy(t_), f'hello{t_}': hello(t_), f'uhoh{t_}': uhoh(t_), f'fall{t_}': fall(t_)}
-S |= dict(trap=trap(), bong=bong(), point=point()); hush = np.ones(N, np.float32)
+def land():
+    """the arrow lands on the ball: a bump and a bright two-note ping"""
+    n = int(.7 * SR); u = np.arange(n) / SR; v = np.maximum(0, u - .07); return np.repeat((np.sin(2 * np.pi * (170 * np.exp(-u * 16) + 60) * u) * np.exp(-u * 15) + .5 * np.sin(2 * np.pi * 988 * u) * np.exp(-u * 14) + .5 * np.sin(2 * np.pi * 1319 * v) * np.exp(-v * 7) * (u > .07))[:, None], 2, 1).astype(np.float32)
+def boom():
+    n = int(1.6 * SR); u = np.arange(n) / SR; return (np.sin(2 * np.pi * (110 * np.exp(-u * 11) + 38) * u)[:, None] * np.exp(-u * 3.4)[:, None] * 1.1 + .35 * band(n, 2200, .9) * np.exp(-u * 26)[:, None] + .16 * band(n, 500, .8) * np.exp(-u * 5)[:, None]).astype(np.float32)
+def riser(): n = int(1.1 * SR); u = np.linspace(0, 1, n)[:, None]; return (band(n, 1600, .8) * u ** 3 * .5 + np.sin(2 * np.pi * np.cumsum(180 * 4 ** u[:, 0]) / SR)[:, None] * u ** 2 * .3).astype(np.float32)
+def thud(): n = int(.5 * SR); u = np.arange(n) / SR; return (np.sin(2 * np.pi * (140 * np.exp(-u * 20) + 48) * u)[:, None] * np.exp(-u * 9)[:, None] + .3 * band(n, 3000, .6) * np.exp(-u * 50)[:, None]).astype(np.float32)
+S |= dict(trap=trap(), bong=bong(), point=point(), land=land(), boom=boom(), riser=riser(), thud=thud()); hush = np.ones(N, np.float32)
 bed = band(N, 520, .8); tt = np.arange(N) / SR; bed *= (.8 + .2 * np.sin(tt * .5) * np.sin(tt * .17 + 1))[:, None]
 level = np.zeros(N, np.float32); t = 0.; M = {}; LEVEL = {'1v1': .002, 'bar': .006, '3v3': .012, 'dark': .008, '5v5': .018, '11v11': .028}; CHEER = {'1v1': 0, 'bar': .16, '3v3': .3, 'dark': .26, '5v5': .42, '11v11': .85}
 
@@ -98,6 +105,7 @@ for s in seg:
     if hud.get('lightsT') is not None: put(whoosh(.8), t + hud['lightsT'], .16); put(S['level-up'], t + hud['lightsT'] + .8, .4)
     for z in s.get('sfx', []): put(S[z[0]], t + z[1], z[2])
     t += s['secs']
+    if s['o'].get('cutsound'): e_ = int(t * SR); k_ = int(.06 * SR); mix[e_ - k_:e_] *= np.linspace(1, 0, k_, dtype=np.float32)[:, None]; mix[e_:] = 0      # nothing rings on past this cut
 
 
 def smooth(x, k):
@@ -106,13 +114,13 @@ def smooth(x, k):
 
 level = smooth(level, SR // 2); duck = smooth(duck, SR // 3) * smooth(hush, SR // 12)
 mix += bed * level[:, None]; mus = np.zeros((N, 2), np.float32)
-for name, a, b, g in E['music']:                       # name, from, to (seconds), loudness
+for name, a, b, g, *off in E['music']:                       # name, from, to (seconds), loudness
     if name in ('', None): continue
-    m = snd(f'star/music/{name}.mp3'); b = min(b, total); n = int((b - a) * SR); xf = SR * 2; out = np.zeros((n + len(m), 2), np.float32); r = np.linspace(0, 1, xf, dtype=np.float32)[:, None]; j = 0; first = True
+    full = snd(f'star/music/{name}.mp3'); m = full; b = min(b, total); n = int((b - a) * SR); xf = SR * 2; out = np.zeros((n + len(m), 2), np.float32); skip = int(off[0] * SR) % max(1, len(m) - 2 * xf) if off else 0; r = np.linspace(0, 1, xf, dtype=np.float32)[:, None]; j = 0; first = True
     while j < n:
-        q = m.copy(); q[-xf:] *= r[::-1]
+        q = (full[skip:] if first else full).copy(); q[-xf:] *= r[::-1]
         if not first: q[:xf] *= r
-        out[j:j + len(m)] += q; j += len(m) - xf; first = False
+        out[j:j + len(q)] += q; j += len(q) - xf; first = False
     out = out[:n]; fd = min(SR, n // 3); out[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; i0 = int(a * SR); e = min(N, i0 + n); mus[i0:e] += out[:e - i0] * g
 VOICE = '--no-voice' not in sys.argv; vt = np.zeros((N, 2), np.float32); dip = np.ones(N, np.float32)
 for name, a in (E.get('voice', []) if VOICE else []):
@@ -124,5 +132,5 @@ if '--levels' in sys.argv:                              # how far the commentato
         i = int(a * SR); w = slice(i, i + int(1.6 * SR)); r = lambda x: 20 * np.log10(1e-6 + float(np.sqrt((x[w] ** 2).mean()))); print(f'{name:12} at {a:6.1f} s: voice {r(vt):.0f} dB, everything else {r(rest):.0f} dB')
 mix = rest + vt; L = int(total * SR); fd = SR // 2; mix = mix[:L]; mix[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; mix = np.tanh(mix)
 OUT = 'final.mp4' if VOICE else 'final-no-commentator.mp4'; raw = Path(f'/dev/shm/v78-mix-{D.name}.f32'); raw.write_bytes(mix.astype(np.float32).tobytes())
-subprocess.run(['ffmpeg', '-v', 'error', '-y', *(['-f', 'concat', '-safe', '0', '-i', str(D / 'list.txt')] if (D / 'list.txt').exists() else ['-i', str(D / 'silent.mp4')]), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', str(raw), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', str(D / OUT)], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', *(['-f', 'concat', '-safe', '0', '-i', str(D / 'list.txt')] if (D / 'list.txt').exists() else ['-i', str(D / 'silent.mp4')]), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', str(raw), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-12.6:TP=-1.5:LRA=9', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', str(D / OUT)], check=True)
 raw.unlink(); print(OUT, f'{int(total // 60)}:{total % 60:04.1f}')

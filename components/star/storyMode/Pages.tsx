@@ -18,7 +18,7 @@ function useKey(on: (k: string) => void) {
   });
 }
 
-export function Cover({ book, save, onPlay, onChapters, onEndings, onExit }: { book: StoryBook; save: StorySave; onPlay: () => void; onChapters: () => void; onEndings: () => void; onExit?: () => void }) {
+export function Cover({ book, save, onPlay, onMap, onChapters, onEndings, onExit }: { book: StoryBook; save: StorySave; onPlay: () => void; onMap?: () => void; onChapters: () => void; onEndings: () => void; onExit?: () => void }) {
   const at = save.now ? book.chapters.find((c) => c.n === save.now!.chapter) : null;
   // the very start of the story, untouched, is not "carry on"
   const on = at && !(at.n === 1 && save.now!.at < 0 && save.now!.scene === at.scenes[0]);
@@ -34,6 +34,7 @@ export function Cover({ book, save, onPlay, onChapters, onEndings, onExit }: { b
           <span><b className="sty-display">{on ? "Carry on" : "Play"}</b>{on && <small>Chapter {at!.n}, {at!.title}</small>}</span>
         </button>
         <div className="sty-links" style={{ marginTop: 6 }}>
+          {onMap && <><button type="button" onClick={onMap} data-sty="map">Map</button><i aria-hidden /></>}
           <button type="button" onClick={onChapters} data-sty="chapters">Chapters</button><i aria-hidden />
           <button type="button" onClick={onEndings} data-sty="endings">Endings</button>
         </div>
