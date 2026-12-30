@@ -17,7 +17,7 @@ Chapter bar: **THE CHARGE · THE CASE AGAINST · THE CASE FOR · THE DOUBTERS ·
 > {O2} And in the comments, you named Kylian Mbappé. Christian Pulisic. Edin Dzeko. Danny Welbeck.
 > {O3b} In November, Bellingham got sent off for diving.
 > {Q1} So is it cheating, or the reason he's one of the best players in the world?
-> {PR} This is part two. Part one got two hundred and thirty five thousand views, and we read all sixty four comments.
+> {PR} This is part two. Part one got two hundred and thirty five thousand views, and we read every single comment.
 
 ### THE CASE AGAINST
 > {N1} Let's start with cheating. A new study went back through Euro twenty sixteen and counted every time a player went down looking hurt.

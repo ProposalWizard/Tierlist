@@ -179,7 +179,7 @@ def _wall(im, k, x=300, w=1320, cols=3, size=24, y0=140, y1=884):
 def s_read(u, c):
     """Every comment we were sent, over the full ground; he stands and looks up at them."""
     C = cm(u, c.D, ((-61, 3.0, 15.0), (-54, 4.2, -30), 1150), ((-60, 2.2, 13.6), (-54, 4.6, -30), 1190), cy=560, z=1); im = pic("bernabeu", C, [], t=u, ap=0.0); _wall(im, sstep(0.0, c.D, u) * 0.96 + 0.02 * u, y0=270)
-    at(im, u, c.w("sixty") - 0.1, f"{YT_COUNT} COMMENTS. WE READ EVERY ONE.", W / 2, 206, 60, YEL, name="n64"); return im
+    at(im, u, c.w("every") - 0.1, "WE READ EVERY COMMENT.", W / 2, 206, 60, YEL, name="n64"); return im
 
 # ================================================================== CHAPTER: THE CASE AGAINST
 def s_cheat(u, c):
