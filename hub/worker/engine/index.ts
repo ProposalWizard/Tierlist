@@ -11,6 +11,7 @@ import { forLog } from "./platform";
 import { gaveUp, postHold, postMissedJob, postStep, postTidy } from "./post";
 import { pushOut, pushSend } from "./push";
 import { accountSync } from "./sync";
+import { youtubeChange } from "./platforms/youtube-change";
 import { SAVE } from "../core/usage";
 import { usedOf } from "../core/meter";
 
@@ -28,6 +29,7 @@ export const HANDLERS: Record<string, Handler> = {
   "post.missed": postMissedJob,
   "post.step": postStep,
   "post.tidy": postTidy,
+  "yt.change": youtubeChange,
   "push.out": pushOut,
   "push.send": pushSend,
   "swipe.look": canWait(swipeLook),
