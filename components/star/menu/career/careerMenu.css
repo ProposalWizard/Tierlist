@@ -82,11 +82,10 @@
 .cm-cards { display: grid; gap: 10px; height: 146px; }
 .cm-cards[data-story] { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); }
 .cm-root .cm-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; text-align: left; overflow: hidden; cursor: pointer; color: #fff; border: 2px solid transparent; border-radius: 18px; -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(180deg, #2b2013, #120d07) padding-box, linear-gradient(180deg, #ffefb0 0%, #c98d22 26%, #7c4f10 58%, #dca63a 84%, #8a5a12 100%) border-box;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--cm-shirt) 46%, transparent), transparent 52%) padding-box, linear-gradient(180deg, #2b2013, #120d07) padding-box, linear-gradient(180deg, #ffefb0 0%, #c98d22 26%, #7c4f10 58%, #dca63a 84%, #8a5a12 100%) border-box;
   box-shadow: 0 3px 0 #6b4510, 0 5px 0 #2e1c04, 0 16px 26px -10px rgba(0,0,0,.95); }
 .cm-root .cm-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #6b4510, 0 2px 0 #2e1c04, 0 8px 14px -8px rgba(0,0,0,.95); }
-.cm-card-top { flex: 1; min-height: 0; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 9px;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--cm-shirt) 46%, transparent), transparent 62%); }
+.cm-card-top { flex: 1; min-height: 0; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 9px; }
 .cm-card-first { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding-left: 14px; }
 .cm-card-first b { font-weight: 400; font-size: 25px; line-height: 1; color: #fff; } .cm-card-first b + b { color: #ffd34f; }
 .cm-card-who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }

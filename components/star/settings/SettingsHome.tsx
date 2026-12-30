@@ -3,15 +3,15 @@
 /**
  * THE NEW SETTINGS (card C4; Harry, 29 Dec 2026: "saves should have it's own setting section with account settings
  * (settings needs a complete overhaul anyway)"). One first page that fits a phone, a few big groups, each its own page,
- * Back returns to where you were. The same in all three looks (lib/star/settings/look.ts); a look only changes the
- * picture and how the groups are drawn.
+ * Back returns to where you were. Picture tiles everywhere; the account and saves pages are Your ground, you at your ground
+ * filling the screen (Harry, 30 Dec 2026: lib/star/settings/look.ts).
  *
  * It knows nothing about saves or accounts itself: SettingsInGame.tsx hands it the real ones, /star-settings-dev made-up
  * ones. What is on which page: lib/star/settings/pages.ts.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
-import type { SettingsLook } from "@/lib/star/settings/look";
+import { lookOf } from "@/lib/star/settings/look";
 import { IN_MATCH, ON_PAGE, PAGE_TITLE, type PageId } from "@/lib/star/settings/pages";
 import type { YourLook } from "../YourLookPanel";
 import type { FullscreenSupport } from "../ImmersiveToggle";
@@ -19,19 +19,18 @@ import type { FreeKickRunupId, PenaltyRunupId } from "@/lib/star/runupStyles";
 import { careerPlace, placeLine, type StateLine } from "@/lib/star/myCareers/cards";
 import { TEAM_EMAIL } from "@/lib/star/tellUs";
 import { useMediaWide } from "@/lib/star/settings/wide";
-import { kitDesign } from "@/lib/star/menu/career/look";
 import { pitchFont } from "../ui/pitchFont";
 import { lazyScreen } from "@/lib/star/lazyScreen";
 import { GroundPicture } from "../careers/pictures";
 import YouPicture from "../YouPicture";
-import { ColoursPicture, PegPicture } from "./lookPictures";
+import { PegPicture } from "./PegPicture";
 import { ProblemCard } from "../careers/parts";
 import SaveMessage from "../careers/SaveMessage";
 import OpeningPicker from "../OpeningPicker";
 import DataCredits from "../DataCredits";
 import { TEXTURE_PACKS, TEXTURE_PACK_NAMES, TEXTURE_PACK_PREVIEW } from "@/lib/star/style3d/texturePack";
 import { DEVICE } from "@/lib/star/settings/device";
-import { BackArrow, Chevron, Icon, Panel, Switch, Tick, useDevice, type IconId } from "./kit";
+import { BackArrow, Chevron, Icon, Panel, Switch, Tick, useDevice } from "./kit";
 import { Rows, quickHere, youHere, type RowCtx } from "./rows";
 import DeleteAccount from "./DeleteAccount";
 import { LightModeLine } from "../ThreeDNotice";
@@ -45,7 +44,6 @@ const HowToPlay = lazyScreen(() => import("../menu/HowToPlay"));
 export type AccountView = { kind: "in"; email: string | null } | { kind: "out" } | { kind: "phone" } | { kind: "asking" };
 
 export interface SettingsProps {
-  look: SettingsLook;
   /** `match`: over a held match, one page with only what matters mid-game. */
   place: "title" | "career" | "match";
   career: CareerState | null;
@@ -58,7 +56,7 @@ export interface SettingsProps {
   onSignIn?: () => void;
   /** Resolves with words when it could not (then nothing happened). */
   onSignOut?: (evenSo: boolean) => Promise<string | null>;
-  /** Choose your career (card D1): the one place saves live. */
+  /** Load career (card D1): the one place saves live. */
   onCareers?: () => void;
   onMainMenu?: () => void;
   onExit?: () => void;
@@ -74,16 +72,16 @@ export interface SettingsProps {
   onPage?: (p: PageId) => void;
 }
 
-interface Group { id: PageId; icon: IconId; sub: string }
+interface Group { id: PageId; sub: string }
 const GROUPS: Group[] = [
-  { id: "match", icon: "match", sub: "3D, camera, names" }, { id: "graphics", icon: "graphics", sub: "Quality, backgrounds" },
-  { id: "you", icon: "you", sub: "Hair, build, run-ups" }, { id: "help", icon: "help", sub: "How to play, contact us" },
+  { id: "match", sub: "3D, camera, names" }, { id: "graphics", sub: "Quality, backgrounds" },
+  { id: "you", sub: "Hair, build, run-ups" }, { id: "help", sub: "How to play, contact us" },
 ];
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function SettingsHome(q: SettingsProps) {
-  const { look, career } = q;
+  const { career } = q;
   const wide = useMediaWide();
   const [stack, setStack] = useState<PageId[]>(q.startAt && q.startAt !== "first" ? [q.startAt] : []);
   const [card, setCard] = useState<null | "signOut" | "problem" | "how">(null);
@@ -95,8 +93,6 @@ export default function SettingsHome(q: SettingsProps) {
   useIso(() => { if (body.current) body.current.scrollTop = at.current[page] ?? 0; }, [page]);
   const open = useCallback((p: PageId) => { at.current[p] = 0; setStack((s) => [...s, p]); }, []);
   const back = () => { if (stack.length) setStack(stack.slice(0, -1)); else q.onBack(); };
-  /** On a computer the groups stay on the left, so a tap there swaps the page instead of going deeper. */
-  const group = (p: PageId) => { at.current[p] = 0; setStack([p]); };
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key !== "Escape") return; e.stopPropagation(); if (card) setCard(null); else back(); };
@@ -107,9 +103,7 @@ export default function SettingsHome(q: SettingsProps) {
   // the phone app keeps careers on the phone: that is saved, not a warning
   const line = q.account.kind === "phone" && q.line?.state === "phone" && !q.line.fix ? { state: "saved" as const, words: "Saved on this phone", fix: null } : q.line;
   const c: RowCtx = { ...q, line, open, ask: setCard };
-  const kit = career?.player.club ? kitDesign(career.player.club, career.clubKits) : null;
-  const vars = { "--a": kit?.a ?? "#8a6414", "--b": kit?.b ?? "#ffd24a" } as React.CSSProperties;
-  const root = { className: `mm-root kst-root ${pitchFont.variable}`, "data-look": look, "data-page": page, "data-place": q.place, "data-wide": wide ? "" : undefined, "data-settings-home": "", "data-tour": "screen", style: vars };
+  const root = { className: `mm-root kst-root ${pitchFont.variable}`, "data-look": lookOf(page), "data-page": page, "data-place": q.place, "data-wide": wide ? "" : undefined, "data-settings-home": "", "data-tour": "screen" };
 
   if (q.place === "match") {
     return (
@@ -122,34 +116,33 @@ export default function SettingsHome(q: SettingsProps) {
     );
   }
 
-  // the picture look fills a computer's screen with its tiles; the other two keep the groups on the left
-  const two = wide && look !== "pictures", first = page === "first";
+  const first = page === "first";
   return (
     <div {...root}>
-      {look !== "pictures" && <Backdrop look={look} career={career} wide={wide} />}
-      {/* it stays behind an open page on a phone, so Back shows it on the same frame with its pictures painted */}
-        <div className="kst-home" hidden={!first && !two}>
-          <Bar title="Settings" onBack={q.onBack} />
-          <div className="kst-first">
-            <AccountCard c={c} on={stack[0] === "account"} onOpen={() => group("account")} />
-            <Quick c={c} />
-            <nav className="kst-groups" aria-label="Settings">
-              {GROUPS.filter((g) => g.id !== "you" || youHere(q)).map((g) => (
-                <button key={g.id} type="button" className="kst-group" data-group={g.id} data-on={stack[0] === g.id ? "" : undefined} onClick={() => group(g.id)}>
-                  <GroupPicture g={g.id} look={look} career={career} />
-                  <i className="kst-disc"><Icon id={g.icon} /></i>
-                  <span className="kst-words"><b className="mm-display">{PAGE_TITLE[g.id]}</b><small>{g.sub}</small></span><Chevron />
-                </button>
-              ))}
-            </nav>
-            <footer className="kst-foot"><Rows ids={ON_PAGE.foot} c={c} /></footer>
-          </div>
+      {/* always there, under the solid tiles: Account and saves has its picture painted on the tap's own frame */}
+      <Backdrop career={career} wide={wide} />
+      {/* the tiles stay behind an open page, so Back shows them on the same frame with their pictures painted */}
+      <div className="kst-home" hidden={!first}>
+        <Bar title="Settings" onBack={q.onBack} />
+        <div className="kst-first">
+          <AccountCard c={c} onOpen={() => open("account")} />
+          <Quick c={c} />
+          <nav className="kst-groups" aria-label="Settings">
+            {GROUPS.filter((g) => g.id !== "you" || youHere(q)).map((g) => (
+              <button key={g.id} type="button" className="kst-group" data-group={g.id} onClick={() => open(g.id)}>
+                <GroupPicture g={g.id} career={career} />
+                <span className="kst-words"><b className="mm-display">{PAGE_TITLE[g.id]}</b><small>{g.sub}</small></span>
+              </button>
+            ))}
+          </nav>
+          <footer className="kst-foot"><Rows ids={ON_PAGE.foot} c={c} /></footer>
         </div>
+      </div>
       {!first && (
         <div className="kst-page" data-kst-page={page}>
           <Bar title={PAGE_TITLE[page]} onBack={back} />
           <div className="kst-body" ref={body}>
-            {look === "pictures" && stack.length === 1 && page !== "team" && <div className="kst-banner"><GroupPicture g={page} look={look} career={career} tall={wide} /></div>}
+            {stack.length === 1 && page !== "team" && lookOf(page) === "pictures" && <div className="kst-banner"><GroupPicture g={page} career={career} /></div>}
             <div className="kst-in">{page === "graphics" && <LightModeLine />}<Page page={page} c={c} onBack={back} /></div>
           </div>
         </div>
@@ -166,18 +159,17 @@ const Bar = ({ title, onBack }: { title: string; onBack: () => void }) => (
 );
 
 /** Who you are and whether your career is safe: always the first thing. */
-function AccountCard({ c, on, onOpen }: { c: RowCtx; on: boolean; onOpen: () => void }) {
+function AccountCard({ c, onOpen }: { c: RowCtx; onOpen: () => void }) {
   const p = c.career ? careerPlace(0, c.career) : null, out = c.account.kind === "out";
   const state = c.line?.words ?? { in: "Signed in", out: "Not signed in", phone: "Saved on this phone", asking: "" }[c.account.kind];
   return (
-    <div className="kst-lead" data-on={on ? "" : undefined} data-group="account">
-      {c.look === "pictures" ? (p ? <GroundPicture p={p} wide /> : <span className="kst-park" />) : null}
+    <div className="kst-lead" data-group="account">
+      {p ? <GroundPicture p={p} wide /> : <span className="kst-park" />}
       <button type="button" className="kst-tap" aria-label={PAGE_TITLE.account} onClick={onOpen} />
-      <i className="kst-disc"><Icon id="account" /></i>
       <span className="kst-words">
         <b className="mm-display">{PAGE_TITLE.account}</b>
         {p && <small>{p.name}</small>}
-        {p && c.look !== "ground" && <small className="kst-line">{placeLine(p)}</small>}
+        {p && <small className="kst-line">{placeLine(p)}</small>}
         {state && <small className="kst-state" data-state={c.line?.state ?? (out ? "phone" : "saved")}>{(c.line ? c.line.state === "saved" : c.account.kind !== "out") ? <Tick /> : c.line ? <Icon id="phone" size={15} /> : null}{state}</small>}
       </span>
       {out && c.onSignIn ? <button type="button" className="kst-gold kst-gold-s" data-kst-sign-in onClick={onOpen}><span>Sign in</span></button> : <Chevron />}
@@ -201,25 +193,23 @@ function QuickSetting({ id }: { id: "sound" | "music" | "vibration" }) {
   return <QuickButton id={id} on={on} onFlip={() => set(!on)} />;
 }
 const QuickButton = ({ id, on, onFlip }: { id: keyof typeof QUICK_WORDS; on: boolean; onFlip: () => void }) => (
-  <button type="button" role="switch" aria-checked={on} data-set={id} onClick={onFlip}><Icon id={id} /><b>{QUICK_WORDS[id]}</b><Switch on={on} /></button>
+  <button type="button" role="switch" aria-checked={on} data-set={id} data-fs-toggle={id === "fullScreen" ? "" : undefined} onClick={onFlip}><Icon id={id} /><b>{QUICK_WORDS[id]}</b><Switch on={on} /></button>
 );
 
-/** What fills the screen behind the groups: you at your ground, or your club's colours. */
-function Backdrop({ look, career, wide }: { look: SettingsLook; career: CareerState | null; wide: boolean }) {
+/** What fills the screen behind the account and saves pages: you at your ground. */
+function Backdrop({ career, wide }: { career: CareerState | null; wide: boolean }) {
   const p = career ? careerPlace(0, career) : null;
   return (
     <div className="kst-back" aria-hidden>
-      {!p ? <span className="kst-park" /> : look === "ground" ? <YouPicture className="yc-pic" career={career} painted={<GroundPicture p={p} wide={wide} full />} /> : <ColoursPicture p={p} />}
+      {!p ? <span className="kst-park" /> : <YouPicture className="yc-pic" career={career} painted={<GroundPicture p={p} wide={wide} full />} />}
       <i className="kst-shade" />
     </div>
   );
 }
 
-/** The photograph on a tile and at the top of its page (the picture look only). */
-function GroupPicture({ g, look, career, tall }: { g: PageId; look: SettingsLook; career: CareerState | null; tall?: boolean }) {
-  if (look !== "pictures") return null;
+/** The photograph on a tile and at the top of its page. */
+function GroupPicture({ g, career }: { g: PageId; career: CareerState | null }) {
   const p = career ? careerPlace(0, career) : null;
-  if (g === "account") return p ? <GroundPicture p={p} wide={!tall} /> : <span className="kst-park" />;
   if (g === "you" && p) return <PegPicture p={p} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img className="kst-photo" src={`/star/settings/${g === "match" || g === "graphics" ? g : "help"}.webp`} alt="" draggable={false} />;

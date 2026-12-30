@@ -10,7 +10,7 @@
  *
  * Thirty pictures a second at most; stopped while the page is hidden; freed when the menu goes. A phone that cannot keep
  * up draws him smaller, and if that is not enough he stands still where he is.
- * Films and stills: window.__menuYou = { hold: 6.1 } holds him at a second; ?you=still keeps the still, ?you=live moves him in a browser with no graphics card (films).
+ * Films and stills: window.__menuYou = { hold: 6.1 } holds him at a second; ?you=still keeps the still, ?you=live moves him on any quality and with no graphics card (films).
  */
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { YouLook } from "@/lib/star/youPicture/look";
@@ -66,7 +66,7 @@ function YouStanding({ look, first, go, box, w, h }: {
     if (!go || !(have || asked === `${key}?`)) return;
     hook().stats = youStandingStats;
     const calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || /[?&]you=still\b/.test(window.location.search);
-    const low = quality3dTier() === "low", still_ = calm || low || (softwareDrawing() && !/[?&]you=live\b/.test(window.location.search));
+    const live = /[?&]you=live\b/.test(window.location.search), low = !live && quality3dTier() === "low", still_ = calm || low || (softwareDrawing() && !live);
     if (have && still_) return;
     if (!webglAvailable() || !mayMakeMenuPlayer(key)) { youStandingStats.from ||= "none"; return; }
     let on = true, raf = 0, you: YouBack | null = null, timer = 0;

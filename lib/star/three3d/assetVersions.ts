@@ -89,7 +89,6 @@ export const ASSET_VERSIONS: Record<string, string> = {
   "/star/blender/mockup-home.jpg": "c6ef8aba",
   "/star/careers/locker-lea-m.webp": "ec1b5ba3",
   "/star/careers/locker-lea.webp": "55b51afc",
-  "/star/careers/locker-new.webp": "bc0036a5",
   "/star/careers/locker-non-m.webp": "cd62daf1",
   "/star/careers/locker-non.webp": "abf188fc",
   "/star/careers/locker-top-m.webp": "af6199b1",

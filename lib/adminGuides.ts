@@ -2935,29 +2935,28 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: ["No save is read, changed or sent. The players' pictures are kept on this device, so the page opens at once next time."],
-    inGame: ["Load on the main menu, New career when every place is taken, and Your careers in Settings open this page with your own careers. The messages show by themselves when they are true, never during a match."],
+    inGame: ["Load on the main menu, New career when every place is taken, and Settings, Account and saves open this page with your own careers. The messages show by themselves when they are true, never during a match."],
     dev: "components/star/careers/ · lib/star/myCareers/ (the title: cards.ts CAREERS_TITLE) · the picture of your player: components/star/YouPicture.tsx + lib/star/youPicture/ (look.ts who he is, make.ts the one 3D drawing, store.ts where it is kept) · grounds public/star/grounds/ (tools/grounds/clean.py) · ?bare=1&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
   },
 
   "/star-settings-dev": {
-    title: "Settings choices",
-    what: "One new Settings page in three looks, to pick one from: Your ground (your own 3D player at his ground, filling the screen), Picture tiles (a photograph for every group) and Club colours (your player on your club's colours). Same groups, buttons and words in all three.",
+    title: "Settings",
+    what: "The game's own Settings, with a made-up career and account: picture tiles everywhere, and your own 3D player at his ground behind Account and saves. The two phones show the first page and the Account and saves page.",
     buttons: [
       {
         items: [
-          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. All three looks change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
-          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The pictures and colours change with the club."],
+          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. Both phones change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
+          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The player, his ground and his shirt change with the club."],
           ["As the team", "Adds Team tools at the bottom, as testers and admins get it. A player never has it."],
-          ["Full screen", "Opens that one look full screen on this device. Back brings you here."],
-          ["In my game", "Shows that look in the real game, with your own career and account, on this device only. Tap it again to go back to the Settings the game has now."],
-          ["Sound, Music, Vibration and every other switch", "These are real: they change this device, as in the game."],
+          ["Full screen", "Opens that page full screen on this device. Back brings you here."],
+          ["Sound, Vibration and every other switch", "These are real: they change this device, as in the game."],
           ["Sign in, Sign out, Delete my account", "They only show what would happen. No account is touched. Delete my account is drawn, not built, and is hidden in the game."],
         ],
       },
     ],
-    saving: ["The switches and In my game are remembered on this device. Nothing is sent, and no career is changed."],
-    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps today's Settings until one of these is picked."],
-    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
+    saving: ["The switches are remembered on this device. Nothing is sent, and no career is changed."],
+    inGame: ["Settings on the main menu, Settings in a career, and the gear over a paused match."],
+    dev: "components/star/settings/ · lib/star/settings/ (look.ts: which pages are Your ground; pages.ts: what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
   },
 
   "/star-menu-dev": {

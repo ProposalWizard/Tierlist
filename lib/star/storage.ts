@@ -1232,7 +1232,7 @@ function noteSlotRefused(slot: number, scope: string | undefined, message: strin
     id: failureCount,
     reason: "slot-taken",
     signedIn: true,
-    message: message || `Not saved online: Save ${slot} holds a different career from another device. Open Settings → Saves.`,
+    message: message || `Not saved online: Save ${slot} holds a different career from another device. Open Settings → Account and saves.`,
   });
 }
 

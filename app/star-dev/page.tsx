@@ -1576,12 +1576,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const careerOpen = !!career;
   useEffect(() => (careerOpen ? preloadRealMoments() : undefined), [careerOpen]);
 
-  const handleSetPortrait = useCallback((portrait: string | undefined) => {
-    setCareer(c => (c
-      ? { ...c, player: { ...c.player, ...(portrait ? { portrait } : { portrait: undefined }) } }
-      : c));
-  }, []);
-
   // Which saved goal replay is currently on screen — see the "goal-replay"
   // phase below and SettingsScreen's admin-only "Goal Replays" section.
   const [watchingReplay, setWatchingReplay] = useState<GoalReplay | null>(null);
@@ -5777,31 +5771,21 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           onRemovePlayer: withGodMode(handleDevRemovePlayer, markGod),
           onSetPlayerStart: withGodMode(handleDevSetStart, markGod),
         }}
-        onSetPortrait={handleSetPortrait}
         onSetLook3d={handleSetLook3d}
         onOpenBarber={career && hasClub(career) && !appLock(career, "garden") ? () => { pushFrom({ phase: "settings", nav: activeNav }, "barber-3d"); setPhase("barber-3d"); } : undefined}
         onWatchReplay={handleWatchReplay}
         onSaveReplay={handleSaveReplay}
         onDeleteSavedReplay={handleDeleteSavedReplay}
         onRefreshPhotos={handleRefreshPhotos}
-        onOpenFaceEditor={() => setPhase("face-editor")}
-        onOpenFakeFaceEditor={() => setPhase("fake-face-editor")}
-        saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
-        onSwitchSave={handleSwitchSave}
         onCareers={() => setCareersOpen("play")}
-        onStartNewInSlot={handleStartNewInSlot}
-        onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
-        onRestoredSave={handleRestoredSave}
-        onSavesChanged={() => bumpSaves(v => v + 1)}
         immersiveActive={immersive.active}
         onToggleImmersive={immersive.toggle}
         fullscreenSupport={immersive.support}
         onSetPenaltyRunup={handleSetPenaltyRunup}
         onSetFreeKickRunup={handleSetFreeKickRunup}
         onExitCareer={handleExit}
-        hud={screenHud("settings", "settings")}
       />
       </>
     );
