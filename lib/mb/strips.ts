@@ -1,5 +1,6 @@
 /** The colour at the top of each place's wall and at the foot of its three layers: written by tools/mb/art/finish.py. */
 export const STRIPS: Record<string, [string, string, string, string]> = {
+  pods_c: ["#000000", "#b2e8b6", "#80cc80", "#4cb44c"], shore_c: ["#000000", "#f09070", "#b45070", "#6e3468"],
   pods: ["#000000", "#889e89", "#82a96f", "#5e824c"],
   lawn: ["#000000", "#aacdaf", "#99c780", "#607f48"],
   under: ["#593a2d", "#4b3c41", "#5b5a5c", "#503d33"],

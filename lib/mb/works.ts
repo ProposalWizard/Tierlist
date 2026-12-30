@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { at, ball, C, clay, damp, fade, merge, outline, paint, petal, rnd, rod, spin, U } from "./clay";
-import { SOFT, WET } from "./cast"; import { many } from "./garden"; import { sculpted } from "./sculpt"; import { FIERY, gearOf, rideOf } from "./make"; import type { Level } from "./levels"; import { EDGE, ember, Gadgets } from "./gadgets"; import { bossShots, CRUMB, CRUMB_BACK, hotAt, jetOn, jetSoon, swingAt, type Item, type World } from "./sim"; import type { Look } from "./view";
+import { SOFT, WET } from "./cast"; import { CLEAN } from "./scenes"; import { many } from "./garden"; import { sculpted } from "./sculpt"; import { FIERY, gearOf, rideOf } from "./make"; import type { Level } from "./levels"; import { EDGE, ember, Gadgets } from "./gadgets"; import { bossShots, CRUMB, CRUMB_BACK, hotAt, jetOn, jetSoon, swingAt, type Item, type World } from "./sim"; import type { Look } from "./view";
 
 /** A soft round flake. */
 let FLAKE: THREE.Texture | null = null; const flake = () => { if (FLAKE) return FLAKE; const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!, g = x.createRadialGradient(16, 16, 2, 16, 16, 15); g.addColorStop(0, "#fff"); g.addColorStop(0.6, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return (FLAKE = new THREE.CanvasTexture(c)); };
@@ -45,6 +45,7 @@ export class Works {
           vec3 skin = mix(vec3(0.17, 0.035, 0.03), vec3(0.42, 0.09, 0.035), grain * 0.8 + c1.y * 0.3); skin += vec3(0.75, 0.13, 0.01) * halo * halo * beat; vec3 glow = mix(vec3(1.0, 0.24, 0.02), vec3(1.0, 0.72, 0.2), smoothstep(0.35, 1.0, crack) * (0.6 + grain * 0.6)); o = mix(skin, glow, crack * beat); o *= mix(1.0, 0.5, deep);
           float melt = smoothstep(0.95, 0.1, d + min(0.5, (front - p.z) * 0.3) + (grain - 0.5) * 0.7); o = mix(o, mix(vec3(1.0, 0.33, 0.03), vec3(1.0, 0.68, 0.18), f3(vec2(p.x * 1.2 - t * 0.35, s * 3.0))), melt * 0.9); }
         else { float k = f3(q * 1.6 + wob * 2.0), fold = 0.5 + 0.5 * sin((s * 1.5 + k * 5.0 + p.x * 0.25) * 2.4 - t * 0.35); o = mix(a, b, 0.18 + 0.4 * smoothstep(0.3, 0.95, fold) * (1.0 - deep * 0.6)); o = mix(o, c, deep * 0.55); o *= 0.9 + 0.2 * k; }
+        ${CLEAN ? "if (hot > 0.5) { /* the clean look: smooth bands, no crust */ float w1 = d + (front - p.z) * 0.35 + 0.16 * sin(p.x * 1.1 + t * 0.7), w2 = d + 0.22 * sin(p.x * 0.8 - t * 0.5 + 1.0); o = mix(vec3(1.0, 0.5, 0.06), vec3(1.0, 0.26, 0.03), smoothstep(0.55, 0.62, w1)); o = mix(o, vec3(0.86, 0.11, 0.05), smoothstep(1.5, 1.6, w2) * 0.75); o = mix(o, vec3(0.5, 0.03, 0.09), deep * 0.6); }" : ""}
         float edge = d + (front - p.z) * 0.35 + sin(p.x * 2.3 + t * 0.6 + sin(p.x * 0.9)) * 0.05; o = mix(o, mix(b, vec3(1.0, 0.9, 0.62), 0.45), smoothstep(0.17, 0.05, edge) * 0.85);
         gl_FragColor = vec4(o * mix(1.0, 1.15, hot), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }` })); g.add(m); return { m, u }; };
     for (const h of lv.hots ?? []) { const H = h.y + 9 + (h.sea?.up ?? 0), l = lava(h.w, H, 3.6); l.m.position.set(h.x + h.w / 2, h.y - 0.35 - H / 2, 0); this.pits.push(l.u.t); this.seas.push(l.m); }

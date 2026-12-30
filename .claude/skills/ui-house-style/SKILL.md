@@ -169,6 +169,15 @@ Newest first. Each is something that was actually said.
   creatures of its own. (agreed finding)
 - **"There's a lot of messages there that's useless stuff."** Reports to Mikey are short.
 
+### 30 Dec 2026 — Mo and Barry: clean, consistent, vibrant even when dark (Mikey)
+- **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … even when their game is dark, it still
+  feels like vibrant and light … ours does still kind of look like it's sort of messy."** Measured cause: our ground was
+  the loudest thing on screen (lightness 23 to 45 of 100, against about 63), with photo-like grain next to smooth toys.
+- (inferred, a trial behind `?clean` on two levels, not yet approved) One colour family in the ground, a narrow light
+  range, no black, no grain, shadows in a darker version of the same colour, far things paler and simpler. A hero has a
+  separate head, chest, arms, gloves and boots, each one plain colour. Painter: `tools/mb/art/smooth.py`; hero:
+  `tools/mb/art/heroes_c.py`.
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
