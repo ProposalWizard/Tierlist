@@ -13,7 +13,9 @@ for (const [who, technique, pace] of [["weak", 40, 50], ["middle", 65, 65], ["st
     const c = newCarry({ you: sc.player, ball: sc.ball, men: sc.defenders, mates: carryMates(sc), keeper: sc.keeper, test: { technique, pace, opp }, rng: r });
     let at = 0, side = h() < 0.5 ? 1 : -1;
     const vs: number[] = [];
+    const late = Number(process.env.LATE) || 0;
     for (let k = 0; k < 60 * 12 && !c.end; k++) {
+      if (c.t < late) { stepCarry(c, 1 / 60); continue; }
       const m = manAhead(c), goalward = { x: (34 - c.p.x) * 0.05, y: -1 };
       c.stick = m && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 4.2 && !process.env.STRAIGHT ? { x: goalward.x * 0.5, y: -0.55 } : goalward;
       if (m && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 3.4 && c.t > at && !process.env.STRAIGHT) { side = h() < 0.75 ? (m.o.x + m.v.x * 0.3 > c.p.x ? -1 : 1) : -side; const a = (30 + h() * 65) * Math.PI / 180; flickCarry(c, { x: side * Math.sin(a), y: -Math.cos(a) }); at = c.t + 0.7 + h() * 0.4; }

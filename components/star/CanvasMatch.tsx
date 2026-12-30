@@ -1563,7 +1563,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     stick: { id: number; cx: number; cy: number; hist: { x: number; y: number; t: number }[] } | null; aim: { id: number; x: number; y: number; path: Vec2[] } | null } | null>(null);
   /** The chance a run has been given to already (one each), and your pace as the pass reached you. */
   const carryHadRef = useRef<{ sc: Scenario | null; v: Vec2 | null }>({ sc: null, v: null });
-  const carryOutRef = useRef<{ sc: Scenario; men: { o: Vec2; v: Vec2 }[] } | null>(null);
+  const carryOutRef = useRef<{ sc: Scenario; shot: { from: Vec2; dir: Vec2 }; men: { o: Vec2; v: Vec2 }[] } | null>(null);
   /** The run going on now, or the one just lost while the result shows; null on every other picture. */
   const carryNow = () => {
     const k = carryRef.current;
@@ -7164,7 +7164,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
     const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y };
-    carryRef.current = null; carryOutRef.current = { sc, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x, y: m.v.y } })) };
+    carryRef.current = null; carryOutRef.current = { sc, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x, y: m.v.y } })) };
     for (const q of sc.defenders) { q.homeX = q.x; q.homeY = q.y; }
     c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + m.v.x * 1.2, y: Math.max(1, r.pos.y + m.v.y * 1.2) }; r.moving = false; } });
     if (sc.passTarget && sc.runner) sc.passTarget = { ...sc.runner.to };
@@ -8044,7 +8044,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           // Everyone reacts to the ball, and only to the ball: a player moves
           // when it comes inside his radius and not before, slowly, and both
           // sides at the same pace. See stepReactions.
-          if (carryOutRef.current?.sc === scenarioRef.current) runOut(carryOutRef.current.men, h); // (only after a run with the ball: they run out of their pace)
+          if (carryOutRef.current?.sc === scenarioRef.current) runOut(carryOutRef.current.men, carryOutRef.current.shot, h); // (only after a run with the ball: they run out of their pace)
           stepDefenders(scenarioRef.current, h, ballRef.current.pos, false, ballRef.current);
           stepKeeper(scenarioRef.current, h);
           stepReactions(scenarioRef.current, ballRef.current, h, rngRef.current);

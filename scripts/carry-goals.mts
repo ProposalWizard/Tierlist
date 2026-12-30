@@ -21,7 +21,8 @@ for (const [who, technique, pace] of [["weak", 40, 50], ["middle", 65, 65], ["st
     if (c.end) { res.tackled = (res.tackled ?? 0) + 1; continue; }
     const men = c.men.map((m) => ({ o: m.o, v: { ...m.v } })), x = 34 + (h() < 0.5 ? -1 : 1) * 2.7;
     const ball = launch(sc, { x: x - sc.ball.x, y: -sc.ball.y }, 0.8, { cx: 0, cy: -0.05 } as never, { technique, power: 65 } as never, z);
-    let o = null; for (let k = 0; k < 480 && !o; k++) { if (out) runOut(men, 1 / 60); stepDefenders(sc, 1 / 60, ball.pos, false, ball); stepKeeper(sc, 1 / 60); stepReactions(sc, ball, 1 / 60, z); o = stepBall(ball, sc, z, 1 / 60); }
+    const shot = { from: { x: sc.ball.x, y: sc.ball.y }, dir: { x: x - sc.ball.x, y: -sc.ball.y } };
+    let o = null; for (let k = 0; k < 480 && !o; k++) { if (out) runOut(men, shot, 1 / 60); stepDefenders(sc, 1 / 60, ball.pos, false, ball); stepKeeper(sc, 1 / 60); stepReactions(sc, ball, 1 / 60, z); o = stepBall(ball, sc, z, 1 / 60); }
     res[o ?? "none"] = (res[o ?? "none"] ?? 0) + 1;
   }
   console.log(who, out ? "run out  " : "stop dead", `shots ${shots}: goals per 100 ${((100 * ((res.goal ?? 0) + (res.rebound ?? 0))) / shots).toFixed(1)}`, JSON.stringify(res));
