@@ -23,7 +23,7 @@
  *    Lunch's plate (life/lunch.ts: protein ×1.1, balanced ×1.05, the session after it) shares the shake's ×1.2:
  *    shake and plate together never pass FUEL_CEILING.
  *  - NEVER MAXED IN ONE GO. A stat gains at most PER_GAP_MAX points in a gap, so level 1 to 4 takes at least
- *    50 perfect gaps, more than a season of never missing one (T13, 30 Dec 2026: small, slow, and yours to keep. It
+ *    50 perfect gaps (44 if you also eat right every time), about a season of never missing one (T13, 30 Dec 2026: small, slow, and yours to keep. It
  *    was 6 while the gym did nothing to the career).
  *  - THE BODY FOLLOWS, LATE. Each visit leaves a mark (`trail`) of Strength and Cardio; the body's shape reads
  *    the mark from a window ago (bodyPoints), so looks and stats agree and one missed week never flickers it.
@@ -203,13 +203,16 @@ export function doExercise(g0: GymState, now: Gap, result: Pick<GameResult, "kin
   if (ring.done[result.kind] !== undefined) return { ...base, gym: { ...g1, ring }, why: "machineDone", words: `${STAT_NAMES[stat]} from this one is done for this week. Try something else.` };
   const open = windowOpen(g1, now);
   const cold = !open;
-  const mult = (cold ? COLD_START : 1) * (o.slept ? SLEEP_BOOST : 1) * fuelMult(!!ring.protein, o.plate);
+  const fuel = fuelMult(!!ring.protein, o.plate);
+  const mult = (cold ? COLD_START : 1) * (o.slept ? SLEEP_BOOST : 1) * fuel;
+  // Eating right lifts the visit's most as well (6 to 7): sleep alone already fills a visit, so lunch and the shake did nothing (30 Dec 2026).
+  const most = Math.round(PER_GAP_MAX * fuel);
   const q = Math.max(0, Math.min(1, result.quality));
   ring.done[result.kind] = q;
   const before = { ...g1.points };
   const points = { ...g1.points };
   const add = (s: GymStat, n: number) => {
-    const room = Math.max(0, PER_GAP_MAX - (ring.gained[s] ?? 0));
+    const room = Math.max(0, most - (ring.gained[s] ?? 0));
     const v = Math.max(0, Math.min(room, n, MAX_POINTS - points[s]));
     points[s] += v;
     ring.gained[s] = (ring.gained[s] ?? 0) + v;

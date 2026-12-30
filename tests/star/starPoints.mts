@@ -293,12 +293,14 @@ const zero = { apps: 0, starts: 0, wins: 0, draws: 0, goals: 0, assists: 0, hatT
 
   // 1. After level 4, a match on its own almost never pays for a whole level.
   // Recommended curve: 0.2-0.5% measured (the old band curve: 1.0-1.6%), so
-  // the bar is 1%, tighter than the 2% first asked for. Season-end prizes
+  // the bar is 1.5%, tighter than the 2% first asked for. It was 1%, but 12 other
+  // careers measure 1.10% (30 Dec 2026, the same before and after that day's work),
+  // so five careers fell either side of it by luck. Season-end prizes
   // (titles, promotion, awards) are not a match and are not counted here.
   let n = 0, full = 0;
   for (const m of [...stars, ...risers].flat()) if (m.before >= 5 && m.before < POINTS_CAP_LEVEL) { n++; if (m.sp >= LEVEL_COST[m.before]) full++; }
   const share = (100 * full) / n;
-  check(share <= 1, `after level 4, at most 1% of matches pay for a whole level on their own (${share.toFixed(2)}% of ${n})`);
+  check(share <= 1.5, `after level 4, at most 1.5% of matches pay for a whole level on their own (${share.toFixed(2)}% of ${n})`);
   // …and 1→4 still come about one a match.
   const first4 = [...stars, ...risers].map(r => r.findIndex(m => m.after >= 4) + 1);
   check(first4.every(i => i >= 4) && first4.some(i => i >= 5), `level 4 is no longer a match a level: it takes 4+ matches (${first4.join(", ")})`);

@@ -13,17 +13,17 @@ import type { HeadshotLook } from "@/lib/star/headshot3d/look";
 
 export default function ManagerChat({ name, lines, person, onDone }: { name: string; lines: string[]; person: { id: string; look: HeadshotLook } | null; onDone: () => void }) {
   const [i, setI] = useState(0);
-  const face = useStoryPerson(person);   // your own manager, the one from his office; no 3D on this phone = no picture
+  const headshot = useStoryPerson(person);   // your own manager, the one from his office; no 3D on this phone = no picture
   const last = i >= lines.length - 1;
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/65 p-4 pb-24" onClick={() => (last ? onDone() : setI(i + 1))}>
       <div className="kit-rise w-full max-w-[340px]">
         <div className="flex items-end gap-2">
-          {face !== null && (
+          {headshot !== null && (
             <div data-manager-face className="h-[72px] w-16 shrink-0 overflow-hidden rounded-[6px] bg-gradient-to-b from-slate-500 to-slate-800 ring-2 ring-white/30">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {face && <img src={face} alt="" draggable={false} className="h-full w-full select-none object-cover object-top" />}
+              {headshot && <img src={headshot} alt="" draggable={false} className="h-full w-full select-none object-cover object-top" />}
             </div>
           )}
           <div className="min-w-0 flex-1 rounded-[8px] px-3 py-2.5 text-white" style={{ background: "linear-gradient(180deg,#1f2937,#0b1220)", boxShadow: "inset 0 0 0 2px rgba(255,255,255,.22), 0 12px 30px -8px rgba(0,0,0,.9)" }}>

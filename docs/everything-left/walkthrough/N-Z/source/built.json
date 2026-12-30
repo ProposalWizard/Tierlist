@@ -1223,9 +1223,9 @@
  "T13": {
   "status": "built",
   "what": "Gym work now counts. Over more than a season it adds up to 3 Power and 3 Pace, plus fresher legs late on. Levels you reach stay. A visit uses one of your week's three things.",
-  "differs": "It gives no energy: measured, energy made the keenest player a 99 sooner.",
+  "differs": "It gives no energy: measured, energy made the keenest player a 99 sooner. Protein at lunch and the shake make each visit count for a little more.",
   "check": "Training, Gym, then the small line under the bars",
-  "numbers": "Keenest player's first 99, five careers: seasons 7, 7, 6, 7, 7 without the gym; 6, 7, 7, 7, 7 with it.",
+  "numbers": "The keenest player's first 99, five careers with a perfect visit and a shake every week: season 7 every time.",
   "seen": true,
   "files": [
    "components/star/CanvasMatch.tsx",

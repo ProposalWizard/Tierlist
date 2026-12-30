@@ -25,7 +25,7 @@ import { CAPTAIN_RULE } from "../../lib/star/recognition";
 import { projectedEnergy, trainingLeft, spendTrainingSession } from "../../lib/star/week";
 import { KIB_CANS, kibCanPrice } from "../../lib/star/shopData";
 import { applyLevelResult, starsOf } from "../../lib/star/trainingLevels";
-import { gymExercise } from "../../lib/star/gym/progress";
+import { gymExercise, takeProtein, gymOf, gapOf } from "../../lib/star/gym/progress";
 import type { GymGameKind } from "../../lib/star/gym/games";
 import { computeStarRating, displayOverall } from "../../lib/star/rating";
 import { periodDue, decide, applyDecision, syncIntl } from "../../lib/star/intl/career";
@@ -139,6 +139,7 @@ function train(c: CareerState, p: Profile, used: { n: number; cans?: number }): 
     c = { ...c, starRating: computeStarRating(c) };
     done++; used.n++;
   }
+  if (p.gym) c = { ...c, gym: takeProtein(gymOf(c), gapOf(c)) };   // a shake every visit: the most the gym can give
   if (p.gym) for (const kind of GYM_WEEKS[c.week % GYM_WEEKS.length]) c = gymExercise(c, { kind, quality: 1 }).career;
   return c;
 }

@@ -123,7 +123,7 @@ const G = (week: number, season = 1): Gap => ({ season, week });
   const plain = doExercise(g, G(2), { kind: "bench", quality: 1 }).gained;
   const slept = doExercise(g, G(2), { kind: "bench", quality: 1 }, { slept: true }).gained;
   const both = doExercise(takeProtein(g, G(2)), G(2), { kind: "bench", quality: 1 }, { slept: true }).gained;
-  check(slept > plain && both >= slept && both <= PER_GAP_MAX, `sleep and protein help, never past the gap's cap (${plain} < ${slept} ≤ ${both} ≤ ${PER_GAP_MAX})`);
+  check(slept > plain && both > slept && both <= Math.round(PER_GAP_MAX * 1.2), `sleep and protein help, never past the gap's cap (${plain} < ${slept} < ${both} ≤ ${Math.round(PER_GAP_MAX * 1.2)})`);
   // how long to Strength 4 with a perfect week every week, both boosts: never in one go
   let k = 0, s = newGym();
   while (levelOf(s.points.strength) < 4 && k < 200) {
@@ -131,7 +131,7 @@ const G = (week: number, season = 1): Gap => ({ season, week });
     s = takeProtein(s, G(k));
     for (const kind of ["bench", "treadmill", "bag"] as GymGameKind[]) s = doExercise(s, G(k), { kind, quality: 1 }, { slept: true }).gym;
   }
-  check(k >= 50 && k <= 65, `Strength 1 to 4 takes ${k} perfect gaps (50-65)`);
+  check(k >= 42 && k <= 65, `Strength 1 to 4 takes ${k} perfect gaps, eating right every time (42-65)`);
   check(levelOf(s.points.focus) >= 2, "the ring's bonus lifts Focus too");
 }
 
