@@ -15,7 +15,7 @@ def _mu(skin, num, back, **k): return _p(RED_, (242, 242, 242), (24, 24, 28), sk
 def _aw(skin, num, back, **k): return _p(BLU, (242, 242, 242), BLU, skin, num, back, **k)
 LT, MD, DK = (226, 184, 152), (176, 126, 94), (112, 76, 56)
 F.KITS.update(
-    br=_mu(LT, "8", "BRUNO", beard=(50, 36, 26)), rash=_mu(MD, "10", "RASHFORD"), tiel=_mu(MD, "18", "TIELEMANS"), mount=_mu(LT, "7", "MOUNT", hair=(90, 64, 40)), dorgu=_mu(DK, "13", "DORGU"), mbeu=_mu(DK, "19", "MBEUMO"), lam=dict(_mu(LT, "31", "LAMMENS", hair=(120, 86, 50)), shirt=(222, 176, 50), shorts=(222, 176, 50), socks=(222, 176, 50), gloves=(244, 244, 244)),
+    br=_mu(LT, "8", "BRUNO", beard=(50, 36, 26)), rash=_mu(MD, "9", "RASHFORD"), tiel=_mu(MD, "18", "TIELEMANS"), mount=_mu(LT, "7", "MOUNT", hair=(90, 64, 40)), dorgu=_mu(DK, "13", "DORGU"), mbeu=_mu(DK, "19", "MBEUMO"), lam=dict(_mu(LT, "31", "LAMMENS", hair=(120, 86, 50)), shirt=(222, 176, 50), shorts=(222, 176, 50), socks=(222, 176, 50), gloves=(244, 244, 244)),
     u0=_mu(LT, "6", "UNITED"), u1=_mu(MD, "5", "UNITED"), u2=_mu(DK, "4", "UNITED"),
     abr=_aw(LT, "8", "BRUNO", beard=(50, 36, 26)), adorgu=_aw(DK, "13", "DORGU"), adalot=_aw(LT, "2", "DALOT"), amount=_aw(LT, "7", "MOUNT", hair=(90, 64, 40)), a0=_aw(LT, "6", "UNITED"), a1=_aw(MD, "5", "UNITED"), a2=_aw(DK, "4", "UNITED"),
     ars=_p((214, 24, 36), (244, 244, 246), (244, 244, 246), MD, "9", "ARSENAL", sleeve=(244, 244, 246)), ars2=_p((214, 24, 36), (244, 244, 246), (244, 244, 246), LT, "4", "ARSENAL", sleeve=(244, 244, 246)),
@@ -385,15 +385,28 @@ def s_third(u, c):
     im = ground(OT, u, c.D); at(im, u, .05, "AHEAD AT HALF-TIME", W / 2, 230, 70, YEL, name="ah")
     for i, (o, n) in enumerate((("COVENTRY", 3), ("LEIPZIG", 1), ("SUNDERLAND", 1))): score(im, u - .25 - .35 * i, "MAN UNITED", n, o, 0, x=520, y=330 + 135 * i, big=1.6) if u > .25 + .35 * i else None
     at(im, u, 1.4, "3 TIMES IN 10", W / 2, 775, 60, RED, name="t3"); return im
-def s_over(u, c):
-    tk = c.w("sunderland") + .15; t = min(max(.2, A.TC + (u - tk) * .95), A.TC + .7); x0, z0 = -17.5, 4.5; J = A.shotup(t, x0, z0); (b, sp), tr = ball_kick(t, A.TC, ST + [x0, 0, z0], (.8, 3.6, -.6), .7, 1.2, .3, end="over") if t >= A.TC else ((ST + [x0, 0, z0], None), None)
-    C = cm(u, c.D, ((-27, 2.4, 8.2), (-10, 1.3, 2.0), 1500), ((-25.5, 2.2, 7.8), (-8, 1.6, 1.2), 1560), cy=600); im = pic(OT, C, [(J, "sund", "s"), (idle(-10.5, 1.8, 180, u), "u0", "x")], balls=[(b, sp)], trail=tr, t=u, far=[(A.keeper(t, 99, 1.0), "lam")]); score(im, u + 1, *SUNG, x=SAFE[0] + 20, y=190, big=1.5); at(im, u, .1, "64 MINUTES", 330, 370, 60, YEL, name="m64"); at(im, u, c.w("over"), "OVER", 330, 485, 84, KT.CREAM, name="ov"); illus16(im); return im
+def s_b67(u, c):
+    """67': Rashford carries it, finds Bruno, who curls it inside the right post."""
+    t1, t2 = c.w("finds") - .05, c.w("miss") + .05; E = np.array([-19.0, .11, 2.5]); P1 = np.array([-22.5, .11, -8.5]); P0 = P1 + np.array([-4.5, 0, -.8]); k = min(1, max(0, u / max(.3, t1))); s = A.shotup(A.TC, 0, 0, 0)["toeR"]; a = A.TC + (u - t2)
+    J = A.shotup(min(max(.3, a), A.TC + .6), E[0] - s[0], E[2] - s[2]); q = P0 + (P1 - P0) * k; Jr = A.pose_at(A.run_p(u, 1.5, .9), q[0] - .55, q[2] - .15, 20) if k < 1 else idle(P1[0] - .5, P1[2] - .2, 30, u)
+    if u < t1: b, sp, tr = q + np.array([.25, 0, .1]), (0, 0, -14 * u), None
+    elif u < t2: b, sp, tr = fly(P1, E, min(1, (u - t1) / .75)), (0, 0, -20 * u), None
+    else: (b, sp), tr = ball_kick(a, A.TC, E, (.7, .9, 3.0), .75, .5, -.7)
+    C = cm(u, c.D, ((-41, 4.2, -3.6), (-20, .8, -3.4), 1500), ((-32, 2.8, -2.4), (-14, 1.0, .4), 1500), cy=600); gl = u > t2 + .7; im = pic(OT, C, [(J, "br", "b"), (Jr, "rash", "r"), (idle(-13.5, -1.5, 180, u), "sund", "x"), (idle(-14.5, 4.6, 190, u, 2), "sund", "y")], balls=[(b, sp)], trail=tr, t=u, cheer=sstep(t2 + .6, t2 + 1.0, u), far=[(A.keeper(u, t2 + .25, 1.7), "kgreen")])
+    if u < t2: tag(im, C, "r", "RASHFORD")
+    if u > c.w("bruno") - .15 and u < t2 + .6: tag(im, C, "b", "BRUNO")
+    score(im, u + 1, "MAN UNITED", 2 if gl else 1, "SUNDERLAND", 0, x=SAFE[0] + 20, y=190, big=1.5); at(im, u, .1, "67 MINUTES", 330, 370, 60, YEL, name="m67"); illus16(im); return im
+def s_since(u, c):
+    im = ground(OT, u, c.D); a = c.w("since") - .1; at(im, u, .05, "BOTTOM AT CHRISTMAS", W / 2, 230, 64, RED, name="bc")
+    for i, o in enumerate(("FOREST", "SUNDERLAND")): score(im, u - a - .3 * i, "MAN UNITED", 2, o, 0, x=520, y=340 + 145 * i, big=1.7) if u > a + .3 * i else None
+    for i, (w, t) in enumerate((("wins", "2 WINS"), ("goals", "4 GOALS"), ("none", "0 LET IN"))): at(im, u, c.w(w) - .1, t, 560 + 400 * i, 715, 72, YEL if i < 2 else GREEN, name=f"n{i}")
+    return im
 SHOTS = [("H1", s_rash0, None, 0, 0), ("H1", s_bottom, "on", -.1, .4), ("H3", s_hook, None, 0, .4), ("H2", s_five, None, 0, .4), ("A1", g1, None, 0, .4), ("A2", g2, None, 0, .4), ("A2", s_spo3d, "then", -.1, 0), ("A2", g2b, "ends", -.35, 0), ("A3", g3, None, 0, .4), ("A4", g4, None, 0, .4), ("A5", g5, None, 0, .4), ("A6", g6, None, 0, .4), ("A7", g7, None, 0, .4), ("A8", g8, None, 0, .4), ("A9", g9, None, 0, .4),
     ("P1", s_clock1, None, 0, 0), ("P2", s_clock2, None, 0, .3), ("P3", s_behind, None, 0, .4), ("P3", s_dress, "so", -.1, .4),
     ("B1", s_arsph, None, 0, 0), ("B2", s_pen, None, 0, .4), ("B3", s_change, None, 0, .4), ("B4", s_wide, None, 0, 0), ("B5", s_ten, None, 0, .4), ("B6", s_nine, None, 0, .4), ("B7", s_lost, None, 0, .4), ("B8", s_xmas, None, 0, .4),
     ("C1", s_binned, None, 0, 0), ("C2", s_nil, None, 0, .4), ("C3", s_c1, None, 0, .4), ("C3", s_tieph, "away", .25, 0), ("C4", s_c2, None, 0, .4), ("C5", s_rashph, None, 0, 0), ("C5", s_clean, "and", -.1, .4),
     ("D1", s_train, None, 0, 0), ("D1", s_gym, "even", -.1, .4), ("D2", s_press, None, 0, .4), ("D3", s_catch, None, 0, .4), ("D3", s_conc, "united", -.3, .4),
-    ("E1", s_tonight, None, 0, 0), ("E2", s_mbeumo, None, 0, .4), ("E3", s_penw, None, 0, .4), ("E3", s_pens, "bruno", -.15, 0), ("E4", s_g10, None, 0, .4), ("E4", s_third, "ten", -.1, .4), ("E5", s_over, None, 0, .4), ("N10", s_poch, None, 0, .4), ("N10", s_climb, "but", -.1, .4), ("L42", s_end, None, 0, .4)]
+    ("E1", s_tonight, None, 0, 0), ("E2", s_mbeumo, None, 0, .4), ("E3", s_penw, None, 0, .4), ("E3", s_pens, "bruno", -.15, 0), ("E4", s_g10, None, 0, .4), ("E4", s_third, "ten", -.1, .4), ("E5", s_b67, None, 0, .4), ("N10", s_poch, None, 0, .4), ("N10", s_since, "but", -.1, .4), ("L42", s_end, None, 0, .4)]
 def build_list():
     out = []; B = S5.B
     for key, fn, wd, off, wh in SHOTS:
