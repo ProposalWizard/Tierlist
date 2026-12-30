@@ -9,6 +9,7 @@ game shows ready-made pictures of the real 3D instead. Any player still gets his
 - **A 3D place** (garden, street, shop, house, barber, gym): `components/star/StillPlace.tsx`, the loading screen's picture of it with him in it.
 - **Signing and the big nights:** `lib/star/still3d/office.ts` (the office, you and the boss) and `components/star/StageStill.tsx` (the Golden Ball,
   the season awards, the farewell): a picture of the empty 3D place, the men standing in it.
+- **The gym:** `components/star/GymLight.tsx` (every machine as a button, the same thumb games); its picture is made by `gym.py`.
 - **What is stored:** `public/star/still3d/`, about 45 KB a head and pose. `lib/star/still3d/format.ts` says what each file is.
 - **How it is put together:** `lib/star/still3d/paint.ts`, a plain canvas, no WebGL.
 
