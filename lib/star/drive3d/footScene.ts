@@ -342,7 +342,7 @@ export function buildFoot(o: FootOpts): Foot {
     }
     const { cullSkinned } = await import("../three3d/cullPeople");
     for (const n of all) cullSkinned(T, n.root);
-    try { const { farBodies, FAR_FIT } = await import("../world3d/farBodies"); await (await import("../three3d/thinBody")).thinReady; farB = farBodies(T, all.map((n) => ({ root: n.root, where: () => [n.x, n.z] as [number, number] })), { far: budget.far, fit: FAR_FIT[o.tier] }); } catch { farB = null; }
+    try { const { farBodies, FAR_FIT } = await import("../world3d/farBodies"); await (await import("../three3d/thinBody")).thinReady; farB = farBodies(T, all.map((n) => ({ root: n.root, where: () => [n.x, n.z] as [number, number] })), { far: budget.far, fit: FAR_FIT }); } catch { farB = null; }
     npcWorld = { grid: buildGrid(0, 1, 0, 1, 1, () => true), book: new SlotBook(), bodies };
     // the kids: a seeded mix of a boy, a teen lad and a girl (people/kids.ts castKids), each on their own body
     // with their own hair and drawn face (people/women3d.ts, the women's own-body path), the same clips
