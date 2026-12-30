@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type React from "react";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
-import { useGameMusicOn, setGameMusicOn } from "@/lib/star/gameMusic";
+import { musicInGame, useGameMusicOn, setGameMusicOn } from "@/lib/star/gameMusic";
 import { useVibrationOn, setVibrationOn } from "@/lib/star/tapFeel";
 import { getSkipLineup, setSkipLineup } from "@/lib/star/lineupPrefs";
 import { LOOK_ROWS, changedFromDefault, setLookRow, useLook, type LookRowId } from "@/lib/star/lookRows";
@@ -34,8 +34,8 @@ export function QuickSwitches({ glow }: { glow: string }) {
   return (
     <SetCard tone={glow} className="px-3 py-1">
       <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const on = !sfxNow; setSfxOn(on); if (on) sfx("ui-confirm"); }} />
-      {/* Mikey, 21 Oct 2026: off by default; music for the home screens, matches and results (lib/star/gameMusic.ts). */}
-      <SetToggle label="Game music" on={musicNow} onClick={() => setGameMusicOn(!musicNow)} />
+      {/* Mikey, 21 Oct 2026: off by default; music for the home screens, matches and results (lib/star/gameMusic.ts). Not shown while the music is out of the game. */}
+      {musicInGame() && <SetToggle label="Game music" on={musicNow} onClick={() => setGameMusicOn(!musicNow)} />}
       {/* 19 Nov 2026: the light tick on every tap (app) and the match's buzz. On by default. */}
       <SetToggle label="Vibration" on={vibrationNow} onClick={() => setVibrationOn(!vibrationNow)} />
       <div className="border-b border-white/10 py-2.5"><Quality3dRow /></div>

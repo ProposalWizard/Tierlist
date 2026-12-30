@@ -46,6 +46,8 @@ FACT-UI-061 | Main theme pick is Under the lights (card B6); we need to work on 
 FACT-UI-062 | The launch name of the game is Road to the Golden Ball. | ui
 FACT-UI-063 | How play first works: a guest's careers stay in the browser and move into the account on sign-in, whatever it already holds; the golden card asks after the first win, the first season or Today's goal, once a session at most. | career,ui
 FACT-UI-064 | [SUPERSEDED] The new Settings (account and saves first, four one-tap switches, four groups, Team tools for the team only) is built in three looks and OFF until Harry picks; one line in lib/star/settings/look.ts puts it in the game. Every setting keeps its saved value. | ui,team
+FACT-UI-065 | Remove trial letter - have either trailer or One kick randomly pop up in Coming soon and Closed beta; the trailer more based on the 2D game and newer animations; the gate one could work with some changes. | ui
+FACT-UI-066 | "Game music is parked: MUSIC_IN_GAME = false in lib/star/gameMusic.ts, so no game track plays and no screen offers music (Settings, menus, sound question, season reel). Crowd, kicks, effects, cut-scene beds, story mode and the opening are not touched." | ui,career
 FACT-UI-067 | Settings is the new page for everyone (main menu, in a career, over a paused match); picture tiles, with your own ground behind the account and saves pages. The old Settings screens and the third look are gone. | ui,career
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
@@ -66,3 +68,5 @@ RUL-UI-016 | Rest is automatic in the career: there is no Rest button or trip to
 RUL-UI-017 | The daily goal lives on Home as a short film of the goal to score, never inside the match; score it in a real match that day and the day's reward is paid. | process,rule,ui
 RUL-UI-018 | Breaking News must not look AI-made: a sports front cover with one huge word on the stand and YOU, the same player as on Home, in front of it; no glows, no scan-lines, no round portrait of a stranger. | ui,rule
 RUL-UI-019 | Road to the Golden Ball is play first: sign-in is offered, never forced, and the game gives reasons to sign in once you are playing. | rule,ui
+RUL-UI-021 | No music in the game for now; every tune and the idea are kept, because it may come back later. The opening film keeps music, but new music. | process,ui
+RUL-UI-022 | Settings uses the Picture tiles look; the account and saves page, and every saves screen, use Your ground, and all saves screens match the new Settings. | ui

@@ -94,7 +94,7 @@ export const Rows = ({ ids, c }: { ids: readonly RowId[]; c: RowCtx }) => <>{ids
 
 /** Does this row show anything here? (Your player is no page at all without a career.) */
 export const youHere = (c: SettingsProps) => !!c.career && !!c.you;
-export const quickHere = (c: SettingsProps) => ON_PAGE.quick.filter((id) => id !== "fullScreen" || c.fullscreen?.support === "native");
+export const quickHere = (c: SettingsProps) => ON_PAGE.quick.filter((id) => (id === "fullScreen" ? c.fullscreen?.support === "native" : id !== "music" || DEVICE.music.when()));
 
 function PacksRow({ onOpen }: { onOpen: () => void }) {
   const [p] = useDevice("texture");

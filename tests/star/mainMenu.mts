@@ -141,7 +141,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/if \(stage === "tap"\) \{ setClock/.test(page) && /e\.key === "Enter" \|\| e\.key === " " \|\| e\.key === "Escape"/.test(page), "a tap, Enter, Space or Escape starts");
   check(/openIntroGate\(\)/.test(page), "the fade opens the menu's gate (its entrance plays where it can be seen)");
   check(/data-intro-start/.test(boot) && /\.lc-intro-fade \{[^}]*pointer-events: none/.test(css), "Tap to start is drawn; the fading opening lets taps through to the menu at once");
-  check(/<PressTo what="start" \/>/.test(boot) && /<PressTo what="skip" \/>/.test(boot) && /\(hover: hover\) and \(pointer: fine\) \{ \.lc-word-click \{ display: inline; \}/.test(css), "a computer with a mouse reads Click to start, a phone Tap to start (card B4)");
+  check(/<PressToStart \/>/.test(boot) && !/ to skip/.test(boot) && /\(hover: hover\) and \(pointer: fine\) \{ \.lc-word-click \{ display: inline; \}/.test(css), "a computer with a mouse reads Click to start, a phone Tap to start (card B4)");
 }
 
 // ── signed out: the title picture is the sign-in screen (card C1) ──
