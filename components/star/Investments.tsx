@@ -803,6 +803,7 @@ function Boardroom({
         counterpartLabel={negotiating.kind === "sell" ? negotiating.buyerClub : negotiating.kind === "manager" ? "His Representatives" : undefined}
         marketValue={negotiating.marketValue}
         initialState={savedState}
+        openingKey={`${career.player.lastName}|${career.season}|${negotiating.kind}|${negotiating.kind === "manager" ? negotiating.managerName : negotiating.playerName}|${negotiating.kind === "sell" ? negotiating.buyerClub : club}`}
         onStepAway={negotiating.kind === "sell" ? state => {
           const deal = negotiating;
           setSavedNegotiations(s => ({ ...s, [deal.buyerClub]: state }));
