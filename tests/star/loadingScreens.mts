@@ -46,9 +46,9 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
 
 // ── the memory ──
 {
-  const a = writeLast(null, "garden", "keepie-garden-day");
+  const a = writeLast(null, "garden", "place-garden-day");
   const b = writeLast(a, "match", "tunnel");
-  check(readLast(b, "garden") === "keepie-garden-day" && readLast(b, "match") === "tunnel", "memory keeps each section");
+  check(readLast(b, "garden") === "place-garden-day" && readLast(b, "match") === "tunnel", "memory keeps each section");
   check(readLast("not json", "garden") === null && readLast(writeLast("[1]", "shop", "x"), "shop") === "x", "a broken memory starts again");
 }
 

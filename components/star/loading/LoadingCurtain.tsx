@@ -36,7 +36,7 @@ import { loadContext, type LoadContext } from "@/lib/star/loading/context";
 import { startLoadWatch, type LoadWatch } from "@/lib/star/loading/progress";
 import { curtainUp, placeLoading, useTransitionUp } from "@/lib/star/loading/state";
 import { curtainStep, type CurtainView } from "@/lib/star/loading/noFlash";
-import Keepie from "./Keepie";
+import Place from "./Place";
 import Programme from "./Programme";
 import Tunnel from "./Tunnel";
 import DrillBoard from "./DrillBoard";
@@ -216,12 +216,12 @@ export default function LoadingCurtain({ section, loading, box, ctx, only, varia
       data-curtain-view={view}
       role="status"
     >
-      {v.kind === "keepie" && <Keepie variant={v} section={section} box={box} t0={s.t0} />}
+      {v.kind === "place" && <Place variant={v} section={section} />}
       {v.kind === "programme" && <Programme variant={v} data={c.programme} />}
       {v.kind === "tunnel" && <Tunnel data={c.programme} />}
       {v.kind === "board" && <DrillBoard variant={v} ctx={c} />}
       {v.kind === "gala" && <Gala variant={v} ctx={c} section={section} />}
-      <div className={`lc-where ${v.kind === "tunnel" ? "lc-tn-where" : ""}`}>
+      <div className={`lc-where ${v.kind === "tunnel" ? "lc-tn-where" : v.kind === "place" ? "lc-pl-where" : ""}`}>
         <span>{v.kind === "board" && c.drill?.name ? c.drill.name : WHERE[section]}</span>
         <span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span>
         {three && <Ring p={prog} />}

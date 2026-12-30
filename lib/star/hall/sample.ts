@@ -35,7 +35,9 @@ export type HallSample = "empty" | "fresh" | "one" | "six";
 export const HALL_SAMPLES: { id: HallSample; label: string }[] = [
   { id: "empty", label: "Empty, playing now" }, { id: "fresh", label: "Empty, no career" }, { id: "one", label: "One legend" }, { id: "six", label: "Six legends" },
 ];
+/** Theo Brennan, four seasons in and still going. */
+function playingNow(): CareerState { const c = sampleMenuCareer("premier")!; return { ...c, careerStats: { ...c.careerStats, goals: 61, assists: 27, appearances: 118 } }; }
 export function sampleHall(s: HallSample): { entries: HallEntry[]; playing: CareerState | null } {
   const n = s === "one" ? 1 : s === "six" ? PEOPLE.length : 0;
-  return { entries: PEOPLE.slice(0, n).map((w, i) => ({ ...hallEntryFor(finished(w), 1_790_000_000_000 - i * 86_400_000), id: `sample-${i + 1}` })), playing: s === "fresh" ? null : sampleMenuCareer("premier") };
+  return { entries: PEOPLE.slice(0, n).map((w, i) => ({ ...hallEntryFor(finished(w), 1_790_000_000_000 - i * 86_400_000), id: `sample-${i + 1}` })), playing: s === "fresh" ? null : playingNow() };
 }

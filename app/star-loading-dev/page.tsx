@@ -119,7 +119,7 @@ function LoadingDev() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {LOAD_VARIANTS[section].map((v) => (
                 <Btn key={v.id} onClick={() => section === "first-load" ? window.open(`/star-loading-dev?bare=1&section=first-load&v=${v.id}`, "_self") : setPlay({ section, v: v.id, key: Date.now() })} title="See it full screen">
-                  {v.id.replace(/^(keepie|programme|board|gala|boot)-/, "")}{section === "first-load" && firstLoadPool().some((p) => p.id === v.id) ? " (game)" : ""}
+                  {v.id.replace(/^(place|programme|board|gala|boot)-/, "")}{section === "first-load" && firstLoadPool().some((p) => p.id === v.id) ? " (game)" : ""}
                 </Btn>
               ))}
             </div>

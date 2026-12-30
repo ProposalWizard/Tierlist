@@ -7,6 +7,8 @@
 /* ONE CAMERA. The opening pushes in on the cup; on the tap it goes on through it (loading/curtain.css .lc-intro-fade) and the
    menu's picture carries the same move to its end: fast at first, then the slow drift. It grows from where he stands. */
 .cm-pic { transform-origin: 50% 38%; transform: scale(1); }
+.cm-root[data-cm-stage="leg"] .cm-pic { transform-origin: 74% 1%; }   /* it grows from the ball, which stays on the screen */
+.cm-root[data-cm-stage="leg"] .cm-cam { transform-origin: 74% 1%; }
 .cm-root[data-mm-in] .cm-pic { animation: cm-arrive 1900ms cubic-bezier(.12,.72,.2,1) both; }
 @keyframes cm-arrive { from { transform: scale(1); } to { transform: scale(1.055); } }
 .cm-cam { position: absolute; inset: 0; transform-origin: 50% 46%; animation: cm-cam 24s ease-in-out infinite alternate; will-change: transform; }

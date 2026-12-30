@@ -11,7 +11,7 @@ import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { youPicture, YOU_LIGHT, YOU_WHOLE } from "../youPicture/make";
 import { wholeYou, type YouLook } from "../youPicture/look";
 import { quality3dTier, TIER_PROFILES } from "../three3d/quality";
-import { CASE, PITCH, PLINTH_TOP, TROPHY_METRES, caseSpots, viewFor } from "./museum";
+import { ARCH, CASE, PITCH, PLINTH_TOP, TROPHY_METRES, caseSpots, viewFor } from "./museum";
 import { TROPHY_TALL, type LegendTrophy } from "./legend";
 import { blob, plate } from "./museumPaint";
 
@@ -60,13 +60,19 @@ export async function openMuseum(canvas: HTMLCanvasElement, bays: MuseumBay[], o
   const card = keep(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0));     // stands on its bottom edge
   const shade = keep(new T.CanvasTexture(blob()));
 
+  // the strip of light round each arch: too bright and too thin for the paint, so it is a line of its own
+  const bend = new T.CurvePath<THREE.Vector3>(), low = ARCH.spring, at3 = (a: number) => new T.Vector3(-ARCH.half * Math.cos(a), low + ARCH.half * Math.sin(a), 0);
+  bend.add(new T.LineCurve3(new T.Vector3(-ARCH.half, 0, 0), at3(0))); bend.add(new T.CatmullRomCurve3(Array.from({ length: 13 }, (_, k) => at3((Math.PI * k) / 12)))); bend.add(new T.LineCurve3(at3(Math.PI), new T.Vector3(ARCH.half, 0, 0)));
+  const strip = keep(new T.TubeGeometry(bend as unknown as THREE.Curve<THREE.Vector3>, 96, 0.012, 5));
+
   const walls = bays.map((b, i) => {
     const g = new T.Group(); g.position.x = i * PITCH; scene.add(g);
     const base = keep(new T.MeshBasicMaterial({ map: paint, toneMapped: false })); base.color.setScalar(b.lit ? 1 : DIM);
     const light = keep(new T.MeshBasicMaterial({ map: glow, toneMapped: false, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); light.color.set(b.glow).multiplyScalar(b.lit ? 1 : 0.22);
-    for (const m of [base, light]) { const o = new T.Mesh(room, m); o.applyMatrix4(place); g.add(o); }
-    const sh = new T.Mesh(keep(new T.PlaneGeometry(1.0, 0.62)), keep(new T.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false, toneMapped: false }))); sh.rotation.x = -Math.PI / 2; sh.position.set(0, PLINTH_TOP + 0.004, 0.02); g.add(sh);
-    const name = new T.Mesh(keep(new T.PlaneGeometry(1.34, 0.268)), keep(new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }))); name.position.set(0, 0.17, 1.262); g.add(name);
+    for (const m of [base, light]) { const o = new T.Mesh(room, m); o.applyMatrix4(place); o.renderOrder = m === light ? 1 : 0; g.add(o); }
+    const line = new T.Mesh(strip, keep(new T.MeshBasicMaterial({ toneMapped: false }))); (line.material as THREE.MeshBasicMaterial).color.set(b.glow).lerp(new T.Color("#ffffff"), 0.72).multiplyScalar(b.lit ? 1 : 0.34); line.position.z = -ARCH.back; g.add(line);
+    const sh = new T.Mesh(keep(new T.PlaneGeometry(1.0, 0.62)), keep(new T.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false, toneMapped: false }))); sh.rotation.x = -Math.PI / 2; sh.position.set(0, PLINTH_TOP + 0.004, 0.02); sh.renderOrder = 2; g.add(sh);
+    const name = new T.Mesh(keep(new T.PlaneGeometry(1.34, 0.268)), keep(new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }))); name.position.set(0, 0.17, 1.262); name.renderOrder = 2; g.add(name);
     const letters = keep(flat(new T.CanvasTexture(plate(b.name, b.under, getComputedStyle(canvas).getPropertyValue("--font-pitch").trim())))); (name.material as THREE.MeshBasicMaterial).map = letters;
     return { b, g, card: null as THREE.Mesh | null, asked: false };
   });
@@ -75,8 +81,8 @@ export async function openMuseum(canvas: HTMLCanvasElement, bays: MuseumBay[], o
   const stand = async (g: THREE.Group, url: string, tall: number, at: [number, number, number], bright = 1): Promise<THREE.Mesh | null> => {
     const t = await pic(url); if (dead) { t.dispose(); return null; }
     keep(t); const im = t.image as { width: number; height: number };
-    const m = new T.Mesh(card, keep(new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }))); (m.material as THREE.MeshBasicMaterial).color.setScalar(bright);
-    m.scale.set((tall * im.width) / im.height, tall, 1); m.position.set(...at); g.add(m); return m;
+    const m = new T.Mesh(card, keep(new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }))); (m.material as THREE.MeshBasicMaterial).color.setScalar(bright);
+    m.scale.set((tall * im.width) / im.height, tall, 1); m.position.set(...at); m.renderOrder = 3 + at[2]; g.add(m); return m;      // (back to front: a picture never cuts a hole in the light behind it)
   };
   /** What stands in one bay: him, his trophies. Only for the bays near you. */
   const fill = async (i: number) => {
