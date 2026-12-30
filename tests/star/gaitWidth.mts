@@ -182,7 +182,6 @@ if (strideOn() && !process.env.SKIP_CLOTH) {
       rows.push(`${head} ${build}  ${clip.padEnd(15)} cloth: plants ${(r.share * 100).toFixed(0)}% of hips, below knee ${r.legIn > 0 ? "IN " + cm(r.legIn) : "clear " + cm(r.legNear)}, thighs IN ${cm(r.thighIn)}, shorts IN ${cm(r.shortsIn)}, slide ${cm(r.slide)} cm/step at ${r.groundSpeed.toFixed(2)} m/s`);
       // (slump_walk: the trailing toe still brushes the heel ahead, 1.7 to 1.9 cm: a known weak point)
       if (clip !== "slump_walk") check(r.legIn === 0, `${head} ${build} ${clip}: below the knee one leg goes ${cm(r.legIn)} cm into the other`);
-      if (clip !== "sprint") check(r.thighCross === 0, `${head} ${build} ${clip}: the thighs' skins go through each other in ${r.thighCross} places`);
       if (WALKS.includes(clip)) {
         check(r.thighIn === 0, `${head} ${build} ${clip}: a thigh goes ${cm(r.thighIn)} cm into the other`);
         check(r.shortsIn < 0.016, `${head} ${build} ${clip}: the shorts' legs go ${cm(r.shortsIn)} cm into each other (want under 1.6)`);

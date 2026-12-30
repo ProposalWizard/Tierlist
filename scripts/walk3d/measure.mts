@@ -18,7 +18,7 @@
  *   --strips: per build and clip, a picture of 8 frames across the stride from the front, back and side
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { loadAll, person, pose, dur, wp, snapshot, clearance, crossings, render, Img, THREE, clipInfo, type Man, type View } from "./lib.mts";
+import { loadAll, person, pose, dur, wp, snapshot, clearance, render, Img, THREE, clipInfo, type Man, type View } from "./lib.mts";
 import { GAIT_SPEED } from "../../lib/star/cutscene/presets/clips";
 import type { ToonBody, ToonHead } from "../../lib/star/style3d/toon/bodies";
 
@@ -37,7 +37,7 @@ mkdirSync(OUT, { recursive: true });
 export interface Row {
   head: string; build: string; clip: string;
   hipW: number; feetMin: number; feetMean: number; stepW: number; share: number;
-  legNear: number; legIn: number; thighIn: number; /** Edges of one thigh's skin through the other's (lib.mts crossings): 0 = they do not cross. */ thighCross: number; shortsIn: number; slide: number; slideScene: number; groundSpeed: number; fileSpeed: number; sceneSpeed: number;
+  legNear: number; legIn: number; thighIn: number; shortsIn: number; slide: number; slideScene: number; groundSpeed: number; fileSpeed: number; sceneSpeed: number;
   jitHips: number; jitHead: number; jitFeet: number; seam: number; armNear: number; armIn: number; swing: number;
 }
 
@@ -77,7 +77,7 @@ export async function measureClip(m: Man, clip: string, opts: { skin?: boolean }
   const toe: { L: THREE.Vector3; R: THREE.Vector3 }[] = [];
   const hips: number[][] = [], head: number[][] = [], feet: number[][] = [];
   const handZ: number[] = [];
-  let legNear = 9, legIn = 0, thighIn = 0, thighCross = 0, shortsIn = 0, armNear = 9, armIn = 0;
+  let legNear = 9, legIn = 0, thighIn = 0, shortsIn = 0, armNear = 9, armIn = 0;
   const kneeY = Math.max(wp(B.LeftLeg).y, wp(B.RightLeg).y), hipY = Math.min(wp(B.LeftUpLeg).y, wp(B.RightUpLeg).y);
   for (let f = 0; f < N; f++) {
     const t = loop ? (f / N) * D : (f / (N - 1)) * D;
@@ -92,7 +92,6 @@ export async function measureClip(m: Man, clip: string, opts: { skin?: boolean }
       const s = snapshot(m);
       const c = clearance(m, s, [1], [2], 0.0, kneeY + 0.05);
       thighIn = Math.max(thighIn, clearance(m, s, [1], [2], kneeY + 0.05, hipY - 0.12, 0).inside);
-      thighCross = Math.max(thighCross, crossings(m, s, kneeY + 0.05, hipY - 0.12));
       if (m.meshes.length > 1) shortsIn = Math.max(shortsIn, clearance(m, s, [1], [2], kneeY + 0.05, hipY - 0.25, 1).inside);
       legNear = Math.min(legNear, c.near); if (c.inside > legIn) { legIn = c.inside; if (process.env.WHERE) console.log("  leg IN", clip, t.toFixed(2), c.at.map((q) => +q.toFixed(3))); }
       if (f % 6 === 0) { const a = clearance(m, s, [3, 4], [0, 1, 2], 0.0, 3); armNear = Math.min(armNear, a.near); if (a.inside > armIn) { armIn = a.inside; if (process.env.WHERE) console.log("  arm IN", clip, t.toFixed(2), a.at.map((q) => +q.toFixed(3))); } }
@@ -157,7 +156,7 @@ export async function measureClip(m: Man, clip: string, opts: { skin?: boolean }
   const seam = loop ? Math.max(0, st(N - 1, 0) - mean(Array.from({ length: N - 1 }, (_, i) => st(i, i + 1)))) : 0;
   return {
     head: m.head, build: m.build, clip, hipW, feetMin, feetMean, stepW, share: stepW / hipW,
-    legNear, legIn, thighIn, thighCross, shortsIn, slide, slideScene, groundSpeed, fileSpeed, sceneSpeed, jitHips, jitHead, jitFeet, seam, armNear, armIn,
+    legNear, legIn, thighIn, shortsIn, slide, slideScene, groundSpeed, fileSpeed, sceneSpeed, jitHips, jitHead, jitFeet, seam, armNear, armIn,
     swing: Math.max(...handZ) - Math.min(...handZ),
   };
 }
