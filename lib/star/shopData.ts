@@ -5,7 +5,7 @@ import {
   PRICE_SPECS, shopTierOf, KIB_CAN_TIERS,
   BOOT_LEVELS, LIFESTYLE_LEVELS, SHOP_LEVEL_COUNT, SHOP_ITEMS_DEFAULT, baseIdOf, isOneOfEach, isPassGift, isTopThing, ownsAsGood, mineOf, afterBuying,
 } from "./shopDefaults";
-import { basicCanWeeks, KIB_CAN_WAGE_WEEKS, WAGE_FLOOR } from "./economy";
+import { basicCanWeeks, KIB_CAN_OVER_BASIC, WAGE_FLOOR } from "./economy";
 
 /**
  * WHERE EACH ITEM SITS ON THE ONE CURVE.
@@ -104,5 +104,5 @@ export { SHOP_LEVEL_COUNT, baseIdOf, isOneOfEach, isPassGift, isTopThing, ownsAs
  */
 export function kibCanPrice(can: KibCan, weeklyWage: number): number {
   const wage = Math.max(WAGE_FLOOR, weeklyWage || 0);
-  return Math.max(1, Math.round(wage * (can.id === "basic" ? basicCanWeeks(wage) : KIB_CAN_WAGE_WEEKS[can.id])));
+  return Math.max(1, Math.round(wage * basicCanWeeks(wage) * KIB_CAN_OVER_BASIC[can.id]));
 }
