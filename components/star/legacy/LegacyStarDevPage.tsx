@@ -308,7 +308,7 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
   /** A whole new star: the full-screen moment. */
   const [newStar, setNewStar] = useState<number | null>(null);
   const [currentDilemma, setCurrentDilemma] = useState<Dilemma | null>(null);
-  const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | "league" | null>(null);
+  const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | null>(null);
   /** Set right before jumping to "investments" from the Ownership hub, so a
    *  club card can open straight into that club's boardroom instead of
    *  making the player re-navigate through tabs they just came from. Reset

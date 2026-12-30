@@ -6149,6 +6149,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           key={setPieceChat.duties.join()}
           name={career.manager?.name || loadLineup(career.player.club)?.manager || "The manager"}
           lines={setPieceChat.lines}
+          person={storyPersonLook(career, "gaffer")}
           onDone={() => setCareer(c => (c ? markSetPieceTold(c, setPieceChat.duties) : c))}
         />
       )}
