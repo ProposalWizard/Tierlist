@@ -26,7 +26,7 @@ const JOBS = [
   ...["starter", "speed", "control", "elite", "classic", "maestro"].map((b) => [`boot-${b}-hf.glb`, `boot-${b}-lod.glb`, 2500]),
   ["boot-hf.glb", "boot-power-lod.glb", 2500],
   // the garage's motorbike and the jet out on the estate's lawn (Oct 2026)
-  ["bike-hf.glb", "bike-lod.glb", 4000],
+  ["bike-hf.glb", "bike-lod.glb", 7500], // 4000 left eight-sided wheels (look check, 30 Dec 2026)
   ["jet-hf.glb", "jet-lod.glb", 4000],
 ];
 // ONLY=bike-lod,jet-lod remakes just those
