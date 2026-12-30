@@ -16,7 +16,7 @@ import { CX } from "../pitch";
 
 export const EYE = {
   /** Your eyes (m), how far off the ball they are as you hit it, and how much further back you start. */
-  up: 1.62, back: 1.8, run: 11,
+  up: 1.62, back: 1.8, run: 11, /** Reduced motion: you stand further off and hardly move, with the goal always in as you hit it and no faster turn than `rate`. */ calmBack: 4, calmRun: 3,
   /** The ball comes in this far to the crosser's side of straight ahead (degrees), you having started this far round the other way. */
   side: 10, side0: -50,
   /** Where your head ends: this far to the crosser's side of the goal's middle, as you see it from there; and on the way it is this far in front of the ball (under 0: behind it, so it has less far to go); 0 while the lens is close on him. */
@@ -60,7 +60,7 @@ export function eyeBallT(t: number, D: number): number {
 export const eyeBall = (a: EyeBall) => a.at(eyeBallT(a.t, a.D));
 
 /** The goal's direction from the spot (radians, 0 = straight up the pitch), and which side the ball comes from. */
-interface Set { g0: number; sg: number; /** Where you start, round from straight behind (degrees), and the fastest your head turns. */ side0: number; rate: number }
+interface Set { g0: number; sg: number; /** Where you start, round from straight behind (degrees), and the fastest your head turns. */ side0: number; rate: number; /** Reduced motion. */ still?: boolean }
 /**
  * The match's crosses come from anywhere, often from further back than you with the goal round the other side. You start where
  * you can follow the ball all the way AND have the goal in the picture as you hit it, the usual place if that will do; only if
@@ -70,10 +70,10 @@ const PLANS = new Map<string, Set>();
 function setUp(a: EyeBall, calm = false, aspect = 0.49): Set {
   const key = [a.D, a.spot.x, a.spot.y, a.from.x, a.from.y, aspect].map((v) => v.toFixed(2)).join() + calm, had = PLANS.get(key);
   if (had) return had;
-  const base = { ...toGoal(a), side0: EYE.side0, rate: calm ? EYE.calmRate : EYE.rate };
+  const base = { ...toGoal(a), side0: EYE.side0, rate: calm ? EYE.calmRate : EYE.rate, still: calm };
   let best = base, cost = Infinity;
   const wide = (f: number) => Math.atan(Math.tan((f / 2) * RAD) * Math.min(aspect, 1)) / RAD, half = wide(EYE.fov), post = wide(EYE.fovTurn) * 0.95, goal = goalFrom(a, base);
-  for (const rate of calm ? [EYE.calmRate, EYE.rate, 80] : [EYE.rate, 80, 100, EYE.rateMax]) {
+  for (const rate of calm ? [EYE.calmRate, EYE.rate] : [EYE.rate, 80, 100, EYE.rateMax]) {
     for (const side0 of [-50, -35, -65, -20, -80, -5, 10, 25, 40, 55, 70, 85, 100]) {
       const s = { ...base, side0, rate }, q0 = eyeAt(a, s, -EYE.preS); if (q0.y < 1.5) continue;
       const head = headTurn(a, s, rate); let c = 4 * Math.max(0, Math.abs(wrap(head(a.D) - goal.mid)) + goal.half - Math.max(post, goal.half + 1)) + (rate - base.rate) * 0.1;
@@ -97,7 +97,7 @@ function goalFrom(a: EyeBall, s: Set): { mid: number; half: number; posts: numbe
   return { mid: (l + r) / 2, half: Math.abs(r - l) / 2, posts: [l, r] };
 }
 function eyeAt(a: EyeBall, s: Set, t: number): P2 {
-  const k = smooth((t + EYE.preS) / (a.D + EYE.preS)), b = EYE.back + EYE.run * (1 - k), A = s.g0 + s.sg * (EYE.side + (s.side0 - EYE.side) * (1 - k)) * RAD;
+  const k = smooth((t + EYE.preS) / (a.D + EYE.preS)), b = (s.still ? EYE.calmBack + EYE.calmRun * (1 - k) : EYE.back + EYE.run * (1 - k)), A = s.g0 + s.sg * (EYE.side + (s.side0 - EYE.side) * (1 - k)) * RAD;
   return { x: a.spot.x - Math.sin(A) * b, y: a.spot.y + Math.cos(A) * b };
 }
 
@@ -106,7 +106,7 @@ const N = 120, SOFT = 11;
 function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
   const q0 = eyeAt(a, s, 0), b0 = a.at(0), goal = goalFrom(a, s).mid + s.sg * EYE.end;
   const short = s.sg * (wrap((Math.atan2(b0.x - q0.x, q0.y - b0.y) - s.g0) / RAD) - goal) - rate * (EYE.turnOf * a.D + EYE.turnS);
-  const t0 = -EYE.preS, end = goal + s.sg * Math.max(0, short), dt = (a.D + EYE.preS + 0.2) / N, raw: number[] = new Array(N + 1);
+  const t0 = -EYE.preS, end = goal + s.sg * (s.still ? 0 : Math.max(0, short)), dt = (a.D + EYE.preS + 0.2) / N, raw: number[] = new Array(N + 1);
   for (let i = N; i >= 0; i--) {
     const t = t0 + i * dt;
     if (i === N || t >= a.D - 0.03) { raw[i] = end; continue; }
@@ -140,39 +140,53 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
   const o = smooth((a.t - EYE.longTo * a.D) / ((1 - EYE.longTo) * a.D)), long = Math.max(EYE.long0 + (EYE.long - EYE.long0) * smooth((a.t / a.D - 0.2) / (EYE.longTo - 0.2)), need / sum), wide = Math.max(long + (fovAt - long) * o, tall / sum), fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
   const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, up = EYE.up + (head ? EYE.jump * smooth((a.t - 0.6 * a.D) / (0.4 * a.D)) : 0);
   const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
-  const at = Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), EYE.back) + lift(head ? EYE.highFr : EYE.lowFr)), land = lift(EYE.landFr);
+  const at = Math.min(s.still && !head ? lift(0.31) : 9, Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), s.still ? EYE.calmBack : EYE.back) + lift(head ? EYE.highFr : EYE.lowFr))), land = lift(EYE.landFr);
   const b = eyeBall(a), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr), go = land + (at - land) * k;
   const pitch = (go + high + Math.hypot(go - high, 0.05)) / 2 + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
   return { pos: [q.x, up, q.y], look: [q.x + Math.sin(yaw) * c, up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn };
 }
 
 /**
- * Where a man near you is DRAWN while you wait for the ball (m off where the match has him; the match does not read it):
- * never so close to your eyes that he is half a body going by as your head turns (`room`: he is whole, and small enough),
- * and at the hit nobody is cut in half by the picture's edge. Two men are never drawn on one spot (`apart`).
+ * Where a man near you is DRAWN while you wait for the ball (m off where the match has him; the match does not read it).
+ * He stands clear of your own way to the ball (`room`, so he is not half a body going by as your head turns) and, at the
+ * hit, off the picture's edge. The picture never says he is somewhere he is not: at most `max` (m), never across the line
+ * from you to the goal, never in front of or behind a man he was not in front of or behind. Where that is not enough he is
+ * drawn part see-through while he is in your face (`eyeFade`). The move is there from the first picture, so nobody slides.
  */
-export const EDGE = { near: 4.5, half: 0.78, most: 1.6, room: 2.4, roomTo: 3.8, apart: 0.85 };
+export const EDGE = { near: 4.5, half: 0.78, room: 1.8, roomTo: 2.6, apart: 0.85, max: 2, wide: 1.1, fadeAt: 1.3, fadeTo: 2.2, fade: 0.35, /** Once you have hit it he goes back to his own place at this pace (m/s). */ back: 2.5 };
 export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49, calm = false): (P2 | null)[] {
-  const LK = { yaw: 0, pitch: 0 }, v = eyeCam({ ...a, t: a.D }, ballR, calm, LK, aspect), yawOf = (c: EyeCam) => Math.atan2(c.look[0] - c.pos[0], c.pos[2] - c.look[2]);
-  const yaw = yawOf(v), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect), k = smooth((a.t - 0.3 * a.D) / (0.6 * a.D));
-  // your own way to the ball: he stands clear of all of it from the start, so nobody slides about as you come past
-  const set = setUp(a, calm, aspect), way = Array.from({ length: 13 }, (_, i) => eyeAt(a, set, -EYE.preS + ((a.D + EYE.preS) * i) / 12));
+  const LK = { yaw: 0, pitch: 0 }, v = eyeCam({ ...a, t: a.D }, ballR, calm, LK, aspect);
+  const yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect), sn = Math.sin(yaw), cs = Math.cos(yaw);
+  const set = setUp(a, calm, aspect), turn = headTurn(a, set, set.rate), when = (i: number) => -EYE.preS + ((a.D + EYE.preS) * i) / 12, way = Array.from({ length: 13 }, (_, i) => eyeAt(a, set, when(i))), heads = way.map((_, i) => set.g0 + turn(when(i)) * RAD);
+  /** 1: he goes through your picture close by at some time while you wait; 0: he never does, and stays where he is. */
+  const passes = (m: P2) => { let k = 0; way.forEach((c, i) => { const d = Math.hypot(m.x - c.x, m.y - c.y); if (d < EDGE.roomTo + 0.3) k = Math.max(k, smooth((62 - Math.abs(wrap((Math.atan2(m.x - c.x, c.y - m.y) - heads[i]) / RAD))) / 14)); }); return k; };
   const nearest = (m: P2): P2 => { let b = way[0], d = Infinity; for (let i = 1; i < way.length; i++) { const A = way[i - 1], ux = way[i].x - A.x, uy = way[i].y - A.y, h = Math.max(0, Math.min(1, ((m.x - A.x) * ux + (m.y - A.y) * uy) / (ux * ux + uy * uy || 1))), q = { x: A.x + ux * h, y: A.y + uy * h }, e = Math.hypot(m.x - q.x, m.y - q.y); if (e < d) { d = e; b = q; } } return b; };
-  const out = men.map((m) => {
-    let x = m.x, y = m.y;
-    for (let n = 0; n < 3; n++) { // (again where that puts him beside a later bit of your way)
+  // from your eyes at the hit: how far ahead, how far to the right; and which side of the line to the goal
+  const seen = (m: P2) => { const dx = m.x - v.pos[0], dy = v.pos[2] - m.y; return { fw: dx * sn + dy * cs, sd: dx * cs - dy * sn }; };
+  const side = (m: P2) => Math.sign((CX - v.pos[0]) * (m.y - v.pos[2]) + v.pos[2] * (m.x - v.pos[0]));
+  const at0 = men.map(seen), out = men.map((m) => ({ x: m.x, y: m.y }));
+  men.forEach((m, i) => {
+    let x = m.x, y = m.y; const pass = passes(m);
+    for (let n = 0; n < 3 && pass > 0; n++) { // (again where that puts him beside a later bit of your way)
       const c = nearest({ x, y }), ex = x - c.x, ey = y - c.y, r = Math.hypot(ex, ey), to = n ? EDGE.room - 0.05 : EDGE.roomTo; if (r >= to) break;
-      const by = n ? to - r : EDGE.room + (r / to) * (to - EDGE.room) - r; x += (r > 0.02 ? ex / r : 1) * by; y += (r > 0.02 ? ey / r : 0) * by;
+      const by = n ? to - r : EDGE.room + (r / to) * (to - EDGE.room) - r; x += (r > 0.02 ? ex / r : 1) * by * pass; y += (r > 0.02 ? ey / r : 0) * by * pass;
     }
-    const dx = x - v.pos[0], dy = v.pos[2] - y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = dx * Math.cos(yaw) - dy * Math.sin(yaw), d = Math.hypot(fw, sd);
-    if (fw >= 0.4 && d <= EDGE.near) {
-      const over = Math.abs(sd) - Math.tan(edge) * fw; // (over 0: his middle is outside)
-      if (Math.abs(over) < EDGE.half) { const by = Math.min(EDGE.most, EDGE.half - over) * (sd < 0 ? -1 : 1) * k; x += Math.cos(yaw) * by; y += Math.sin(yaw) * by; }
+    const q = seen({ x, y });
+    if (q.fw >= 0.4 && Math.hypot(q.fw, q.sd) <= EDGE.near) {
+      const over = Math.abs(q.sd) - Math.tan(edge) * q.fw; // (over 0: his middle is outside)
+      if (Math.abs(over) < EDGE.half) { const by = (EDGE.half - over) * (q.sd < 0 ? -1 : 1); x += cs * by; y += sn * by; }
     }
-    return { x, y };
+    const far = Math.hypot(x - m.x, y - m.y); if (far < 1e-6) return;
+    const full = Math.min(1, (EDGE.max - 1e-6) / far), here = side(m);
+    for (let n = 10; n > 0; n--) { // as much of it as is true to where he is
+      const k = (full * n) / 10, p = { x: m.x + (x - m.x) * k, y: m.y + (y - m.y) * k }, e = seen(p);
+      if (side(p) !== here) continue;
+      if (men.some((o, j) => { if (j === i) return false; const w = seen(out[j]), was = at0[i].fw - at0[j].fw, real = Math.hypot(o.x - m.x, o.y - m.y);
+        return Math.hypot(out[j].x - p.x, out[j].y - p.y) < Math.min(EDGE.apart, real) - 1e-9 || (Math.abs(e.sd - w.sd) < EDGE.wide && was * (e.fw - w.fw) < 0); })) continue;
+      out[i] = p; break;
+    }
   });
-  // a moved man gives way to one who stands there already: further from you, never nearer
-  men.forEach((m, i) => { const q = out[i]; if (Math.hypot(q.x - m.x, q.y - m.y) < 0.01) return;
-    for (let n = 0; n < 3; n++) out.forEach((o, j) => { const real = Math.hypot(men[j].x - m.x, men[j].y - m.y), min = Math.min(EDGE.apart, real); if (j === i || Math.hypot(o.x - q.x, o.y - q.y) >= min) return; const c = nearest(q), ex = q.x - c.x, ey = q.y - c.y, r = Math.hypot(ex, ey) || 1, ux = ex / r, uy = ey / r, px = q.x - o.x, py = q.y - o.y, b = px * ux + py * uy, go = -b + Math.sqrt(Math.max(0, b * b - (px * px + py * py) + min * min)); q.x += ux * go; q.y += uy * go; }); });
   return men.map((m, i) => (Math.hypot(out[i].x - m.x, out[i].y - m.y) < 1e-6 ? null : { x: out[i].x - m.x, y: out[i].y - m.y }));
 }
+/** How solid a man this far from your eyes (m) is drawn: 1, down to `EDGE.fade` when he is in your face. */
+export const eyeFade = (d: number) => EDGE.fade + (1 - EDGE.fade) * smooth((d - EDGE.fadeAt) / (EDGE.fadeTo - EDGE.fadeAt));
