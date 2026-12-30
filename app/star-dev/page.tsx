@@ -216,7 +216,6 @@ import { useMatchMark } from "@/lib/star/useMatchMark";
 import { keepCopyThen } from "@/lib/star/keepCopyThen";
 import { copyBeforeReplace, copyWays } from "@/lib/star/menu/replaceSave";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
-import { careersLook } from "@/lib/star/myCareers/look";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
@@ -307,7 +306,6 @@ const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
 /** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
 const StoryMode = lazyScreen(() => import("@/components/star/storyMode/StoryMode")); // on the menu only while storyModeHere()
 const CareerOverview = lazyScreen(() => import("@/components/star/CareerOverview"));
-const SaveClashPrompt = lazyScreen(() => import("@/components/star/SaveClashPrompt"));
 const ScoutOffers = lazyScreen(() => import("@/components/star/ScoutOffers"));
 const NegotiationScreen = lazyScreen(() => import("@/components/star/NegotiationScreen"));
 const ManagerTalk = lazyScreen(() => import("@/components/star/ManagerTalk"));
@@ -403,7 +401,7 @@ const LAZY_PRELOAD = [
   TransferHub, TransferSigning, RelegationMove, NegotiationScreen, LoanBrief, YouthTeam,
   ContractInOffice, ManagerNewsInOffice, CaptainInOffice, GlobalSettingsScreen, Casino, Investments,
   OwnershipScreen, VoteCeremony, RuleBookScreen, RelationshipGame, AdvertShoot, GoalClipViewer, HallOfFame,
-  CareerOverview, SaveClashPrompt, FaceEditorScreen, FakeFaceEditorScreen, Match3DLayer, Home3D, Garden3D,
+  CareerOverview, FaceEditorScreen, FakeFaceEditorScreen, Match3DLayer, Home3D, Garden3D,
   Shop3D, Casino3D, Training3D, Gym3D, ProfileSetup, TrialSequence, FreeAgentShell, TrialReward, ManagerTalk,
   ScoutOffers, FinalSeasonNotice, FinalWhistle, FarewellInvite, FarewellResult, GuardOfHonour,
   StandingOvation, ShareLinkSheet,
@@ -743,7 +741,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // drill it was dismissed on (so it does not open again on that drill).
   const [drillHelp, setDrillHelp] = useState(false);
   const [drillAutoDone, setDrillAutoDone] = useState<string | null>(null);
-  const [drillRun, setDrillRun] = useState(0);
   // A locked button's line, as a toast (Sponsors before it opens).
   const [lockNote, setLockNote] = useState<string | null>(null);
   const showLock = useCallback((msg: string) => {
@@ -831,7 +828,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // than the new-career setup screen during the async fetch.
   const [cloudLoading, setCloudLoading] = useState(true);
   /** This device's copy and the cloud's went different ways — the player
-   *  picks one (SaveClashPrompt; the rule is lib/star/saveClash.ts). */
+   *  picks one (ClashAtLoad; the rule is lib/star/saveClash.ts). */
   const [saveClash, setSaveClash] = useState<SaveClash | null>(null);
   /**
    * A career only ever exists tied to an account now — see the "sign in to
@@ -864,7 +861,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    */
   const scopeRef = useRef<string>(ANON_SCOPE);
   /**
-   * The save currently on screen, 1..MAX_SAVE_SLOTS — see SaveSlotsPanel
+   * The save currently on screen, 1..MAX_SAVE_SLOTS — see CareersPage
    * (Settings) for switching it and lib/star/storage.ts's slotScope for how
    * it turns into an actual key. Kept as both state (so the Settings screen
    * re-renders when it changes) and a ref (so callbacks and effects always
@@ -921,7 +918,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   /** The Hall of Fame (HallOfFame.tsx): over whatever is underneath, the
    *  title or the end of a career. Back closes it. */
   const [hallOpen, setHallOpen] = useState(false);
-  /** My careers (card D1, components/star/careers/): only once lib/star/myCareers/look.ts names a look. */
+  /** My careers (card D1, components/star/careers/): Load, New career with every place taken, and Settings open it. */
   const [careersOpen, setCareersOpen] = useState<null | "play" | "replace">(null);
   const [storyOpen, setStoryOpen] = useState(false);
   /** How many careers are in it, for the title's button. */
@@ -2842,6 +2839,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setContractOfferReason(null);
     setInvestmentsEntry(null);
     setUnlockedAchievements([]);
+    setOffMatchAch(null); setMatchToasts([]); // the other career's pop-ups are not this one's
     setEarnPops([]);
     prevCareerRef.current = null;
     setRatingChange(null);
@@ -2879,7 +2877,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * (fetchRealSquad, externalClubsFor, …) is a plain imported function, not
    * component state — so this itself never needs to be recreated.
    */
-  // `chosen`: the copy the player picked on SaveClashPrompt — load exactly
+  // `chosen`: the copy the player picked on ClashAtLoad — load exactly
   // that, without asking the cloud again.
   // Returns "clash" when nothing was loaded yet (see loadCareerIntoState below).
   const loadCareerAndDecidePhase = useCallback(async (slot: number, chosen?: CareerState): Promise<"clash" | void> => {
@@ -3146,7 +3144,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (career) saveCareerToCloud(career, activeSlotRef.current, { scope: slotScope(scopeRef.current, activeSlotRef.current) });
   }, [career]);
 
-  /** Switch which save is on screen — see SaveSlotsPanel in Settings. */
+  /** Switch which save is on screen — see CareersPage. */
   /**
    * A retired career goes in the Hall of Fame before anything deletes or
    * replaces its slot. Usually it is there already (saveCareer puts it in);
@@ -3180,7 +3178,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   /**
    * Start a brand new career in an EMPTY slot — every other save, including
-   * the one just left, is completely untouched. See SaveSlotsPanel in
+   * the one just left, is completely untouched. See CareersPage in
    * Settings; a full, destructive restart of the CURRENT slot is
    * handleFullReset, just below.
    */
@@ -3200,7 +3198,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * Delete one save outright. Deleting the active slot leaves it empty and
    * open on Profile Setup, exactly like handleFullReset just below;
    * deleting any other slot simply removes it from the list. See
-   * SaveSlotsPanel in Settings.
+   * CareersPage.
    */
   // No browser confirm() box: it throws the player out of full screen
   // (Mikey, 28 Sep 2026). The Delete buttons ask "Sure?" on the screen
@@ -4059,9 +4057,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (saveClash) {
-    const Ask = careersLook() ? ClashAtLoad : SaveClashPrompt;
     return (
-      <Ask
+      <ClashAtLoad
         scope={scopeRef.current}
         clash={saveClash}
         onKeep={(keep, other) => {
@@ -4084,11 +4081,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
   }
 
-  const myCareersLook = careersLook();
-  if (myCareersLook && careersOpen && !cloudLoading) {
+  if (careersOpen && !cloudLoading) {
     return (
       <CareersPage
-        look={myCareersLook}
         mode={careersOpen}
         scope={scopeRef.current}
         saves={listSaveSlots(scopeRef.current)}
@@ -4121,6 +4116,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onBack={() => setGlobalSettings(false)}
         fullscreen={{ support: immersive.support, on: immersive.active, onToggle: immersive.toggle }}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
+        career={career}
+        slot={activeSlot}
+        onCareers={() => setCareersOpen("play")}
       />
     );
   }
@@ -4136,13 +4134,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         activeSlot={activeSlot}
         onContinue={() => setTitleOpen(false)}
         onNewGameInSlot={cloudLoading ? () => {} : handleTitleNewGame}
-        onLoadSlot={cloudLoading ? () => {} : handleTitleLoad}
-        onDeleteSlot={cloudLoading ? () => {} : handleDeleteSave}
-        onCareers={myCareersLook ? setCareersOpen : undefined}
-        onReplaceSlot={cloudLoading ? async () => false : handleReplaceSave}
-        onRestored={handleRestoredSave}
-        onSavesChanged={() => bumpSaves(v => v + 1)}
-        accountScope={scopeRef.current}
+        onCareers={setCareersOpen}
         onSettings={() => setGlobalSettings(true)}
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
         onHallOfFame={() => setHallOpen(true)}
@@ -4609,9 +4601,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       if (drillAuto) {
         setDrillAutoDone(drillKey);
         if (career.unlocks) setCareer(c => (c ? markSeen(c, `drill-${trainingSkill}`) : c));
-        // Vision's countdown runs on its own: start it again now the
-        // tutorial is out of the way, so no try is lost behind it.
-        if (trainingSkill === "vision") setDrillRun(r => r + 1);
       }
       setDrillHelp(false);
     };
@@ -4619,7 +4608,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <PitchScope>
         <DrillIntroOff>
           <TrainingMinigame
-            key={`${drillKey}-${drillRun}`}
+            key={drillKey}
+            waiting={drillAuto || drillHelp}
             skill={trainingSkill}
             trainingLevel={trainingLevel}
             levelStars={starsOf(career, trainingSkill)}
@@ -5764,7 +5754,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
         onSwitchSave={handleSwitchSave}
-        onCareers={myCareersLook ? () => setCareersOpen("play") : undefined}
+        onCareers={() => setCareersOpen("play")}
         onStartNewInSlot={handleStartNewInSlot}
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}

@@ -20,7 +20,13 @@ Every round has one match for a point, and it's only played once. Whoever has mo
 
 Did you back Claudio or Chad?
 
-[CHAPTERS]
+0:00 They don't know what football is
+1:57 Hit the crossbar
+2:46 Three against three
+4:44 Lights out
+5:07 Five against five, with goalkeepers
+6:20 Eleven against eleven
+7:20 The final
 
 How it works: both AIs got the same instructions and one go at writing how their player learns. The players trained with machine learning, and nobody controls them in the matches. Everything you see comes from that training. Not made with or endorsed by OpenAI or Anthropic.
 

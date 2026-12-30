@@ -61,7 +61,7 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
         }
       } else if (f.t > f.D + airWhiffS(f.aerial, f.kind) + 0.05 && !down.current) {
         // Nothing in time: it has gone past you.
-        strike(airStrike({ kind: f.kind, ball: f.meetPitch, aimX: CX, power: 0.7, dt: 9, aerial: f.aerial }));
+        strike({ ...airStrike({ kind: f.kind, ball: f.meetPitch, aimX: CX, power: 0.7, dt: 9, aerial: f.aerial }), untouched: true });
       }
       setTick((n) => (n + 1) % 1e6);
     };

@@ -1849,23 +1849,29 @@
  },
  {
   "id": "v78-ai-trains-football",
-  "title": "v78 · I Made ChatGPT Astra Play Football Against Claude Opus",
-  "stage": "making",
+  "title": "v78 · I Forced ChatGPT Astra to Play Football vs Claude Opus (it got ugly)",
+  "stage": "posted",
   "owner": "Claude",
-  "updated": "2026-12-28T17:02:00Z",
-  "postOn": "2026-12-28",
+  "updated": "2026-12-29T12:02:00Z",
+  "postOn": "2026-12-29",
   "line": "Claude and ChatGPT each build a player that starts knowing nothing. 226,000 attempts each, six rounds, up to 11 against 11.",
   "script": "docs/marketing/videos/v78-ai-trains-football/",
   "cover": null,
   "video": null,
-  "seconds": null,
-  "links": [],
+  "seconds": 594,
+  "links": [
+   {
+    "label": "YouTube",
+    "url": "https://www.youtube.com/watch?v=8z6djG77Cqk"
+   }
+  ],
   "log": [
    "2026-12-25 Harry: \"i MADE chat gpt play football against claude is a banger\".",
    "2026-12-25 Test pitch works: 3 v 3, both test teams learning (from 0.04 to 3 goals a game). Real coaches still to come: one from ChatGPT, one from a fresh Claude.",
    "2026-12-25 Date in the new plan: 2026-12-31 (moves if a job on Harry's list moves)",
    "2026-12-25 Whole test cut (7:23) and a 30 s short done with stand-in teams. Waiting for ChatGPT's robot team.",
-   "2026-12-28 Real training: rounds 1 to 5 played, final training now. Going up tonight."
+   "2026-12-28 Real training: rounds 1 to 5 played, final training now. Going up tonight.",
+   "2026-12-29 Posted 12:00 (version 4). 16 notes from Harry made this morning: new opening, face-off, how each AI taught its player, final worth 3 points, logo and \"Follow for more\"."
   ]
  },
  {

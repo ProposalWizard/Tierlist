@@ -29,6 +29,8 @@ No browser there? Make a key in the hub (Settings, "Claude and other chats", **M
 **Claude Code in the cloud.** Nothing to do: a session has the connectors of your Claude account. You can't sign in from inside a session, so press **Connect** in the Claude app first.
 To send files from there, allow the hub's address once: the first line of part 6.
 
+**ChatGPT (website).** At chatgpt.com/plugins press +, **Add custom MCP server**, name it Knowitball, paste the address, choose OAuth, then sign in on the hub's page. Codex: the same address with `codex mcp login`.
+
 ## 2. Join Grok or another bot
 
 A bot can't sign in, so it gets a key. Every bot gets its own, so you can switch off one without the others.

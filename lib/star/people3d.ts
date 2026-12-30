@@ -1075,7 +1075,7 @@ export function dressPerson3d(T: Three, p: Person3D, asked: PersonLook) {
     ? new T.Color(wornHair.hair ?? "#3a2a20").lerp(new T.Color("#c9c9c9"), wornHair.grey ?? 0.6)
     : lin(T, wornHair.hair ?? "#2b1b12");
   u.uHairK.value = new T.Vector3(hair.r, hair.g, hair.b);
-  if ((u as Record<string, { value: unknown }>).uIrisBrown) (u as Record<string, { value: unknown }>).uIrisBrown.value = brownEyes(look.skin, look.hair) ? 1 : 0;
+  if ((u as Record<string, { value: unknown }>).uIrisBrown) (u as Record<string, { value: unknown }>).uIrisBrown.value = look.skin && brownEyes(look.skin, look.hair) ? 1 : 0; // (a cut-scene extra may come with no skin set)
   if (look.kit) {
     u.uShirt.value = lin(T, look.kit.shirt);
     u.uShorts.value = lin(T, look.kit.shorts ?? look.kit.trim);

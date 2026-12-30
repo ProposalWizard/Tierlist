@@ -44,7 +44,9 @@ const pct = (a: number, b: number) => `${((100 * a) / Math.max(1, b)).toFixed(1)
 // switched off both hashes are the old ones, so the play-on code did not change.
 // Taken again Dec 2026 (were c6c8d1e1, de90ae5d): the new cutback and cross drawings
 // (cards M18, M19) and your own long shot (M17). With all three off, the old ones again.
-const OLD_FP = "5392d5b0", AUTO_FP = "ebb734d4";
+// M63 (28 Dec 2026) moved the men in two drawn chances off each other (authoredScenarios.json). Checked 29 Dec: with
+// those drawings as before it, 5392d5b0 and ebb734d4 again, so only the drawings moved it.
+const OLD_FP = "9504e210", AUTO_FP = "5992a8cd";
 check(`Old play-on fingerprint unchanged (${playOnFingerprint(false)})`, playOnFingerprint(false) === OLD_FP);
 check(`New + Auto run play-on fingerprint unchanged (${playOnFingerprint(true)})`, playOnFingerprint(true) === AUTO_FP);
 {

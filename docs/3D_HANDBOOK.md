@@ -64,6 +64,7 @@ rows left are in `lib/star/lookRows.ts` (`LOOK_ROWS`).
 | Card headshots (Player of the Month, season awards, Ballon d'Or: each face a still shot from the Style A model) | `components/star/Headshot3D.tsx` | `lib/star/headshot3d/` (`look.ts` who and the fixed shot, `maker.ts` one offscreen renderer, `store.ts` kept per device) | `/star-3d-bench-dev/headshots`; the cards on `/star-dev/media-lab` (Player of the Month) and `/star-retirement-dev` (Season awards, Ballon d'Or) | none |
 | One of every mode in 3D skin | page only | `lib/star/figureSkin.ts`, `lib/star/figure3d.ts` | `/star-3d-dev` | Drawn-player style |
 | Your player on the main menu (a kept picture, no live 3D) | `components/star/menu/MenuPlayer.tsx` (in `MainMenu.tsx`) | `lib/star/menu/menuPlayerRender.ts`: one frame of the cut-scene director drawn as a cut-out (`DirectorOptions.cutout`), kept per look in IndexedDB (`menuPlayerStore.ts`); lowest quality or a failure: the drawn `PlayerAvatar` | `/star-loading-dev?bare=1&menu=legend` (`&menu3d=0` the drawn one) | none (the tier sets the light, `lib/star/menu/menuPlayer.ts` MENU_LIGHT) |
+| Your player on a career card (a kept picture, no live 3D): the careers page, the two versions message, anywhere else with `<YouPicture career={career} />` | `components/star/YouPicture.tsx` | `lib/star/youPicture/`: `look.ts` who he is in that save, `make.ts` one hidden renderer draws him once and is dropped after 8 s (`YOU_PICTURE_VERSION` goes up when the pose, light or frame changes), `store.ts` IndexedDB; grounds `public/star/grounds/` from `tools/grounds/clean.py`; no 3D: the painted player from behind | `/star-careers-dev` | none (each ground sets his light, `make.ts` LIGHT) |
 
 Notes.
 - The 3D shop opens from the garden's shop doors, and its front doors lead back. The casino is also a door in the garden.
@@ -208,6 +209,8 @@ exactly today's bodies. You never pick a file yourself:
   with a thumb that works; add the body to its `BODIES` table) → a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
   `TOON_HEADS` in `bodies.ts` → `node scripts/assets3d-manifest.mjs`.
   Inputs live in `tools/modeltest/` (one folder per tag).
+- A head a player can choose (`TOON_PLAYER_HEADS`) needs its picture: `node scripts/people3d/head-pictures.mjs`, look at
+  its `--sheet`, then `node scripts/perf3d/asset-versions.mjs` (`tests/star/headPictures.mts` fails without one).
 
 ### The loading screen (27 Nov 2026)
 

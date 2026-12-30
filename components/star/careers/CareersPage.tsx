@@ -1,12 +1,11 @@
 "use client";
 
 /**
- * MY CAREERS INSIDE THE GAME: the page with the real saves behind it (app/star-dev/page.tsx opens it from Load, from New
- * career with every place taken, and from Settings). Only used once lib/star/myCareers/look.ts names a look.
+ * YOUR CAREERS INSIDE THE GAME: the page with the real saves behind it (app/star-dev/page.tsx opens it from Load, from New
+ * career with every place taken, and from Settings).
  */
 import { useEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
-import type { CareersLook } from "@/lib/star/myCareers/look";
 import { guestAccountsOn, isGuestUser } from "@/lib/guest/config";
 import { signInFromDevice, upgradeGuestWithGoogle } from "@/lib/guest/start";
 import { deviceGuestHere } from "@/lib/guest/deviceGuest";
@@ -18,11 +17,10 @@ import MyCareers, { type MyCareersProps } from "./MyCareers";
 
 export { ClashAtLoad } from "./MyCareers";
 
-type Kept = "look" | "onRestored" | "onSignIn" | "ways" | "foot" | "startWith" | "guest";
+type Kept = "onRestored" | "onSignIn" | "ways" | "foot" | "startWith" | "guest";
 export default function CareersPage({ onRestored, onPlay, onNew, onDelete, onClose, ...p }: Omit<MyCareersProps, Kept | "onPlay"> & {
   /** `opened`: the career is on screen already, only the menu has to go. */
   onPlay: (slot: number, opened: boolean) => void;
-  look: CareersLook;
   /** app/star-dev/page.tsx handleRestoredSave: `closed` loads it properly, which decides its screen. */
   onRestored: (slot: number, career: CareerState, closed: boolean) => void;
 }) {

@@ -63,7 +63,12 @@ console.log(`  held ${(held * 100).toFixed(0)}% (real 40-47%), errors ${(share((
 ok(held >= 0.35 && held <= 0.6, "he holds about half of what he saves");
 const slow = sv.filter((r) => r.speed < 20), fast = sv.filter((r) => r.speed >= 25);
 const lowB = sv.filter((r) => r.z < 1.5), high = sv.filter((r) => r.z >= 1.6);
-ok(share((r) => r.save === "catch", slow) > share((r) => r.save === "catch", fast), "a gentle shot is held more than a fierce one");
+// Only about 230 of these saves are gentle, too few to tell: they read 45% held against 46% (29 Dec 2026), where 1,980
+// fresh seeds a kind and rating read 55% (1,883 gentle) against 43% (2,797 fierce). So this one check adds 460 seeds more.
+const more: ShotRec[] = [];
+for (const ks of [60, 80, 90]) for (const kind of kinds) for (let s = 241; s <= 700; s++) more.push(shoot(kind, s * 7919 + 13, ks));
+const caught = (r: ShotRec) => r.save === "catch", moreSv = more.filter((r) => r.save);
+ok(share(caught, [...slow, ...moreSv.filter((r) => r.speed < 20)]) > share(caught, [...fast, ...moreSv.filter((r) => r.speed >= 25)]), "a gentle shot is held more than a fierce one");
 ok(share((r) => r.save === "catch", lowB) > share((r) => r.save === "catch", high) + 0.15, "a ball below his chest is held more than one over his head");
 ok(share((r) => r.save === "fumble") <= 0.015, "goalkeeping errors are rare (≤ 1.5% of saves)");
 ok(share((r) => r.reboundGoal) <= 0.07, "a save is rarely followed by a rebound goal (≤ 7%)");
