@@ -55,3 +55,6 @@ These need a second CC0 library beside VSCO 2 CE, the Versilian Community Sample
 `git clone --depth 1 --filter=blob:none --no-checkout https://github.com/sgossner/VCSL vcsl`, then check out
 Knight upright piano, TX81Z FM Piano, Strumstick, Harmonica Special20-C Sustains, Pipe Organ, Claps, Hi-Hat Cymbal,
 Shaker Small and Glockenspiel. `VSCO_DIR`, `VCSL_DIR` and `CUES_OUT` say where things are.
+
+The opening's three pieces (Harry, 30 Dec 2026, card B1) are made on the same bench by
+`scripts/loading-stills/opening-music.py` (it also needs Steinway B and the bass drums, toms and snare from VCSL).
