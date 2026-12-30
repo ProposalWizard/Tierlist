@@ -174,6 +174,8 @@ import DashboardStats from "@/components/star/DashboardStats";
 // Swipe home screens — Stats · Home · Training (v0.15 item 34).
 import MainBar from "@/components/star/MainBar";
 import { reportBlankScreen } from "@/lib/star/blankScreen";
+import SoundAsk from "@/components/star/SoundAsk";
+import { noteBroke, notePlaying, noteScreen } from "@/lib/star/problemReport";
 import SwipeBack from "@/components/star/SwipeBack";
 import SwipePages from "@/components/star/SwipePages";
 import HomeHub, { daysToNext } from "@/components/star/HomeHub";
@@ -584,6 +586,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => { setRivalTicks(career?.league?.length ? nearestRivals(career) : []); }, [career]);
   const [phase, setPhase] = useState<StarPhase>("profile-setup");
   const [activeNav, setActiveNav] = useState<NavTab | null>(null);
+  // The last screens, for "Report a problem" (X37, lib/star/problemReport.ts).
+  useEffect(() => { noteScreen(phase); }, [phase]);
   const [trainingTab, setTrainingTab] = useState<"training" | "life">("training");
   /** Swipe home screens: Stats (0) or Home (1); Training is the "skills"
    *  phase, see SwipePages below. */
@@ -626,6 +630,13 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     pushFrom({ phase: at, nav: activeNav, homePage, trainingTab, ...(shop ? { shop } : {}) }, "settings");
     setPhase("settings");
   }, [phase, activeNav, homePage, trainingTab, pushFrom]);
+  /** Open `to` from the screen on show, whichever it is, and remember it (W2: the energy can, "See all achievements", the first steps' Go). */
+  const openFromHere = useCallback((to: StarPhase) => {
+    pushFrom({ phase, nav: activeNav, homePage, trainingTab }, to);
+    setPhase(to);
+  }, [phase, activeNav, homePage, trainingTab, pushFrom]);
+  /** The drive to training started at the garden's gate, so its way out is the garden (W2). */
+  const [driveFromGarden, setDriveFromGarden] = useState(false);
   /** The 3D shop's "See it in the shop": which shop to open, on which item.
    *  Forgotten as soon as you leave that shop. */
   const [shopFocus, setShopFocus] = useState<{ phase: StarPhase; id: string; level: number } | null>(null);
@@ -755,8 +766,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const seeAllAchievements = useCallback(() => {
     setChainPop(null);
     setEarnPops([]);
-    setPhase("achievements");
-  }, []);
+    openFromHere("achievements");
+  }, [openFromHere]);
   // v0.25 (point 37): energy is explained on the first Home visit (the welcome
   // tour), not at the first full time. The full time shows the numbers only.
   // Breaking-news pop-ups waiting for the dashboard (lib/star/breakingNews.ts).
@@ -874,6 +885,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * two in lockstep so nothing has to choose between them.
    */
   const [activeSlot, setActiveSlotState] = useState(1);
+  useEffect(() => { notePlaying(career, activeSlot); }, [career, activeSlot]);
   const activeSlotRef = useRef(1);
   const setActiveSlot = useCallback((slot: number) => {
     activeSlotRef.current = slot;
@@ -3915,10 +3927,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     checkAndSetAchievements(updated);
     setCareer(spendAction(updated));
     setRelationshipGameKind(null);
+    // played from the phone: back to the phone, on Relationships
+    if (goBackRemembered()) return;
     setActiveNav("skills");
     setTrainingTab("life");
     setPhase("skills");
-  }, [career, relationshipGameKind]);
+  }, [career, relationshipGameKind, goBackRemembered]);
 
   // One casino visit runs from walking in to walking out (the classic menu or
   // the 3D room). Leaving rolls once for a press story (lib/star/casinoScandal.ts:
@@ -4010,6 +4024,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       || (phase === "final-season" && !retirementCheck(career).finalSeasonNext);
     if (missing) {
       reportBlankScreen(phase, career);
+      noteBroke(`${phase} had nothing to draw`);
       setActiveNav(null);
       setPhase("dashboard");
     }
@@ -4403,7 +4418,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onPlayWeek={handleYouthWeek}
         onTrain={handleTrain}
         onPromote={handleYouthPromotion}
-        onLeague={() => { setActiveNav(null); setPhase("league"); }}
+        onLeague={() => { openFromHere("league"); setActiveNav(null); }}
         onSettings={() => openSettings()}
         onHome={() => handleNavigate("home")}
       />
@@ -4550,7 +4565,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "loan-brief") { setPhase("dashboard"); return null; }
 
   if (phase === "profile-setup" || !career) {
-    return <ProfileSetup onComplete={handleProfileComplete} onMainMenu={() => setTitleOpen(true)} />;
+    return <><ProfileSetup onComplete={handleProfileComplete} onMainMenu={() => setTitleOpen(true)} /><SoundAsk careers={listSaveSlots(scopeRef.current).filter((s) => !s.empty).length} /></>;
   }
 
   if (phase === "season-awards" && career?.lastSeasonAwardStats) {
@@ -5145,7 +5160,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const screenHud = (screen: HudScreen, help?: HelpScreen) => (
     <>
       <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={() => openSettings()} onHelp={help ? () => setHelpTour(help === "league" ? leagueTour(divisionOf(career)) : HELP_TOURS[help]) : undefined} />
-      <TopHud career={career} screen={screen} onUseCan={handleUseCan} onOpenCans={() => setPhase("shop-kib")} onCareer={setCareer} passBar={passBar} />
+      <TopHud career={career} screen={screen} onUseCan={handleUseCan} onOpenCans={() => openFromHere("shop-kib")} onCareer={setCareer} passBar={passBar} />
     </>
   );
   // The bottom bar's locks (MainBar.tsx). Relations left the bar (master plan 1,
@@ -5356,6 +5371,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <Casino3D
         career={career}
+        backLabel={backLabelFor(navBackFrom(navStack.current, phase).spot)}
         onBack={() => { if (career) setCareer(endCasinoVisit(career)); if (goBackRemembered()) return; setActiveNav("home"); setPhase("dashboard"); }}
         onDoor={() => { if (career) setCareer(endCasinoVisit(career)); setGardenArrive("casino"); setPhase("garden"); }}
         onBank={handleCasinoBank}
@@ -5414,7 +5430,11 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onCareer={(c) => setCareer(c)}
         onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
         onDrills={() => { setDrillsFromDrive(true); setPhase("training-3d"); }}
-        onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
+        backLabel={driveFromGarden ? "Garden" : undefined}
+        onBack={() => {
+          if (driveFromGarden) { setGardenArrive("training"); setPhase("garden"); return; }
+          setTrainingTab("training"); setActiveNav("skills"); setPhase("skills");
+        }}
         onHighStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         onFork={(f) => {
           setGardenArrive("gate");
@@ -5551,10 +5571,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     else if (id === "first-game") { setHomePage(1); setActiveNav("home"); setPhase("dashboard"); }
     else if (id === "boss-meeting") { if (managerTalkDue(career)) handleOpenRelationshipGame("boss"); else handleNavigate("life"); }
     else if (id === "buy-phone") {
-      if (shopLookNow === "new") { setActiveNav("home"); setPhase("shop-lifestyle"); }
+      if (shopLookNow === "new") { openFromHere("shop-lifestyle"); setActiveNav("home"); }
       else { setHomePage(2); setActiveNav("home"); setPhase("dashboard"); }
     }
-    else if (id === "sponsors") setPhase("sponsors");
+    else if (id === "sponsors") openFromHere("sponsors");
   };
   if (phase === "achievements") {
     const step = nextStep(career);
@@ -5595,7 +5615,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       onVote={handleVote}
       onLeave={(ph, app) => (ph === "relations" ? navTo("life") : openHub(ph, app ? { ...FROM_PHONE, phoneApp: app } : FROM_PHONE))}
       // Relationships open inside the phone, like Squad (Mikey's playtest, 24 Oct 2026).
-      relations={<RelationsPage career={career} onPlayRelationshipGame={handleOpenRelationshipGame} onRest={handleRest} onOpen={(ph) => openHub(ph, FROM_PHONE_RELATIONS)} />}
+      relations={<RelationsPage career={career} onPlayRelationshipGame={(k) => { pushFrom(FROM_PHONE_RELATIONS, "relationship-game"); handleOpenRelationshipGame(k); }} onRest={handleRest} onOpen={(ph) => openHub(ph, FROM_PHONE_RELATIONS)} />}
       startApp={phoneStart}
       relationsIntro={career.unlocks && !hasSeen(career, "help-relations")
         ? <PointerTour forced={!!career.unlocks.story} key="phone-relations" steps={[{ target: "phone-relations", text: HELP_TOURS.relations[0].text }]} onDone={() => setCareer(c => (c ? markSeen(c, "help-relations") : c))} />
@@ -5628,10 +5648,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onShop={() => { setGardenArrive("gate"); setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); }}
         onStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         // The packed phone app has no casino: its doors stay shut (Mikey, 5 Nov 2026).
-        onCasino={PACKED_APP || casinoShut(career) ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
+        onCasino={PACKED_APP || casinoShut(career) ? undefined : () => { setGardenArrive("casino"); pushFrom({ phase: "garden", nav: activeNav }, "casino-3d"); setPhase("casino-3d"); }}
         casinoNote={PACKED_APP ? null : casinoShut(career)}
         // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
-        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
+        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setDriveFromGarden(true); setPhase("drive-3d"); } else setPhase("training-3d"); }}
         onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setWalkClip(transitionsOn() ? "front-door" : null); setPhase("home-3d"); } : undefined}
         onPhone={phoneFrom3d && (() => { setGardenArrive("gate"); setHomeFromGarden(true); phoneFrom3d(); })}
         {...clockLink}
@@ -5809,6 +5829,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onFinish={handleRelationshipGameComplete}
         onCancel={() => {
           setRelationshipGameKind(null);
+          if (goBackRemembered()) return;
           // Relations still locked: the boss meeting was opened from Achievements.
           if (!isOpen(career, "relations")) { if (gameFirst(career)) { setActiveNav("home"); setPhase("dashboard"); } else setPhase("achievements"); return; }
           setActiveNav("skills"); setTrainingTab("life"); setPhase("skills");
@@ -6037,7 +6058,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const trainingBody = (
         <div>
           {trainingTab === "training" ? (
-            <SkillsScreen career={career} onTrain={handleTrain} onGym={() => { setGymHome(null); setPhase("gym-3d"); }} onCareer={(c) => setCareer(c)} onDrive={driveToTrainingOn() ? () => { setDriveStart("in"); setPhase("drive-3d"); } : undefined} />
+            <SkillsScreen career={career} onTrain={handleTrain} onGym={() => { setGymHome(null); setPhase("gym-3d"); }} onCareer={(c) => setCareer(c)} onDrive={driveToTrainingOn() ? () => { setDriveFromGarden(false); setDriveStart("in"); setPhase("drive-3d"); } : undefined} />
           ) : (
             <RelationsPage
               career={career}
@@ -6091,7 +6112,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             return "other";
           })()}
           onUseCan={handleUseCan}
-          onOpenCans={() => setPhase("shop-kib")}
+          onOpenCans={() => openFromHere("shop-kib")}
           onCareer={setCareer}
           onStarPass={setStarPassOpen}
           passBar={passBar}

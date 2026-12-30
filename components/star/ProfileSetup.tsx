@@ -15,6 +15,8 @@ import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { NAME_REFUSED, refusedName, type NameField } from "@/lib/star/nameRules";
 import PortraitPicker from "./PortraitPicker";
 import HeadPicker from "./HeadPicker";
+import { Screen, ScreenHeader } from "./ui/Screen";
+import PressButton from "./ui/PressButton";
 
 interface Props {
   onComplete: (player: StarPlayer, clubs: string[], division: CareerDivision) => void;
@@ -116,6 +118,9 @@ const ASK_PHOTO = PHOTO_FACES;
 function NameRefused() {
   return <div role="alert" data-name-refused className="mt-2 rounded-lg bg-red-950/70 px-3 py-2 text-center text-[13px] font-bold text-red-100">{NAME_REFUSED}</div>;
 }
+
+/** The light behind the page: the grass of a club you do not have yet. */
+const GLOW = "#34d399";
 
 export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
@@ -255,47 +260,32 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   };
 
   // each screen starts at its top (Continue sits low, so the next one opened scrolled down)
-  useEffect(() => { window.scrollTo(0, 0); }, [pane, step]);
+  useEffect(() => { document.querySelector("[data-screen-body]")?.scrollTo(0, 0); }, [pane, step]);
 
   const flag = getFlagUrl(nationality);
   const lastScreen = ASK_PHOTO ? step === 2 : pane === "style";
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-emerald-900 to-emerald-950 text-white flex flex-col items-center py-3 px-3">
-      <div className="flex w-full max-w-sm flex-1 flex-col">
-        {onMainMenu && (
-          <button
-            onClick={onMainMenu}
-            className="mb-1 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-black text-white"
-          >
-            ‹ Main menu
-          </button>
-        )}
-        <div className="text-center mb-3">
-          <div className="inline-block px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold tracking-widest uppercase">
-            Road to the Golden Ball
-          </div>
-          <h1 className="mt-1.5 text-xl font-black text-white leading-tight">
-            {step === 1 ? (pane === "who" ? "Who are you?" : "Your style") : "Your photo"}
-          </h1>
-          <div className="mt-1 text-[11px] text-emerald-300 font-bold">
-            {/* The screens that are really there, counted: details, style, and
-                the photo when it is asked for (cards F3, F4). */}
-            Step {step === 2 ? 3 : pane === "who" ? 1 : 2} of {ASK_PHOTO ? 3 : 2}
-            {step === 1 && (
-              <span className="text-emerald-400/70"> · {pane === "who" ? "your details" : "your style"}</span>
-            )}
-          </div>
-        </div>
+    // The League page's look (W1, Harry 30 Dec 2026): the stadium behind, navy glass cards, the kit's buttons. It was the
+    // last screen in its own green.
+    <Screen glow={GLOW} className="flex min-h-full max-w-sm flex-col px-3 pt-3">
+        <ScreenHeader
+          title={step === 1 ? (pane === "who" ? "Who are you?" : "Your style") : "Your photo"}
+          // The screens that are really there, counted: details, style, and
+          // the photo when it is asked for (cards F3, F4).
+          kicker={`Step ${step === 2 ? 3 : pane === "who" ? 1 : 2} of ${ASK_PHOTO ? 3 : 2}`}
+          onBack={onMainMenu}
+          backLabel="Menu"
+        />
 
         {step === 1 && pane === "who" && (
-          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-4 shadow-xl">
+          <div className="kit-card p-4">
             {/* Side by side — two half-width fields instead of two full-width
                 ones is a whole row of vertical space back, and a first and last
                 name read as one thing anyway. */}
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
-                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1 text-center">First name</div>
+                <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1 text-center">First name</div>
                 <input
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -304,7 +294,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 />
               </label>
               <label className="block">
-                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1 text-center">Last name</div>
+                <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1 text-center">Last name</div>
                 <input
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -317,29 +307,29 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             {(refused === "first" || refused === "last") && <NameRefused />}
 
             <label className="block mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1 text-center">
-                Nickname <span className="text-emerald-400/60">· optional</span>
+              <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1 text-center">
+                Nickname <span className="text-white/75">· optional</span>
               </div>
               <input
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="What the fans call you"
-                className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/40 ${ring("nickname")}`}
+                className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/60 ${ring("nickname")}`}
                 maxLength={20}
               />
               {refused === "nickname" && <NameRefused />}
-              <div className="mt-1 text-center text-[10px] font-bold text-white/60">
+              <div className="mt-1 text-center text-[12px] font-bold text-white/80">
                 Used instead of your name on the team sheet and in commentary.
               </div>
             </label>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1 text-center">Nationality</div>
+              <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1 text-center">Nationality</div>
 
               {!nationalityOpen && (
                 /* The answer, not the question. One row: the flag, the
                    country, a tick, and an obvious way to change it. */
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-500 px-3 py-2.5 shadow-lg shadow-emerald-900/40">
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-700 px-3 py-2">
                   {flag && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={flag} alt="" className="h-[13px] w-5 shrink-0 rounded-[1px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.4)]" />
@@ -348,7 +338,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                   <span className="shrink-0 text-lg font-black text-white">✓</span>
                   <button
                     onClick={() => setNationalityOpen(true)}
-                    className="shrink-0 rounded-lg bg-emerald-900/50 px-3 py-1.5 text-[11px] font-black uppercase tracking-wide text-white transition hover:bg-emerald-900/80"
+                    className="shrink-0 min-h-[44px] rounded-lg bg-black/35 px-4 text-[13px] font-black uppercase tracking-wide text-white"
                   >
                     Change
                   </button>
@@ -361,7 +351,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                     value={nationalitySearch}
                     onChange={(e) => setNationalitySearch(e.target.value)}
                     placeholder={`Search ${ALL_NATIONALITIES.length} nationalities…`}
-                    className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/40"
+                    className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/60"
                   />
                   <div ref={nationalityListRef} className="mt-1.5 max-h-44 overflow-y-auto rounded-lg bg-gray-800/60">
                     {filteredNationalities.length === 0 && (
@@ -375,7 +365,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                           ref={n === nationality ? selectedNationalityRef : undefined}
                           onClick={() => chooseNationality(n)}
                           className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-bold transition ${
-                            nationality === n ? "bg-emerald-500 text-white" : "text-white/85 hover:bg-gray-700"}`}
+                            nationality === n ? "bg-emerald-700 text-white" : "text-white/85 hover:bg-gray-700"}`}
                         >
                           {f && (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -399,9 +389,9 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         )}
 
         {step === 1 && pane === "style" && (
-          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-3 shadow-xl">
+          <div className="kit-card p-3">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Skin tone</div>
+              <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1.5 text-center">Skin tone</div>
               <div className="grid grid-cols-8 gap-1.5">
                 {SKIN_TONES.map((t) => (
                   <button
@@ -420,12 +410,12 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             </div>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">
+              <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1.5 text-center">
                 {/* said in the heading, so picking a beard never pushes the button off the screen */}
                 Your head{/beard/i.test(TOON_HEAD_LABEL[head]) && <span className="normal-case tracking-normal text-white/80"> · you are 16, the beard grows in from 18</span>}
               </div>
               <HeadPicker value={head} onPick={setHead} tone="setup" />
-              <div className="mt-2 text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Hair colour</div>
+              <div className="mt-2 text-[12px] font-black uppercase tracking-wide text-white/90 mb-1.5 text-center">Hair colour</div>
               <div className="grid grid-cols-4 gap-2">
                 {HAIR_COLOURS.map((h) => (
                   <button
@@ -442,14 +432,14 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             </div>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred foot<span className="normal-case tracking-normal text-white/80"> · you can&apos;t change this later</span></div>
+              <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1.5 text-center">Preferred foot<span className="normal-case tracking-normal text-white/80"> · you can&apos;t change this later</span></div>
               <div className="grid grid-cols-2 gap-2">
                 {(["left", "right"] as const).map((f) => (
                   <button
                     key={f}
                     onClick={() => setFoot(f)}
                     className={`rounded-xl py-3 text-sm font-black uppercase tracking-wide transition ${
-                      foot === f ? "bg-emerald-500 text-white ring-2 ring-emerald-300" : "bg-gray-800 text-white/70 hover:bg-gray-700"}`}
+                      foot === f ? "bg-emerald-700 text-white ring-2 ring-emerald-300" : "bg-gray-800 text-white hover:bg-gray-700"}`}
                   >
                     {f === "left" ? "Left" : "Right"}
                   </button>
@@ -458,7 +448,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             </div>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred squad number<span className="normal-case tracking-normal text-white/80"> · yours once you earn it</span></div>
+              <div className="text-[12px] font-black uppercase tracking-wide text-white/90 mb-1.5 text-center">Preferred squad number<span className="normal-case tracking-normal text-white/80"> · yours once you earn it</span></div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => bumpNumber(-1)}
@@ -499,7 +489,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             (kits.ts) — a plain green trialist's bib — which is the honest
             thing to show somebody nobody has signed. */}
         {step === 2 && (
-          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-4 shadow-xl">
+          <div className="kit-card p-4">
             {/* No grey header bar here. The one the club list used to sit under
                 said "Choose Your Club" directly beneath a page heading reading
                 "Choose your club", and the same bar saying "Your Photo" under
@@ -528,44 +518,47 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         )}
 
         {/* Back bottom-left, Continue bottom-right, at the bottom of the screen on EVERY step
-            (Mikey, 11 Nov 2026: the buttons moved between steps). On the first step Back
+            (Mikey, 11 Nov 2026: the buttons moved between steps), and always in view: fifteen heads are taller than a phone. On the first step Back
             leaves to the main menu. */}
-        <div className="mt-auto flex gap-3 pt-3">
+        <div className="sticky bottom-0 z-10 -mx-3 mt-auto flex gap-3 px-3 pb-3 pt-3" style={{ background: "#12243c", boxShadow: "0 -1px 0 rgba(255,255,255,.18)" }}>
           {(step === 2 || pane === "style" || onMainMenu) ? (
-            <button
+            <PressButton size="none"
               onClick={() => (step === 2 ? setStep(1) : pane === "style" ? setPane("who") : onMainMenu?.())}
-              className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-black transition"
+              variant="secondary"
+              className="min-h-[52px] flex-1 rounded-xl text-[16px] font-black"
             >
               ← Back
-            </button>
+            </PressButton>
           ) : <span aria-hidden className="flex-1" />}
           {step === 1 && pane === "who" && (
-            <button
+            <PressButton size="none"
               onClick={() => setPane("style")}
               disabled={!canProceedWho}
-              className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition disabled:opacity-40"
+              variant="primary"
+              className="min-h-[52px] flex-1 rounded-xl text-[16px] font-black"
             >
               Continue →
-            </button>
+            </PressButton>
           )}
           {step === 1 && pane === "style" && !lastScreen && (
-            <button
+            <PressButton size="none"
               onClick={() => setStep(2)}
-              className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
+              variant="primary"
+              className="min-h-[52px] flex-1 rounded-xl text-[16px] font-black"
             >
               Continue →
-            </button>
+            </PressButton>
           )}
           {lastScreen && (
-            <button
+            <PressButton size="none"
               onClick={submit}
-              className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
+              variant="primary"
+              className="min-h-[52px] flex-1 rounded-xl text-[16px] font-black"
             >
               Start your trial →
-            </button>
+            </PressButton>
           )}
         </div>
-      </div>
-    </div>
+    </Screen>
   );
 }

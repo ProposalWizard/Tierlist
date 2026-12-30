@@ -9132,8 +9132,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (celebRef.current) handOverCelebration(() => startSimulation());
       else handOver(() => startSimulation(), keeperResultHoldMs() + studiedHoldRef.current);
     } else {
-      // Sandbox mode: after 6 chances, show post-match
-      if (attemptsRef.current >= 6) {
+      // Sandbox mode: after 6 chances, show post-match. Not when the screen hands in the pictures itself (Kickabout,
+      // today's goal, the site's one kick): it wants the next one, and got a full time with made-up pay (30 Dec 2026).
+      if (attemptsRef.current >= 6 && !openOnRef.current) {
         const careerForStats = careerRef.current ?? FALLBACK_CAREER;
         const t = tallyRef.current;
         const stats = {

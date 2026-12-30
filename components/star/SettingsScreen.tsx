@@ -301,7 +301,7 @@ function TodaysSettings({
         </PressButton>
         </RiseIn>
         <RiseIn index={next()}>
-          <SettingsTop glow={glow} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
+          <SettingsTop glow={glow} report={{ career, slot: activeSlot }} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
         </RiseIn>
         <RiseIn index={next()}>
           <SettingsGroups
