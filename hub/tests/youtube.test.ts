@@ -341,6 +341,12 @@ describe("the numbers", () => {
     s.how.google = { hides: 400 * DAY }; await s.to(s.w.clock.now + 2 * DAY, true); expect(posts().filter((p) => p.goneAt).length).toBe(1);
   });
   it("the numbers of a post the hub made, soon after it went out", async () => { const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT + 6 * HOUR, true); const x = posts().find((y) => y.targetId === p.t().id)!; expect(x).toMatchObject({ source: "hub", externalId: p.t().externalId, videoId: p.v.id }); expect(x.views).toBeGreaterThan(0); expect(posts().length).toBe(7); });
+  it("thumbnail views and click rate: ordered at the first reading, taken in as YouTube makes them, and only shown where they are the whole", async () => {
+    await begin(); await s.to(s.w.clock.now + 4 * DAY, true); expect(s.calls(/POST .*youtubereporting[^ ]*\/v1\/jobs/).length).toBe(1);
+    const sheets = s.w.db.all<{ publishedId: string; data: string }>("SELECT publishedId,data FROM details WHERE kind='reach'"); expect(sheets.length).toBeGreaterThan(0); const { since } = JSON.parse(sheets[0]!.data) as { since: string };
+    for (const p of posts()) { const whole = new Date(p.at - 8 * HOUR).toISOString().slice(0, 10) >= since; if (whole && sheets.some((x) => x.publishedId === p.id)) { expect(p.impressions).toBeGreaterThan(300); expect(p.clickRate).toBeGreaterThan(0.01); expect(p.clickRate).toBeLessThan(0.1); } else expect(p.impressions).toBeNull(); }
+    expect(posts().some((p) => p.impressions != null)).toBe(true); expect(account().syncNote).toBe(null);
+  });
   it("statistics that aren't turned on: the views still come in, and the account says what to do", async () => {
     await begin(); s.how.google = { off: ["youtubeanalytics"] }; await s.to(s.w.clock.now + 5 * MIN, true); expect(posts().length).toBe(6); expect(account()).toMatchObject({ state: "ok", syncNote: expect.stringMatching(/"YouTube Analytics API" turned on\. Turn it on in Google Cloud/) }); await s.to(s.w.clock.now + 6 * HOUR + MIN, true); expect(account().syncNote).toMatch(/Analytics/);
     s.how.google = {}; await s.to(s.w.clock.now + DAY, true); expect(account().syncNote).toBe(null); expect(posts()[5]!.minutes).toBeGreaterThan(0);
