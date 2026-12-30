@@ -5,6 +5,8 @@
  * Big tiles to each area, every tile drawn the same way (one line icon on a
  * coloured square: 19:04 "I don't like how some of them have images on the
  * front, some of them don't"), and one small panel of what changed.
+ * On top, for admins: Live share (25 Dec 2026: "put LiveShare onto the main
+ * admin section").
  * Lives inside the admin shell (side menu, game tabs, Look), painted by the
  * --sk-* / --ash-* skin tokens like every other admin page.
  */
@@ -14,6 +16,7 @@ import AdminShell from "@/components/admin/shell/AdminShell";
 import { GAMES, TEAM_HOME, gamesFor, groupsOf, visibleTo, type AdminGameKey } from "@/lib/adminRegistry";
 import type { TeamBoardData } from "@/lib/teamBoard";
 import { startSlowPoll } from "@/lib/slowPoll";
+import LiveSharePanel from "@/components/admin/live/LiveSharePanel";
 import "./adminHub.css";
 
 type Tile = { key: string; name: string; line: string; href: string; icon: ReactNode; tint: string; count?: number; links?: { label: string; href: string }[] };
@@ -59,6 +62,7 @@ export default function AdminHub({ role }: { role: "admin" | "tester" }) {
           <h1 className="ash-h1">Admin</h1>
           <p className="ash-sub">Pick where to go. The back arrow on every admin page brings you back here.</p>
         </div>
+        {role === "admin" && <LiveSharePanel />}
         <div className="ahub-grid">
           {tiles.map((t) => (
             <div key={t.key} className="ahub-tile" data-k={t.key} style={{ ["--ahub-tint" as string]: t.tint }}>

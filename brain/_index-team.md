@@ -7,6 +7,8 @@ FACT-TEAM-004 | Every Team room channel has its own tabs and opens on its first 
 FACT-TEAM-005 | [SUPERSEDED] Five Team room bots (Patch, Bug, Health, Today, Jobs). Each posts once however often it is asked, has its own page with Run now, and only bots that do their job are listed. Health and Today can be switched off. | team
 FACT-TEAM-006 | Nine Team room bots. Patch, Bug, Health, Today and Jobs post as before and can be @ed in any channel; each answers once, in a thread, by plain rules. Claude and Harry, Mikey and Leo bot are AI. | team,style
 FACT-TEAM-007 | The Team room's AI bots (Claude, Harry bot, Mikey bot, Leo bot) only answer, are off until ANTHROPIC_API_KEY is set in Vercel, and stop at 20 pounds a calendar month. | team,style
+FACT-TEAM-008 | [SUPERSEDED] Live share (Admin → Videos) can talk back, "Claude, …" gets an answer out loud in the browser; the Claude chat waits silently and reads the whole session once, when "plan" is said or the share stops. | admin,process,style,team
+FACT-TEAM-009 | Live share starts on the Admin home, keeps running between pages, answers out loud, and hands spoken changes to one Claude chat, which makes them and puts them live only after "push it live". | admin,process,deploy,style,team
 PRO-TEAM-001 | Push means merge Harry into main after tsc, both guards, the tests and npm run build pass, once the team reviewed the patch notes. | team,process,deploy
 PRO-TEAM-002 | [SUPERSEDED] Patch notes order: stills on the page, push, publish; then film the gameplay clips; never hold the push for a video. | process,rule,deploy
 PRO-TEAM-003 | Pictures as they come in: builders save each still at once, and the lead sends each new still to Harry with a caption. | process
@@ -52,3 +54,4 @@ RUL-TEAM-032 | Tell Harry when the connector for Supabase is needed, before star
 RUL-TEAM-033 | Put all images and videos into this chat, even with the test pages. | ui,process,team
 RUL-TEAM-034 | One topic, one patch note (Leo's chats): a job keeps ONE patch note that is updated each round (updatedAt, updateNote, a new updates line, a new round section on its page, newest first) until the job is finished; only the next job gets a new number. | team,process
 RUL-TEAM-035 | "Segmented patch notes" is a named OPTION (the live board page), asked for by that name; normal patch notes stay the default. | process,team
+RUL-TEAM-036 | In Leo's chats, no patch notes on the admin page; the write-up is a private artifact linked in the chat. | admin,team,process,style

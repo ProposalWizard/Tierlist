@@ -1,0 +1,9 @@
+/** The album: broken saves, packs, levelling and points. npx tsx tests/gaffers/save.mts */
+import assert from "node:assert"; import { CARDS, CARD_IDS } from "../../lib/gaffers/cards"; import { DIVISIONS, NEED, canLevel, divisionOf, levelUp, newSave, openPack, rival, settle, tidy, type Save } from "../../lib/gaffers/save";
+for (const bad of [null, 3, "x", [], { cards: { bigunit: { level: 99, have: -4 }, nobody: {} }, decks: [["whippet"]], points: NaN, name: "" }]) { const s = tidy(bad); assert.equal(s.decks.length, 3); for (const d of s.decks) { assert.equal(new Set(d).size, 8); for (const c of d) assert.ok(s.cards[c]); } assert.ok(s.points >= 0); }
+assert.deepEqual(tidy(JSON.parse(JSON.stringify(newSave()))).decks, newSave().decks);
+let s: Save = { ...newSave(), seed: 5 }; let games = 0, full = -1; const seen = new Set<string>();
+while (games < 400) { games++; const win = games % 5 !== 0; const r = settle(s, { result: win ? "win" : "loss", goals: win ? 2 : 1, against: 1 }); assert.ok(r.save.points >= DIVISIONS[divisionOf(s.best)].at); s = r.save; while (s.packs) { const div = divisionOf(s.best), o = openPack(s); assert.equal(o.pulls.length, 4); assert.equal(new Set(o.pulls.map((p) => p.card)).size, 4); assert.notEqual(CARDS[o.pulls[3].card].rarity, "common"); for (const p of o.pulls) { assert.ok(CARDS[p.card].unlock <= div); seen.add(p.card); } s = o.save; } for (const c of CARD_IDS) while (canLevel(s, c)) { const b = s.cards[c]!; s = levelUp(s, c); assert.equal(s.cards[c]!.have, b.have - NEED[b.level]); } if (full < 0 && CARD_IDS.every((c) => s.cards[c])) full = games; }
+assert.equal(seen.size >= CARD_IDS.length - 0, true); assert.ok(full > 0 && full < 60, `album full after ${full}`);
+const r = rival({ ...newSave() }, 8); assert.ok(r.skill < 0.2);
+console.log(`gaffers save: ok · album full after ${full} games · levels after 400: ${CARD_IDS.map((c) => s.cards[c]!.level).join(" ")}`);
