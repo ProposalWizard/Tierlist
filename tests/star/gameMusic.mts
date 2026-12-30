@@ -47,6 +47,7 @@ const pretend: Record<string, unknown> = { state: "running" };
   await settle();
   check(started === 0 && fetched.length === 0, `parked: nothing plays and nothing is fetched, even with it switched on (${fetched})`);
   check(M.gameMusicOn() && store.get(M.MUSIC_KEY) === "on", "what the device chose is kept");
+  check(!process.getActiveResourcesInfo().includes("Timeout"), "parked: no timer keeps asking");
   M.unparkMusicForTest(true); await settle();
   check(started === 1 && fetched.join() === M.cueUrl("20-trophy"), `switched back on, the same screen plays (${fetched}, ${started})`);
   M.unparkMusicForTest(false); M.clearMusicScene("test"); await settle();
