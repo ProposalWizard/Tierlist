@@ -173,7 +173,7 @@ export async function loadKartCrew(T: any, drivers: Driver[], o: { outline: numb
       if (typeof window !== "undefined") (window as any).__kartMade = made; // read by scripts/people-options.mjs eval (checks)
       return p.root;
     },
-    far(where, farM) { return farBodies(T, made.map(({ d, p }) => ({ root: p.root, where: () => where(d) })), { far: farM, fit: FAR_FIT.medium }); },
+    far(where, farM) { return farBodies(T, made.map(({ d, p }) => ({ root: p.root, where: () => where(d) })), { far: farM, fit: FAR_FIT }); },
     dispose() { mats.forEach((m) => m.dispose?.()); for (const { p } of made) p.mixer.stopAllAction(); },
   };
 }
