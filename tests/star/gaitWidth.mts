@@ -174,7 +174,7 @@ if (strideOn() && !process.env.SKIP_CLOTH) {
   const F = await W.loadAll();
   const MOVING = ["walk", "walk_relaxed", "walk_formal", "jog", "run", "sprint", "dribble_run", "slump_walk"];
   const WALKS = ["walk", "walk_relaxed", "walk_formal"];
-  for (const head of (process.env.CLOTH_HEADS ?? "h1,m3").split(",") as ToonHead[]) for (const build of TOON_BODIES) {
+  for (const head of (process.env.CLOTH_HEADS ?? "h1,h6").split(",") as ToonHead[]) for (const build of TOON_BODIES) {
     const m = await W.person(F, head, build);
     for (const clip of MOVING) {
       const r = await measureClip(m, clip);

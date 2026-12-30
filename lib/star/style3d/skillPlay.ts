@@ -51,6 +51,20 @@ const CX = 34;
 const wrap = (d: number) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const smooth = (u: number) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 
+/** The dashes of the line to reach (m): how long, how wide, and one every so far. */
+export const DASH = { long: 0.9, wide: 0.12, every: 1.7 };
+/** A row of them right across the pitch, flat on the grass: one shape, so one draw. */
+const dashes = (T: typeof THREE): THREE.BufferGeometry => {
+  const at: number[] = [], ix: number[] = [], n = Math.floor((CX * 2) / DASH.every);
+  for (let i = 0; i < n; i++) {
+    const a = i * DASH.every + (DASH.every - DASH.long) / 2 - CX, b = a + DASH.long, w = DASH.wide / 2, k = i * 4;
+    at.push(a, 0, -w, a, 0, w, b, 0, w, b, 0, -w); ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(at, 3)); g.setIndex(ix);
+  return g;
+};
+
 /** When the run loop takes over: the first boot down after the last touch. */
 export function leaveAt(i: SkillInfo, feint = false): { t: number; foot: "L" | "R" } {
   if (feint && i.touches.length) {                            // the foot that does not touch the ball: when it is down again
@@ -100,8 +114,9 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   const marks = new T.Group();
   marks.name = "skill-run-marks"; marks.visible = false; root.add(marks);
   const mat = (color: string, opacity: number) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true });
-  const line = new T.Mesh(new T.PlaneGeometry(1, 1), mat("#34d399", 0.3));
-  line.rotation.x = -Math.PI / 2; line.renderOrder = 3; marks.add(line);
+  // the line to reach: painted dashes in the white of the pitch's own lines, half see-through (until 30 Dec 2026 a flat green block 2.2 m deep)
+  const line = new T.Mesh(dashes(T), mat("#ffffff", 0.5));
+  line.renderOrder = 3; marks.add(line);
   const headGeo = new T.BufferGeometry();
   headGeo.setAttribute("position", new T.Float32BufferAttribute([1, 0, 0, -0.45, 0, -0.6, -0.45, 0, 0.6], 3));
   headGeo.setIndex([0, 1, 2]);
@@ -118,8 +133,10 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     if (!run) return;
     const { y, x0, x1 } = run.line;
     line.visible = !run.bare;
-    line.position.set((x0 + x1) / 2 - CX, 0.015, y - 1.1);
-    line.scale.set(Math.max(1, x1 - x0), 2.2, 1);
+    line.position.set(0, 0.015, y);
+    // only the dashes between its two ends, never past the touchlines
+    const n = line.geometry.index!.count / 6, from = Math.max(0, Math.ceil(x0 / DASH.every)), to = Math.min(n, Math.floor(x1 / DASH.every));
+    line.geometry.setDrawRange(from * 6, Math.max(0, to - from) * 6);
     heads.forEach((m, i) => {
       const a = run!.arrows[i];
       m.visible = !!a;

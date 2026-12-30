@@ -1222,6 +1222,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const air = f.phase === "aim" ? f.air : null;
     if (air && (f.kind === "volley" || f.kind === "header")) b.airWas = { kind: f.kind, ball: { x: air.spot.x, y: air.spot.y, z: (air.z ?? 1) + BALL_R * SIZE3D.ball } };
     else if (f.phase !== "flight" || chanceCut) { b.airWas = undefined; if (!b.air?.gone) b.air = undefined; }
+    if (air && b.air?.gone && air.D - air.t > AIR_HIT.lead) b.air = undefined; // the next cross: he can go up again
     const was = b.airWas, struck = !!was && !air && f.phase === "flight";
     if (was && !b.air && (struck || (air && air.D - air.t <= AIR_HIT.lead && (was.kind === "volley" || air.move)))) {
       const clip = airClipFor(was.kind, air?.move, was.ball.z);
@@ -1235,16 +1236,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
     }
     const m = b.air;
-    if (!m || m.gone) return false;
+    if (!m || m.gone) {
+      if (m && was) b.kicking = fig.kick; // he is down again and the ball has gone past his head: no kick to draw, he watches it
+      return false;
+    }
     const a = b.p.actions[m.name], cc = info(m.clip)?.contact ?? 0.5;
     if (!a || b.state !== `once:${m.name}`) { b.air = undefined; return false; }
-    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0, from: Math.min(a.time, cc) }; if (f.ball) airBall = { x: m.ball.x - f.ball.x, y: m.ball.y - f.ball.y, z: m.ball.z - f.ball.z - BALL_R * SIZE3D.ball, w: 1 }; }
+    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0, from: m.clip === "header_stand" ? a.time : Math.min(a.time, cc) }; if (f.ball) airBall = { x: m.ball.x - f.ball.x, y: m.ball.y - f.ball.y, z: m.ball.z - f.ball.z - BALL_R * SIZE3D.ball, w: 1 }; }
     if (m.hit) {
       const held = fig.kickIn ?? 0;
       // the ball has gone: the rest of the move at its own pace
       if (held <= 0) { a.time = Math.max(a.time, cc); a.timeScale = 1; m.hit.t += dt; if (a.time > cc + AIR_MOVES[m.clip].off + 0.1) m.gone = true; }
       else { a.time = airHitAt(cc, held, m.hit.total, m.hit.from); a.timeScale = 0; }
-    } else if (air) { const t = airClipAt(cc, air.D - air.t, !!AIR_MOVES[m.clip].ankle); a.time = air.t > air.D ? t : Math.max(a.time, t); a.timeScale = 0; }
+    } else if (air) { const t = airClipAt(cc, air.D - air.t, !!AIR_MOVES[m.clip].ankle); a.time = air.t > air.D ? t : Math.max(a.time, t); a.timeScale = 0; if (t > cc + AIR_MOVES[m.clip].off + 0.1) m.gone = true; }
     b.yaw += wrapPi(m.yaw - b.yaw) * Math.min(1, dt * 12);
     b.kicking = fig.kick; b.settle = 0;
     b.play.update(dt);

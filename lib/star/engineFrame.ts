@@ -86,7 +86,7 @@ export interface EngineFrameRun {
   rings: { x: number; y: number; color: string }[];
   /** The run's own clock against real time (it slows while a man winds up). */
   rate: number;
-  /** The line is not painted on the grass (a flat green band, 2.2 m deep, that reads as a hole in the turf from behind you). */
+  /** The line is not painted on the grass (the new dribble is about the man, not the line). */
   bare?: boolean;
   /** You have come out of it with the ball (nobody took it off you). */
   through?: boolean;
