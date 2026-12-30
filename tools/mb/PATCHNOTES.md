@@ -12,3 +12,4 @@ everything that has happened since the last update. Private: never add it to the
 |---|---|---|
 | 1, 29 Dec 2026 | Everything since Mikey took over on 26 Dec (after a5791cb5) | PR 875, 369d9bdb |
 | 2, 30 Dec 2026 | Ten playtest fixes, all worlds rebuilt, 64 places of their own | PR 878, a6770699 |
+| 3, 30 Dec 2026 | The clean look for all 64 levels, enemies and bosses, four new heroes | PR 879, 3acc7e0c |
