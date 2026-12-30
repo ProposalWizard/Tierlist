@@ -20,7 +20,7 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
   // the body's shading from its own shape (BufferGeometryUtils.toCreasedNormals, 45°): the file's normals are packed
   // to 8 bits (scripts/perf3d/shrink-models.mjs) and read dented close up; the parked compound cars do the same
   // the paint first (its colours tell the body from the glass and the trim), then the lumps out of the paint, then the normals
-  if (o.paint) { evenPaint(T, tilt, o.paint); relaxPaint(T, tilt, o.paint); }
+  if (o.paint) { evenPaint(T, tilt, o.paint, rearPlate(T, tilt, wheels.some((w) => w.front && w.node.position.z < 0) ? 1 : -1)); relaxPaint(T, tilt, o.paint); }
   if (o.creased) tilt.traverse((m: any) => { if (m.isMesh && !m.userData.creased) { const g = o.creased!(m.geometry, Math.PI / 4); if (g && g !== m.geometry) { m.geometry = g; m.userData.creased = true; } } });
   const box = new T.Box3().setFromObject(tilt);
   // a wheel that came out of the cut with a bit of body on it (the light copies' front arches): the bit spins with
@@ -54,27 +54,48 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
 
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+/** The middle of the back number plate, in the tilt group's own space (`end`: which way the back of the car is), or null. */
+function rearPlate(T: any, root: any, end: 1 | -1): any {
+  let at: any = null;
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), v = new T.Vector3();
+  root.traverse((m: any) => {
+    if (!m.isMesh || m.material?.name !== "plate") return;
+    const p = m.geometry.attributes.position, b = new T.Box3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); if (v.z * end > 0) b.expandByPoint(v); }
+    if (!b.isEmpty()) at = b.getCenter(new T.Vector3());
+  });
+  return at;
+}
+
 /**
  * The generated cars' pictures carry baked light and shade: on the paint it reads as dents and lumps close up. Where
  * the picture is the car's own paint colour, most of that is taken out (the paint's own colour, 30% of the picture's
  * light and dark kept), so the real lights and the smoothed normals shape the body instead. Glass, lamps, tyres,
  * trim and the plates keep their picture.
+ * `plate`: the made-up lettering the car came with was painted out in one flat near-black (tools/models3d/deplate.mjs),
+ * and that patch is wider than the new plate: round the back plate, exactly that colour is the car's paint again.
  */
-function evenPaint(T: any, root: any, paint: [number, number, number]) {
+function evenPaint(T: any, root: any, paint: [number, number, number], plate: any = null) {
   const f = new T.Vector3(lin(paint[0]), lin(paint[1]), lin(paint[2]));
   const fl = Math.max(1e-3, 0.2126 * f.x + 0.7152 * f.y + 0.0722 * f.z);
   root.traverse((m: any) => {
     if (!m.isMesh || !m.material?.map || m.material.name === "plate" || m.userData.evened) return;
     const mat = m.material.clone();
+    root.updateMatrixWorld(true);
+    const toCar = root.matrixWorld.clone().invert().multiply(m.matrixWorld), at = plate ?? new T.Vector3(0, -99, 0);
     mat.onBeforeCompile = (sh: any) => {
-      sh.uniforms.uPaint = { value: f }; sh.uniforms.uPaintL = { value: fl };
-      sh.fragmentShader = "uniform vec3 uPaint; uniform float uPaintL;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      sh.uniforms.uPaint = { value: f }; sh.uniforms.uPaintL = { value: fl }; sh.uniforms.uToCar = { value: toCar }; sh.uniforms.uPlate = { value: at };
+      sh.vertexShader = "uniform mat4 uToCar; uniform vec3 uPlate; varying vec3 vPlate;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vPlate = (uToCar * vec4(position, 1.0)).xyz - uPlate;");
+      sh.fragmentShader = "uniform vec3 uPaint; uniform float uPaintL; varying vec3 vPlate;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
   {
     vec3 cc = diffuseColor.rgb;
     float l = dot(cc, vec3(0.2126, 0.7152, 0.0722));
     float near = 1.0 - smoothstep(0.16, 0.45, distance(cc / max(l, 1e-3), uPaint / uPaintL));
     near *= smoothstep(0.02, 0.08, l / uPaintL) * (1.0 - smoothstep(1.6, 2.4, l / uPaintL));
     diffuseColor.rgb = mix(cc, uPaint * mix(1.0, l / uPaintL, 0.3), near);
+    vec3 q = abs(vPlate);
+    if (q.x < 0.6 && q.y < 0.22 && q.z < 0.3 && distance(cc, vec3(0.0116, 0.0116, 0.013)) < 0.008) diffuseColor.rgb = uPaint * 0.8;
   }`);
     };
     mat.customProgramCacheKey = () => `drive-even-${paint.join(",")}`;

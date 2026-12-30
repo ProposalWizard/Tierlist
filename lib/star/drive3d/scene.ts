@@ -27,7 +27,10 @@ import { brickCanvas, hedgeCanvas, slateCanvas, meadowCanvas, skyCanvas } from "
 import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, newCardBin, placeCardsSince } from "../garden3d/cardTrees";
 import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from "./route";
 import { buildRoadNet, type RoadNet } from "./freeRoads";
-import { startFreeCar, stepFreeCar, followInput, type FreeCar } from "./freeCar";
+import { startFreeCar, stepFreeCar, followInput, HANDLING, type FreeCar } from "./freeCar";
+import { camView, startChase, stepChase, type ChaseCam } from "./driveCam";
+import { buildSkyline, SKY } from "./skyline";
+import { buildDriveFx } from "./driveFx";
 import { mapPlaces, bayAt, siteModels, type MapPlace, type MapPlaceId, type PlacedInput } from "./mapPlaces";
 import { MAP_PAD_M } from "./mapPaint";
 import { buildWalkGround, layoutSolids, boxSolid, type Solid } from "./walkGround";
@@ -226,12 +229,14 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const scene = new THREE.Scene();
   own.root = scene;
   const FOG = { low: 68, medium: 85, high: 120 }[tier];
-  const SKY_LOW = new THREE.Color("#cfe0ea");
-  scene.fog = new THREE.Fog(SKY_LOW, FOG * 0.55, FOG);
+  const SKY_LOW = new THREE.Color(opts.free ? SKY.haze : "#cfe0ea");
+  scene.fog = new THREE.Fog(SKY_LOW, FOG * (opts.free ? 0.42 : 0.55), FOG);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, FOG + 30);
   // the sky: a gradient behind everything (one full-screen draw), the fog's colour at the bottom
-  const skyT = new THREE.CanvasTexture(skyCanvas("#6f9fd0", "#a9c8e2", "#cfe0ea"));
-  skyT.colorSpace = THREE.SRGBColorSpace;
+  // free driving: a skyline ring at the end of every street, in the fog's own colour (./skyline.ts): the same one draw
+  const skyline = opts.free ? buildSkyline(THREE, { radius: FOG + 18, seed: opts.mapSeed ?? 1, haze: SKY.haze }) : null;
+  const skyT = skyline ? new THREE.Color(skyline.top) : new THREE.CanvasTexture(skyCanvas("#6f9fd0", "#a9c8e2", "#cfe0ea"));
+  if (skyline) scene.add(skyline.mesh); else skyT.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyT;
   // car paint reads on a little reflected sky
   if (tier !== "low") {
@@ -356,6 +361,11 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const e = at(R, R.gateS);
     const on = buildRoute([{ kind: "approach", len: 80, speed: 13 }], 1, { x: e.x, z: e.z, h: e.h });
     roadGs.push(ribbon(THREE, on, 0, on.length, -ROAD_HALF, ROAD_HALF, 0.0, () => [0, 1]));
+  }
+  if (FREE) {
+    // free driving: the few metres between the start of your street and the town's road behind it (it was a strip of grass)
+    const e = at(R, 0), b = 5.5;
+    roadGs.push(ribbon(THREE, buildRoute([{ kind: "approach", len: b + 0.2, speed: 13 }], 1, { x: e.x - Math.sin(e.h) * b, z: e.z - Math.cos(e.h) * b, h: e.h }), 0, b, -ROAD_HALF, ROAD_HALF, -0.002, () => [0.02, 0.06]));
   }
   {
     const I = R.island;
@@ -656,12 +666,13 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const markGs: any[] = [];
     for (const p of places) {
       if (p.gone) continue;
-      const ring = new THREE.RingGeometry(3.2, 3.55, 32, 1); ring.rotateX(-Math.PI / 2); ring.translate(p.x, 0.035, p.z); paint(THREE, ring, p.colour); markGs.push(stripUv(ring.toNonIndexed()));
-      const post = new THREE.CylinderGeometry(0.07, 0.07, 3.6, 6); post.translate(p.x + Math.cos(p.h) * 3.4, 1.8, p.z - Math.sin(p.h) * 3.4); paint(THREE, post, "#e5e7eb"); markGs.push(stripUv(post.toNonIndexed()));
-      const pin = new THREE.OctahedronGeometry(0.62); pin.translate(p.x + Math.cos(p.h) * 3.4, 4.2, p.z - Math.sin(p.h) * 3.4); paint(THREE, pin, p.colour); markGs.push(stripUv(pin.toNonIndexed()));
+      // small and quiet: a thin ring inside the bay, a slim post and a little diamond by the kerb
+      const ring = new THREE.RingGeometry(2.3, 2.42, 28, 1); ring.rotateX(-Math.PI / 2); ring.translate(p.x, 0.035, p.z); paint(THREE, ring, p.colour); markGs.push(stripUv(ring.toNonIndexed()));
+      const post = new THREE.CylinderGeometry(0.035, 0.035, 2.5, 5); post.translate(p.x + Math.cos(p.h) * 3.4, 1.25, p.z - Math.sin(p.h) * 3.4); paint(THREE, post, "#e5e7eb"); markGs.push(stripUv(post.toNonIndexed()));
+      const pin = new THREE.OctahedronGeometry(0.34); pin.translate(p.x + Math.cos(p.h) * 3.4, 2.85, p.z - Math.sin(p.h) * 3.4); paint(THREE, pin, p.colour); markGs.push(stripUv(pin.toNonIndexed()));
     }
     for (const g of markGs) g.deleteAttribute("normal");
-    const marks = new THREE.Mesh(merge(markGs), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    const marks = new THREE.Mesh(merge(markGs), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }));
     marks.name = "free-bays"; marks.renderOrder = 1; scene.add(marks);
     // the guide: pale dashes down the road toward your destination (one draw, rewritten when the route changes)
     const gg = new THREE.BufferGeometry();
@@ -693,6 +704,20 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       isDead: opts.isDead,
     });
   }
+  // the chase camera's own state, what it must not go through (houses and trees; hedges and lamps are below or thin), the marks
+  const H = HANDLING[opts.car];
+  const calm = (() => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+  let chase: ChaseCam | null = null, camSolid: ((x: number, z: number, r: number) => boolean) | undefined, shake = 0, camMode = "", camEase = 1;
+  let fx: ReturnType<typeof buildDriveFx> | null = null;
+  if (FREE && net && fc) {
+    const tall = solids.filter((q) => q.k === "poly" || (q.k === "box" && q.hx > 2)).concat(solids.filter((q) => q.k === "circle" && q.r > 0.3).map((q) => ({ ...q, r: 1.9 }) as Solid));
+    const b = net.bounds, g = buildWalkGround(tall, [b[0] - 60, b[1] - 60, b[2] + 60, b[3] + 60]);
+    camSolid = (x, z, r) => g.depth(x, z, r).d > 0;
+    fx = buildDriveFx(THREE, { track: mine.width * 0.8, rear: mine.wheelbase / 2 });
+    scene.add(fx.mesh);
+  }
+  /** The body on its springs: how far it leans and dips, and how fast that is changing. */
+  const sway = { r: 0, vr: 0, p: 0, vp: 0 };
   /** Where YOU are: the car, or you on foot or on the bike. */
   const me = (): { x: number; z: number; yaw: number; v: number } => (foot && foot.mode() !== "car" ? foot.pos() : fc!);
   const writeGuide = () => {
@@ -743,14 +768,21 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const out = !!foot && foot.mode() !== "car";
     // out of the car: it stays where you left it (the handbrake is on)
     if (out) { fc.v = 0; fc.accel = 0; fc.yawRate = 0; }
-    stepFreeCar(fc, out ? { go: 0, turn: 0 } : auto ?? { go: freeGo, turn: freeTurn }, net, dt, mine.wheelbase);
+    stepFreeCar(fc, out ? { go: 0, turn: 0 } : auto ?? { go: freeGo, turn: freeTurn }, net, dt, H);
     foot?.step(dt, { go: freeGo, turn: freeTurn });
     const c = S.car;
     c.yaw = fc.yaw; c.yawRate = fc.yawRate; c.v = Math.abs(fc.v); c.accel = fc.accel; c.steer = fc.steer;
     c.spin = (fc.rolled / mine.wheelR) % (Math.PI * 2);
-    const lat = fc.v * fc.yawRate;
-    c.roll += (Math.max(-0.05, Math.min(0.05, lat * 0.011)) - c.roll) * Math.min(1, dt * 5);
-    c.pitch += (Math.max(-0.03, Math.min(0.04, -fc.accel * Math.sign(fc.v || 1) * 0.006)) - c.pitch) * Math.min(1, dt * 6);
+    // the body leans out of the corner, sits back when you go and dips when you brake, and settles like a real one
+    {
+      const soft = calm ? 0.35 : H.lean;
+      const wantR = Math.max(-0.1, Math.min(0.1, fc.v * fc.yawRate * 0.0052 * soft)), wantP = Math.max(-0.035, Math.min(0.05, -fc.accel * Math.sign(fc.v || 1) * 0.0034 * soft));
+      sway.vr += ((wantR - sway.r) * 95 - sway.vr * 12.5) * dt; sway.r += sway.vr * dt;
+      sway.vp += ((wantP - sway.p) * 95 - sway.vp * 12) * dt; sway.p += sway.vp * dt;
+      c.roll = sway.r; c.pitch = sway.p;
+    }
+    if (fc.bump > 0.1) { shake = Math.min(1, shake + fc.bump); sway.vr += (fc.turn >= 0 ? 1 : -1) * fc.bump * 0.35; bumped = Math.max(bumped, fc.bump); }
+    if (fx) fx.step({ x: fc.x, z: fc.z, yaw: fc.yaw, v: fc.v, slide: fc.slide, brake: !out && freeGo < 0 && fc.v > 0.3 ? -freeGo : 0, bump: fc.bump, zip: !out && freeGo > 0.5 && fc.v > 0.3 && fc.v < 4.5 && H.zip > 9 ? 0.4 : 0 }, dt);
     c.laneT = 1;
     // which part of the drive's road you are nearest (the sound's road surface), now and then
     if (S.t - spineAt > 0.4) { spineAt = S.t; let best = Infinity; for (let i = 0; i < R.pts.length; i += 3) { const p = R.pts[i]; const d = Math.hypot(p.x - fc.x, p.z - fc.z); if (d < best) { best = d; c.s = p.s; } } }
@@ -764,6 +796,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   let camInit = false;
   let stopZoom = 0;
+  /** The hardest kerb knock since the last picture (the sound's thump). */
+  let bumped = 0;
   let fps = 0, frames = 0, fpsT = performance.now();
   const memSent = new Set<number>();
   let doneSent = false;
@@ -792,7 +826,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const c = S.car;
     const fwd = [Math.sin(c.yaw), Math.cos(c.yaw)];
     const carP = mine.root.position;
-    let pos: number[], look: number[], fov = 55, snap = false;
+    let pos: number[], look: number[], fov = 55, snap = false, own = false;
     if (fc) S.cam = freeCam === "cabin" ? "cabin" : "chase";
     const cam = liveCam(S);
     cabin.group.visible = cam === "cabin" && S.phase !== "intro";
@@ -817,33 +851,48 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     } else if (cam === "bumper") {
       pos = local(c.yaw, carP, 0, 0.62, mine.length / 2 + 0.25);
       look = local(c.yaw, carP, 0, 0.7, 25); fov = 64; snap = true;
-    } else if (fc && freeCam === "wide") {
-      // free driving's wide view: high and well back, the streets round you in the picture
-      pos = [carP.x - fwd[0] * 13.5, 8.2, carP.z - fwd[1] * 13.5];
-      look = [carP.x + fwd[0] * 7, 0.6, carP.z + fwd[1] * 7];
-      fov = 58;
+    } else if (fc) {
+      // free driving: ./driveCam.ts (behind you, or the higher, wider one)
+      const k = Math.min(1, Math.max(0, fc.v) / H.top);
+      chase ??= startChase(fc.yaw, 11);
+      chase.k += (k - chase.k) * Math.min(1, dt * 2.5);
+      const view = camView(camera.aspect, chase.k, freeCam === "wide", calm);
+      const q = stepChase(chase, { x: carP.x, z: carP.z, yaw: fc.yaw, turn: fc.turn, k, v: fc.v }, view, dt, camSolid);
+      // a kerb is felt: a tiny quick tremble, gone in a third of a second (never with reduced motion)
+      shake = Math.max(0, shake - dt * 3);
+      const j = calm ? 0 : shake * shake * 0.07, w = S.t * 60;
+      pos = [q.x + Math.sin(w * 1.3) * j, q.y + Math.sin(w * 1.9 + 1) * j, q.z + Math.sin(w * 1.1 + 2) * j];
+      const cp = Math.cos(q.pitch);
+      look = [pos[0] + Math.sin(q.yaw) * cp * 20, pos[1] - Math.sin(q.pitch) * 20, pos[2] + Math.cos(q.yaw) * cp * 20];
+      fov = view.fov; own = true;
     } else {
       // the chase camera: behind and above, a little wider and further back at speed
       // stopped for an event (the fan, the broken-down car): eased further back and up, so the scene ahead reads
       const evStop = S.stopS >= 0 && (S.eventState === "open" || S.eventState === "done") && c.v < 4 ? 1 : 0;
       stopZoom += (evStop - stopZoom) * Math.min(1, dt * 1.5);
-      // (free driving sits a little further back: you need to see the junction you are turning into)
-      const back = (fc ? 8.6 : 6.4) + c.v * 0.09 + stopZoom * 3.2, up = (fc ? 3.3 : 2.25) + c.v * 0.03 + stopZoom * 1.0;
+      const back = 6.4 + c.v * 0.09 + stopZoom * 3.2, up = 2.25 + c.v * 0.03 + stopZoom * 1.0;
       pos = [carP.x - fwd[0] * back, up, carP.z - fwd[1] * back];
       look = [carP.x + fwd[0] * 5, 1.0, carP.z + fwd[1] * 5];
       fov = 54 + Math.min(10, c.v * 0.45);
     }
     // out of the car: the walk and bike cameras (./footScene.ts); the first second eases from the car's
     const fcam = foot ? foot.cam(dt) : null;
-    if (fcam) { pos = fcam.pos; look = fcam.look; fov = fcam.fov; snap = false; cabin.group.visible = false; }
+    if (fcam) { own = false; chase = null; pos = fcam.pos; look = fcam.look; fov = fcam.fov; snap = false; cabin.group.visible = false; }
     // a plan view for checking the layout (window.__driveTop = true)
     if ((window as any).__driveTop) { const e = R.pts[R.pts.length - 1]; pos = [e.x + 0.01, 38, e.z]; look = [e.x, 0, e.z]; fov = 60; snap = true; }
-    const k = !camInit || snap ? 1 : Math.min(1, dt * (fcam ? fcam.k : 6));
-    camPos.lerp(new THREE.Vector3(...pos), k); camLook.lerp(new THREE.Vector3(...look), !camInit || snap ? 1 : Math.min(1, dt * (fcam ? fcam.k * 1.5 : 9)));
+    // the chase camera does its own easing: only a change of camera is eased here (half a second), then it is exact
+    const mode = own ? `own-${freeCam}` : fcam ? "foot" : cam;
+    if (mode !== camMode) { camEase = camMode === "cabin" || snap ? 1 : 0; camMode = mode; }
+    camEase = Math.min(1, camEase + dt / 0.5);
+    const e2 = own ? (camEase >= 1 ? 1 : Math.min(1, dt * (5 + 45 * camEase))) : 0;
+    const k = !camInit || snap ? 1 : own ? e2 : Math.min(1, dt * (fcam ? fcam.k : 6));
+    camPos.lerp(new THREE.Vector3(...pos), k); camLook.lerp(new THREE.Vector3(...look), !camInit || snap ? 1 : own ? e2 : Math.min(1, dt * (fcam ? fcam.k * 1.5 : 9)));
     if (!camInit) { camPos.set(pos[0], pos[1], pos[2]); camLook.set(look[0], look[1], look[2]); camInit = true; }
     camera.position.copy(camPos); camera.lookAt(camLook);
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = snap ? fov : camera.fov + (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     if (realShadow) { const sp = fcam ? new THREE.Vector3(me().x, 0, me().z) : carP; sun.position.set(sp.x - 40, 55, sp.z + 30); sun.target.position.copy(sp); }
+    skyline?.follow(camera.position);
+    if (fx) { camera.updateMatrixWorld(); fx.draw(camera); }
     evSet.update(S, camera);
     nb?.update(camera);
     cabin.phone(S.callState === "ringing" ? (Math.floor(S.t * 2.5) % 2 ? 1 : 0.55) : S.callState === "answered" ? 0.8 : 0.08, S.call?.caller ?? "");
@@ -921,7 +970,12 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     // (free driving's headless check runs the clock faster: software 3D draws a few frames a second)
     sim(fc ? dt * ((window as any).__driveRate || 1) : dt);
     draw(dt);
-    snd?.update(driveFrame(S, fc ? freeGo > 0.3 : holding, liveCam(S)), dt);
+    {
+      const f = driveFrame(S, fc ? freeGo > 0.3 : holding, liveCam(S));
+      // free driving: the tyres are heard when the tail is out or the brakes are hard on, and a kerb thumps
+      if (fc) { f.lat = Math.max(fc.slide * 5.5, freeGo < -0.6 && fc.v > 6 ? 3 : 0); f.kerb = bumped; bumped = 0; }
+      snd?.update(f, dt);
+    }
     frames++;
     if (now - fpsT > 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
   });
@@ -1009,7 +1063,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       ro.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       delete (window as any).__drive;
-      nb?.dispose();
+      nb?.dispose(); fx?.dispose();
       release(scene);
     },
   };
@@ -1101,7 +1155,7 @@ function asphaltCanvas(): HTMLCanvasElement {
   for (const x of [64, 192]) { const gr = g.createLinearGradient(x - 30, 0, x + 30, 0); gr.addColorStop(0, "rgba(30,30,32,0)"); gr.addColorStop(0.5, "rgba(30,30,32,0.22)"); gr.addColorStop(1, "rgba(30,30,32,0)"); g.fillStyle = gr; g.fillRect(x - 30, 0, 60, 512); }
   g.fillStyle = "#e9e7df";
   g.fillRect(28, 0, 5, 512); g.fillRect(223, 0, 5, 512);   // edge lines
-  for (let y = 0; y < 512; y += 128) g.fillRect(125, y, 6, 64); // centre dashes
+  for (let y = 0; y < 512; y += 256) g.fillRect(125, y, 6, 128); // centre dashes: 2 m on, 2 m off (shorter ones run together at speed)
   // the clean column at the far left (u 0..0.08): plain asphalt for junctions and the car park
   g.fillStyle = "#56585c"; g.fillRect(0, 0, 20, 512);
   return c;
