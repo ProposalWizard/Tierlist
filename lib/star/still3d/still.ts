@@ -13,7 +13,7 @@ import type { CareerState } from "../types";
 import { youLook, type YouLook } from "../youPicture/look";
 import type { Stage } from "../menu/career/look";
 import { YOU_BOX } from "../menu/career/box";
-import { STILL_FRAME, type StillPose } from "./format";
+import { STILL_FRAME, SUIT_HEADS, waistUp, type StillPose } from "./format";
 import { paintStill, type StillWear } from "./paint";
 
 /** A part of a pose's picture, in its own dots. */
@@ -24,6 +24,7 @@ const HEADS: readonly ToonHead[] = [...TOON_PLAYER_HEADS, ...TOON_OLDER_HEADS];
 /** The head whose pictures he gets: his own when it is one that was drawn. */
 export function stillHead(head: ToonHead, pose: StillPose): ToonHead {
   const h = allowedHead(head);
+  if (pose === "suit") return SUIT_HEADS.includes(h) ? h : "h6";
   return HEADS.includes(h) && (pose === "bust" || TOON_PLAYER_HEADS.includes(h)) ? h : "h10";
 }
 
@@ -48,9 +49,11 @@ export function stillOfYou(l: YouLook, pose: StillPose, o: Pick<StillAsk, "cut" 
 }
 /** You from behind on the main menu, where the moving 3D man would be (components/star/menu/career/YouStanding.tsx). */
 export const stillOnMenu = (l: YouLook): StillAsk => stillOfYou(l, "back", { place: l.ground });
-/** A man on a card. Null for one in a suit (no pictures of those yet). */
-export function stillOfLook(l: HeadshotLook, frame: HeadshotFrame = "head"): StillAsk | null {
-  if (l.suit) return null;
+/** The legends' place stands him to the left of the ball he lifts (box.ts YOU_ASIDE). The picture has no ball: back to the middle. */
+const LEG_OVER = 0.11;
+/** A man on a card, in his kit or his suit. */
+export function stillOfLook(l: HeadshotLook, frame: HeadshotFrame = "head"): StillAsk {
+  if (l.suit) return { head: stillHead(l.head, "suit"), body: l.body, pose: "suit", cut: BUST_CUT[frame], wear: { skin: l.skin, hair: l.hair, shaven: Number(l.cut?.split(",")[1] ?? 0) >= 0.5, shirt: l.suit.coat, trim: l.suit.shirt, shorts: l.suit.trousers, socks: l.suit.tie } };
   return { head: stillHead(l.head, "bust"), body: l.body, pose: "bust", cut: BUST_CUT[frame], wear: { skin: l.skin, hair: l.hair, shaven: Number(l.cut?.split(",")[1] ?? 0) >= 0.5, shirt: l.shirt, trim: l.trim, shorts: l.shorts } };
 }
 
@@ -96,14 +99,14 @@ export async function stillUrl(a: StillAsk): Promise<string | null> {
 /** His build (drawn slim: a build is a scale of the whole man, feet on the ground), his ground and ball, and the part of the picture asked for. */
 function built(c: HTMLCanvasElement, a: StillAsk, ball: HTMLImageElement | null): HTMLCanvasElement {
   const cut = a.cut ?? { x: 0, y: 0, ...STILL_FRAME[a.pose] }, k = TOON_BUILD_SCALE[a.body] ?? TOON_BUILD_SCALE.c1, sx = k[0] / TOON_BUILD_SCALE.c1[0];
-  const sy = a.pose === "bust" ? 1 : k[1] / TOON_BUILD_SCALE.c1[1]; // (a card is framed on his own head: it does not see how tall he is)
+  const sy = waistUp(a.pose) ? 1 : k[1] / TOON_BUILD_SCALE.c1[1]; // (a card is framed on his own head: it does not see how tall he is)
   if (sx === 1 && sy === 1 && !a.place && !a.cut && !a.ground && !ball) return c;
   const out = document.createElement("canvas"); out.width = cut.w; out.height = cut.h;
   const g = out.getContext("2d")!, B = BALL_AT;
   g.imageSmoothingQuality = "high";
   if (a.pose === "back") { // (the menu's frame for that place: the last one is taller, with room for the ball he lifts there)
     g.resetTransform(); if (a.place) out.height = Math.round((c.height * (1 - YOU_BOX[a.place][1])) / 0.9);
-    g.imageSmoothingQuality = "high"; g.translate(c.width / 2, out.height - c.height + BACK_FEET_Y); g.scale(sx, sy); g.drawImage(c, -c.width / 2, -BACK_FEET_Y);
+    g.imageSmoothingQuality = "high"; g.translate(c.width * (a.place === "leg" ? 0.5 + LEG_OVER : 0.5), out.height - c.height + BACK_FEET_Y); g.scale(sx, sy); g.drawImage(c, -c.width / 2, -BACK_FEET_Y);
     if (a.place) inPlace(out, a.place);
     return out;
   }

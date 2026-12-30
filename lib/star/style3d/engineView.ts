@@ -43,7 +43,7 @@ import { cullWhole } from "../three3d/cullPeople";
 import { eyeBall, eyeCam, eyeClear, eyeFade, EDGE } from "./eyeView";
 import { fadeMan } from "./fadeMan";
 import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
-import { smallBodies } from "../world3d/farBodies";
+import { smallBodies, MATCH_FIT } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { makeRealBall } from "../three3d/realBall";
 import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, poseFingers, fingersDeg, mixFingers, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
@@ -776,7 +776,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
   /** A man who is small in the picture draws fewer triangles (world3d/farBodies.ts smallBodies; ?farbodies=0: never). */
-  const lightSmall = (p: Person3D) => { if (homeMen) smallBodies(THREE, p.root, { under: SMALL_MEN.coarseUnderPx, cellOfHeight: SMALL_MEN.coarseCells }); };
+  const lightSmall = (p: Person3D) => { if (homeMen) smallBodies(THREE, p.root, { under: SMALL_MEN.coarseUnderPx, fit: MATCH_FIT }); };
   const spareBins = new Map<string, Person3D[]>();
   const bin = (h?: ToonHead) => { const k = h ?? "-"; let l = spareBins.get(k); if (!l) { l = []; spareBins.set(k, l); } return l; };
   const spares = { push: (p: Person3D) => bin(p.toonHead).push(p), pop: () => Array.from(spareBins.values()).find((l) => l.length)?.pop() };

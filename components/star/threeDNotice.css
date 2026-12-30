@@ -3,7 +3,8 @@
 .td-set { margin-bottom: 14px; }
 .td-box { pointer-events: auto; width: 100%; max-width: 428px; max-height: 60vh; overflow-y: auto; border-radius: 14px; padding: 2px 4px 2px 14px; color: #fff; text-align: left; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: rgba(12,16,24,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.td-set .td-box { max-width: none; }
+.td-set .td-box { max-width: none; border-radius: 18px; padding: 4px 6px 4px 16px; background: var(--panel, rgba(12,16,24,.72)); box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.16)), 0 14px 30px -18px #000; -webkit-backdrop-filter: none; backdrop-filter: none; } /* (the page's own card) */
+.td-set .td-words, .td-set .td-fix { font-size: 15px; }
 .td-row { display: flex; align-items: center; gap: 4px; }
 .td-words { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.25; }
 .td-box .td-fix { flex-shrink: 0; min-height: 44px; padding: 0 10px; border: 0; cursor: pointer; font-size: 13px; font-weight: 800; color: #ffd873; background: none; }

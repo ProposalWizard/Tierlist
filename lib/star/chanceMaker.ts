@@ -74,6 +74,8 @@ import { finishServedFrame } from "./goalFrame";
 import { CX, PITCH_W } from "./pitch";
 import { mulberry32 } from "./season";
 import { serveRealMoment } from "./fhr/realMomentHighlights";
+import { drawingBrings, giveBall, pickBall } from "./style3d/ballTypes";
+import type { MatchScenario } from "./scenarios";
 
 // ─────────────────────────────────────────────────────────────────────────
 //  THE ONE DIAL
@@ -447,14 +449,14 @@ const DEFAULT_CAMERA = { centerX: CX, centerY: 17, viewHeight: 42, facing: "up" 
 export type DrawnShape = AuthoredShape & { mirrored: boolean };
 
 export function drawingShape(
-  kind: string, rng: () => number, stableKey?: number, salt = 0, side?: -1 | 1,
+  kind: string, rng: () => number, stableKey?: number, salt = 0, side?: -1 | 1, only?: (ms: MatchScenario) => boolean,
 ): DrawnShape | null {
   const set = ruleSetFor(kind);
   if (!set || set.n < MIN_SAMPLES_FOR_INVARIANT) return null;
   const pool = playPool(kind);
   const bad = new Set(outliersOf(set).map((o) => o.id));
-  const clean = pool.filter((s) => !bad.has(s.id));
-  const from = clean.length ? clean : pool;
+  const clean = pool.filter((s) => !bad.has(s.id)), some = only ? clean.filter(only) : [];
+  const from = some.length ? some : clean.length ? clean : pool;
   // `salt` (visitSalt) only turns the starting drawing; the same one rng() is drawn.
   const start = stableKey === undefined ? (Math.floor(rng() * from.length) + salt) % from.length : stableIndex(from.map((s) => s.id), stableKey);
   for (let i = 0; i < from.length; i++) {
@@ -589,6 +591,8 @@ export interface MakeChanceOptions {
   /** A move carrying on (source "chain"): the match's deal rules, as the last
    *  request had them (play style, kinds not open yet). */
   deal?: DealRules;
+  /** A header or a first-time hit: which ball comes, by division (style3d/ballTypes.ts BALL_MIX). `u` 0..1 picks it, so the match's own random numbers are untouched. Absent: a cross, as before. */
+  airBall?: { column: number; u: number };
 }
 
 export interface MadeChance {
@@ -746,6 +750,7 @@ export function makeChance(o: MakeChanceOptions): MadeChance {
 
   // ── 3. A drawn kind, rebuilt until clean and fresh ──
   const rule = memoryRule(kind);
+  const airBall = o.airBall ? pickBall(kind, o.airBall.column, o.airBall.u) : null;
   let best: { sc: Scenario; shape: AuthoredShape; faults: string[]; gap: number; how: "drawing"; separated: number } | null = null;
   let faultRebuilds = 0, memoryRebuilds = 0;
   for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
@@ -758,7 +763,7 @@ export function makeChance(o: MakeChanceOptions): MadeChance {
     }
     const how = "drawing" as const;
     let own: string[] = [];
-    const shape = drawingShape(kind, rng, attempt === 0 ? o.stableKey : undefined, saltFor(o), side);
+    const shape = drawingShape(kind, rng, attempt === 0 ? o.stableKey : undefined, saltFor(o), side, airBall ? (ms) => drawingBrings(ms, airBall) : undefined);
     if (shape) own = drawingOwnFaults(kind, shape.sourceId, shape.mirrored);
     if (!shape) break;
     // The drawing is the team; the keeper stands, and leans, where drawn.
@@ -767,6 +772,7 @@ export function makeChance(o: MakeChanceOptions): MadeChance {
     const separated = separateBodies(sc);
     // Only what the serving ADDED counts against it (see drawingOwnFaults).
     const faults = servedFaults(sc).filter((f) => !own.includes(f));
+    if (airBall && !giveBall(sc, airBall, o.airBall!.column / 4)) faults.push("the ball cannot come this way");
     const gap = o.memory ? o.memory.nearest(pictureOf(sc), rule.n) : Infinity;
     const fresh = gap >= rule.within;
     // Best so far: fewest faults, then fresh over familiar, then furthest

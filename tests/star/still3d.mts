@@ -3,7 +3,7 @@
  * pictures are all there and small, any player gets his own, and every place that stands in for the 3D man uses them.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { numFile, PARTS, partCode, partOf, patternFile, STILL_PATTERNS, STILL_POSES, stillFile, STILL_FRAME } from "../../lib/star/still3d/format";
+import { numFile, PARTS, partCode, partOf, patternFile, STILL_PATTERNS, STILL_POSES, stillFile, STILL_FRAME, SUIT_HEADS, waistUp } from "../../lib/star/still3d/format";
 import { aces, linearOf, skinGain, toScreen } from "../../lib/star/still3d/tone";
 import { BUST_CUT, stillHead, stillKey, stillOf, stillOfLook, stillOnMenu } from "../../lib/star/still3d/still";
 import { KICK_STILL, kickStillFile, placeKickStill } from "../../lib/star/still3d/kick";
@@ -22,8 +22,8 @@ const size = (f: string) => (existsSync(at("public" + f)) ? statSync(at("public"
 
 // ── every head has its pictures, and one man is a small download ──
 for (const head of [...TOON_PLAYER_HEADS, ...TOON_OLDER_HEADS]) for (const pose of STILL_POSES) {
-  if (pose !== "bust" && !TOON_PLAYER_HEADS.includes(head)) continue;
-  const files = [...(["dark", "fair"] as const).flatMap((hair) => (head === "h21" && hair === "fair" ? [] : [false, true].flatMap((shaven) => (["l", "c", "p"] as const).map((f) => stillFile(head, pose, f, hair, shaven))))), ...(pose === "bust" ? [] : [numFile(head, pose)]), ...STILL_PATTERNS.map((k) => patternFile(head, pose, k))];
+  if (pose === "suit" ? !SUIT_HEADS.includes(head) : pose !== "bust" && !TOON_PLAYER_HEADS.includes(head)) continue;
+  const files = [...(["dark", "fair"] as const).flatMap((hair) => (pose === "bust" && head === "h21" && hair === "fair" ? [] : [false, true].flatMap((shaven) => (["l", "c", "p"] as const).map((f) => stillFile(head, pose, f, hair, shaven))))), ...(waistUp(pose) ? [] : [numFile(head, pose)]), ...(pose === "suit" ? [] : STILL_PATTERNS.map((k) => patternFile(head, pose, k)))];
   for (const f of files) check(size(f) > 0, `${f}: missing (node scripts/still3d/bake.mjs --missing)`);
   check(files.filter((f) => !/fair|shaven/.test(f)).filter((f, i, a) => a.indexOf(f) === i).reduce((t, f) => t + size(f), 0) < 90_000, `${head} ${pose}: over 90 KB`);
 }
@@ -55,7 +55,7 @@ PARTS.forEach((_, i) => { for (const off of [-3, 0, 3]) check(partOf(partCode(i)
   check(!!a && a.wear.shirt !== a.wear.trim, "in his club's colours");
   check(stillKey(a!) !== stillKey({ ...a!, wear: { ...a!.wear, hair: "#d7b26a" } }), "new hair colour, new picture");
   const man = headshotLookFor({ id: "Leeds United|A Man", kit: { shirt: "#ffffff", trim: "#1d428a" } });
-  check(stillOfLook(man)?.pose === "bust" && stillOfLook({ ...man, suit: { coat: "#111", trousers: "#111", shirt: "#fff", tie: "#a00" } }) === null, "a man on a card; one in a suit has none");
+  check(stillOfLook(man)?.pose === "bust" && stillOfLook({ ...man, suit: { coat: "#111", trousers: "#111", shirt: "#fff", tie: "#a00" } }) .pose === "suit", "a man on a card, and one in a suit");
   check(BUST_CUT.head.w < BUST_CUT.card.w && BUST_CUT.card.w < BUST_CUT.talk.w, "a chip is closer in than a card");
 }
 // ── the kick screen's ball is on the picture's ball, whole, on any screen ──

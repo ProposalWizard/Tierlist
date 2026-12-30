@@ -18,7 +18,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, poseRest, toonHe
 import { people3dLook } from "../look3d";
 import { withMeshopt } from "../three3d/meshopt";
 import { toonSkinFor, toonHairFor } from "../style3d/toon/bodies";
-import { farBodies, type FarBodies } from "../world3d/farBodies";
+import { farBodies, FAR_FIT, type FarBodies } from "../world3d/farBodies";
 import { attachToPerson, type Attached } from "../style3d/fit/attach";
 import { buildHelmet, helmetPress } from "../style3d/fit/rigid";
 import { accessoryInk, accessoryInkMaterial, accessoryMaterial } from "../style3d/toon/accessories";
@@ -173,7 +173,7 @@ export async function loadKartCrew(T: any, drivers: Driver[], o: { outline: numb
       if (typeof window !== "undefined") (window as any).__kartMade = made; // read by scripts/people-options.mjs eval (checks)
       return p.root;
     },
-    far(where, farM) { return farBodies(T, made.map(({ d, p }) => ({ root: p.root, where: () => where(d) })), { far: farM, cellOfHeight: 32 }); },
+    far(where, farM) { return farBodies(T, made.map(({ d, p }) => ({ root: p.root, where: () => where(d) })), { far: farM, fit: FAR_FIT.medium }); },
     dispose() { mats.forEach((m) => m.dispose?.()); for (const { p } of made) p.mixer.stopAllAction(); },
   };
 }

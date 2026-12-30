@@ -422,8 +422,8 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
       </div>}
 
       {status === "loading" && <div style={{ position: "absolute", inset: 0, background: "#1a1612" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />}
-      {status === "error" && <StillPlace id="house" career={career} picture="house" title="Your house" onBack={onBack} backLabel={backLabel ?? "Back"} embedded
-        doors={[...(onSleep ? [{ id: "sleep", label: slept ? "Morning. Slept well" : "Go to bed", go: slept ? undefined : () => { onSleep(); setSlept(true); } }] : []), ...(onDoor ? [{ id: "garden", label: "Garden", go: onDoor }] : [])]}
+      {status === "error" && <StillPlace id="house" career={career} picture="house" title="Your house" onBack={onBack} backLabel={backLabel ?? "Back"} embedded="inside"
+        doors={open ? [] : [...(["wardrobe", "cabinet"] as const).map((id) => ({ id, label: id === "wardrobe" ? "Wardrobe" : "Trophies", go: () => { setNear(id); setDismissed(null); } })), ...(onSleep ? [{ id: "sleep", label: slept ? "Morning. Slept well" : "Go to bed", go: slept ? undefined : () => { onSleep(); setSlept(true); } }] : []), ...(onDoor ? [{ id: "garden", label: "Garden", go: onDoor }] : [])]}
         onReload={() => { void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); healReset(heal.current);  setStatus("loading"); setRestarts(0); setRetry((n) => n + 1); }); }} />}
 
       {/* the loading screen: a still of home (components/star/loading). Not while the
@@ -453,7 +453,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
       )}
 
       {open && chrome && (
-        <div style={card} data-home3d-card={open}>
+        <div style={{ ...card, zIndex: 6 }} data-home3d-card={open}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: "0.08em", textTransform: "uppercase", color: MUTED }}>
               {open === "wardrobe" ? "Wardrobe" : open === "cabinet" ? "Trophy cabinet" : "Your cars"}
