@@ -5,7 +5,7 @@
  * cover waits for it (art.ts `hung`). Every copy of a thing shares one shape, and shapes are never thrown away, so
  * nothing has to be sent to the graphics chip twice.
  */
-import * as THREE from "three";
+import * as THREE from "three"; import { neat } from "./clean";
 
 interface Pack { ready: boolean; tries: number; t: number; parts: Map<string, THREE.BufferGeometry> }
 const packs = new Map<string, Pack>();
@@ -30,8 +30,8 @@ async function fill(p: Pack, buf: ArrayBuffer) {
 const LIN = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2));
 function part(p: Pack, name: string) { let g = p.parts.get(name); if (!g) { g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(9, 3)); g.setAttribute("normal", new THREE.BufferAttribute(new Int8Array(12), 4, true)); g.setAttribute("color", new THREE.Float32BufferAttribute(9, 3)); g.setIndex([0, 1, 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1); g.name = name; g.dispose = () => {}; p.parts.set(name, g); } return g; }
 /** Small where the browser can unpack it (all since 2023), plain otherwise. */
-/** Has a file waiting on the phone before it is asked for (it is not unpacked until then, so nothing stutters). */ export const soon = (file: string) => { if (!packs.has(file) && typeof DecompressionStream !== "undefined") void fetch(`/mb/art/${file}.gz.bin?v=${MADE}`, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0); };
-async function get(file: string) { const url = `/mb/art/${file}`; if (typeof DecompressionStream !== "undefined") { const r = await fetch(`${url}.gz.bin?v=${MADE}`); if (!r.ok || !r.body) throw new Error(String(r.status)); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); } const r = await fetch(`${url}.bin?v=${MADE}`); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }
+/** Has a file waiting on the phone before it is asked for (it is not unpacked until then, so nothing stutters). */ export const soon = (f: string) => { const file = neat(f); if (!packs.has(file) && typeof DecompressionStream !== "undefined") void fetch(`/mb/art/${file}.gz.bin?v=${MADE}`, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0); };
+async function get(f: string) { const file = neat(f), url = `/mb/art/${file}`; if (typeof DecompressionStream !== "undefined") { const r = await fetch(`${url}.gz.bin?v=${MADE}`); if (!r.ok || !r.body) throw new Error(String(r.status)); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); } const r = await fetch(`${url}.bin?v=${MADE}`); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }
 function pack(file: string) {
   let p = packs.get(file); if (p) return p; const q: Pack = (p = { ready: false, tries: 0, t: performance.now(), parts: new Map() }); packs.set(file, q); if (typeof window === "undefined") return q;
   const go = () => { get(file).then((b) => fill(q, b)).catch(() => { if (++q.tries < 12) setTimeout(go, Math.min(4000, 300 * q.tries)); }); }; go(); return q;

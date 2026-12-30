@@ -1,7 +1,7 @@
 """World 2, Ember Mountain: its own creatures and what grows on the map. python ember.py ../../../public/mb/art/ember
 Each creature moves like the one it stands in for (cast.ts), so its parts have the same names."""
 import sys; import foes; from foes import *; FINE[0] = 0.62
-def crackle(p, f=2.4, s=2, w=0.075): return smooth(w, 0.0, np.abs(fuzz(p, f, 3, s)))
+def crackle(p, f=2.4, s=2, w=0.075): return smooth(w, 0.0, np.abs(rough(p, f, 3, s)))
 def rock(p, n, s=0.0, c=("#241d36", "#8d7fae")): return mix(c[0], c[1], np.clip(0.2 + 0.5 * n[:, 1] + 0.4 * fuzz(p, 4, 3, int(s)), 0, 1))
 def lava(p, n, k, c=("#241d36", "#8d7fae"), h=("#ff5210", "#ffe26a")): return mix(rock(p, n, 0.0, c), mix(*h, smooth(0.3, 1.0, k)), smooth(0.12, 0.5, k))
 # Violet rock on violet ground could not be seen (Mikey's playtest, 29 Dec 2026). Each creature has one strong colour the place does not have.

@@ -6,7 +6,7 @@ import sys; import foes; from foes import *; FINE[0] = 0.7
 _path = path
 def path(P, r, *a, **k): return _path(P, (r, r) if isinstance(r, float) else r, *a, **k)
 def lit(a, b, k=0.4, w=0.3, q=0.0, f=2.0): return lambda p, n: mix(a, b, np.clip(0.4 + k * n[:, 1] + w * n[:, 2] + (q * fuzz(p, f, 3) if q else 0), 0, 1))
-def crack(p, f=2.6, s=5, w=0.05): return smooth(w, 0.0, np.abs(fuzz(p, f, 3, s)))
+def crack(p, f=2.6, s=5, w=0.05): return smooth(w, 0.0, np.abs(rough(p, f, 3, s)))
 G = (-0.6, -0.6, -0.95), (0.6, 0.6, 0.95); CR = (-0.65, 0.05, -0.95), (0.65, 1.1, 0.95); H = (-0.75, -0.75, -0.45), (0.75, 0.75, 0.55)
 def hub(col, dots, star=False):
     f = turned([(0, -0.28), (0.5, -0.28), (0.56, -0.2), (0.56, 0.2), (0.5, 0.28), (0, 0.28)], (0, 0, 0), turn(-PI / 2, 0, 0)); sculpt("hub", f, *H, col, 1500, 90, 0.7)

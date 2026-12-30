@@ -46,6 +46,7 @@ export const TEAM_GAMES: { name: string; href: string; art: string }[] = [
   { name: "Unsaveable", href: "/unsaveable", art: "/home/thumbs/unsaveable.webp" },
   { name: "Read the Game", href: "/read-the-game", art: "/home/thumbs/readthegame.webp" },
   { name: "Mind the Window", href: "/mind-the-window", art: "/home/thumbs/mindthewindow.webp" },
+  { name: "Stadium Royale", href: "/stadium-royale", art: "/home/thumbs/stadiumroyale.webp" },
   { name: "Gaffers", href: "/gaffers", art: "/home/thumbs/gaffers.webp" },
   { name: "Mo and Barry", href: "/mb", art: "/home/thumbs/mossbramble.webp" },
 ];

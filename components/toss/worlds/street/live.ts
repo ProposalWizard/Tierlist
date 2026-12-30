@@ -20,6 +20,9 @@ export function bulb(u: Uniforms, power: number, def = ""): T.ShaderMaterial {
 #ifdef LAMP
   on = lampOn(vP);
 #endif
+#ifdef HOOK
+  on = clamp(uHook.w, .03, 1.);
+#endif
 #ifdef BED
   on = uBed;
 #endif
