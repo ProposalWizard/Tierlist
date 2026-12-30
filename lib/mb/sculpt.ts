@@ -9,7 +9,7 @@ import * as THREE from "three"; import { neat } from "./clean";
 
 interface Pack { ready: boolean; tries: number; t: number; parts: Map<string, THREE.BufferGeometry> }
 const packs = new Map<string, Pack>();
-/** Changes when the shapes are made again, so nobody keeps an old file. */ const MADE = 8;
+/** Changes when the shapes are made again, so nobody keeps an old file. */ const MADE = 9;
 const V = 12;
 /** Lets the page draw and listen, then carries on (a timer would wait at least 4 ms each time). */
 const breath = () => new Promise<void>((go) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); });
