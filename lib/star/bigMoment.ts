@@ -2,8 +2,8 @@
  * BIG MOMENTS — Leo's tonight plan, part 5 (22 Oct 2026, approved, choice 5a).
  *
  * "85th minute, level or one down, a chance falls to you. The game makes you
- * feel it." Before the chance: a BIG MOMENT banner, the crowd rises, a
- * heartbeat under the sound. If you score: the last half-second of the shot in
+ * feel it." Before the chance: the crowd rises, a heartbeat under the sound
+ * (no banner: Leo, 25 Oct). On for every player since card M51 (Dec 2026). If you score: the last half-second of the shot in
  * slow motion, a huge roar, the late commentary call and the turning-point
  * music. If you miss: a groan; nothing else changes.
  *

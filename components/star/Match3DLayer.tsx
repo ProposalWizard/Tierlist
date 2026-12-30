@@ -38,16 +38,20 @@
  * (engineView to2dClient), and a pull is still measured against its width, so a kick is exactly as hard. An upright
  * phone keeps its layout. Without 3D (2D chosen, or lost) the page is the column it always was.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
+import type { MatchPlace } from "@/lib/star/style3d/real/bigMatch";
+import { realLooksReady } from "@/lib/star/realLooks";
 import type { EngineView } from "@/lib/star/style3d/engineView";
 import { resolveStyle } from "@/lib/star/style3d/styles";
 import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
+import { PcMatchTap } from "@/lib/star/pcMatch";
 import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/matchView3d";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
+import { settingsLook } from "@/lib/star/settings/look";
+import { lazyScreen } from "@/lib/star/lazyScreen";
 import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
-import FhrSwitchRow from "./FhrSwitchRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
 import { mssFlags, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
@@ -85,7 +89,6 @@ const STAGE_CSS = `
 [data-match-stage] [data-td-dribble] p{max-width:460px;margin-inline:auto}
 [data-match-stage] [data-contact-screen]{max-width:min(384px,calc((100vh - var(--bar)) * 1.02))}
 [data-match-stage] [data-match-feed]{max-width:480px;overflow:hidden;border-radius:14px 14px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 100vmax rgba(3,8,14,.6)}
-[data-match-stage] [data-match-captain]{position:fixed;left:0;right:0;bottom:8px;z-index:10;width:min(440px,92vw);margin:0 auto;background:rgba(24,16,4,.78);pointer-events:none}
 [data-match-stage] [data-cam-lock]{top:calc(var(--bar) + 6px)!important}
 [data-match-stage] ${LINES}{text-wrap:balance}
 @media (min-width:800px),(orientation:landscape){
@@ -115,7 +118,7 @@ function useWideWindow(want: boolean): boolean {
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false, ground, wide = false }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground, place, people, wide = false }: { children: ReactNode; /** Squad ids of who is likely to be seen, your team first (createEngineView `people`). */ people?: readonly string[]; /** How big the ground is, how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
   const on = useMatchView3d() === "on";
   const wideWindow = useWideWindow(wide);
   const ev = useRef<EngineView | null>(null);
@@ -124,6 +127,10 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   todRef.current = tod;
   const groundRef = useRef(ground);
   groundRef.current = ground;
+  const placeRef = useRef(place);
+  placeRef.current = place;
+  const whoRef = useRef(people);
+  whoRef.current = people;
   const box = useRef<{ wrap: HTMLDivElement; canvas: HTMLCanvasElement } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "off" | "lost">("idle");
   const statusRef = useRef(status);
@@ -165,8 +172,8 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       autoLeft.current--;
       rebuildRef.current?.();
     };
-    void import("@/lib/star/style3d/engineView").then(({ createEngineView }) =>
-      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, onContextLost, onContextRestored }))
+    void Promise.all([import("@/lib/star/style3d/engineView"), realLooksReady()]).then(([{ createEngineView }]) =>
+      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, people: whoRef.current, onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }
         ev.current = v;
@@ -216,7 +223,12 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     return () => clearTimeout(t);
   }, [on, status]);
 
+  // M3: the whole-pitch map beside the match on a computer reads the same frames.
+  const pcTap = useContext(PcMatchTap);
+  const pc = useRef(pcTap);
+  pc.current = pcTap;
   const onFrame = useCallback((f: EngineFrame) => {
+    pc.current?.onFrame(f);
     const v = ev.current;
     // a shot in the air (quick, and going at the goal): only that plays at SHOT_RATE, never a pass
     const b = f.ball;
@@ -324,6 +336,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightSlow, celebrate, pressSlow, hitStop]);
 
   const stage = wideWindow && on && status === "ready";
+  useEffect(() => { pcTap?.setCorner(stage); }, [pcTap, stage]);
   const rootEl = useRef<HTMLDivElement>(null);
   // the camera is set for the glass below the score line (STAGE_CSS --bar); in the corners the score leaves the top middle, where the goal is, free
   useEffect(() => {
@@ -352,9 +365,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   );
 }
 
+const SettingsHome = lazyScreen(() => import("./settings/SettingsHome"));
 /** This phone's Settings over the held match: sound, then the Look groups. */
 function MatchSettings({ onClose }: { onClose: () => void }) {
   const sfxNow = useSfxOn();
+  // the new Settings, once a look is picked (card C4, lib/star/settings/look.ts)
+  const [look] = useState(settingsLook);
+  if (look) return <SettingsHome look={look} place="match" career={null} account={{ kind: "asking" }} onBack={onClose} />;
   return (
     <div data-match-settings-sheet className="fixed inset-0 z-[80] flex flex-col bg-gray-950/95 backdrop-blur-sm">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
@@ -368,8 +385,6 @@ function MatchSettings({ onClose }: { onClose: () => void }) {
           <div className="text-[12px] font-bold text-white/85">The match is paused.</div>
           <SetCard tone={GLOW} className="px-3 py-1">
             <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const v = !sfxNow; setSfxOn(v); if (v) sfx("ui-confirm"); }} />
-            {/* Harry, 20 Oct 2026: "inside of a game, I can press settings … and turn on full highlights rebuild". From the next chance. */}
-            <div className="border-b border-white/10 py-2.5"><FhrSwitchRow /></div>
             <div className="py-2.5"><Quality3dRow when="Changes when you go back to the match." /></div>
           </SetCard>
           <SettingsGroups glow={GLOW} inMatch />

@@ -289,7 +289,8 @@ export function withoutPlayersElsewhere(fresh: LeagueSquad[], world: LeagueSquad
  * had made, the moment you signed for it.
  */
 export function addFullRoster(full: LeagueSquad, current: LeagueSquad | undefined, world: LeagueSquad[]): LeagueSquad {
-  if (!current) return withoutPlayersElsewhere([full], world)[0];
+  // Still on its made-up stand-ins (standInSquads.ts): the real register takes over, not joins them.
+  if (!current || (current.players.length > 0 && current.players.every(p => p.id.startsWith("gen:")))) return withoutPlayersElsewhere([full], world)[0];
   const known = new Set<string>();
   for (const s of world) for (const p of s.players) known.add(p.id);
   for (const p of current.players) known.add(p.id);

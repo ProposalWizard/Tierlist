@@ -41,6 +41,68 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
+- **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
+  anyway)."** Account and saves is the first and biggest thing in Settings: who you are, your careers, sign out.
+- (inferred, waiting for his pick of three looks) The first page fits one phone screen (360x640 too) and never
+  scrolls: account, four one-tap switches (sound, music, vibration, full screen), four groups (Match, Graphics, Your
+  player, Help). A group opens its own page; Back puts you where you were. One switch, one gold button, one quiet button.
+- (inferred, cards E4 and M36) A test switch or team tool is never on a player's page: they are on Team tools, seen by
+  testers and admins only. A new setting gets a line in `lib/star/settings/pages.ts`; the test fails without one.
+- (measured) Today: 37 rows for a player, 3,966 px with every group open (4.7 screens). New: 844 px, 9 things to tap, 26
+  rows kept, 11 test switches moved to Team tools, none deleted. (FACT-UI-064, `/star-settings-dev`)
+- (seen, my own fault) `justify-content: flex-end` on a page that can be taller than the screen hides its top for good:
+  push it down with a top margin of `auto`.
+
+### 29 Dec 2026 — the careers page: your own 3D player on every save (Harry)
+- **"your grounds but change the name and make it so it's your 3d character at that time in the save".** Where a career
+  is shown, show HIM: the real 3D player of that save (face, hair, age, kit, number), facing us, in front of the ground
+  he has reached. Never a stranger, never from behind when his face could show. A picture drawn once, not live 3D
+  (`components/star/YouPicture.tsx`, FACT-DAT-027). Title: "Choose your career".
+- (seen) He needs the light of the ground behind him: gold on a gold ground, cool under floodlights. The
+  number goes on the middle stripe of a striped shirt, or it is lost.
+
+### 28 Dec 2026 — story mode's level map (Harry)
+- **"nah the rest screen sucks we want that mini star soccer candy crush stuff."** Said of a dark page with an energy
+  bar and "Rest your legs / Work on your left". A page that asks you to pick a chore is dead. Between levels: a bright
+  winding map, numbered levels with stars, one big green Play (RUL-UI-020, `components/star/storyMode/LevelMap.tsx`).
+  Story mode only; the career keeps its own screens.
+
+### 28 Dec 2026 — saves: "my careers", never our plumbing (Harry)
+- **"In general D is confusing and looks bad - think it needs a big revamp."** Said of every Saves card: phone copy
+  against online copy, "not checked online", Backups, three warning bars and four button styles, in a panel at the
+  bottom of Settings.
+- (inferred; he picked the grounds look, above) Saves are the player's careers: one full page of cards with his
+  player, one tap plays. A career says Saved, Saving or Only on this phone, nothing else. Rare things sit behind
+  "...". Every rare message is one card: what happened, what is safe, one gold button; never over a match.
+  (FACT-DAT-027, `/star-careers-dev`)
+
+### 28 Dec 2026 — the content hub is an app on the phone and the PC (Harry)
+- **"can you make this a desktop app for me and would it still be internet connected? I want a phone and pc app."**
+  The same live site, installed: its own icon and window, always the newest version, nothing to download again.
+  "Get the app" is a line in the menu (behind More on a phone) and goes once this device has it; the window shows
+  this device first (one button, or three steps with the browser's own signs drawn in them) and beside it the other
+  one (a code for the phone's camera). Not built on purpose: a store app, a download, a badge on the icon.
+- (seen, my own fault, 8 minutes live) A bar's look was given to every button inside it, and the menu behind More
+  opens inside that bar: white words on white. **Paint a bar's own buttons only (`.bar > button`), and open every
+  menu in a picture before a bar's look changes.** Guard: `hub/tests/app.test.ts`.
+
+### 28 Dec 2026 — the content hub: one page for one job (Harry)
+- **"The plan section is rlly confusing rn - feel like we need a seperate ready to upload page just for read ymade
+  videos."** A list that mixes ideas, cuts to look at and finished videos is three lists. Each is a page of its own,
+  and a video moves to the next one by itself: **Plan** (ideas and what is being made), **Edits** (cuts to look at),
+  **Ready to upload** (finished videos, nothing else). Measured on the real list: the Plan went from 190 videos to 72.
+  A page that is for finished things shows nothing unfinished on it, also not greyed out.
+- **"We also need to make the frame.io page for edits too."** Watching, writing a note at a moment and saying yes are
+  one screen: on a phone the player, "Write a note at 0:07" and "Approve" all fit on the first screen (390x844), and
+  "2 of 4" with arrows goes to the next cut without going back to the list.
+- (inferred) A number in a menu stands on the page where the thing is done, not on the first page. Several of the same
+  in a "needs you" box become one line ("3 cuts to look at", See them), never three lines.
+- (inferred) A phone page that is a list says which ones it shows, in a heading with a count ("Being made 72").
+- (measured) Page heights, phone / computer: Ready to upload 1,379 / 1,005; Edits 1,266 / 950; Plan 6,165 / 4,166
+  before and 6,369 / 4,280 after (it draws the first screens of a list either way). Page errors: 0.
+  (hub/web/src/screens/ready, edits, plan; which video stands where: hub/shared/stand.ts)
+
 ### 25 Dec 2026 — the story's score card: the real place behind it (Harry)
 - **"b but make it better."** Picked the score card over holding a frozen picture between a story scene and its
   match. The card is a still of that very place, full screen, moving in slowly; the names, score and minute sit low
@@ -1039,3 +1101,12 @@ some drills be fully first person, over the shoulder, wider."
 - "There's a lot of bugginess in the walking around ... you can't even click to move anymore." Every walk-around
   place has a tap, the stick and the keys, and a tap anywhere on the picture walks you that way (never nothing).
   Prove it with `node scripts/star-sandbox/tap-to-move.mjs`, and read the "taps that walked you" column.
+
+## The match's look: Big match (Harry, 28 Dec 2026)
+
+"nah I prefered b I think" (B of four pictures: today, The Rec, Big match, Storybook), after "I don't like the current texture pack".
+- Rich natural green with stripes you can just see. Never neon, never olive, never television static in the grass.
+- Bright afternoons with hard sun shadows; lamp-lit grass under a dark blue night. Never gloomy (RUL-3D-014), never over-bright men.
+- Boards are calm: navy, small white names. Nothing behind the goal may shout louder than the goal.
+- Big clubs get full stands. A small club's ground looks small.
+- The ball is small and matt, and nothing lies across its front on the kick screen ("way to big", "extremely glossy").

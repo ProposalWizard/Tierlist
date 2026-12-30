@@ -4,7 +4,7 @@ player.glb, player-buzz.glb, player-long.glb, manager.glb, anims.glb
   The approved 3D characters (Oct 2026), generated with Higgsfield for
   Knowitball and made small by scripts/people3d/build_people3d.py.
 
-toon-p1.glb .. toon-p6.glb, toon-mgr.glb, toon-mgr2.glb (+ toon-h1..h6.webp, the Settings pictures)
+toon-p1.glb .. toon-p6.glb, toon-mgr.glb, toon-mgr2.glb
   "Style A" people (9 Oct 2026): six footballers and two managers in suits.
   Concept pictures made with Higgsfield's image model and turned into 3D
   with Higgsfield (Tripo H3.1 image to 3D) for Knowitball, rigged to the
@@ -15,3 +15,8 @@ toon-p1.glb .. toon-p6.glb, toon-mgr.glb, toon-mgr2.glb (+ toon-h1..h6.webp, the
   mgr2. Invented people: no real player's likeness, no real kit or brand.
   (The earlier C1-C3 bodies were replaced by these; their sources stay in
   tools/modeltest/c1..c3.)
+
+toon-h1.webp .. toon-h23.webp (the pictures you choose a head from)
+  Our own 3D heads, photographed by scripts/people3d/head-pictures.mjs.
+  (toon-h3.webp is left from the first concept pictures; that head is not
+  offered any more.)

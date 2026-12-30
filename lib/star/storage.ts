@@ -10,6 +10,7 @@ import { makeManager } from "./manager";
 import { allPoolManagers } from "./managerPool";
 import { assignSquadNumber } from "./recognition";
 import { generateSquad, clubNameSeed } from "./squadData";
+import { withoutOldStarNames } from "./oldStarNames";
 import { catchUpAwards, compactPotmHistory } from "./potm";
 import { toSavedForm, fromSavedForm } from "./squadSaveCodec";
 import { setActiveFoot } from "./kickFoot";
@@ -27,6 +28,7 @@ import {
 import { SLOT_CHECK_HEADER, type OnlineSlot } from "./onlineSlots";
 import { TEST_SLOT } from "./testCareerFlag";
 import { cleanText } from "./cleanText";
+import { appBackupOn } from "@/lib/app/signInState";
 
 const KEY = "star-career-v2";
 const OLD_KEY = "star-career-v1";
@@ -150,8 +152,26 @@ function claimLegacySave(scope: string): void {
  * gone the moment they were asked to sign in.
  */
 function claimAnonSave(scope: string): void {
-  if (scope === ANON_SCOPE) return;
+  if (scope === ANON_SCOPE || guestSavesMovedElsewhere) return;
   claimSave(scope, scoped(KEY, ANON_SCOPE), scoped(SAVED_AT_KEY, ANON_SCOPE), scoped(PHASE_KEY, ANON_SCOPE));
+}
+
+/**
+ * The game moves a guest's careers in itself (lib/guest/bringIn.ts): all of them, and only into a slot that is empty
+ * online too. It says so before it first reads the account's saves, so the older one-save claim above cannot get in first.
+ */
+let guestSavesMovedElsewhere = false;
+export function guestSavesAreMovedByTheGame(yes = true): void { guestSavesMovedElsewhere = yes; }
+
+/** Does this browser hold careers of somebody's account (not a guest's)? Read only. */
+export function accountSavesHere(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(`${KEY}::`) && accountOfScope(k.slice(KEY.length + 2)) !== ANON_SCOPE) return true;
+    }
+  } catch { /* storage blocked: none */ }
+  return false;
 }
 
 /**
@@ -311,13 +331,15 @@ function isQuotaError(e: unknown): boolean {
 }
 
 /** A signed-out save's scope is ANON_SCOPE, or one of its slots. */
-function isSignedInScope(scope: string): boolean {
-  return scope !== ANON_SCOPE && !scope.startsWith(`${ANON_SCOPE}#`);
+export function isSignedInScope(scope: string): boolean {
+  // The phone app keeps its careers under the signed-out scope for good, so it always
+  // opens them; signed in there (lib/app/signInState.ts), they go online too.
+  return appBackupOn() || scope !== ANON_SCOPE && !scope.startsWith(`${ANON_SCOPE}#`);
 }
 
 /**
  * Writes the save on this device. Returns false when it could not — and,
- * unlike before, says so: see SaveFailure and SaveFailedBanner. The saved-at
+ * unlike before, says so: see SaveFailure and careers/SaveMessages.tsx. The saved-at
  * stamp is only moved on success, so a failed write can never make an old
  * local copy look newer than the cloud.
  */
@@ -418,7 +440,7 @@ function openRaw(raw: string | null): CareerState | null {
 // says it will not open, and anything about to write in its slot moves it to
 // Backups first.
 
-/** The `why` written on a save that would not open, when it is moved to Backups. */
+/** The `why` written on a save that would not open, when it goes to Backups. */
 export const WHY_WONT_OPEN = "would not open";
 
 export interface UnopenedSave {
@@ -492,6 +514,23 @@ export function moveUnopenedToBackups(accountScope: string, slot: number, now = 
   return false;
 }
 
+/**
+ * The ONLINE copy of this slot will not open. The game plays on without it, and
+ * its next upload takes that place, so a copy is kept in Backups here first.
+ * The same one is kept once. False: this device would not store it.
+ */
+export function keepUnopenedOnline(accountScope: string, slot: number, saved: unknown, now = Date.now()): boolean {
+  const text = JSON.stringify(saved);
+  const have = listCareerBackups(accountScope);
+  if (have.some((b) => b.slot === slot && b.why === WHY_WONT_OPEN && JSON.stringify(b.career) === text)) return true;
+  const c = saved as { season?: unknown; player?: { firstName?: unknown; lastName?: unknown } };
+  return writeBackups(accountScope, [...have, {
+    id: `b-${now.toString(36)}-${randomId()}`, at: now, slot, why: WHY_WONT_OPEN,
+    playerName: [c.player?.firstName, c.player?.lastName].filter((x) => typeof x === "string" && x).join(" "),
+    season: typeof c.season === "number" ? c.season : 0, career: saved,
+  }], now);
+}
+
 export function loadCareer(scope: string): CareerState | null {
   claimOldSaves(scope);
   return loadCareerRaw(scope);
@@ -529,7 +568,7 @@ function isFirstSlot(scope: string): boolean {
  * naturally arrive anyway.
  */
 function backfill(c: CareerState): CareerState {
-  const out = { ...c };
+  const out = withoutOldStarNames(c);
   if (!out.manager) out.manager = makeManager(out, out.player.club, out.season);
   // A manager saved before reputation existed has no free-agent standing on
   // file — treated as an unremarkable, average appointment rather than left
@@ -675,6 +714,7 @@ function backfill(c: CareerState): CareerState {
 export function clearCareer(scope: string) {
   // A save that will not open is moved to Backups, never deleted outright.
   if (!keepUnopenedFirst(scope)) return;
+  dropUploads(scope);
   try {
     localStorage.removeItem(scoped(KEY, scope));
     localStorage.removeItem(scoped(SAVED_AT_KEY, scope));
@@ -694,6 +734,20 @@ export function clearCareer(scope: string) {
   } catch {}
 }
 
+/**
+ * This save is gone from this device: an upload of it still waiting for signal
+ * must not put it back online, and "two versions" or "refused" was about the
+ * career just deleted, not the next one started here.
+ */
+function dropUploads(scope: string): void {
+  cancelRetry(scope);
+  uploadGen.set(scope, (uploadGen.get(scope) ?? 0) + 1);
+  heldScopes.delete(scope);
+  if (staleSave && slotScope(accountOfScope(scope), staleSave.slot) === scope) setStaleSave(null);
+  refusedUntil.delete(scope);
+  waitingSince.delete(scope);
+}
+
 // ── Multiple saves ───────────────────────────────────────────────────────────
 
 /**
@@ -709,7 +763,7 @@ export function clearCareer(scope: string) {
  * the same way loading slot 1 always has. An "Empty" card here is a day-one
  * hint, never a claim that nothing exists anywhere for that slot.
  *
- * Since 28 Nov 2026 the Saves panel also asks the server (fetchOnlineSlots)
+ * Since 28 Nov 2026 the careers page also asks the server (fetchOnlineSlots)
  * and merges the two (lib/star/onlineSlots.ts mergeSaveCards), so a slot
  * made on another device shows as "On another device · Open", not "Empty".
  */
@@ -908,6 +962,25 @@ export function writeMovedSave(accountScope: string, slot: number, career: Caree
   return true;
 }
 
+/**
+ * Take a save out of its slot and get back a way to put it there again, byte for byte (so it always fits where it was).
+ * For a move on a device with no room for two copies (lib/guest/bringIn.ts).
+ */
+export function takeOutCareer(scope: string): () => void {
+  const kept: [string, string][] = [];
+  try {
+    for (const k of [KEY, SAVED_AT_KEY, PHASE_KEY, SYNC_KEY, ONLINE_AT_KEY]) {
+      const v = localStorage.getItem(scoped(k, scope));
+      if (v !== null) kept.push([scoped(k, scope), v]);
+    }
+  } catch { return () => {}; }
+  clearCareer(scope);
+  return () => {
+    clearCareer(scope);
+    for (const [k, v] of kept) { try { localStorage.setItem(k, v); } catch { /* the career is first in the list */ } }
+  };
+}
+
 const ACTIVE_SLOT_KEY = "star-career-active-slot-v1";
 
 /**
@@ -942,7 +1015,7 @@ function forgetSent(rec: SyncRecord, sent: SyncedVersion | null): SyncRecord {
 
 /**
  * The server refused an upload because the cloud copy had moved on (HTTP 409,
- * app/api/star/career/route.ts). Shown by components/star/StaleSaveBanner.tsx.
+ * app/api/star/career/route.ts). Shown by components/star/careers/SaveMessages.tsx.
  */
 export interface StaleSave { slot: number; at: number }
 let staleSave: StaleSave | null = null;
@@ -975,6 +1048,8 @@ export async function saveCareerToCloud(
 ): Promise<void> {
   // The admins' test career stays on this device: never uploaded (testCareerFlag.ts).
   if (slot === TEST_SLOT) return;
+  // Signed out (a guest on this device, the packed app): there is no account to send it to, so nothing is sent.
+  if (opts.scope && !isSignedInScope(opts.scope)) return;
   let job: RetryJob | null = null;
   try {
     // Stamped, so the next load on any device can tell a cloud copy that is
@@ -1041,7 +1116,7 @@ export async function saveCareerToCloud(
         // The cloud copy moved on since this device last saw it (another device
         // saved): the server kept it. Hold this save's uploads so nothing here
         // can push the other copy aside, forget the refused upload, and say so
-        // (StaleSaveBanner). Reloading the game asks which progress to keep.
+        // (SaveMessages). Reloading the game asks which progress to keep.
         saveSyncRecord(opts.scope, forgetSent(loadSyncRecord(opts.scope), sent));
         heldScopes.add(opts.scope);
         setStaleSave({ slot, at: Date.now() });
@@ -1075,7 +1150,7 @@ export async function saveCareerToCloud(
 // ── A failed upload says so, and tries again (Harry, 28 Nov 2026) ───────────
 //
 // Uploads used to fail silently. Now a failed one puts up "Couldn't save
-// online — will retry" (SaveFailedBanner) and is sent again after 20 s, then
+// online — will retry" (SaveMessages) and is sent again after 20 s, then
 // 40 s, 80 s ... up to 5 minutes apart, until one gets through. A newer
 // upload of the same save replaces the one waiting. The save on this device
 // is never touched by any of this.
@@ -1107,7 +1182,8 @@ function cloudFailed(job: RetryJob | null): void {
     failureCount += 1;
     setSaveFailure({ ...saveFailure, id: failureCount, onlineToo: true });
   }
-  if (!saveFailure || saveFailure.reason === "slot-taken") {
+  // The phone app is made to be played with no signal: no message each time (Saves says "behind"). It still tries again.
+  if (!appBackupOn() && (!saveFailure || saveFailure.reason === "slot-taken")) {
     failureCount += 1;
     setSaveFailure({ id: failureCount, reason: "cloud", signedIn: true, message: "Couldn't save online — will retry. Your save on this device is safe." });
   }
@@ -1282,6 +1358,17 @@ export async function backupCareerOnline(accountScope: string, slot: number, car
   return isSignedInScope(accountScope) ? sendToAccount(slot, why, toSavedForm(withStars(career))) : false;
 }
 
+/** Another scope's backups join this account's (a guest who signed in). False: this device would not store them, and they stay where they were. */
+export function moveBackupsInto(from: string, to: string, now = Date.now()): boolean {
+  const theirs = listCareerBackups(from);
+  if (!theirs.length) return true;
+  const mine = listCareerBackups(to), ids = new Set(mine.map((b) => b.id));
+  const all = [...mine, ...theirs.filter((b) => !ids.has(b.id))];
+  if (!writeBackups(to, all, now)) return false;
+  try { localStorage.removeItem(scoped(BACKUP_KEY, from)); } catch { /* the copy is made */ }
+  return true;
+}
+
 /** Store the list; when it will not fit, once more without the ones older than 30 days. */
 function writeBackups(accountScope: string, all: CareerBackup[], now: number): boolean {
   const young = all.filter((b) => now - b.at < BACKUP_KEEP_MS);
@@ -1315,7 +1402,7 @@ export type RestoreResult =
   | { ok: false; why: string };
 
 /**
- * SAVES → BACKUPS → "Restore this" (components/star/SaveBackupsView.tsx).
+ * SAVES → BACKUPS → "Restore this" (components/star/careers/MyCareers.tsx).
  *   1. The save in that slot now (`current`: the career on screen, for the
  *      slot being played; else what this device has stored) is kept as a
  *      backup first. If it cannot be kept, nothing changes.
@@ -1390,6 +1477,19 @@ export function hasUnsyncedProgress(scope: string, state: CareerState): boolean 
   return !base || base.progress !== progressFingerprint(state);
 }
 
+/**
+ * Forget what this device knows about the online copies of these saves. For the
+ * phone app signing in to a different account (lib/app/backup.ts): "already
+ * uploaded" was said about the old account. The saves themselves are untouched.
+ */
+export function forgetSync(accountScope: string): void {
+  for (let slot = 1; slot <= MAX_SAVE_SLOTS; slot++) {
+    const scope = slotScope(accountScope, slot);
+    heldScopes.delete(scope); refusedUntil.delete(scope); waitingSince.delete(scope);
+    for (const k of [SYNC_KEY, ONLINE_AT_KEY, REPLACE_KEY]) { try { localStorage.removeItem(scoped(k, scope)); } catch { /* nothing to forget */ } }
+  }
+}
+
 // ── "On this phone: saved just now" / "Online: saved 2 min ago" (card D2) ───
 
 function noteOnlineAt(scope: string | undefined, at: number): void {
@@ -1444,18 +1544,27 @@ export const KEEPALIVE_BODY_LIMIT = 60_000;
  * it — see the note on loadCareerSavedAt for why blindly preferring cloud
  * regressed players' squads.
  */
-export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: CareerState; savedAt: number; stamp: SaveStamp | null } | null> {
+export async function loadCareerFromCloud(
+  slot: number = 1,
+  /** Told when there is a save online and it will not open (card D7). */
+  onUnopened?: (saved: unknown) => void,
+): Promise<{ career: CareerState; savedAt: number; stamp: SaveStamp | null } | null> {
   if (slot === TEST_SLOT) return null; // the test career is never in the cloud
   try {
     const res = await fetch(`/api/star/career?slot=${slot}`);
     if (!res.ok) return null;
     const data = await res.json() as { career: CareerState & { sync?: unknown }; updatedAt: string } | null;
-    if (!data?.career || data.career.version !== 2) return null;
+    if (!data?.career || typeof data.career !== "object") return null;
     // The stamp describes the upload, not the career: it never goes back
     // into the career itself (or into this device's local copy).
     const { sync, ...career } = data.career;
+    const opened = openRaw(JSON.stringify(career));
+    if (!opened) {
+      if (career.player || career.version !== undefined) onUnopened?.(career);
+      return null;
+    }
     return {
-      career: backfill(fromSavedForm(career as CareerState)),
+      career: opened,
       savedAt: new Date(data.updatedAt).getTime(),
       stamp: readStamp(sync),
     };
@@ -1468,8 +1577,9 @@ export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: C
  * Delete one save slot's cloud copy — called alongside clearCareer() when
  * starting over, so the old career does not reappear on next login.
  */
-export async function clearCareerFromCloud(slot: number = 1): Promise<void> {
-  if (slot === TEST_SLOT) return;
+export async function clearCareerFromCloud(slot: number = 1, accountScope?: string): Promise<void> {
+  // A guest's save was never online: with an account signed in in another tab, this would delete THEIR save.
+  if (slot === TEST_SLOT || accountScope && !isSignedInScope(accountScope)) return;
   try {
     await fetch(`/api/star/career?slot=${slot}`, { method: "DELETE" });
   } catch {}
@@ -1520,8 +1630,8 @@ function saveSyncRecord(scope: string, rec: SyncRecord): void {
 }
 
 // "This career was saved on your phone a few minutes ago" — published here,
-// shown by components/star/OtherDeviceBanner.tsx (mounted in the star-dev
-// layout, like SaveFailedBanner), so page.tsx only has to load the career.
+// shown by components/star/careers/SaveMessages.tsx (mounted in the star-dev
+// layout, like every save message), so page.tsx only has to load the career.
 let otherDevice: OtherDeviceWarning | null = null;
 const otherDeviceListeners = new Set<(w: OtherDeviceWarning | null) => void>();
 export function getOtherDeviceWarning(): OtherDeviceWarning | null { return otherDevice; }
@@ -1560,7 +1670,8 @@ export async function reconcileCareerLoad(accountScope: string, slot: number): P
   const scope = slotScope(accountScope, slot);
   const local = loadCareer(scope);
   const localAt = local ? loadCareerSavedAt(scope) : -1;
-  const cloud = await loadCareerFromCloud(slot);
+  // (signed out there is no account to ask, so the game opens at once, with or without signal)
+  const cloud = isSignedInScope(scope) ? await loadCareerFromCloud(slot, (saved) => { keepUnopenedOnline(accountScope, slot, saved); }) : null;
   if (cloud) noteOnlineAt(scope, cloud.savedAt);
   const decision = decideLoad({
     local: local ? { at: localAt, progress: progressFingerprint(local) } : null,
@@ -1688,7 +1799,7 @@ export async function syncSlotsFromCloud(
   accountScope: string, skipSlot: number,
 ): Promise<{ updated: number[]; clash: number[] }> {
   const out = { updated: [] as number[], clash: [] as number[] };
-  if (accountScope === ANON_SCOPE || accountScope.startsWith(`${ANON_SCOPE}#`)) return out;
+  if (!isSignedInScope(accountScope)) return out;
   const lines = await loadCloudStamps();
   if (!lines) return out;
   const keep = getOtherDeviceWarning();
@@ -1723,7 +1834,9 @@ async function findSpareSlot(accountScope: string, current: number): Promise<num
     if (s.slot === current) continue;
     // A slot this device has never used can still hold another device's
     // save in the cloud; writing a spare over it would lose that instead.
-    const cloudEmpty = s.empty ? !(await loadCareerFromCloud(s.slot)) : false;
+    // So can one that will not open: never a spare slot either.
+    let wontOpen = false;
+    const cloudEmpty = s.empty ? !(await loadCareerFromCloud(s.slot, () => { wontOpen = true; })) && !wontOpen : false;
     slots.push({ slot: s.slot, localEmpty: s.empty, cloudEmpty });
   }
   return pickSpareSlot(current, slots);
@@ -1772,6 +1885,8 @@ export function resolveSaveClash(
 
 /** Save scopes whose cloud uploads are paused until the clash is settled. */
 const heldScopes = new Set<string>();
+/** This save's uploads wait for the player to pick between two copies (My careers then offers Choose, never Try again). */
+export const uploadsWaitForChoice = (scope: string): boolean => heldScopes.has(scope) || (refusedUntil.get(scope) ?? 0) > Date.now();
 
 /**
  * "Decide later" (no free slot): open this device's copy, upload nothing

@@ -23,8 +23,8 @@ export function familyLook(lifeRole: string, skin: string, hair: string): ActorL
   const man: PeoplePreset = {
     id: `family-${lifeRole}`, name: dad ? "Dad" : "Brother", outfit: "casual", roles: ["fan"], heritage, texture: coily ? "coily" : "straight", skin: tone, hair: hairId,
     ...(dad
-      ? { head: coily ? "h3" : "m3", build: "c2", grey: 0.45, age: 54, cut: coily ? "as" : "cleanStubble", ...(coily ? {} : { hairMesh: "thinning" }), coat: "green", shirt: "paleBlue", tie: "open", trousers: "charcoal" }
-      : { head: coily ? "h7" : "h9", build: "c1", grey: 0, age: 24, cut: "clean", coat: "blue", shirt: "white", tie: "open", trousers: "black" }),
+      ? { head: coily ? "m3" : "h6", build: "c2", grey: coily ? 0.1 : 0.45, age: 54, cut: coily ? "as" : "clean", coat: "green", shirt: "paleBlue", tie: "open", trousers: "charcoal" }
+      : { head: coily ? "h1" : "h5", build: "c1", grey: 0, age: 24, cut: "as", coat: "blue", shirt: "white", tie: "open", trousers: "black" }),
   } as PeoplePreset;
   const L = presetLook(man, `family-${lifeRole}`, "fan", { exact: true });
   // his own clothes: a shirt for your dad, a hoodie for your brother (the painted clothes under them in the same colours, so no

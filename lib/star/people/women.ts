@@ -17,6 +17,7 @@
  * long hair tied back, shoulder locs, a bob with a fringe (the rebuild, docs/plans/WOMEN_REBUILD.md),
  * a high ponytail and the short set curls an older woman wears.
  */
+import { allowedOwnColour, allowedOwnHair, DARK_MAX_GREY } from "./allowedLooks";
 import { SKIN_TONES, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { hashId, type ToonBody, type ToonHead } from "../style3d/toon/bodies";
@@ -44,8 +45,10 @@ export const WOMAN_BASE_HEAD: ToonHead = "h3";
 /** Her own hairstyles (built by tools/women3d/build_hair_women.py on her scalp). */
 export type WomanOwnHair = "highPony" | "setCurls" | "longTied" | "locsLongW" | "bobW" | "longLoose" | "pixie";
 /** Every hairstyle a woman can wear: hers, and the modelled toon styles that suit a woman, rebuilt on her scalp. */
-export type WomanHair = WomanOwnHair | Extract<ToonHair, "manBun" | "locsBun" | "afro" | "braids" | "twists" | "curlyTop">;
+export type WomanHair = "own" | WomanOwnHair | Extract<ToonHair, "manBun" | "locsBun" | "afro" | "braids" | "twists" | "curlyTop">;
 export const WOMAN_HAIR_INFO: Record<WomanHair, { label: string; textures: readonly HairTexture[]; sheen: number; word: "short" | "long"; /** a toon style with the same light (hair.ts takes its sheen) */ like: ToonHair; old?: boolean }> = {
+  // the hair her body was sculpted with (28 Dec 2026, RUL-3D-026): nothing laid on her head
+  own: { label: "Short, swept back", textures: ["straight", "wavy", "curly", "coily"], sheen: 1, word: "short", like: "slickBack" },
   highPony: { label: "High ponytail", textures: ["straight", "wavy", "curly"], sheen: 1, word: "long", like: "ponytail" },
   setCurls: { label: "Short set curls", textures: ["straight", "wavy", "curly"], sheen: 0.5, word: "short", like: "curlyTop", old: true },
   // the rebuild (WOMEN_REBUILD.md): volume and a frame round the face
@@ -64,7 +67,7 @@ export const WOMAN_HAIR_INFO: Record<WomanHair, { label: string; textures: reado
 };
 export const WOMAN_HAIRS = Object.keys(WOMAN_HAIR_INFO) as WomanHair[];
 /** The file a hairstyle is drawn from on a body (each built on that body's own scalp). */
-export const womanHairFile = (hair: WomanHair, body: WomanBody) => `/star/women3d/hair/hair-${body}-${hair}.glb`;
+export const womanHairFile = (hair: WomanHair, body: WomanBody) => hair === "own" ? "" : `/star/women3d/hair/hair-${body}-${hair}.glb`;
 
 /**
  * THE ROLES. Every story role that is a woman today (talk3d.ts NO_3D_BODY, plus the canteen and a nan),
@@ -97,30 +100,21 @@ export function womanRoleFor(lifeRole: string): WomanRole {
   return (lifeRole in WOMAN_ROLES ? lifeRole : lifeRole === "groundsman" || lifeRole === "kitman" || lifeRole === "coach" ? "physio" : "fan") as WomanRole;
 }
 
-/** Her body from her age: a girl to 15, the fuller older body for a third of them from 44 (the rest fill
- *  out little by little, age.ts: the same woman at 45 and 65 was two people), else the woman's. */
-export function womanBodyFor(id: string, age: number): WomanBody {
-  if (age < 16) return "w3";
-  if (age >= 44) return hashId(`${id}#wbody`) % 3 === 0 ? "w2" : "w1";
-  return "w1";
+/** Her body from her age: a girl to 12, else the woman's (she fills out little by little, age.ts), and from 58 the older woman's,
+ *  the only one whose face is lined and whose hair is right in grey. Not on the darkest skins (`skin` 6, 7): her lips and eyes
+ *  are painted for a lighter one, so there the woman's body keeps dark hair. */
+export const OLDER_WOMAN_FROM = 58;
+export function womanBodyFor(_id: string, age: number, skin = 3): WomanBody {
+  if (age < 13) return "w3";   // (a child's face: never on a woman, whatever her hair)
+  return age >= OLDER_WOMAN_FROM && skin <= 5 ? "w2" : "w1";
 }
 
-/** Hairstyles by texture and age (a style only ever on a texture it suits: RUL-3D-010). */
-function hairsFor(tex: HairTexture, age: number, role: WomanRole): WomanHair[] {
-  const fits = (h: WomanHair) => WOMAN_HAIR_INFO[h].textures.includes(tex);
-  const old = age >= 62;
-  if (old) {
-    const o = (["setCurls", "bobW", "pixie", "curlyTop", "afro"] as WomanHair[]).filter(fits);
-    return o.length ? o : (["setCurls"] as WomanHair[]);
-  }
-  // at work, tied back: the physio and the canteen. Elsewhere mostly hair down (a woman's hair framing her face is
-  // what reads at phone size); a style listed twice is picked twice as often.
-  const work = role === "physio" || role === "canteen";
-  const pool: WomanHair[] = work
-    ? ["longTied", "longTied", "manBun", "highPony", "locsBun", "locsLongW", "locsLongW", "afro", "curlyTop", "bobW", "pixie"] // (was braids twice: tied-back braids over the close-cut scalp read as a man's cornrows, Harry on the physio, 3 Dec 2026; shoulder locs frame her face)
-    : ["bobW", "bobW", "longLoose", "longLoose", "longTied", "highPony", "pixie", "locsLongW", "locsLongW", "braids", "braids", "afro", "twists", "locsBun", "curlyTop", "curlyTop"];
-  const ok = pool.filter(fits);
-  return ok.length ? ok : ["longTied"];
+/** Hairstyles by texture and body (only what is on the list, people/allowedLooks.ts; only on a texture it suits: RUL-3D-010). */
+function hairsFor(tex: HairTexture, body: WomanBody): WomanHair[] {
+  // (a style listed twice is picked twice as often)
+  const pool: WomanHair[] = ["highPony", "highPony", "manBun", "manBun", "locsBun", "locsBun", "own"];
+  const ok = pool.filter((h) => allowedOwnHair(body, h) === h && WOMAN_HAIR_INFO[h].textures.includes(tex));
+  return ok.length ? ok : ["own"];
 }
 
 /** Heritages by how often a woman in an English story is of each (a spread, never one look for a role). */
@@ -178,7 +172,7 @@ export function womanFace(f: FaceId, age: number): FaceId {
   const L = FACE_LIMITS, S = L.shape;
   const young = age < 16;
   return {
-    ...f,
+    ...f, soft: 1,
     beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, beardLen: 0, beardStrap: 0, beardSoul: 0,
     eyeUp: clamp(f.eyeUp * 1.22, L.eyeUp), eyeW: clamp(f.eyeW * 1.05, L.eyeW), irisR: clamp(f.irisR * 1.04, L.irisR),
     lash: clamp(f.lash * 1.4 + 0.3, [0.4, 1.6]), lashFlick: young ? 0.45 : 1,
@@ -212,10 +206,10 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const skinTone: SkinTone = SKIN_TONES[skinIdx].id;
   const texture = pick(H.textures, unit(key, "wtex"));
   const hairId: HairId = pick(H.hair, unit(key, "whair"));
-  const grey = age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 40 ? 0.25 * unit(key, "wgrey") : 0;
-  const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#cfcfcf", grey);
-  const womanHair = pick(hairsFor(texture, age, role), unit(key, "wstyle"));
-  const body = womanBodyFor(id, age);
+  const body = womanBodyFor(id, age, skinIdx);
+  const grey = body !== "w2" ? (age >= 40 ? DARK_MAX_GREY * unit(key, "wgrey") : 0) : age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 40 ? 0.25 * unit(key, "wgrey") : 0;
+  const hairColour = allowedOwnColour(body, mixHex(MANAGER_HAIR_COLOURS[hairId], "#cfcfcf", grey));
+  const womanHair = pick(hairsFor(texture, body), unit(key, "wstyle"));
   const outfitW = opts.outfit ?? pick(R.outfits, unit(key, "woutfit"));
   const kit = opts.club ? kitsOf(opts.club).home : undefined;
   const club = kit?.shirt ?? "#2b4170", clubTrim = kit?.trim ?? "#eef0f2";

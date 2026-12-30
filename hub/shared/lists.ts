@@ -3,12 +3,20 @@
 export const KINDS = ["short", "long", "static"] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_NAMES: Record<Kind, string> = { short: "Short", long: "Long", static: "Static" };
+/** The three as groups on a page, YouTube films first. */
+export const FORMATS = [{ kind: "long", name: "YouTube" }, { kind: "short", name: "Short form" }, { kind: "static", name: "Statics" }] as const satisfies readonly { kind: Kind; name: string }[];
 /** "2 shorts", "1 long video", "3 statics" */
 export const kindCount = (k: Kind, n: number) => `${n} ${k === "long" ? `long video${n === 1 ? "" : "s"}` : `${k}${n === 1 ? "" : "s"}`}`;
 
-export const STAGES = ["idea", "script", "making", "review", "scheduled", "posted"] as const;
+/**
+ * Where a video stands. Each stretch has a page of its own, and a video moves from one page to the next: what is being made (Plan), a cut somebody looks at (Edits),
+ * a finished one (Ready to upload), one with a time (Calendar), one that is out (Results).
+ */
+export const STAGES = ["idea", "script", "making", "review", "ready", "scheduled", "posted"] as const;
 export type Stage = (typeof STAGES)[number];
-export const STAGE_NAMES: Record<Stage, string> = { idea: "Idea", script: "Script", making: "Making", review: "Review", scheduled: "Scheduled", posted: "Posted" };
+export const STAGE_NAMES: Record<Stage, string> = { idea: "Idea", script: "Script", making: "Making", review: "Review", ready: "Ready", scheduled: "Scheduled", posted: "Posted" };
+/** What is on the plan when nobody asks for more: what is still being made. */
+export const MAKING: readonly Stage[] = ["idea", "script", "making"];
 export const stageIndex = (s: Stage) => STAGES.indexOf(s);
 
 /** Starting choices. Each profile can change its own (settings, Lists). */

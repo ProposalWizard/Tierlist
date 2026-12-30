@@ -10,6 +10,7 @@
  * the chest; suit coat = structured shoulders, straight drop to below the hip; training jacket and hoodie = boxy,
  * the hoodie loosest with a hood; trousers = straight legs wider than the thigh, jeans slimmer, joggers tapered.
  */
+import { NEW_HEADS } from "../newHeads";
 import type * as THREE from "three";
 import type { PersonMeta } from "../../../people3d";
 import type { GarmentSpec } from "./build";
@@ -26,13 +27,15 @@ const OFF = { neck: 1, sleeve: 1, hem: 1, leg: 1 };
  * 25 Dec 2026. The painted collar line the files came with is up to 6 cm lower on the suit heads, where the body is 44 cm
  * wide: every collar stood out over the shoulders like a yoke, and swung with them when an arm went up.
  */
+/** A body file's name in the table: a head of tools/heads3d stands on its base head's body. */
+const bodyOf = (file?: string) => { const k = /toon-(mgr\d?|p\d+)/.exec(String(file ?? ""))?.[1] ?? "", b = NEW_HEADS[k.replace("p", "h")]?.base; return b ? b.replace("h", "p") : k; };
 const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;
   const neck = j("neck"), hips = j("Hips"), sh = j("LeftArm");
   const mk = meta.kit as PersonMeta["kit"] & { collarY?: number; shortsLoY?: number; sleeveT?: number };
-  const collarY = NECK_BASE[/toon-(mgr\d?|p\d)/.exec(String((meta as PersonMeta & { file?: string }).file ?? ""))?.[1] ?? ""] ?? mk.collarY ?? neck[1] - 0.03;
+  const collarY = NECK_BASE[bodyOf((meta as PersonMeta & { file?: string }).file)] ?? mk.collarY ?? neck[1] - 0.03;
   const upperArm = Math.hypot(...([0, 1, 2].map((k) => j("LeftForeArm")[k] - sh[k]) as V3));
   const LM = {
     neck, hips, collarY, upperArm, chestY: sh[1] - 0.09,
@@ -45,7 +48,8 @@ export function landmarks(meta: PersonMeta) {
     // below this, a leg of shorts or trousers faces the other leg (GarmentSpec.innerLegs)
     crotch: j("LeftUpLeg")[1] - 0.06,
     sockTop: meta.kit.sockY + 0.02,
-    sockEnd: meta.kit.bootY + 0.006,
+    // (over the boot's top, not short of it: a ragged ring of bare skin showed between them)
+    sockEnd: meta.kit.bootY - 0.014,
     shoeTop: meta.kit.bootY + 0.004,
     ankle: meta.kit.bootY + 0.03,
     seamX: Math.abs(sh[0]) - 0.035,
@@ -84,13 +88,13 @@ const shoes = (LM: LMs): GarmentSpec => ({ name: "shoes", offset: 0.005, lip: 0.
   fields: (pt, arm, _a, leg) => (leg > 0.5 && arm < 0.5 ? { neck: pt.y - LM.shoeTop - SOCK, sleeve: NONE, hem: NONE, leg: -pt.y - 0.001 } : OFF),
   relax: [2, 6], shape: { shoe: true } });
 const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; sleeve?: false }): GarmentSpec => ({
-  name, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, shape: o.shape, taper: o.sleeve !== false,
+  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, shape: o.shape, taper: o.sleeve !== false,
   // (the body under it has its kit's short sleeve modelled in: without this a long sleeve had a step at the elbow, "a t-shirt over it", 25 Dec 2026)
   armSmooth: 40,
   fields: (pt, arm, armS) => ({ neck: ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035), sleeve: arm > 0.5 ? (armS - (o.wrist ?? LM.wrist)) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
 const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: number; sleeve: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; neck?: [number, number, number, number, number?, number?, number?] }): GarmentSpec => ({
-  name, offset: o.off, lip: 0.004, relax: [3, 10], collar: o.collar, shape: o.shape,
+  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.004, relax: [3, 10], collar: o.collar, shape: o.shape,
   fields: (pt, arm, armS) => ({ neck: o.neck ? ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035) : ring(pt, 0.075, 0.066, 0.095, -0.028), sleeve: arm > 0.5 ? (armS - o.sleeve) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
 
@@ -281,7 +285,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         { ...longTop("shirt", LM, neckRing, { sleeve: false, off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", tuck: true, h: 0.026, out: 0.004, fold: 0.012 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
-          relax: [0, 8], armSmooth: 40, ...(variant === "suit-open" ? {} : { tie: { top: LM.collarY - 0.022, bottom: LM.waist + 0.02, w: 0.022 } }) },
+          relax: [0, 8], armSmooth: 40, ...(variant === "suit-open" ? {} : { tie: { top: LM.collarY - 0.022, bottom: LM.collarY - 0.274 - 0.03, w: 0.022, under: LM.collarY - 0.274 } }) },
         { ...longTop("coat", LM, neckRing, { sleeve: false, off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, 0.11], hem: LM.hips[1] - 0.13, collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - 0.06, hold: true } } }), armSmooth: 40 },
         trousers(LM, [1.05, 1.35], true, 1.03), shoes(LM),
       ];
@@ -374,7 +378,8 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.07, 1.07], [0.12, 1.11, 1.1], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }),
-        trousers(LM, [1.06, 1.3], false, 1.04, 1.12), shoes(LM),
+        // (their waistband just inside the hoodie's hem: where the two crossed at the waist the hem came out in teeth)
+        trousers(LM, [1.06, 1.3], false, 1.02, 1.12, LM.hem + 0.025), shoes(LM),
       ];
     },
     slots(u, _v, Color) {

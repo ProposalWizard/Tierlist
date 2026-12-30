@@ -40,7 +40,7 @@ export default function DribbleStick({ get, keys }: { get: () => StickLook | nul
     <div ref={root} className="pointer-events-none absolute inset-0 z-20 overflow-hidden" data-dribble-stick>
       <div ref={base} className="absolute left-0 top-0 rounded-full border-2 border-white/70 bg-black/35">
         <div ref={knob} className="absolute left-0 top-0 rounded-full bg-white/85" />
-        <div ref={word} className="absolute inset-x-0 -top-6 text-center text-[13px] font-black text-white" style={{ textShadow: "0 1px 3px #000" }}>Run</div>
+        <div ref={word} className="absolute inset-x-0 -top-6 text-center text-[13px] font-black" style={{ color: "#fff", textShadow: "0 1px 3px #000" }}>Run</div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useCamZoom, setCamZoom, useCamHeightTest, setCamHeightTest, ZOOM_MIN, ZOOM_MAX, HEIGHT_TEST_MIN, HEIGHT_TEST_MAX } from "@/lib/star/style3d/camZoom";
+import { useCamZoom, setCamZoom, useCamHeightTest, setCamHeightTest, ZOOM_HOME, ZOOM_MIN, ZOOM_MAX, HEIGHT_TEST_MIN, HEIGHT_TEST_MAX } from "@/lib/star/style3d/camZoom";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
@@ -14,12 +14,14 @@ import { SegTabs } from "./screenKit";
 import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
 import { livingWorldHere } from "@/lib/star/life/flag";
 import { setSimpleMode, useSimpleMode } from "@/lib/star/life/simpleMode";
+import { OPENINGS } from "@/lib/star/loading/openings";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
-import FhrSwitchRow from "./FhrSwitchRow";
+import { setAfterPassMode, useAfterPassMode } from "@/lib/star/afterPass";
 import LiveChancesSettings from "./LiveChancesSettings";
 import { useIsAdmin } from "@/lib/useIsAdmin";
 import DataCredits, { DATA_CREDIT_SOURCES } from "./DataCredits";
+import OpeningPicker from "./OpeningPicker";
 import DiscordButton from "@/components/DiscordButton";
 
 /**
@@ -118,7 +120,7 @@ function HomeScreenTip() {
 // scene rows ("the new cut scenes will be staying"). See CLAUDE.md →
 // "Decided, no toggle".
 
-/** The first screen's switches: full screen, sound, 3D quality, skip the line-up, Full highlights rebuild. */
+/** The first screen's switches: full screen, sound, 3D quality, skip the line-up (and, for the team, the test switches). */
 export function QuickSwitches({ glow, fullscreen }: {
   glow: string;
   /** Absent (the 3D phone's Settings app): no full-screen row. */
@@ -129,6 +131,9 @@ export function QuickSwitches({ glow, fullscreen }: {
   const vibrationNow = useVibrationOn();
   const transitionsNow = useTransitionsOn();
   const simpleNow = useSimpleMode();
+  // Card E4: the test switch (Transition clips) is for the team only.
+  const isAdmin = useIsAdmin();
+  const simpleShown = livingWorldHere();
   const [skipLineup, setSkipLineupState] = useState(() => getSkipLineup());
   const flipSkipLineup = () => { const next = !skipLineup; setSkipLineupState(next); setSkipLineup(next); };
   return (
@@ -140,18 +145,16 @@ export function QuickSwitches({ glow, fullscreen }: {
       {/* 19 Nov 2026: the light tick on every tap (app) and the match's buzz. On by default. */}
       <SetToggle label="Vibration" on={vibrationNow} onClick={() => setVibrationOn(!vibrationNow)} />
       <div className="border-b border-white/10 py-2.5"><Quality3dRow /></div>
-      <SetToggle label="Skip the line-up" on={skipLineup} onClick={flipSkipLineup} />
+      <SetToggle label="Skip the line-up" on={skipLineup} onClick={flipSkipLineup} last={!simpleShown && !isAdmin} />
       {/* Harry, 24 Dec 2026: "a simple mode toggle". Only in a career that has stories and random events, so it is never a dead switch. */}
-      {livingWorldHere() && (
-        <div data-simple-mode className="border-b border-white/10">
+      {simpleShown && (
+        <div data-simple-mode className={isAdmin ? "border-b border-white/10" : ""}>
           <SetToggle label="Simple mode: just the football" on={simpleNow} onClick={() => setSimpleMode(!simpleNow)} last />
           <SetNote dim className="-mt-1 pb-2.5">{simpleNow ? "Nothing happens between matches. Any story you were in waits for you." : "Off: people ring, people knock, things happen between matches."}</SetNote>
         </div>
       )}
       {/* Harry, 28 Nov 2026: tiny cut scenes between 3D places (lib/star/transitions). Off until he has seen them pass. */}
-      <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} />
-      {/* Harry, 20 Oct 2026: a toggle with a "?", on the first screen (also in the match's ⚙ and before kick-off). */}
-      <div className="py-2.5"><FhrSwitchRow /></div>
+      {isAdmin && <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} last />}
     </SetCard>
   );
 }
@@ -193,7 +196,7 @@ function PrefRow({ label, children, note }: { label: string; children: React.Rea
   );
 }
 
-/** Match: 2D or 3D, names above heads. (Keepers: decided New, no row — Harry, card M36.) */
+/** Match: 2D or 3D, names above heads, what you do after a pass. (Keepers: decided New, no row — Harry, card M36.) */
 function MatchGroup() {
   const isAdmin = useIsAdmin();
   const view3d = useMatchView3d();
@@ -209,25 +212,46 @@ function MatchGroup() {
       <PrefRow label="Match view 3D" note="On: your match drawn in 3D, in a full stadium. The football is the same; only the picture changes.">
         <SegTabs className="w-[150px] shrink-0" value={view3d} onChange={(v) => setMatchView3d(v)} tabs={[["on", "On"], ["off", "Off"]] as const} />
       </PrefRow>
-      <SetToggle label="Player names" on={faceStyle.namesEnabled} onClick={flipNames} last={!isAdmin} />
+      <SetToggle label="Player names" on={faceStyle.namesEnabled} onClick={flipNames} />
+      <AfterPassRow last={!isAdmin} />
       {/* Live chances (Leo, 30 Oct 2026): admins, while it is being tried. Also in Settings → Updates. */}
       {isAdmin && <LiveChancesSettings />}
     </>
   );
 }
 
-/** The 3D match camera: zoom, and the height test. (Cut scenes: decided New, no row.) */
+/** "After you pass: Auto run | Joystick" (Harry, 14 Oct 2026; out of "Harry changes" and into Match, card E4). */
+function AfterPassRow({ last }: { last: boolean }) {
+  const m = useAfterPassMode();
+  return (
+    <div className={`py-2 ${last ? "" : "border-b border-white/10"}`} data-after-pass-row>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[14px] font-bold leading-tight text-white">After you pass</span>
+        <SegTabs className="w-[170px] shrink-0" value={m} onChange={setAfterPassMode} tabs={[["auto", "Auto run"], ["stick", "Joystick"]] as const} />
+      </div>
+      <SetNote dim className="mt-1 text-[10px]">
+        You keep running after a pass. Auto run: you find space on your own (W A S D and Shift on a computer). Joystick: you steer with your thumb.
+      </SetNote>
+    </div>
+  );
+}
+
+/** The 3D match camera: how far off and how high, for every player (Harry, 28 Dec 2026: "changeable"). (Cut scenes: decided New, no row.) */
 function World3dGroup() {
   const zoom = useCamZoom();
   const camH = useCamHeightTest();
+  const moved = Math.abs(zoom - ZOOM_HOME) > 0.01 || camH !== 0;
   return (
     <>
-      <PrefRow label="3D match zoom" note="Closer or further out. On a phone, pinch with two fingers in the match. Players stay the same size: only the camera moves. All the way out shows the whole chance.">
-        <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.05} value={zoom} onChange={(e) => setCamZoom(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="3D match zoom" data-cam-zoom />
+      <PrefRow label="Camera distance" note="Left is closer, right is further out. In a match on a phone you can also pinch with two fingers. All the way out shows the whole chance.">
+        <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.05} value={zoom} onChange={(e) => setCamZoom(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="Camera distance" data-cam-zoom />
       </PrefRow>
-      <PrefRow label="3D camera height (test)" note={`Testing only. Raises or lowers the 3D match camera (${camH > 0 ? "+" : ""}${camH}°). Leave at 0.`}>
-        <input type="range" min={HEIGHT_TEST_MIN} max={HEIGHT_TEST_MAX} step={1} value={camH} onChange={(e) => setCamHeightTest(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="3D camera height (test)" data-cam-height-test />
+      <PrefRow label="Camera height" note="Left is lower, right looks down from higher up.">
+        <input type="range" min={HEIGHT_TEST_MIN} max={HEIGHT_TEST_MAX} step={1} value={camH} onChange={(e) => setCamHeightTest(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="Camera height" data-cam-height-test />
       </PrefRow>
+      {moved && <PrefRow label="Back to normal" note="The camera as the game sets it.">
+        <button type="button" onClick={() => { setCamZoom(ZOOM_HOME); setCamHeightTest(0); }} className="shrink-0 min-h-[44px] rounded-lg bg-white/10 px-4 text-sm font-bold text-white" data-cam-reset>Reset camera</button>
+      </PrefRow>}
     </>
   );
 }
@@ -256,13 +280,18 @@ export interface ExtraGroup {
   content: React.ReactNode;
 }
 
+/** The group to have open the next time Settings is drawn: back from the barber lands on Your look, not at the top (card F7). */
+let openNext: string | null = null;
+export function openSettingsGroupNext(id: string) { openNext = id; }
+
 /**
  * The folded groups. One open at a time; opening one scrolls it to the top.
  * `inMatch`: the ⚙ sheet over a match shows only what matters mid-game (the
  * Match group, open), never the cut scenes, the UI or the career's own things.
  */
 export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: string; extra?: ExtraGroup[]; inMatch?: boolean }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => (inMatch ? null : openNext));
+  useEffect(() => { if (!inMatch) openNext = null; }, [inMatch]);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
   useEffect(() => {
     if (open) refs.current[open]?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -275,9 +304,11 @@ export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: st
     );
   }
   const groups: (ExtraGroup & { card?: boolean })[] = [
-    { id: "match", title: "Match", sub: "2D or 3D, names", count: 2, content: <MatchGroup />, card: true },
-    { id: "world", title: "3D match camera", sub: "Zoom and camera height", count: 2, content: <World3dGroup />, card: true },
+    { id: "match", title: "Match", sub: "2D or 3D, names, after you pass", count: 3, content: <MatchGroup />, card: true },
+    { id: "world", title: "3D match camera", sub: "Distance and height", count: 2, content: <World3dGroup />, card: true },
     { id: "screens", title: "Screens", sub: "Old UI or New UI", count: 1, content: <ScreensGroup />, card: true },
+    // card B2: the opening you unlocked, and how to unlock the rest
+    { id: "opening", title: "Opening", sub: "What plays when you open the game", count: OPENINGS.length, content: <OpeningPicker />, card: true },
     ...extra,
     // Harry, 20 Oct 2026: the free data's credit lines live in Settings (components/star/DataCredits.tsx).
     { id: "credits", title: "Data credits", sub: "Where the real football data comes from", count: DATA_CREDIT_SOURCES, content: <DataCredits />, card: true },

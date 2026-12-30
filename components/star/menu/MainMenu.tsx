@@ -15,12 +15,12 @@
  *
  * THE CHOICES only decide where to go, through the handlers app/star-dev/page.tsx already had (the
  * same ones the old title used): Continue lowers the menu (one tap into the game), Load opens the
- * saves (SaveSlotsPanel: online slots, "on another device", Backups), New career, Settings. Escape,
+ * careers page (components/star/careers/CareersPage.tsx, opened by the page this menu is on), New career, Settings. Escape,
  * ✕ and a tap outside close every sheet; nothing here can trap anyone.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CareerState } from "@/lib/star/types";
-import type { OnlineSlotsAnswer, SaveSlotSummary } from "@/lib/star/storage";
+import type { SaveSlotSummary } from "@/lib/star/storage";
 import { starLevel } from "@/lib/star/starPoints";
 import { lazyScreen } from "@/lib/star/lazyScreen";
 import { menuClubName, menuItems, menuScene, newCareerSlot, type MenuItem, type MenuScene, type MenuTrophy } from "@/lib/star/menu/mainMenu";
@@ -30,12 +30,17 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
 import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import FitName from "./FitName";
+import { Confetti, GOLD, IconPicture, Plate } from "./IconBackdrop";
+import MusicButton from "./MusicButton";
+import Sheet from "./Sheet";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
 
-/** The saves list (online slots, Backups) downloads only when Load is opened, and quietly once the menu is up. */
-const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
+
+const HowToPlay = lazyScreen(() => import("./HowToPlay"));
+const MenuCredits = lazyScreen(() => import("./MenuCredits"));
 
 export interface MainMenuProps {
   /** The save that is open now (the last one played), or null. */
@@ -44,25 +49,20 @@ export interface MainMenuProps {
   activeSlot: number;
   onContinue: () => void;
   onNewGameInSlot: (slot: number) => void;
-  onLoadSlot: (slot: number) => void;
-  onDeleteSlot: (slot: number) => void;
-  /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
-  onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
-  /** A slot changed on this device: read the saves again (SaveSlotsPanel). */
-  onSavesChanged?: () => void;
-  /** The account the saves belong to (Load's "Replace online copy"). */
-  accountScope?: string;
+  /** Load, and New career with every place taken: the careers page (card D1). */
+  onCareers: (mode: "play" | "replace") => void;
   onSettings?: () => void;
   /** Story mode ("Half Each", its own mode): a line of its own under Continue. */
   onStory?: () => void;
-  onTutorial?: () => void;
+  /** Playing without an account: the way to sign in, among the links. */
+  onSignIn?: () => void;
+  /** A career played before signing in has no save yet (components/guest/AfterSignIn.tsx): his name, and the way back to it. */
+  waitingCareer?: { name: string; onOpen: () => void } | null;
   onHallOfFame?: () => void;
   hallCount?: number;
   showPlayArea?: boolean;
   /** Test pages: play the entrance at once, whatever the opening is doing. */
   forceIn?: boolean;
-  /** Test pages: answer Load's online check without a server. */
-  fetchOnline?: () => Promise<OnlineSlotsAnswer>;
   /** Test pages: what the menu shows with no save (default MENU_NO_SAVE, the icon's cup). */
   noSave?: MenuNoSave;
 }
@@ -79,24 +79,23 @@ export default function MainMenu(p: MainMenuProps) {
   const items = menuItems(!!career);
   // the open save is there but will not open: said here, never passed off as no save (card D7)
   const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
-  const [sheet, setSheet] = useState<null | "load" | "credits" | "full">(null);
+  const [sheet, setSheet] = useState<null | "credits" | "how">(null);
 
-  // the saves list: fetched in the background once the menu is up, so Load opens at once
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { void HowToPlay.preload().catch(() => {}); void MenuCredits.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
   const newCareer = useCallback(() => {
     const slot = newCareerSlot(saves, activeSlot, !!career);
-    if (slot === null) setSheet("full");
+    if (slot === null) p.onCareers("replace");
     else p.onNewGameInSlot(slot);
   }, [saves, activeSlot, career, p]);
 
   const go = (id: MenuItem) => {
     if (id === "continue") p.onContinue();
-    else if (id === "load") setSheet("load");
+    else if (id === "load") p.onCareers("play");
     else if (id === "new") newCareer();
     else if (id === "story") p.onStory?.();
     else p.onSettings?.();
@@ -150,12 +149,18 @@ export default function MainMenu(p: MainMenuProps) {
         <div className="mm-caps">Knowitball</div>
         <h1 className="mm-display">Road to the<span>Golden Ball</span></h1>
       </header>
+      <MusicButton />
 
       <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>
         {!career && wontOpen && (
-          <button type="button" className="mm-note mm-wont-open" onClick={() => setSheet("load")} data-mm-wont-open={wontOpen.slot}>
+          <button type="button" className="mm-note mm-wont-open" onClick={() => go("load")} data-mm-wont-open={wontOpen.slot}>
             Save {wontOpen.slot} won&apos;t open. We&apos;ve kept a copy. Tap to see it.
+          </button>
+        )}
+        {p.waitingCareer && (
+          <button type="button" className="mm-note mm-wont-open" onClick={p.waitingCareer.onOpen} data-mm-waiting>
+            {p.waitingCareer.name} needs a save. Tap to pick one.
           </button>
         )}
         {primary.id === "continue" && career ? (
@@ -165,7 +170,7 @@ export default function MainMenu(p: MainMenuProps) {
                 {scene.club ? <ClubBadge club={scene.club} kit={theme ? { shirt: theme.shirt, trim: theme.trim } : undefined} size={40} /> : <BallMark />}
               </span>
               <span className="mm-who">
-                <span className="mm-name">{career.player.firstName} {career.player.lastName}</span>
+                <FitName first={career.player.firstName} last={career.player.lastName} />
                 <span className="mm-sub">{scene.club ? menuClubName(scene.club) : "On trial"} · {career.retired ? "Retired" : `Season ${career.season}`} · Age {career.player.age}</span>
               </span>
               <span className="mm-stars" aria-label={`${stars} stars`}>★{stars}</span>
@@ -191,85 +196,32 @@ export default function MainMenu(p: MainMenuProps) {
           ))}
         </div>
         <nav className="mm-links mm-rise" style={{ "--i": rest.length + 2 } as CSSProperties}>
+          {p.onSignIn && <button type="button" onClick={p.onSignIn} data-mm-sign-in>Sign in</button>}
           {p.onHallOfFame && <button type="button" onClick={p.onHallOfFame}>Hall of Fame{p.hallCount ? ` · ${p.hallCount}` : ""}</button>}
-          {p.onTutorial && <button type="button" onClick={p.onTutorial}>Tutorial</button>}
+          <button type="button" onClick={() => setSheet("how")}>How to play</button>
           <button type="button" onClick={() => setSheet("credits")}>Credits</button>
           {p.showPlayArea && <a href="/star-play-dev">Play Area</a>}
         </nav>
       </div>
 
-      {(sheet === "load" || sheet === "full") && (
-        <Sheet title={sheet === "full" ? "All saves in use" : "Load"} onClose={() => setSheet(null)}>
-          {sheet === "full" && <div className="mm-note">Every save is in use. Delete one to start a new career.</div>}
-          <div className="mm-saves">
-            <SaveSlotsPanel
-              saves={saves}
-              activeSlot={activeSlot}
-              onSwitch={(s) => { setSheet(null); p.onLoadSlot(s); }}
-              onStartNew={(s) => { setSheet(null); p.onNewGameInSlot(s); }}
-              onDelete={p.onDeleteSlot}
-              glow="#f5b83d"
-              accountScope={p.accountScope}
-              currentCareer={career}
-              onRestored={p.onRestored}
-              onSavesChanged={p.onSavesChanged}
-              fetchOnline={p.fetchOnline}
-            />
-          </div>
-        </Sheet>
-      )}
-      {sheet === "credits" && (
-        <Sheet title="Credits" onClose={() => setSheet(null)}>
-          <div className="mm-credits">
-            <div className="mm-caps">Knowitball</div>
-            <div className="mm-display mm-credits-title">Road to the <span>Golden Ball</span></div>
-            <p>Made by Harry, Mikey and Leo</p>
-            <p className="mm-dim">knowitball.co.uk</p>
-          </div>
-        </Sheet>
-      )}
+      {sheet === "how" && <HowToPlay onClose={() => setSheet(null)} />}
+      {sheet === "credits" && <Sheet title="Credits" onClose={() => setSheet(null)}><MenuCredits /></Sheet>}
     </div>
   );
 }
 
-/** A picture that stays dark until it has decoded, then fades up (never a pop, never a half-drawn frame). */
-function Plate({ src, className, style }: { src: string; className: string; style?: CSSProperties }) {
-  const [ready, setReady] = useState(false);
-  const ref = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let alive = true;
-    const done = () => { if (alive) setReady(true); };
-    if (el.complete && el.naturalWidth) { (el.decode ? el.decode() : Promise.resolve()).then(done, done); }
-    else { el.onload = () => { (el.decode ? el.decode() : Promise.resolve()).then(done, done); }; el.onerror = done; }
-    return () => { alive = false; };
-  }, [src]);
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={src} alt="" decoding="async" draggable={false} className={`mm-plate ${className}`} data-ready={ready ? "" : undefined} style={style} />;
-}
-
-/** Confetti: few, slow, gold and white with a touch of the club colour. [x %, delay s, fall s, spin deg]. */
-const CONFETTI: [number, number, number, number][] = Array.from({ length: 16 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
-  return [Math.round(r(1) * 100), +(r(2) * 6).toFixed(2), +(5 + r(3) * 4).toFixed(2), Math.round(r(4) * 720 - 360)];
-});
 /** Camera flashes in the stands: [x %, y %, delay s]. */
 const FLASHES: [number, number, number][] = [[14, 34, 0.6], [82, 31, 1.5], [33, 38, 2.6], [64, 36, 3.4], [8, 40, 4.4], [91, 39, 5.1], [50, 33, 6.0], [24, 30, 7.2]];
 
 function Backdrop({ scene, theme, children }: { scene: MenuScene; theme: ClubTheme | null; children?: React.ReactNode }) {
   const { tier } = scene;
-  const conf = ["#f5c542", "#fff4cf", "#e8b130", "#ffffff", theme?.shirt ?? "#ffd86b", theme?.trim ?? "#f5c542"];
+  const conf = [...GOLD, theme?.shirt ?? "#ffd86b", theme?.trim ?? "#f5c542"];
   return (
     <div className="mm-bg" aria-hidden>
       {tier === "first" ? (
         // the app icon at the intro's last pose (BootScreen .lc-im: the crowd at 1.07, the cup at 1.13), so the
         // fade from "Tap to start" lands on the same picture
-        <div className="mm-icon">
-          <Plate src="/star/loading/intro-icon.webp" className="mm-icon-far" />
-          <div className="mm-icon-rays" />
-          <Plate src="/star/loading/intro-icon-cup.webp" className="mm-icon-near" />
-        </div>
+        <IconPicture />
       ) : (
         <div className={`mm-set mm-set-${tier}`}>
           {scene.picture && <Plate src={scene.picture} className="mm-photo" />}
@@ -286,11 +238,7 @@ function Backdrop({ scene, theme, children }: { scene: MenuScene; theme: ClubThe
       {theme && scene.scarves && <Scarves theme={theme} tier={tier} />}
       {children}
       <Shelf shelf={scene.shelf} more={scene.moreKinds} tier={tier} theme={theme} />
-      {scene.confetti && (
-        <div className="mm-conf">
-          {CONFETTI.map(([x, d, dur, r], k) => <i key={k} style={{ left: `${x}%`, "--d": `${d}s`, "--dur": `${dur}s`, "--r": `${r}deg`, background: conf[k % conf.length] } as CSSProperties} />)}
-        </div>
-      )}
+      {scene.confetti && <Confetti colours={conf} />}
       <div className="mm-shade" />
     </div>
   );
@@ -374,18 +322,4 @@ function TileIcon({ id }: { id: MenuItem }) {
   if (id === "new") return <svg {...common}><path d="M12 5v14M5 12h14" /></svg>;
   if (id === "settings") return <svg {...common}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" /></svg>;
   return <svg {...common}><path d="M8 5l11 7-11 7z" /></svg>;
-}
-
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="mm-sheet-back" onClick={onClose} role="dialog" aria-modal aria-label={title}>
-      <div className="mm-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="mm-sheet-head">
-          <div className="mm-display mm-sheet-title">{title}</div>
-          <button type="button" className="mm-x" onClick={onClose} aria-label="Close">✕</button>
-        </div>
-        <div className="mm-sheet-body">{children}</div>
-      </div>
-    </div>
-  );
 }

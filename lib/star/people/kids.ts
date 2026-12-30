@@ -16,13 +16,14 @@
  * Hair: the men's short styles rebuilt on each kid's own scalp (tools/kids3d/build.sh), only ever on a hair
  * texture it suits (RUL-3D-010). Clothes: the cloth system's tee, hoodie or the club's shirt with a scarf.
  */
+import { allowedOwnColour } from "./allowedLooks";
 import { SKIN_TONES, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { hashId, type ToonBody } from "../style3d/toon/bodies";
 import { kitsOf } from "../kits";
 import { faceFor } from "../style3d/toon/faceShape";
 import { faceIdFor, FACE_LIMITS, type FaceId } from "../style3d/toon/faceId";
-import { TOON_HAIR_INFO, type ToonHair, type HairTexture } from "../style3d/toon/hairStyles";
+import type { ToonHair } from "../style3d/toon/hairStyles";
 import type { ClothKind } from "../style3d/toon/clothes/outfits";
 import { HERITAGE, CUTS, toonSkinHex, toonBrowDark, type Heritage, type HairId, type PersonLookResult } from "./presets";
 import { womanLook, WOMAN_BASE_HEAD, type WomanLookResult, type WomanOutfit } from "./women";
@@ -39,9 +40,9 @@ export const KID_HEIGHT: Record<KidBody, number> = { k1: 1.525, k2: 1.749 };
 export const KID_AGES: Record<KidKind, [number, number]> = { boy: [10, 13], teen: [15, 17], girl: [10, 13] };
 
 /** The lads' hairstyles (built on each kid's own scalp by tools/kids3d/build.sh). */
-export type KidHair = Extract<ToonHair, "crew" | "curlyTop" | "afro" | "twists" | "highTop" | "slickBack" | "locsShort" | "braids">;
-export const KID_HAIRS: readonly KidHair[] = ["crew", "curlyTop", "afro", "twists", "highTop", "slickBack", "locsShort", "braids"];
-export const kidHairFile = (hair: KidHair, body: KidBody) => `/star/kids3d/hair/hair-${body}-${hair}.glb`;
+export type KidHair = "own" | Extract<ToonHair, "crew" | "curlyTop" | "afro" | "twists" | "highTop" | "slickBack" | "locsShort" | "braids">;
+export const KID_HAIRS: readonly KidHair[] = ["own", "crew", "curlyTop", "afro", "twists", "highTop", "slickBack", "locsShort", "braids"];
+export const kidHairFile = (hair: KidHair, body: KidBody) => hair === "own" ? "" : `/star/kids3d/hair/hair-${body}-${hair}.glb`;
 
 /** A boy's or a teen's look: the presets' result shape, plus his body, hair and clothes (the women's shape, so
  *  the same 3D builder dresses him: women3d.ts makeOwnBody3d). */
@@ -70,13 +71,6 @@ export function kidKindFor(id: string): KidKind {
 
 /** Heritages, as the women's and the men's presets spread them (never one look for a role). */
 const HERITAGE_POOL: [Heritage, number][] = [["white", 9], ["black", 4], ["southAsian", 3], ["mixed", 3], ["eastAsian", 1], ["mena", 1], ["latin", 1]];
-
-/** The lads' styles for a hair texture (a style only on a texture it suits: RUL-3D-010); listed twice = twice as often. */
-function hairsFor(tex: HairTexture): KidHair[] {
-  const pool: KidHair[] = ["crew", "crew", "slickBack", "curlyTop", "curlyTop", "afro", "afro", "twists", "highTop", "locsShort", "braids"];
-  const ok = pool.filter((h) => TOON_HAIR_INFO[h].textures.includes(tex));
-  return ok.length ? ok : ["crew"];
-}
 
 /** A child's face: the face system's own face for his id, made young: no beard, a rounder jaw and chin, a smaller
  *  nose and brow ridge, softer brows, bigger eyes (the 3D adds the eye scale); every number inside FACE_LIMITS. */
@@ -119,11 +113,10 @@ export function ladLook(id: string, kind: Exclude<KidKind, "girl">, opts: KidLoo
   const H = HERITAGE[heritage];
   const skinIdx = H.skin[0] + Math.floor(unit(key, "kskin") * (H.skin[1] - H.skin[0] + 1));
   const skinTone: SkinTone = SKIN_TONES[skinIdx].id;
-  const texture = pick(H.textures, unit(key, "ktex"));
   const hairId: HairId = pick(H.hair, unit(key, "khair"));
-  const hairColour = MANAGER_HAIR_COLOURS[hairId];
-  const kidHair = pick(hairsFor(texture), unit(key, "kstyle"));
   const body: KidBody = kind === "boy" ? "k1" : "k2";
+  const hairColour = allowedOwnColour(body, MANAGER_HAIR_COLOURS[hairId]);
+  const kidHair: KidHair = "own";   // (his own sculpted cut: no hair laid on a head, people/allowedLooks.ts)
   const outfit = opts.outfit ?? pick(["fan", "fan", "hoodie", "casual"] as const, unit(key, "koutfit"));
   const kit = opts.club ? kitsOf(opts.club).home : undefined;
   const club = kit?.shirt ?? "#2b4170", clubTrim = kit?.trim ?? "#eef0f2";

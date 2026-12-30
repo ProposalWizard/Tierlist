@@ -4,6 +4,7 @@
  * pictures go when there are too many, and the fallback (no WebGL, no
  * picture yet: the drawn head stays, never a blank).
  */
+import { toonSkinHex } from "../../lib/star/people/paint";
 import { headshotLookFor, headshotKey, headshotIdFor, headshotView, HEADSHOT_VERSION, HEADSHOT_SHOT, HEADSHOT_PX } from "../../lib/star/headshot3d/look";
 import { headshotsToDrop, KEEP_HEADSHOTS, headshotFromMemory } from "../../lib/star/headshot3d/store";
 import { makeHeadshot, headshotsPossible } from "../../lib/star/headshot3d/maker";
@@ -27,7 +28,7 @@ for (const id of ["sp_0", "sp_17", "Arsenal|Saka", "x", ""]) {
 }
 // his position and his real skin are used when given
 check(headshotLookFor({ id: "sp_3", position: "GK", kit: ARSENAL }).body === playerLookFor({ id: "sp_3", position: "GK" }).body, "position not passed to playerLookFor");
-check(headshotLookFor({ id: "sp_3", skin: "#6B3D1F", kit: ARSENAL }).skin === "#6b3d1f", "real skin not used");
+check(headshotLookFor({ id: "sp_3", skin: "#6B3D1F", kit: ARSENAL }).skin === toonSkinHex(6), "real skin not used");
 
 // 2. You: your own look (Settings → Your look), not a seeded one.
 const you: ToonPick = { head: "h4", body: "c3", skin: "#8D5524", hair: "#D7B26A" };
@@ -51,6 +52,13 @@ check(key !== headshotKey("sp_9", { ...base, head: base.head === "h1" ? "h2" : "
 check(headshotKey("sp_9", base, "head") === key, "the default frame is not the headshot");
 check(headshotKey("sp_9", base, "card") !== key, "the card portrait shares the headshot's key");
 check(headshotKey("you", yl) !== headshotKey("you", headshotLookFor({ id: "you", you: true, kit: ARSENAL }, { ...you, hair: "#17110D" })), "your new hair colour kept the old picture");
+
+// 4b. The barber (card F7): a new cut makes a new picture; weeks going by with the same look do not; no cut = the picture as before.
+const cut = (mesh: "crew" | "slickBack" | undefined, hairWeeks: number): ToonPick => ({ ...you, head: "h7", hairLook: { head: "h7", mesh, cut: { scalp: 0, beard: 0, stubble: 0, pattern: 0 }, hairWeeks, week: hairWeeks } });
+const cutKey = (p: ToonPick) => headshotKey("you", headshotLookFor({ id: "you", you: true, kit: ARSENAL }, p));
+check(cutKey(cut("crew", 1)) !== cutKey(cut("slickBack", 1)), "a new cut kept the old picture");
+check(cutKey(cut("crew", 1)) === cutKey(cut("crew", 2)), "a week alone made a new picture");
+check(cutKey(cut(undefined, 1)) === cutKey({ ...you, head: "h7" }), "no cut: the picture changed");
 
 // 5. The id rule cards use: you → "you", a squad id when known, else club|name (the PotM rule).
 check(headshotIdFor("Saka", "Arsenal", true) === "you", "you not 'you'");

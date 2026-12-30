@@ -1,6 +1,6 @@
 /** Small pieces every view of the plan shares: changing a video, picking its day, the sign of its state, and the window with all its details. */
 import { Archive, ArchiveRestore, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointer, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointer, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { KIND_NAMES, type Kind, type Stage } from "../../../../shared/lists";
 import { addDays, monthStart, weekStart } from "../../../../shared/time";
@@ -13,12 +13,10 @@ import { low, toAccounts } from "../post/say";
 import { rowOf, signOf, type Row } from "./order";
 import css from "./plan.module.css";
 
-const PHONE = "(max-width: 860px)";
-/** True on a phone: the same width the rest of the site changes at. */
-export const useNarrow = () => useSyncExternalStore((f) => { const m = matchMedia(PHONE); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, () => matchMedia(PHONE).matches);
+export { useNarrow } from "../../lib/narrow";
 
 /* ------------------------------------------------ changing videos */
-export type Change = Partial<Pick<VideoCard, "title" | "kind" | "stage" | "who" | "hook" | "series" | "audience" | "planDate" | "planTime">>;
+export type Change = Partial<Pick<VideoCard, "title" | "kind" | "stage" | "who" | "hook" | "series" | "audience" | "planDate" | "planTime" | "partOf">>;
 type Named = Pick<VideoCard, "id" | "code" | "title">;
 export interface Edits {
   /** Changes one video. It shows at once, and goes back if the hub says no. */
@@ -69,14 +67,14 @@ export function useEdits(on?: (v: VideoCard, p: Change) => void): Edits {
         heard.current?.(v, p); void one({ id: v.id, ...p }).then((r) => {
           // The same number was taken in the new format, so the video has another one now. Nobody asked for that, so it is said.
           if (r && p.kind && r.code !== v.code) toast(`It is ${KIND_NAMES[r.kind]} ${r.code} now. There already is a ${KIND_NAMES[r.kind]} ${v.code}.`, { label: "Undo", go: () => void one({ id: v.id, kind: v.kind, num: v.num }) });
-          if (r && p.stage === "scheduled" && r.postState !== "approved" && r.postState !== "sending") toast(`${nameOf(r)} says Scheduled, but no post is booked.`, { label: "Book it", go: () => goto.current(`/video/${r.id}?tab=post`) });
+          if (r && p.stage === "scheduled" && r.postState !== "approved" && r.postState !== "sending") toast(`${nameOf(r)} says Scheduled, but it has no post yet.`, { label: "Post it", go: () => goto.current(`/video/${r.id}?tab=post`) });
         });
       },
       all: (vs, p) => {
         const keys = Object.keys(p) as (keyof typeof p)[], was = new Map<string, { ids: string[]; set: Omit<Change, "title" | "kind"> }>();
         for (const v of vs) { const set = Object.fromEntries(keys.map((k) => [k, v[k]])), k = JSON.stringify(set), at = was.get(k); if (at) at.ids.push(v.id); else was.set(k, { ids: [v.id], set }); }
         void change(vs.map((v) => v.id), p).then((r) => {
-          if (!r) return; const kept = r.kept.length ? ` ${names(r.kept)} kept ${r.kept.length > 1 ? "their days: posts are" : "its day: a post is"} booked.` : "";
+          if (!r) return; const kept = r.kept.length ? ` ${names(r.kept)} kept ${r.kept.length > 1 ? "their days: posts are" : "its day: a post is"} scheduled.` : "";
           if (!r.changed) { toast.bad(kept.trim() || "Nothing changed."); return; }
           toast(`${many(r.changed, "video")} changed.${kept}`, { label: "Undo", go: () => { for (const x of was.values()) void change(x.ids, x.set); } });
         });
@@ -185,7 +183,7 @@ export function WhenOf({ r, edits, onOpen, field }: { r: Row; edits: Edits; onOp
   return (
     <Pop label={`Date of ${v.code}`} onOpen={onOpen} button={(p) => <button type="button" className={cx(field ? css.wfield : css.when, !field && css.can)} aria-label={says} {...p}>{words}</button>}>
       {(close) => (r.from === "post"
-        ? <WhenBox value={{ day: r.day, time: r.time }} close={close} yes={v.postState === "draft" ? "Move the post" : "Move the booked post"} note={v.postState === "draft" ? "A post is waiting for a yes. Its time moves too." : may.approve ? "This is booked. The post moves with it, and your yes still counts." : "This is booked. If it moves, it needs a new yes."} onValue={({ day, time }) => { if (day && time && v.postId) void move.run({ id: v.postId, day, time }); }} />
+        ? <WhenBox value={{ day: r.day, time: r.time }} close={close} yes={v.postState === "draft" ? "Move the post" : "Move the scheduled post"} note={v.postState === "draft" ? "A post is waiting for a yes. Its time moves too." : may.approve ? "This is booked. The post moves with it, and your yes still counts." : "This is booked. If it moves, it needs a new yes."} onValue={({ day, time }) => { if (day && time && v.postId) void move.run({ id: v.postId, day, time }); }} />
         : <WhenBox value={{ day: v.planDate, time: v.planTime }} close={close} onValue={({ day, time }) => edits.set(v, { planDate: day, planTime: day ? time : null })} />)}
     </Pop>
   );

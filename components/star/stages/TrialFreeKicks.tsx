@@ -163,9 +163,9 @@ export default function TrialFreeKicks({
       freeKickRunup={freeKickRunup}
       keeperStrengthFor={(rep) => freeKickSetup(trial, rep).keeperStrength}
       title="Free kicks"
-      hint="Bend it round the wall or lift it over — sides of the ball curl it, the bottom lifts it."
+      hint="The side of the ball bends it. The bottom lifts it."
       teach={{
-        headline: "There is no way through the wall.",
+        headline: "Go round the wall, or over it.",
         // Under the ball, so the wall it talks about stays in sight (Mikey's
         // phone test, 17 Nov 2026, 12:15: "I didn't even see it, it's over the text").
         place: "bottom",
@@ -194,9 +194,7 @@ export default function TrialFreeKicks({
           place: "top",
           headline: "Tap the ball before the ring runs out.",
           lines: [
-            "Tap its side to bend it round the wall.",
-            "Tap low on it to lift it over the wall.",
-            "Run out of time and you scuff it.",
+            "Its side bends it round the wall. Low down lifts it over.",
           ],
         },
       }}

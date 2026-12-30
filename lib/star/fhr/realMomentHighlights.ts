@@ -4,15 +4,14 @@
  * real game's chances … inside the real highlights toggle, there's another
  * toggle that is real moment highlights").
  *
- * How it works (Settings → Full highlights rebuild: On → Real moment
- * highlights: On, lib/star/fhr/realMomentToggle.ts):
+ * How it works (on for everyone since card M67, lib/star/fhr/realMomentToggle.ts):
  *
  *   1. The match asks for a chance as always (hiddenMatch → makeChance), and
  *      makeChance decides its kind as always (the radar's lane and weights).
  *   2. For an OPEN-PLAY chance (never a set piece, a dribble or a move carrying
- *      on), if the kind is one the real moments have (REAL_MOMENT_KINDS),
- *      1 in REAL_MOMENT_SHARE_IN of them is a REAL moment of that kind instead
- *      of a drawing: the ball and every man inside the camera where they really
+ *      on), if the kind is one the real moments have (REAL_MOMENT_KINDS), it can
+ *      be a REAL moment of that kind instead of a drawing, so that 1 in
+ *      REAL_MOMENT_OF_ALL_IN of all open-play chances is one: the ball and every man inside the camera where they really
  *      stood, the real keeper held where he stood (serveRealMoment, here,
  *      called by lib/star/chanceMaker.ts).
  *   3. Its build-up is the real 4 s before the shot: everyone runs where he
@@ -24,13 +23,13 @@
  * SoccerTrack tracking) that passes `autoCheck`, minus the ones marked
  * "Don't use", plus the ones marked "Use in game" (lib/star/realMoments/picks.ts;
  * marked on the Real moments page). Nothing is served until the moments have
- * loaded (loadRealMomentPool, ~4 MB, only once the switch is On); until then
+ * loaded (loadRealMomentPool, ~1.5 MB, fetched quietly by preloadRealMoments.ts); until then
  * every chance is the game's own.
  *
  * Pure apart from loadRealMomentPool's fetch. Tests: tests/star/realMomentHighlights.mts.
  */
 import type { Scenario, ScenarioKind } from "../canvasEngine";
-import type { LeadIn, LeadMoment } from "../leadIn";
+import { leadInEntities, type LeadIn, type LeadMoment } from "../leadIn";
 import { isFullyReal, type RealShot, type RealTrack, type TrackedFile, type TrackFile, type TrackedMoment } from "../realMoments/types";
 import { peopleOf, playKindForShot, scenarioForShot, frameHoldsShot, airKindOf } from "../realMoments/shots";
 import { trackLeadIn } from "../realMoments/track";
@@ -44,21 +43,20 @@ import { realMomentsOn, realMomentsEvery } from "./realMomentToggle";
 // ─────────────────────────────────────────────────────────────────────────
 
 /**
- * 1 in this many open-play chances of a kind the real moments have is a real moment.
+ * 1 in this many of ALL open-play chances is a real moment.
  *
- * 22 Oct 2026 (Harry: "leaning too much towards real highlights when the
- * toggle is on"): 4 -> 6. It shipped (20 Oct) as 1 in 4 of three kinds (one-on-
- * ones, tight angles, long shots), which was about 1 in 10 of ALL open-play
- * chances (measured, 150 matches each, striker and winger, Match flow Old and
- * New: 8.1-9.4% of served chances). The headers round (21 Oct) added headers and
- * volleys to the kinds without moving this dial, and the share went to 12-16%
- * (about 1 in 7). 1 in 6 of five kinds puts it back at about 1 in 10 of all
- * open-play chances. Measure: scripts/star-sandbox/highlights-measure.mts.
+ * It used to be a dial on the kinds real moments have (1 in 4, then 1 in 6 of
+ * them), so every change to the chance mix moved the share: 8-9% on 20 Oct,
+ * 12-16% a day later, 4-6% by Dec 2026. Harry's card M67: back to about 1 in 10,
+ * for every position. So the share is now kept by itself: each open-play chance
+ * adds a tenth of a real moment to what is owed, a chance of a kind that has
+ * real moments pays it with that likelihood, and one served takes a whole one
+ * off. Over a few matches that is 1 in 10 whatever the mix is.
+ * Measure: MODE=serve npx tsx scripts/star-sandbox/highlights-measure.mts.
  */
-export const REAL_MOMENT_SHARE_IN = 6;
-export const REAL_MOMENT_SHARE = 1 / REAL_MOMENT_SHARE_IN;
-/** About 1 in this many of ALL open-play chances is a real moment (what the screens say; measured, not a dial). */
 export const REAL_MOMENT_OF_ALL_IN = 10;
+/** The most that can be owed: a long run without a kind that has real moments must not end in a row of them. */
+export const REAL_MOMENT_OWED_MAX = 1.5;
 
 /**
  * The kinds a real moment can stand in for (the kind the match asked for must
@@ -190,28 +188,31 @@ export const realMomentIdOf = (sc: Scenario): string | undefined => SERVED.get(s
 
 const RECENT_KEY = "__starRealMomentRecent";
 function recent(): string[] { return ((g[RECENT_KEY] as string[] | undefined) ??= []); }
+/** How many real moments the open-play chances so far are owed (REAL_MOMENT_OF_ALL_IN). On globalThis like the pool. */
+const OWED_KEY = "__starRealMomentOwed";
+const owed = (): number => (g[OWED_KEY] as number | undefined) ?? 0;
 /** Tests: forget what was served. */
-export function resetRealMomentMemory() { g[RECENT_KEY] = []; }
+export function resetRealMomentMemory() { g[RECENT_KEY] = []; g[OWED_KEY] = 0; }
 
 export interface ServedRealMoment { sc: Scenario; id: string; moment: RealShot }
 
 /**
  * Maybe serve a real moment for an open-play chance of `kind` (makeChance
  * calls this once the kind is decided). Null: the game's own chance, as before.
- * Draws from `rng` only when the switch is On, the moments are loaded and the
- * kind has some, so with the switch Off nothing about the match changes.
+ * Draws from `rng` only when the moments are loaded and the kind has some.
  */
 export function serveRealMoment(kind: ScenarioKind, rng: () => number, opts: { force?: boolean } = {}): ServedRealMoment | null {
   if (!opts.force && !realMomentsOn()) return null;
   const pool = realMomentPool();
   if (!pool) {
-    // First chance with the switch On: start loading; this chance is the game's own.
+    // Not loaded yet: start loading; this chance is the game's own.
     void loadRealMomentPool();
     return null;
   }
+  if (!opts.force) g[OWED_KEY] = Math.min(REAL_MOMENT_OWED_MAX, owed() + 1 / REAL_MOMENT_OF_ALL_IN);
   const all = servable(pool, kind);
   if (!all.length) return null;
-  if (!opts.force && rng() >= (realMomentsEvery() ? 1 : REAL_MOMENT_SHARE)) return null;
+  if (!opts.force && rng() >= (realMomentsEvery() ? 1 : owed())) return null;
   const seen = new Set(recent());
   const fresh = all.filter((m) => !seen.has(m.id));
   const from = fresh.length ? fresh : all;
@@ -222,6 +223,7 @@ export function serveRealMoment(kind: ScenarioKind, rng: () => number, opts: { f
     const sc = scenarioForShot(m, { wideFrame: true });
     if (!frameHoldsShot(m, sc.viewport) && t < 3) continue;
     SERVED.set(sc, m.id);
+    if (!opts.force) g[OWED_KEY] = owed() - 1;
     // For the test drivers (scripts/realmoments/match-stills.mjs): which real moment was served last.
     g.__starLastRealMoment = { id: m.id, kind, src: m.src, at: Date.now() };
     const r = recent();
@@ -245,7 +247,21 @@ export function realMomentLeadIn(sc: Scenario, moment?: LeadMoment): LeadIn | nu
   const tr = realMomentPool()?.tracks[id];
   if (!tr) return null;
   const lead = trackLeadIn(tr, sc);
-  return { ...lastSecondsOf(lead, REAL_MOMENT_LEAD_S), skippable: true };
+  // The same smooth camera as every other build-up (leadIn.ts "glide"), told who passes to whom: the TV camera
+  // lost the ball off the glass for over 0.3 s in 9% of these (tests/star/realMomentHighlights.mts).
+  return { ...lastSecondsOf({ ...lead, camera: "glide" as const, passMen: passMenIn(lead, sc) }, REAL_MOMENT_LEAD_S), skippable: true };
+}
+
+/** Who hits each real pass and who it is for: our man nearest the ball as it is hit, and as it arrives (null: nobody within 3 m, or the same man). */
+function passMenIn(lead: LeadIn, sc: Scenario): NonNullable<LeadIn["passMen"]> {
+  const keys = [...leadInEntities(sc).filter((e) => e.key === "you" || e.side === "mate").map((e) => e.key), ...Array.from({ length: lead.extraMates ?? 0 }, (_, i) => `extra${i}`)];
+  const near = (t: number) => {
+    const b = lead.ballAt(t);
+    let best: string | null = null, bd = 3;
+    for (const k of keys) { const p = lead.posAt(k, t); const d = p ? Math.hypot(p.x - b.x, p.y - b.y) : Infinity; if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
+  return (lead.passStart ?? []).map((t0, i) => { const from = near(t0), to = near((lead.passEnd ?? [])[i] ?? t0); return from && to && from !== to ? { from, to } : null; });
 }
 
 /**
@@ -281,6 +297,7 @@ export function lastSecondsOf<L extends LeadIn>(lead: L, capS: number, o: { keep
     posAt: (key: string, t: number) => lead.posAt(key, T(t)),
     passStart: ps.filter((_, i) => keep[i]).map((t) => Math.max(0, t - s)),
     passEnd: pe.filter((_, i) => keep[i]).map((t) => t - s),
+    ...(lead.passMen ? { passMen: lead.passMen.filter((_, i) => keep[i]) } : {}),
   };
   if (lead.captionAt) out.captionAt = (t: number) => lead.captionAt!(T(t));
   if (lead.onTick) out.onTick = (t: number, done: boolean) => lead.onTick!(T(t), done);

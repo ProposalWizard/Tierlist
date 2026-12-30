@@ -1,0 +1,108 @@
+/* THE MAIN MENU THAT GROWS WITH YOUR CAREER (CareerMenu.tsx, card E1): one photograph, one gold button, very little else.
+   Sheets, the capitals and .mm-shine come from ../mainMenu.css. What moves is a transform or an opacity. */
+@font-face { font-family: "Career Marker"; src: url("/star/menu/permanent-marker.woff2") format("woff2"); font-display: swap; }
+.cm-root { background: #050403; }
+.cm-pic { position: absolute; opacity: 0; transition: opacity 900ms ease-out; pointer-events: none; }
+.cm-pic[data-ready] { opacity: 1; }
+.cm-cam { position: absolute; inset: 0; transform-origin: 50% 46%; animation: cm-cam 22s ease-in-out infinite alternate; will-change: transform; }
+.cm-back { position: absolute; inset: 0; width: 100%; height: 100%; translate: calc(var(--mx, 0) * -5px) calc(var(--my, 0) * -3px); }
+.cm-back > canvas { display: block; width: 100%; height: 100%; }
+/* you (or the ball): the same pixels, laid over themselves, growing from the ground a little faster than the rest */
+.cm-front { position: absolute; inset: 0; transform-origin: 50% 104%; animation: cm-near 22s ease-in-out infinite alternate; will-change: transform; translate: calc(var(--mx, 0) * -9px) calc(var(--my, 0) * -4px); }
+.cm-root[data-cm-look="ball"] .cm-front { transform-origin: 50% 74%; }
+.cm-front > canvas { position: absolute; display: block; transform-origin: 50% 100%; }
+.cm-root[data-cm-look="you"] .cm-front > canvas { animation: cm-breathe 4.6s ease-in-out infinite; }
+@keyframes cm-cam { from { transform: scale(1.012); } to { transform: scale(1.062); } }
+@keyframes cm-near { from { transform: scale(1.002); } to { transform: scale(1.02); } }
+@keyframes cm-breathe { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.0035, 1.0028); } }
+.cm-lamp { position: absolute; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--c), .6), rgba(var(--c), .2) 34%, rgba(var(--c), .05) 65%, transparent); animation: cm-lamp 6.5s ease-in-out var(--d) infinite; }
+@keyframes cm-lamp { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+/* what is in the air: laid over the window, not the picture (Air.tsx). Each speck is one transform or opacity */
+.cm-air { position: absolute; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; pointer-events: none; }
+.cm-air i { position: absolute; display: block; }
+.cm-dust { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--c), 1), rgba(var(--c), .42) 32%, transparent); opacity: 0; animation: cm-dust var(--t) ease-in-out var(--d) infinite; }
+@keyframes cm-dust { 0% { opacity: 0; transform: translate3d(0,0,0); } 25% { opacity: var(--o); } 50% { opacity: calc(var(--o) * .35); } 75% { opacity: var(--o); } 100% { opacity: 0; transform: translate3d(var(--x), var(--y), 0); } }
+.cm-smoke { width: 340px; aspect-ratio: 1; margin: -170px 0 0 -170px; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255,255,255,.4) 40%, transparent); opacity: 0; animation: cm-smoke var(--t) ease-in-out var(--d) infinite; }
+@keyframes cm-smoke { 0% { opacity: 0; transform: translate3d(-60px, 40px, 0) scale(.7); } 45% { opacity: var(--o); } 100% { opacity: 0; transform: translate3d(90px, -70px, 0) scale(1.35); } }
+.cm-flash { aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(closest-side, #fff, rgba(255,255,255,.5) 30%, transparent); opacity: 0; animation: cm-flash var(--t) linear var(--d) infinite; }
+@keyframes cm-flash { 0%, 94%, 100% { opacity: 0; transform: scale(.5); } 95% { opacity: 1; transform: scale(1); } 99% { opacity: 0; transform: scale(1.25); } }
+.cm-conf { top: 0; aspect-ratio: 1 / .62; opacity: var(--o); animation: cm-conf var(--t) linear var(--d) infinite; }
+@keyframes cm-conf { from { transform: translate3d(0, -20px, 0) rotate3d(1, .5, .35, 0deg); } to { transform: translate3d(var(--x), 102vh, 0) rotate3d(1, .5, .35, var(--r)); } }
+/* rain: three sheets of streaks, near to far, each sliding down by exactly one tile */
+.cm-air .cm-rain { inset: -30% -25%; rotate: 5deg; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Cg stroke='%23d5e4f4' stroke-linecap='round'%3E%3Cpath stroke-width='1' stroke-opacity='.9' d='M22 30v26M96 118v30M171 12v22M238 201v28M52 262v24M140 330v27M284 90v24M205 366v22'/%3E%3Cpath stroke-width='.7' stroke-opacity='.55' d='M8 170v18M70 60v16M122 226v18M190 142v16M258 316v18M296 250v16M36 372v18M156 82v14M222 40v16'/%3E%3C/g%3E%3C/svg%3E"); animation: cm-rain .62s linear infinite; will-change: transform; }
+.cm-air .cm-rain-0 { background-size: 420px 560px; --tile: 560px; opacity: .3; animation-duration: .5s; }
+.cm-air .cm-rain-1 { background-size: 300px 400px; --tile: 400px; opacity: .22; animation-duration: .46s; }
+.cm-air .cm-rain-2 { background-size: 190px 254px; --tile: 254px; opacity: .17; animation-duration: .42s; }
+@keyframes cm-rain { from { transform: translate3d(0,0,0); } to { transform: translate3d(0, var(--tile), 0); } }
+/* your name in lights: swarm by swarm up from the ground; then every 26 s the name flies into your number and back */
+.cm-lights, .cm-swarm { position: absolute; pointer-events: none; }
+.cm-swarm { inset: 0; mix-blend-mode: screen; animation: cm-rise 2.3s cubic-bezier(.16,.8,.24,1) calc(var(--k) * 150ms) backwards, cm-name 26s ease-in-out calc(3.6s + var(--k) * 60ms) infinite; }
+.cm-swarm-b { opacity: 0; animation: cm-number 26s ease-in-out calc(3.6s + var(--k) * 60ms) infinite; }
+.cm-swarm canvas { position: absolute; display: block; animation: cm-twinkle var(--tw) ease-in-out calc(var(--k) * -.37s) infinite alternate; }
+@keyframes cm-rise { from { opacity: 0; transform: translate3d(var(--x), var(--up), 0) scale(.12, .06); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes cm-name { 0%, 54%, 94%, 100% { opacity: 1; transform: none; } 60%, 88% { opacity: 0; transform: translate3d(var(--x), var(--y), 0) scale(.72, 1.05); } }
+@keyframes cm-number { 0%, 56%, 92%, 100% { opacity: 0; transform: translate3d(var(--y), var(--x), 0) scale(1.4, .95); } 62%, 86% { opacity: 1; transform: none; } }
+@keyframes cm-twinkle { from { opacity: .62; transform: translate3d(0, .8px, 0); } to { opacity: 1; transform: translate3d(.6px, -.8px, 0); } }
+/* the foot of the picture goes down into the dark the menu sits on; a little at the top for the title */
+.cm-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4,3,2,.5) 0, rgba(4,3,2,.16) 11%, transparent 20%), linear-gradient(180deg, transparent 54%, rgba(4,3,2,.62) 68%, rgba(4,3,2,.93) 80%, #040302 100%); }
+
+.cm-root[data-cm-look="ball"] .cm-shade { background: linear-gradient(180deg, rgba(4,3,2,.5) 0, rgba(4,3,2,.16) 11%, transparent 20%), linear-gradient(180deg, transparent 63%, rgba(4,3,2,.5) 71%, rgba(4,3,2,.93) 80%, #040302 100%); }
+
+.cm-title { position: absolute; left: 20px; top: calc(16px + env(safe-area-inset-top)); opacity: 0; transition: opacity 700ms ease-out 350ms; pointer-events: none; }
+.cm-title h1 { margin: 0; font-size: 17px; line-height: 1; letter-spacing: .06em; color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.65); }
+.cm-title span { display: block; text-shadow: none; margin-top: 3px; font-size: 35px; letter-spacing: .012em;
+  background: linear-gradient(180deg, #fff3bf 8%, #ffd34f 42%, #e59a1c 74%, #ffe08a 96%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 5px rgba(0,0,0,.55)); }
+.cm-root[data-mm-in] .cm-title { opacity: 1; }
+
+.cm-menu { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 18px calc(8px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
+.cm-in { opacity: 0; translate: 0 14px; }
+.cm-root[data-mm-in] .cm-in { opacity: 1; translate: 0 0; transition: opacity 480ms ease-out, translate 560ms cubic-bezier(.2,.8,.2,1); transition-delay: calc(500ms + var(--i, 0) * 80ms); }
+.cm-who { display: flex; align-items: center; gap: 11px; min-height: 48px; }
+.cm-crest { flex: none; width: 46px; height: 46px; display: grid; place-items: center; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+.cm-lines { min-width: 0; flex: 1; }
+.cm-lines b { display: block; font-size: 25px; line-height: 1.05; font-weight: 400; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.cm-lines small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: #f0e3c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 5px rgba(0,0,0,.9); }
+.cm-lines small i { font-style: normal; font-weight: 900; color: #ffd24a; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.cm-cups { flex: none; display: flex; align-items: flex-end; gap: 1px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+.cm-cups svg { display: block; }
+.cm-cups i { font-style: normal; font-size: 12px; font-weight: 800; color: #ffe39a; margin-left: 4px; align-self: center; }
+.cm-first { margin: 0; text-align: center; font-size: 16px; font-weight: 700; color: #fff4da; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+
+/* the one gold thing: a bevelled bar with a lit top edge, standing on its own lip (Harry's ruling: buttons have depth) */
+.cm-root .cm-go { display: block; width: 100%; height: 64px; margin: 12px 0 5px; padding: 2px; border: 0; border-radius: 17px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(180deg, #fff6d0 0%, #e9b23c 22%, #8d5a10 55%, #e8b443 80%, #9a630f 100%);
+  box-shadow: 0 3px 0 #8a5a12, 0 5px 0 #4a2e06, 0 14px 26px -8px rgba(0,0,0,.9), 0 0 44px -10px rgba(255,180,60,.55); }
+.cm-go > span { position: relative; display: grid; place-items: center; height: 100%; border-radius: 15px; overflow: hidden; font-family: var(--font-pitch), Impact, sans-serif; font-size: 27px; letter-spacing: .05em; text-transform: uppercase; color: #2c1700;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffe07a 15%, #ffcf3f 42%, #eea21b 76%, #c47a0b 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -4px 0 rgba(130,66,0,.42); text-shadow: 0 1px 0 rgba(255,246,210,.85); }
+.cm-go > span { isolation: isolate; } .cm-go .mm-shine { z-index: -1; }   /* the shine runs over the gold, under the word */
+.cm-root .cm-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5a12, 0 2px 0 #4a2e06, 0 8px 16px -8px rgba(0,0,0,.9); }
+.cm-go:focus-visible, .cm-tile:focus-visible, .cm-links :focus-visible { outline: 2px solid #fff0bf; outline-offset: 2px; }
+
+.cm-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 8px; }
+.cm-root .cm-tile { min-height: 52px; padding: 5px 2px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: #fff4da; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.cm-tile span { font-size: 13px; line-height: 1; font-weight: 700; white-space: nowrap; }
+.cm-tile svg { color: #ffd566; }
+.cm-tile + .cm-tile { box-shadow: -1px 0 0 rgba(255,226,160,.14); border-radius: 0; }
+.cm-root .cm-tile:active { background: rgba(255,214,120,.13); }
+.cm-links { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 4px; }
+.cm-root .cm-links > * { min-height: 44px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #d9ccb2; white-space: nowrap; text-decoration: none; }
+
+/* a computer (or a phone on its side): the menu down the left, the picture's subject to the right of it */
+.cm-root[data-cm-wide] .cm-shade { background: linear-gradient(90deg, rgba(4,3,2,.88) 0, rgba(4,3,2,.7) 24%, rgba(4,3,2,.2) 44%, transparent 56%), linear-gradient(180deg, transparent 78%, rgba(4,3,2,.5)); }
+.cm-root[data-cm-wide] .cm-title { left: clamp(28px, 5vw, 96px); top: clamp(18px, 9vh, 110px); }
+.cm-root[data-cm-wide] .cm-title h1 { font-size: clamp(17px, 2vw, 30px); }
+.cm-root[data-cm-wide] .cm-title span { font-size: clamp(34px, 4.7vw, 74px); }
+.cm-root[data-cm-wide] .cm-menu { left: clamp(28px, 5vw, 96px); right: auto; width: min(400px, 44vw); margin: 0; padding: 0; bottom: clamp(8px, 7vh, 84px); }
+.cm-root[data-cm-wide] .cm-links { justify-content: flex-start; margin-left: -7px; }
+.cm-root[data-cm-wide] .cm-first { text-align: left; }
+@media (hover: hover) and (pointer: fine) {
+  .cm-root .cm-go:hover > span { filter: brightness(1.07); }
+  .cm-root .cm-tile:hover, .cm-root .cm-links > *:hover { color: #fff; } .cm-root .cm-tile:hover { background: rgba(255,214,120,.09); }
+}
+@media (max-width: 374px) { .cm-root:not([data-cm-wide]) .cm-links { column-gap: 0; margin: 0 -8px; } .cm-root:not([data-cm-wide]) .cm-links > * { padding: 0 4px; font-size: 12px; } .cm-tile span { font-size: 12px; } }
+@media (min-width: 1600px) and (min-height: 860px) { .cm-root[data-cm-wide] .cm-menu { zoom: 1.28; left: calc(clamp(28px, 5vw, 96px) / 1.28); } }
+@media (max-height: 700px) { .cm-title span { font-size: 28px; } .cm-title h1 { font-size: 14px; } .cm-root .cm-go { height: 56px; margin-top: 8px; } .cm-go > span { font-size: 24px; } }
+@media (max-height: 440px) { .cm-root .cm-go { height: 50px; } }
+@media (prefers-reduced-motion: reduce) { .cm-root *, .cm-pic { animation: none !important; } .cm-air { display: none; } }

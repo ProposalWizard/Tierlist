@@ -46,7 +46,8 @@ const step = cm.slice(cm.indexOf("const stepLeadIn = "), cm.indexOf("const ownMo
 check(/viewportRef\.current = baseViewportRef\.current;/.test(step) && /figShrinkRef\.current = figShrinkBaseRef\.current;/.test(step),
   "stepLeadIn no longer hands over onto the chance's own camera and men's size");
 const skip = cm.slice(cm.indexOf("const skipLeadIn = "), cm.indexOf("// --- Main animation loop ---"));
-check(/L\.t = L\.lead\.durS;/.test(skip) && /stepLeadIn\(0\)/.test(skip), "a skipped build-up no longer goes through the same hand-over");
+// (A one-on-one that hands you the ball early (`live`) skips to that hand-over, everything else to the end.)
+check(/L\.t = L\.live \? Math\.max\(L\.t, L\.live\.handT\) : L\.lead\.durS;/.test(skip) && /stepLeadIn\(0\)/.test(skip), "a skipped build-up no longer goes through the same hand-over");
 const start = cm.slice(cm.indexOf("const startLeadIn = "), cm.indexOf("const stepLeadIn = "));
 check(/frame: \{ \.\.\.baseViewportRef\.current \}/.test(start) || /moment \?\? opening/.test(start), "the build-up is no longer told the chance's own frame");
 // The men a build-up adds (its covering defender) never re-frame the chance:

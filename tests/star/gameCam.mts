@@ -52,7 +52,7 @@ for (const { name, ch, s, c, phone } of all) {
   const j = judge(c, ch), at = camAt(c), dist = Math.hypot(ch.ball.x - 34, ch.ball.y);
   ok(s.elevDeg >= GAME_CAM.elev[0] - 1e-6 && s.elevDeg <= elevMax(ch) + 1e-6, `${name}: ${f1(s.elevDeg)} degrees down`);
   ok(1 - j.ball.fr >= dragShare(ch.W, ch.H, ch.dragPx) - 1e-6, `${name}: ${pc(1 - j.ball.fr)} of the screen below the ball, a full drag needs ${pc(dragShare(ch.W, ch.H, ch.dragPx))}`);
-  if (phone) ok(j.ball.fr >= 0.62 - 1e-6 && j.ball.fr <= 0.72 + 1e-6, `${name}: the ball ${pc(j.ball.fr)} down`);
+  if (phone) ok(j.ball.fr >= GAME_CAM.ballFr[0] - 1e-6 && j.ball.fr <= GAME_CAM.ballFr[1] + 1e-6, `${name}: the ball ${pc(j.ball.fr)} down`);
   ok(Math.abs(j.ball.nx) <= GAME_CAM.ballNx + 1e-6, `${name}: the ball ${f1(j.ball.nx)} off the middle`);
   ok(j.gap > 0.012 * (phone ? 1 : 372 / ch.W), `${name}: you cover the ball (gap ${pc(j.gap)})`);
   ok(j.you >= 0.095 && j.you <= 0.24, `${name}: you are ${pc(j.you)} of the height`);
@@ -89,7 +89,7 @@ ok(ahead.on / ahead.of >= 0.6, `team-mates ahead on the screen: ${ahead.on} of $
   for (const [name, ground] of [["open field", OPEN_GROUND], ["fenced court", court]] as const) for (const kind of SERVED_KINDS) for (const c of cleanServed(kind, 4)) {
     const ch: CamChance = { ...camChanceOf(c), ground }, s = solveGameCam(ch), cam = camFromSpec(s, ch.W, ch.H), j = judge(cam, ch), at = camAt(cam);
     ok(groundSpot(ground)(at.x, at.y, at.z) !== "out", `${name} ${kind}-${c.seed}: the camera is outside the fence and too low to see over it (${f1(at.x)}, ${f1(at.y)}, ${f1(at.z)} up)`);
-    ok(j.gap > 0.012 && j.you >= 0.09 && j.you <= 0.24 && j.ball.fr >= 0.62 - 1e-6 && j.ball.fr <= 0.72 + 1e-6, `${name} ${kind}-${c.seed}: you ${pc(j.you)}, gap ${pc(j.gap)}, ball ${pc(j.ball.fr)} down`);
+    ok(j.gap > 0.012 && j.you >= 0.09 && j.you <= 0.24 && j.ball.fr >= GAME_CAM.ballFr[0] - 1e-6 && j.ball.fr <= GAME_CAM.ballFr[1] + 1e-6, `${name} ${kind}-${c.seed}: you ${pc(j.you)}, gap ${pc(j.gap)}, ball ${pc(j.ball.fr)} down`);
     ok(j.stand <= ground.backMax + 0.035, `${name} ${kind}-${c.seed}: ${pc(j.stand)} is trees and sky`);
     if (isShotKind(kind) && Math.hypot(ch.ball.x - 34, ch.ball.y) < 30) ok(j.goal, `${name} ${kind}-${c.seed}: the goal is not all on the screen`);
     of++; const home = solveGameCam({ ...ch, ground: undefined }); if (Math.hypot(home.yaw - s.yaw, home.elevDeg - s.elevDeg, home.share - s.share) > 1e-6) moved++;

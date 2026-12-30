@@ -58,14 +58,23 @@ function lay(b: Bag, x: number, n: number, from: number, lights: boolean) {
 }
 
 /** Both rows and the side street between them, as one mesh. `paint` gets the end walls and the low front walls. */
-export function terraces(T: any, renderer: any, kit: StyleKit, lit: LitBank, o: { panes: Panes; lights: boolean; low: boolean; z: number; paint: Bag }) {
+export function terraces(T: any, renderer: any, kit: StyleKit, lit: LitBank, o: { panes: Panes; lights: boolean; low: boolean; z: number; /** Two more rows over the other end, facing back at the pitch from here. */ back?: number; paint: Bag }) {
   const rt = terracePicture(T, renderer, kit, o.panes, o.lights, o.low), b = new Bag(T), P = o.paint, y = 0.1;
   b.in({ at: [-37, y, o.z] }, () => lay(b, 0, 13, 0, o.lights));
   b.in({ at: [29.5, y, o.z] }, () => lay(b, 0, 10, 3, o.lights));
-  const gable = (x: number, s: 1 | -1, c: string) => P.in({ at: [x, y, o.z] }, () => {
+  const gable = (x: number, s: 1 | -1, c: string, at: P3 = [x, y, o.z], turn = 0) => P.in({ at, rot: [0, turn, 0] }, () => {
     const D = -2 * BACK, q = (a: P3, d: P3, e: P3, f: P3) => (s > 0 ? P.quad(a, d, e, f, c, { shade: [0.8, 1] }) : P.quad(d, a, f, e, c, { shade: [0.8, 1] }));
     q([0, 0, 0], [0, 0, D], [0, WALL, D], [0, WALL, 0]); q([0, WALL, 0], [0, WALL, D], [0, RIDGE, -BACK], [0, RIDGE, -BACK]);
   });
+  if (o.back !== undefined) {
+    // one unbroken street over the hedge, and another behind it, up the hill
+    b.in({ at: [40, -0.3, o.back], rot: [0, Math.PI, 0] }, () => lay(b, 0, 10, 3, o.lights));
+    b.in({ at: [-5, -0.3, o.back], rot: [0, Math.PI, 0] }, () => lay(b, 0, 9, 1, o.lights));
+    b.in({ at: [44, 3.6, o.back + 27], rot: [0, Math.PI, 0] }, () => lay(b, 0, 12, 0, o.lights));
+    b.in({ at: [-10, 3.6, o.back + 27], rot: [0, Math.PI, 0] }, () => lay(b, 0, 11, 2, o.lights));
+    P.quad([62, -0.5, o.back + 24.5], [-62, -0.5, o.back + 24.5], [-62, 3.7, o.back + 26.9], [62, 3.7, o.back + 26.9], "#626c58");
+    gable(0, -1, "#8d5240", [40, -0.3, o.back], Math.PI); gable(0, 1, "#96573f", [-45.5, -0.3, o.back], Math.PI);
+  }
   gable(21.5, 1, "#96573f"); gable(29.5, -1, "#8d5240"); gable(-37, -1, "#8d5240");
   for (const [x0, x1] of [[-37, 21.5], [29.5, 74.5]]) { P.box(x1 - x0, 0.72, 0.23, (x0 + x1) / 2, 0.36 + y, o.z + 1.5, (_x, yy) => tone("#8f5442", yy < 0 ? -0.3 : 0)); P.box(x1 - x0 + 0.06, 0.09, 0.31, (x0 + x1) / 2, 0.765 + y, o.z + 1.5, "#b5aca0"); }
   const mat = paintMat(kit, lit, { map: rt.texture, alphaTest: 0.5 }), mesh = b.mesh(mat, { cast: false, receive: false, name: "terraces" });

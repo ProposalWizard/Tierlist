@@ -19,6 +19,8 @@ const NET_Y = -1.85;
 const BALL_Z = 0.11;
 /** play3d/keeper.ts HAND_REACH: hands past the body on a full stretch. */
 const HAND_REACH = 0.66;
+/** clearOfKeeper: how far short of the ball his hands stop (m). */
+const SHORT_M = 0.35;
 
 export interface RecreateGoal {
   minute: string;
@@ -130,7 +132,11 @@ function flight(from: V2, z0: number, to: V2, z1: number, T: number, curl = 0) {
   };
 }
 
-export interface PlanOptions { seed?: number }
+export interface PlanOptions {
+  seed?: number;
+  /** Today's goal (M68): the ball never goes through the keeper. A shot he would reach sends him the other way; at the rest his hands stop short of it. Off: the highlight videos, as they were. */
+  clearOfKeeper?: boolean;
+}
 
 /**
  * The plan for one goal. Plan time 0 is the first moment of the move; the
@@ -250,11 +256,15 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
 
   // ── the defenders and the keeper ──
   const k0: V2 = { x: CX + clamp((S.x - CX) * 0.16, -1.2, 1.2), y: pen ? 0.25 : clamp(0.6 + S.y * 0.05, 0.6, 1.6) };
-  let side = Math.sign(Gm.x - k0.x) || 1;
-  let reachWant = Math.abs(Gm.x - k0.x);
-  const wrongWay = reachWant < 0.9;
-  if (wrongWay) side = r() < 0.5 ? -1 : 1;
-  const travel = wrongWay ? 1.2 : clamp(reachWant - HAND_REACH - 0.9, 0, 2.2);
+  const short = o.clearOfKeeper ? SHORT_M : 0;
+  // clearOfKeeper measures to the ball as it passes HIM (he can be metres off his line), not where it crosses the line
+  const kAt = goal.keeperOut && !pen ? { x: CX + (S.x - CX) * 0.12, y: clamp(goal.keeperOut, 1, 6) } : k0;
+  const past = short ? Gm.x + (S.x - Gm.x) * clamp(kAt.y / Math.max(0.5, S.y), 0, 1) - kAt.x : Gm.x - k0.x;
+  let side = Math.sign(past) || 1;
+  const reachWant = Math.abs(past);
+  const wrongWay = reachWant < (short ? HAND_REACH + 0.9 + short : 0.9);
+  if (wrongWay) { const coin = r() < 0.5 ? -1 : 1; side = short ? -side : coin; }
+  const travel = wrongWay ? 1.2 : clamp(reachWant - HAND_REACH - 0.9 - short, 0, 2.2);
   if (goal.keeperOut && !pen) {
     // he comes off his line towards the ball as the man runs through
     const kOut = { x: CX + (S.x - CX) * 0.12, y: clamp(goal.keeperOut, 1, 6) };

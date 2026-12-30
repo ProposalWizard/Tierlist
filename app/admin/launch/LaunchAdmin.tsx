@@ -12,11 +12,11 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { BroadcastPage, Panel, Note } from "@/components/admin/broadcast/BroadcastPage";
-import { LAUNCH_MODES, MODE_WORDS, NO_APP_LINKS, type AppLinkId, type AppLinks, type LaunchMode } from "@/lib/beta/launchMode";
+import { LAUNCH_MODES, LOCKED_MODES, LOCK_PAGES, MODE_WORDS, NO_APP_LINKS, PICKED_PAGES, type AppLinkId, type AppLinks, type LaunchMode, type LockPageChoice } from "@/lib/beta/launchMode";
 import BetaQueuePanel from "./BetaQueuePanel";
 
 interface Players { now: number | null; day: number | null; week: number | null; saves: number | null }
-interface State { mode: LaunchMode; dbMode: LaunchMode | null; envMode: LaunchMode | null; migrationMissing: boolean; updatedAt: string | null; links?: AppLinks; players?: Players; waveSize?: number }
+interface State { mode: LaunchMode; dbMode: LaunchMode | null; envMode: LaunchMode | null; migrationMissing: boolean; updatedAt: string | null; links?: AppLinks; players?: Players; waveSize?: number; pages?: LockPageChoice }
 interface Queue { ready: boolean; queued: number; invited: number; emailList: number | null }
 
 const LINK_ROWS: { id: AppLinkId; name: string; hint: string }[] = [
@@ -141,6 +141,38 @@ export default function LaunchAdmin() {
             <span className="font-semibold opacity-80">Shown on the home page in Coming soon and Closed beta.</span>
           </div>
           <Note>Only Road to the Golden Ball is ever locked; the other games stay open. Admins and testers can always play.</Note>
+        </Panel>
+
+        <Panel title="The page people land on" note="In Coming soon and in Closed beta">
+          <div className="grid gap-4">
+            {LOCKED_MODES.map((m) => {
+              const now = (s?.pages ?? PICKED_PAGES)[m] ?? "0";
+              return (
+                <div key={m} role="group" aria-label={`Page in ${MODE_WORDS[m].name}`} data-lock-pages={m}>
+                  <b className="mb-1 block text-sm">{MODE_WORDS[m].name}</b>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {[{ id: "0", name: "Today's page", slug: "today" }, ...LOCK_PAGES].map((p) => {
+                      const on = now === p.id;
+                      return (
+                        <button key={p.id} disabled={busy || locked || on} aria-pressed={on} data-lock-page={p.id}
+                          onClick={() => post({ page: { mode: m, id: p.id } }, `Saved. In ${MODE_WORDS[m].name} the home page now shows ${p.id === "0" ? "today's page" : p.name.toLowerCase()}, within about a minute.`)}
+                          className={`grid gap-1 rounded-xl border p-1.5 text-left text-xs font-bold ${locked ? "opacity-60" : ""} ${on ? "border-emerald-600 bg-emerald-600 text-white" : "border-gray-400/50"}`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/home/lock/pick-${p.slug}.webp`} width={180} height={300} alt="" loading="lazy" decoding="async" className="block w-full rounded-lg" />
+                          <span className="px-0.5 pb-0.5">{p.name}{on && " · On"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold">
+            <span>Look at one:</span>
+            {LOCK_PAGES.map((p) => <a key={p.id} className="inline-flex min-h-[44px] items-center underline" href={`/beta/locked?look=${p.id}`} target="_blank" rel="noreferrer">{p.name}</a>)}
+          </div>
+          <Note>This never moves the switch above. Each page also has its own link for one video: {LOCK_PAGES.map((p) => `knowitball.co.uk/beta/${p.slug}`).join(", ")}. While the game is open to everyone those links go to the home page. Joins from each page are counted below, under Joined from.</Note>
         </Panel>
 
         <Panel title="App links" note="Shown under Get the game on the home page">

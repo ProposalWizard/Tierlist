@@ -1,5 +1,5 @@
 import type { Scenario, Vec2, Contact, KickSkills } from "./canvasEngine";
-import type { PenaltyReadDecision } from "./penaltyKeeper";
+import type { PastKick, PenaltyReadDecision } from "./penaltyKeeper";
 import type { PenaltyRunupId, FreeKickRunupId } from "./runupStyles";
 
 /**
@@ -611,6 +611,8 @@ export interface MatchStats {
    *  chip — see lib/star/penaltyRunup.ts. Each costs a little reputation
    *  (reputation.ts, `cheekyMiss`). Absent when there were none. */
   cheekyMisses?: { kind: "penalty-middle" | "chip"; minute: number }[];
+  /** Your penalties in this match, shootout included, oldest first (penaltyMemory.ts). Absent when none. */
+  penalties?: PastKick[];
   /** Item 24 (v0.15): the rating before a cameo is pulled toward 6.5 — what
    *  the shirt is judged on. Equal to `rating` for a full ninety. */
   rawRating?: number;
@@ -885,6 +887,10 @@ export interface CareerUnlocks {
 export interface CareerState {
   version: 2;
   player: StarPlayer;
+  /** Your last five penalties, oldest first: what keepers know about you (penaltyMemory.ts). Absent on an old save or before your first. */
+  lastPenalties?: PastKick[];
+  /** The week ("season-week") whose one paid Goalie Mode go is used (goaliePay.ts). Absent = still there. */
+  goalieWeek?: string;
   /**
    * The trial this career opened with, while it is being played.
    *
@@ -1121,6 +1127,8 @@ export interface CareerState {
    *  dashboard's own KIB Cans card — a second lever on top of Rest/Skip to
    *  Match Day, not a replacement for either. */
   kibCans: { basic: number; premium: number; elite: number };
+  /** The welcome gift for signing in was put in this career (lib/guest/bringIn.ts). Absent: never. */
+  signInGift?: boolean;
   /**
    * A boot ability bought with a Premium (curve) or Elite (Touch Mode) KIB can,
    * waiting for the next match you actually play. Cleared the moment that

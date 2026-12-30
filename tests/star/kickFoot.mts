@@ -7,7 +7,7 @@
  */
 import { footSign, drawnTakerAt, runupSideFor, takerFootSign, setActiveFoot, activeFoot } from "@/lib/star/kickFoot";
 import { sideOf, backDir } from "@/lib/star/penaltyRunup";
-import { feetFor, bodyPoseFor } from "@/lib/star/fiveASide/render";
+import { feetFor, bodyPoseFor } from "@/lib/star/figureRender";
 
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };

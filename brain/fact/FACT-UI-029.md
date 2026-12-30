@@ -3,7 +3,8 @@ id: FACT-UI-029
 type: fact
 client: ui
 tags: [three-d, economy, ui]
-status: live
+status: superseded
+superseded_by: FACT-UI-038
 date: 2026-11-30
 source: "lib/star/three3d/webglProbe.ts:57-76"
 summary: When the browser draws 3D the slow software way, the garden, casino, 3D phone and the 3D player on Home/title show their flat drawn versions; automated browsers keep 3D (?soft3d=flat tests it, ?soft3d=3d overrides). The 3D notice sits above the cookie box.

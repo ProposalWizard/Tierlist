@@ -22,7 +22,7 @@
 import { goalInView, type Scenario, type Vec2, type Viewport } from "./canvasEngine";
 import { penaltyFrame } from "./kindRules/penalty";
 import { enforceHardRules } from "./kindRules";
-import type { FigureLook } from "./fiveASide/render";
+import type { FigureLook } from "./figureRender";
 import { CX, PITCH_W } from "./pitch";
 import type {
   MatchScenario,

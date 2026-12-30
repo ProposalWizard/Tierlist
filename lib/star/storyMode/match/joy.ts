@@ -15,7 +15,7 @@ const RUN: [number, number] = [0.35, 1.5];
 const SPOTS: { from: [number, number]; to: [number, number]; at: number; clip: string; long: number }[] = [
   { from: [-7.5, -1.5], to: [-1.0, -0.75], at: 2.1, clip: "celebrate_jump", long: 1.7 },
   { from: [8, -0.5], to: [1.05, -0.6], at: 2.45, clip: "celebrate_pump", long: 2.2 },
-  { from: [2.5, -9], to: [0.15, -1.75], at: 2.9, clip: "celebrate_jump", long: 1.7 },
+  { from: [2.5, -9], to: [0.62, -1.85], at: 2.9, clip: "celebrate_jump", long: 1.7 },
   { from: [-9.5, -5], to: [-1.75, -1.85], at: 3.2, clip: "applause", long: 9 },
 ];
 
@@ -28,13 +28,17 @@ let joy: Joy | null = null;
  * behind the goal: the bar across the top, him coming at it, the header, the bar, his face. The match has nothing to
  * show here (the pass was the kick), so the men and the ball are put where the line says they are.
  */
-let bar: { t0: number; u: number } | null = null;
+let bar: { t0: number; u: number; sid: string } | null = null;
 const HEAD = { x: 33.5, y: 4.6, z: 1.95 }, HIT = 0.62, BAR = 0.98;
 export function dressBar(f: EngineFrame, figures: EngineFrameFigure[]): Pick<EngineFrame, "figures" | "ball" | "keeper"> {
-  if (!bar || f.t < bar.t0) bar = { t0: f.t, u: 0 };
-  const u = (bar.u = f.t - bar.t0), us = figures.find((g) => g.team === "us" && g.sid !== "you") ?? figures[0];
+  if (!bar || f.t < bar.t0) {
+    // the one it was played to
+    const b = f.ball ?? { x: CX, y: 12 }, near = figures.filter((g) => g.team === "us" && g.sid !== "you").sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
+    bar = { t0: f.t, u: 0, sid: near?.sid ?? "" };
+  }
+  const B = bar, u = (B.u = f.t - B.t0), us = figures.find((g) => g.sid === B.sid) ?? figures[0];
   const mix = (a: number, b: number, k: number) => a + (b - a) * Math.max(0, Math.min(1, k));
-  const him: EngineFrameFigure = { ...us, sid: "nod", x: mix(34.4, HEAD.x, u / HIT), y: mix(8.2, HEAD.y + 0.35, u / HIT), kick: false, act: { kind: "pass", mode: "header", start: bar.t0 + 0.12 } as EngineFrameFigure["act"], celeb: undefined, drawn: true };
+  const him: EngineFrameFigure = { ...us, x: mix(34.4, HEAD.x, u / HIT), y: mix(8.2, HEAD.y + 0.35, u / HIT), kick: false, act: { kind: "pass", mode: "header", start: B.t0 + 0.12 } as EngineFrameFigure["act"], celeb: undefined, drawn: true };
   // over from the right, off his head, up on to the bar, and away behind him
   const a = Math.min(1, u / HIT), b = (u - HIT) / (BAR - HIT), c = u - BAR;
   const at = u < HIT ? { x: mix(41.5, HEAD.x, a), y: mix(9.5, HEAD.y, a), z: mix(2.6, HEAD.z, a) + 1.7 * Math.sin(Math.PI * a) * 0.5 }

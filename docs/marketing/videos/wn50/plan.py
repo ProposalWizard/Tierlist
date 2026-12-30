@@ -11,7 +11,7 @@ f=lambda s:''.join(c for c in u.normalize('NFD',s.replace('ø','o')) if not u.co
 ALIAS={"emerson palmieri":"emerson","pedro rodriguez":"pedro","xavi hernandez":"xavi","cedric soares":"cedric","julio cesar":"julio cesar de leon"}
 BY={f(FIX.get(c['name'],c['name'])):c for c in C.values()}
 OWN={"madrid":"Real Madrid","bayern":"Bayern München","barca":"Barcelona","roma":"AS Roma","inter":"Internazionale","arsenal":"Arsenal","liverpool":"Liverpool","chelsea":"Chelsea","united":"Manchester United","leicester":"Leicester City","westham":"West Ham United","villarreal":"Villarreal","atletico":"Atlético de Madrid","dortmund":"Borussia Dortmund","leverkusen":"Bayer Leverkusen","monaco":"AS Monaco","psg":"Paris Saint-Germain","lille":"Lille","lyon":"Lyon","juve":"Juventus","milan":"AC Milan","porto":"FC Porto"}
-FMT={"barca09":"only","arsenal18":"ended","brazil14":"now","leicester16":"ended","liverpool14":"ended"}
+FMT={"barca15":"now","bayern13":"now","barca09":"only","arsenal18":"now","brazil14":"now","leicester16":"ended","liverpool14":"ended"}
 try: HARRY=json.load(open(B+'harry.json'))
 except Exception: HARRY={}
 def men(k):

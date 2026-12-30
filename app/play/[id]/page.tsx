@@ -5,6 +5,7 @@
  * like/save buttons, and the drag-and-drop board.
  */
 
+import { notGuest } from "@/lib/guest/config";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -82,7 +83,7 @@ export default async function PlayPage({ params }: Props) {
   try {
     const authClient = await createClient();
     const { data: { user } } = await authClient.auth.getUser();
-    isLoggedIn = !!user;
+    isLoggedIn = !!notGuest(user);
   } catch { /* treat as logged out */ }
 
   // Fetch creator profile, linked blind ranking, and linked vote tierlist in parallel

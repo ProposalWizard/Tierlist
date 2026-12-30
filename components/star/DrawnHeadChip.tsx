@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { drawFigureAt, FIGURE_HEIGHT_R } from "@/lib/star/fiveASide/render";
+import { useEffect, useRef, useState } from "react";
+import { drawFigureAt, FIGURE_HEIGHT_R } from "@/lib/star/figureRender";
 import { DEFAULT_FACE_STYLE } from "@/lib/star/faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "@/lib/star/fakeFaceStyle";
+import { onRealLooks } from "@/lib/star/realLooks";
 
 /**
  * A man's drawn head and shoulders, in his kit, for a round chip (the team
@@ -18,6 +19,9 @@ export default function DrawnHeadChip({ id, shirt, shorts, trim, size, skin, fil
   fill?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // the real players' looks arrive once, a moment after the first head: drawn again then
+  const [looks, setLooks] = useState(0);
+  useEffect(() => onRealLooks(() => setLooks(1)), []);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -34,6 +38,6 @@ export default function DrawnHeadChip({ id, shirt, shorts, trim, size, skin, fil
     const crown = size * 0.1;
     const groundY = crown + r * FIGURE_HEIGHT_R;
     drawFigureAt(g, size / 2, groundY, r, { shirt, shorts, trim, id, skin }, DEFAULT_FACE_STYLE, DEFAULT_FAKE_FACE_STYLE, { shadowR: 0 });
-  }, [id, shirt, shorts, trim, size, skin]);
+  }, [id, shirt, shorts, trim, size, skin, looks]);
   return <canvas ref={ref} aria-hidden style={{ width: fill ? "100%" : size, height: fill ? "100%" : size, display: "block" }} />;
 }

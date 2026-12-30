@@ -123,9 +123,15 @@ export const settlesTo = (s: HairStyleId, weeks: number): HairStyleId => (SETTLE
 
 /** Does this style suit this hair type (RUL-3D-010)? */
 export const styleSuits = (s: HairStyleId, t: HairTexture) => STYLES[s].textures.includes(t);
+/**
+ * THE STYLES ON OFFER (RUL-3D-026, 28 Dec 2026): every style but your own was a separate hairstyle or paint on the close-cut
+ * skull, and Harry ruled those out. Each comes back here when it has a sculpted head of its own (people/allowedLooks.ts).
+ * A save that names one that is away shows your own head's haircut.
+ */
+export const OFFERED = new Set<HairStyleId>(["own"]);
 /** The barber's list for your hair type, in the list's order. */
 export function stylesFor(t: HairTexture): HairStyleId[] {
-  return STYLE_IDS.filter((s) => styleSuits(s, t));
+  return STYLE_IDS.filter((s) => OFFERED.has(s) && styleSuits(s, t));
 }
 
 export const TEXTURES: readonly HairTexture[] = ["straight", "wavy", "curly", "coily"];
@@ -139,7 +145,7 @@ export const HAIR_STEP_LABEL = ["Fresh", "Growing", "Grown out", "Overgrown"] as
 // ── The head your style is worn on ────────────────────────────────────────
 
 /** Heads with a beard modelled in (people/presets.ts HEAD_BEARD, the kit heads). */
-export const BEARD_HEADS: readonly ToonHead[] = ["h3", "h6", "h7", "h8", "h9"];
+export const BEARD_HEADS: readonly ToonHead[] = ["h6"];
 /**
  * The close-cut skull a style other than your own is worn on: the modelled hair fits only the Buzz &
  * beard skull and its re-shaped heads (hairStyles.ts TOON_HAIR_BASE). Your own head when it is one of
@@ -196,7 +202,7 @@ export function hairState(c: Pick<CareerState, "hair" | "player">, head: ToonHea
     cutWeek: num(cw), shaveWeek: num(sw),
   };
   // a style the save names that does not suit its hair type (hand-edited): your own
-  if (!styleSuits(out.style, out.texture)) out.style = "own";
+  if (!styleSuits(out.style, out.texture) || !OFFERED.has(out.style)) out.style = "own";
   for (const r of rest) {
     if (r[0] === "g" && num(r.slice(1)) !== null) out.moodGap = num(r.slice(1))!;
     if (r[0] === "f" && num(r.slice(1)) !== null) out.fansWeek = num(r.slice(1))!;
@@ -246,6 +252,9 @@ export interface HairNow {
 /** How much beard your age can grow, 0 none … 1 all of it. */
 export const yourBeardAge = (p: { age?: number } | undefined) => (typeof p?.age === "number" ? ageLook("your-face", p.age, { you: true }).beard : 1);
 
+/** The beard your head can show: its own sculpted one, or none (RUL-3D-026: no painted stubble, no beard laid on). */
+export const beardShown = (head: ToonHead, step: number) => (BEARD_HEADS.includes(head) && step >= 3 ? step : 0);
+
 /** Your hair and beard this week. */
 export function hairNow(c: Pick<CareerState, "hair" | "player" | "season" | "week">, head: ToonHead): HairNow {
   const h = hairState(c, head);
@@ -256,7 +265,7 @@ export function hairNow(c: Pick<CareerState, "hair" | "player" | "season" | "wee
   const beardWeeks = BEARD_AGE[h.beard0] + bw;
   let beard = 0; while (beard < 4 && beardWeeks >= BEARD_FROM[beard + 1]) beard++;
   // no more than your age can grow (RUL-3D-016: nothing at 16, stubble at 18 or 19, all of it from about 23)
-  beard = Math.min(beard, beardStepCap(yourBeardAge(c.player)));
+  beard = beardShown(head, Math.min(beard, beardStepCap(yourBeardAge(c.player))));
   return { style: settlesTo(h.style, weeks), cut: h.style, texture: h.texture, hairStep, beard, hairWeeks: weeks, beardWeeks, weeks, untidy: weeks >= UNTIDY_WEEKS };
 }
 
@@ -276,16 +285,15 @@ export interface HairLook3d {
 const COILY: Record<HairTexture, number> = { straight: 0, wavy: 0.1, curly: 0.55, coily: 1 };
 /** `grown`: weeks since the cut, the beard's own weeks, your hair type, the career's week. Without it: fresh from the chair. */
 export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead, grown: { hairWeeks?: number; beardWeeks?: number; texture?: HairTexture; week?: number; age?: number } = {}): HairLook3d {
+  if (!OFFERED.has(style)) style = "own";
   const info = STYLES[style];
   const head = style === "own" ? yourHead : closeCutHeadFor(yourHead);
   const modelled = BEARD_HEADS.includes(head);
-  // the beard steps: the modelled beard is the top step; under it the beard is painted out and stubble painted on
+  // the beard: the one your head was sculpted with, once it has grown back, or none
   const b = Math.max(0, Math.min(3, Math.round(beard)));
   // (beard off is 2, not 1: the shader also fades the sideburns softly to the temple, so no hard block is left by
   // the ear: style3d/toon/shader.ts; the people presets keep 1)
-  let beardOff = 2, stubble = 0;
-  if (modelled) { if (b >= 3) beardOff = 0; else stubble = [0, 0.55, 0.95][b]; }
-  else { beardOff = 0; stubble = [0, 0.5, 0.85, 1][b]; }
+  const beardOff = modelled && b < 3 ? 2 : 0, stubble = 0;
   // a shave and a fade fill in week by week; waves go as the hair gets longer
   const hw = grown.hairWeeks ?? 0, gone = SETTLES[style], back = gone ? Math.max(0, 1 - hw / gone) : 1;
   return {
@@ -342,6 +350,7 @@ export function barberCut(c: CareerState, style: HairStyleId, beard: number | "k
   const h = hairState(c, yourHead);
   const t = texture ?? h.texture;
   const price = cutPrice(style, c.contract?.wage ?? 0);
+  if (!OFFERED.has(style)) return { ok: false, career: c, text: `${STYLES[style].label} is not on offer yet.`, price, mood: 0, fans: 0 };
   if (!styleSuits(style, t)) return { ok: false, career: c, text: `${STYLES[style].label} is not one for your hair.`, price, mood: 0, fans: 0 };
   if ((c.money ?? 0) < price) return { ok: false, career: c, text: `Not enough money: ${priceText(price)}.`, price, mood: 0, fans: 0 };
   const w = absWeek(c);
@@ -380,7 +389,7 @@ export function mirrorOptions(c: CareerState, yourHead: ToonHead): MirrorOption[
   const n = hairNow(c, yourHead);
   return [
     { act: "shave", label: "Shave", ok: n.beard > 0, why: n.beard > 0 ? undefined : "Already clean shaven" },
-    { act: "trimBeard", label: "Trim beard", ok: n.beard > 1, why: n.beard > 1 ? undefined : "Nothing to trim" },
+    { act: "trimBeard", label: "Trim beard", ok: n.beard > 3, why: n.beard > 3 ? undefined : "Nothing to trim" },
     { act: "tidy", label: "Tidy hair", ok: n.hairStep > 0 || n.weeks > 0, why: n.hairStep > 0 || n.weeks > 0 ? undefined : "Fresh from the barber" },
   ];
 }

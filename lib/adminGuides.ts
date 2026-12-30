@@ -303,12 +303,19 @@ export const ADMIN_GUIDES = {
   },
   "/star-guest-dev": {
     title: "Guest accounts",
-    what: "Playing Road to the Golden Ball without signing in. A guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
+    what: "Playing Road to the Golden Ball without signing in. Play first (ON): anybody plays at once, the career stays in their browser, and signing in moves it into their account. Guest accounts (OFF) are the older way: a guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
     buttons: [
       { group: "The switch", items: [
-        ["ON / OFF", "Whether this build has guest accounts. OFF = the live site works exactly as before: no Play now button, the /play/ pages are not found, no prompt."],
+        ["Play first ON / OFF", "Whether players may start without signing in. Off again: NEXT_PUBLIC_PLAY_FIRST=off in Vercel."],
+        ["Guest accounts ON / OFF", "Whether this build also makes a hidden account for each guest. OFF = the /play/ pages are not found; play first still works."],
         ["Bot check (Turnstile)", "Whether the robot check before a new guest is set up. Not set up = guests are made without it."],
         ["You right now", "Signed out, a guest account, or a real account."],
+      ] },
+      { group: "Ready to switch on?", items: [
+        ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
+        ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
+        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
         ["Start a guest account", "Makes a REAL guest account in Supabase for this browser. Greyed out while the switch is OFF. Fails politely until Supabase's \"Allow anonymous sign-ins\" is on."],
@@ -317,7 +324,7 @@ export const ADMIN_GUIDES = {
       ] },
       { group: "The pictures", items: [
         ["Ad landing pages", "Each landing page in a phone. The player types their own name (filled in with the ad's name to start). Its button makes a guest account, records which ad it came from, and starts that player's trial. Here the button does nothing."],
-        ["Save your career", "The four versions of the prompt: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
+        ["Save your career", "The golden card with one button and one reward, in four versions: after the first win, after the first season, after Today's goal, and when the Google account is already taken. Here the buttons do nothing."],
         ["First club (custom start point)", "The club the trial's scout offers, for each ad, drawn with the real manager-talk screen. An ad with a start point (league-two-striker: League Two) always offers a club from that league; the others use the normal roll."],
       ] },
     ],
@@ -327,9 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's \"Sign in to play\" screen gets a Play now — no sign-up button first.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
-      "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
+      "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
+      "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [
@@ -338,22 +347,7 @@ export const ADMIN_GUIDES = {
       "Human check: a Cloudflare Turnstile site key in NEXT_PUBLIC_TURNSTILE_SITE_KEY (Vercel), and its secret key in Supabase → Authentication → Bot and abuse protection (Attack Protection) → Turnstile. Site key first, then the secret.",
       "supabase/migrations/guest_accounts.sql (PENDING, not run): keeps guests out of team, community and leaderboard tables, records campaigns, and tidies idle guests each night.",
     ],
-    dev: "app/star-guest-dev/page.tsx; switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
-  },
-  "/star-saves-dev": {
-    title: "Save messages",
-    what: "Every message about saving in one place, with made-up careers: the bars at the top of the screen, the pop-up after you refresh during a match, the last-saved lines, a save that won't open, and the backups list with copies kept by your account. Most of them only show when something goes wrong, so this is where to read the words.",
-    buttons: [
-      { group: "The page", items: [
-        ["The buttons on the bars", "Do nothing here. In the game they close the bar, or open the choice."],
-        ["Show it", "The pop-up you get when the page was refreshed during a match."],
-        ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
-        ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
-      ] },
-    ],
-    saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
-    inGame: ["Everything here is in the game. The account copies need the star_career_history.sql table, which has not been run. The 'we put your money back' bar needs the save check switched from noting to blocking."],
-    dev: "app/star-saves-dev/page.tsx; bars components/star/SaveBars.tsx + SaveBar.tsx, words lib/star/saveBarWords.ts; lines components/star/SaveTimesLines.tsx; pop-up components/star/MatchNotFinished.tsx + lib/star/matchMark.ts; won't open components/star/SaveWontOpen.tsx; backups components/star/SaveBackupsView.tsx + lib/star/accountHistory.ts.",
+    dev: "app/star-guest-dev/page.tsx, ReadyList.tsx (lib/guest/ready.ts, app/api/admin/guest-ready); switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
   "/star-awards-night-dev": {
     title: "Season awards night",
@@ -414,7 +408,7 @@ export const ADMIN_GUIDES = {
         ["In the game: All / In game / Left out", "Fully real shots only: every one, only those the game may serve now, or only those it may not."],
       ] },
       { group: "In the game (left)", items: [
-        ["The count", "How many fully real open-play shots the game may serve, by kind (one-on-one, tight angle, long range). With Real moment highlights On, about 1 in 4 open-play chances of those kinds is one of them."],
+        ["The count", "How many fully real open-play shots the game may serve, by kind (one-on-one, tight angle, long range). In a match, about 1 in 10 open-play chances is one of them."],
         ["Commit marks to the game", "Writes every mark not yet in the code into data/realmoments/picks.json on main (a real git commit; needs GITHUB_TOKEN). Greyed out when every mark is already in the code."],
       ] },
       { group: "The list (left; under the picture on a phone)", items: [
@@ -435,8 +429,8 @@ export const ADMIN_GUIDES = {
       "Commit marks to the game writes them into data/realmoments/picks.json on main (a real commit) and into the table.",
     ],
     inGame: [
-      "Settings → Full highlights rebuild: On → Real moment highlights: On. Then about 1 in 4 open-play chances of a kind the real moments have (one-on-one, tight angle, long range) is a real moment marked In game here: the ball and every man where they really stood, with the real 4 seconds before it as the build-up (a tap skips it). Off: the game is exactly as before.",
-      "To see one at once while testing: add ?fhr=on&realmoments=every to the career's or Infinite Match's address: every open-play chance of those kinds is then a real one (never stored).",
+      "On for everyone, no switch. About 1 in 10 open-play chances is a real moment marked In game here: the ball and every man where they really stood, with the real 4 seconds before it as the build-up (a tap skips it).",
+      "To see one at once while testing: add ?realmoments=every to the career's or Infinite Match's address: every open-play chance of those kinds is then a real one (never stored).",
     ],
     needs: ["The star_real_moments_picks table (supabase/migrations/star_real_moments_picks.sql). Until it is run, marks stay on this device only. Commit needs GITHUB_TOKEN."],
     dev: "app/star-real-moments-dev/page.tsx, GamePicks.tsx; lib/star/realMoments/ (types, shots.ts scenarioForShot / scenarioForCorner, track.ts buildUpOf / trackLeadIn, picks.ts, pickStore.ts); lib/star/fhr/realMomentHighlights.ts (which moments, serving, the build-up), realMomentToggle.ts; lib/star/chanceMaker.ts (step 1b); lib/star/leadInGen.ts careerBuildUp; app/api/star/real-moments/route.ts, app/api/star/real-moment-picks/ (+ /commit); data/realmoments/ (README, picks.json); scripts/realmoments/ (extract_tracking.py, extract_wyscout.py, soccertrack_compact.py, extract_soccertrack.py); credit lines in data/opendata/LICENCES.md and lib/star/dataCredits.ts; tests/star/realMoments.mts, realMomentHighlights.mts.",
@@ -800,7 +794,7 @@ export const ADMIN_GUIDES = {
         ["The gym board", "The gym's plank (or the bench press, if you said \"The bench.\") against his record on the whiteboard: 26 s braced, or 8 reps with 6 lowered slowly. Press and hold anywhere on the dark pad (or Space). Beat it and your name goes on the board."],
         ["Keep-ups", "The 3D kickabout: tap as the ball drops to your foot; you step under it yourself. One go, up to a hundred. Her count is rolled and shown at the end; beat it to win."],
         ["Forty metres", "A sprint race on your legs. Press on GO (before it is a false start), then hold to sprint, let go to run. Your sprint bar can never be fuller than your energy, so a tired man fades."],
-        ["▶ First to three / Over the physio bed / Captain for the day / Can you give us a lift? / Wednesday fives", "Job D2's six stories: starts each at its first beat, like the row above. Every game fills the screen; the score, Stop and the story's line sit over the picture."],
+        ["▶ First to three / Over the physio bed / Captain for the day / Can you give us a lift? / Wednesday fives", "Job D2's six stories: starts each at its first beat, like the row above. Every game fills the screen. In the ones on the pitch, Stop and the story's line sit above the picture and the score below it, so nothing covers the play."],
         ["The 1v1", "First to three against the club legend on the training pitch. Your goes are one-on-ones on the real match engine (him the one defender, a keeper). His goes are rolled against your pace and power and shown in words."],
         ["Head tennis", "First to eleven over the physio bed in the dressing room. Each header is the match engine's own header (no keeper, no goal). Clear the bed and keep it inside the posts' width: he heads it back about six times in ten, less near a corner."],
         ["The charity match", "Forty minutes at the ground: four of your chances on the real match engine, the rest of the game rolled. The score counts your side's goals."],
@@ -1181,31 +1175,6 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. It is for the team."],
     dev: "app/admin/research/page.tsx · lib/research.ts (RESEARCH: one line per write-up; topic, date, by) · registered in lib/adminRegistry.ts (group research, Studio)",
   },
-  "/star-shootout-dev": {
-    title: "Shootout habits",
-    what: "A penalty shootout on the real match where the keeper remembers where you put your earlier kicks and leans that way. Mix it up or get read. A test: the real game is unchanged.",
-    buttons: [
-      { group: "Top panel", items: [
-        ["Keeper reads habits: On / Off", "On: the keeper facing your kicks leans towards where most of your kicks went. Off: he reads only the kick in front of him, as in the real game. Your kicks are still listed either way."],
-        ["Reset", "Starts a brand-new shootout and forgets every kick you have taken."],
-        ["The bar (← Left · Middle · Right →)", "Which way he leans and how hard. Green = barely, amber = a fair bit, red = he is reading you. He needs 2 of your kicks before he leans, and a mixed-up taker is never read."],
-        ["Reading you N%", "How strongly he leans: 100% = the most he ever leans (then on 6 kicks in 10 he goes your usual way whatever your body says)."],
-        ["Your kicks", "Every kick you have taken since the last Reset: left, middle or right as YOU look at the goal, and low or high (under or over about halfway up the goal, where it crossed the line or met the keeper)."],
-      ] },
-      { group: "The shootout", items: [
-        ["Drag the ball", "Takes your penalty, exactly as in a match. On this page you take every kick for your side, so he gets enough kicks to read; the other side's kicks are taken for them."],
-        ["Another shootout", "After a shootout ends: a new one. He still remembers your kicks; only Reset forgets them."],
-      ] },
-      { group: "Page", items: [
-        ["Eye (bottom right)", "This guide."],
-        ["← (top left)", "Back to the Match tests group page."],
-      ] },
-    ],
-    saving: ["Nothing. Your kicks and the switch live on this screen only and are gone when you leave or press Reset."],
-    inGame: ["Nowhere yet: a test. Real shootouts keep today's keeper, who reads only the current kick."],
-    needs: ["Real squads need the normal Supabase connection; without it both sides are made-up players (the kicks still work)."],
-    dev: "app/star-shootout-dev/page.tsx · components/star/ShootoutPlay.tsx (`readsHabits`, `onHabits`) · components/star/EnginePlay.tsx (`penaltyRead` passed through) · lib/star/penaltyKeeper.ts (`readKickHabits`, `KICK_HABITS`, `habit`, `sideWithHabit`) · lib/star/keeperBrain.ts (the run-up hop uses `sideWithHabit`) · tests/star/penaltyKeeperHabits.mts",
-  },
   "/star-aerials-dev": {
     title: "Headers and volleys",
     what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with the old ball screen, on the real match. Also one aerial move forced at a time.",
@@ -1279,6 +1248,9 @@ export const ADMIN_GUIDES = {
         ["74' pass: Jamie, pass", "One kick on its own: the minute, its short name, who you are and what kind of kick it is. It stops after that kick."],
         ["You told the referee / You kept quiet", "What you did in the story before the last match of the final. It changes that match's score only (2-2 or 1-1 as it opens)."],
         ["Play it again", "The last match once more. The line above it says how each kick went, as the story will hear it."],
+      ] },
+      { group: "In the address", items: [
+        ["&career=1", "After a kick's address: the same chance as a career match draws it. Add &matchbody=new or &matchbody=old to see the men each way."],
       ] },
       { group: "In a match", items: [
         ["Drag back from the ball, let go", "Aim and power, as in the game. A bad foot swings the arrow about: let go as it comes past where you want it."],
@@ -1735,12 +1707,17 @@ export const ADMIN_GUIDES = {
         ["What each position does", "Opens the full list of what the home page and the game do in each position."],
         ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
+      { group: "The page people land on", items: [
+        ["Coming soon row / Closed beta row", "Which page the home shows in that position: today's page, The tunnel, The trial letter, The trailer or One kick. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
+        ["Look at one", "Opens a page in a new tab at any time, whatever the switch says. At the bottom of it you can change to another page or to the Coming soon words."],
+      ] },
       { group: "App links", items: [
         ["iPhone app / Steam", "Paste the link (it must start with https://). In the beta that is the TestFlight link or a Steam playtest link; after launch, the store page. Empty = the home says \"Coming soon\"."],
         ["Save app links", "Saves both boxes. The home page's Get the game follows within about a minute."],
       ] },
       { group: "The beta queue", items: [
         ["In the queue / Let in / Founding Players / Want news", "How many accounts are waiting, how many have been let in, how many are Founding Players (the first 100 let in), and how many ticked \"Also send me Knowitball news\"."],
+        ["Joined from", "How many accounts joined from today's page, from /beta and from each of the four pages. Joins made before 28 December 2026 through Google were all filed under /beta."],
         ["Wave size", "How many people the next wave lets in. 25 to start."],
         ["Open next wave (N)", "Lets the next N people in the queue in at once. It asks first. They can play straight away, and they get an email and a \"You're in!\" notice on the site."],
         ["Next in line", "The ten people the next wave would let in, in order, with any places they gained from friends."],
@@ -1758,6 +1735,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: [
       "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button for the switch.",
+      "The page people land on: shared, at once, in the same table (rows home_page_coming_soon and home_page_closed_beta; no row = The trailer in Coming soon, One kick in Closed beta).",
       "App links: shared, saved by \"Save app links\", in the same table (rows app_link_app_store and app_link_steam).",
       "The numbers are only read, never saved. In Supabase they are in star_careers (updated_at), beta_queue and beta_signups, and in one row in the view launch_numbers once supabase/migrations/launch_numbers.sql is run.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
@@ -1767,6 +1745,7 @@ export const ADMIN_GUIDES = {
     ],
     inGame: [
       "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
+      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
       "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
@@ -1782,7 +1761,7 @@ export const ADMIN_GUIDES = {
       "supabase/migrations/launch_numbers.sql (PENDING, optional): adds the launch_numbers view so the same numbers show in Supabase. Nothing breaks without it.",
       "Discord: supabase/migrations/discord_links.sql (PENDING), DISCORD_BOT_TOKEN and DISCORD_LINK_SECRET (both secrets) in Vercel, and the bot's Interactions Endpoint URL set to knowitball.co.uk/api/discord/interactions after the deploy. Without them /link and /code say they aren't ready, and nobody gets DMs or roles.",
     ],
-    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
+    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx · components/home/lock/ (the four pages) · app/beta/[page]/page.tsx",
   },
 
   "/admin/fans-fc": {
@@ -1870,9 +1849,8 @@ export const ADMIN_GUIDES = {
         group: "Home",
         items: [
           ["11-a-side", "The chance types from real matches (one-on-one, corner, free kick…)."],
-          ["5-a-side", "The five-a-side shapes. Review only: you can drag and mark them, but not save them."],
           ["Tuning & Commit", "Everything saved but not yet in the game, and any rules proposed from Tune corrections."],
-          ["Number on each tile", "11-a-side: how many chance types. 5-a-side: how many shapes. Tuning & Commit: how many things are waiting."],
+          ["Number on each tile", "11-a-side: how many chance types. Tuning & Commit: how many things are waiting."],
           ["Red dot (top right)", "Saving or committing is switched off. Tap it to read why."],
           ["\"… saved, not committed\" bar", "A shortcut to Tuning & Commit when something is waiting."],
         ],
@@ -2036,7 +2014,7 @@ export const ADMIN_GUIDES = {
           ["The picture", "Drawn exactly as Play will show it: same size (bigger on a laptop, full width on a phone), the real club kits Play plays in, the goal standing on the goal line as in the match, and corners and byline crosses turned sideways like the real game. Framed by the match's own camera (Full highlights rebuild, phase 1): the match's zoom, the same canvas shape, tipped back by the camera angle, you not drawn on a shooting chance (the ball is you) and the men at the match's size — so nothing moves when you press Play. Dragging still works on the tipped picture. Add ?still=builder to the address to see the old builder's frame instead."],
           ["A penalty", "Harry's penalty rules: the keeper stays dead centre on his line, the ball on the spot, you straight behind it and the camera fixed — none of them drag. Anyone else only slides along the edge of the box."],
           ["Drag", "Move any player or the ball. Tap a player to select him. Swipe the grass for next / previous."],
-          ["Build-ups (panel)", "Full highlights rebuild for this phone: Off / On. On: ▶ Play first plays the build-up before the chance (the moves before it; a foul before some free kicks and penalties), exactly as a career match does, then the chance — the other players still running when it is yours. Tap the match to skip it. The build-up is the last 5 seconds of the move (6.5 at the biggest moments); this page's one picture always gets one, and Length: Long plays the whole move. A layer on top: the picture, your edits and Save are never changed by it. Moment (Auto / Normal / Big: final, 90') · Length (Short / Auto / Long) · Intensity (Calm / Auto / High): this page's and Infinite Match's only, stored on this phone, never in a career."],
+          ["Build-ups (panel)", "▶ Play first plays the build-up before the chance (the moves before it; a foul before some free kicks and penalties), exactly as a career match does, then the chance — the other players still running when it is yours. Tap the match to skip it. The build-up is the last 5 seconds of the move (6.5 at the biggest moments); this page's one picture always gets one, and Length: Long plays the whole move. A layer on top: the picture, your edits and Save are never changed by it. Moment (Auto / Normal / Big: final, 90') · Length (Short / Auto / Long) · Intensity (Calm / Auto / High): this page's and Infinite Match's only, stored on this phone, never in a career."],
           ["Fix this chance", "The panel on the right (under the picture on a phone): the buttons below, Save and Commit."],
           ["+ Mate / + Opp", "Add a team-mate or an opponent."],
           ["Remove", "Takes out the player you tapped."],
@@ -2089,7 +2067,7 @@ export const ADMIN_GUIDES = {
 
   "/star-fhr-dev": {
     title: "Full highlights rebuild",
-    what: "The rebuild's test area, in two tabs: the Ruler (today's numbers every phase is held to) and Build-ups (a generated build-up played by the real match). Not on the admin list any more (Harry, 20 Oct 2026): the switch lives in Settings; this page is reached from the Play Area.",
+    what: "The rebuild's test area, in two tabs: the Ruler (today's numbers every phase is held to) and Build-ups (a generated build-up played by the real match). Not on the admin list any more (Harry, 20 Oct 2026): the rebuild is on for everyone, with no switch; this page is reached from the Play Area.",
     buttons: [
       {
         group: "Tabs",
@@ -2099,17 +2077,16 @@ export const ADMIN_GUIDES = {
         ],
       },
       {
-        group: "The switch",
+        group: "What it is",
         items: [
-          ["Off / On", "The same switch as Settings → Full highlights rebuild (also in the match's ⚙ and the ⚙ before kick-off, each with a ? that lists every part). Off is the game as it is today. On also turns Chances to New. Stored on this phone only."],
-          ["Infinite Highlights → / Play Area →", "Open the two test areas that play build-ups when the switch is On."],
+          ["Infinite Highlights → / Play Area →", "Open the two test areas that play build-ups."],
         ],
       },
       {
         group: "Measure",
         items: [
           ["50 / 200 / 500", "How many whole matches to play for the ruler. More is steadier and slower (200 takes a few seconds)."],
-          ["Measure again", "Plays that many matches twice — once as today (Off: Chances Old), once as On (Chances New) — and fills the tables. It also runs once by itself when the page opens."],
+          ["Measure again", "Plays that many matches twice, once as the match was before the rebuild (Off) and once as it is (On), and fills the tables. It also runs once by itself when the page opens."],
         ],
       },
       {
@@ -2131,13 +2108,13 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: [
-      "The switch is stored in this browser only (localStorage star-fhr). The numbers are worked out on the page and kept nowhere. No career is touched.",
+      "The numbers are worked out on the page and kept nowhere. No career is touched.",
     ],
     inGame: [
-      "Off: nothing in the game changes. On: Chances: New is on in every match on this phone (the same as setting Chances: New by hand), Infinite Highlights' still uses the match camera, every open-play chance in a match starts with a generated build-up (about 5 s, 6.5 s at the biggest moments, never under 4 s; long shots get one 6 times in 10 and tight angles 3 times in 4, other open-play chances always), the other players are still running when the chance becomes yours and stop on their places while you aim, a covering defender sometimes sprints in from off the screen and joins the chance when the defence is thin, and about half of free kicks and penalties first show the foul that won them. Infinite Highlights (on Play) and Infinite Match play the same build-ups, with Moment / Length / Intensity dials of their own.",
-      "Under the switch in Settings, while it is On: \"Real moment highlights: Off | On\". On: about 1 in 4 open-play chances of a kind the real moments have is a REAL moment (every man where he really stood) with the real 4 s before it as its build-up. Which moments: the Real moments page (/star-real-moments-dev).",
+      "On for everyone (add ?fhr=off to an address to see one page without it). Chances follow the match, Infinite Highlights' still uses the match camera, every open-play chance in a match starts with a generated build-up (about 5 s, 6.5 s at the biggest moments, never under 4 s; long shots get one 6 times in 10 and tight angles 3 times in 4, other open-play chances always), the other players are still running when the chance becomes yours and stop on their places while you aim, a covering defender sometimes sprints in from off the screen and joins the chance when the defence is thin, and about half of free kicks and penalties first show the foul that won them. Infinite Highlights (on Play) and Infinite Match play the same build-ups, with Moment / Length / Intensity dials of their own.",
+      "Real moments: about 1 in 10 open-play chances is a REAL moment (every man where he really stood) with the real 4 s before it as its build-up. Which moments: the Real moments page (/star-real-moments-dev).",
     ],
-    dev: "app/star-fhr-dev/{page,BuildUpPanel}.tsx · components/star/{FhrSwitchRow,FhrAdjust}.tsx · lib/star/fhr/{toggle,ruler,stillCamera,buildUp,foulBuildUp,builders,servedChances}.ts · lib/star/fhr/patterns.json (scripts/fhr/make-patterns.mts) · terminal: npx tsx scripts/fhr/ruler.mts 200 · npx tsx scripts/fhr/buildup-measure.mts 500 · sheet: npx tsx scripts/fhr/buildup-sheet.mts 48 · browser check: node scripts/fhr/still-vs-play.mjs 100 on · tests/star/fhr.mts",
+    dev: "app/star-fhr-dev/{page,BuildUpPanel}.tsx · components/star/FhrAdjust.tsx · lib/star/fhr/{toggle,ruler,stillCamera,buildUp,foulBuildUp,builders,servedChances}.ts · lib/star/fhr/patterns.json (scripts/fhr/make-patterns.mts) · terminal: npx tsx scripts/fhr/ruler.mts 200 · npx tsx scripts/fhr/buildup-measure.mts 500 · sheet: npx tsx scripts/fhr/buildup-sheet.mts 48 · browser check: node scripts/fhr/still-vs-play.mjs 100 on · tests/star/fhr.mts",
   },
   "/star-play-dev": {
     title: "Play Area",
@@ -2149,7 +2126,7 @@ export const ADMIN_GUIDES = {
           ["← (top left)", "Back to the Chances group page."],
           ["Infinite Highlights → (first picture card)", "Opens Infinite Highlights."],
           ["Infinite Match → (second picture card)", "A real match that runs for the length you set, counting every chance it serves you."],
-          ["Full highlights rebuild: Off / On", "The same switch as Settings (this phone). On: both doors play a build-up before each chance, as a career match does."],
+          ["Full highlights rebuild", "On for everyone, no switch. Both doors play a build-up before each chance, as a career match does."],
           ["Ruler and build-ups →", "The rebuild's test area: the Ruler tab (today's numbers) and the Build-ups tab (one generated build-up at a time, played and drawn from above)."],
           ["Power / Technique / Opposition / Match length", "Sliders for you, the other side, and how long Infinite Match lasts."],
           ["Keeper: Real / Set", "Real (the default) is the opposition's own starting keeper, exactly as in a career. Set shows a Keeper rating slider that decides instead."],
@@ -2184,7 +2161,7 @@ export const ADMIN_GUIDES = {
         items: [
           ["← (top left) / ‹ Back", "Back to the Play Area."],
           ["What it served", "Live count of each chance type the match has given you, with shares and a per-90."],
-          ["Build-ups: Off / On, Moment, Length, Intensity", "Full highlights rebuild for this phone. On: every chance gets the career's build-up, from this match's own minute and score (Auto), or Normal / Big (a level final, 90th minute); Length and Intensity tune it. The dials are this page's and Infinite Highlights' only. Save / Commit always save the chance as drawn, never the build-up or the extra defender."],
+          ["Build-ups: Moment, Length, Intensity", "Every chance gets the career's build-up, from this match's own minute and score (Auto), or Normal / Big (a level final, 90th minute); Length and Intensity tune it. The dials are this page's and Infinite Highlights' only. Save / Commit always save the chance as drawn, never the build-up or the extra defender."],
           ["This chance: …", "The bar pinned to the top of the screen for the whole match: which chance you are on and the minute."],
           ["✎ Edit", "Opens the chance on screen in an editor: drag, + Mate, + Opp, Remove. On a penalty only the other players move, along the edge of the box."],
           ["Save", "Saves the chance exactly as it stands into that chance type in the gallery, for the whole team. No editing needed."],
@@ -2679,33 +2656,6 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. It is for the team: this is the real movement our cut scenes and animations are being rebuilt to match."],
     dev: "app/admin/motion-refs/page.tsx · lib/motionRefs.ts (MOTION_REFS: one line per clip; shared with later tools) · files in public/admin/motion-refs/: hq/<scene>.mp4 + .jpg (Nano Banana Pro 4K picture, then Seedance 2.5 video, 480p), r1/<scene>.mp4 (GPT Image 2.5 picture, then Kling 3.0 video), game/ (stills of our game), ours/<scene>.mp4 (OUR clip: drop a file with the scene's name here, e.g. ours/handshake.mp4, and the Ours slot plays it) · registered in lib/adminRegistry.ts (group players, admins only).",
   },
-  "/star-update-dev": {
-    title: "Oct 13 update",
-    what: "The whole Oct 13 gameplay update behind one Old | New switch: shot power, the contact field (strike the side of the ball to curl it low), keepers, team-mates shooting, and match feel. Each part also has its own row.",
-    buttons: [
-      { group: "Top", items: [
-        ["← (top left)", "Back to the Match tests group page."],
-      ] },
-      { group: "The whole update", items: [
-        ["New / Old", "Flips every part at once, on this phone. New also plays in your real career matches on this phone. Starts on Old."],
-        ["Play your career → / Play Area →", "Opens the real game or the Play Area to try it."],
-      ] },
-      { group: "Each part", items: [
-        ["New / Old on each row", "One part on its own. If they don't all match, the big switch shows Mixed. The last three rows are v0.15 parts the update was measured with; they also sit in Settings → Match (New in v0.15)."],
-      ] },
-      { group: "Match feel", items: [
-        ["The feel card", "The Match feel pictures, sounds and sliders, the same as on the Animations page."],
-      ] },
-    ],
-    saving: [
-      "This phone only, instantly. Nobody else's game changes.",
-    ],
-    inGame: [
-      "Every real match on this phone plays the parts set to New.",
-      "There is no row for this in Settings: the switch lives here until the update is decided (Harry, 12 Oct 2026).",
-    ],
-    dev: "app/star-update-dev/page.tsx · lib/star/oct13Update.ts (the switch) · rows in lib/star/lookRows.ts · physics in lib/star/shotFeel.ts, keeperBrain.ts, canvasEngine.ts (KEEPER_FEEL, MATE_CARRY) · feel in lib/star/matchFeel.ts · tests/star/gameplay13.mts, matchFeel.mts.",
-  },
   "/star-animations-dev": {
     title: "2D Animations",
     what: "Every New player animation (keeper saves, touches, shots, passes, headers, blocks, clearances) looping next to how the Old game drew that moment, with the dials and switches that size them.",
@@ -2726,7 +2676,6 @@ export const ADMIN_GUIDES = {
         ["Left picture: vs Old game / vs First version", "What the left picture of each card shows: the Old game, or the first New version from before the strikes were made bigger."],
       ] },
       { group: "Match feel", items: [
-        ["New / Old", "The same switch as Match feel on the Oct 13 update page (/star-update-dev), on this phone. New: every hit is felt (wind-up, a short freeze at the contact, flash and turf, camera punch, ball squash and streak, deeper kick sound, phone buzz), plus landing thuds, the net bulging, post clangs, glove sparks and a keeper who hops and arcs his dive. Old: the game as before. Default Old."],
         ["The six picture rows", "Your strike, a glove save, a landing, the net bulge, a ball off the post and the keeper's hop and dive, each at soft · medium · full power, painted with the match's own drawing at 0.6× speed."],
         ["▶ Soft kick / Full kick + buzz / Scuff / Thud / Glove / Clang", "Plays that sound once (and the buzz, on a phone that has one)."],
         ["The sliders", "How big each effect is: freeze ms, wind-up ms, camera punch px, flash, streak length, squash, sound loudness, buzz ms, landing, net bulge, keeper motion, glove spark, team-mate moves. Saved on this phone at once; the match reads them every frame."],
@@ -2814,7 +2763,9 @@ export const ADMIN_GUIDES = {
         ["↻ Restart (above the scene)", "Builds the garden again from the start."],
         ["Scene editor › (above the scene)", "Opens the 3D Scene Editor on the garden: the walking camera (turn, rise, distance, lens) and the sun, Approve, Commit to game."],
         ["?bare=1 (in the address)", "The garden full screen, as before the admin frame (its switches float top left). ?film=1 does the same for the film tools."],
-        ["?rec=1 (in the address)", "The first garden made like the Rec's picture, on a brand-new career: rain, puddles, a shed, washing, people, houses behind the fence. Two more buttons show: Like the Rec / Today's garden, and Walking camera / Low camera. &month=1 is winter, 4 spring, 8 summer, 10 autumn. Only on this page: the garden in a career is not changed."],
+        ["Sun after rain / Raining (above the scene)", "The weather. In a career it comes from the date: rain on about one day in nine in summer and one in four in winter, the same all day; every other day the sun is out."],
+        ["Walking camera / Low camera (above the scene)", "The camera you play with, or one fixed picture from head height for comparing looks."],
+        ["&month= (in the address)", "The season: 1 is winter, 4 spring, 8 summer, 10 autumn. In a career it is the month of the career's own date. ?new=1 starts on a brand-new career."],
         ["?outfit=coat (in the address)", "He walks the garden in that casual set, as if picked at your house's wardrobe: hoodie, tee, shirt, tracksuit or coat. Without it: the club kit."],
         ["The stick (bottom left)", "Drag it to walk. A little way is a walk, all the way is a jog. On a computer, WASD or the arrow keys work too (hold Shift to jog)."],
         ["Drag the view", "Swings the camera round him."],
@@ -2969,6 +2920,65 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Shop3D.tsx (the screen, shared with the game's phase \"shop-3d\") · app/star-shop3d-dev/page.tsx · lib/star/shop3d/{scene,catalogue,kit,textures}.ts · public/star/shop3d/items/*.glb (boots + cars, Draco) made by tools/shop3d/export_items.py from tools/blender-shop/scripts/{boot,car,cars}.py · public/star/shop3d/draco/ (three's decoder) · the footballer: the new player (lib/star/people3d.ts, public/star/people3d/) by default, or the old character.glb + anims.glb (tools/shop3d/build_assets.py) when Settings → Look → \"3D shop player\" is Old (?player=old here) · three.js is the site's own package, loaded only when the shop opens",
   },
 
+  "/star-careers-dev": {
+    title: "Your careers",
+    what: "The page that holds your careers: each card is your own 3D player as he is in that career, his face, hair, age, kit and number, in front of the ground he has reached. Made-up careers here.",
+    buttons: [
+      {
+        items: [
+          ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. These are made-up players at real clubs."],
+          ["New career, all taken", "Shows the page as New career opens it when every place is taken: each card says Replace."],
+          ["Full screen", "Opens the page full screen on this device. Playing a career only says its name. Tap to come back."],
+          ["The three dots on a card", "Go back to an earlier save, Send us a problem, Delete career. They work on the made-up careers only."],
+          ["See every message", "Every rare message about a save, side by side, in the one design."],
+        ],
+      },
+    ],
+    saving: ["No save is read, changed or sent. The players' pictures are kept on this device, so the page opens at once next time."],
+    inGame: ["Load on the main menu, New career when every place is taken, and Your careers in Settings open this page with your own careers. The messages show by themselves when they are true, never during a match."],
+    dev: "components/star/careers/ · lib/star/myCareers/ (the title: cards.ts CAREERS_TITLE) · the picture of your player: components/star/YouPicture.tsx + lib/star/youPicture/ (look.ts who he is, make.ts the one 3D drawing, store.ts where it is kept) · grounds public/star/grounds/ (tools/grounds/clean.py) · ?bare=1&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
+  },
+
+  "/star-settings-dev": {
+    title: "Settings choices",
+    what: "One new Settings page in three looks, to pick one from: Your ground (your own 3D player at his ground, filling the screen), Picture tiles (a photograph for every group) and Club colours (your player on your club's colours). Same groups, buttons and words in all three.",
+    buttons: [
+      {
+        items: [
+          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. All three looks change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
+          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The pictures and colours change with the club."],
+          ["As the team", "Adds Team tools at the bottom, as testers and admins get it. A player never has it."],
+          ["Full screen", "Opens that one look full screen on this device. Back brings you here."],
+          ["In my game", "Shows that look in the real game, with your own career and account, on this device only. Tap it again to go back to the Settings the game has now."],
+          ["Sound, Music, Vibration and every other switch", "These are real: they change this device, as in the game."],
+          ["Sign in, Sign out, Delete my account", "They only show what would happen. No account is touched. Delete my account is drawn, not built, and is hidden in the game."],
+        ],
+      },
+    ],
+    saving: ["The switches and In my game are remembered on this device. Nothing is sent, and no career is changed."],
+    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps today's Settings until one of these is picked."],
+    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
+  },
+
+  "/star-menu-dev": {
+    title: "Main menu choices",
+    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+    buttons: [
+      {
+        items: [
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
+          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
+          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
+          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
+          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved. My save here only reads your career."],
+    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
+    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
+  },
+
   "/star-loading-dev": {
     title: "Loading screens",
     what: "Every loading screen the game shows, grouped by the section you are going into: the match, the garden, the house, the shop, the casino, training, the Golden Ball night, the season awards and the first load of the game. Tap one to see it full screen as a real wait.",
@@ -2981,9 +2991,9 @@ export const ADMIN_GUIDES = {
           ["A screen's name (under each section)", "Shows that screen full screen as a wait of the chosen length. The match ones show a real fixture of a made-up Arsenal career."],
           ["A first-load name", "Opens the game's first-load opening full screen and holds it (it is drawn by the server in the game, so it opens as its own page here). Use the browser's back to return."],
           ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
-          ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id."],
-          ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH the crowd's cheer (a tap is what lets a browser make a sound; Settings → Sound effects off = no cheer). v=boot-trophy-roar starts on the roar. Nothing is saved."],
-          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Which one the game plays is one line in lib/star/loading/pick.ts (FIRST_LOAD_LOOK: the icon since 28 Nov 2026, 14:05); the one marked (game) is the one playing."],
+          ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id. With first-load, v=auto plays the opening picked on this phone."],
+          ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH its sound (a tap is what lets a browser make a sound; Settings → Sound effects off = no sound). v=boot-trophy-roar and v=boot-icon-motion are the other two. Nothing is saved."],
+          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Everyone starts with this one; the two trophy lifts are rewards a player unlocks (his first trophy, the Golden Ball) and picks in Settings, under Opening (lib/star/loading/openings.ts)."],
         ],
       },
       {
@@ -2991,7 +3001,12 @@ export const ADMIN_GUIDES = {
         items: [
           ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
           ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
-          ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
+          ["Signed out", "The sign-in screen a signed-out player sees: the golden ball with one gold button. On a computer the title and buttons sit on the left, the cup on the right. Careful: the button really goes to Google."],
+          ["Signed out, play first / iPhone app / Android app", "The same screen with guest play on, and as each phone app's first screen (Play now first, sign-in only backs up). The apps show it only once their sign-in is switched on. Sign in with Apple is off until there is an Apple developer account."],
+          ["Switching saves (3 s)", "The main menu where a save takes 3 seconds to come: press Load, then a save. The menu stays, then the golden ball says Loading your career."],
+          ["Openings to unlock", "The Opening picker from Settings, with two buttons that pretend you won a trophy or the Golden Ball. It changes the real choice on this phone."],
+          ["The music button (top right, on each menu)", "Turns the game's music on or off on this phone. The same switch as Settings, Game music."],
+          ["?bare=1&menu=legend (in the address)", "That menu on its own, for stills. menu is one of none, nonleague, championship, premier, legend."],
           ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
           ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
         ],
@@ -3270,6 +3285,7 @@ export const ADMIN_GUIDES = {
     buttons: [
       {
         items: [
+          ["Now against new", "The match's own sounds next to our sound files: kick, net, gloves, crowd, whistle and post. Tap Now, then New (both play equally loud), then Keep now or Use new. Copy my answers makes a list to paste to us. The match does not change until we swap the winners in."],
           ["Layout: One sound | All sounds", "Two ways to see the same sounds. One sound: the events down the left (a drop-down on a phone), one sound open at a time with a big picture. All sounds: every sound as a short row; tap its name or Edit to open it in the Edit sound panel (under the row on a phone). This device remembers your choice."],
           ["Events (left list, drop-down or top pills)", "Pick what you are listening to: pass, shot, first touch, keeper save, keeper catch, post/bar, net, block, header, whistle, goal roar, near miss. A ✓ means you have picked one for it. In All sounds the pills jump to that event."],
           ["Sound tabs (One sound)", "The sounds for that event. Tap one to open it. ✓ marks your pick, ★ your stars."],
@@ -3304,7 +3320,7 @@ export const ADMIN_GUIDES = {
           ["Moments (left list; a row along the top on a phone)", "Pick which moment you are looking at. A ✓ means you have picked one for it."],
           ["Version tiles (under the big picture)", "Every version of this moment. Tap one to show it big and to rate, pick, note or edit it on the right. A tile shows ✓ pick, its stars, and LIVE while it is open in Edit."],
           ["Big picture (4 small pictures)", "The effect at four moments of its life, start to end, left to right. Drawn once each time you change something; nothing animates here."],
-          ["IN GAME NOW", "\"Current (match feel)\" is what Settings → Match → Match feel: New draws today. Some moments draw nothing today; the card says so."],
+          ["IN GAME NOW", "\"Current (match feel)\" is what the match draws today. Some moments draw nothing today; the card says so."],
           ["★ ★ ★ ★ ★", "Rate it. Tap the same star again to clear it."],
           ["Pick this / ✓ My pick", "Your favourite for this moment (one per moment). Tap again to un-pick."],
           ["Note", "Write what you like or don't. It goes into the export."],
@@ -3339,7 +3355,7 @@ export const ADMIN_GUIDES = {
           ["Momentum strip", "A bar a minute: up is you on top, down is them. ⚽ marks goals, ⭐ your highlights, 🚑 an injury."],
           ["🚑 Injury", "The unseen match doesn't injure anyone minute by minute. A career checks once, at full time, from the energy you finish on — the radar does the same check and shows it at 90' and on the full-time card."],
           ["Change (The match panel)", "Opens the settings: both clubs and how strong they are, home or away, your position, your energy at kick-off (for the injury check), and whether your highlights stop the clock."],
-          ["Real world (the Real world · many matches panel) · 100 / 200 / 500 · Measure", "Plays the real unseen match that many times with The match panel's settings, Match flow Old (what live players get today) and New, and puts shots, goals, shots that score, corners and possession beside real football (free Wyscout data, 1,941 matches: lib/star/sim/realTargets.json). Rows the match does not model yet (shots on target, blocks, saves, cards, offsides, headers) show the real number only. It reads; it changes nothing."],
+          ["Real world (the Real world · many matches panel) · 100 / 200 / 500 · Measure", "Plays the real unseen match that many times with The match panel's settings, the match before December 2026 (Old) and the match in the game (New), and puts shots, goals, shots that score, corners and possession beside real football (free Wyscout data, 1,941 matches: lib/star/sim/realTargets.json). Rows the match does not model yet (shots on target, blocks, saves, cards, offsides, headers) show the real number only. It reads; it changes nothing."],
           ["Fun targets (DRAFT, the Real world · many matches panel) · Run it", "Plays the real unseen match 200 times for each position (striker, winger, attacking mid, central mid) at an even game, +20 and −20. Each row shows ours against Harry's target, ✓ in range, ✗ out. The radar has no league input yet, so ours is checked against the National League and the Premier League side by side. A broken guardrail (shots a match 21–28, nobody over 36 season goals) is shown in red. Season goals are not judged: they show what share of chances your shooting would need to score."],
         ],
       },
@@ -3351,89 +3367,6 @@ export const ADMIN_GUIDES = {
     dev: "app/star-radar-dev/page.tsx · components/star/MatchRadar.tsx · lib/star/matchRadar.ts (calls tick/resolveScenario in lib/star/hiddenMatch.ts) · Fun targets: components/star/FunTargetsReport.tsx, lib/star/funTargets.ts (the table), lib/star/funTargetsMeasure.ts, tests/star/funTargets.mts · Real world: components/star/RealWorldTable.tsx, lib/star/sim/realTargets.json (scripts/opendata/reduce_resource.py; credits in lib/star/dataCredits.ts)",
   },
 
-  "/star-fiveaside-dev": {
-    title: "Five-a-side",
-    what: "The five-a-side game on its own, in three tabs: play its chances one at a time, play a whole match with a radar beside it, and see what 500 simulated matches add up to. Every kick is the five-a-side screen the trial uses.",
-    buttons: [
-      {
-        items: [
-          ["Scenarios | Full match | Data", "The three tabs. This device remembers the last one you were on."],
-          ["Settings: Opposition Easy | Even | Hard", "How good the other side is (Scenarios and Full match; beside the pitch, under it on a phone). Changing it starts the chance or the match again."],
-          ["Settings: Your skill 40 | 70 | 100", "Your power and technique for every kick you take. Changing it starts again."],
-        ],
-      },
-      {
-        group: "Scenarios",
-        items: [
-          ["Yours | Team-mate's | Theirs", "Which way to play the picture. Yours: the ball is at your feet. Team-mate's: the same picture with a team-mate on the ball; you watch him. Theirs: the same picture turned round; they shoot at your goal and you get one tap."],
-          ["◀ Prev / Next ▶ (◀ / ▶ on a phone)", "The ten five-a-side chance pictures (the same ten as the Scenario gallery's Five-a-side tab). This bar stays pinned at the top while you scroll, and shows how the last roll ended."],
-          ["The pitch", "Your ball: tap a team-mate to pass, or drag back from the ball to shoot. Their ball: tap a man to throw a body at the shot, or tap the goal to send your keeper. The chance stops once it is over."],
-          ["↻ Again (↻ on a phone)", "The same picture with the next roll of the dice (Roll 2, 3…). Turns yellow once a roll has ended."],
-          ["This chance", "What to do, how the last roll ended, and your own goals here since you opened the page."],
-          ["The bot, 200 tries", "How often this picture goes in when the bot plays it, from the Data tab's numbers (at Even, skill 70). Roll 1 on screen uses the same dice as the bot's try 1, but the screen's timing can still make it end differently."],
-        ],
-      },
-      {
-        group: "Full match",
-        items: [
-          ["Kick off", "Starts the match (45 minutes). Between your touches the match plays itself; your touches, your team-mates' chances near goal and theirs are played through the real kicks."],
-          ["↻ New match / ↻ Play another", "A different match (a new roll), from kick-off."],
-          ["Match radar", "The match from above: your goal on the left, theirs on the right. Blue dots are your side (you are ringed in yellow), orange are theirs, the white dot is the ball. The lit area is where the ball is, in the colour of whoever has it."],
-          ["This match", "Chances so far for you, your team-mates and them, and how each ended, newest first. Team-mates' goals the match rolls between chances show on the score only."],
-          ["Time on the ball (screen time)", "Who had the ball for how long on screen. Not the match's own count: the flow between chances is played fast."],
-          ["Full time", "The score, your goals and touches, and the trial score this match would have earned."],
-        ],
-      },
-      {
-        group: "Data",
-        items: [
-          ["What looks broken", "Checks on the 500 matches: every match finishes, no kick freezes, nobody leaves the pitch, both sides score, the goals add up, a pass in the last third can become a shot, every chance picture can be scored. A ✗ is something to look at."],
-          ["The numbers tiles", "Goals a match, results, shots, your side's share of the ball, and your touches a match."],
-          ["Goals in a match / Who scores / Chance kinds / How chances end", "What the 500 matches add up to. Hover a bar for its number."],
-          ["Each scenario, 200 tries", "Every chance picture played 200 times each way. Tap a cell to open that scenario in the Scenarios tab."],
-          ["The ball / Harder opposition", "Each side's share of the ball and its longest spell on it; and the same bot against Easy and Hard sides."],
-          ["How the bot plays", "The bot's rules: it stands in for your thumb in every number on this tab."],
-        ],
-      },
-    ],
-    saving: [
-      "Nothing is saved. Playing here touches no career and no shared data. Leaving the page forgets your scenario tries; only the tab you were on is remembered, in this browser.",
-      "The Data tab's numbers are a file in the code, made by a script and committed like any other change. They only change when someone re-makes them.",
-    ],
-    inGame: [
-      "The trial's five-a-side stage plays this same screen. Nothing here changes it: the test area only starts it, stops it after one chance, and reads what happened.",
-    ],
-    dev: "app/star-fiveaside-dev/{page,FiveRadar}.tsx · components/star/FiveASide.tsx (test-only props autoStart, stopAfterChance, onChance, onFrame) · lib/star/fiveASide/scenarios.ts (shared with the gallery) · numbers: npx tsx scripts/fiveaside-data/run.mts → lib/star/fiveASide/simData.json (lib/star/fiveASide/simSummary.ts) · tests/star/fiveASideData.mts",
-  },
-
-  "/star-pc-match-dev": {
-    title: "PC match + radar",
-    what: "The real eleven-a-side match on the left and the whole pitch from above on the right, the five-a-side test area's layout tried on the real game. On a phone the radar folds under the match.",
-    buttons: [
-      {
-        items: [
-          ["↻ New match / ↻ Play another", "A different match (the next seed), from kick-off."],
-          ["View: 2D | 3D", "The match screen's picture. 3D is the career's Match view 3D picture, switched on this page only: it does not change your Settings. On a slow computer 3D can take a while to build; the 2D match plays until it is ready."],
-          ["Club and dials: Play Area ›", "Who you play for, your position and the other dials come from the Play Area's settings on this device, read when the match starts. Only its match length is not used: here it is always ninety minutes."],
-          ["The match", "The real match, exactly as in a career: commentary between your chances, then you play each chance. Ninety minutes, then Full time with ↻ Play another."],
-        ],
-      },
-      {
-        group: "Radar",
-        items: [
-          ["Between chances", "The match nobody sees, minute by minute: the lit area is where the ball is, in the colour of whoever has it (blue your side, orange them). It moves as the commentary clock moves. GOAL!, SHOT, CORNER and YOUR CHANCE flash on the minute they happen. There are no players here: the unseen match has none."],
-          ["During a chance", "Every man on the match screen and the ball, where the match has just drawn them, with the ball's trail. You are ringed in yellow, keepers have a white edge. The dashed box is the part of the pitch the match screen shows."],
-          ["The bar under the radar", "Momentum, one bar a minute (up for your side, down for them), with each side's share of the ball at the ends."],
-          ["This match", "Goals, shots and corners from the unseen match, and every chance you were handed with how it ended, newest first."],
-        ],
-      },
-    ],
-    saving: ["Nothing is saved. Playing here touches no career and no shared data."],
-    inGame: [
-      "Nowhere yet: a test area. The career match is unchanged. Its own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
-    ],
-    dev: "app/star-pc-match-dev/{page,ElevenRadar}.tsx · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
-  },
 
   "/star-sim90-dev": {
     title: "Full match",
@@ -3632,7 +3565,7 @@ export const ADMIN_GUIDES = {
         group: "The same views by address (add to the address)",
         items: [
           ["/star-dev/media-lab?trophies", "Shows the Trophy Cabinet filled with every trophy that has a picture, for judging the trophy art."],
-          ["/star-dev/media-lab?contact=float (or bounce, bobble, still)", "Shows the strike screen with the ball moving that way (float = header, bounce = volley, bobble = a ball at your feet). Tap the ball to try it; it starts again a moment later."],
+          ["/star-dev/media-lab?contact=float (or bounce, bobble, still)", "Shows the strike screen with the ball moving that way (float = header, bounce = volley, bobble = the old hopping ball, no longer in the game). Tap the ball to try it; it starts again a moment later."],
           ["/star-dev/media-lab?shopmock=A (or =B, =C, =D)", "Shop layout ideas, not the real shop: A swipe through one big item, B a dense grid, C the shop wall with shelves, D one item per screen like a video feed. Same items and prices, a sample ★1,000,000, and a pretend buy sheet. Nothing is bought or saved."],
           ["/star-dev/media-lab?shop=kib (or =boots, =lifestyle, =landing; add &look=old for the old shop)", "Shows the shop (new look unless &look=old) with a sample National League career and ★1,000,000. Buying works on the sample only — nothing is saved. Add &bar=B or &bar=C to see the other two places for the categories (A, a word strip under the header, is the game's). Add &democlips to put two made-up goals on this device, so the For You feed shows a highlights ad. Add &locks to keep the star-rating locks (most style items locked, as for a new player). &mark=none hides the trophy level badge; The Buy pill is white on Homes and red everywhere else (to compare); &buy=A or &buy=B shows one everywhere."],
           ["/star-dev/media-lab?training=vision&level=1", "Plays one training level with every skill at 40 (skill = pace, power, technique, vision or freeKick; level 1-30). Level 1 opens on its how-it-works card. Nothing is saved to a career."],
@@ -3671,22 +3604,6 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-dev/page.tsx · components/star/{FirstPersonDribble,FirstPersonRoam}.tsx",
   },
 
-  "/star-dribble-stick-dev": {
-    title: "Dribble on the stick (test)",
-    what: "The real match, where every chance you get is a dribble run. The game's thumb stick against the old swipe.",
-    buttons: [
-      {
-        items: [
-          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction, on your own legs and stamina bar (the game's way). Swipe: the old way. Each press starts a new match."],
-          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push jogs, a full push sprints and drains the stamina bar. Let go and you stop. A fast flick sideways knocks the ball past a man. On a computer: W A S D, Shift sprints, Space knocks it past."],
-          ["Right half", "Tap a team-mate to pass to him. A fast sideways swipe knocks the ball past a man."],
-        ],
-      },
-    ],
-    saving: ["Nothing is saved. It is a test match: no career, nothing counted."],
-    inGame: ["The stick is in the game: every run with the ball in a match (since 25 Dec 2026). The swipe is only here."],
-    dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
-  },
 
   "/mb": {
     title: "Moss & Bramble",

@@ -7,6 +7,7 @@
   "bundesliga-winner": 1,
   "champions-league-banned": 1,
   "champions-league-winner": 1,
+  "champions-league-winner-newyear": 1,
   "championship-hollywood": 1,
   "championship-relegated": 1,
   "efl-best-club": 1,
@@ -28,7 +29,11 @@
   "pl-champions-greatest": 1,
   "premier-league-billion-january": 1,
   "premier-league-invincible": 1,
+  "premier-league-relegated-christmas": 1,
+  "premier-league-relegated-newyear": 1,
   "premier-league-winner": 1,
+  "premier-league-winner-christmas": 1,
+  "premier-league-winner-newyear": 1,
   "richest-10-clubs": 1,
   "richest-players": 1,
   "saudi-pro-league-winner": 1,
@@ -90,6 +95,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/fef93728-fa83-49d4-ba73-db7c5da9baea",
   "name": "025 - Champions League Winner - v1.mp4",
   "seed": 1385
+ },
+ "champions-league-winner-newyear": {
+  "last": "BARCELONA",
+  "length": 30.78,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/0ef54f49-2f62-4e75-b133-59396691cd50",
+  "name": "226 - Champions League Winner 2027 - v1.mp4",
+  "seed": 119
  },
  "championship-hollywood": {
   "last": "WEST HAM",
@@ -266,6 +278,13 @@
   "name": "The Last To Stay Gets Relegated - Arsenal",
   "seed": 731
  },
+ "premier-league-relegated-christmas": {
+  "last": "MAN UNITED",
+  "length": 30.15,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/d621c2d7-dd9d-4257-8542-8d0cf9e67850",
+  "name": "220 - Premier League Relegation Christmas Edition - v1.mp4",
+  "seed": 2345
+ },
  "premier-league-relegated-liverpool": {
   "last": "LIVERPOOL",
   "length": 34.12,
@@ -287,6 +306,13 @@
   "name": "The Last To Stay Gets Relegated - Man United",
   "seed": 135
  },
+ "premier-league-relegated-newyear": {
+  "last": "SPURS",
+  "length": 31.25,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/33fec83f-2e17-4fc0-9faf-084d21191817",
+  "name": "224 - Premier League Relegation 2027 - v1.mp4",
+  "seed": 4435
+ },
  "premier-league-sacked": {
   "last": "ARSENAL",
   "length": 33.97,
@@ -307,6 +333,20 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/4a922a3a-3806-486c-bb4c-31945b149563",
   "name": "024 - Premier League Winner - v1.mp4",
   "seed": 497
+ },
+ "premier-league-winner-christmas": {
+  "last": "MAN CITY",
+  "length": 32.76,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/2d5c385b-df62-466e-bf74-26a4f19cf000",
+  "name": "221 - Premier League Winner Christmas Edition - v1.mp4",
+  "seed": 4854
+ },
+ "premier-league-winner-newyear": {
+  "last": "MAN UNITED",
+  "length": 32.25,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/4f1074a9-3024-4190-b072-50df2db0bbd9",
+  "name": "225 - Premier League Winner 2027 - v1.mp4",
+  "seed": 4469
  },
  "premier-league-winner@FB": {
   "last": "CHELSEA",

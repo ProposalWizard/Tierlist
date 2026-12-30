@@ -3,7 +3,8 @@ id: RUL-KIB-020
 type: ruling
 client: kib
 tags: [client-kib]
-status: live
+status: superseded
+superseded_by: RUL-KIB-023
 date: 2026-12-18
 source: "docs/marketing/voice-clone/README.md"
 summary: The voice clone is NOT the default yet; Harry records his own voiceovers until a Professional Voice Clone wins a blind test against his real voice.

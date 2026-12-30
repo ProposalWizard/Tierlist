@@ -1,8 +1,10 @@
 import { getTuning } from "./tuningStore";
 import {
-  freeKickDrill, visionDrill, techniqueDrill, strikeSpot, shotQuality,
-  type FreeKickDrillConfig, type VisionDrillConfig, type TechniqueDrillConfig,
+  freeKickDrill, techniqueDrill, strikeSpot, shotQuality,
+  type FreeKickDrillConfig, type TechniqueDrillConfig,
 } from "./trainingDrills";
+import { levelConfig } from "./trainingLevelData";
+import type { VisionPictureAsk } from "./visionRound";
 import {
   difficultyFor, keeperBonusFor, adversityOn,
   type TrialProgress, type TrialStage,
@@ -460,8 +462,10 @@ export function penaltyRampFor(rep: number, reps: number): { keeperStrength: num
 // ── Through the gate (training's technique drill, 1 Oct 2026) ─────────────
 
 /** The first ball anybody ever strikes: close, wide and dead ahead, for
- *  everybody, whatever the trial rolled (card G4, 25 Dec 2026). */
-export const FIRST_GATE: TechniqueDrillConfig = { gateDistance: 13, gateWidth: 4.9, gateOffset: 0, maxHeight: 1.6 };
+ *  everybody, whatever the trial rolled (card G4, 25 Dec 2026). Any height
+ *  counts: a full pull struck dead centre is 1.8 m up at the cones, and on the
+ *  screen it plainly goes between them (training's 1.6 m called that a miss). */
+export const FIRST_GATE: TechniqueDrillConfig = { gateDistance: 13, gateWidth: 4.9, gateOffset: 0, maxHeight: 6 };
 
 /**
  * The gate for one rep after the first: training's own `techniqueDrill`, on the rung the
@@ -610,7 +614,7 @@ export function freeKickSetup(trial: TrialProgress, rep: number): FreeKickSetup 
 // ── 3. Taking a man on ──────────────────────────────────────────────────
 
 export interface DribbleSetup {
-  /** 0-100, fed straight to the first-person run. */
+  /** 0-100, how good the men in front of you are. */
   oppStrength: number;
   /**
    * The waves, and therefore exactly how many men you face.
@@ -628,9 +632,8 @@ export interface DribbleSetup {
 }
 
 /**
- * Deliberately thin, because the dribbling stage reuses the first-person run
- * UNMODIFIED. Everything about how it plays is already built and already
- * tuned; all a trial has to decide is who you are running at.
+ * Deliberately thin: the run is the match's own (stages/TrialDribble.tsx), so
+ * all a trial has to decide is who you are running at.
  */
 /** What the two running-at-men events are worth, on the same principle: the
  *  ladder runs 35-95, so +15 is a quarter of it, and one extra body in a run
@@ -638,28 +641,16 @@ export interface DribbleSetup {
 export const QUICK_FEET_BONUS = 15;
 export const EXTRA_MAN = 1;
 
+/** The trial's run, the same for everybody: three men one after another, and easier
+ *  men than a match's 100 (card G5; the trial's one named difference, RUL-ENG-008).
+ *  On the thumb stick somebody who knocks it past each man as he goes in gets
+ *  through 85 to 100 runs in 100; only running straight at them, 13. */
+export const TRIAL_RUN = { waveSizes: [1, 1, 1], oppStrength: 40 };
+
 export function dribbleSetup(trial: TrialProgress): DribbleSetup {
-  const d = difficultyFor(trial, "dribbling");
   const ev = adversityOn(trial, "dribbling");
-  // Two or three waves, widening with the difficulty, capped at the run's own
-  // ceiling of ten — a real match has eleven men and one of them is in goal.
-  //
-  // v0.23: shorter. This was two to four waves of one to four men (usually
-  // seven or so men on a median day) — about the length of the free kicks and
-  // the gate put together. Harry, reviewing that trial: "this is too long,
-  // isn't it?" and "it's just a tutorial on how to play the game". A median day
-  // is now two waves and three men; the hardest is three waves and seven.
-  const waves = d >= 0.7 ? 3 : 2;
-  const sizes: number[] = [];
-  let total = 0;
-  for (let i = 0; i < waves; i++) {
-    const want = Math.max(1, Math.round(1 + d * 1.2 + (i === waves - 1 ? 1 : 0)));
-    const room = Math.max(0, 10 - total);
-    const take = Math.min(want, room);
-    if (take <= 0) break;
-    sizes.push(take);
-    total += take;
-  }
+  const sizes = [...TRIAL_RUN.waveSizes];
+  let total = sizes.reduce((a, b) => a + b, 0);
   // "An extra body… thrown into the last wave" — literally that, and only if
   // the run's own ten-man ceiling still has room for him. Pushed onto the LAST
   // wave on purpose: it is already the biggest one, and the stage should get
@@ -669,7 +660,7 @@ export function dribbleSetup(trial: TrialProgress): DribbleSetup {
     total += EXTRA_MAN;
   }
   return {
-    oppStrength: Math.min(100, 35 + d * 60 + (ev?.id === "quick-feet" ? QUICK_FEET_BONUS : 0)),
+    oppStrength: Math.min(100, TRIAL_RUN.oppStrength + (ev?.id === "quick-feet" ? QUICK_FEET_BONUS : 0)),
     waveSizes: sizes,
     defenders: total,
   };
@@ -687,41 +678,25 @@ export function dribbleQuality(
 
 // ── 4. Finding the pass ─────────────────────────────────────────────────
 
-export interface VisionSetup extends VisionDrillConfig {
-  /**
-   * Which of the options is the right one.
-   *
-   * Seeded off `attemptSeed`, not off the bare `trial.seed`, and the comment
-   * that used to sit here claimed the opposite of what the code did: "seeded,
-   * so a reload cannot be used to see the answer and then restart" was exactly
-   * backwards. Seeding off the bare seed is what MADE that possible — the rep
-   * counter is React state and is never saved, so a resume restarted the stage
-   * at rep 1 with the same six pictures and the same six answers you had just
-   * watched ring green. Six remembered taps, near-perfect score, no football.
-   *
-   * Folding the resume count in means a resumed stage genuinely draws six new
-   * pictures, at the bumped difficulty. See `attemptSeed`, and `layoutVision`
-   * in TrialVision.tsx, which is seeded from the same number so the PICTURE
-   * changes too and not just which man in it is the answer.
-   */
-  correct: number;
+export interface VisionSetup {
+  /** Which picture to look for: the same words training's Pick the Pass uses. The picture itself is trialPass.ts's. */
+  ask: VisionPictureAsk;
+  /** Seconds to find him. */
+  window: number;
 }
 
 /**
  * What the three looking-up events are worth.
  *
- * `SNAP_DECISION_WINDOW` multiplies rather than subtracts because the window
- * itself runs 2.6 s down to 0.85 s: a flat second off would be a nuisance at
- * the bottom of the ladder and a lockout at the top. The floor it is clamped
- * to is `visionDrill`'s own 0.85 s, so this event can never ask for a window
- * shorter than the hardest ordinary rep in the game.
+ * New trials never draw them (card G9); an old save can still carry one.
+ * The margin is the picture's own (VisionPictureAsk.margin), not metres.
  */
 export const SNAP_DECISION_WINDOW = 0.75;
 export const SNAP_DECISION_FLOOR = 0.85;
 export const CROWDED_PICTURE_MEN = 2;
 export const CROWDED_PICTURE_MAX = 9;
 export const TIGHT_MARGINS_SCALE = 0.65;
-export const TIGHT_MARGINS_FLOOR = 0.6;
+export const TIGHT_MARGINS_FLOOR = 0.15;
 
 /**
  * ── FIND THE PASS: FIVE GOES, LESS TIME EACH (Harry, 2 Oct 2026) ──
@@ -737,30 +712,31 @@ export function visionWindowFor(rep: number): number {
   return VISION_WINDOWS[Math.max(0, Math.min(VISION_WINDOWS.length - 1, Math.floor(rep)))];
 }
 
+/**
+ * Which of training's Pick the Pass levels each go's picture comes from (card
+ * G6): the easiest ones, two men first, then a real moment with three, and no
+ * man put there to fool you. What gets harder is the clock, and that is
+ * Harry's (VISION_WINDOWS), never the level's.
+ */
+export const VISION_PICTURE_LEVELS = [1, 2, 3, 3, 3];
+
 export function visionSetup(trial: TrialProgress, rep: number): VisionSetup {
-  const d = difficultyFor(trial, "vision");
-  const base = visionDrill(ladderLevel(d), rep);
+  const level = VISION_PICTURE_LEVELS[Math.max(0, Math.min(VISION_PICTURE_LEVELS.length - 1, Math.floor(rep)))];
+  const { options, traps, margin, real, offside } = levelConfig("vision", level);
   const ev = adversityOn(trial, "vision");
-  // Nine is `layoutVision`'s own working ceiling — its jittered grid is sized
-  // for "up to nine men in a twenty-eight metre box", and more than that is a
-  // picture nobody can read however fair the numbers underneath it are.
-  const cfg: VisionDrillConfig = {
-    options: ev?.id === "crowded-picture"
-      ? Math.min(CROWDED_PICTURE_MAX, base.options + CROWDED_PICTURE_MEN)
-      : base.options,
-    // Harry's clock for this go (VISION_WINDOWS), not the ladder's. The
-    // snap-decision event still takes a quarter off, but never below the
-    // floor — and never makes a go LONGER than Harry's own number for it.
+  const window = visionWindowFor(rep);
+  return {
+    ask: {
+      options: ev?.id === "crowded-picture" ? Math.min(CROWDED_PICTURE_MAX, options + CROWDED_PICTURE_MEN) : options,
+      traps, real, offside,
+      margin: ev?.id === "tight-margins" ? Math.max(TIGHT_MARGINS_FLOOR, margin * TIGHT_MARGINS_SCALE) : margin,
+    },
+    // The snap-decision event takes a quarter off, never below the floor, and
+    // never makes a go LONGER than Harry's own number for it.
     window: ev?.id === "snap-decision"
-      ? Math.min(visionWindowFor(rep), Math.max(SNAP_DECISION_FLOOR, visionWindowFor(rep) * SNAP_DECISION_WINDOW))
-      : visionWindowFor(rep),
-    margin: ev?.id === "tight-margins"
-      ? Math.max(TIGHT_MARGINS_FLOOR, base.margin * TIGHT_MARGINS_SCALE)
-      : base.margin,
+      ? Math.min(window, Math.max(SNAP_DECISION_FLOOR, window * SNAP_DECISION_WINDOW))
+      : window,
   };
-  const wobble = Math.sin((attemptSeed(trial) % 997) * 7.13 + rep * 91.7) * 24634.6345;
-  const pick = Math.floor((wobble - Math.floor(wobble)) * cfg.options);
-  return { ...cfg, correct: Math.max(0, Math.min(cfg.options - 1, pick)) };
 }
 
 /**
@@ -823,15 +799,16 @@ export function visionFreeSeconds(window: number): number {
  * who never lifted his head.
  */
 export function visionQuality(
-  picked: number | null, setup: VisionSetup, tookSeconds: number,
+  /** Was he the right man? Null = nobody picked in time. */
+  right: boolean | null, window: number, tookSeconds: number,
 ): number {
-  if (picked === null) return 0;
-  if (picked !== setup.correct) {
+  if (right === null) return 0;
+  if (!right) {
     // A wrong pass is not worthless if it was at least a quick decision, but
     // it is close to it.
     return 0.08;
   }
-  const w = Math.max(0.2, setup.window);
+  const w = Math.max(0.2, window);
   const free = visionFreeSeconds(w);
   const took = Number.isFinite(tookSeconds) ? Math.max(0, tookSeconds) : w;
   const speed = Math.max(0, Math.min(1, 1 - Math.max(0, took - free) / Math.max(0.1, w - free)));
@@ -856,7 +833,7 @@ export function meanQuality(reps: number[]): number {
  * ── WHAT THE LATER REPS ARE WORTH, AND WHY A FLAT MEAN WAS A BUG ──
  *
  * Every rep-based stage in the trial gets harder as it goes, and that was
- * always true — `freeKickDrill` walks the ball back 0.9 m a rep, `visionDrill`
+ * always true — `freeKickDrill` walks the ball back 0.9 m a rep, find the pass
  * shaves the window and adds a man, and `PENALTY_TELL_RAMP` now takes the
  * keeper's tell away entirely by the third kick. What was NOT true is that
  * any of it counted for anything.

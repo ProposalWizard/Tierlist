@@ -145,7 +145,7 @@ describe("scripts, notes, swipes, boards", () => {
 describe("today and results", () => {
   it("knows what needs a person and whether anything went out", () => {
     const { w, v, fb } = ready(); expect(w.as(claude, "today", {}).nothingToday).toBe(true); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] });
-    const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); expect(t.toReview.length).toBe(1); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
+    const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); /* The yes to the post covers looking at it, so it isn't asked for twice. */ expect(t.toReview.length).toBe(0); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
     w.as(harry, "post.log", { accountId: fb.id, title: "Something else", link: "https://www.facebook.com/reel/77" }); expect(w.as(harry, "today", {}).outToday).toBe(1);
   });
   it("names what was meant for today as long as nothing is booked", () => {
@@ -166,5 +166,12 @@ describe("today and results", () => {
   it("loads old content once", () => {
     const { w } = ready(); const old = { by: "Harry", videos: [{ kind: "short" as const, num: 40, title: "Old one", stage: "posted" as const }], swipes: [{ url: "https://www.tiktok.com/@a/video/1234567890", title: "R1" }], accounts: [{ group: "Roblox", platform: "youtube" as const, name: "Roblox studio" }], published: [{ account: "Knowit Ball", link: "https://www.facebook.com/reel/5", title: "Old one", kind: "short" as const, at: START - 1000, video: "short 40" }], pages: [] };
     expect(w.hub("load", old)).toEqual({ videos: 1, swipes: 1, published: 1, pages: 0, accounts: 1 }); expect(w.hub("load", old)).toEqual({ videos: 0, swipes: 0, published: 0, pages: 0, accounts: 0 }); expect(w.as(harry, "video.create", { title: "Next" }).code).toBe("041");
+  });
+  it("marks a video as posted when old content says that its post is out, also when the hub had found that post by itself", () => {
+    const { w } = ready(), load = (published: object[]) => w.hub("load", { by: "Harry", videos: [{ kind: "short", num: 93, title: "Arsenal 2019 Where Are They Now", stage: "review" }, { kind: "short", num: 94, title: "Arsenal 2021 Where Are They Now", stage: "review" }], published } as never) as { videos: number; published: number }; load([]);
+    const page = w.as(harry, "accounts.list", {}).accounts.find((a) => a.name === "Knowit Ball")!, post = { account: "Knowit Ball", kind: "short", at: START - 1000 }, stages = () => w.as(harry, "videos.list", {}).filter((v) => v.num > 90).map((v) => `${v.code} ${v.stage}`).sort(); expect(stages()).toEqual(["093 review", "094 review"]);
+    w.hub("sync.save", { accountId: page.id, posts: [{ externalId: "931", link: "https://www.facebook.com/reel/931", title: "The best squad ever?", at: START - 1000 }] }); expect(stages()).toEqual(["093 review", "094 review"]);
+    const said = [{ ...post, link: "https://www.facebook.com/reel/931", title: "The best squad ever?", video: "short 093" }]; expect(load(said).published).toBe(1); expect(stages()).toEqual(["093 posted", "094 review"]); expect(load(said)).toMatchObject({ videos: 0, published: 0 });
+    expect(load([{ ...post, link: "https://www.facebook.com/reel/941", title: "Another one", video: "short 094" }]).published).toBe(1); expect(stages()).toEqual(["093 posted", "094 posted"]);
   });
 });

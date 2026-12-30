@@ -400,7 +400,7 @@ async function placeFor(k, o, all) {
   } else v = await video(k, o.video);
   if (o.cover) { one(); only(pics, `a cover is ${PICS}`); return { video: v, what: () => ({ to: "cover", videoId: v.id }) }; }
   if (v.kind === "static") only(pics, `${v.code} "${v.title}" is a static, so it needs ${PICS}`); else { one(); only(films, `${v.code} "${v.title}" is a ${v.kind}, so it needs ${FILMS}`); }
-  const group = all.length > 1 ? `u${randomBytes(6).toString("hex")}` : null; return { video: v, what: (i) => ({ to: "version", videoId: v.id, ...(o.note ? { note: String(o.note) } : {}), ...(group ? { group, of: all.length, index: i } : {}) }) };
+  const group = all.length > 1 ? `u${randomBytes(6).toString("hex")}` : null; return { video: v, what: (i) => ({ to: "version", videoId: v.id, ...(o.note ? { note: String(o.note) } : {}), ...(o.ready ? { ready: true } : {}), ...(group ? { group, of: all.length, index: i } : {}) }) };
 }
 async function upload(o, paths) {
   if (!paths.length) throw new Sorry('Say which file: hub upload cut.mp4 --video 047 --note "New ending"', 2); if (["video", "new", "example", "board", "page"].filter((x) => o[x]).length !== 1) throw new Sorry('Say where it goes: --video 047, --new "Title", --example ID, --board ID or --page ID', 2);
@@ -461,6 +461,7 @@ Files     upload cut.mp4 --video 047 --note "New ending"
           upload 1.png 2.png 3.png --video 012              one static, in this order
           upload cover.jpg --video 047 --cover              also --example ID, --board ID, --page ID
           upload cut.mp4 --new "Title" [--code 218]         makes the video first
+          upload final.mp4 --video 047 --ready              finished: straight to Ready to upload
 A job     ask "Write the script" --video 047 [--for Mikey]   for whichever Claude looks next, or for Mikey's
 The rest  tools                              everything a Claude can do in the hub. Each works as a command:
           prepare_post 047 --time 21:00 --accounts "main accounts"
@@ -472,7 +473,7 @@ Keys      who     profile NAME     logout
 --profile NAME    another profile you have a key for
 put FILE LINK     sends a file to a one-use link. Needs no key`;
 
-const GLOBAL = new Set(["json", "help", "profile", "site"]), YES = new Set(["cover", "all"]);
+const GLOBAL = new Set(["json", "help", "profile", "site"]), YES = new Set(["cover", "all", "ready"]);
 /** --name value, --name=value, --switch, and the words in between. The same name twice makes a list. */
 function sort(argv, yes = YES) {
   const flags = {}, rest = [];
@@ -495,7 +496,7 @@ async function main(argv) {
     case "video": { const [o, rest] = take("parts", "from"); return tool(myKey(o), o, "open", { what: need(rest, "Say which video, for example: hub video 047"), ...(o.parts ? { parts: comma(o.parts) } : {}), ...(o.from ? { from: Number(o.from) } : {}) }); }
     case "script": case "page": { const [o, rest] = take("save", "from", "rev"); return text(o, need(rest, cmd === "page" ? "Say which page, by its id. This lists them: hub find --what pages" : "Say which video, for example: hub script 047"), cmd === "page"); }
     case "notes": return notes(...take("version", "add", "at", "picture", "answer", "done", "reopen", "all"));
-    case "upload": return upload(...take("video", "new", "code", "kind", "note", "cover", "example", "board", "page"));
+    case "upload": return upload(...take("video", "new", "code", "kind", "note", "ready", "cover", "example", "board", "page"));
     case "ask": { const [o, rest] = take("video", "example", "kind", "for"); return tool(myKey(o), o, "jobs", { do: "add", text: need(rest, 'Say what you want done: hub ask "Write the script" --video 047'), ...Object.fromEntries(["video", "example", "kind", "for"].filter((x) => o[x]).map((x) => [x, String(o[x])])) }); }
     case "tools": { const [o] = take(), l = await toolsOf(myKey(o)); return o.json ? asJson(l) : say(l.map((t) => `${t.name}\n  ${t.description}\n  ${Object.keys(t.inputSchema.properties ?? {}).map((x) => `--${x}`).join(" ") || "takes nothing"}`).join("\n\n")); }
     case "use": { const [o, [name, s]] = take(); if (!name) throw new Sorry("Say which tool. This lists them: hub tools", 2); return tool(myKey(o), o, name, await json(s)); }

@@ -56,12 +56,12 @@ export const modeLocksGame = (mode: LaunchMode): boolean => mode === "coming_soo
 /**
  * The home page's big button in each mode (Harry, 5 Dec 2026: "instead of play
  * now, it says coming soon, closed beta or open beta play now").
- * `tag` is the small chip above the game's name.
+ * `tag` is the small chip above the game's name. `guests`: guest play is on, so nobody has to sign in first.
  */
-export function heroButton(mode: LaunchMode, gameHref: string): { label: string; href: string; kind: "play" | "beta"; tag: string; line: string } {
+export function heroButton(mode: LaunchMode, gameHref: string, guests = false): { label: string; href: string; kind: "play" | "beta"; tag: string; line: string } {
   if (mode === "coming_soon") return { label: "Coming soon: join the queue", href: "/beta", kind: "beta", tag: "Coming soon", line: "Not open yet. Join the queue to be first in." };
   if (mode === "closed_beta") return { label: "Closed beta: get your code", href: "/beta", kind: "beta", tag: "Closed beta", line: "Players get in by wave, in queue order." };
-  if (mode === "open_beta") return { label: "Open beta: play now", href: gameHref, kind: "play", tag: "Open beta", line: "Free to play. Sign in and you're in." };
+  if (mode === "open_beta") return { label: "Open beta: play now", href: gameHref, kind: "play", tag: "Open beta", line: guests ? "Free to play. One tap and you're in." : "Free to play. Sign in and you're in." };
   // Live = the beta is over (Harry, 5 Dec 2026: "this should go once beta is done"): no Beta chip, no beta box.
   return { label: "Play now", href: gameHref, kind: "play", tag: "", line: "Play it now in your browser" };
 }
@@ -107,6 +107,32 @@ export function placesLine(mode: LaunchMode, size: number): string {
   return `${n} ${n === 1 ? "place" : "places"} in the ${mode === "coming_soon" ? "first" : "next"} wave`;
 }
 
+/**
+ * WHICH PAGE THE HOME SHOWS while the game is locked (card A1, 28 Dec 2026:
+ * "all in A1 are good"). One row in site_settings for Coming soon and one for
+ * Closed beta, set on Admin → Launch. No row = Harry's picks (29 Dec 2026: "the
+ * trailer and one kick have huge potential"): The trailer, then One kick.
+ * "0" = the plain home page.
+ * `slug` is the page's own address (/beta/tunnel, for one TikTok each) and
+ * `source` is what a join from it is filed under in beta_queue.
+ */
+export const LOCK_PAGES = [
+  { id: "1", name: "The tunnel", slug: "tunnel", source: "page-tunnel" },
+  { id: "2", name: "The trial letter", slug: "letter", source: "page-letter" },
+  { id: "3", name: "The trailer", slug: "trailer", source: "page-trailer" },
+  { id: "4", name: "One kick", slug: "kick", source: "page-kick" },
+] as const;
+export type LockPageId = (typeof LOCK_PAGES)[number]["id"];
+export type LockedMode = "coming_soon" | "closed_beta";
+export const LOCKED_MODES: LockedMode[] = ["coming_soon", "closed_beta"];
+export const LOCK_PAGE_KEYS: Record<LockedMode, string> = { coming_soon: "home_page_coming_soon", closed_beta: "home_page_closed_beta" };
+export type LockPageChoice = Record<LockedMode, LockPageId | null>;
+export const PICKED_PAGES: LockPageChoice = { coming_soon: "3", closed_beta: "4" };
+/** Anything → a page, or null for today's. */
+export function cleanLockPage(v: unknown): LockPageId | null {
+  return LOCK_PAGES.find((p) => p.id === v)?.id ?? null;
+}
+
 /** The words under a store's name on the home. */
 export function storeWords(mode: LaunchMode, hasLink: boolean): string {
   if (!hasLink) return "Coming soon";
@@ -132,7 +158,7 @@ export const MODE_WORDS: Record<LaunchMode, { name: string; line: string; detail
   },
   open_beta: {
     name: "Open beta",
-    line: "Everyone plays. They sign in first.",
-    detail: ["Home page: the big button says Open beta: play now. The beta box says sign in and play, on phones too.", "Road to the Golden Ball: open to everyone.", "Other games: open."],
+    line: "Everyone plays. Nobody has to sign in first (play first).",
+    detail: ["Home page: the big button says Open beta: play now. The beta box says Play now, no sign-up, on phones too (play first; team page: Guest accounts).", "Road to the Golden Ball: open to everyone.", "Other games: open."],
   },
 };

@@ -177,7 +177,9 @@ function signature(list: Served[]): string {
 /*  Re-measured 25 Dec 2026 (was 239:f37bad7e): headers (M25) and volleys (M26)
  *  switched back on. Checked: with both off, f37bad7e again. */
 /*  Then 239:38f07369 with the new corners (card M22): NEW_DRAWINGS.M22 off, 110d2c5a again. */
-const OLD_SIGNATURE = "239:38f07369";
+/*  Taken again (was 239:38f07369): M63 (28 Dec 2026) moved the men in two drawn chances off each other (authoredScenarios.json). Checked 29 Dec: with
+ *  those drawings as before it, 239:38f07369 again, so only the drawings moved it. */
+const OLD_SIGNATURE = "239:185d0c02";
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "  —  ");
 function stats(list: Served[]) {

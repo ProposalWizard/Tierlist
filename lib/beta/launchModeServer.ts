@@ -13,11 +13,11 @@
  * Never throws. No table, no keys, a slow database → NEXT_PUBLIC_LAUNCH_MODE,
  * then "live".
  */
-import { APP_LINK_KEYS, DEFAULT_NEXT_WAVE, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, resolveMode, type AppLinks, type LaunchMode } from "./launchMode";
+import { APP_LINK_KEYS, LOCK_PAGE_KEYS, PICKED_PAGES, cleanLockPage, DEFAULT_NEXT_WAVE, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, resolveMode, type AppLinks, type LaunchMode, type LockPageChoice } from "./launchMode";
 
 export const LAUNCH_MODE_TAG = "launch-mode";
 const TTL_MS = 60_000;
-export interface SiteSettings { mode: LaunchMode; links: AppLinks; waveSize: number }
+export interface SiteSettings { mode: LaunchMode; links: AppLinks; waveSize: number; pages: LockPageChoice }
 let memo: { v: SiteSettings; at: number } | null = null;
 
 /** Forget the cached settings in this server copy (after an admin changes them). */
@@ -33,9 +33,10 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   let db: unknown = null;
   const links: AppLinks = { ...NO_APP_LINKS };
   let waveSize = DEFAULT_NEXT_WAVE;
+  const pages: LockPageChoice = { ...PICKED_PAGES };
   if (url && key) {
     try {
-      const keys = ["launch_mode", WAVE_SIZE_KEY, ...Object.values(APP_LINK_KEYS)].join(",");
+      const keys = ["launch_mode", WAVE_SIZE_KEY, ...Object.values(APP_LINK_KEYS), ...Object.values(LOCK_PAGE_KEYS)].join(",");
       const r = await fetch(`${url}/rest/v1/site_settings?key=in.(${keys})&select=key,value`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         signal: AbortSignal.timeout(2500),
@@ -48,6 +49,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
             if (row.key === "launch_mode") db = row.value;
             else if (row.key === APP_LINK_KEYS.appStore) links.appStore = cleanLink(row.value);
             else if (row.key === APP_LINK_KEYS.steam) links.steam = cleanLink(row.value);
+            else if (row.key === LOCK_PAGE_KEYS.coming_soon) pages.coming_soon = cleanLockPage(row.value);
+            else if (row.key === LOCK_PAGE_KEYS.closed_beta) pages.closed_beta = cleanLockPage(row.value);
             else if (row.key === WAVE_SIZE_KEY) waveSize = cleanWaveSize(row.value);
           }
         }
@@ -56,7 +59,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       // Table missing, no network, too slow: fall through to the env var.
     }
   }
-  const v = { mode: resolveMode(db, env), links, waveSize };
+  const v = { mode: resolveMode(db, env), links, waveSize, pages };
   memo = { v, at: now };
   return v;
 }

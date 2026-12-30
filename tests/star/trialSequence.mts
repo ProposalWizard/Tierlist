@@ -2,11 +2,6 @@ import {
   startTrial, recordStage, nextStage, trialComplete, trialScore, noteReload,
   TRIAL_STAGES, difficultyFor, type TrialProgress,
 } from "../../lib/star/trial";
-import { newFiveMatch, applyOutcome, type FiveMatchState } from "../../lib/star/fiveASide/match";
-import { buildPassage, kickOffWorld } from "../../lib/star/fiveASide/passage";
-import { summarise, stageQualityFrom } from "../../lib/star/fiveASide/score";
-import { mulberry32 } from "../../lib/star/season";
-import type { Ball } from "../../lib/star/canvasEngine";
 
 /**
  * WALKING A WHOLE TRIAL, AND CLOSING THE APP IN THE MIDDLE OF IT.
@@ -17,27 +12,13 @@ import type { Ball } from "../../lib/star/canvasEngine";
  * a real score, and does closing the app at every possible point leave you
  * exactly where you were rather than back at the beginning or further on?
  *
- * The one that matters most is the five-a-side, because it is the only stage
- * long enough that losing it mid-way costs anything worth keeping.
+ * The old five-a-side stage left the trial on 1 Oct 2026 and the game itself was
+ * deleted in card M58 (Dec 2026). Old saves holding its result or a half-played
+ * match are covered in trial.mts and trialDev.mts.
  */
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
-
-const fakeBall = (at: { x: number; y: number }) => ({ pos: { ...at } } as Ball);
-const scenario = () => buildPassage(kickOffWorld(true), { keeperStrength: 60, rng: mulberry32(1) });
-
-/** Play a five-a-side out, stopping after `touches` if asked. */
-function playFive(seed: number, touches = Infinity): FiveMatchState {
-  let s = newFiveMatch(seed);
-  let n = 0;
-  while (!s.over && n < touches) {
-    s = applyOutcome(s, n % 4 === 0 ? "goal" : "delivered", scenario(),
-      fakeBall({ x: 34, y: n % 4 === 0 ? 0 : 16 }), 0.6);
-    n++;
-  }
-  return s;
-}
 
 // ── A trial played start to finish arrives at a real number ─────────────
 {
@@ -87,100 +68,41 @@ function playFive(seed: number, touches = Infinity): FiveMatchState {
   check(nextStage(t) === TRIAL_STAGES[0], "…and you carry on from the next stage, not that one");
 }
 
-// ── A five-a-side left half-played comes back where it was ──────────────
-{
-  const partway = playFive(2024, 6);
-  check(!partway.over, "the fixture should genuinely be a half-played match");
-  check(partway.events.length === 6, "six touches taken");
-
-  // This is exactly what the sequencer stores on the trial and hands back.
-  const t = { ...startTrial(2024), fiveASide: partway } as TrialProgress;
-  const saved = JSON.parse(JSON.stringify(t)) as TrialProgress;
-  const resumed = saved.fiveASide as FiveMatchState;
-
-  check(resumed.minute === partway.minute, "you come back to the same minute");
-  check(JSON.stringify(resumed.score) === JSON.stringify(partway.score), "…the same scoreline");
-  check(resumed.events.length === partway.events.length, "…and every touch you had already taken");
-  check(
-    JSON.stringify(resumed.world) === JSON.stringify(partway.world),
-    "…with the ten players standing exactly where they were",
-  );
-
-  // Carrying on from the save reaches full time like any other match.
-  let s = resumed;
-  let n = 0;
-  while (!s.over && n < 200) {
-    s = applyOutcome(s, "delivered", scenario(), fakeBall({ x: 34, y: 16 }), 0.6);
-    n++;
-  }
-  check(s.over, "a resumed five-a-side still reaches full time");
-  check(s.events.length > partway.events.length, "…continuing from where it stopped rather than restarting");
-}
-
-// ── The five-a-side hands back an UNSCALED quality ──────────────────────
+// ── A stage's quality is worth the same on any afternoon ────────────────
 //
-// The sequencer hands `recordStage` the raw 0-1 quality — `stageQualityFrom`,
-// which is what the real screen calls — and lets the trial do the scoring.
-// Scaling it first would have the difficulty applied twice, and it is
-// invisible on screen.
-//
-// This block used to reconstruct that quality by dividing `summarise`'s score
-// back out by the old `0.70 + 0.60 × d` factor, which is a thing the real
-// sequencer never does and which broke the moment the scoring shape changed.
-// Worse, it hid the exact bug the reshape exists to kill: `fiveASideScore`
-// clamps at 100, so on a hard afternoon a near-perfect match's score was
-// pinned to the ceiling and dividing it back out reported a quality of 0.79
-// for a performance that was really a 1.0. The real function is used here now.
+// The same afternoon at two difficulties. It is worth essentially the same
+// either way, by design: difficulty decides how hard that quality was to
+// produce (every drill ladder reads `difficultyFor`), not what it is worth once
+// produced. What is left in the score is a few points of tie-break; the "you
+// did that on a hard day" story is told in words on the result card, off the
+// stored difficulty. (Was played through the five-a-side's own score until that
+// game was deleted, card M58; now read off every stage the trial has.)
 {
-  for (const d of [0, 0.3, 0.7, 1]) {
-    const finished = playFive(99);
-    const handedBack = stageQualityFrom(finished);
-    check(
-      handedBack >= 0 && handedBack <= 1.001,
-      `at difficulty ${d} the quality handed to the trial is in range (${handedBack.toFixed(3)})`,
-    );
-    // Nothing about the difficulty is baked into it — the trial applies its
-    // own, and only its own.
-    check(
-      stageQualityFrom(finished) === handedBack,
-      "…and is the same number whatever the afternoon was like",
-    );
-    const t = recordStage(startTrial(4), "fiveASide", handedBack);
-    const stored = t.results.fiveASide!;
-    check(stored.score >= 0 && stored.score <= 100, `…and records a real score (${stored.score})`);
-  }
-
-  // The same afternoon at two difficulties. It is now worth essentially the
-  // same either way, by design: difficulty decides how hard that quality was
-  // to produce (every drill ladder reads `difficultyFor`), not what it is
-  // worth once produced. What is left in the score is a few points of
-  // tie-break; the "you did that on a hard day" story is told in words on the
-  // result card, off the stored difficulty.
-  const finished = playFive(99);
-  const q = stageQualityFrom(finished);
   const flat = Object.fromEntries(TRIAL_STAGES.map(s => [s, 0])) as never;
   const easyTrial = { ...startTrial(4), baseDifficulty: 0.05, stageRolls: flat };
   const hardTrial = { ...startTrial(4), baseDifficulty: 0.95, stageRolls: flat };
-  const easyScore = recordStage(easyTrial, "fiveASide", q).results.fiveASide!.score;
-  const hardScore = recordStage(hardTrial, "fiveASide", q).results.fiveASide!.score;
-  check(
-    hardScore >= easyScore,
-    `the same five-a-side is never worth LESS on a hard afternoon (${hardScore}) than an easy one (${easyScore})`,
-  );
-  check(
-    hardScore - easyScore <= 6,
-    `…and no longer worth dramatically more either (${hardScore} vs ${easyScore})`,
-  );
-  // The part that actually matters: a great five-a-side is a great score on
-  // ANY afternoon. It used to top out at 70 on the kindest roll.
-  check(
-    Math.min(easyScore, hardScore) >= 90,
-    `a near-perfect five-a-side should score like one whatever was rolled (${easyScore}/${hardScore})`,
-  );
-  check(
-    summarise(finished, difficultyFor(hardTrial, "fiveASide")).difficulty > 0.9,
-    "…and the afternoon it was played on is still recorded, for the words on the card",
-  );
+  for (const stage of TRIAL_STAGES) {
+    const easyScore = recordStage(easyTrial, stage, 1).results[stage]!.score;
+    const hard = recordStage(hardTrial, stage, 1).results[stage]!;
+    check(
+      hard.score >= easyScore,
+      `the same ${stage} is never worth LESS on a hard afternoon (${hard.score}) than an easy one (${easyScore})`,
+    );
+    check(
+      hard.score - easyScore <= 6,
+      `…and no longer worth dramatically more either (${hard.score} vs ${easyScore})`,
+    );
+    // The part that actually matters: a great stage is a great score on ANY
+    // afternoon. It used to top out at 70 on the kindest roll.
+    check(
+      Math.min(easyScore, hard.score) >= 90,
+      `a near-perfect ${stage} should score like one whatever was rolled (${easyScore}/${hard.score})`,
+    );
+    check(
+      difficultyFor(hardTrial, stage) > 0.9,
+      "…and the afternoon it was played on is still recorded, for the words on the card",
+    );
+  }
 }
 
 // ── An abandoned trial is not a zero, and not a full one ────────────────

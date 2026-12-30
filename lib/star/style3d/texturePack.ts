@@ -26,8 +26,8 @@
  * machinery (lib/star/style3d/real/packSpecs.ts): soft, broadcast, sunset,
  * night, rain, winter, retro, pastel. The lines below say what each looks like.
  *
- * Every pack uses the classic ball (white, clear black pentagons,
- * real/ball.ts) since 13 Oct 2026 (Harry: "u cant see the black spots on it").
+ * Every pack uses the one real ball (black and white panels, matt,
+ * real/ball.ts; Harry, 25 Dec 2026: "extremely glossy").
  *
  * Not a three.js file: Settings imports it. `?pack=<id>` on
  * any page overrides it for that page only (stills, the perf harness).

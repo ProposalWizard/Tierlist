@@ -61,7 +61,19 @@ export const mssTestPage = (): boolean => flags !== MSS_GAME;
 export const mssDraws = (): boolean => flags.trail || flags.goal || flags.weather !== "clear";
 
 /**
- * The kick screen's ball is a real 3D model (set by ContactBall while it hides its own picture).
- * A shared flag, not an observer field, because only the screen knows whether its ball is the still one.
+ * What the kick screen (ContactBall) and the 3D pitch under it tell each other. The screen's still ball is the match's
+ * own 3D ball where it lies (kickView.ts); that is the ball you tap. Shared here, not in the observer,
+ * because only the screen knows whether its ball is the still one.
  */
-export const mssKickBall = { ball3d: false, /** The screen's own ball (the box a tap is measured on): the 3D ball is drawn exactly there. */ el: null as HTMLElement | null };
+export const mssKickBall = {
+  /** The kick screen is up with a still ball: the 3D pitch draws it, and the camera comes down to it. */
+  ball3d: false,
+  /** The pitch says where it drew the ball (its middle and width, client px): the box you tap follows it. */
+  put: null as null | ((x: number, y: number, across: number) => void),
+  /** It has been struck there (cx, cy as onContact has them); the ball leaves `leaveS` after `at`. The swing starts here. */
+  tap: null as null | { cx: number; cy: number; at: number; leaveS: number },
+  /** Your head, turned (degrees, + = right and up): where the finger asks it to be. The pitch eases to it. `hold`: a finger is on the ball, so the picture stays still. */
+  look: { yaw: 0, pitch: 0, hold: false },
+  /** Test pages only: play the kick screen with this Vision. */
+  vision: null as number | null,
+};

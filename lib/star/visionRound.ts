@@ -7,6 +7,7 @@ import { AUTHORED_SCENARIOS } from "./authoredScenarios";
 import { OFF_PITCH } from "./scenarioEdit";
 import { canvasToScreen, screenToCanvas, type Tilt } from "./cameraTilt";
 import { mulberry32 } from "./season";
+import { surnameOf } from "@/lib/surname";
 
 /**
  * VISION — "WHO SHOULD I PASS TO?" (Harry, 20 Oct 2026).
@@ -566,7 +567,7 @@ const SHOWN_RECENT = 5;
 const SHOWN_JUST_NOW = 3;
 const SHOWN_JUST_NOW_COST = 6;
 /** The same real pass is kept at two frames (as played, and 0.6 s before): one pass. "~" = turned round (turnPicture). */
-const passOf = (p: VisionPicture) => p.id.replace(/~$/, "").replace(/b$/, "");
+export const passOf = (p: VisionPicture) => p.id.replace(/~$/, "").replace(/b$/, "");
 export type ShownBefore = ReadonlyMap<string, { times: number; last: number }>;
 export function visionPictures(ask: VisionPictureAsk, seed: number, tries = 3, level?: number, shown?: ShownBefore): VisionPicture[] {
   const r = mulberry32((seed ^ 0x51ed) >>> 0);
@@ -705,7 +706,7 @@ export interface VisionVerdict {
 /** A man's surname, or his shirt number ("No. 65") where the data has no name. */
 const nameOf = (p: VisionPicture, i: number) => {
   const n = p.options[i]?.name?.trim() ?? "";
-  return /^No\.\s*\d+$/.test(n) ? n : n.split(" ").slice(-1)[0] ?? "";
+  return /^No\.\s*\d+$/.test(n) ? n : surnameOf(n);
 };
 
 function verdict(p: VisionPicture, result: VisionResult, picked: number | null): VisionVerdict {

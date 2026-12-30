@@ -19,6 +19,23 @@ PRO-TEAM-006 | Builders check light: ONE quick check per change (loads, no conso
 PRO-TEAM-007 | Ship patch notes alone: node scripts/patch-notes/ship.mjs <versions> --pr makes a patch-notes-only PR to main; feature code waits for Harry's push. | process,deploy
 PRO-TEAM-008 | Patch notes order: stills on the page, ship the notes with ship.mjs, publish; push the feature when Harry says; then film clips. | process,deploy
 PRO-TEAM-009 | Before shipping a patch note, run scripts/patch-notes/squeeze-media.sh <version> (clips CRF 30, stills JPEG ~80%); the patch-notes folder must stay under Vercel's 250 MB route cap. | process,rule
+RUL-3D-018 | "The 3D roadmap: Unreal with Blender as the workshop for people and movement, Unreal films for fixed story scenes, and a full Unreal or Unity game as the final destination, decided by a small test." | three-d,process,team
+RUL-3D-019 | [SUPERSEDED] "3D match camera distance: aim from the middle view so you see the whole chance, then move in close as the ball is played; no switch." | three-d,team
+RUL-3D-020 | "No paid 3D models or animations: use free ones whose licence allows a commercial game, or make our own. Do not look at or suggest paid packs." | three-d,ui,team
+RUL-3D-021 | "Keep the current 3D models: no complete rebuild. Fix sizes, and make cut scenes, faces, clothes and logic steadier. The shared plan for every chat is SHARED_WITH_OTHER_CHATS.md." | three-d,process,team
+RUL-3D-022 | "3D match and kick cameras stay far back: on the kick your player is at most 28% of a phone picture's height, and the ball never swells up." | three-d,rule,team
+RUL-3D-023 | [SUPERSEDED] "3D match players: real heights (about 1.81 m), the slim body with smaller heads, no outline, rounded shading and smooth edges; no switch." | three-d,team
+RUL-3D-024 | "One set of 3D models everywhere: the original match bodies and heads in every match, career and story. Work goes on faces, hair, animations, clothes, environments, effects and lag." | three-d,career,team
+RUL-3D-025 | "The 3D match ball is 1.35 times real size, 16% of a man's height: between 1.05 (too small) and the old 1.6 (too big). Mini Soccer Star is the feel to learn from." | three-d,team
+RUL-3D-026 | "Never a bald skull with a painted beard, or laid-on hair with a stepped hairline, on any 3D person. Only heads with hair and beard sculpted in, like the original heads." | three-d,rule,team
+RUL-3D-027 | "Most chances are standing ones, dribbles are rarer. A ball at your feet stays still on the kick screen; headers, volleys and first-time shots start looking at where the ball comes from and you time it, always seen from your player." | ui,team
+RUL-3D-028 | "Kick screens change with the ball (still, rolling, bouncing, high, low, a cross you track until you hit it), harder ones more often in higher divisions. The view is a little wider and you can turn your head, further with a better Vision." | team
+RUL-3D-029 | "Match camera default: a little closer and lower than the half-way-out one, and every player can change distance and height in Settings. Story mode follows Mini Soccer Star much more (energy, career moments); the career keeps its own rules." | ui,career,team
+RUL-3D-030 | "Faces: many more looks, each head only on people it suits (features, hair and skin from the nation), sculpted hair options, long hair that moves, and one person looks the same in every match, cut scene, walk and menu." | ui,team
+RUL-3D-031 | "The 3D match camera is framed like Score! Hero and Mini Soccer Star: behind you, low, long lens, goal big, a strip of crowd. The 2D match keeps the NSS view from above, with the new kick screen." | three-d,team
+RUL-3D-032 | "Every player always somewhat faces the ball: chest within 60 degrees when not running elsewhere, head towards it; not while shielding, turning or celebrating." | team
+RUL-3D-033 | "Dribbling is built again, one dribble for the match and training: seen from behind you, read a man and beat him with a flick, 4 to 8 seconds, ends in a shot, cross, pass or foul. Harry plays it on the test page before the match gets it." | ui,team
+RUL-3D-035 | "Match players must never read skinny or blocky: original body, no outline, filled out about 2 cm below the neck to replace what the outline gave. Any change to how they are drawn is shown zoomed in beside the old one first." | rule,team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team
@@ -56,3 +73,6 @@ RUL-TEAM-034 | One topic, one patch note (Leo's chats): a job keeps ONE patch no
 RUL-TEAM-035 | "Segmented patch notes" is a named OPTION (the live board page), asked for by that name; normal patch notes stay the default. | process,team
 RUL-TEAM-036 | Harry's Everything Left walkthrough: every task that changes a screen gets its own page named after the task code (A1, B2), a tab per screen, each with Phone and Computer pictures. | team
 RUL-TEAM-037 | A change asked for in a live share goes live with the quick checks: the guards, the type check and the tests that use a changed file; every test runs once when the share is over. | team
+RUL-TEAM-038 | Finished work goes onto Harry the same hour and unfinished work is copied to GitHub every 15 minutes; make builders' folders only with save-work.mjs new. | team
+RUL-TEAM-039 | Nothing goes live while one is red: run every automatic check (npm run test:star) before every go-live, and fix the game or the out-of-date check, never skip one. | rule,team
+RUL-UI-020 | "Between levels story mode shows a level map in the Mini Soccer Star / Candy Crush style: one winding road, numbered matches with up to three stars, one big Play. No rest screen, no energy bar, no menu of what to do with your days." | team

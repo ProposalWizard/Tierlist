@@ -48,7 +48,7 @@ export function nextStep(v: Of, me: Reader, posts?: readonly NextPost[]): Next |
   if (v.out > 0) return { say: "See the numbers", part: "post", todo: true };
   // Somebody called it posted, but the hub never heard where.
   if (v.stage === "posted") return todo("Add its link");
-  if (v.latest) return v.latest.approved ? todo("Schedule it") : todo(`Review version ${v.latest.n}`, "review");
+  if (v.latest) return v.latest.approved || v.stage === "ready" ? todo("Post it") : todo(`Review version ${v.latest.n}`, "review");
   if (v.kind === "static") return todo("Upload the picture", "review", true);
   // Being made without a script here: then it doesn't need one.
   return v.hasScript || stageIndex(v.stage) >= stageIndex("making") ? todo("Upload the video", "review", true) : todo("Write the script", "script");

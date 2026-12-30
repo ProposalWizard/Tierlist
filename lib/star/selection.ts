@@ -382,7 +382,7 @@ export type HookReason = "form" | "rested" | "legs";
 
 /** Below this live, in-match energy, tired legs start to become a real risk
  *  of being hooked — see hookCheck's `args.liveEnergy`. */
-const HOOK_LEGS_FLOOR = getTuning("energy.hookLegsFloor");
+export const HOOK_LEGS_FLOOR = getTuning("energy.hookLegsFloor");
 
 export interface HookDecision {
   hooked: boolean;
@@ -396,6 +396,8 @@ const HOOK_EARLIEST = 60;
 export const SUB_OFF_ENERGY = 0;
 /** …and below this it starts to be a chance, rising as he nears empty. */
 export const SUB_TIRED_FROM = 10;
+/** The commentary warns you under this, whether you started or came on (card M9: "a warning under 25 energy"). */
+export const TIRED_WARNING_FROM = 25;
 const HOOK_SETTLE_IN = 15;
 
 export function hookCheck(args: {

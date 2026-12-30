@@ -11,7 +11,7 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/m/*", "/u/*", "/mcp", "/.well-known/*", "/authorize", "/token", "/register", "/connect/*", "/hook/*"]
+    "run_worker_first": ["/api/*", "/m/*", "/v/*", "/u/*", "/mcp", "/.well-known/*", "/authorize", "/token", "/register", "/connect/*", "/hook/*"]
   },
   "durable_objects": {
     "bindings": [

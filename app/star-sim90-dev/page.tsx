@@ -36,7 +36,7 @@ import { LiveRadar } from "@/components/star/MatchRadar";
 import { startSim90, resolveSim90Chance, clockOf, FULL_T, type Sim90Live, type Sim90Event } from "@/lib/star/sim90";
 import { PREMIER_LEAGUE_CLUBS, CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsFor, kitLabelOnDark } from "@/lib/star/kits";
-import { oldMatchFlow } from "@/lib/star/gameplayVersion";
+import { matchFlowOn } from "@/lib/star/matchInputs";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import { SCENARIO_KINDS, type ScenarioKind, type Scenario } from "@/lib/star/canvasEngine";
@@ -46,6 +46,7 @@ import { fetchLeagueSquads } from "@/lib/star/leagueSquads";
 import { formationForClub } from "@/lib/star/clubFormation";
 import { autoPick } from "@/lib/star/formations";
 import type { LeagueSquad } from "@/lib/star/types";
+import { surnameOf } from "@/lib/surname";
 
 /** The chance's kind: the first of the unseen match's kinds the game plays. */
 function kindOf(kinds: string[]): ScenarioKind {
@@ -59,7 +60,7 @@ function namesFrom(sq: LeagueSquad | undefined): string[] | undefined {
   const ids = autoPick(sq.players, formationForClub(sq.club));
   const out = ids.map((id) => {
     const p = sq.players.find((q) => q.id === id);
-    return p ? p.name.trim().split(/\s+/).slice(-1)[0] : "";
+    return p ? surnameOf(p.name) : "";
   });
   return out.every(Boolean) ? out : undefined;
 }
@@ -165,7 +166,7 @@ export default function FullMatchPage() {
     setResumeIn(null);
     if (!namesReady) return;
     const id = window.setTimeout(() => {
-      setSim(startSim90({ ...setup, seed, matchFlow: !oldMatchFlow(), names: { home: homeNames, away: awayNames } }));
+      setSim(startSim90({ ...setup, seed, matchFlow: matchFlowOn(), names: { home: homeNames, away: awayNames } }));
       setT(0);
     }, 30);
     return () => window.clearTimeout(id);

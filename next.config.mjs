@@ -19,7 +19,8 @@ try { writeAssetVersions(); } catch (e) { console.warn("asset versions not refre
 const nextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}), // lets two dev servers run side by side (NEXT_DIST_DIR=.next-xyz); inert when unset
   // NEXT_PUBLIC_KIB_TEST_BUILD: "1" only on a Vercel test build, so unfinished work can show there and never on the live site (lib/star/storyMode/flag.ts)
-  env: { NEXT_PUBLIC_KIB_LATE_V: JSON.stringify(lateVersions), NEXT_PUBLIC_KIB_TEST_BUILD: process.env.VERCEL_ENV === "preview" ? "1" : "" },
+  // NEXT_PUBLIC_KIB_LIVE_SITE: "1" only on the live site, where the "everyone is an admin" test flag can then never work (lib/star/devMode.ts)
+  env: { NEXT_PUBLIC_KIB_LATE_V: JSON.stringify(lateVersions), NEXT_PUBLIC_KIB_TEST_BUILD: process.env.VERCEL_ENV === "preview" ? "1" : "", NEXT_PUBLIC_KIB_LIVE_SITE: process.env.VERCEL_ENV === "production" ? "1" : "" },
   // The type check runs as its own step in `npm run build`, just before
   // `next build` (package.json), so a type error still stops every deploy.
   // Next's built-in copy of the same check ran inside the build while the
@@ -95,6 +96,7 @@ const nextConfig = {
   // Tell webpack to replace these with empty stubs so the build
   // doesn't fail on Vercel.
   webpack: (config) => {
+    if (process.env.KIB_LOW_MEMORY_BUILD) config.cache = false; // several chats on one machine: the cache got builds killed (28 Dec 2026). Never set on Vercel.
     config.resolve.fallback = {
       ...config.resolve.fallback,
       fs: false,
@@ -150,11 +152,28 @@ const nextConfig = {
       { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
     ];
 
+    // The phone app's page is not on this site, so its browser asks first whether it may send a
+    // career here (card C4, lib/app/backup.ts; the app's sign-in is off until Mikey agrees). Only
+    // the save routes, only from the app's own two addresses (Android, iPhone), and never with
+    // cookies: the player's login travels in the Authorization header (lib/supabase/forRequest.ts).
+    const fromApp = ["https://localhost", "capacitor://localhost"].flatMap((origin) => ["/api/star/career", "/api/star/career/:path*"].map((source) => ({
+      source,
+      has: [{ type: "header", key: "origin", value: origin }],
+      headers: [
+        { key: "Access-Control-Allow-Origin", value: origin },
+        { key: "Access-Control-Allow-Methods", value: "GET, POST, DELETE" },
+        { key: "Access-Control-Allow-Headers", value: "authorization, content-type, x-kib-body, x-star-slot-check" },
+        { key: "Access-Control-Max-Age", value: "86400" },
+        { key: "Vary", value: "Origin" },
+      ],
+    })));
+
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      ...fromApp,
       { source: "/star/:path*", headers: gameAssetCache },
       { source: "/sfx/:path*", headers: gameAssetCache },
       { source: "/models/:path*", headers: gameAssetCache },

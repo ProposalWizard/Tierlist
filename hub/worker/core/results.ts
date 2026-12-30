@@ -1,6 +1,6 @@
 /** Results: the numbers for every live post, read from the platforms or typed in, and what they say. */
 import { canRead } from "../../shared/account";
-import { KINDS, PLATFORM } from "../../shared/lists";
+import { KINDS, PLATFORM, STAGES } from "../../shared/lists";
 import { idFromLink, tubeStill } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
 import { tidyEnd } from "../../shared/page";
@@ -187,7 +187,7 @@ export const resultRules = {
 
   /** Real content from before the hub, loaded once. Safe to run again: nothing is added twice. */
   load: action(z.object({
-    videos: z.array(z.object({ kind: z.enum(KINDS), num: z.number().int().min(1).optional(), key: z.string().max(80).optional(), title: zText(200), stage: z.enum(["idea", "script", "making", "review", "scheduled", "posted"]), who: z.string().nullable().optional(), hook: z.string().nullable().optional(), series: z.string().nullable().optional(), note: z.string().max(2000).nullable().optional(), planDate: zDay.nullable().optional(), planTime: z.string().nullable().optional(), at: z.number().int().optional(), script: z.string().optional(), words: zWords.optional() }).strict()).max(500).default([]),
+    videos: z.array(z.object({ kind: z.enum(KINDS), num: z.number().int().min(1).optional(), key: z.string().max(80).optional(), title: zText(200), stage: z.enum(STAGES), who: z.string().nullable().optional(), hook: z.string().nullable().optional(), series: z.string().nullable().optional(), note: z.string().max(2000).nullable().optional(), planDate: zDay.nullable().optional(), planTime: z.string().nullable().optional(), at: z.number().int().optional(), script: z.string().optional(), words: zWords.optional() }).strict()).max(500).default([]),
     swipes: z.array(z.object({ url: z.string(), title: z.string(), note: z.string().nullable().optional(), tags: z.array(z.string()).optional(), hook: z.string().nullable().optional(), author: z.string().max(120).nullable().optional(), views: z.number().int().min(0).nullable().optional(), seconds: z.number().min(0).nullable().optional(), read: z.object({ hook: z.string(), beats: z.array(z.string()), why: z.string(), copy: z.string(), sound: z.string().optional(), words: z.string().optional() }).strict().optional() }).strict()).max(300).default([]),
     /** What is out already. `video`: "short 075", or "key …" for one of the videos above that has no code yet. */
     published: z.array(z.object({ account: z.string(), link: z.string(), title: z.string(), kind: z.enum(KINDS), at: z.number().int(), video: z.string().optional(), views: z.number().int().min(0).optional() }).strict()).max(500).default([]),
@@ -206,7 +206,7 @@ export const resultRules = {
       const mark = v.num == null && v.key ? `loaded:${v.key}` : null; if (v.num == null && !mark) throw oops("bad", `"${v.title}" has no code and no key.`);
       if (mark ? c.db.all("SELECT 1 FROM meta WHERE key=?", mark).length : c.t.videos.first("kind=? AND num=?", v.kind, v.num!)) continue; const id = newId("v"), when = v.at ?? c.now, num = v.num ?? nextNum(c, v.kind); if (mark) c.db.run("INSERT INTO meta (key,value) VALUES (?,?)", mark, JSON.stringify(id));
       for (const [k, val] of [["hook", v.hook], ["series", v.series]] as const) if (val) c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort,auto) VALUES (?,?,0,1)", k, val);
-      c.t.videos.insert({ id, kind: v.kind, num, code: String(num).padStart(3, "0"), title: v.title, stage: v.stage, who: v.who ? c.person(v.who) : null, hook: v.hook ?? null, series: v.series ?? null, audience: null, note: v.note ?? null, planDate: v.planDate ?? null, planTime: v.planTime ?? null, planAccounts: null, words: v.words ? clean(v.words) : null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, by, via: "system", at: when, changedAt: when, stageAt: when, archivedAt: null });
+      c.t.videos.insert({ id, kind: v.kind, num, code: String(num).padStart(3, "0"), title: v.title, stage: v.stage, who: v.who ? c.person(v.who) : null, hook: v.hook ?? null, series: v.series ?? null, audience: null, note: v.note ?? null, planDate: v.planDate ?? null, planTime: v.planTime ?? null, planAccounts: null, words: v.words ? clean(v.words) : null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, partOf: null, by, via: "system", at: when, changedAt: when, stageAt: when, archivedAt: null });
       if (v.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: id, kind: "script", title: "Script", body: tidyEnd(v.script), rev: 1, by, via: "system", at: when, changedBy: by, changedVia: "system", changedAt: when, archivedAt: null }); added.videos++;
     }
     for (const p of a.pages) { if (c.t.docs.first("videoId IS NULL AND title=?", p.title)) continue; c.t.docs.insert({ id: newId("d"), videoId: null, kind: "page", title: p.title, body: tidyEnd(p.body), rev: 1, by, via: "system", at: c.now, changedBy: by, changedVia: "system", changedAt: c.now, archivedAt: null }); added.pages++; }
@@ -219,7 +219,8 @@ export const resultRules = {
       const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link), was = c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext);
       const m = p.video ? /^(short|long|static) (\d+)$/.exec(p.video) : null, came = p.video?.startsWith("key ") ? c.db.all<{ value: string }>("SELECT value FROM meta WHERE key=?", `loaded:${p.video.slice(4)}`)[0] : null, v = m ? c.t.videos.first("kind=? AND num=?", m[1]!, Number(m[2])) : came ? c.t.videos.get(JSON.parse(came.value) as string) : null;
       // The hub reads an open channel the moment it knows it, so the post can be here before we get to say which video it is.
-      if (was) { if (v && !was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); added.published++; } continue; }
+      // A video that was still waiting in here is out from then on.
+      if (v) pushStage(c, v, "posted"); if (was) { if (v && !was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); added.published++; } continue; }
       const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: ext && acc.platform === "youtube" ? tubeStill(ext, p.kind === "short") : null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++; if (p.views != null) saveNumbers(c, row, { views: p.views });
     }
     c.touch("videos", "swipes", "results", "docs", "pages", "accounts", "settings"); return added;

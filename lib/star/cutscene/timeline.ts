@@ -15,6 +15,7 @@ import type {
 import { LOCATIONS, resolvePoint, type LocationPreset } from "./presets/locations";
 import { GAIT_SPEED, defaultIdle, resolveClip, type ClipChoice } from "./presets/clips";
 import { angleDiff, clamp, lerp, lerpAngle, makePath, smooth, windowWeight, yawTo, v3 } from "./math";
+import { surnameOf } from "@/lib/surname";
 
 // ── Conditions and text ───────────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ export function testCond(c: Cond | undefined, x: CondContext): boolean {
 export function fillText(s: string, career?: CareerContext): string {
   const v: Record<string, string> = {
     club: career?.club?.name ?? "the club", short: career?.club?.short ?? career?.club?.name ?? "the club",
-    player: career?.player?.name ?? "the new signing", surname: career?.player?.surname ?? career?.player?.name?.split(" ").slice(-1)[0] ?? "",
+    player: career?.player?.name ?? "the new signing", surname: career?.player?.surname ?? surnameOf(career?.player?.name ?? ""),
     number: String(career?.player?.number ?? 9), opponent: career?.opponent?.name ?? "them",
     manager: career?.manager?.name ?? "the manager", season: String(career?.season ?? 1),
   };

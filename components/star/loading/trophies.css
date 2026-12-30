@@ -1,0 +1,146 @@
+/* ── TROPHY LIFT AND TROPHY ROAR (28 Dec 2026; TrophyMotion.tsx) ──
+   The same clock, title, dark and last beat as the icon's opening (curtain.css .lc-im); everything waits on
+   [data-ready]. From the lights coming up (t = 0):
+     lift   0-1.2 s     the dark lifts; the man and the cup are black against the sun
+            0.38-1.38   he dips, then the cup goes up over his head
+     roar   .34 .60 .86 the floodlights slam on, two at a time, and each lifts the dark a step
+            0-1.7 s     the sun comes up behind him; 0.5-1.36 the arm swings the ball up through it
+     both   1.38 s      THE PEAK: the title lands, the light bursts off the cup, the ground flashes, the front row
+                        jumps, the cannons go; then a slow push at five speeds until it is time to go
+   Opacity and transforms only. */
+.lc-mo-shake { position: absolute; inset: 0; }
+.lc-mo[data-ready] .lc-mo-shake { animation: lc-mo-shake 420ms linear 1.38s; }
+@keyframes lc-mo-shake { 0%, 100% { transform: none; } 12% { transform: translate3d(0, 1.1%, 0) scale(1.018); } 30% { transform: translate3d(-.5%, -.6%, 0) scale(1.013); } 50% { transform: translate3d(.4%, .4%, 0) scale(1.009); } 72% { transform: translate3d(-.2%, -.2%, 0) scale(1.004); } }
+
+/* the far picture is square and covers the screen; --line is where its horizon sits, on a phone and a computer alike */
+.lc-mo { --vh: 100vh; --s: max(100vw, var(--vh)); --h: calc(var(--vh) * .95); --slow: cubic-bezier(.25,.45,.3,1); }
+@supports (height: 100dvh) { .lc-mo { --vh: 100dvh; } }
+.lc-mo.lift { --line: .40; }
+.lc-mo.roar { --line: .695; --h: calc(var(--vh) * .91); }
+.lc-mo-stage { position: absolute; width: var(--s); height: var(--s); left: calc(50% - var(--s) / 2); top: calc((var(--vh) - var(--s)) * var(--line)); }
+/* the man is sized by the height alone, so all of him is always in the picture, above the title */
+.lc-mo-hero { position: absolute; width: var(--h); height: var(--h); left: calc(50% - var(--h) / 2); top: calc(var(--vh) - var(--h)); }
+.lc-mo-push { position: absolute; inset: 0; transform-origin: 50% 40%; will-change: transform; }
+.lc-mo[data-ready] .lc-mo-push { animation: lc-mo-push 10s var(--slow) both; }
+.lc-mo-push.far { --to: 1.05; } .lc-mo-push.light { --to: 1.08; } .lc-mo-push.near { --to: 1.1; transform-origin: 50% 60%; }
+@keyframes lc-mo-push { from { transform: scale(1); } to { transform: scale(var(--to)); } }
+.lc-mo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* the lift's sun: one ball of light over the gap under the roof */
+.lift .lc-mo-push.far::after { content: ""; position: absolute; left: 49.4%; top: 41%; width: 22%; height: 22%; margin: -11% 0 0 -11%; pointer-events: none;
+  background: radial-gradient(closest-side, #fffce8 0, rgba(255,246,200,.96) 22%, rgba(255,214,120,.62) 40%, rgba(255,176,70,.22) 68%, transparent); }
+
+/* the pieces of the man: the raised arms and what they hold, and the rest of him */
+.lc-mo-raise, .lc-mo-bob, .lc-mo-man { position: absolute; inset: 0; will-change: transform; }
+.lift .lc-mo-raise { transform-origin: 50% 0; }
+.lift[data-ready] .lc-mo-raise { animation: lc-mo-lift 1s both .38s; }
+@keyframes lc-mo-lift { 0% { transform: translate3d(0, 25%, 0) scale(.8); animation-timing-function: cubic-bezier(.4,0,.7,.6); } 22% { transform: translate3d(0, 27.5%, 0) scale(.79); animation-timing-function: cubic-bezier(.5,0,.15,1); }
+  86% { transform: translate3d(0, -1%, 0) scale(1.012); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+.lift[data-ready] .lc-mo-man { animation: lc-mo-dip 1s both .38s; }
+@keyframes lc-mo-dip { 0% { transform: translate3d(0, 2%, 0); } 24% { transform: translate3d(0, 5%, 0); animation-timing-function: cubic-bezier(.5,0,.2,1); } 84% { transform: translate3d(0, -.8%, 0); } 100% { transform: none; } }
+.lift[data-ready] .lc-mo-bob { animation: lc-mo-bob 2.6s ease-in-out 1.6s infinite; }
+@keyframes lc-mo-bob { 0%, 100% { transform: none; } 50% { transform: translate3d(0, .7%, 0) rotate(-.35deg); } }
+
+.roar .lc-mo-raise { transform-origin: 42% 84%; }
+.roar[data-ready] .lc-mo-raise { animation: lc-mo-swing .92s both .5s; }
+@keyframes lc-mo-swing { 0% { transform: rotate(64deg); animation-timing-function: cubic-bezier(.55,0,.2,1); } 84% { transform: rotate(-3deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+.roar .lc-mo-man { transform-origin: 46% 100%; }
+.roar[data-ready] .lc-mo-man { animation: lc-mo-back .92s both .5s; }
+@keyframes lc-mo-back { 0% { transform: rotate(9deg) translate3d(0, 2.5%, 0); animation-timing-function: cubic-bezier(.55,0,.2,1); } 84% { transform: rotate(-1.4deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+.roar .lc-mo-bob { transform-origin: 42% 84%; }
+.roar[data-ready] .lc-mo-bob { animation: lc-mo-pump 1.5s ease-in-out 1.7s infinite; }
+@keyframes lc-mo-pump { 0%, 60%, 100% { transform: none; } 22% { transform: rotate(1.5deg) translate3d(0, .9%, 0); } 40% { transform: rotate(-.5deg) translate3d(0, -.3%, 0); } }
+
+/* your club's colour over the white cloth (one sheet: the shirt on the left, the ribbons or the sleeve on the right) */
+.lc-mo-kit { position: absolute; inset: 0; background: var(--kit, #fff); mix-blend-mode: multiply;
+  -webkit-mask: var(--sheet) 0 0 / 200% 100% no-repeat; mask: var(--sheet) 0 0 / 200% 100% no-repeat; }
+.lc-mo-kit.two { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+.lift .lc-mo-kit { --sheet: url(/star/loading/intro-lift-kit.webp); }
+.roar .lc-mo-kit { --sheet: url(/star/loading/intro-roar-kit.webp); }
+
+/* black against the light until the peak, then lit */
+.lc-mo-shade { position: absolute; inset: 0; background: #160703; opacity: .9; -webkit-mask: var(--cut) 0 0 / 100% 100% no-repeat; mask: var(--cut) 0 0 / 100% 100% no-repeat; }
+.lift .lc-mo-raise .lc-mo-shade { --cut: url(/star/loading/intro-lift-cup.webp); }
+.lift .lc-mo-man .lc-mo-shade { --cut: url(/star/loading/intro-lift-man.webp); }
+.roar .lc-mo-shade { --cut: url(/star/loading/intro-roar-arm.webp); }
+.lc-mo[data-ready] .lc-mo-shade { opacity: 0; animation: lc-mo-lit 620ms ease-in 860ms backwards; }
+@keyframes lc-mo-lit { from { opacity: .9; } to { opacity: 0; } }
+
+/* the light behind the cup: it blooms on the peak, then breathes */
+.lc-mo-bloom { position: absolute; width: 90%; height: 90%; margin: -45% 0 0 -45%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,244,205,.95), rgba(255,205,105,.5) 28%, rgba(255,160,60,.16) 60%, transparent); }
+.lift .lc-mo-bloom, .lift .lc-im-rays { left: 50%; top: 21%; }
+.roar .lc-mo-bloom, .roar .lc-im-rays, .roar .lc-mo-ring { left: 48.5%; top: 14%; }
+.lc-mo[data-ready] .lc-mo-bloom { opacity: .55; animation: lc-mo-bloom 1.1s ease-out 1.24s backwards; }
+@keyframes lc-mo-bloom { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: scale(1.35); } 100% { opacity: .55; transform: none; } }
+.lc-mo .lc-im-rays { width: 150%; height: 150%; margin: -75% 0 0 -75%; }
+.lc-mo[data-ready] .lc-im-rays { opacity: var(--ray); animation: lc-mo-rays 700ms ease-out 1.26s backwards, lc-im-turn 60s linear infinite; }
+.lc-mo.lift { --ray: .85; } .lc-mo.roar { --ray: .52; }
+@keyframes lc-mo-rays { from { opacity: 0; } to { opacity: var(--ray); } }
+
+/* the glint: a bright band across the metal, cut to the cup's own shape */
+.lc-mo-sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen;
+  -webkit-mask: var(--cut) 0 0 / 100% 100% no-repeat, var(--metal) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-in;
+  mask: var(--cut) 0 0 / 100% 100% no-repeat, var(--metal) 0 0 / 100% 100% no-repeat; mask-composite: intersect; }
+.lift .lc-mo-sheen { --cut: url(/star/loading/intro-lift-cup.webp); --metal: radial-gradient(ellipse 15% 13% at 50% 17%, #000 88%, transparent); }
+.roar .lc-mo-sheen { --cut: url(/star/loading/intro-roar-arm.webp); --metal: radial-gradient(ellipse 11% 13% at 48.5% 13%, #000 88%, transparent); }
+.lc-mo-sheen i { position: absolute; top: -8%; height: 52%; left: 34%; width: 12%; transform: translate3d(-160%,0,0) rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,240,200,.25) 25%, rgba(255,255,255,.85) 50%, rgba(255,240,200,.25) 75%, transparent); }
+.lc-mo[data-ready] .lc-mo-sheen i { animation: lc-mo-glint 3.4s cubic-bezier(.45,0,.3,1) 1.42s infinite; }
+@keyframes lc-mo-glint { 0% { transform: translate3d(-160%,0,0) rotate(18deg); } 30%, 100% { transform: translate3d(330%,0,0) rotate(18deg); } }
+.lift .lc-im-star { left: 51.6%; top: 8.3%; width: 30%; height: 30%; margin: -15% 0 0 -15%; }
+.roar .lc-im-star { left: 53.2%; top: 6.6%; width: 30%; height: 30%; margin: -15% 0 0 -15%; }
+.lc-mo[data-ready] .lc-im-star { animation: lc-im-flare 3.4s ease-out 1.3s infinite; }
+
+/* the roar's sun, coming up from behind the roof, and its floodlights */
+.lc-mo-sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--vh) * .7); overflow: hidden; -webkit-mask-image: linear-gradient(#000 97%, transparent); mask-image: linear-gradient(#000 97%, transparent); }
+.lc-mo-sun { position: absolute; left: 51.5%; bottom: calc(var(--vh) * -.09); width: calc(var(--vh) * .44); height: calc(var(--vh) * .44); margin-left: calc(var(--vh) * -.22); border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, #fff8d8 0, #ffeba0 30%, #ffd052 52%, rgba(255,166,45,.95) 68%, rgba(255,128,32,.55) 77%, rgba(255,110,30,.2) 88%, transparent); }
+/* it is deep red while it is low, and burns to gold as it clears the roof; thin cloud lies across it */
+.lc-mo-sun::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(closest-side, #ff8a2a, #ff5a1c 55%, rgba(255,86,26,.9) 76%, rgba(255,90,28,.35) 90%, transparent); opacity: 0; }
+.lc-mo-sun::after { content: ""; position: absolute; left: -16%; right: -16%; top: 20%; height: 50%; opacity: .55;
+  background: radial-gradient(ellipse 30% 5% at 22% 30%, rgba(214,58,34,.8), transparent), radial-gradient(ellipse 22% 3% at 38% 37%, rgba(224,80,34,.55), transparent), radial-gradient(ellipse 34% 7% at 82% 62%, rgba(206,52,34,.8), transparent), radial-gradient(ellipse 18% 3% at 64% 55%, rgba(224,80,34,.5), transparent); }
+.roar[data-ready] .lc-mo-sun { animation: lc-mo-rise 1.75s cubic-bezier(.35,.15,.35,1) both, lc-mo-rise-on 9s linear 1.75s both; }
+.roar[data-ready] .lc-mo-sun::before { animation: lc-mo-ember 1.5s ease-in backwards; }
+@keyframes lc-mo-ember { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lc-mo-rise { from { transform: translate3d(0, 62%, 0) scale(.94); } to { transform: none; } }
+@keyframes lc-mo-rise-on { from { transform: none; } to { transform: translate3d(0, -4%, 0) scale(1.05); } }
+.lc-mo-lamp { position: absolute; width: 26%; height: 26%; margin: -13% 0 0 -13%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,250,230,1), rgba(255,214,150,.5) 14%, rgba(255,170,90,.18) 40%, transparent); }
+.roar[data-ready] .lc-mo-lamp { opacity: .5; animation: lc-mo-lamp 520ms ease-out var(--d) backwards; }
+@keyframes lc-mo-lamp { 0% { opacity: 0; transform: scale(.5); } 14% { opacity: 1; transform: scale(1.5); } 30% { opacity: .45; } 44% { opacity: .9; transform: scale(1.15); } 100% { opacity: .5; transform: none; } }
+.roar[data-ready] .lc-im-dark { animation: lc-mo-slam 1.4s linear backwards; }
+@keyframes lc-mo-slam { 0% { opacity: 1; } 23% { opacity: .9; } 26% { opacity: .62; } 42% { opacity: .68; } 45% { opacity: .4; } 60% { opacity: .46; } 63% { opacity: .22; } 92% { opacity: .26; } 100% { opacity: 0; } }
+/* the roar itself, going out from the ball */
+.lc-mo-ring { will-change: transform; position: absolute; width: 60%; height: 60%; margin: -30% 0 0 -30%; border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, transparent 72%, rgba(255,222,150,.75) 88%, transparent 100%); }
+.roar[data-ready] .lc-mo-ring { animation: lc-mo-ring 900ms cubic-bezier(.15,.7,.3,1) 1.36s; }
+@keyframes lc-mo-ring { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(3.6); } }
+
+/* the front row, out of focus and nearest of all: they jump on the peak and keep going */
+.lc-mo-fans { position: absolute; left: 50%; bottom: calc(var(--vh) * -.045); width: max(108vw, var(--vh)); aspect-ratio: 2.4 / 1; transform: translate3d(-50%, 34%, 0); will-change: transform; }
+.lc-mo[data-ready] .lc-mo-fans { transform: translate3d(-50%, 0, 0); animation: lc-mo-jump 560ms cubic-bezier(.2,1.5,.4,1) 1.3s backwards, lc-mo-bounce 860ms ease-in-out 1.86s infinite; }
+@keyframes lc-mo-jump { from { transform: translate3d(-50%, 34%, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes lc-mo-bounce { 0%, 100% { transform: translate3d(-50%, 0, 0); } 45% { transform: translate3d(-50%, 2.4%, 0); } }
+.lc-mo .lc-im-haze { background: radial-gradient(120% 80% at 50% 38%, transparent 55%, rgba(25,8,0,.5) 100%), linear-gradient(180deg, transparent 0 60%, rgba(22,8,0,.62) 77%, rgba(10,3,0,.92) 100%); }
+
+.lc-mo-cannons, .lc-mo-drift { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; }
+.lc-mo[data-ready] .lc-mo-cannons, .lc-mo[data-ready] .lc-mo-drift { opacity: 1; }
+.lc-mo-cannons i { position: absolute; bottom: 12%; width: calc(8px * var(--big)); height: calc(13px * var(--big)); border-radius: 1px; opacity: 0; will-change: transform; }
+.lc-mo-cannons i.l { left: -3%; } .lc-mo-cannons i.r { right: -3%; }
+.lc-mo[data-ready] .lc-mo-cannons i { animation: lc-mo-fly var(--dur) linear var(--d) both; }
+@keyframes lc-mo-fly { 0% { opacity: 0; transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.1,.7,.4,1); } 2% { opacity: 1; } 32% { transform: translate3d(calc(var(--x) * .8), var(--up), 0) rotate(calc(var(--r) * .5)) rotateX(620deg); animation-timing-function: cubic-bezier(.5,0,.8,.7); } 90% { opacity: 1; } 100% { opacity: 0; transform: translate3d(calc(var(--x) * 1.25), 24vh, 0) rotate(var(--r)) rotateX(1500deg); } }
+.lc-mo-drift i { position: absolute; top: -4%; width: var(--w); height: calc(var(--w) * 1.6); border-radius: 1px; background: linear-gradient(160deg, #fff1bd, #f2bd45 60%, #c98a1b); opacity: 0; }
+.lc-mo[data-ready] .lc-mo-drift i { opacity: .95; animation: lc-tr-fall var(--dur) linear var(--d) infinite backwards; }
+.lc-mo-drift.up i { top: auto; bottom: -3%; height: var(--w); border-radius: 50%; background: #ffd98a; box-shadow: 0 0 8px 2px rgba(255,150,50,.8); }
+.lc-mo[data-ready] .lc-mo-drift.up i { animation-name: lc-mo-spark; }
+@keyframes lc-mo-spark { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 60% { opacity: .8; transform: translate3d(22px, -50vh, 0); } 100% { opacity: 0; transform: translate3d(-10px, -84vh, 0) scale(.4); } }
+
+/* the last beat, and the tap: the flash comes off the cup */
+.lift .lc-im-burst { top: 21%; } .roar .lc-im-burst { top: 20%; }
+
+/* less motion: the last picture, straight away */
+@media (prefers-reduced-motion: reduce) {
+  .lc-mo *, .lc-mo *::before { animation-delay: 0s !important; }
+  .lc-mo-cannons, .lc-mo-drift, .lc-mo-lamp { display: none; }
+}

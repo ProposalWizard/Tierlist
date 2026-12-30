@@ -20,7 +20,7 @@
  *
  * THE SKELETON IS THE CLASSIC ONE. Every joint here — hips, feet, shoulders,
  * hands, where the head sits — is the same arithmetic as paintBody in
- * fiveASide/render.ts, so a 3d man stands, strides, kicks and dives in exactly
+ * figureRender.ts, so a 3d man stands, strides, kicks and dives in exactly
  * the classic man's shape, only drawn with more to him. It is a look; the
  * engine never reads any of it.
  *
@@ -35,6 +35,8 @@ import { drawPlayerHead } from "./drawPlayerHead";
 import { fitFace, fitImage, type FittedHead } from "./faceFit";
 import type { FaceStyle } from "./faceStyle";
 import type { FakeFaceStyle } from "./fakeFaceStyle";
+import { skinToneHex } from "./playerIdentity";
+import { drawnHairOf, realLookOf, realLooksVersion } from "./realLooks";
 import { limb, sleeve, tint, rgba, along, luminance, type P } from "./heroFigure";
 
 /** The anatomy paintBody uses, handed in so both skins share one skeleton. */
@@ -58,7 +60,7 @@ export interface Pose3d {
   armLead?: number;
   /** Which foot a kick is struck with: +1 right, −1 left (lib/star/kickFoot.ts). */
   kickFoot?: number;
-  /** See BodyPose.trailDrop (fiveASide/render.ts). */
+  /** See BodyPose.trailDrop (figureRender.ts). */
   trailDrop?: number;
   /** See BodyPose.handsIn. */
   handsIn?: number;
@@ -88,7 +90,7 @@ export function shapeHand(
 /**
  * THE ONE-FOOTED KICK (v0.25 item 11) — where the feet go when a kick is
  * struck with one named foot, in the figure's own units. Shared by both skins
- * (fiveASide/render.ts's feetFor reads it), so the classic figure and this
+ * (figureRender.ts's feetFor reads it), so the classic figure and this
  * shaded one swing the same leg. Positive x is the figure's right as seen from
  * behind; smaller y is higher.
  *
@@ -289,13 +291,17 @@ function hashKey(key: string): number {
 }
 
 const SKIN_TONES = ["#f1c7a5", "#e0ac86", "#c68642", "#a8703f", "#8d5524", "#6b3e1f", "#d9a077"];
-/** A skin tone for a man with no photo to take one from — stable per player. */
+/** A skin tone for a man with no photo to take one from — a real player's own (realLooks.ts), else stable per player. */
 export function skinFor(key: string): string {
+  const real = realLookOf(key);
+  if (real) return skinToneHex(real.skinTone);
   return SKIN_TONES[(hashKey(key) >>> 16) % SKIN_TONES.length];
 }
 
 /** This player's hair, the same every time he is drawn. */
 export function hairFor(key: string): { style: HairStyle; colour: string } {
+  const real = realLookOf(key);
+  if (real) return drawnHairOf(real);
   const h = hashKey(key);
   return { style: HAIR_STYLES[h % HAIR_STYLES.length], colour: HAIR_COLOURS[(h >>> 8) % HAIR_COLOURS.length] };
 }
@@ -405,7 +411,7 @@ type HeadMode = "fit" | "photo" | "drawn";
 
 /**
  * One footballer in LOCAL coordinates, origin at the body origin and −y up —
- * a drop-in for paintBody (fiveASide/render.ts), same arguments, same joints.
+ * a drop-in for paintBody (figureRender.ts), same arguments, same joints.
  *
  * DRAWN ONCE, THEN REUSED. A figure's body (kit, limbs, collar, and a drawn
  * head) only changes with his kit, his skin, his size and his pose, so it is
@@ -452,7 +458,7 @@ export function paintBody3d(
   if (rDev <= 160 && typeof document !== "undefined") {
     // Size in 2-device-pixel steps, then stamp the cached picture scaled to r.
     const rq = Math.max(2, Math.round(rDev / 2) * 2) / k;
-    const key = [look.shirt, look.shorts, look.trim, skin, mode, mode === "drawn" ? hk : "",
+    const key = [look.shirt, look.shorts, look.trim, skin, mode, mode === "drawn" ? `${hk}~${realLooksVersion()}` : "",
       qp.armSpread, qp.armLift, qp.crouch, qp.legSwing, qp.kick, qp.armLead, qp.kickFoot, qp.gloves ? 1 : 0, Math.round(rq * k),
       ...(qp.trailDrop || qp.handsIn ? [qp.trailDrop, qp.handsIn] : []),
       ...(qp.swingAmp !== 1 || qp.swingCross || qp.plantBend ? ["s", qp.swingAmp, qp.swingCross, qp.plantBend] : [])].join("|");

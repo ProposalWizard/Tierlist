@@ -165,8 +165,8 @@ export const STREET = {
   /** Your house from x to x, the middle of its door; the front wall you sit on, how high; the next row starts at. */
   x0: -3.9, x1: 0.6, door: -3.005, wall: { x0: -2.35, x1: 3.6, z: 1.45, h: 0.46 }, next: -10.8,
   van: [-5.35, 0, -2.95] as Vec3, lane: [-10.6, -6.95] as [number, number],
-  /** The garages: the wall with the goal on it, from x to x, how high; the goal's middle, its width and height. */
-  garages: { z: -9.6, x0: -6.5, x1: 2.3, h: 2.5, goal: -4.5, w: 3.2, gh: 1.95 },
+  /** The garages: the wall with the goal on it, from x to x, how high; the goal's middle, its width and height: the match's goal (7.32 by 2.44, which never changes) inside a chalk line. */
+  garages: { z: -9.6, x0: -6.5, x1: 2.3, h: 2.5, goal: -2.1, w: 7.36, gh: 2.45 },
   /** The row over the road runs from this x towards −x; Marv's is the fifth house: the middle of his window's sill. */
   over0: 9.03, marvHouse: 4, marv: [-11.6, 3.12, 11.4] as Vec3,
   /** The street lamps: x, z, which way the arm points. The second is over the road from your house, the third at the garages. */
@@ -309,7 +309,7 @@ export const STORY_OUT_SHOTS: Record<string, Record<string, OutShot>> = {
   },
   terrace: {
     /** The garages: the lad, the chalk goal, and up the lane Marv's window over the road. The wide shot of every scene there. */
-    garage: { pos: [-5.8, 1.6, -18.6], look: [-4.85, 0.65, -9.6], lens: 30 },
+    garage: { pos: [-4.6, 1.6, -21.2], look: [-3.6, 0.9, -9.6], lens: 26 },
     /** Ten to seven: the club's car at the kerb, Dad at the door, the van on the drive. */
     car: { pos: [-0.5, 1.6, 7.9], look: [-2.92, 0.46, -1.8], lens: 30 },
     /** Marv's window, from the mouth of the lane. */

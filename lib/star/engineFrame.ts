@@ -34,6 +34,8 @@ export interface EngineFrameAct {
 export interface EngineFrameFigure {
   /** Who: "you", "follower", "run0", "mate1", "def2", "chase0"… (stable within a chance). */
   sid: string;
+  /** The real player he is (his squad id), when the match knows: his looks go with him from chance to chance and from screen to screen. */
+  who?: string;
   x: number;
   y: number;
   shirt: string;
@@ -43,6 +45,10 @@ export interface EngineFrameFigure {
   kick: boolean;
   /** +1 right foot, −1 left. */
   kickFoot: number;
+  /** Your strike is made but the picture still waits at the ball (matchFeel.ts): seconds until it really goes. Absent once it has gone. For a 3D view's swing; the match does not read it. */
+  kickIn?: number;
+  /** A team-mate with the ball at his feet, about to strike it: seconds until he does. For a 3D view. */
+  strikesIn?: number;
   act?: EngineFrameAct;
   star?: boolean;
   label?: string;
@@ -79,6 +85,8 @@ export interface EngineFrameRun {
 }
 
 export interface EngineFrameKeeper {
+  /** The real keeper he is (his squad id), when the match knows. */
+  who?: string;
   x: number;
   y: number;
   /** Lean while patrolling (m, signed). */
@@ -104,7 +112,7 @@ export interface EngineFrameKeeper {
 /** The engine's keeper, as much of him as a frame needs. */
 export interface KeeperLike {
   x: number; y: number; dive: number; saveLunge: number; saveDir: number;
-  saveKind: SaveKind | null; idleT: number; who?: { face?: string } | null;
+  saveKind: SaveKind | null; idleT: number; who?: { id?: string; face?: string } | null;
 }
 
 /**
@@ -118,7 +126,7 @@ export function keeperFrame(
   act: EngineFrameAct | undefined, drawn: boolean,
 ): EngineFrameKeeper {
   return {
-    x: k.x, y: k.y, dive: k.dive, saveLunge: k.saveLunge, saveDir: k.saveDir, saveKind: k.saveKind,
+    ...(k.who?.id ? { who: k.who.id } : {}), x: k.x, y: k.y, dive: k.dive, saveLunge: k.saveLunge, saveDir: k.saveDir, saveKind: k.saveKind,
     idleT: k.idleT, shirt: kit.shirt, shorts: kit.trim, face: k.who?.face ?? face, act, drawn,
   };
 }
@@ -203,7 +211,7 @@ export interface EngineFrame {
   /** A dribble run is on (or has just ended): its marks on the grass. */
   run?: EngineFrameRun | null;
   /** A cross to you (a header or volley hit on the pitch), from just before it is struck (t < 0) until you hit it: its clock (it reaches `spot` at t = D), where it was struck, and where it is just before it gets to you. For a 3D camera; the match does not read it. */
-  air?: { t: number; D: number; spot: Vec2; from: Vec2; late: Vec2 & { z: number } } | null;
+  air?: { t: number; D: number; spot: Vec2; from: Vec2; late: Vec2 & { z: number }; /** How high it is when it reaches you (m), and the move the match has you make (lib/star/aerialMoves.ts; none until you go up for a header). */ z?: number; move?: string | null } | null;
   /** Whose ground it is and who has come: the stands wear these (a 3D view only; the match does not read it). */
   clubs?: { home: { shirt: string; trim: string }; away: { shirt: string; trim: string } };
 }
@@ -238,6 +246,8 @@ export interface EngineFrameObserver {
    * commentary waits. Lifting it carries on exactly where it stopped.
    */
   hold?: boolean;
+  /** …but keep drawing the still picture while held (a drill behind its "How it works" card). */
+  holdPaint?: boolean;
   /**
    * The screen's picture is still being built (the 3D view loading). A lead-in
    * (CanvasMatch's `leadIn`) waits on its first frame until it is ready, so

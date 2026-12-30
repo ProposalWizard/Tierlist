@@ -12,6 +12,18 @@ import { plainKit } from "./ground3d";
 
 const HALF = 32, FENCE = -9, RECT: [number, number, number, number] = [-48, -32, 96, 96];
 
+/** Who is watching at the training ground, in their own clothes. */
+export function trainingFans(hedge: boolean): Fan[] {
+  return hedge
+  ? [{ x: 5.0, z: -2.7, yaw: -0.35, h: 1.72, pose: "hips", top: "cap", topColour: "#4e5a3c", coat: "#5e6b45", legs: "#4b4a44", skin: "#dba888", coatTo: "hip", wide: 1.08 }]
+  : [
+    { x: -8.6, z: -3.0, yaw: 0.45, h: 1.8, pose: "folded", top: "bald", coat: "#4d5a52", legs: "#22262c", skin: "#d9a47e", coatTo: "thigh", wide: 1.16 },
+    { x: 7.0, z: -4.0, yaw: -0.3, h: 1.7, pose: "mug", top: "cap", topColour: "#4e5a3c", coat: "#5e6b45", legs: "#4b4a44", skin: "#dba888", coatTo: "hip", wide: 1.05 },
+    { x: 24.6, z: 7, yaw: -1.4, h: 1.76, pose: "pockets", top: "hair", topColour: "#6b4a2e", coat: "#6a7a8c", legs: "#20242b", skin: "#e8b999", coatTo: "hip" },
+    { x: 25.5, z: 8.2, yaw: -1.5, h: 1.82, pose: "hips", top: "hair", topColour: "#1d1a18", coat: "#7a5a72", legs: "#20242b", skin: "#7a5038", coatTo: "hip" },
+  ];
+}
+
 export async function buildTraining(g: PlaceSpec, live: PlaceLive, o: GroundBuild): Promise<StoryArena> {
   const { T, tier } = o, low = tier === "low", kit = plainKit(T), lit = litBank(), r = rand(23), warm = !g.grey;
   const group = new T.Group(); group.name = "story-ground";
@@ -70,14 +82,7 @@ export async function buildTraining(g: PlaceSpec, live: PlaceLive, o: GroundBuil
   } else green.hedge(-46, FENCE - 0.9, 46, FENCE - 0.9, 1.1, 0.7, "#8fa07c");
 
   // ── who is watching ──
-  const fans: Fan[] = g.hedge
-    ? [{ x: 5.0, z: -2.7, yaw: -0.35, h: 1.72, pose: "hips", top: "cap", topColour: "#4e5a3c", coat: "#5e6b45", legs: "#4b4a44", skin: "#dba888", coatTo: "hip", wide: 1.08 }]
-    : [
-      { x: -8.6, z: -3.0, yaw: 0.45, h: 1.8, pose: "folded", top: "bald", coat: "#1d2a3f", legs: "#22262c", skin: "#d9a47e", coatTo: "thigh", wide: 1.16 },
-      { x: 7.0, z: -4.0, yaw: -0.3, h: 1.7, pose: "mug", top: "cap", topColour: "#4e5a3c", coat: "#5e6b45", legs: "#4b4a44", skin: "#dba888", coatTo: "hip", wide: 1.05 },
-      { x: 24.6, z: 7, yaw: -1.4, h: 1.76, pose: "pockets", top: "hair", topColour: "#6b4a2e", coat: "#e3a01e", legs: "#20242b", skin: "#e8b999", coatTo: "hip" },
-      { x: 25.5, z: 8.2, yaw: -1.5, h: 1.82, pose: "hips", top: "hair", topColour: "#1d1a18", coat: "#e3a01e", legs: "#20242b", skin: "#7a5038", coatTo: "hip" },
-    ];
+  const fans = trainingFans(!!g.hedge);
   const crowd = keep(crowdMesh(T, kit, fans, low)); add(crowd.mesh); for (const f of fans) marks.floor("blob", f.x, f.z, 0.95, 0.8, "#11150d", 0.55);
 
   const mat = keep(paintMat(kit, lit)); { const m = add(b.mesh(mat, { cast: false, receive: false, name: "field" })); keep(m.geometry); }

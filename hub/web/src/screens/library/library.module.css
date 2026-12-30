@@ -19,6 +19,7 @@
 .worry { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; color: var(--warn); font-weight: 500; }
 .worry svg { width: 18px; height: 18px; margin-top: 2px; }
 
+.whereto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-bottom: 14px; }
 .apart.apart { justify-self: start; margin-left: -10px; }
 .out { align-self: start; margin-top: -4px; }
 .ask { display: grid; gap: 8px; }

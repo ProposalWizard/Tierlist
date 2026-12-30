@@ -72,7 +72,7 @@ export default function RealWorldTable({ inputs, label }: { inputs: HiddenMatchI
   return (
     <div data-real-world>
       <div style={{ fontSize: 11, fontWeight: 700, color: MUTED }}>
-        {label}: the unseen match played {n} times, Match flow Old (live today) and New, beside real football (free Wyscout data, {REAL.meta.matches} matches).
+        {label}: the unseen match played {n} times, the match before December 2026 (Old) and the match in the game (New), beside real football (free Wyscout data, {REAL.meta.matches} matches).
       </div>
       <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
         {[100, 200, 500].map((v) => (

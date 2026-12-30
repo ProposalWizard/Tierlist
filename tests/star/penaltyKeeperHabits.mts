@@ -3,7 +3,7 @@
  *
  * "The keeper remembers where you put your last kicks and leans that way.
  * Mix it up or get read." lib/star/penaltyKeeper.ts's `habit` (from
- * `readKickHabits`), played on /star-shootout-dev through ShootoutPlay's
+ * `readKickHabits`), played through ShootoutPlay's
  * `readsHabits`.
  *
  * 1. NO HISTORY = EXACTLY AS BEFORE. A fingerprint of the keeper's settings,

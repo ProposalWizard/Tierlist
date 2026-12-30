@@ -64,6 +64,10 @@ export function Backdrop({ glow, tone }: { glow: string; tone?: string }) {
   );
 }
 
+/** What sits behind a name-and-money bar stuck to the top of a scrolling page. Solid: the bar
+ *  itself is see-through glass, so the page's words read through it (28 Dec 2026). */
+export const STUCK_BAR = "#070c16";
+
 /** The whole page: backdrop, kit styles, and a centred column. */
 export function Screen({ glow, tone, className = "max-w-sm px-3 py-3", center = false, stadium = false, children }: {
   glow: string;

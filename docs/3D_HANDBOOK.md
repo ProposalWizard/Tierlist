@@ -64,6 +64,7 @@ rows left are in `lib/star/lookRows.ts` (`LOOK_ROWS`).
 | Card headshots (Player of the Month, season awards, Ballon d'Or: each face a still shot from the Style A model) | `components/star/Headshot3D.tsx` | `lib/star/headshot3d/` (`look.ts` who and the fixed shot, `maker.ts` one offscreen renderer, `store.ts` kept per device) | `/star-3d-bench-dev/headshots`; the cards on `/star-dev/media-lab` (Player of the Month) and `/star-retirement-dev` (Season awards, Ballon d'Or) | none |
 | One of every mode in 3D skin | page only | `lib/star/figureSkin.ts`, `lib/star/figure3d.ts` | `/star-3d-dev` | Drawn-player style |
 | Your player on the main menu (a kept picture, no live 3D) | `components/star/menu/MenuPlayer.tsx` (in `MainMenu.tsx`) | `lib/star/menu/menuPlayerRender.ts`: one frame of the cut-scene director drawn as a cut-out (`DirectorOptions.cutout`), kept per look in IndexedDB (`menuPlayerStore.ts`); lowest quality or a failure: the drawn `PlayerAvatar` | `/star-loading-dev?bare=1&menu=legend` (`&menu3d=0` the drawn one) | none (the tier sets the light, `lib/star/menu/menuPlayer.ts` MENU_LIGHT) |
+| Your player on a career card (a kept picture, no live 3D): the careers page, the two versions message, anywhere else with `<YouPicture career={career} />` | `components/star/YouPicture.tsx` | `lib/star/youPicture/`: `look.ts` who he is in that save, `make.ts` one hidden renderer draws him once and is dropped after 8 s (`YOU_PICTURE_VERSION` goes up when the pose, light or frame changes), `store.ts` IndexedDB; grounds `public/star/grounds/` from `tools/grounds/clean.py`; no 3D: the painted player from behind | `/star-careers-dev` | none (each ground sets his light, `make.ts` LIGHT) |
 
 Notes.
 - The 3D shop opens from the garden's shop doors, and its front doors lead back. The casino is also a door in the garden.
@@ -208,6 +209,8 @@ exactly today's bodies. You never pick a file yourself:
   with a thumb that works; add the body to its `BODIES` table) → a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
   `TOON_HEADS` in `bodies.ts` → `node scripts/assets3d-manifest.mjs`.
   Inputs live in `tools/modeltest/` (one folder per tag).
+- A head a player can choose (`TOON_PLAYER_HEADS`) needs its picture: `node scripts/people3d/head-pictures.mjs`, look at
+  its `--sheet`, then `node scripts/perf3d/asset-versions.mjs` (`tests/star/headPictures.mts` fails without one).
 
 ### The loading screen (27 Nov 2026)
 
@@ -482,7 +485,8 @@ Your session is a cloud container that clones the repo. **Anything only in your 
 What landed today on Harry, newest first, one line each.
 
 - Every Star Pass prize is a real thing, in 3D too (25 Dec 2026, list items O37 and V9). What each card gives you: `lib/star/passThings.ts` (`PASS_THINGS`, `passItem`, `handOver`). What it stands as: a ball `lib/star/ballDesign.ts` (match, garden and house read it); a car in your garden, garage and drive `lib/star/three3d/parkedCar.ts`, repainted by `lib/star/three3d/repaint.ts` (give it the paint AFTER `carPaint()`: `clone()` drops `onBeforeCompile`); the Golden Set and the plaques in your trophy room `lib/star/home3d/roomBuild.ts` (model: `tools/home3d/make_golden_set.mjs`); the night suit `lib/star/style3d/toon/clothes/casual.ts`. The tap-to-spin models lost Blender's by-position paint in the export: `tools/star-pass-art/paint_live3d.mjs` puts it back. Test: `tests/star/passThings.mts`.
-- Skill moves in the 3D match (25 Dec 2026): twelve hand-made moves with the ball, either foot, and four clips for the man in front. Numbers in `tools/skillmoves/moves/`, one command builds and checks them all (`tools/skillmoves/README.md`) into `public/star/anims3d/skills.glb`. Which flick shows which move, by Technique: `lib/star/skillMoves.ts` (a look, never an odds). Played by `lib/star/style3d/skillPlay.ts`, called from `engineView.ts`. Test: `tests/star/skillMoves.mts`.
+- How people stand (25 Dec 2026): `lib/star/three3d/standing.ts` puts every person on their own two feet as the body is made: knee over foot, soles flat, feet still from idle to talk to wave. Three stances (weight left, right, even) shared out by id, yours is even; men at a desk sit with knees over feet (`smartSeat`). Measure with `scripts/people3d/kneeLine.mts`; test `standKnees`; `?stand=0` shows the old pose.
+- Skill moves in the 3D match (25 Dec 2026): thirteen hand-made moves with the ball, either foot, and four clips for the man in front. Numbers in `tools/skillmoves/moves/`, one command builds and checks them all (`tools/skillmoves/README.md`) into `public/star/anims3d/skills.glb`. Which flick shows which move, by Technique: `lib/star/skillMoves.ts` (a look, never an odds). Played by `lib/star/style3d/skillPlay.ts`, called from `engineView.ts`. Test: `tests/star/skillMoves.mts`.
 - UCL moves, Harry's eight notes (17 Dec 2026): no teleporting (men run at real speeds; `moves/check.mjs` `checkMotion`, fail over 9.5 m/s or a jump; `node moves/motion-test.mjs`), the vivid look (above), the net see-through on cameras in or behind it, a brighter ball with a glow and a trail, full-stretch saves, new cameras (GoPro in the top corner, ref cam, save cam, VAR monitor), VAR / injury / yellow moments, names and numbers on the backs and a FIFA-style name tag. Code: `docs/marketing/videos/ucl-imperialism/match3d/` (`director.mjs`, `moves/`); how the game's goal replays can take the cameras: `README-director.md`.
 
 - Two new keyed clips in the shared set (17 Dec 2026, from the UCL imperialism video's move library): `bicycle_kick` and `show_card` in `tools/mocap3d/keyed_moves.py`, built into `public/star/anims3d/mocap.glb` and `mocap-ual.glb` (merged, shrunk, settled). The library itself (22 men + referee, every finish, saves, red cards, hugs, the overlap check) is `docs/marketing/videos/ucl-imperialism/match3d/moves/` (README); its planning code is pure Node so a game can import it later.
@@ -1564,3 +1568,18 @@ down, men about 20 px tall, no goal, no faces, no crowd. Numbers from other game
 - **The feel** (`mss/flags.ts` `MSS_GAME`): kick screen from the ball, ribbon behind a fast ball, shot at 85% speed, small
   shake (4 cm, 0.16 s), quicker keeper dive, glowing posts and confetti, celebration close-up, coach's lines for the
   first three chances. Looks only: the ball, the keeper and the result are the 2D match's. `/star-mss-dev` compares.
+
+## The match's look and its ball (28 Dec 2026)
+
+- The career match's world is **Big match** (Harry, 28 Dec, from four pictures: "I prefered b"). Every number is in
+  `lib/star/style3d/real/bigMatch.ts` (greens, sky, crowd, shadows, stands, boards, rain); what it paints for itself (boards,
+  the street behind a small ground) in `real/bigPaint.ts`. It is the pack "real" with `play: true`; the drills, other packs and
+  story places are untouched. No switch.
+- **The ground fits the club**: `lib/star/matchGround.ts` takes the home club's own number of places (`facilitiesFor`): under
+  8,000 small (steps, one little stand, houses and trees), under 26,000 one full tier, else the two-tier bowl. `Match3DLayer
+  place={{ size, rain }}`. Nothing passed = the bowl, dry. Test page: `/star-mss-dev?ground=small|mid&tod=day|golden|night`.
+- **Rain** in the fixture reaches the 3D pitch through the same `place` (it never did before): soaked grass and small soft wet patches (no blue pools, no milky sheen).
+- The baked light is the bowl's: a smaller ground runs without it (`lights.ts`).
+- The one ball: `three3d/realBall.ts` + `real/ball.ts`, size `size3d.ts` 1.05. Its black edge is a share of the ball AS SEEN;
+  its shadow is off with the lens close. The kick screen (`ContactBall.tsx`) draws no shadow of its own over a 3D ball.
+- Tests: `bigMatch.mts`, `pitchLight.mts` (how bright and green every hour comes out), `size3d.mts`.

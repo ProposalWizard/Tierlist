@@ -38,12 +38,14 @@ import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal"
 import { Stick, pill } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import ClockPill, { useLiveClock } from "./ClockPill";
-import { leaveAt } from "@/lib/star/life/clock";
+import { clockOf, dateOf, leaveAt } from "@/lib/star/life/clock";
+import { recDay } from "@/lib/star/garden3d/recLook";
 import ViewToggle3D from "./ViewToggle3D";
 import type { GardenLevelsOpt, RideReport } from "@/lib/star/garden3d/levelZones";
 import { gardenLevelsOn } from "@/lib/star/garden3d/levelsFlag";
 import { gardenChip, gardenLevelOf, gardenLevelsOptFor } from "@/lib/star/gardenLevels";
 import FacePic from "./FacePic";
+import { surnameOf } from "@/lib/surname";
 
 const INK = "#f7f1e8";
 /** A query parameter, on the client only. */
@@ -88,9 +90,8 @@ export interface Garden3DProps {
   levels?: GardenLevelsOpt | null;
   /** A ride ended: the horse's energy and the laps, to put on the career (gardenLevels.ts applyRide). */
   onRide?: (r: RideReport) => void;
-  /** Test page only (/star-garden3d-dev?rec=1, lib/star/garden3d/rec.ts): level 1's garden made like the Rec's picture,
-   *  in the weather of this month. Absent = the garden as it is. */
-  rec?: { month: number; weather?: "sun" | "rain" } | null;
+  /** Test page only: the month and weather to show (absent: the career's own day, lib/star/garden3d/recLook.ts recDay). */
+  rec?: { month: number; weather?: "sun" | "rain" };
 }
 
 export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide, rec }: Garden3DProps) {
@@ -207,7 +208,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const fixedStep = q.get("film") === "1" ? 1 / 30 : undefined;
         // the Old garden knows only "high" | "low" (sceneOld.ts is frozen)
         const start = (): Promise<GardenController> => newMod
-          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec })
+          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec: rec ?? recDay(dateOf(career, clockOf(career).d)) })
           // (the Old garden has no casino or pitch: it starts at the gate)
           : oldMod!.startGarden(el, cbs, { ...data, cars: data.cars.map((c) => `/star/shop3d/items/${c.id.startsWith("car-") ? c.id : `car-${c.id}`}.glb`), arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;
@@ -449,7 +450,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, cas
         {visitors.map((p) => (
           <div key={p.id} style={{ display: "grid", justifyItems: "center", gap: 4, width: 64 }}>
             <FacePic id={p.id} src={p.imageUrl} club={career.player.club} style={{ width: 48, height: 48, borderRadius: 999, background: "#2a2622", border: "2px solid rgba(255,255,255,0.25)" }} />
-            <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name.split(" ").slice(-1)[0]}</div>
+            <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{surnameOf(p.name)}</div>
           </div>
         ))}
       </div>
@@ -517,6 +518,7 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
     cars: carsOnDrive(career, 3).map((c) => ({ id: c.id, paint: c.paint, url: c.model, length: c.length })),
     sky: sky ?? homeSkyFor(career, nextFixtureFor(career)),
     mates: numbers,
+    mateIds: (career.squad ?? []).filter((p) => p.position !== "GK").slice(0, 8).map((p) => p.id), // the first three are the ones who come round to the house (Home3D); the next five have the kick-about
     arrive,
     // the 3D shop's own player (Settings → "3D shop player"), so you are
     // the same person in the garden as in the shop (?player=old|new here too)

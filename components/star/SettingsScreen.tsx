@@ -9,11 +9,10 @@ import type { CareerState, GoalReplay } from "@/lib/star/types";
 import type { SkipTarget } from "@/lib/star/devSkip";
 import type { SaveSlotSummary } from "@/lib/star/storage";
 import { devInfoOn, setDevInfo } from "@/lib/star/matchDayPrefs";
-import { useFramingV2, setFramingV2 } from "@/lib/star/matchView";
 import { useAirborne, setAirborne } from "@/lib/star/airborneChance";
 import { openLagTest } from "@/lib/star/lagSession";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
-import { SettingsTop, SettingsGroups } from "./DeviceSettings";
+import { SettingsTop, SettingsGroups, openSettingsGroupNext } from "./DeviceSettings";
 import UpdatesPanel from "./UpdatesPanel";
 import type { FullscreenSupport } from "./ImmersiveToggle";
 import DevSkipPanel from "./DevSkipPanel";
@@ -25,7 +24,11 @@ import type { PlayerSearchHit } from "@/lib/star/devTeam";
 import PortraitPicker from "./PortraitPicker";
 import YourLookPanel from "./YourLookPanel";
 import GoalReplaysPanel from "./GoalReplaysPanel";
-import SaveSlotsPanel from "./SaveSlotsPanel";
+import GuestSaveCard from "../guest/GuestSaveCard";
+import AppBackupCard from "../app/AppBackupCard";
+import { noSignUpNeeded } from "@/lib/guest/config";
+import { APP_SIGN_IN } from "@/lib/app/signInState";
+import { PACKED_APP } from "@/lib/app/packed";
 import MoveSavesPanel from "./MoveSavesPanel";
 import { moveSavesShown } from "@/lib/star/moveSavesShown";
 import RefreshPhotosPanel from "./RefreshPhotosPanel";
@@ -34,9 +37,14 @@ import {
   type PenaltyRunupId, type FreeKickRunupId, type RunupId, type RunupStyle,
 } from "@/lib/star/runupStyles";
 import { PressButton, RiseIn, tint, useClubTheme } from "./ui";
-import { Screen, ScreenHeader } from "./ui/Screen";
+import { Screen, STUCK_BAR, ScreenHeader } from "./ui/Screen";
 import { SegTabs } from "./screenKit";
-import { SetCard, SetHead, SetNote, Switch } from "./settingsKit";
+import { SetCard, SetHead, SetNote, SetToggle, Switch } from "./settingsKit";
+import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
+import { settingsLook } from "@/lib/star/settings/look";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+
+const SettingsInGame = lazyScreen(() => import("./settings/SettingsInGame"));
 
 /**
  * SETTINGS — reskinned 28 Sep 2026 to the home screen's look (Harry: "all
@@ -81,6 +89,8 @@ interface Props {
   onSetPortrait: (portrait: string | undefined) => void;
   /** Settings → Your look: your 3D player's body, skin tone and hair colour (Style A). */
   onSetLook3d?: (look: Partial<Pick<CareerState["player"], "body3d" | "head3d" | "skinTone" | "hairColour">>) => void;
+  /** Settings → Your look → the barber (absent: not open to you yet). */
+  onOpenBarber?: () => void;
   onWatchReplay: (replay: GoalReplay) => void;
   onSaveReplay: (index: number, replay: GoalReplay) => void;
   onDeleteSavedReplay: (id: string) => void;
@@ -94,8 +104,10 @@ interface Props {
   onDeleteSave: (slot: number) => void;
   /** "Move my saves" (MoveSavesPanel): whose saves, and what to do once a
    *  pasted code has been written. Absent: the panel is not shown. */
+  /** Opens your careers (card D1, components/star/careers/CareersPage.tsx). */
+  onCareers: () => void;
   moveSaves?: { scope: string; onImported: (openSlot: number) => void };
-  /** Saves → Backups restored a backup (SaveSlotsPanel's onRestored). */
+  /** Saves → Backups restored a backup (the careers page). */
   onRestoredSave?: (slot: number, career: CareerState, closed: boolean) => void;
   /** A slot changed on this device: read the Saves list again. */
   onSavesChanged?: () => void;
@@ -121,11 +133,38 @@ interface Props {
 /** Dev tools' colours: one per card, so the block reads as its own zone. */
 const DEV = "#f59e0b";
 
-export default function SettingsScreen({
+/** The Settings the game has today, or the new ones once a look is picked (card C4, lib/star/settings/look.ts). */
+export default function SettingsScreen(p: Props) {
+  const [look] = useState(settingsLook);
+  const isTester = useIsTester();
+  if (!look) return <TodaysSettings {...p} />;
+  return (
+    <SettingsInGame look={look} place="career" career={p.career} slot={p.activeSlot} scope={p.moveSaves?.scope} onBack={p.onBack} onMainMenu={p.onExitToTitle} onExit={p.onExitCareer}
+      fullscreen={{ support: p.fullscreenSupport ?? "native", on: p.immersiveActive, onToggle: p.onToggleImmersive }} onCareers={p.onCareers} onImported={p.moveSaves?.onImported}
+      you={p.onSetLook3d && { onLook: p.onSetLook3d, onBarber: p.onOpenBarber, onPenaltyRunup: p.onSetPenaltyRunup, onFreeKickRunup: p.onSetFreeKickRunup }}
+      team={isTester ? <TeamTools><DevTools {...p} /></TeamTools> : undefined} />
+  );
+}
+
+/** Team tools: every test switch, then the developer tools. Testers and admins only; a player's Settings never has them. */
+export function TeamTools({ children }: { children?: React.ReactNode }) {
+  const isAdmin = useIsAdmin();
+  const transitions = useTransitionsOn();
+  return (
+    <div className="space-y-2" data-team-tools>
+      <SpeedReadoutRow />
+      {isAdmin && <SetCard tone={DEV} className="px-3 py-1"><SetToggle label="Transition clips" on={transitions} onClick={() => setTransitionsOn(!transitions)} last /></SetCard>}
+      <UpdatesPanel glow={DEV} />
+      {children}
+    </div>
+  );
+}
+
+function TodaysSettings({
   career, onBack, onExitToTitle, onSkip, onAddMoney, onAddCoins,
   onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
-  onSetPortrait, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
-  onRefreshPhotos, onOpenFaceEditor, onOpenFakeFaceEditor, saves, activeSlot, onSwitchSave, onStartNewInSlot, onDeleteSave, moveSaves, onRestoredSave, onSavesChanged,
+  onSetPortrait, onOpenBarber, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
+  onRefreshPhotos, onOpenFaceEditor, onOpenFakeFaceEditor, saves, activeSlot, onSwitchSave, onStartNewInSlot, onDeleteSave, onCareers, moveSaves, onRestoredSave, onSavesChanged,
   immersiveActive, onToggleImmersive, fullscreenSupport = "native", onSetPenaltyRunup, onSetFreeKickRunup, onExitCareer, hud,
 }: Props) {
   const { glow } = useClubTheme(career);
@@ -135,16 +174,10 @@ export default function SettingsScreen({
   // admin-only: it checks for itself.
   const isTester = useIsTester();
   const isAdmin = useIsAdmin();
-  const adminMode = useAdminMode();
   const [tab, setTab] = useState<"settings" | "updates" | "dev">("settings");
   const showDev = isTester && tab === "dev";
   // Settings → Updates: every New | Old update switch, for everyone (Leo, 14 Oct 2026).
   const showUpdates = tab === "updates";
-  // Developer info on screen (v0.15 item 24): the sub's planned minute and ladder.
-  const [devInfo, setDevInfoState] = useState<boolean>(() => devInfoOn());
-  const framingV2 = useFramingV2();
-  const airborne = useAirborne();
-  const flipDevInfo = () => { const next = !devInfo; setDevInfoState(next); setDevInfo(next); };
 
   let rise = 0;
   const next = () => rise++;
@@ -171,8 +204,8 @@ export default function SettingsScreen({
       {onSetLook3d && (
         <SetCard tone={glow}>
           <SetHead>Your look</SetHead>
-          <SetNote>How you look in every 3D scene (Player style: New).</SetNote>
-          <YourLookPanel player={career.player} onChange={onSetLook3d} />
+          <SetNote>How you look everywhere in the game.</SetNote>
+          <YourLookPanel career={career} onChange={onSetLook3d} onBarber={onOpenBarber && (() => { openSettingsGroupNext("career"); onOpenBarber(); })} />
         </SetCard>
       )}
 
@@ -211,18 +244,9 @@ export default function SettingsScreen({
         </div>
       </SetCard>}
 
-      <SaveSlotsPanel
-        saves={saves}
-        activeSlot={activeSlot}
-        onSwitch={onSwitchSave}
-        onStartNew={onStartNewInSlot}
-        onDelete={onDeleteSave}
-        glow={glow}
-        accountScope={moveSaves?.scope}
-        currentCareer={career}
-        onRestored={onRestoredSave}
-        onSavesChanged={onSavesChanged}
-      />
+      {/* the careers have their own page (card D1): the row at the top of Settings opens it */}
+      {!PACKED_APP && noSignUpNeeded() && <GuestSaveCard scope={moveSaves?.scope} />}
+      {APP_SIGN_IN && <AppBackupCard />}
       {moveSaves && moveSavesShown() && <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={glow} />}
 
       {onExitCareer && (
@@ -246,7 +270,7 @@ export default function SettingsScreen({
 
   return (
     <Screen glow={glow} stadium className="max-w-md px-3 pb-10 pt-3">
-      {hud && <div className="sticky top-0 z-30 -mx-3 -mt-3 mb-2">{hud}</div>}
+      {hud && <div data-stuck-bar className="sticky top-0 z-30 -mx-3 -mt-3 mb-2" style={{ background: STUCK_BAR }}>{hud}</div>}
       <ScreenHeader
         title="Settings"
         kicker={career.player.club || undefined}
@@ -271,13 +295,18 @@ export default function SettingsScreen({
       {!showDev && !showUpdates && (<>
         {/* the speed readout (lib/star/three3d/frameMeterPref.ts): testers only, off by default */}
         {isTester && <RiseIn index={next()}><SpeedReadoutRow /></RiseIn>}
+        <RiseIn index={next()} className="mb-2">
+        <PressButton data-my-careers variant="secondary" size="none" onClick={onCareers} className="flex min-h-[54px] w-full items-center justify-between rounded-xl px-4 text-[17px] font-black text-white">
+          Your careers <span aria-hidden>›</span>
+        </PressButton>
+        </RiseIn>
         <RiseIn index={next()}>
           <SettingsTop glow={glow} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
         </RiseIn>
         <RiseIn index={next()}>
           <SettingsGroups
             glow={glow}
-            extra={[{ id: "career", title: "Career & saves", sub: PHOTO_FACES ? "Photo, run-ups, face editors, saves, exit" : "Your look, run-ups, saves, exit", content: careerAndSaves }]}
+            extra={[{ id: "career", title: "Career", sub: PHOTO_FACES ? "Photo, run-ups, face editors, saves, exit" : "Your look, run-ups, exit", content: careerAndSaves }]}
           />
         </RiseIn>
         {/* A save a cheat has touched (lib/star/godMode.ts). Shown to everyone. */}
@@ -292,7 +321,27 @@ export default function SettingsScreen({
 
       {/* ── DEVELOPER ── testers and admins only (Harry, 5 Oct 2026: "lock
           the doors", then tester access; 8 Oct 2026: its own tab). */}
-      {showDev && (<>
+      {showDev && <DevTools {...{ career, onSkip, onAddMoney, onAddCoins, onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam, onWatchReplay, onSaveReplay, onDeleteSavedReplay, onRefreshPhotos }} />}
+    </Screen>
+  );
+}
+
+/** The developer tools: testers and admins only. In the Dev tab today, on Team tools in the new Settings. */
+export function DevTools({
+  career, onSkip, onAddMoney, onAddCoins, onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
+  onWatchReplay, onSaveReplay, onDeleteSavedReplay, onRefreshPhotos,
+}: Pick<Props, "career" | "onSkip" | "onAddMoney" | "onAddCoins" | "onSetCaptain" | "onSetReputation" | "onSetFame" | "onMaxSkills" | "onUnlockTraining" | "onSetHappiness" | "onSwitchClub" | "devTeam"
+  | "onWatchReplay" | "onSaveReplay" | "onDeleteSavedReplay" | "onRefreshPhotos">) {
+  const isAdmin = useIsAdmin();
+  const adminMode = useAdminMode();
+  // Developer info on screen (v0.15 item 24): the sub's planned minute and ladder.
+  const [devInfo, setDevInfoState] = useState<boolean>(() => devInfoOn());
+  const airborne = useAirborne();
+  const flipDevInfo = () => { const next = !devInfo; setDevInfoState(next); setDevInfo(next); };
+  let rise = 0;
+  const next = () => rise++;
+  return (
+    <>
       <p className="mt-2 px-0.5 text-[11px] font-semibold text-white">Testing and tuning options — not needed for normal play. A save that uses them is marked as a tester save.</p>
 
       {/* Admin mode + the way into the admin pages (Harry, 18 Oct 2026). */}
@@ -368,20 +417,8 @@ export default function SettingsScreen({
         <SetCard tone={DEV} strength={0.18}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[11px] font-black text-white">New framing (test)</div>
-              <SetNote className="mt-0.5">Chances zoom in with the whole goal in view and the ball a quarter in from the edges; wide chances near the box turn side-on. Off = today&apos;s camera.</SetNote>
-            </div>
-            <Switch on={framingV2} onClick={() => setFramingV2(!framingV2)} label="New framing (test)" />
-          </div>
-        </SetCard>
-      </RiseIn>
-
-      <RiseIn index={next()}>
-        <SetCard tone={DEV} strength={0.18}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
               <div className="text-[11px] font-black text-white">Headers &amp; volleys (test)</div>
-              <SetNote className="mt-0.5">About 1 close chance in 10 arrives in the air (a header), 1 in 8 bouncing (a volley). The strike screen shows it off the ground with a shadow, and the shot starts from that height. No more random bobbles. Off = today.</SetNote>
+              <SetNote className="mt-0.5">About 1 close chance in 10 arrives in the air (a header), 1 in 8 bouncing (a volley). The strike screen shows it off the ground with a shadow, and the shot starts from that height. Off = today.</SetNote>
             </div>
             <Switch on={airborne} onClick={() => setAirborne(!airborne)} label="Headers and volleys (test)" />
           </div>
@@ -425,8 +462,7 @@ export default function SettingsScreen({
         onSaveReplay={onSaveReplay}
         onDeleteSavedReplay={onDeleteSavedReplay}
       />
-      </>)}
-    </Screen>
+    </>
   );
 }
 

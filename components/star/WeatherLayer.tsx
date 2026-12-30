@@ -65,13 +65,13 @@ export default function WeatherLayer({ cond, facing }: { cond: Conditions; facin
       )}
       {s && speed > 0.5 && (
         <div data-wind-arrow className="absolute right-2 top-10 flex flex-col items-center gap-0.5 rounded-md px-1.5 py-1" style={{ background: "rgba(3,7,18,.55)" }}>
-          <svg width="30" height="30" viewBox="-15 -15 30 30">
+          <svg width="34" height="34" viewBox="-15 -15 30 30">
             <g transform={`rotate(${deg})`}>
               <line x1={-10} y1={0} x2={6} y2={0} stroke="#fde68a" strokeWidth={3.2} strokeLinecap="round" />
               <path d="M12 0 L4 -6 L4 6 Z" fill="#fde68a" />
             </g>
           </svg>
-          <span className="text-[9.5px] font-black leading-none text-amber-100">{Math.round(speed)} m/s</span>
+          <span className="text-[12px] font-black leading-none text-amber-100">{Math.round(speed)} m/s</span>
         </div>
       )}
     </div>

@@ -5,8 +5,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { womanLook, castWomen, isWomanRole, womanBodyFor, WOMAN_ROLES, WOMAN_HAIRS, WOMAN_HAIR_INFO, WOMAN_BODIES, WOMAN_FILES, WOMAN_HEIGHT, womanHairFile, type WomanRole } from "../../lib/star/people/women";
+import { womanLook, castWomen, isWomanRole, womanBodyFor, WOMAN_ROLES, WOMAN_HAIRS, WOMAN_HAIR_INFO, WOMAN_BODIES, WOMAN_FILES, WOMAN_HEIGHT, womanHairFile, OLDER_WOMAN_FROM, type WomanRole } from "../../lib/star/people/women";
 import { WOMEN_FACE_LANDMARKS } from "../../lib/star/people/womenLandmarks";
+import { allowedOwnHair, allowedOwnColour } from "../../lib/star/people/allowedLooks";
+import { SKIN_TONES } from "../../lib/star/playerIdentity";
 import { HERITAGE } from "../../lib/star/people/presets";
 import { NO_3D_BODY } from "../../lib/star/life/talk3d";
 import { FACE_LIMITS } from "../../lib/star/style3d/toon/faceId";
@@ -25,12 +27,15 @@ const seen = { bodies: new Set<string>(), hairs: new Set<string>(), heritages: n
 for (const role of roles) {
   for (let i = 0; i < 120; i++) {
     const l = womanLook(`${role}-${i}`, role, { club: i % 2 ? "Arsenal" : undefined });
-    const R = WOMAN_ROLES[role];
+    const R = WOMAN_ROLES[role], sk = SKIN_TONES.findIndex((t) => t.id === l.skinId);
     ok(l.age >= R.age[0] && l.age <= R.age[1], `${role} ${i}: age ${l.age} in ${R.age}`);
-    ok(l.woman === womanBodyFor(l.id, l.age), `${role} ${i}: body by age`);
-    if (l.age < 16) ok(l.woman === "w3", `${role} ${i}: a girl under 16`);
-    // (the same woman keeps her body from 44 on; age.ts fills her out: RUL-3D-016)
-    if (l.age >= 45) ok(womanBodyFor(l.id, l.age + 20) === l.woman, `${role} ${i}: one body from 45 to 65 and on`);
+    ok(l.woman === womanBodyFor(l.id, l.age, sk), `${role} ${i}: body by age`);
+    ok((l.woman === "w3") === (l.age < 13), `${role} ${i}: ${l.woman} at ${l.age}: a child's face on a woman, or the other way round`);
+    ok(l.woman !== "w2" || l.age >= OLDER_WOMAN_FROM, `${role} ${i}: the older woman's body at ${l.age}`);
+    // (one change in her grown life, to the older woman at 58: the only head whose haircut is clean in grey, RUL-3D-026)
+    ok(womanBodyFor(l.id, OLDER_WOMAN_FROM - 1, sk) === womanBodyFor(l.id, 20, sk) && womanBodyFor(l.id, OLDER_WOMAN_FROM, sk) === womanBodyFor(l.id, 85, sk), `${role} ${i}: one body to 57, one from 58 on`);
+    // (only hair that is part of her head, or that sits inside its hairline)
+    ok(allowedOwnHair(l.woman, l.womanHair) === l.womanHair && allowedOwnColour(l.woman, l.hairColour) === l.hairColour, `${role} ${i}: ${l.womanHair} on ${l.woman}`);
     const H = HERITAGE[l.heritage];
     ok(H.hair.includes(l.hairId), `${role} ${i}: hair colour of her heritage`);
     const tex = WOMAN_HAIR_INFO[l.womanHair].textures;
@@ -44,9 +49,10 @@ for (const role of roles) {
     seen.bodies.add(l.woman); seen.hairs.add(l.womanHair); seen.heritages.add(l.heritage);
   }
 }
-ok(seen.bodies.size === 3, `all three bodies used (${[...seen.bodies]})`);
+ok(seen.bodies.size === 3, `the woman's, the older woman's and the girl's body used (${[...seen.bodies]})`);
 ok(seen.heritages.size >= 6, `heritages spread (${seen.heritages.size})`);
-ok(seen.hairs.size >= 10, `hairstyles spread (${seen.hairs.size} of ${WOMAN_HAIRS.length})`);
+// (was 10 and more of the laid-on hairstyles, until they were ruled out: RUL-3D-026. More as new sculpted ones go in)
+ok(seen.hairs.size === 4, `hairstyles spread (${seen.hairs.size} of ${WOMAN_HAIRS.length})`);
 
 // every file on disk, every face measured
 for (const body of WOMAN_BODIES) {
@@ -59,7 +65,7 @@ for (const body of WOMAN_BODIES) {
 // the hair builds: nothing into her head
 for (const body of WOMAN_BODIES) {
   const st = JSON.parse(fs.readFileSync(path.join(ROOT, `tools/women3d/hair-${body}.json`), "utf8")) as Record<string, { crossing: number; leastMm: number }>;
-  for (const hair of WOMAN_HAIRS) ok(st[hair] && st[hair].crossing === 0 && st[hair].leastMm > 0, `${body} ${hair}: hair clear of her head (${JSON.stringify(st[hair])})`);
+  for (const hair of WOMAN_HAIRS) if (hair !== "own") ok(st[hair] && st[hair].crossing === 0 && st[hair].leastMm > 0, `${body} ${hair}: hair clear of her head (${JSON.stringify(st[hair])})`);
 }
 
 // every story role that had no 3D body is a woman's role now
@@ -69,5 +75,5 @@ for (const r of NO_3D_BODY) ok(isWomanRole(r), `story role ${r} is a woman's rol
 const eight = castWomen(roles.slice(0, 8).map((role, i) => ({ id: `scene-${i}`, role })));
 ok(new Set(eight.map((l) => `${l.woman}|${l.womanHair}|${l.clothColours.top}|${l.hairId}`)).size === eight.length, "castWomen: no two alike");
 
-console.log(fails ? `women: ${fails} failed` : `women OK: ${roles.length} roles x 120, ${seen.hairs.size} hairstyles, ${seen.heritages.size} heritages, 3 bodies, ${WOMAN_HAIRS.length * 3} hair files`);
+console.log(fails ? `women: ${fails} failed` : `women OK: ${roles.length} roles x 120, ${seen.hairs.size} hairstyles, ${seen.heritages.size} heritages, ${seen.bodies.size} bodies, ${WOMAN_HAIRS.length * 3} hair files`);
 process.exit(fails ? 1 : 0);

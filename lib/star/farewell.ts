@@ -84,6 +84,12 @@ export interface FarewellMate {
   clubs: string[];
 }
 
+/** His id on the farewell sheet: his own when he is a real player (so his face stays his), his place in the list if not. */
+function sheetId(side: "fw" | "rv", id: string | undefined, i: number): string {
+  const real = /^(?:sf_)?(\d+)$/.exec(id ?? "")?.[1];
+  return real ? `${side}_sf_${real}` : `${side}_${i}`;
+}
+
 /** The same man across seasons: a real footballer by his id, anyone else by club + name. */
 function mateKey(id: string, club: string, name: string): string {
   if (id.startsWith("sf_")) return id;
@@ -301,7 +307,7 @@ export function rivalsPool(career: CareerState, notThese: Set<string>, surnamesT
     used.add(k);
     surnames.add(surname);
     out.push({
-      id: `rv_${out.length}`,
+      id: sheetId("rv", p?.id, out.length),
       name,
       position: p?.position ?? "ST",
       ...(p?.positions ? { positions: p.positions } : {}),
@@ -483,7 +489,7 @@ export function farewellSides(career: CareerState, opts: { calendarYears?: boole
   const allMates = yourMatesPool(career).sort((a, b) => mateWorth(b) - mateWorth(a));
   const mates = allMates.filter(m => bdoNames.has(norm(m.name)) || !bdoSurnames.has(norm(shortNameOf(m.name))));
   const ourPlayers: SquadPlayer[] = mates.map((m, i) => ({
-    id: `fw_${i}`,
+    id: sheetId("fw", m.key, i),
     name: m.name,
     shortName: shortNameOf(m.name),
     position: m.position,
@@ -537,7 +543,7 @@ export function farewellSides(career: CareerState, opts: { calendarYears?: boole
       lineup: { formation: ourFormation, xi: ourPick.xi, bench: ourPick.bench },
       strength: ourStrength,
       players: ourSquad,
-      mates: mates.filter((_, i) => ourIds.has(`fw_${i}`)),
+      mates: mates.filter((m, i) => ourIds.has(sheetId("fw", m.key, i))),
     },
     rivals: {
       name: RIVALS_XI,

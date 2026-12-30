@@ -20,6 +20,8 @@ FACT-DAT-018 | The free plan's function processor time ran out and the site was 
 FACT-DAT-019 | Vercel is on the paid Pro plan again (its own team record says so, 25 Dec 2026); the frequent timed jobs still run from Supabase. | team,data
 FACT-DAT-020 | Half an emoji or a zero character in a career makes the database refuse the whole save ("Empty or invalid json"). Every upload is cleaned; cut text with cutText, never slice. | career,rule,data
 FACT-DAT-025 | Career save backups can live with the account once star_career_history.sql runs (PENDING); saves that won't open, a refresh mid match and the save bars each have one file. | career,data
+FACT-DAT-026 | [SUPERSEDED] My careers (three looks of one saves screen) is built and OFF until Harry picks; one line in lib/star/myCareers/look.ts puts it in the game. How a save is kept did not change. | ui,career,data
+FACT-DAT-027 | The careers page ("Choose your career") is ON and is the only saves screen; each card shows that save's own 3D player in front of his ground, drawn once and kept as a picture. How a save is kept did not change. | three-d,career,data
 PRO-DAT-001 | Run a pending migration in the Supabase SQL Editor before touching the related features. | data
 PRO-DAT-002 | Bug report? Use the supabase-bug-hunt skill: read the report and the player's save, compare normal saves, reproduce, fix the code. | data
 RUL-DAT-001 | SQL for a person to run goes out as an artifact page (each file's name, one line on what it does, a Copy all button and the full text), never as links; build it with scripts/supabase/sql-page.py. | rule,data

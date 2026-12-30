@@ -12,8 +12,9 @@ import {
   judgeKick, judgeTap, tapPick, camToBox, aimedMan,
   type VisionPicture, type VisionVerdict,
 } from "@/lib/star/visionRound";
-import { REAL_CREDIT } from "@/lib/star/realMoments/types";
+import { VISION_SCENE, VisionClock, VisionCredit, VisionRings, visionRings, type VisionRing } from "./visionMarks";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { shownSkill } from "@/lib/star/rating";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
 import { ensureTrainingLevels } from "@/lib/star/trainingLevelStore";
 import { mulberry32 } from "@/lib/star/season";
@@ -90,6 +91,8 @@ interface Props {
   skill: keyof Skills;
   /** Your club's colour, to light the drill like the Home screens. */
   glow?: string;
+  /** Its "How it works" card is open: the drill holds still until it is closed (M28). */
+  waiting?: boolean;
   /** Which of the skill's 90 training levels is being played (lib/star/trainingLevels.ts). */
   trainingLevel: number;
   /** The career's stars on this skill's levels: the end screen then shows what
@@ -187,6 +190,8 @@ const SKILL_LOOK: Record<keyof Skills, { icon: string; label: string; accent: st
   aerial: { icon: "🤸", label: "Aerial", accent: "#2dd4bf" },
 };
 
+/** The "How it works" card is over the drill: nothing may start, move or run out until it is closed. */
+const DrillWaiting = createContext(false);
 const DrillLook = createContext<{ skill: keyof Skills; glow: string }>({ skill: "pace", glow: "#2F6F4E" });
 
 function Shell({
@@ -594,6 +599,7 @@ function StrikeDrill({
         : o === "saved" || o === "tipped" ? "SAVED"
         : o === "caught" ? "CAUGHT"
         : o === "post" ? "OFF THE POST"
+        : o === "tackled" && !info.ball ? "MISSED IT" // no kick at all: a cross you never went for
         : o === "blocked" || o === "tackled" ? "BLOCKED"
         : o === "over" ? "OVER"
         : "WIDE";
@@ -605,6 +611,10 @@ function StrikeDrill({
     window.setTimeout(() => setFlash(null), 1000);
     attempt(ok);
   }, [attempt]);
+
+  // Held on its first picture while the "How it works" card is over it.
+  const waiting = useContext(DrillWaiting), parentFrame = useContext(EngineFrameContext);
+  const waitFrame = useMemo((): EngineFrameObserver | null => (waiting ? { onFrame: () => {}, ...parentFrame, hold: true, holdPaint: true } : parentFrame), [waiting, parentFrame]);
 
   // Your Aerial rides on the kick skills, so the strike screen can show your jump.
   const kickSkills = useMemo(() => ({ power: skills.power, technique: skills.technique, aerial: skills.aerial }), [skills.power, skills.technique, skills.aerial]);
@@ -621,6 +631,7 @@ function StrikeDrill({
       <div className="relative">
         {/* Stays up after the last try: the stars come 0.85 s later, the match's next chance 1.6 s later.
             (It used to go at once, and the word for your best kick flashed over an empty page.) */}
+        <EngineFrameContext.Provider value={waitFrame}>
         <EngineFeature
           openOn={openOn}
           onChanceResolved={onChanceResolved}
@@ -632,10 +643,12 @@ function StrikeDrill({
           seed={seedRef.current}
           scene={view.openGoal ? { ...DRILL_SCENE.power, keeper: false } : DRILL_SCENE[kind]}
         />
+        </EngineFrameContext.Provider>
         {brief && (
           // Bottom-left, on the grass (Mikey's phone test, 17 Nov 2026: at the top
           // it sat over the goal, then over "Where do you strike it?").
-          <div data-drill-brief className="pointer-events-none absolute bottom-2 left-2 z-30 rounded-md bg-black/55 px-2 py-1 text-[11px] font-black uppercase tracking-wide text-amber-200">
+          // Headers and volleys: above their own bar and words, which fill the bottom of the pitch.
+          <div data-drill-brief className={`pointer-events-none absolute ${kind === "aerial" ? "bottom-[172px]" : "bottom-2"} left-2 z-30 rounded-md bg-black/55 px-2 py-1 text-[11px] font-black uppercase tracking-wide text-amber-200`}>
             {brief}
           </div>
         )}
@@ -656,6 +669,7 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
   const { results, attempt } = useTries(onFinish);
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null);
   const [runKey, setRunKey] = useState(0);
+  const waiting = useContext(DrillWaiting);
   const cfg = override ?? levelConfig("pace", trainingLevel);
   // The drill's chaser count, in the real run's waves of up to `waveMax`.
   const waveSizes = useMemo(() => {
@@ -687,6 +701,7 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
         <FirstPersonDribble
           key={runKey}
           embedded
+          hold={waiting}
           seed={levelSeedOf("pace", trainingLevel, cfg)}
           pace={cfg.runPace}
           oppStrength={cfg.oppStrength}
@@ -730,13 +745,6 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
 
 type VisionPhase = "count" | "play" | "result";
 
-/** Where the match's pitch box sits inside our own box, for the overlays. */
-function boxOffset(pitch: HTMLDivElement | null, mine: HTMLDivElement | null): { x: number; y: number } {
-  if (!pitch || !mine) return { x: 0, y: 0 };
-  const a = pitch.getBoundingClientRect(), b = mine.getBoundingClientRect();
-  return { x: a.left + pitch.clientLeft - b.left, y: a.top + pitch.clientTop - b.top };
-}
-
 function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: { trainingLevel: number; skills: Skills; onFinish: (stars: number) => void; onExit?: () => void; override?: VisionLevel }) {
   const { results, attempt, done } = useTries(onFinish);
   const cfg: VisionLevel = override ?? levelConfig("vision", trainingLevel);
@@ -778,7 +786,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
   const [tapped, setTapped] = useState<number | null>(null);
   const [left, setLeft] = useState(1);
   const [hold, setHold] = useState(false);
-  const [rings, setRings] = useState<{ x: number; y: number; good: boolean }[]>([]);
+  const [rings, setRings] = useState<VisionRing[]>([]);
   const phaseRef = useRef<VisionPhase>("count");
   phaseRef.current = phase;
   const goAtRef = useRef(0);
@@ -796,6 +804,20 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
 
   // The countdown (and so the clock) only runs while the pitch is on screen.
   const onScreen = useMostlyOnScreen(mineRef);
+  // The "How it works" card is up: no countdown, no clock, and the picture is
+  // covered (you may not study it). The clocks carry on where they stopped.
+  const waiting = useContext(DrillWaiting);
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
+  useEffect(() => {
+    if (!waiting) return;
+    const from = performance.now();
+    return () => {
+      const gone = performance.now() - from;
+      goAtRef.current += gone;
+      if (pullAtRef.current !== null) pullAtRef.current += gone;
+    };
+  }, [waiting]);
 
   // A fresh try: the countdown again, nothing answered.
   useEffect(() => {
@@ -815,7 +837,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
 
   // 3, 2, 1 a beat apart, then GO: the picture and the clock start together.
   useEffect(() => {
-    if (phase !== "count" || !pic || !onScreen) return;
+    if (phase !== "count" || !pic || !onScreen || waiting) return;
     const t = window.setTimeout(() => {
       if (count > 1) setCount(count - 1);
       else {
@@ -824,21 +846,13 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
       }
     }, 650);
     return () => window.clearTimeout(t);
-  }, [phase, count, pic, onScreen]);
+  }, [phase, count, pic, onScreen, waiting]);
 
   /** Ring the right man (and the wrong man you picked) where the match drew them. */
   const ringMen = useCallback((picked: number | null) => {
     const p = picRef.current, f = frameRef.current;
     if (!p || !f) return;
-    const off = boxOffset(pitchRef.current, mineRef.current);
-    const at = (i: number) => {
-      const fig = f.figures.find((g) => g.sid === `run${i}`);
-      const q = camToBox(f.cam, fig ? { x: fig.x, y: fig.y } : p.options[i]);
-      return { x: off.x + q.x, y: off.y + q.y };
-    };
-    const out = [{ ...at(p.best), good: true }];
-    if (picked !== null && picked !== p.best) out.push({ ...at(picked), good: false });
-    setRings(out);
+    setRings(visionRings(p, f, picked, pitchRef.current, mineRef.current));
   }, []);
 
   const finish = useCallback((v: VisionVerdict, picked: number | null) => {
@@ -869,7 +883,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      if (phaseRef.current !== "play") return;
+      if (phaseRef.current !== "play" || waitingRef.current) return;
       const now = performance.now();
       const p = picRef.current;
       if (!p) return;
@@ -890,7 +904,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
   // The match's own frames: where everyone is drawn, and (kick levels) the
   // moment your pull starts (the aim arrow appears) and is let go.
   const observer = useMemo((): EngineFrameObserver => ({
-    hold,
+    hold: hold || waiting,
     attach: (wrap) => { pitchRef.current = wrap; },
     onFrame: (f) => {
       frameRef.current = f;
@@ -899,7 +913,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
       if (f.aim && picRef.current) aimedRef.current = aimedMan(picRef.current, { x: f.aim.to.x - f.aim.from.x, y: f.aim.to.y - f.aim.from.y });
       if (letGoAtRef.current === null && f.phase !== "aim") letGoAtRef.current = performance.now();
     },
-  }), [hold, cfg.kick]);
+  }), [hold, waiting, cfg.kick]);
 
   // The picture for this try, as the engine's Scenario. Kept, so what the
   // engine does to it (who took the ball, offside) can be read back.
@@ -992,27 +1006,13 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
           </EngineFrameContext.Provider>
         ) : null}
         {/* The clock. */}
-        {phase === "play" && (
-          <div className="pointer-events-none absolute inset-x-2 top-2 z-30 h-1.5 overflow-hidden rounded-full bg-black/45">
-            <div className={`h-full rounded-full ${left > 0.4 ? "bg-emerald-400" : "bg-red-400"}`} style={{ width: `${left * 100}%` }} />
-          </div>
-        )}
+        {phase === "play" && <VisionClock left={left} />}
         {/* Tap levels: the pitch answers a tap, not a drag. Afterwards nothing on it takes a touch. */}
         {pic && ((phase === "play" && !cfg.kick) || phase === "result") && (
           <div className="absolute inset-0 z-20 touch-none" onPointerDown={tap} data-vision-tap />
         )}
         {/* The right man (green) and the wrong one you picked (red). */}
-        {phase === "result" && rings.map((g, i) => (
-          <div key={i} className="pointer-events-none absolute z-30" style={{ left: g.x, top: g.y }}>
-            <div className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%]"
-              style={{ width: 46, height: 20, border: `3px solid ${g.good ? "#34d399" : "#ef4444"}`, boxShadow: `0 0 14px ${g.good ? "#34d399" : "#ef4444"}` }} />
-            {/* A badge just above his head, so it reads as his and not as a mark on the pitch. */}
-            <div className="absolute flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full text-[12px] font-black leading-none text-white"
-              style={{ top: -44, background: g.good ? "#10b981" : "#ef4444", boxShadow: "0 1px 4px rgba(0,0,0,.6)" }}>
-              {g.good ? "✓" : "✗"}
-            </div>
-          </div>
-        ))}
+        {phase === "result" && <VisionRings rings={rings} />}
         {/* 3, 2, 1 — the picture stays hidden until GO. */}
         {pic && phase === "count" && (
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gray-950">
@@ -1020,20 +1020,13 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
             <div className="mt-3 text-base font-black text-emerald-300">{cfg.kick ? "Who gets the pass? Kick it to him" : "Who gets the pass?"}</div>
           </div>
         )}
+        {waiting && phase === "play" && <div className="absolute inset-0 z-40 bg-gray-950" />}
         {verdict && <Flash text={verdict.word} good={verdict.ok} />}
       </div>
-      {real && pic && (
-        <div className="mt-1 px-1 text-center text-[9.5px] leading-tight text-white/55" data-vision-credit>
-          {phase === "result" && pic.match ? `${pic.match}, ${pic.minute}'. ` : "A real moment. "}
-          {REAL_CREDIT[(pic.src ?? "dfl") as keyof typeof REAL_CREDIT] ?? ""}
-        </div>
-      )}
+      {real && pic && <VisionCredit pic={pic} told={phase === "result"} />}
     </Shell>
   );
 }
-
-/** The Vision picture on the match: everything on, but the drill says what happened (no GOAL / PASS / OFFSIDE text). */
-const VISION_SCENE: ScenePicture = { banners: false };
 
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -1048,7 +1041,8 @@ function PointBar({ levelStars, trainingLevel, stars, skills }: { levelStars: nu
   const frames = useMemo(() => {
     const before = { skills, trainingStars: { [skill]: levelStars } } as unknown as CareerState;
     const after = applyLevelResult(before, skill, trainingLevel, stars).career;
-    const from = Math.round(skills[skill]), gained = Math.round(after.skills[skill]) - from;
+    // The number Training and Skills show you (shownSkill), not the raw one behind it.
+    const from = Math.round(shownSkill(skills[skill])), gained = Math.round(shownSkill(after.skills[skill])) - from;
     const bar = (c: CareerState) => Math.max(3, nextPoint(totalStars(starsOf(c, skill))) * 100);
     const each = Math.min(420, 1300 / Math.max(1, gained));
     const out: { value: number; bar: number; glide: number; ms: number }[] = [{ value: from, bar: bar(before), glide: 0, ms: 700 }];
@@ -1127,7 +1121,7 @@ export default function TrainingMinigame(props: Props) {
     <DrillLook.Provider value={{ skill: props.skill, glow: props.glow ?? "#2F6F4E" }}>
       <KitStyles />
       <style>{`@keyframes kib-pop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}.kib-pop{animation:kib-pop 420ms cubic-bezier(.2,.9,.25,1) both}`}</style>
-      <TrainingMinigameInner {...props} />
+      <DrillWaiting.Provider value={!!props.waiting}><TrainingMinigameInner {...props} /></DrillWaiting.Provider>
     </DrillLook.Provider>
   );
 }

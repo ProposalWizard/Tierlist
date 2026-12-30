@@ -20,8 +20,9 @@ for cid in ids:
     cfg = json.load(open(f"{D}/configs/{cid}.json")); wk = f"{REPO}/.recordings/last-to-win/{cid}"
     if cfg.get("trophy") and not os.path.exists(f"{REPO}/.recordings/last-to-win/assets/{cfg['trophy']}"):
         print("WAIT (no trophy yet)", cid, flush=True); continue
-    r = subprocess.run([sys.executable, D + "/engine.py", "--cfg", f"{D}/configs/{cid}.json"], capture_output=True, text=True, env=dict(os.environ, PLATFORM=PLAT or ""))
-    if r.returncode: print("FAILED", cid, r.stderr[-600:], flush=True); continue
+    if not os.environ.get("NORENDER"):   # NORENDER=1: the video is already made and looked at, only file it
+        r = subprocess.run([sys.executable, D + "/engine.py", "--cfg", f"{D}/configs/{cid}.json"], capture_output=True, text=True, env=dict(os.environ, PLATFORM=PLAT or ""))
+        if r.returncode: print("FAILED", cid, r.stderr[-600:], flush=True); continue
     mp4 = f"{wk}/{cid}" + (f"-{PLAT}" if PLAT else "") + ".mp4"; cap = lambda t: " ".join(w[:1].upper() + w[1:].lower() for w in t.split())
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=1/3,scale=180:-1,tile=8x2", "-frames:v", "1", wk + "/check" + (f"-{PLAT}" if PLAT else "") + ".jpg"])
     run = json.load(open(wk + "/run.json"))

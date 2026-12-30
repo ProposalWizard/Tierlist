@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClientFor } from "@/lib/supabase/forRequest";
 import { isGuestUser } from "@/lib/guest/config";
 import { listOnlineSlots, type SlotListDb } from "@/lib/star/onlineSlots";
 import { NextResponse } from "next/server";
@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 /**
  * GET /api/star/career/slots — which save slots this account holds online.
  *
- * The Saves list (components/star/SaveSlotsPanel.tsx) asks this so a slot
+ * The careers page (components/star/careers/MyCareers.tsx) asks this so a slot
  * made on another device shows as a real card, never "Empty". Headline only
  * (slot, player, club, season, when, which device): never the whole save,
  * which stays behind GET /api/star/career?slot=N for when the player opens it.
@@ -20,9 +20,9 @@ import { NextResponse } from "next/server";
  */
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFor(req);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || isGuestUser(user)) return NextResponse.json({ mode: "device-only" });
     const slots = await listOnlineSlots(supabase as unknown as SlotListDb, user.id);

@@ -55,9 +55,12 @@ export interface Barber3DProps {
   embedded?: boolean;
   /** Start in the chair (stills). */
   seated?: boolean;
+  /** Opened from a menu (Settings → Your look, card F7): straight into the chair, and Back is at once, with no walk to the door. */
+  fromMenu?: boolean;
 }
 
-export default function Barber3D({ career, onBack, backLabel = "Street", onCareer, onTime, onMatch, embedded = false, seated = false }: Barber3DProps) {
+export default function Barber3D({ career, onBack, backLabel = "Street", onCareer, onTime, onMatch, embedded = false, seated: startSeated = false, fromMenu = false }: Barber3DProps) {
+  const seated = startSeated || fromMenu;
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<BarberController | null>(null);
   const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
@@ -152,7 +155,7 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
     const mins = cutMins(style);
     setDone({ text: `${r.text.replace(/\.$/, "")} · ${MONEY_SIGN}${formatMoney(r.price)} · ${mins} minutes`, line: "Looking sharp." });
   };
-  const leave = () => { setDone(null); setCutting(null); if (ctrl.current && load === "ready") ctrl.current.leave(); else onBack(); };
+  const leave = () => { setDone(null); setCutting(null); if (ctrl.current && load === "ready" && !fromMenu) ctrl.current.leave(); else onBack(); };
 
   const drag = useRef<{ id: number; x: number } | null>(null);
   const seatedUi = load === "ready" && state === "seated" && !cutting && !done;
@@ -221,7 +224,7 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
           <div style={{ display: "flex", gap: 6, alignItems: "center", overflowX: "auto", touchAction: "pan-x" }} data-barber-beards>
             <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.75, marginRight: 2 }}>Beard</span>
             {/* he can only take a beard down: what you have not grown is not on the list */}
-            {(["keep", 0, 1, 2, 3] as const).filter((b) => b === "keep" || b < now.beard).map((b) => (
+            {(["keep", 0] as const).filter((b) => b === "keep" || b < now.beard).map((b) => (
               <button key={String(b)} data-barber-beard={String(b)} onClick={() => setBeard(b)} style={{ ...chip(beard === b), height: 30, fontSize: 12 }}>{b === "keep" ? "As it is" : BEARD_LABEL[b]}</button>
             ))}
           </div>

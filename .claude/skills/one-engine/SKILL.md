@@ -1,6 +1,6 @@
 ---
 name: one-engine
-description: The rule that every football-playing screen in Knowitball runs the ONE real match engine, never a copy. Load BEFORE building or changing anything that plays football — a new mode, drill, trial stage, minigame, test/dev screen, highlight or scenario player — or anything touching components/star/{CanvasMatch,EnginePlay,ScenarioPlay,InfiniteMatch,TrainingMinigame,FiveASide}.tsx, components/star/stages/**, lib/star/{engineProfile,playArea}.ts or scripts/one-engine-guard.mjs. Also load when the build fails with "ONE ENGINE GUARD", "GUARD IS BLIND", or "runs its own copy of the match".
+description: The rule that every football-playing screen in Knowitball runs the ONE real match engine, never a copy. Load BEFORE building or changing anything that plays football — a new mode, drill, trial stage, minigame, test/dev screen, highlight or scenario player — or anything touching components/star/{CanvasMatch,EnginePlay,ScenarioPlay,InfiniteMatch,TrainingMinigame}.tsx, components/star/stages/**, lib/star/{engineProfile,playArea}.ts or scripts/one-engine-guard.mjs. Also load when the build fails with "ONE ENGINE GUARD", "GUARD IS BLIND", or "runs its own copy of the match".
 ---
 
 Standing rules: search the Brain first (grep brain/_index*.md), cite codes.

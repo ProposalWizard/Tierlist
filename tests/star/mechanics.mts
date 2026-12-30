@@ -4,9 +4,9 @@
  * - No header or volley chance before headers open; game 4 brings one of each.
  * - No run with the ball before moving with the ball opens.
  * - The unlock rules: steer at Pace 60, sprint at Pace 65, aerial after game 3,
- *   dribble after game 4; power shot, knuckleball, skill moves and one-twos
- *   waiting for a future update (never open on a story career yet).
- * - A save from before the story order keeps everything.
+ *   dribble after game 4; power shot, one-twos, skill moves and the
+ *   knuckleball at their own stats, in every career (M35).
+ * - A save from before the story order keeps everything else.
  */
 import { newMatch, advanceUntilInvolved, resolveScenario, type HiddenMatchInputs } from "../../lib/star/hiddenMatch";
 import { mulberry32 } from "../../lib/star/season";
@@ -102,7 +102,11 @@ check(!mechanicOpen(career(9, { technique: 64 }), "skillMoves") && mechanicOpen(
 check(!mechanicOpen(career(9, { power: 70, technique: 59 }), "knuckle") && !mechanicOpen(career(9, { power: 69, technique: 70 }), "knuckle") && mechanicOpen(career(9, { power: 70, technique: 60 }), "knuckle"), "knuckleball last, at Power 70 and Technique 60");
 check(MECHANICS.every((m) => mechanicOpen(maxed, m.id)), "at 99 everything is open");
 const old = career(0, {}, false);
-check(MECHANICS.every((m) => m.paused ? !mechanicsFor(old)[m.id] : mechanicsFor(old)[m.id]), "a save from before the story order keeps every move but a paused one");
+check(MECHANICS.every((m) => mechanicsFor(old)[m.id] === (!m.paused && !m.atStat)), "a save from before the story order keeps every move it had (never a paused one)");
+check(MECHANICS.filter((m) => m.atStat).map((m) => m.id).join() === "powerShot,knuckle,skillMoves,oneTwo", "the four that waited open at a stat in an old save too");
+const oldMax = career(50, { pace: 99, power: 99, technique: 99, vision: 99 }, false);
+check(mechanicOpen(career(9, { power: 60 }, false), "powerShot") && !mechanicOpen(career(9, { power: 59 }, false), "powerShot") && MECHANICS.every((m) => mechanicOpen(oldMax, m.id)), "an old save: power shot at Power 60, everything at 99");
+check(MECHANICS.every((m) => mechanicOpen(null, m.id)), "a test page with no career has them all");
 check(MECHANICS.every((m) => m.guide.title && m.guide.line), "every move has its guide written");
 check(mechanicGuideDue(career(2, {})) === null && mechanicGuideDue(career(3, {})) === "aerial", "after game 3 the headers-and-volleys guide is due");
 

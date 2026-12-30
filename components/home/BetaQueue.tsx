@@ -27,10 +27,16 @@ interface Status {
 
 const PENDING = "kib_beta_join";
 const REF = "kib_beta_ref";
+const FROM = "kib_beta_from"; // the page you pressed the button on, kept across the Google sign-in
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private window */ } };
 
-export default function BetaQueue({ source, refCode, gameHref }: { source: string; refCode?: string; gameHref: string }) {
+/**
+ * `back` and `line` are for the closed beta pages (components/home/lock): where
+ * Google brings you back to (else /beta), and the one short line under the
+ * button, with the small print made small.
+ */
+export default function BetaQueue({ source, refCode, gameHref, back, line }: { source: string; refCode?: string; gameHref: string; back?: string; line?: string }) {
   const [s, setS] = useState<Status | null>(null);
   const [news, setNews] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,10 +63,10 @@ export default function BetaQueue({ source, refCode, gameHref }: { source: strin
     try {
       const r = await fetch("/api/beta/join", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: refCode || read(REF) || undefined, source, marketingOptIn: optIn }),
+        body: JSON.stringify({ ref: refCode || read(REF) || undefined, source: read(FROM) || source, marketingOptIn: optIn }),
       });
       const d = (await r.json().catch(() => ({}))) as { ok?: boolean; reason?: string };
-      write(PENDING, null);
+      write(PENDING, null); write(FROM, null);
       if (!d.ok) setErr(d.reason === "soon" ? "The queue opens soon. Leave your email below for now." : d.reason === "signin" ? "Please sign in first." : "That didn't work. Please try again.");
       await load();
     } finally { setBusy(false); }
@@ -75,8 +81,8 @@ export default function BetaQueue({ source, refCode, gameHref }: { source: strin
   }, [load, join]);
 
   async function signIn() {
-    write(PENDING, news ? "news" : "plain");
-    const next = `/beta${refCode ? `?ref=${encodeURIComponent(refCode)}` : ""}`;
+    write(PENDING, news ? "news" : "plain"); write(FROM, source);
+    const next = back ?? `/beta${refCode ? `?ref=${encodeURIComponent(refCode)}` : ""}`;
     await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
@@ -91,7 +97,7 @@ export default function BetaQueue({ source, refCode, gameHref }: { source: strin
   const newsBox = (
     <label className="kh-beta-note" style={{ display: "flex", gap: 8, alignItems: "flex-start", cursor: "pointer" }}>
       <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} style={{ marginTop: 3 }} data-beta-news />
-      <span>Also send me Knowitball news (new games and big updates). You can say stop any time.</span>
+      {line ? <span>Send me Knowitball news{news && <> (new games and big updates). You can say stop any time.</>}</span> : <span>Also send me Knowitball news (new games and big updates). You can say stop any time.</span>}
     </label>
   );
 
@@ -113,12 +119,14 @@ export default function BetaQueue({ source, refCode, gameHref }: { source: strin
         <button type="button" className="kh-beta-btn" onClick={signIn} style={{ width: "100%" }}>
           Sign in with Google to join the queue
         </button>
-        {newsBox}
-        <p className="kh-beta-note">Your place is kept on your account, so you can&apos;t lose it.</p>
-        <details>
-          <summary className="kh-beta-note" style={{ cursor: "pointer" }}>No Google account? Leave your email instead</summary>
-          <div style={{ marginTop: 10 }}><BetaSignup source={source} /></div>
-        </details>
+        {line ? <p className="kh-beta-line">{line}</p> : <>{newsBox}<p className="kh-beta-note">Your place is kept on your account, so you can&apos;t lose it.</p></>}
+        <div className={line ? "kh-beta-small" : undefined}>
+          {line && newsBox}
+          <details>
+            <summary className="kh-beta-note" style={{ cursor: "pointer" }}>{line ? "No Google account?" : "No Google account? Leave your email instead"}</summary>
+            <div style={{ marginTop: 10 }}><BetaSignup source={source} /></div>
+          </details>
+        </div>
       </div>
     );
   }

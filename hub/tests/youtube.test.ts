@@ -7,7 +7,7 @@ import { PIECE } from "../worker/engine/platforms/youtube";
 import { sentText } from "../shared/words";
 import type * as T from "../shared/types";
 import { harry, helper } from "./world";
-import { AT, closeStage, DAY, film, HOUR, MIN, most, said, SEC, shaOf, stage, STEP_CALLS, type Stage, type Trouble } from "./stage";
+import { AT, CALLS, closeStage, DAY, film, HOUR, MIN, most, said, SEC, shaOf, stage, STEP_CALLS, type Stage, type Trouble } from "./stage";
 
 let s: Stage; afterAll(closeStage);
 afterEach(() => { expect(s.leaks()).toEqual([]); expect(s.strayed()).toEqual([]); expect(s.google?.oops ?? []).toEqual([]); expect(most.step, most.where).toBeLessThanOrEqual(STEP_CALLS); expect(said.filter((x) => /too many calls/.test(x))).toEqual([]); });
@@ -48,6 +48,15 @@ describe("a post that goes out", () => {
     expect(v).toMatchObject({ channelId: KIB, snippet: { title: "Why Arsenal can't defend corners", description: "Watch the near post.\n\n#football #arsenal", tags: ["arsenal", "corner kicks"], categoryId: "17" }, status: { privacyStatus: "private", publishAt: AT, embeddable: true, publicStatsViewable: true, selfDeclaredMadeForKids: false, containsSyntheticMedia: false, license: "youtube" }, paid: false, notify: true, sha: shaOf(film(300_000, p.ver.files[0]!)) });
     expect(v!.cover.sha).toBe(p.cover!.sha); expect(p.t()).toMatchObject({ state: "ready", error: null }); expect(p.get().state).toBe("approved");
     await s.to(AT - 1); expect(s.went).toEqual([]); await s.to(AT + 2 * MIN); expect(publicly()).toEqual([[AT, "public", "timer"]]); expect(p.t()).toMatchObject({ state: "done", externalId: v!.id, link: `https://www.youtube.com/shorts/${v!.id}`, doneAt: AT, error: null, step: null }); expect(p.get().state).toBe("done"); expect(s.told()).toEqual([]);
+  });
+  it("ten Shorts a day for three days on one channel, all with their yes on the first morning: each at its own minute, once, with its own film, words and cover", async () => {
+    const a = await begin(), times = ["11:30", "12:30", "13:30", "15:00", "16:00", "17:00", "18:00", "19:00", "20:15", "21:30"], days = ["2026-12-28", "2026-12-29", "2026-12-30"], start = s.w.clock.now; most.run = 0;
+    const all = days.flatMap((day) => times.map((time) => ({ day, time }))).map((when, i) => ({ when, title: `Short number ${i + 1}`, p: s.post({ accounts: [a], title: `Short number ${i + 1}`, caption: `Words ${i + 1}`, when, cover: true }) })), at = (x: (typeof all)[number]) => Date.parse(`${x.when.day}T${x.when.time}:00Z`);
+    // Nothing goes to YouTube more than three hours before its time, so a change of mind the evening before touches nothing there.
+    await s.to(start + 5 * MIN); expect(mine().map((v) => v.snippet.title).sort()).toEqual(all.filter((x) => at(x) <= start + 5 * MIN + 3 * HOUR).map((x) => x.title).sort());
+    await s.to(at(all[29]!) + 10 * MIN); expect(s.went.map((x) => [x.title, x.at, x.to, x.by])).toEqual(all.map((x) => [x.title, at(x), "public", "timer"])); expect(mine().length).toBe(30);
+    for (const x of all) { const v = mine().find((y) => y.snippet.title === x.title)!; expect([v.sha, v.cover.sha, v.snippet.description.split("\n")[0]], x.title).toEqual([shaOf(film(300_000, x.p.ver.files[0]!)), x.p.cover!.sha, x.p.v.words!.caption]); expect(x.p.t(), x.title).toMatchObject({ state: "done", externalId: v.id, error: null }); }
+    expect(s.told()).toEqual([]); expect(most.run).toBeLessThanOrEqual(CALLS); expect(s.calls(/POST www\.googleapis\.com\/upload\/youtube\/v3\/videos/).length).toBe(30);
   });
   it("a long video gets the other kind of link, and its cover right away", async () => {
     const a = await begin(); s.how.google = { seconds: 540, width: 1920, height: 1080, processing: 20 * MIN }; const p = s.post({ accounts: [a], kind: "long", options: { ai: true, notify: false, category: "20" } }); await s.to(AT - 3 * HOUR + 2 * MIN); const [v] = mine(); expect(v!.cover.sha).toBe(p.cover!.sha); expect(v).toMatchObject({ status: { containsSyntheticMedia: true, publishAt: AT }, notify: false, snippet: { categoryId: "20" } });

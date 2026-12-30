@@ -5,6 +5,7 @@
  * out of either side for no extra download, and its numbers are read: the touches, when each boot is down, and where the
  * ball is, seen from where he stands, 30 times a second.
  */
+import { NEW_HEADS } from "./toon/newHeads";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { loadGltfCached } from "../three3d/perf";
@@ -165,7 +166,7 @@ export function skillBallAt(i: SkillInfo, t: number, out: [number, number, numbe
  * where the ball is drawn bigger than the clips were made with. Exact at each touch, eased between them and away after the last.
  */
 export function nudgeAt(i: SkillInfo, head: string | undefined, t: number, more = 0): [number, number] {
-  const own = head ? i.nudge[HEAD_FILE[head] ?? head] : undefined;
+  const own = head ? i.nudge[HEAD_FILE[NEW_HEADS[head]?.base ?? head] ?? head] : undefined;
   const v = i.touches.map((_, k): [number, number] => [(own?.[k]?.[0] ?? 0) + (i.away?.[k]?.[0] ?? 0) * more, (own?.[k]?.[1] ?? 0) + (i.away?.[k]?.[1] ?? 0) * more]);
   if (!v.length) return [0, 0];
   const ts = i.touches.map((q) => q[0]);

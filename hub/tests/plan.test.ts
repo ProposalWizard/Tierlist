@@ -1,7 +1,7 @@
 /** The plan: the rules behind the table, the board and the notebook, and the order things come in. */
 import { describe, expect, it } from "vitest";
 import type { VideoCard } from "../shared/types";
-import { alike, fits, fold, parts, rowOf, signOf, sorted, usual, type Want } from "../web/src/screens/plan/order";
+import { alike, fits, fold, MADE, parts, rowOf, signOf, sorted, usual, type Want } from "../web/src/screens/plan/order";
 import { claude, harry, mikey, viewer, world } from "./world";
 
 const HOUR = 3600_000, DAY = 24 * HOUR;
@@ -100,7 +100,7 @@ describe("finding and the notebook", () => {
 const TODAY = "2026-12-28", NOW = Date.parse("2026-12-28T10:00:00Z"), TZ = "Europe/London";
 let n = 0;
 const card = (title: string, o: Partial<VideoCard> = {}): VideoCard => ({
-  id: `v${++n}`, kind: "short", num: n, code: String(n).padStart(3, "0"), title, stage: "idea", who: null, hook: null, series: null, audience: null, note: null, planDate: null, planTime: null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null,
+  id: `v${++n}`, kind: "short", num: n, code: String(n).padStart(3, "0"), title, stage: "idea", who: null, hook: null, series: null, audience: null, note: null, planDate: null, planTime: null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, partOf: null,
   by: "u_harry", via: "site", at: NOW - DAY + n, changedAt: NOW, stageAt: NOW - DAY, archivedAt: null, poster: null, latest: null, approved: null, versions: 0, openNotes: 0, hasScript: false, examples: 0, nextPostAt: null, postState: null, postId: null, views: null, out: 0, outAt: null, ...o,
 });
 const row = (v: VideoCard) => rowOf(v, TZ, TODAY, NOW), NONE: Want = { q: "", stage: "", kind: "", who: "", hook: "", series: "", audience: "", from: "", to: "" };
@@ -147,8 +147,13 @@ describe("filters and signs", () => {
     expect([q("haaland mbappe"), q("QUIZ"), q(r.v.code), q("messi"), q("  ")]).toEqual([true, true, true, false, true]); expect(fits(r, { ...NONE, q: "messi" }, new Set([r.v.id]))).toBe(true); expect(fits(r, { ...NONE, q: "messi", stage: "posted" }, new Set([r.v.id]))).toBe(false);
     expect([q("", { who: "u_harry" }), q("", { who: "none" }), q("", { from: "2026-12-30", to: "2026-12-30" }), q("", { from: "2026-12-31" }), q("", { kind: "long" })]).toEqual([true, false, true, false, false]); expect(fits(row(card("x")), { ...NONE, to: "2027-01-01" })).toBe(false); expect(fits(row(card("x")), { ...NONE, who: "none" })).toBe(true);
   });
+  it("shows what is being made, and everything once somebody asks for more", () => {
+    const film = { id: "r1", n: 1, notes: 0, approved: false, at: NOW } as VideoCard["latest"], all = [card("idea"), card("script", { stage: "script" }), card("making", { stage: "making" }), card("a cut to look at", { stage: "review", latest: film }), card("at review with no film", { stage: "review" }), card("finished", { stage: "ready", latest: film }), card("finished, film elsewhere", { stage: "ready" }), card("scheduled", { stage: "scheduled", postState: "approved", nextPostAt: NOW + DAY, latest: film }), card("scheduled by hand", { stage: "scheduled" }), card("out", { stage: "posted", outAt: NOW - DAY })].map(row);
+    const names = (x: Partial<Want>) => all.filter((r) => fits(r, { ...NONE, ...x })).map((r) => r.v.title);
+    expect(names({ stage: MADE })).toEqual(["idea", "script", "making", "scheduled by hand"]); expect(names({})).toHaveLength(all.length); expect(names({ stage: "ready" })).toEqual(["finished", "finished, film elsewhere"]); expect(names({ stage: "review" })).toEqual(["a cut to look at", "at review with no film"]);
+  });
   it("says the one thing worth knowing", () => {
-    const v3 = { id: "r3", n: 3, at: 1, by: "u_harry", approved: false, seconds: 30 };
+    const v3 = { id: "r3", n: 3, at: 1, by: "u_harry", approved: false, seconds: 30, notes: 0 };
     expect(signOf(card("a"))).toBeNull(); expect(signOf(card("a", { latest: v3 }))).toEqual({ text: "v3 to review", tone: "warn" }); expect(signOf(card("a", { latest: { ...v3, approved: true }, approved: { id: "r3", n: 3 } }))).toEqual({ text: "v3 approved", tone: "good" });
     expect(signOf(card("a", { postState: "failed", latest: v3 }))!.tone).toBe("bad"); expect(signOf(card("a", { postState: "draft", latest: v3 }))!.text).toBe("Needs a yes"); expect(signOf(card("a", { stage: "posted", views: 12400, latest: v3 }))).toEqual({ text: "12K views" });
   });

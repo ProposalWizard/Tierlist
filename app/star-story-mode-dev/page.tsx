@@ -10,6 +10,8 @@
  *   &auto=1                                   plays itself (answers after a second, every chance goes in)
  *   &pick=chips:tell,pen2:no                  which answers auto gives (the first one for the rest)
  *   ?page=chapters|endings|found|end          a page with a made-up save
+ *   ?page=map&n=4                            the map, with a made-up story played up to chapter 4 (0 = finished)
+ *   ?ch=3&map=1                              a chapter with the map between its stretches
  *   ?page=card&match=firsthalf&to=3-0        the score cards, one after the other (to: the way back, the number turns)
  *   ?page=sound                               every sound, and scenes heard as they play
  *   &bare=1                                   no eye (pictures)
@@ -26,7 +28,8 @@ import CastPage from "@/components/star/storyMode/CastPage";
 import SoundPage from "@/components/star/storyMode/SoundPage";
 import StoryMode, { HALF_EACH } from "@/components/star/storyMode/StoryMode";
 import type { FlagValue, StoryState } from "@/lib/star/storyMode/types";
-import { startStory } from "@/lib/star/storyMode/run";
+import { answer, nextChapter, played, startStory, step } from "@/lib/star/storyMode/run";
+import { keepStars } from "@/lib/star/storyMode/levels";
 import { emptySave, type StorySave, type StoryStore } from "@/lib/star/storyMode/save";
 import type { StoryPlayer } from "@/components/star/storyMode/player";
 
@@ -52,6 +55,20 @@ const madeUp = (upto: number, endings: string[]): StorySave => {
   return { ...s, now: endings.length ? null : s.starts[upto], half: endings.length ? { ...startStory(HALF_EACH, 8), scene: "nine", flags: { marvClub: "city" } } : null, endings };
 };
 
+/** A story played up to chapter `n` with a fixed dice: some chances go in, some do not. 0 = to an ending. */
+const playedTo = (n: number): StorySave => {
+  let s = emptySave(), st: StoryState = startStory(HALF_EACH, 1), k = 0;
+  s.starts[1] = st;
+  for (let i = 0; i < 6000 && (!n || st.chapter < n); i++) {
+    const r = step(HALF_EACH, st), b = r.beat; st = r.st;
+    if (b.kind === "choice") st = answer(HALF_EACH, st, b.options[0].id).st;
+    else if (b.kind === "play") st = played(HALF_EACH, st, Object.fromEntries(b.match.moments.map((m) => [m.id, k++ % 4 !== 2])));
+    else if (b.kind === "chapter-end") { const nx = nextChapter(HALF_EACH, st); if (!nx) break; st = nx; s.starts[nx.chapter] = nx; }
+    else if (b.kind === "ending") { s = { ...s, endings: [b.id] }; break; }
+  }
+  return keepStars(HALF_EACH, { ...s, now: n ? st : null }, st.flags);
+};
+
 function Inner() {
   const q = useSearchParams();
   const scene = q.get("scene"), ch = q.get("ch"), play = q.get("play") === "1", page = q.get("page"), bare = q.get("bare") === "1";
@@ -60,7 +77,7 @@ function Inner() {
   const goals = q.get("goals") !== "0";
   const auto = useMemo(() => (q.get("auto") === "1" ? { pick: (id: string, o: { id: string }[]) => (o.find((x) => x.id === picks[id]) ?? o[0]).id, match: (m: { moments: { id: string }[] }) => Object.fromEntries(m.moments.map((x) => [x.id, goals])) } : null), [q, picks, goals]);
   const fast = useMemo(() => (q.get("film") === "1" ? { lines: false, silence: (seconds: number) => new Promise<void>((ok) => { (window as unknown as { __shutter?: unknown }).__shutter = { seconds, done: () => { (window as unknown as { __shutter?: unknown }).__shutter = null; ok(); } }; }) } : null), [q]);
-  const store = useMemo(() => (play ? undefined : memory(page === "chapters" ? madeUp(4, []) : page ? madeUp(8, q.get("ends")?.split(",").filter(Boolean) ?? ["each"]) : undefined)), [play, page, q]);
+  const store = useMemo(() => (play ? undefined : memory(page === "map" ? playedTo(Number(q.get("n") ?? 4)) : page === "chapters" ? madeUp(4, []) : page ? madeUp(8, q.get("ends")?.split(",").filter(Boolean) ?? ["each"]) : undefined)), [play, page, q]);
   const [out, setOut] = useState(false);
   const [, tick] = useState(0);
 
@@ -76,7 +93,7 @@ function Inner() {
   if (!out && (from || play || page)) {
     return (
       <>
-        <StoryMode key={q.toString()} from={from} store={store} auto={auto} fast={fast} flat={q.get("flat") === "1"} noMatch={!!fast && q.get("kick") !== "1"} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
+        <StoryMode key={q.toString()} from={from} store={store} auto={auto} fast={fast} flat={q.get("flat") === "1"} noMatch={!!fast && q.get("kick") !== "1"} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} map={from ? q.get("map") === "1" : undefined} openAt={page as "chapters" | "endings" | "found" | "end" | "map" | undefined} />
         {!bare && <PageGuide page="/star-story-mode-dev" corner="bottom-left" />}
       </>
     );
@@ -91,6 +108,7 @@ function Inner() {
             <Btn onClick={() => go("?ch=1")}>From the start (not saved)</Btn>
             <Btn onClick={() => go("?ch=1&auto=1")}>Plays itself</Btn>
             <Btn onClick={() => go("?page=chapters")}>The chapters page</Btn>
+            <Btn onClick={() => go("?page=map&n=4")}>The map</Btn>
             <Btn onClick={() => go("?page=endings&ends=each,telly")}>The endings page</Btn>
             <Btn onClick={() => go("?page=card")}>The score cards</Btn>
             <Btn onClick={() => go("?page=sound")}>The sounds</Btn>
