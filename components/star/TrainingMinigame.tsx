@@ -1,4 +1,5 @@
 "use client";
+import { AIR_CONTROL_INFO } from "@/lib/star/airControl";
 import { markDrillFreeKick } from "@/lib/star/kindRules";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState, Skills } from "@/lib/star/types";
@@ -621,7 +622,7 @@ function StrikeDrill({
   // Your Aerial rides on the kick skills, so the strike screen can show your jump.
   const kickSkills = useMemo(() => ({ power: skills.power, technique: skills.technique, aerial: skills.aerial }), [skills.power, skills.technique, skills.aerial]);
   const instruction = kind === "aerial"
-    ? "Header: hold to jump, slide to aim, let go on the green. Volley: drag back to aim, let go as the ring closes."
+    ? parentFrame?.strike3d && parentFrame.hide2D ? AIR_CONTROL_INFO.eyes.how + ". Its left side sends it right." : "Header: hold to jump, slide to aim, let go on the green. Volley: drag back to aim, let go as the ring closes."
     : kind === "technique"
     ? "Drag back to aim and set power. Pick a spot on the ball to bend it through the cones."
     : kind === "freeKick"

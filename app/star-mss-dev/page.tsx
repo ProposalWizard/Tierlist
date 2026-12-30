@@ -27,7 +27,9 @@ import { setActiveFoot } from "@/lib/star/kickFoot";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
-import { mssKickBall, setMssFlags } from "@/lib/star/style3d/mss/flags";
+import { kick2d, mssKickBall, setMssFlags } from "@/lib/star/style3d/mss/flags";
+import { setTestBall } from "@/lib/star/style3d/ballTypes";
+import { setTestAirControl } from "@/lib/star/airControl";
 import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } from "@/lib/star/matchView3d";
 
 const copy = (sc: Scenario): Scenario => JSON.parse(JSON.stringify(sc));
@@ -54,6 +56,19 @@ export default function MssDev() {
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
   // ?foot=left: kick with the left (a career uses the foot on the profile)
   useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);
+  // ?kick2d=1: the 2D match with the real kick screen (lib/star/kick2d.ts)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("kick2d") !== "1") return;
+    kick2d.on = true; setMatchView3d("off");
+    return () => { kick2d.on = false; };
+  }, []);
+  // ?ball=cross (ballTypes.ts), &side=left, &level=0 (bottom of the ladder) to 1 (top): a ball that comes to you, hit from your own eyes. Play it on Volley or Header.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search), id = q.get("ball");
+    if (!id) return;
+    setTestBall(id, q.get("side") === "left" ? -1 : 1, Number(q.get("level") ?? 0)); setTestAirControl("eyes");
+    return () => { setTestBall(null); setTestAirControl(null); };
+  }, []);
   // ?vision=99: how far you can turn your head on the kick screen
   useEffect(() => { const v = Number(new URLSearchParams(window.location.search).get("vision")); mssKickBall.vision = v > 0 ? v : null; return () => { mssKickBall.vision = null; }; }, []);
   const [trail, setTrail] = useState(true);
@@ -87,7 +102,7 @@ export default function MssDev() {
   // 3D on while here, the phone's own choice back after.
   useEffect(() => {
     const had = matchView3dStored(), prev = matchView3d();
-    setMatchView3d("on");
+    setMatchView3d(kick2d.on ? "off" : "on");
     return () => {
       setMatchView3d(prev);
       if (!had) { try { localStorage.removeItem(MATCH_VIEW_3D_KEY); } catch { /* private window */ } }

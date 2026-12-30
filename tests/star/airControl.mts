@@ -3,7 +3,7 @@
  * and its camera in the game (lib/star/airLive.ts).
  *   npx tsx tests/star/airControl.mts
  */
-import { GAME_AIR_CONTROL, airControlMode, airStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
+import { EYES_WINDOW_K, GAME_AIR_CONTROL, airControlMode, airControlOn, airStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
 import { AIR_MIN_SEEN_S, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn } from "../../lib/star/airLive";
 import { airContactRead } from "../../lib/star/airborneChance";
 import { CX, GOAL_W } from "../../lib/star/pitch";
@@ -17,6 +17,9 @@ check(airControlMode("volley") === "ghost", "a volley in the game: the landing r
 check(airControlMode("one_on_one") === "screen", "no other kind of chance is touched");
 setTestAirControl("swipe"); check(airControlMode("header") === "swipe" && airControlMode("corner") === "screen", "the test page can set another");
 setTestAirControl(null); check(airControlMode("header") === "beat", "…and clearing it puts the game's back");
+check(airControlOn("header", true) === "eyes" && airControlOn("volley", true) === "eyes" && airControlOn("one_on_one", true) === "screen", "on the 3D pitch a header and a volley are hit from your own eyes (RUL-3D-027), nothing else is");
+check(airControlOn("header", false) === "beat" && airControlOn("volley", false) === "ghost", "without the 3D pitch: the game's way, as before");
+check(EYES_WINDOW_K.header === 1 && EYES_WINDOW_K.volley === 1, "your own eyes: the ring's window is as long as the old control's");
 check(tooSoon(-0.6, 60, "header") && !tooSoon(-0.3, 60, "header") && !tooSoon(0.6, 60, "header"), "let go far too soon does not count; early and late do");
 
 // The cross and its camera (airLive.ts).

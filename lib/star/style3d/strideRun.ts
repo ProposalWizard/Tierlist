@@ -12,6 +12,7 @@
  */
 import type * as THREE_NS from "three";
 import type { Person3D } from "../people3d";
+import { FULL_THIGHS } from "../three3d/stride";
 
 type T3 = typeof THREE_NS;
 type V3 = THREE_NS.Vector3;
@@ -52,8 +53,8 @@ export const GAITS: Record<string, Gait> = {
     lean: 30, hipTurn: 10, chestTurn: 18, arm: [38, -66], elbow: [96, 92], out: 13,
   },
 };
-/** The knee passing the other one swings out this far, so thick legs clear each other; and how close together the boots land (m either side). */
-const PASS = 6.5, TRACK = 0.075;
+/** The knee passing the other one swings out this far, so thick legs clear each other (PASS_FULL: the bodies with fuller thighs, three3d/stride.ts); and how close together the boots land (m either side). */
+const PASS = 6.5, PASS_FULL = 8, TRACK = 0.075;
 const FPS = 60, D = Math.PI / 180;
 export const isOwnRun = (name: string): boolean => name in GAITS;
 
@@ -87,7 +88,7 @@ export const runFacts = (name: string): RunInfo | null => (GAITS[name] ? (facts[
 /** From his hips up (this skeleton counts them downwards). */
 const SPINE = ["Spine02", "Spine01", "Spine"];
 /** One gait on this body. `rest`: every bone's own place and turn before anything moves him. The body must stand at the middle, unturned, every scale 1 (addRunClips sees to it). */
-export function runClip(T: T3, inner: THREE_NS.Object3D, bones: Record<string, THREE_NS.Object3D>, rest: Map<THREE_NS.Object3D, [V3, Q]>, name: string): { clip: THREE_NS.AnimationClip; info: RunInfo } | null {
+export function runClip(T: T3, inner: THREE_NS.Object3D, bones: Record<string, THREE_NS.Object3D>, rest: Map<THREE_NS.Object3D, [V3, Q]>, name: string, pass = PASS): { clip: THREE_NS.AnimationClip; info: RunInfo } | null {
   const g = GAITS[name];
   if (!g || !bones.Hips?.parent) return null;
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
@@ -141,7 +142,7 @@ export function runClip(T: T3, inner: THREE_NS.Object3D, bones: Record<string, T
   for (const f of FEET) {
     const on = [0, 0.25, 0.5, 0.75, 1].map((w) => [w * g.down, ...stand(f, w)]);
     const off = on[4][3], in_ = on[0][3];
-    const air = g.air.map(([a, th, kn, toe]) => [g.down + a * (1 - g.down), th, kn, off + (in_ - off) * a + S[f].s * PASS * Math.sin(Math.PI * Math.min(1, a * 1.15)) , toe]);
+    const air = g.air.map(([a, th, kn, toe]) => [g.down + a * (1 - g.down), th, kn, off + (in_ - off) * a + S[f].s * pass * Math.sin(Math.PI * Math.min(1, a * 1.15)) , toe]);
     curves[f] = [1, 2, 3, 4].map((i) => loopCurve([...on, ...air].map((r) => [r[0], r[i]] as [number, number])));
   }
   const arms = {} as Record<Foot, { up: V3; fore: V3; h: V3 }>;
@@ -205,7 +206,7 @@ export function addRunClips(T: T3, p: Person3D, key: string): void {
     // his body is drawn wider or taller than its bones: the run is worked out on the bones, and stretches with him
     const wide = inner.scale.clone(); inner.scale.setScalar(1); inner.updateMatrixWorld(true);
     set = {};
-    for (const n of Object.keys(GAITS)) { const r = runClip(T, inner, p.bones, p.rest, n); if (r) set[n] = r; }
+    for (const n of Object.keys(GAITS)) { const r = runClip(T, inner, p.bones, p.rest, n, FULL_THIGHS.has(key.split("|")[1]) ? PASS_FULL : PASS); if (r) set[n] = r; }
     inner.scale.copy(wide);
     p.root.position.copy(at); p.root.quaternion.copy(ro); p.root.scale.copy(sc); par?.add(p.root); p.root.updateMatrixWorld(true);
     made.set(key, set);

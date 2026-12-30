@@ -26,6 +26,7 @@ import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, poseFingers, fingersDeg, mixFingers, toonHeadsFor, type Person3D, type PeopleBody, type PlayerModel, type FingerPose } from "./people3d";
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, rotateBoneWorld, type HandAxes } from "./signing3dRig";
+import { gentleRenderer } from "./three3d/gentleContext";
 import { rememberGpu, loadGltfCached } from "./three3d/perf";
 import { startArea3d } from "./houseLook/startArea3d";
 import { ovationMoves } from "./ovationMoves";
@@ -105,7 +106,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   const prof = TIER_PROFILES[tier];
 
   // ── Renderer ──
-  const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+  const renderer = gentleRenderer(T, { antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
   const canvas = renderer.domElement;
   canvas.style.display = "block";

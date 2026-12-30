@@ -574,7 +574,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       if (rt) { renderer.toneMapping = T.NoToneMapping; renderer.setRenderTarget(rt); }
       let job: Promise<unknown> = Promise.resolve();
       // the variant is picked now, from the target set; only the waiting is async (three3d/safeCompile.ts)
-      try { job = safeCompileAsync(renderer, sc, camera); } catch { /* built on first use */ }
+      try { job = safeCompileAsync(renderer, sc, camera, undefined, T); } catch { /* built on first use */ }
       renderer.setRenderTarget(prevT); renderer.toneMapping = tm;
       await Promise.race([job.catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
     },

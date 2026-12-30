@@ -60,7 +60,7 @@ function Bare({ set, replace, from }: { set: SampleSet; replace: boolean; from: 
   const saves = useMemo(() => s.saves(), [s, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const bump = () => setN((v) => v + 1);
   const [menu, setMenu] = useState(from === "menu");
-  if (menu) { const no = () => {}; return <CareerMenu look="you" forceIn career={s.careers.get(1) ?? null} saves={sampleMenuSaves("premier")} activeSlot={1} onCareers={() => setMenu(false)} onContinue={no} onNewGameInSlot={no} onSettings={no} />; }
+  if (menu) { const no = () => {}; return <CareerMenu forceIn career={s.careers.get(1) ?? null} saves={sampleMenuSaves("premier")} activeSlot={1} onCareers={() => setMenu(false)} onContinue={no} onNewGameInSlot={no} onSettings={no} />; }
   if (on) return <Playing words={on} career={s.careers.get(slot)} onBack={() => setOn(null)} />;
   const name = (slot: number) => { const c = s.careers.get(slot); return c ? `${c.player.firstName} ${c.player.lastName}` : "New career"; };
   return (

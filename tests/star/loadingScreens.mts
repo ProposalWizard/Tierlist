@@ -203,7 +203,9 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(upFor(0, I.skipAfter) >= 2000, `shortest intro ${upFor(0, I.skipAfter)} ms`);
   const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
   // the crest went with the old trophy pictures (28 Dec 2026, card B2): every opening now has its own cup and a title that lands
-  check(/<LiftMotion /.test(boot) && /<RoarMotion /.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (the picture, skip hint, last beat)");
+  check(/<LiftMotion /.test(boot) && /<RoarMotion /.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (the picture, last beat)");
+  // Harry, 30 Dec 2026 (card B4): "doesnt need click to skip as well as click to start"
+  check(!/>[^<]*\bskip\b[^<]*</i.test(boot) && !/intro-skip/.test(boot + fs.readFileSync(path.join(root, "components/star/loading/curtain.css"), "utf8")) && !/\b(tap|click) to skip\b/i.test(fs.readFileSync(path.join(root, "components/star/loading/TrophyMotion.tsx"), "utf8")), "no opening shows a skip prompt");
   check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
 }
 
@@ -301,7 +303,7 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(!/app-icon-master/.test(boot + css), "the master icon is never shipped");
   check(!/import[^\n]*\.webp/.test(boot), "no picture imported into the JS");
   // the same clock as the trophy lift: holds >= 2.8 s, skip after 1 s, never a blink (it is the one intro clock)
-  check(/data-v="boot-icon-motion"/.test(boot) && /lc-intro-skip/.test(boot), "it plays inside the one opening (the intro clock, the skip hint)");
+  check(/data-v="boot-icon-motion"/.test(boot) && /stage === "finale"/.test(boot), "it plays inside the one opening (the intro clock)");
   let on = 0; for (let t = 0; t < 10_000; t += 5) if (introStage({ readyAt: 0, skippedAt: null }, t) !== "gone") on += 5;
   check(on >= I.minHold + I.fade, `icon intro up ${on} ms`);
   // light: a dark frame until both pictures are decoded, then the lights come up (never a pop, never a blink)

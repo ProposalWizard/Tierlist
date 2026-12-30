@@ -25,7 +25,7 @@ import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import { nextFixtureFor } from "@/lib/star/competitions";
 import { kitsOf } from "@/lib/star/kits";
 import type { StarPlayer } from "@/lib/star/types";
-import MainMenu from "@/components/star/menu/MainMenu";
+import CareerMenu from "@/components/star/menu/career/CareerMenu";
 import SignInScreen from "@/components/star/menu/SignInScreen";
 import GuestPlayButton from "@/components/guest/GuestPlayButton";
 import CareerWait from "@/components/star/loading/CareerWait";
@@ -80,7 +80,7 @@ function LoadingDev() {
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
     if (q.get("signin")) return <SignInOnly place={q.get("place")} guest={q.get("guest") === "1"} apple={q.get("apple") === "1"} />;
     if (q.get("openings")) return <OpeningsOnly />;
-    if (q.get("menu")) return <MenuOnly wait={Number(q.get("wait")) || 0} id={q.get("menu") as SampleMenuCareer} silhouette={q.get("nosave") === "silhouette"} />;
+    if (q.get("menu")) return <MenuOnly wait={Number(q.get("wait")) || 0} id={q.get("menu") as SampleMenuCareer} />;
     if (section === "first-load") return <BootOnly id={v === "auto" ? undefined : v} film={q.get("film") === "1"} />;
     return <>
       <div style={{ position: "fixed", inset: 0, background: "#0b1220" }} />
@@ -181,19 +181,18 @@ function OpeningsOnly() {
 }
 
 /**
- * The main menu (components/star/menu/MainMenu.tsx) for a made-up career (lib/star/menu/sampleCareers.ts),
+ * The main menu (components/star/menu/career/CareerMenu.tsx) for a made-up career (lib/star/menu/sampleCareers.ts),
  * full screen. Every button works but goes nowhere (nothing is saved); the careers page Load
- * opens is on /star-careers-dev. Your player beside
- * the plinth (MenuPlayer.tsx): &menu3d=0 shows the drawn fallback; with no save, &nosave=silhouette the silhouette.
+ * opens is on /star-careers-dev. Every step of a career and the other layouts: /star-menu-dev.
  */
-function MenuOnly({ id, silhouette, wait }: { id: SampleMenuCareer; silhouette?: boolean; wait: number }) {
+function MenuOnly({ id, wait }: { id: SampleMenuCareer; wait: number }) {
   const career = useMemo(() => sampleMenuCareer(id), [id]);
   const saves = useMemo(() => sampleMenuSaves(id), [id]);
   const [note, setNote] = useState<string | null>(null);
   const say = (w: string) => () => { setNote(w); window.setTimeout(() => setNote(null), 1600); };
   return (
     <>
-      <MainMenu
+      <CareerMenu
         career={career}
         saves={saves}
         activeSlot={1}
@@ -211,7 +210,6 @@ function MenuOnly({ id, silhouette, wait }: { id: SampleMenuCareer; silhouette?:
         onStory={say("Story mode")}
         onHallOfFame={say("Hall of Fame")}
         hallCount={id === "legend" ? 1 : 0}
-        noSave={silhouette ? "silhouette" : undefined}
       />
       <CareerWait />
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
