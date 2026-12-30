@@ -9,6 +9,11 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 - Long: Tifo by The Athletic (https://www.youtube.com/@Tifo/videos, Harry 8 Dec) for the look and scripting; our own v31 Cunha long (https://www.youtube.com/watch?v=clzG5u1xcMA) is now the formula (RUL-KIB-013).
 - Voice and text: https://www.youtube.com/watch?v=xCXGhvPdXYc (Harry 7 Dec: "I like the text and voice here alot").
 
+## Latest
+- 30 Dec 2026 · CRITICISM · *"horrible captions, horrible"* · v86 Pochettino long: big all-capital Anton words, 3 or 4 at a time, the spoken word popping in yellow. Never use that style on a long video again. Four calm options shown instead (clean, dark glass, two weights, TV strap).
+- 30 Dec 2026 · PRAISE · *"3 is good"* · the caption style for long videos now: a short phrase at a time, Montserrat, light with names, numbers and key words in extra bold, white, soft shadow, no box, no colour. Tool: `docs/marketing/videos/v86-poch-turnaround/long/cap86.py`.
+- 30 Dec 2026 · REQUEST · *"I'd also like more real images that are combined in"* · v86: a real photo for every game, real cut-outs standing in the 3D ground.
+
 ## Score so far
 - Cunha (v31): short 40k TikTok; long 225,784 views, 6.2% click rate, 1:29 of 3:40 watched. The proven one.
 - Raphinha (v32): click rate 2.9% then 1.8%. "a failed attempt".

@@ -133,6 +133,7 @@ def s_ten(u, c):
     t0 = c.w("dorgu") - .1; t1 = c.w("half") + .1; per = (t1 - t0) / 5; q = (u - t0) / per; n = int(np.clip((u - t0) / (t1 - t0) * 10 + 1, 0, 10)) if u > t0 else 0; a, b = np.array([-32.0, -14.0]), np.array([-24.0, -3.0]); fr = q % 1 if 0 < q < 5 else 0
     p = a + (b - a) * (min(1, fr / .5) if fr < .5 else 1 - (fr - .5) / .5); men = [(idle(*a, -50, u), "adorgu", "d"), (idle(*b, 140, u, 2), "abr", "b"), (idle(-20.0, -7.5, 150, u, 3), "ars", "x")]
     C = cm(u, c.D, ((-38, 6.2, 3.6), (-27.5, .4, -8.4), 1180), ((-37, 5.4, 2.8), (-27.5, .5, -8.4), 1220), cy=560, z=1.2); im = pic("dusk", C, men, balls=[((p[0], .11, p[1]), (0, 0, -30 * u))], t=u, ap=0.8, under=rings([a, b])); ln(im, C, curve(a + (b - a) * .12, a + (b - a) * .88), YEL, 7, 1); tag(im, C, "d", "DORGU"); tag(im, C, "b", "BRUNO")
+    _count(im, u, n)
     if n: big(im, str(n), W / 2, 270, 190, YEL, "n"); label(im, "PASSES, DORGU TO BRUNO", W / 2, 405, size=30, bg=(14, 17, 22), fg=WHITE, name="pl")
     at(im, u, c.w("no"), "MOST OF ANY PAIR", W / 2, 480, 42, KT.CREAM, name="mp"); src(im, "Opta, second half, 20 Dec 2026"); return im
 def s_nine(u, c):
@@ -143,6 +144,7 @@ def s_nine(u, c):
         if q <= 0: continue
         land += 1; a = (-20 - 4 * r.random(), .11, -9 + 2.2 * i); b = (.5, .4 + 1.6 * ((i * .37) % 1), -3.2 + .8 * i); balls.append((fly(a, b, min(1, q), .5), (0, 0, -20 * u)))
     C = cm(u, c.D, ((-25.5, 3.4, 0), (0, 1.5, 0), 1080), ((-23.5, 3.0, 0), (0, 1.5, 0), 1120), cy=600, z=1.05); im = pic("dusk", C, [(A.keeper(u, 9, 0), "kgreen", "k")], balls=balls, t=u, ap=0.0)
+    _count(im, u, land)
     if land: big(im, str(land), 380, 360, 240, YEL, "n9"); label(im, "UNITED SHOTS", 380, 520, size=36, bg=BLU, fg=WHITE, name="us")
     if u > c.w("arsenal") - .1: big(im, "2", 1540, 360, 240, WHITE, "n2"); label(im, "ARSENAL SHOTS", 1540, 520, size=36, bg=RED, fg=WHITE, name="as")
     kicker(im, "SECOND HALF ONLY", u); src(im, "Opta, 20 Dec 2026"); return im
@@ -254,6 +256,8 @@ def s_end(u, c):
 
 # ================= v2: every game, real photos, no subtitles (Harry, 30 Dec: "analysing all games and adding a sunderland bit ... more real images that are combined in")
 import os, functools
+_SHOT0 = F.shot
+def _count(im, u, n, *a, **k): return None                       # the sound track ticks when this number changes
 PH = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/v86-poch-turnaround/photos") + "/"
 @functools.lru_cache(16)
 def _ph(n):
@@ -263,6 +267,7 @@ def _shade(low):
     y = np.arange(H) / H; v = 1 - .62 * np.clip((.36 - y) / .36, 0, 1) - (.66 * np.clip((y - .62) / .25, 0, 1) if low else 0); return v[:, None, None].astype(np.float32)
 def photo(n, u, D, fx=.5, fy=.5, z0=1.0, z1=1.1, credit="", low=True):
     """A real picture, full frame, with a slow push."""
+    if F.shot is not _SHOT0: return Image.new("RGBA", (W, H))            # the sound cue scan only needs the words
     m = _ph(n); k = z0 + (z1 - z0) * min(1.0, u / max(.1, D)); w, h = 2208 / 1.15 / k, 1242 / 1.15 / k; x, y = (m.width - w) * fx, (m.height - h) * fy
     im = m.transform((W, H), Image.AFFINE, (w / W, 0, x, 0, h / H, y), Image.BICUBIC); im = Image.fromarray((np.asarray(im, np.float32) * _shade(low)).clip(0, 255).astype(np.uint8)).convert("RGBA")
     if credit: ImageDraw.Draw(im).text((SAFE[2] - 10, 170), "Photo: " + credit, font=PX(20), fill=(235, 235, 235), anchor="ra", stroke_width=2, stroke_fill=(14, 17, 22))
@@ -274,6 +279,7 @@ def goalclock(im, u, us, them, half2, hot=False, y=CY):
     d = ImageDraw.Draw(im); d.rectangle([CX0 + 6, y + 6, CX1 + 6, y + 22], fill=(14, 17, 22)); d.rectangle([CX0, y, CX1, y + 16], fill=KT.CREAM); reg("label:clock", (CX0, y - 70, CX1, y + 70))
     if hot: d.rectangle([cx(46.4), y - 6, cx(53.6), y + 22], fill=YEL)
     d.rectangle([cx(45) - 3, y - 22, cx(45) + 3, y + 38], fill=WHITE); d.text((cx(45), y + 60), "HT", font=PX(26), fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(14, 17, 22))
+    _count(im, u, sum(u >= (.25 + .12 * i if m <= 45.9 else half2 + .12 * i) for i, (m, _) in enumerate(sorted([(m, 1) for m in us] + [(m, 0) for m in them]))))
     n = 0; lv = {}; last = {0: -9, 1: -9}
     for m, mine in sorted([(m, 1) for m in us] + [(m, 0) for m in them]): lv[(m, mine)] = (lv[(last[mine], mine)] + 1) % 3 if m - last[mine] < 3.6 else 0; last[mine] = m
     for m, mine in sorted([(m, 1) for m in us] + [(m, 0) for m in them]):
@@ -314,7 +320,7 @@ def _cut(n, h):
     m = Image.open(PH + n).convert("RGBA"); m = m.crop(m.split()[3].point(lambda a: 255 if a > 40 else 0).getbbox()); return m.resize((int(m.width * h / m.height), h), Image.LANCZOS)
 def stand(im, n, u, x, h, t=0.0, side=1, drift=14):
     """A real cut-out, standing in the 3D ground: slides in, then drifts; a soft shadow behind him."""
-    if u < t: return
+    if u < t or F.shot is not _SHOT0: return
     from PIL import ImageFilter
     m = _cut(n, h); k = eout(min(1, (u - t) / .4)); X = int(x - m.width / 2 + side * (1 - k) * 700 - side * drift * min(1, (u - t) / 5)); sh = Image.new("L", (W // 4, H // 4), 0); a4 = m.split()[3].resize((m.width // 4, h // 4)); sh.paste(a4, ((X + 26) // 4, (H - h + 22) // 4)); sh = sh.filter(ImageFilter.GaussianBlur(7)).resize((W, H)).point(lambda v: int(v * .6)); im.paste((6, 8, 12, 255), (0, 0), sh); im.paste(m, (X, H - h + 6), m)
 def ground(place, u, D, e=((-58, 2.4, 14), (-40, 4.4, -20), 1000), g=((-55, 2.2, 12), (-40, 4.4, -20), 1040)): return pic(place, cm(u, D, e, g, cy=560, z=1), [], t=u, ap=.9)
