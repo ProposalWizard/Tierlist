@@ -111,7 +111,7 @@ function mine(c){const L=rs(c),st=stat(c);if(!L.length)return '';const old=L.sli
   return el('section',{class:'mine'},el('div',{class:'mhead'},el('h3',{},'Your last note, and what I did'),el('span',{class:'chip '+st[0]},st[1])),
    fresh(c)?el('p',{},'You have written something new since then. It is in the box at the bottom, and I have not read it yet.'):null,round(last(c)),
    old.length?el('details',{},el('summary',{},old.length+(old.length>1?' earlier notes':' earlier note')),...old.map(round)):null,
-   c.reply?el('details',{},el('summary',{},'More detail'),...c.reply.text.split('\n').map(t=>el('p',{},t))):null)}
+   c.reply?el('details',c.reply.open?{open:''}:{},el('summary',{},c.reply.open?'My answer':'More detail'),...c.reply.text.split('\n').map(t=>el('p',{},t))):null)}
 function item(){const c=C[cur],a=live(c),g=G.find(x=>x.k===c.id[0]);
   const opt=(t,rec)=>el('button',{class:'opt','aria-pressed':String(a.pick===t),onclick:()=>{const off=live(c).pick===t;save(c.id,{pick:off?'':t});document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(!off&&b.dataset.t===t)))},'data-t':t},rec&&el('small',{},'Suggested'),t);
   const ta=el('textarea',{placeholder:DONE(c)?'What should change?':'Anything to change or add'});ta.value=a.note||'';let tm;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(c.id,{note:ta.value.trim()}),700)});ta.addEventListener('blur',()=>{clearTimeout(tm);if(ta.value.trim()!==(live(c).note||''))save(c.id,{note:ta.value.trim()})});

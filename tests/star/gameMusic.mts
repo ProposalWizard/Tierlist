@@ -8,6 +8,8 @@
  *  5. A bed is not swapped more often than MIN_BED_S (except dribble / final boss).
  *  6. Every track has a file, and every loop's length is sane.
  *  7. A match is quieter than the menus.
+ *  0. PARKED (Harry, 30 Dec 2026: "for now no music"): silent for everyone, nobody is offered it, nothing is lost. The
+ *     rest of this file switches it back on and tests the music itself.
  *  9. Which screen of the career is which moment. 10. The opening hands over to the main theme.
  */
 import { existsSync } from "node:fs";
@@ -23,6 +25,40 @@ const store = new Map<string, string>();
 const M = await import("../../lib/star/gameMusic.ts");
 let fails = 0;
 const check = (ok: boolean, msg: string) => { if (!ok) { fails++; console.log("FAIL", msg); } };
+
+// the game keeps the first audio output it is given, so 0 and 10 share this pretend one
+const pretend: Record<string, unknown> = { state: "running" };
+
+// 0
+{
+  const { readFileSync } = await import("node:fs");
+  const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+  check(M.MUSIC_IN_GAME === false && !M.musicInGame(), "music is out of the game until Harry says so");
+  // a device that had switched it on, in a pretend browser that would play it
+  const g = globalThis as unknown as Record<string, unknown>, fetched: string[] = []; let started = 0;
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
+  const node = () => ({ connect() {}, gain: param(), start() { started++; }, stop() {}, buffer: null });
+  const had = { window: g.window, fetch: g.fetch };
+  g.window = Object.assign(globalThis, { __kibAudio: Object.assign(pretend, { currentTime: 0, destination: {}, createGain: node, createBufferSource: node, decodeAudioData: async () => ({ duration: 60 }) }), AudioContext: class {}, addEventListener() {}, removeEventListener() {} });
+  g.fetch = async (u: string) => { fetched.push(u); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; };
+  const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+  M.setGameMusicOn(true);
+  M.setMusicScene("test", { kind: "trophy" }); M.playTurningPoint(); M.preloadMusic(["24-golden-ball"]);
+  await settle();
+  check(started === 0 && fetched.length === 0, `parked: nothing plays and nothing is fetched, even with it switched on (${fetched})`);
+  check(M.gameMusicOn() && store.get(M.MUSIC_KEY) === "on", "what the device chose is kept");
+  M.unparkMusicForTest(true); await settle();
+  check(started === 1 && fetched.join() === M.cueUrl("20-trophy"), `switched back on, the same screen plays (${fetched}, ${started})`);
+  M.unparkMusicForTest(false); M.clearMusicScene("test"); await settle();
+  delete g.__kibAudio; g.window = had.window; g.fetch = had.fetch; store.clear();
+  M.setGameMusicOn(false); store.clear();
+  // no control anywhere
+  for (const [f, shown] of [["components/star/menu/MainMenu.tsx", "<MusicButton />"], ["components/star/menu/career/CareerMenu.tsx", "<Music />"], ["components/star/DeviceSettings.tsx", '<SetToggle label="Game music"']] as const) check(read(f).includes(`{musicInGame() && ${shown}`), `${f} still offers music`);
+  check(/DEVICE\.music\.when\(\)/.test(read("components/star/settings/rows.tsx")) && /set: setGameMusicOn, when: musicInGame/.test(read("lib/star/settings/device.ts")), "the new Settings still offer music");
+  check(/musicInGame\(\) \? "The crowd, the ball and the music\." : "The crowd and the ball\."/.test(read("components/star/SoundAsk.tsx")) && /if \(musicInGame\(\)\) setGameMusicOn/.test(read("components/star/SoundAsk.tsx")), "the sound question still speaks of music");
+  check(/only === "crowd" \|\| parked \? null/.test(read("lib/star/goalClip/reelAudio.ts")), "the season reel still plays a game track");
+}
+M.unparkMusicForTest(true);
 
 // 1
 check(M.gameMusicOn() === false, "music must be off on a new phone");
@@ -128,7 +164,7 @@ check(/setMusicScene\("page", careerScene\(/.test(read("app/star-dev/page.tsx"))
   const I = await import("../../lib/star/loading/introSound.ts");
   const w = globalThis as unknown as Record<string, unknown>;
   check(I.openingHandover(M.THEME_BAR, 0) === 0, "no opening: at once");
-  const ctx = { state: "running" };
+  const ctx = pretend;
   w.window = Object.assign(globalThis, { __kibAudio: ctx, AudioContext: class {}, addEventListener() {}, removeEventListener() {} });
   const near = (a: number | null, b: number) => a !== null && Math.abs(a - b) < 1e-6;
   w.__kibIntro = {};

@@ -14,11 +14,10 @@ import { OPENINGS, openingToPlay, useOpenings } from "@/lib/star/loading/opening
 import { TEXTURE_PACK_NAMES, TEXTURE_PACK_PREVIEW } from "@/lib/star/style3d/texturePack";
 import { careerFreeKickRunup, careerPenaltyRunup, ownedFreeKickRunups, ownedPenaltyRunups } from "@/lib/star/runupStyles";
 import { moveSavesWords } from "@/lib/star/moveSavesShown";
-import { careerPlace, placeLine } from "@/lib/star/myCareers/cards";
+import { CAREERS_TITLE, careerPlace, placeLine } from "@/lib/star/myCareers/cards";
 import KibCanIcon from "../KibCanIcon";
 import YourLookPanel from "../YourLookPanel";
 import { GoogleMark } from "../menu/SignInMarks";
-import { GroundPicture } from "../careers/pictures";
 import { State } from "../careers/parts";
 import { DeviceRow, GoRow, Icon, SwitchRow, Tick, Chevron, saidChanged, useDevice } from "./kit";
 import type { SettingsProps } from "./SettingsHome";
@@ -48,9 +47,8 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
     const p = c.career ? careerPlace(0, c.career) : null;
     return (
       <div className="kst-mine" data-set="careers">
-        {p && <GroundPicture p={p} wide />}
-        <button type="button" className="kst-tap" aria-label="Your careers" onClick={c.onCareers} />
-        <div className="kst-mine-w"><b className="mm-display">Your careers</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
+        <button type="button" className="kst-tap" aria-label={CAREERS_TITLE} onClick={c.onCareers} />
+        <div className="kst-mine-w"><b className="mm-display">{CAREERS_TITLE}</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
         <Chevron />
       </div>
     );
@@ -96,7 +94,7 @@ export const Rows = ({ ids, c }: { ids: readonly RowId[]; c: RowCtx }) => <>{ids
 
 /** Does this row show anything here? (Your player is no page at all without a career.) */
 export const youHere = (c: SettingsProps) => !!c.career && !!c.you;
-export const quickHere = (c: SettingsProps) => ON_PAGE.quick.filter((id) => id !== "fullScreen" || c.fullscreen?.support === "native");
+export const quickHere = (c: SettingsProps) => ON_PAGE.quick.filter((id) => (id === "fullScreen" ? c.fullscreen?.support === "native" : id !== "music" || DEVICE.music.when()));
 
 function PacksRow({ onOpen }: { onOpen: () => void }) {
   const [p] = useDevice("texture");

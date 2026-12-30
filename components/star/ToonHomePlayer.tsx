@@ -22,12 +22,13 @@
  * freed for real after KEEP_MS away, or when what he looks like changes. He
  * also draws nothing while his box is off screen.
  */
+import { gentleRenderer, spareContext } from "@/lib/star/three3d/gentleContext";
 import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
 import { Burst } from "./ui";
-import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
+import { afterLoss, healReset, healSoon, newHealState } from "@/lib/star/three3d/autoHeal";
 
 export default function ToonHomePlayer({ career, width, height, where, kitShirt, kitTrim, celebrate = false, fallback }: {
   career: CareerState; width: number; height: number; where: "home" | "title"; kitShirt: string; kitTrim: string; fallback: ReactNode;
@@ -39,6 +40,13 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   const [failed, setFailed] = useState(false);
   /** Bumped to build him again after the phone took his 3D away (three3d/autoHeal.ts). */
   const [gen, setGen] = useState(0);
+  // 3D that would not come back: tried again when you come back to the game, not only on the next visit to Home
+  useEffect(() => {
+    if (!failed) return;
+    const back = () => { if (document.hidden) return; healReset(heal); setFailed(false); setGen((n) => n + 1); };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [failed]);
   const turn = useRef<Turn>({ yaw: where === "title" ? -0.35 : 0, want: false, cheer: null, n: 0, shift: 0 });
   const [burst, setBurst] = useState(0);
   const you = useSyncExternalStore(subscribeToonYou, toonYou, toonYou);
@@ -61,7 +69,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
     // (his kept picture shows meanwhile); after AUTO_REBUILDS in a minute, the old figure.
     const onLost = () => {
       setReady(false);
-      if (afterLoss(heal, Date.now()) === "rebuild") setTimeout(() => setGen((n) => n + 1), HEAL_DELAY_MS);
+      if (afterLoss(heal, Date.now()) === "rebuild") healSoon(() => setGen((n) => n + 1));
       else setFailed(true);
     };
     // Back to Home with him already built: put him straight back (unless his 3D was taken meanwhile).
@@ -94,7 +102,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         const { numberTexture } = await import("@/lib/star/style3d/gameplay");
         const { bootLookOf, bootWorn } = await import("@/lib/star/wearables");
         if (dead) return;
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+        const renderer = gentleRenderer(THREE, { antialias: true, alpha: true, powerPreference: "low-power" });
         let notify: (() => void) | null = null;
         let lostOnce = false;
         const lost = () => {
@@ -226,6 +234,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         entry = {
           sig, turn: tr0,
           alive: () => !lostOnce && !renderer.getContext().isContextLost(),
+          onShow: () => !!renderer.domElement.parentElement,
           attach: (host, onLost) => {
             notify = onLost ?? null;
             if (timer) { clearTimeout(timer); timer = null; }
@@ -324,6 +333,8 @@ interface Kept {
   /** His 3D context is still there (false: the phone took it; build him again). */
   alive: () => boolean;
   /** `onLost`: told when the phone takes his 3D away while he is on this screen. */
+  /** On a screen now (never taken from him there). */
+  onShow: () => boolean;
   attach: (host: HTMLElement, onLost?: () => void) => void;
   detach: () => void;
   /** Draw one big still of him, `h` pixels tall, and hand it to `copy` before he goes back to his size. */
@@ -341,6 +352,8 @@ export function homePlayerStill(h: number, copy: CopyStill, yaw = 0.3): boolean 
 const heal = newHealState();
 /** How long he is kept after you leave Home: a quick look at League and back costs nothing. */
 const KEEP_MS = 90_000;
+// he is only waiting for you to come back to Home: another 3D place that is refused one gets his (three3d/gentleContext.ts)
+spareContext(() => { if (!kept || kept.onShow()) return false; freeKept(); return true; });
 function freeKept() {
   const k = kept;
   kept = null;

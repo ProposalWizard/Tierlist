@@ -18,6 +18,7 @@
  *
  * The maths that turns this into p95 and a ✓/✗ is lib/star/lagTest.ts.
  */
+import { webglRendererName } from "./three3d/webglProbe";
 import { frameStats, percentile, type LagFacts, type LagStepResult, type Snap3d } from "./lagTest";
 import { currentGovernor, GOV_LADDER } from "./three3d/governor";
 import { quality3dSetting } from "./three3d/quality";
@@ -202,19 +203,10 @@ export function start3dCounters(): void {
   try { startFrameStats(); } catch { /* no 3D counters, still fine */ }
 }
 
-/** The graphics chip's name, where the browser tells (a throwaway WebGL context, released at once). */
+/** The graphics chip's name, where the browser tells (three3d/webglProbe.ts, which asks once). */
 function gpuName(): string | null {
-  try {
-    const c = document.createElement("canvas");
-    const gl = (c.getContext("webgl") ?? c.getContext("experimental-webgl")) as WebGLRenderingContext | null;
-    if (!gl) return null;
-    const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return typeof name === "string" ? name.slice(0, 160) : null;
-  } catch {
-    return null;
-  }
+  const name = webglRendererName();
+  return name ? name.slice(0, 160) : null;
 }
 
 /** The device, once per run. */
