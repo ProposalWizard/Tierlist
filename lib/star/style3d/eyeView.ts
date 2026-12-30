@@ -29,11 +29,11 @@ export const EYE = {
   slowS: 1.7, slowTo: 0.05,
   /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it (`manFr` of the picture tall, between fovMin and fov0); then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
   fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 98, room: 3, /** Your head turns until both posts are in with this lens; only what is left over opens it further. */ fovTurn: 86,
-  fov: 98, fovAt: 76, /** Until this share of the way a longer lens stays on the ball (Harry: "too much crowd", and the ball was a dot): this one, or as much wider as it takes to keep the ball within `keep` of the picture's half width. */ long: 52, /** …and longer still while the ball is far. */ long0: 34, longTo: 0.66, keep: 0.62, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
+  fov: 98, fovAt: 76, /** Until this share of the way a longer lens stays on the ball (Harry: "too much crowd", and the ball was a dot): this one, or as much wider as it takes to keep the ball within `keep` of the picture's half width. */ long: 40, /** …and longer still while the ball is far. */ long0: 34, longTo: 0.66, keep: 0.58, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
   /** Where the ball is in the picture as you hit it, share from the top: low on you, at your head. */
-  lowFr: 0.47, highFr: 0.185, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.22,
+  lowFr: 0.47, highFr: 0.21, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.24,
   /** The rest of the way: grass, goal and men, not stands (Harry: "there's too much crowd in alot of these shots"): the far line of the pitch lies this far down the picture; you look up only as far as keeps a high ball this far from the top. */
-  landFr: 0.26, /** ...and the foot of the boards round it no further down than this, while no high ball needs more. */ crowdFr: 0.225, topFr: 0.14, /** ...and a lens wide enough for a high ball that the horizon stays this far down at most: */ skyFr: 0.42,
+  landFr: 0.26, /** ...and the foot of the boards round it no further down than this, while no high ball needs more. */ crowdFr: 0.19, /** (as you hit it, so the bar is in:) */ crowdHit: 0.25, topFr: 0.1, topHit: 0.19, /** ...and a lens wide enough for a high ball that the horizon stays this far down at most: */ skyFr: 0.42,
   /** A header: you jump, and your eyes go up this much (m) by the time you hit it. */
   jump: 0.45,
   /** The picture opens this long before the ball is struck (s). */
@@ -41,8 +41,10 @@ export const EYE = {
 };
 
 type P2 = { x: number; y: number };
-export interface EyeBall { t: number; D: number; spot: P2; from: P2; /** The match's own ball, u seconds after it was struck. */ at: (u: number) => P2 & { z: number } }
-export interface EyeCam { pos: [number, number, number]; look: [number, number, number]; fov: number; /** Which way it looks (degrees from straight at the goal; + = right). */ yaw: number }
+export interface EyeBall { t: number; D: number; spot: P2; from: P2; /** The match's own ball, u seconds after it was struck. */ at: (u: number) => P2 & { z: number }; /** How this kind of ball is met (ballTypes.ts). */ feel?: EyeFeel }
+/** What makes one ball unlike another as you hit it: how far to the crosser's side it is (degrees; under 0 = across your body), how far your head tilts (degrees; + = towards the side it comes from), how much lower your eyes go (m). */
+export interface EyeFeel { side?: number; lean?: number; down?: number; /** This many of the men nearest you go up with you (a corner). */ jumpers?: number }
+export interface EyeCam { pos: [number, number, number]; look: [number, number, number]; fov: number; /** Which way it looks (degrees from straight at the goal; + = right). */ yaw: number; /** Your head tilts this much (degrees; + = to the right). */ roll: number }
 
 const RAD = Math.PI / 180;
 const smooth = (u: number) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
@@ -66,7 +68,7 @@ export function eyeBallT(t: number, D: number): number {
 export const eyeBall = (a: EyeBall) => a.at(eyeBallT(a.t, a.D));
 
 /** The goal's direction from the spot (radians, 0 = straight up the pitch), and which side the ball comes from. */
-interface Set { g0: number; sg: number; /** Where you start, round from straight behind (degrees), and the fastest your head turns. */ side0: number; rate: number; /** Reduced motion. */ still?: boolean }
+interface Set { g0: number; sg: number; /** Where you start, round from straight behind (degrees), and the fastest your head turns. */ side0: number; rate: number; /** Reduced motion. */ still?: boolean; /** The lens as you hit it, worked out once. */ fov?: number; /** How far off the ball you are as you hit it (m), where that is not `EYE.back`. */ back?: number }
 /**
  * The match's crosses come from anywhere, often from further back than you with the goal round the other side. You start where
  * you can follow the ball all the way AND have the goal in the picture as you hit it, the usual place if that will do; only if
@@ -74,21 +76,23 @@ interface Set { g0: number; sg: number; /** Where you start, round from straight
  */
 const PLANS = new Map<string, Set>();
 function setUp(a: EyeBall, calm = false, aspect = 0.49): Set {
-  const key = [a.D, a.spot.x, a.spot.y, a.from.x, a.from.y, aspect].map((v) => v.toFixed(2)).join() + calm, had = PLANS.get(key);
+  const key = [a.D, a.spot.x, a.spot.y, a.from.x, a.from.y, aspect, a.feel?.side ?? EYE.side, a.feel?.lean ?? 0].map((v) => v.toFixed(2)).join() + calm, had = PLANS.get(key);
   if (had) return had;
   const base = { ...toGoal(a), side0: EYE.side0, rate: calm ? EYE.calmRate : EYE.rate, still: calm };
-  let best = base, cost = Infinity;
+  let best: Set = base, cost = Infinity;
   const wide = (f: number) => Math.atan(Math.tan((f / 2) * RAD) * Math.min(aspect, 1)) / RAD, half = wide(EYE.fov), post = wide(EYE.fovTurn) * 0.95, goal = goalFrom(a, base);
   for (const rate of calm ? [EYE.calmRate, EYE.rate] : [EYE.rate, 80, 100, EYE.rateMax]) {
     for (const side0 of [-50, -35, -65, -20, -80, -5, 10, 25, 40, 55, 70, 85, 100]) {
       const s = { ...base, side0, rate }, q0 = eyeAt(a, s, -EYE.preS); if (q0.y < 1.5) continue;
       const head = headTurn(a, s, rate); let c = 4 * Math.max(0, Math.abs(wrap(head(a.D) - goal.mid)) + goal.half - Math.max(post, goal.half + 1)) + (rate - base.rate) * 0.1;
-      for (let i = 0; i <= 24; i++) { const t = a.D * (i / 24), b = a.at(eyeBallT(t, a.D)), e = eyeAt(a, s, t), off = Math.abs(wrap((Math.atan2(b.x - e.x, e.y - b.y) - s.g0) / RAD - head(t))); c += Math.max(0, off - half * (i > 11 ? 0.92 : 1)) * (i > 11 ? 1 : 0.4); }
+      for (let i = 0; i <= 24; i++) { const t = a.D * (i / 24), b = a.at(eyeBallT(t, a.D)), e = eyeAt(a, s, t), off = Math.abs(wrap((Math.atan2(b.x - e.x, e.y - b.y) - s.g0) / RAD - head(t))); c += Math.max(0, off - half * (i > 11 ? 0.5 : 0.95)) * (i > 11 ? 1 : 0.4); }
       if (c < cost - 0.5) { cost = c; best = s; }
       if (c <= 0.5 + (rate - base.rate) * 0.1) break;
     }
     if (cost <= 0.5) break;
   }
+  // a goal too near for the widest lens: you meet the ball from a step further back
+  if (!calm) for (const back of [undefined, 2.1, 2.4, 2.7, 3]) { best = { ...best, back }; if (lensAtHit(a, best, headTurn(a, best, best.rate)(a.D), 0.15, aspect)) break; }
   if (PLANS.size > 40) PLANS.clear();
   PLANS.set(key, best);
   return best;
@@ -103,7 +107,7 @@ function goalFrom(a: EyeBall, s: Set): { mid: number; half: number; posts: numbe
   return { mid: (l + r) / 2, half: Math.abs(r - l) / 2, posts: [l, r] };
 }
 function eyeAt(a: EyeBall, s: Set, t: number): P2 {
-  const k = smooth((t + EYE.preS) / (a.D + EYE.preS)), b = (s.still ? EYE.calmBack + EYE.calmRun * (1 - k) : EYE.back + EYE.run * (1 - k)), A = s.g0 + s.sg * (EYE.side + (s.side0 - EYE.side) * (1 - k)) * RAD;
+  const side = a.feel?.side ?? EYE.side, k = smooth((t + EYE.preS) / (a.D + EYE.preS)), b = (s.still ? EYE.calmBack + EYE.calmRun * (1 - k) : (s.back ?? EYE.back) + EYE.run * (1 - k)), A = s.g0 + s.sg * (side + (s.side0 - side) * (1 - k)) * RAD;
   return { x: a.spot.x - Math.sin(A) * b, y: a.spot.y + Math.cos(A) * b };
 }
 
@@ -129,11 +133,36 @@ function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
   };
 }
 
+/** How high your eyes are and how far up or down they look (radians), through a lens of `fov`, your head at `turn`. */
+function upDown(a: EyeBall, s: Set, t: number, fov: number, turn: number, ballR: number, aspect: number): { up: number; pitch: number; late: number } {
+  const q = eyeAt(a, s, t), k = smooth((t - 0.45 * a.D) / (0.55 * a.D)), yaw = s.g0 + turn * RAD;
+  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, late = smooth((t - 0.6 * a.D) / (0.4 * a.D)), up = EYE.up + (head ? EYE.jump : -(a.feel?.down ?? 0)) * late;
+  const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
+  const at = Math.min(s.still && !head ? lift(0.31) : 9, Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), s.still ? EYE.calmBack : s.back ?? EYE.back) + lift(head ? EYE.highFr : EYE.lowFr))), land = lift(EYE.landFr);
+  const b = a.at(eyeBallT(t, a.D)), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr + (EYE.topHit - EYE.topFr) * k), out = Math.atan(half * Math.min(aspect, 1)) * 0.6;
+  // never more stand and advertising board than this, unless the ball is up there (Harry: "there's too much crowd")
+  const foot = [-out, 0, out].reduce((n, o) => n + Math.atan2(up, boardsOff(q, yaw + o)), 0) / 3, go = Math.min(land + (at - land) * k, lift(EYE.crowdFr + (EYE.crowdHit - EYE.crowdFr) * k) - foot);
+  return { up, pitch: (go + high + Math.hypot(go - high, 0.03)) / 2, late };
+}
+/** The lens as you hit it: the longest that has the whole goal in, foot to bar, with your head tilted as it is. */
+function lensAtHit(a: EyeBall, s: Set, turn: number, ballR: number, aspect: number): number {
+  const q = eyeAt(a, s, a.D), yaw = s.g0 + turn * RAD, ro = s.still ? 0 : s.sg * (a.feel?.lean ?? 0) * RAD;
+  const fits = (fov: number) => {
+    const { up, pitch } = upDown(a, s, a.D, fov, turn, ballR, aspect), h = Math.tan((fov / 2) * RAD), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return [CX - 3.72, CX + 3.72].every((x) => [0, 2.5].every((z) => {
+      const dx = x - q.x, dy = q.y, dz = z - up, f = dx * Math.sin(yaw) + dy * Math.cos(yaw), r = dx * Math.cos(yaw) - dy * Math.sin(yaw), far = f * cp + dz * sp, u = dz * cp - f * sp;
+      return far > 0.05 && Math.abs(r * Math.cos(ro) - u * Math.sin(ro)) < 0.97 * far * h * aspect;
+    }));
+  };
+  for (let f = EYE.fovAt; f < EYE.fovMax; f += 2) if (fits(f)) return f;
+  return fits(EYE.fovMax) ? EYE.fovMax : 0;
+}
+
 /** Your eyes at this moment. `ballR`: the drawn ball's radius (its middle stands that much over the match's height). `look`: your own turn of the head on top (degrees, + = right and up). */
 export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 }, aspect = 0.49): EyeCam {
   const s = setUp(a, calm, aspect), q = eyeAt(a, s, a.t), headAt = headTurn(a, s, s.rate), turn = headAt(a.t);
-  const k = smooth((a.t - 0.45 * a.D) / (0.55 * a.D)), open = smooth((a.t + 0.1) / (EYE.openTo * a.D + 0.1));
-  const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan(Math.max(...goalFrom(a, s).posts.map((g) => Math.abs(wrap(g - headAt(a.D))))) * RAD + EYE.room * RAD) / aspect)) / RAD));
+  const open = smooth((a.t + 0.1) / (EYE.openTo * a.D + 0.1));
+  const fovAt = s.fov ??= lensAtHit(a, s, headAt(a.D), ballR, aspect) || EYE.fovMax;
   const far = Math.hypot(a.from.x - eyeAt(a, s, 0).x, a.from.y - eyeAt(a, s, 0).y), near = Math.max(EYE.fovMin, Math.min(EYE.fov0, (2 * Math.atan(1.8 / (2 * far * EYE.manFr))) / RAD));
   // how far off the middle the ball is, now and just ahead, says how long the lens can be
   const lens = (e: number) => { let lo = 0.2, hi = Math.tan((EYE.fov / 2) * RAD); const spans = (h: number) => Math.atan((1 - 2 * EYE.topFr) * h) - Math.atan((1 - 2 * EYE.skyFr) * h); if (spans(lo) >= e) return 0; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (spans(m) >= e) hi = m; else lo = m; } return (2 * Math.atan(hi)) / RAD; };
@@ -143,15 +172,9 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
     tall += w * lens(Math.atan2(b.z + ballR - EYE.up, Math.max(0.5, Math.hypot(b.x - e.x, b.y - e.y))));
     need += w * Math.min(EYE.fov, (2 * Math.atan(Math.tan(off * RAD) / (EYE.keep * Math.min(aspect, 1)))) / RAD); sum += w;
   }
-  const o = smooth((a.t - EYE.longTo * a.D) / ((1 - EYE.longTo) * a.D)), long = Math.max(EYE.long0 + (EYE.long - EYE.long0) * smooth((a.t / a.D - 0.2) / (EYE.longTo - 0.2)), need / sum), wide = Math.max(long + (fovAt - long) * o, tall / sum), fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
-  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, up = EYE.up + (head ? EYE.jump * smooth((a.t - 0.6 * a.D) / (0.4 * a.D)) : 0);
-  const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
-  const at = Math.min(s.still && !head ? lift(0.31) : 9, Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), s.still ? EYE.calmBack : EYE.back) + lift(head ? EYE.highFr : EYE.lowFr))), land = lift(EYE.landFr);
-  const b = eyeBall(a), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr), yaw = s.g0 + (turn + look.yaw) * RAD, out = Math.atan(half * Math.min(aspect, 1)) * 0.6;
-  // never more stand and advertising board than this, unless the ball is up there (Harry: "there's too much crowd")
-  const foot = [-out, 0, out].reduce((n, o) => n + Math.atan2(up, boardsOff(q, yaw + o)), 0) / 3, go = Math.min(land + (at - land) * k, lift(EYE.crowdFr) - foot);
-  const pitch = (go + high + Math.hypot(go - high, 0.03)) / 2 + look.pitch * RAD, c = Math.cos(pitch);
-  return { pos: [q.x, up, q.y], look: [q.x + Math.sin(yaw) * c, up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn };
+  const o = smooth((a.t - EYE.longTo * a.D) / ((1 - EYE.longTo) * a.D)), long = Math.max(EYE.long0 + (EYE.long - EYE.long0) * smooth((a.t / a.D - 0.2) / (EYE.longTo - 0.2)), need / sum), wide = Math.max(long + (fovAt - long) * o, need / sum, tall / sum), fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
+  const { up, pitch: down, late } = upDown(a, s, a.t, fov, turn + look.yaw, ballR, aspect), yaw = s.g0 + (turn + look.yaw) * RAD, pitch = down + look.pitch * RAD, c = Math.cos(pitch);
+  return { pos: [q.x, up, q.y], look: [q.x + Math.sin(yaw) * c, up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn, roll: calm ? 0 : s.sg * (a.feel?.lean ?? 0) * late };
 }
 
 /**

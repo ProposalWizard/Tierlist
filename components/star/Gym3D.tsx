@@ -28,7 +28,7 @@ import { GymHud, type GymHudHandle } from "./GymHud";
 import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import { Stick } from "./Shop3D";
 import { lightMode } from "@/lib/star/three3d/webglProbe";
-import StillPlace from "./StillPlace";
+import GymLight from "./GymLight";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { kitsOf } from "@/lib/star/kits";
 import { gapOf, gymExercise } from "@/lib/star/gym/progress";
@@ -174,8 +174,9 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   useEffect(() => { if (!stickUp) ctrl.current?.setStick(0, 0); }, [stickUp]);
 
   if (state === "failed") {
-    return <StillPlace id="gym" career={career} picture="gym" title="Gym" onBack={onBack} backLabel={backLabel}
-      onReload={() => { heal.current = newHealState(); setBuild((n) => n + 1); }} />;
+    const again = () => { heal.current = newHealState(); setBuild((n) => n + 1); };
+    return <GymLight career={career} home={home} onBack={onBack} backLabel={backLabel} onReload={lightMode() ? undefined : again} onExercise={(r) => options.onExercise?.(r) ?? null}
+      note={effectOff ? "Gym effects are switched off while we test" : `In matches: Power +${gains.power}, Pace +${gains.pace}`} />;
   }
 
   return (

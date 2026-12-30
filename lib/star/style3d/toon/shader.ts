@@ -390,7 +390,7 @@ const TOON_BODY = `
     { float hr = eArm > 0.5 ? 0.0 : hairM / max(skin + hairM, 1e-3); hairM = (1.0 - kit) * hr; skin = (1.0 - kit) * (1.0 - hr); } tnMade = kit - was;
     // what was painted the other thing in the file's own picture: plain cloth, or his plain skin (and the first centimetres below the cuff, where the file's shirt bled into the arm)
     c = mix(c, vec3(0.456), clamp(tnMade, 0.0, 1.0));
-    if (tnNeckF > 0.0 && tnNeckF < 0.006) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
+    if (tnNeckF > 0.0 && tnNeckF < 0.014) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
     c = mix(c, uSkinAvg, skin * max(clamp(-tnMade * 3.0, 0.0, 1.0), eArm * (1.0 - smoothstep(TN_CUFF + 0.04, TN_CUFF + 0.16, eT))));
   }
 #endif

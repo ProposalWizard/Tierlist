@@ -237,6 +237,7 @@ export function airZOf(sc: AirHeighted): number {
   const z = sc.airZ;
   if (typeof z !== "number" || !Number.isFinite(z)) return base;
   if (sc.airBall && z === 0) return 0; // along the grass
+  if (sc.airBall && sc.kind === "volley") return clampZ(z!, [AIR_VOLLEY_MIN_Z, VOLLEY_TOP_RANGE[1]]); // the height its kind has (ballTypes.ts): a driven ball at the shin, a bouncing one at the knee
   return clampZ(z, sc.kind === "header" ? HEADER_Z_RANGE : VOLLEY_TOP_RANGE);
 }
 

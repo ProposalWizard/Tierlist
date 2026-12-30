@@ -1175,7 +1175,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // he has just brought it down: the touch is seen first, then he goes into the shot
     if (fig.strikesIn !== undefined && fig.strikesIn > TOUCH_THEN && b.state === "once:first_touch") return;
     if (fig.strikesIn !== undefined) { clip = "shot_r"; soon = fig.strikesIn; }
-    else if (bl?.live && f.phase === "flight" && reach.has(fig.sid)) {
+    else if (reach.has(fig.sid) && (reach.get(fig.sid)!.up || (bl?.live && f.phase === "flight"))) {
       const r = reach.get(fig.sid)!;
       soon = r.soon; air = r.air;
       clip = air ? "header_stand" : fig.team === "them" ? "poke_tackle" : "first_touch";
@@ -1190,13 +1190,17 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (b.turn) leaveTurn(b);
     b.play.play(clip, { fade: 0.12, from: Math.max(0, cc - w.from), speed: w.rate, once: true });
     b.state = `once:${clip}`; b.early = clip; b.leadTo = undefined;
-    b.leap = air && bl ? leapTo({ x: bl.x + bl.vx * soon - b.x, y: bl.y + bl.vy * soon - b.y, z: bl.z + bl.vz * soon - 4.905 * soon * soon }, b.k * figNow()) : undefined;
+    b.leap = air && reach.get(fig.sid)?.up ? leapTo({ x: 0, y: 0, z: 2.1 }, b.k * figNow()) : air && bl ? leapTo({ x: bl.x + bl.vx * soon - b.x, y: bl.y + bl.vy * soon - b.y, z: bl.z + bl.vz * soon - 4.905 * soon * soon }, b.k * figNow()) : undefined;
   };
   /** The men this ball is about to get to (moveFeel.ts meets), worked out once a frame: everyone who can go up for a high one, the nearest of each side for a low one. */
-  const reach = new Map<string, { soon: number; z: number; air: boolean }>();
+  const reach = new Map<string, { soon: number; z: number; air: boolean; /** Straight up, where he stands. */ up?: boolean }>();
   const whoNext = (f: EngineFrame) => {
     reach.clear();
-    const bl = f.ball;
+    const bl = f.ball, wait = f.phase === "aim" && f.air?.eyes && f.air.feel?.jumpers ? f.air : null;
+    if (mo && wait && wait.D - wait.t > 0 && wait.D - wait.t < 1.2) { // a corner to your head: the men round you go up with you, each where he stands
+      const near = f.figures.map((g) => ({ sid: g.sid, b: bodies.get(g.sid) })).filter((q) => q.sid !== "you" && q.b?.init && !q.b.dive && q.sid !== "keeper").map((q) => ({ sid: q.sid, d: Math.hypot(q.b!.x - wait.spot.x, q.b!.y - wait.spot.y) }));
+      near.sort((a, b) => a.d - b.d).slice(0, wait.feel!.jumpers).forEach((q, i) => { if (q.d < 6) reach.set(q.sid, { soon: wait.D - wait.t + [0, 0.07, -0.05][i % 3], z: 2.1, air: true, up: true }); });
+    }
     if (!mo || !bl?.live || bl.inNet || f.phase !== "flight" || f.goalSide) return;
     // a ball struck at the goal: your own men step out of its way
     const at0 = bl.vy < -13 ? bl.x + bl.vx * (bl.y / -bl.vy) : 99, shot = Math.abs(at0 - CX) < 6;
@@ -2173,7 +2177,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
    * ball is on. ONE distance for the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of
    * the picture. His own camera distance (camZoom.ts) moves it in or out from here. On and off softly, so the build-up before and the shot after join up.
    */
-  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.13, elev: [27, 48], sideDeg: 7, goalDeg: 9, inS: 0.7, turnS: 0.7, lens: 3, fast: 6.6 };
+  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.115, elev: [27, 48], sideDeg: 7, goalDeg: 9, inS: 0.7, turnS: 0.7, lens: 3, fast: 6.6 };
   const carryIn = { w: 0, yaw: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, t: -1 };
   const carryCam = (f: EngineFrame, s: CamSpec, W: number, H: number): CamSpec => {
     const C = CARRY_CAM, on = !!f.run?.carry, dt = carryIn.t < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - carryIn.t));
@@ -2193,12 +2197,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the steeper it looks, the higher in the picture the goal is
       let lo = C.elev[0], hi = C.elev[1];
       for (let n = 0; n < 9; n++) { const m = (lo + hi) / 2, g = toGlass(camFromSpec(spec(m), W, H), W, H, { x: CX, y: 0, z: 2.44 }); if (g.Y / H > C.goalFr) lo = m; else hi = m; }
-      carryIn.elev = ease((lo + hi) / 2, carryIn.elev, 0.5);
+      carryIn.elev = ease((lo + hi) / 2, carryIn.elev, 0.3);
     }
     if (carryIn.w <= 0) return s;
     const w = carryIn.w * carryIn.w * (3 - 2 * carryIn.w), m = (a: number, b: number) => a + (b - a) * w, q = spec(carryIn.elev);
     return { ...s, yaw: m(s.yaw, q.yaw), share: m(s.share, q.share), elevDeg: m(s.elevDeg, q.elevDeg), fr: m(s.fr, q.fr), fov: m(s.fov, q.fov) };
   };
+  let quietCrowd: import("three").Object3D | null = null, quiet = 0;
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
     if (!(W2 > 0 && H2 > 0)) return;
@@ -2796,7 +2801,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const drawEdges = (f: EngineFrame) => {
     const air = f.phase === "aim" && f.air && f.air.t >= 0 ? f.air : null; // a cross to you: one arrow, for the ball while it is off the picture
     const eyes = mssEye.on && f.air?.eyes && f.air.at ? f.air : null; // from your own eyes the ball is drawn on its own clock; before it is struck no arrows
-    const seen = eyes && air ? eyeBall({ t: eyes.t, D: eyes.D, spot: eyes.spot, from: eyes.from, at: eyes.at! }) : f.ball;
+    const seen = eyes && air ? eyeBall({ t: eyes.t, D: eyes.D, spot: eyes.spot, from: eyes.from, at: eyes.at!, feel: eyes.feel }) : f.ball;
     const aim = f.phase === "aim" && (air || !f.leadIn) && !(eyes && !air) && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
     const at = !gameCam || !camNow ? null : air ? air.spot : aim ? f.grabAt ?? f.ball : run ? f.figures.find((q) => q.sid === "you") ?? null : null;
     edgeSvg.style.opacity = at ? "0.85" : "0";
@@ -2927,7 +2932,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // your own eyes: nobody cut in half by the edge as you hit it (eyeView.ts eyeClear); back to his place once you have
       if (f.phase === "aim" && f.air?.eyes && f.air.at) {
         const e = f.air, br = BALL_R * SIZE3D.ball;
-        const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at! }, br, camera.aspect, calm);
+        const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm);
         eyeSide.clear(); f.figures.forEach((g, i) => { const b = by[i]; if (b && g.sid !== "you") eyeSide.set(g.sid, b); });
       } else if (eyeSide.size) eyeSide.forEach((b, id) => { const d = Math.hypot(b.x, b.y), q = f.phase === "aim" || d < 0.01 ? 0 : Math.max(0, 1 - (EDGE.back * dt) / d); b.x *= q; b.y *= q; if (!q) eyeSide.delete(id); }); // (at a jog, never a slide)
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
@@ -2977,7 +2982,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // out again from the tap, so the kick itself is seen from the play distance
       // a ball that comes to you, from your own eyes (eyeView.ts): straight there, on the man who has it
       const ea = mssFlags().kickScreen && gameCam && f.phase === "aim" && f.air?.eyes && f.air.at ? f.air : null;
-      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at! } : null, eb = eye ? eyeBall(eye) : null;
+      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at!, feel: ea.feel } : null, eb = eye ? eyeBall(eye) : null;
       if (eye && eb) {
         if (!mssEye.on) kick.yaw = kick.pitch = 0;
         const br = BALL_R * SIZE3D.ball;
@@ -2986,12 +2991,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const v = eyeCam(eye, br, calm, { yaw: kick.yaw, pitch: kick.pitch }, camera.aspect);
         kick.live = true; kick.t = 0; kick.tapAt = 0; kick.w = 1; kick.fov = v.fov;
         kick.at.set(eb.x - CX, eb.z + br, eb.y); kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]);
-        mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
+        mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]); if (v.roll) mssCamObj.rotateZ((-v.roll * Math.PI) / 180);
         kick.q.copy(mssCamObj.quaternion);
         mssCamObj.fov = v.fov; mssCamObj.aspect = camera.aspect; mssCamObj.updateProjectionMatrix(); mssCamObj.updateMatrixWorld();
         mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
       }
       mssEye.on = !!eye;
+      { // the crowd goes quiet behind a ball on its way to you (real/playCrowd.ts), and is itself again as you hit it
+        const to = eye ? 1 : 0;
+        if (to || quiet) {
+          quiet += (to - quiet) * (1 - Math.exp(-dt / 0.15)); if (!to && quiet < 0.01) quiet = 0;
+          let up = quietCrowd; while (up && up !== scene) up = up.parent;
+          if (!up) quietCrowd = scene.getObjectByName("h-crowd") ?? null;
+          const calmed = (quietCrowd as { material?: { userData?: { calm?: { value: number } } } } | null)?.material?.userData?.calm; if (calmed) calmed.value = quiet;
+        }
+      }
       if (kick.live && !low && !eye && !kick.tapAt) kick.tapAt = performance.now(); // (your time ran out: nothing was tapped)
       if (kick.live && !eye && (kick.tapAt || !low)) kick.w = calm || camCut || !kick.tapAt ? 0 : Math.max(0, 1 - Math.max(0, performance.now() - kick.tapAt) / 1000 / KICK_CAM.outS);
       if (!low && !eye && kick.w <= 0) kick.live = false;
