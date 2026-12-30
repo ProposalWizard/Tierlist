@@ -2603,8 +2603,20 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // one-finger touch first by taking it back to where it started and lifting it there: a zero-length
   // drag, which the 2D game ignores (no kick; a team-mate pressed first gets his tap, an order).
   const pinch = { pts: new Map<number, { x: number; y: number }>(), d0: 0, z0: 0, on: false };
+  /** dev/test: the smallest gap (m) between your body and the nearest of theirs as drawn, each limb taken as a round bar on its own bones; under 0 they are in each other. Only worked out when asked for. */
+  const LIMBS: [string, string, number][] = [["Hips", "neck", 0.17], ["neck", "Head", 0.12], ...(["Left", "Right"] as const).flatMap((s): [string, string, number][] => [[`${s}Arm`, `${s}ForeArm`, 0.055], [`${s}ForeArm`, `${s}Hand`, 0.05], [`${s}UpLeg`, `${s}Leg`, 0.085], [`${s}Leg`, `${s}Foot`, 0.06], [`${s}Foot`, `${s}ToeBase`, 0.05]])];
+  const limbGap = (): { gap: number; you: string; him: string } | null => {
+    const y = bodies.get("you"); if (!y || !lastFrame) return null;
+    const bars = (b: { p: Person3D }) => { b.p.root.updateMatrixWorld(true); const k = b.p.root.scale.y || 1; return LIMBS.flatMap(([m, n, r]) => { const a = b.p.bones[m], c = b.p.bones[n]; return a && c ? [{ n: m, a: a.getWorldPosition(new THREE.Vector3()), b: c.getWorldPosition(new THREE.Vector3()), r: r * k }] : []; }); };
+    const mine = bars(y), pt = new THREE.Vector3(), q = new THREE.Vector3(), line = new THREE.Line3(); let best = { gap: 9, you: "", him: "" };
+    for (const f of lastFrame.figures) {
+      const b = f.team === "them" ? bodies.get(f.sid) : undefined; if (!b || Math.hypot(b.x - y.x, b.y - y.y) > 2.5) continue;
+      for (const h of bars(b)) for (const m of mine) for (let i = 0; i <= 8; i++) { pt.lerpVectors(m.a, m.b, i / 8); line.set(h.a, h.b).closestPointToPoint(pt, true, q); const g = pt.distanceTo(q) - m.r - h.r; if (g < best.gap) best = { gap: g, you: m.n, him: h.n }; }
+    }
+    return best;
+  };
   // dev/test: what the touch handling holds right now (scripts/star-sandbox/switch3d.mjs)
-  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
+  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
   const pinchDist = () => { const a = Array.from(pinch.pts.values()); return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   const onPinchDown = (e: PointerEvent) => {
     if (!visible || e.pointerType !== "touch" || lastFrame?.run?.carry) return;
@@ -3156,7 +3168,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           }
           if (youOff) at = { x: at.x + youOff.x, y: at.y + youOff.y };
         }
-        placeFigure(g, f, dt, frameNo, at);
+        placeFigure(g, f, f.run?.carry ? dt * f.run.rate : dt, frameNo, at); // (time slowed while you aim: they run on in slow motion, never a walk or a stand)
       }
       if (f.keeper) placeKeeper(f.keeper, f, dt, frameNo);
       for (const b of list) if (b.seen !== frameNo) { b.p.root.visible = false; b.init = false; b.dive = undefined; }

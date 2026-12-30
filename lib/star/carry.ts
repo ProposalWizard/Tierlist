@@ -35,11 +35,15 @@ export const CARRY = {
   /** The ball is his from this near (m), at technique 0 and 100: the better you are the closer you keep it; a man who only stands there needs it there this long (s). */
   wins: [1.25, 0.32] as const, stands: 0.5, standsS: 0.14,
   lungeS: 0.4, lungeV: 7.6, downS: 0.75,
-  body: 0.9,
+  body: 1.05,
   /** The same straight run for this long (s) and they know where the ball will be. */
   readS: 0.7,
+  /** On his spot a man shuffles this far either side of it (m), this quickly (rad/s). */
+  /** After your kick: their pace is held to this (m/s) and dies away at this rate (1/s). */
+  outTop: 1.8, outRate: 2.2,
+  sway: 0.75, shuffle: 3.1,
   /** A quick man is past a weak defender before he has gone in: how late that defender is (s) for each m/s over 7. */
-  quick: 2,
+  quick: 1.0,
   /** The first moments: he turns onto it and is away (m/s each second, s). */
   offAcc: 34, offS: 0.4,
   /** It is taken off him: how fast he pulls up, how long before he turns after the man, how fast he goes after him. */
@@ -210,6 +214,8 @@ export function stepCarry(c: Carry, real: number): void {
         if (d < m.gap + 1.5) sp *= 0.72;                                          // going back on his heels, he is slower than you
       } else if (i === second && d < 14) { m.phase = "holds"; to = { x: m.eyes.x + goal.x * 5.5, y: m.eyes.y + goal.y * 5.5 }; }                                 // the cover
       else { m.phase = "shape"; to = { x: m.home.x + (c.p.x - m.home.x) * 0.22, y: Math.max(3, Math.min(m.home.y, c.p.y - 5)) }; sp *= 0.8; }
+      // nobody stands still: on his spot he shuffles from side to side of it, squared up to the ball
+      if (m.phase !== "chase") { const w = unit({ x: c.ball.x - m.o.x, y: c.ball.y - m.o.y }), s = Math.sin(c.t * C.shuffle + i * 1.9) * C.sway * (i === first ? 0.25 : 1); to = { x: to.x - w.y * s, y: to.y + w.x * s }; }
       const g = { x: to.x - m.o.x, y: to.y - m.o.y }, l = len(g), k = Math.min(sp, l * 4) / Math.max(l, 1e-6);
       toward(m.v, { x: g.x * k, y: g.y * k }, 9.5 * dt);
       m.wait -= db < m.reach + 1.2 ? dt : 0;
@@ -238,6 +244,8 @@ export function stepCarry(c: Carry, real: number): void {
     const x = all[j].o.x - all[i].o.x, y = all[j].o.y - all[i].o.y, n = Math.hypot(x, y) || 1e-3;
     if (n < C.body) { const k = (C.body - n) / 2 / n; all[i].o.x -= x * k; all[i].o.y -= y * k; all[j].o.x += x * k; all[j].o.y += y * k; }
   }
+  // and nobody pushed into you by it
+  for (const m of all) { const x = m.o.x - c.p.x, y = m.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3; if (n < C.body) { m.o.x = c.p.x + (x / n) * C.body; m.o.y = c.p.y + (y / n) * C.body; } }
 }
 
 /** It was taken off you: he goes away with it, up his own way and to the open side; you pull up and turn after him. */
@@ -260,6 +268,15 @@ export function stepLost(c: Carry, dt: number): void {
   if (n < CARRY.body) { w.o.x = c.p.x + (x / n) * CARRY.body; w.o.y = c.p.y + (y / n) * CARRY.body; }
   const f = 1 - Math.exp(-dt / 0.09), h = unit(w.v);
   c.ball.x += w.v.x * dt * (1 - f) + (w.o.x + h.x * 0.8 - c.ball.x) * f; c.ball.y += w.v.y * dt * (1 - f) + (w.o.y + h.y * 0.8 - c.ball.y) * f;
+}
+
+/** You have struck it: everybody runs out of the pace he had, a step or two, no further. Moves the match's own men. */
+export function runOut(men: { o: Vec2; v: Vec2 }[], dt: number): void {
+  const k = Math.exp(-dt * CARRY.outRate);
+  for (const m of men) {
+    const l = len(m.v); if (l > CARRY.outTop) { m.v.x *= CARRY.outTop / l; m.v.y *= CARRY.outTop / l; }
+    m.o.x += m.v.x * dt; m.o.y = Math.max(0.6, m.o.y + m.v.y * dt); m.v.x *= k; m.v.y *= k;
+  }
 }
 
 /** A bend in your pull is a bend in the kick: how far it bowed (px), against how long it was. -1 .. 1, + to the right of the glass. */
