@@ -50,7 +50,7 @@ export function trophyPicture(name: string): string {
   return shape === "ball" ? "/star/hall/ball.webp" : `/star/hall/${shape}-${MADE[shape].includes(metal) ? metal : MADE[shape][0]}.webp`;
 }
 /** How tall each stands beside the others (the Golden Ball is the one that matters). */
-export const TROPHY_TALL: Record<TrophyShape, number> = { ball: 1.16, jug: 1, globe: 0.94, star: 0.98, cup: 0.86, plaque: 0.78, boot: 0.6 };
+export const TROPHY_TALL: Record<TrophyShape, number> = { ball: 1.16, jug: 1, globe: 0.94, star: 0.98, cup: 0.86, plaque: 0.78, boot: 0.5 };
 
 const PERSONAL = ["Golden Boot", "Player of the Season", "Young Player of the Season", "Assist King", "Golden Glove", "Player of the Month"];
 const rank = (n: string) => { const i = [...HONOUR_ORDER, ...PERSONAL].indexOf(n); return i < 0 ? 99 : i; };

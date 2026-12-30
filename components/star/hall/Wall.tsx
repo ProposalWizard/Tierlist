@@ -23,7 +23,7 @@ export default function Wall({ room, ways, onOpen, note }: { room: HallRoom; way
           {first ? <Big l={first} onOpen={() => onOpen(first.id)} /> : <BigEmpty next={next} />}
           <div className="hw-small">
             {rest.map((l) => <Small key={l.id} l={l} onOpen={() => onOpen(l.id)} />)}
-            {first && <Next next={next} />}
+            {first ? <Next next={next} /> : <><Unlit /><Unlit /></>}
             {/* the corridor goes on: plain bricks to the end of the row */}
             {first && rest.length % 2 === 0 && <div className="hw-bricks" aria-hidden />}
           </div>
@@ -70,6 +70,8 @@ function Small({ l, onOpen }: { l: Legend; onOpen: () => void }) {
     </button>
   );
 }
+/** A frame with its lamp off: the wall has room for more. */
+const Unlit = () => <div className="hw-one" data-dark aria-hidden />;
 function Next({ next }: { next: Legend | null }) {
   return (
     <div className="hw-one" data-dark>
