@@ -140,3 +140,9 @@ Round 26 (30 Dec 2026, Mikey: "Upgrade our heroes", after trying a private test 
 Round 27 (30 Dec 2026, Mikey: "recreate Mo and Barry to look that way", about the finish of the best platform heroes; asked for a near copy with small changes, which we do not make: the finish is learned, the people are ours):
 - All four are made again in `heroes_c.py`: `tone` (one plain colour, one darker shade), `creased` (folds in cloth), `nape` (hair under a hat). Mo: green beanie with two leaves, brown curls, golden jacket, dark blue trousers. Barry: raspberry hat, black beard along the jaw, raspberry jacket, dark plum trousers. Pip: acorn cup, ginger hair, teal. Dilly: petals, golden hair, coral jacket, dark green trousers.
 - New small faces in `public/mb/items/*_c.webp`. Same number of triangles as before.
+
+Round 28 (30 Dec 2026, Mikey sent three pictures of Mo made for the game: "hes mostly the same in each picture"):
+- Mo is built after his own character sheet (`tools/mb/art/sheets/mo-*.webp`), measured dot by dot: `tools/mb/art/heroes_d.py` → `public/mb/art/heroes_d*.bin`. He is one body on 13 joints (jacket with sleeves is one skin, trousers one skin), so nothing splits at the elbow or knee. `ONE` in `lib/mb/cast.ts` says where his joints and face are; `limber` moves them. Two pairs of hands: a fist to run, open to stand, reach, fly and swim.
+- Another hero the same way = a sheet, one script like `heroes_d.py`, one line in `ONE`. Barry, Pip and Dilly are still in `heroes_c.py`.
+- Measured: 30,827 triangles in 12 parts (was 25,338 in 24). Shapes in `body.py` think in tiles, not in dots of a drawing: scale first, or lines break.
+- Not checked on a real phone.

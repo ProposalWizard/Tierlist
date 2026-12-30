@@ -103,7 +103,7 @@ def crisp(f, v, t, col, h, rounds=2, far=0.13, most=1.6):
         q = (m >= 0).all(1); a, b, c_ = t[q].T; x, y, z = m[q].T; T += [np.stack(k3, 1) for k3 in ((a, x, z), (x, b, y), (z, y, c_), (x, y, z))]; t = np.concatenate(T)
     return v, t
 
-PARTS = {}; FINE = [1.0]
+PARTS = {}; FINE = [1.0]; GENTLE = [False]  # GENTLE: thins a skin slowly and lays every corner back on the shape: no spikes between fingers
 def grad(f, v, e): return np.stack([f(v + A(*(e if i == j else 0 for j in range(3)))) - f(v - A(*(e if i == j else 0 for j in range(3)))) for i in range(3)], 1)
 def skin(f, lo, hi, n=96):
     """Wrap the skin of f in a fine mesh."""
@@ -112,13 +112,18 @@ def sculpt(name, f, lo, hi, col, tris=1500, n=96, ao=1.0, reach=0.1, around=None
     """Make one part. col(p, n) gives its colour. around = something else that throws shade on it."""
     v, t, h = skin(f, lo, hi, n); assert len(v), name + ": nothing there"
     tris = int(tris * FINE[0] * (1.6 if NEAT and name.startswith(("cinder.cold", "cinder.hot")) else 1)) # those two lie on each other, so they keep the same triangles
-    if len(t) > tris: v, t = fs.simplify(v, t.astype(np.int32), target_count=tris, agg=4); v = v.astype(F)
+    if len(t) > tris: v, t = fs.simplify(v, t.astype(np.int32), target_count=tris, agg=3 if GENTLE[0] else 4); v = v.astype(F)
+    if GENTLE[0]:
+        for _ in range(3): g = grad(f, v, h * 0.5); q = (g * g).sum(1)[:, None] + 1e-9; v = (v - g / np.sqrt(q) * np.clip(f(v)[:, None] * h / np.sqrt(q), -h * 0.7, h * 0.7)).astype(F)
     if NEAT: ao *= 0.6; reach *= 1.2
     if NEAT and callable(col) and not name.startswith(("cinder.cold", "cinder.hot")): v, t = crisp(f, v, t, col, h)
     nr = grad(f, v, h * 0.6); nr /= np.linalg.norm(nr, axis=1)[:, None] + 1e-9; w = f if around is None else (lambda p: np.minimum(f(p), around(p)))
     if np.einsum("ij,ij->i", np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), nr[t].mean(1)).sum() < 0: t = t[:, ::-1]
     s = np.zeros(len(v))
     for k in range(1, 6): q = reach * k / 5; s += np.clip(q - w(v + nr * q), 0, q) / q * (0.62 ** k)
+    if GENTLE[0]: # soft shade, not blotches
+        e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+        for _ in range(4): s = 0.4 * s + 0.6 * np.bincount(e[:, 0], s[e[:, 1]], len(v)) / np.maximum(np.bincount(e[:, 0], minlength=len(v)), 1)
     c = np.asarray(col(v, nr) if callable(col) else rgb(col) * np.ones((len(v), 1))); s = np.clip(s * 0.9 * ao, 0, 0.85)[:, None]; c = c * (1 - s) + c * rgb(tint) * 2.2 * s * 0.55; add(name, v, nr, c, t); return v, nr, c, t
 def add(name, v, n, c, t):
     p = PARTS.setdefault(name, dict(v=[], n=[], c=[], t=[], k=0)); p["v"].append(v); p["n"].append(n); p["c"].append(np.clip(c, 0, 1)); p["t"].append(np.asarray(t) + p["k"]); p["k"] += len(v)
@@ -166,6 +171,7 @@ def save(path):
         v, n, c, t = (np.concatenate(p[q]) for q in "vnct"); o, t = order(v, t); v, n, c = v[o], n[o], c[o]; assert len(v) < 65536, k
         lo, hi = v.min(0), v.max(0); s = np.maximum(hi - lo, 1e-6); V = step(np.round((v - lo) / s * 4095), 65535); N = step(np.round(np.clip(n, -1, 1) * 31) * 4, 255); K = step(np.round(np.clip(c, 0, 1) ** (1 / 2.2) * 85) * 3, 255); T = step(t.reshape(-1, 1), 65535)[:, 0]
         cols = [x for j in range(3) for x in (V[:, j] & 255, V[:, j] >> 8)] + [N[:, j] for j in range(3)] + [K[:, j] for j in range(3)] + [T & 255, T >> 8]; head[k] = [len(blob), len(v), len(T), *[round(float(x), 5) for x in (*lo, *s)]]; blob += b"".join(x.astype("u1").tobytes() for x in cols); tot += len(t)
+        if p.get("w"): w = step(np.concatenate(p["w"])[o], 255); assert len(w) == len(v), k; head[k].append(len(blob)); blob += b"".join(w[:, j].astype("u1").tobytes() for j in range(3)) # which two joints it follows, and how much of the second
     j = json.dumps(head, separators=(",", ":")).encode(); b = struct.pack("<I", len(j)) + j + blob; z = gzip.compress(b, 9, mtime=0); open(path + ".bin", "wb").write(b); open(path + ".gz.bin", "wb").write(z); print(path, len(head), "parts", tot, "triangles", len(b) // 1024, "KB, packed", len(z) // 1024, "KB")
 def _one(f): PARTS.clear(); f(); return dict(PARTS)
 def together(path, jobs):

@@ -9,7 +9,7 @@ import * as THREE from "three"; import { neat } from "./clean";
 
 interface Pack { ready: boolean; tries: number; t: number; parts: Map<string, THREE.BufferGeometry> }
 const packs = new Map<string, Pack>();
-/** Changes when the shapes are made again, so nobody keeps an old file. */ const MADE = 7;
+/** Changes when the shapes are made again, so nobody keeps an old file. */ const MADE = 8;
 const V = 12;
 /** Lets the page draw and listen, then carries on (a timer would wait at least 4 ms each time). */
 const breath = () => new Promise<void>((go) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); });
@@ -24,6 +24,7 @@ async function fill(p: Pack, buf: ArrayBuffer) {
     const q = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < nv; i++) { for (let j = 0; j < 3; j++) { q[j] = (q[j] + a[j * 2 * nv + i] + a[(j * 2 + 1) * nv + i] * 256) & 65535; q[3 + j] = (q[3 + j] + a[(6 + j) * nv + i]) & 255; q[6 + j] = (q[6 + j] + a[(9 + j) * nv + i]) & 255; nor[i * 4 + j] = (q[3 + j] << 24) >> 24; col[i * 3 + j] = LIN[q[6 + j]]; } pos[i * 3] = lx + (q[0] / 4095) * sx; pos[i * 3 + 1] = ly + (q[1] / 4095) * sy; pos[i * 3 + 2] = lz + (q[2] / 4095) * sz; }
     const b = new Uint8Array(buf, base + at + nv * V, ni * 2), idx = new Uint16Array(ni); let u = 0; for (let i = 0; i < ni; i++) { u = (u + b[i] + b[ni + i] * 256) & 65535; idx[i] = u; }
     const g = part(p, k); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 4, true)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+    const wa = head[k][9]; if (wa !== undefined) { /* it bends: each point follows two joints */ const d = new Uint8Array(buf, base + wa, nv * 3), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), c = [0, 0, 0]; for (let i = 0; i < nv; i++) { for (let j = 0; j < 3; j++) c[j] = (c[j] + d[j * nv + i]) & 255; si[i * 4] = c[0]; si[i * 4 + 1] = c[1]; sw[i * 4] = 255 - c[2]; sw[i * 4 + 1] = c[2]; } g.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4, true)); }
   }
   p.ready = true;
 }
