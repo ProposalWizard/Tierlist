@@ -30,6 +30,8 @@ const OFF = { neck: 1, sleeve: 1, hem: 1, leg: 1 };
 /** A body file's name in the table: a head of tools/heads3d stands on its base head's body. */
 const bodyOf = (file?: string) => { const k = /toon-(mgr\d?|p\d+)/.exec(String(file ?? ""))?.[1] ?? "", b = NEW_HEADS[k.replace("p", "h")]?.base; return b ? b.replace("h", "p") : k; };
 const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
+/** The height a collar sits at on this file (undefined: not measured). */
+export const collarLine = (file?: string): number | undefined => NECK_BASE[bodyOf(file)];
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;

@@ -4,6 +4,7 @@
  * the new shape. One copy for each head file and face, shared by everybody who has both; the crown, the shoulders and the shirt never move,
  * so nobody is taller or wider (RUL-3D-006).
  */
+import { collarLine } from "./clothes/outfits";
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import type { FaceMould } from "../../people/faces";
@@ -107,7 +108,9 @@ export function wearMould(T: Three, p: Person3D, id: string | undefined, old = 0
   // (the chin's real underside: the painted one is 5 cm too high on the suit heads)
   const lm = { ...lm0, chinY: BEARD_FIT[p.toonHead]?.chin ?? lm0.chinY }, ear = BEARD_FIT[p.toonHead]?.ear ?? 0.05, level = LEVEL[p.toonHead] ?? 0, calm = CALM[p.toonHead] ?? 1;
   const low = Math.min((p.meta.kit as { collarY?: number }).collarY ?? lm.chinY - 0.05, lm.chinY - 0.03);
-  const shaped = (k: string | undefined, o: number) => { const m = faceById(k); return m ? bend(T, file, `${m.id}@${o}`, (v) => mouldPoint(v, m, lm, ear, low, level, calm, o), low) : file; }, m = faceById(id);
+  // (nothing moves where a collar stands: a thick neck came through a shirt in white scraps)
+  const cut = collarLine(String(p.meta.file ?? "")) ?? low;
+  const shaped = (k: string | undefined, o: number) => { const m = faceById(k); return m ? bend(T, file, `${m.id}@${o}`, (v) => { const q = mouldPoint(v, m, lm, ear, low, level, calm, o), k = sm(cut - 0.002, cut + 0.018, v[1]); return k >= 1 ? q : [v[0] + (q[0] - v[0]) * k, v[1] + (q[1] - v[1]) * k, v[2] + (q[2] - v[2]) * k]; }, low) : file; }, m = faceById(id);
   let geo = shaped(id, old); const now = p.body.geometry, before = shaped(was, wasOld);
   if (now !== before) {
     // (something else has changed his body since, clothes pressed over it, hair grown: only the difference between the two faces goes on)

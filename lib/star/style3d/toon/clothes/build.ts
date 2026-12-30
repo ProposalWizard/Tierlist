@@ -304,6 +304,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
         for (const q of rec) { const free = gm.innerLegs ? Math.max(0, Math.min(1, 0.5 + q.d[0] * sg * 2)) : 1, r2 = Math.max(q.r, Math.min(sm[q.b], q.r + 0.018 * free)); o.pos[q.i * 3] += q.d[0] * (r2 - q.r); o.pos[q.i * 3 + 2] += q.d[2] * (r2 - q.r); }
       }
     }
+    o.skin = { P, idx };
     o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs);
     if (gm.tie) o.addTie(gm.tie);
     const geo = o.geometry(T, false);
@@ -454,6 +455,8 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
 
 /** A growing mesh: positions, normals, uv, skin, rest point, band fields; welded ids for edges. */
 class Out {
+  /** The bare body he is dressed on (addCollar: how thick the neck is where the collar stands). */
+  skin?: { P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute; idx: number[] };
   pos: number[] = []; nor: number[] = []; uv: number[] = []; si: number[] = []; sw: number[] = []; rest: number[] = []; band: number[] = []; lip: number[] = [];
   wid: string[] = []; ind: number[] = [];
   constructor(private T: Three) {}
@@ -666,6 +669,22 @@ class Out {
         const rad = P2.map((p0) => Math.hypot(p0![0] - C[0], p0![2] - C[2])), hi = rad.map((_, k) => { let m = 0; for (let q = -3; q <= 3; q++) m = Math.max(m, rad[(k + q + NB) % NB]); return m; });
         const wave = (v: number[], H: number) => { const co: number[][] = []; for (let h = 0; h <= H; h++) { let a = 0, b = 0; v.forEach((x, k) => { const t = ((k + 0.5) / NB) * 2 * Math.PI; a += x * Math.cos(h * t); b += x * Math.sin(h * t); }); co.push([(a * (h ? 2 : 1)) / NB, (b * 2) / NB]); } return v.map((_, k) => { const t = ((k + 0.5) / NB) * 2 * Math.PI; return co.reduce((m, [a, b], h) => m + a * Math.cos(h * t) + (h ? b * Math.sin(h * t) : 0), 0); }); };
         const R2 = wave(hi, 4), Y2 = wave(P2.map((p0) => p0![1]), 4);
+        // (and never inside the neck itself: one body's neck is thicker than the edge its shirt was cut to, and came through the collar in
+        // torn scraps, 30 Dec 2026. How far the bare neck reaches at the collar's height, each way round, and the ring goes outside it)
+        if (this.skin && (kind === "shirt" || kind === "polo")) {
+          const { P: BP, idx } = this.skin, need = new Array<number>(NB).fill(0), v = [0, 1, 2].map(() => [0, 0, 0]);
+          for (let i = 0; i < idx.length; i += 3) {
+            let near = true;
+            for (let q = 0; q < 3; q++) { const n = idx[i + q]; v[q][0] = BP.getX(n) - C[0]; v[q][1] = BP.getY(n); v[q][2] = BP.getZ(n) - C[2]; if (Math.abs(v[q][1] - C[1]) > 0.09 || Math.abs(v[q][0]) > 0.11) near = false; }
+            if (!near) continue;
+            for (let a = 0; a <= 6; a++) for (let b = 0; a + b <= 6; b++) {
+              const p = [0, 1, 2].map((q) => (v[0][q] * a + v[1][q] * b + v[2][q] * (6 - a - b)) / 6), k = Math.min(NB - 1, Math.floor(((Math.atan2(p[0], p[2]) + Math.PI) / (2 * Math.PI)) * NB)), up = (p[1] - Y2[k]) / c.h;
+              if (up > 0.1 && up < 1.1) need[k] = Math.max(need[k], Math.hypot(p[0], p[2]) + 0.0025 + c.out * 0.5 * up - R2[k]);
+            }
+          }
+          const wide = need.map((_, k) => { let m = 0; for (let q = -4; q <= 4; q++) m = Math.max(m, need[(k + q + NB) % NB]); return Math.min(0.012, m); });
+          for (let k = 0; k < NB; k++) { let m = 0; for (let q = -4; q <= 4; q++) m += wide[(k + q + NB) % NB] / 9; R2[k] += m; }
+        }
         P2 = P2.map((_, k) => { const t = ((k + 0.5) / NB) * 2 * Math.PI - Math.PI; return [C[0] + Math.sin(t) * R2[k], Y2[k], C[2] + Math.cos(t) * R2[k]]; });
         // and it moves as one piece: each point's bones shared with its neighbours' (taken one by one from a lumpy edge
         // they differed from point to point, and a clean ring tore again as soon as an arm or the head moved)

@@ -90,10 +90,11 @@ class Head:
         used = texmap(s.D, s.S, ymin=-9)[2] >= 0; s.col[~used] = fill(s.col, used)[~used]; s.mask[~used] = fill(s.mask, used)[~used]
         if hasattr(s, 'patchpx'): s.paint_patch(); ex['hairPatch'] = s.patch
         ids = weld(s.P); N = normals(s.P, s.I, ids); head = s.P[:, 1] > s.ex['kit']['collarY'] + .02; s.N = np.where(head[:, None], N, s.N)
+        if hasattr(s, 'round'): k, G = s.round; N = s.N * (1 - k[:, None]) + G * k[:, None]; s.N = N / (np.linalg.norm(N, axis=1)[:, None] + 1e-9)   # (a shaved crown is lit as the round thing it is)
         for n, a, t in (('pos.f32', s.P, 'f4'), ('nor.f32', s.N, 'f4'), ('uv.f32', s.UV, 'f4'), ('idx.u32', s.I, 'u4'), ('joints.u16', s.J, 'u2'), ('weights.f32', s.W, 'f4')): np.ascontiguousarray(a).astype(t).tofile(f'{out}/{n}')
         Image.fromarray(np.clip(srgb(s.col), 0, 255).round().astype('u1')).save(out + '/color.png')
         Image.fromarray(np.clip(s.mask * 255, 0, 255).round().astype('u1')).resize((512, 512), Image.BOX).save(out + '/mask.png')
-        json.dump(dict(softHair=1, **ex), open(out + '/extras.json', 'w')); print(out, len(s.I), 'triangles')
+        json.dump(dict(softHair=2 if hasattr(s, 'round') else 1, **ex), open(out + '/extras.json', 'w')); print(out, len(s.I), 'triangles')
 
 def matte(h, brow=True):
     """how much hair the artist painted at each spot (0 skin .. 1 hair), from how dark it is; and the clean skin under it"""
@@ -263,10 +264,17 @@ def bald(beard):
     def f(h):
         h.ear = .06; al, v = close(h, .0, .04, True, beard); c, d, r = skull(h); lo = np.interp(h.P[:, 2], [-.05, -.01, .02, .075, .11], [-.055, -.03, .022, .030, .055]); up = sm(h.eyeY + lo, h.eyeY + lo + .03, h.P[:, 1])   # (by height alone: where his old hair's ragged edge was the skull was ragged)
         dome(h, np.maximum(up, sm(h.eyeY + .055, h.eyeY + .08, h.P[:, 1])), .985); even(h, np.where(up > .01, 1 - up, 0) * .8, 10, .5)
+        # (its folded slivers, where the old haircut's ledge was pressed flat, caught the light in thin pale lines: the crown takes the skull's own normals)
+        w = h.P - np.array([0, h.eyeY + .045, .037]); ax3 = np.stack([np.full(len(w), .1035), np.full(len(w), .110), np.where(w[:, 2] < 0, .131, .119)], 1); G = np.sign(w) * np.abs(w / ax3) ** 1.25 / ax3; G /= np.linalg.norm(G, axis=1)[:, None] + 1e-9
+        h.round = (np.maximum(up, sm(h.eyeY + .04, h.eyeY + .06, h.P[:, 1])) * sm(h.lm['browY'] + .008, h.lm['browY'] + .03, h.P[:, 1] + .05 * sm(.06, .0, h.P[:, 2])), G)
         y, z = h.pos[..., 1], h.pos[..., 2]; top = h.on & ((y > h.eyeY + .012) & ~((y < h.lm['browY'] + .02) & (z > .08) & (np.abs(h.pos[..., 0]) < .079)) | (z < h.ear - .03) & (y > h.eyeY - .08))
-        a = h.mask[..., 2] * .13 * top; h.mask[..., 2] = np.where(top, a, h.mask[..., 2]); h.mask[..., 1] = np.where(top, 1 - a, h.mask[..., 1])
+        was = sm(.15, .8, h.smooth(h.mask[..., 2] * top, .014)); a = 0 * top; h.mask[..., 2] = np.where(top, a, h.mask[..., 2]); h.mask[..., 1] = np.where(top, 1 - a, h.mask[..., 1])
         ax_ = np.abs(np.nan_to_num(h.pos[..., 0])); top |= h.on & (ax_ > .083) & (z > h.ear - .012) & (y > h.eyeY - .035) & (y < h.eyeY + .05); h.mask[..., 2] = np.where(top & (y < h.eyeY + .05) & (z > h.ear - .012), 0, h.mask[..., 2]); h.mask[..., 1] = np.where(top, 1 - h.mask[..., 2], h.mask[..., 1])   # (no stump of a sideburn, no end of a painted brow)
-        h.col = np.where(top[..., None], h.skin * (.97 + .05 * noise(np.nan_to_num(h.pos), .02, 4))[..., None], h.col)
+        # (ONE SKIN from brow to crown: the colour of his own forehead carried over the skull. A trace of hair colour in the mask was a pale cap on a dark man gone
+        # grey. The shadow of what would grow is only a slightly deeper skin, running out over three centimetres)
+        brow = h.on & ~top & (y > h.lm['browY'] + .014) & (z > .08); near = h.on & (np.abs(y - h.lm['browY'] - .04) < .012) & (z > .1); own = np.median(h.col[near if near.any() else brow], 0)
+        k = h.smooth(top.astype(float), .010); k = np.where(top, np.maximum(k, sm(h.lm['browY'] + .03, h.lm['browY'] + .06, y)), k * (y > h.lm['browY'] + .014)); base = own * (.98 + .04 * noise(np.nan_to_num(h.pos), .02, 4))[..., None] * (1 - .10 * was)[..., None]
+        h.col = np.where((h.on & (k > 0))[..., None], h.col + (base - h.col) * k[..., None], h.col)
     return f
 
 def raise_(h, t):
@@ -316,15 +324,16 @@ def h14(h):
     w.done()
 
 def h15(h):
-    """LONG HAIR: swept back off the face, to the collar; the Crop's face, clean, a leaner jaw"""
-    h.ear = .06; al, v = close(h, -.012, .02, True); scalp(h, al, v); w = Grow(h, 13); v = np.concatenate([v, np.ones(plug(h, al, w))]); R = w.rng
-    rt = np.vstack([w.roots((v > .5) & (h.P[:, 1] > h.eyeY + .05) & (h.P[:, 2] > .08), .024), w.roots((v > .55) & (h.P[:, 1] > h.eyeY + .012) & (h.P[:, 2] < .075), .049)])
-    for p in rt:
-        f = sm(.04, .13, p[2]); side = np.sign(p[0]) if abs(p[0]) > .012 else R.choice([-1, 1]); top = sm(.05, .13, p[1] - h.eyeY); r = .0165 + .003 * R.random()
-        path = w.comb(p, np.array([side * .16, .05, -1.]) + R.normal(size=3) * .05, .085 + .13 * top + .06 * f + .02 * R.random(), h.eyeY - .125 - .02 * R.random(), lift=.004 + .012 * top + .006 * R.random())
-        if ((path[1:, 2] > .085) & (path[1:, 1] < h.eyeY + .04)).any(): continue   # (never over his face)
-        n = len(path); w.tube(path, r * np.concatenate([[.5], np.full(n - 4, 1.1), [1., .8, .25]]), 5, flat=.42, light=.35 + .5 * R.random(), sway=sm(h.eyeY + .02, h.eyeY - .13, path[:, 1]))
-    w.done()
+    """SWEPT BACK: one solid mass of longer hair combed straight back off the face, over the tops of the ears to the nape, in broad strands with a
+    soft parting between them. (It was loose clumps laid on the scalp: they stood up as torn spikes with gaps.)"""
+    h.ear = .06; al, v = close(h, -.012, .02, True); up = np.maximum(v, sm(h.eyeY + .075, h.eyeY + .095, h.P[:, 1])) * sm(h.eyeY + .02, h.eyeY + .055, h.P[:, 1]); dome(h, up, .985); even(h, np.where(up > .01, 1 - up, 0) * .8, 10, .5)
+    a = h.at(al); c = h.eyeY + .035
+    def strand(P):   # (which strand: fanned round the head on top and at the sides, straight down at the back; a slow wave along it)
+        x, y, z = P[..., 0], P[..., 1] - c, P[..., 2]; k = sm(-.03, -.085, z); return (np.arctan2(x + .006, np.maximum(y, -.02) + .03) / .5) * (1 - k) + (x / .044) * k + .16 * np.sin(z * 42 + x * 18)
+    def groove(P): s_ = strand(P); return np.exp(-((s_ - np.round(s_ - .5) - .5) / .2) ** 2)
+    x, y, z = h.P[:, 0], h.P[:, 1] - h.eyeY, h.P[:, 2]; f = sm(.05, .115, z); top = sm(.05, .11, y); side = sm(.0, .05, y)
+    raise_(h, np.minimum(a, 1) * np.maximum(up, sm(.0, .03, y) * v) * (.0075 * side + (.0125 + .0065 * f * sm(.125, .09, y)) * top) * (1 - .6 * groove(h.P)))
+    p = np.nan_to_num(h.pos); paint(h, al, .0045, .55, .6 * groove(p) * sm(.03, .06, p[..., 1] - h.eyeY), np.array([1, 1, .22]))
 
 PIECES = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pieces.npz'))   # (hair_pieces.mjs; 'skull' is the h3 head they were modelled on)
 def radius(surf, c0, V, soft=.004):
