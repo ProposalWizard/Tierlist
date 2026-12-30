@@ -65,6 +65,9 @@ function hang(out: number[], x: number, y: number, z: number, nx: number, ny: nu
   out[0] = x + nx * push * w; out[1] = y + (ny * push - d) * w; out[2] = z + (nz * push - 0.35 * d * behind) * w;   // (off his back, not into it)
 }
 
+/** Heads whose hair is many separate curls standing on the scalp. */
+const CURLS = new Set(["h14"]);
+
 /** The last week a head's hair still looks good grown out (seen on the growth sheets, 28 Dec 2026): it stops there until the barber. */
 const LAST_WEEK: Partial<Record<string, number>> = { h1: 16, h10: 6, h11: 10 };
 
@@ -139,6 +142,8 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
     at[i] = v; w[v] = Math.max(w[v], W[i]);
     for (let q = 0; q < 3; q++) N[v * 3 + q] += keep.nor[i * 3 + q];
   }
+  // (a top of separate curls: each rides outwards whole with the scalp it stands on. Grown from its own faces it stayed where it was and the scalp swelled up through it)
+  if (CURLS.has(p.toonHead ?? "")) for (let v = 0; v < id.length; v++) { const i = id[v] * 3; N[v * 3] = keep.pos[i]; N[v * 3 + 1] = keep.pos[i + 1] - eyeY - 0.045; N[v * 3 + 2] = keep.pos[i + 2] - 0.037; }
   const m = id.length, near: Set<number>[] = Array.from({ length: m }, () => new Set<number>()), tris: number[] = [];
   for (let t = 0; t < ix.count; t += 3) {
     const [i, j, k] = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)];
