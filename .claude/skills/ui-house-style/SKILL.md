@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — Mo and Barry: what makes a hero look finished (Mikey)
+- **"The coloring, the shades, everything. It just looks great, and it's consistent."** Said of the best platform heroes. Every garment is one
+  plain deep colour and one darker shade of the same colour, never a fade to a pale one. Bright hat and jacket, dark trousers and boots, white
+  gloves; big eyes, nose and brows close together; one clear hat shape; soft folds in the cloth; no stripes, no rows of buttons, no pale soles.
+- Heroes stay our own people: learn the finish of another game, never its characters. (Mo: beanie with two leaves, brown curls. Barry: raspberry hat,
+  black beard along the jaw. Pip: acorn cup, ginger. Dilly: petals, golden hair.)
+
 ### 30 Dec 2026 — Mo and Barry: clean, bright and the same everywhere (Mikey)
 - **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like
   it's sort of messy."** No grain, no mottling, no photographed surface on anything: smooth colour, one simple pattern

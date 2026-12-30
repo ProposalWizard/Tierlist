@@ -136,3 +136,7 @@ Round 26 (30 Dec 2026, Mikey: "Upgrade our heroes", after trying a private test 
 - Mo, Barry, Pip and Dilly have knees, ankles, hips and a head that moves on its own (`tools/mb/art/heroes_c.py`: thigh, shin, foot, head are parts of their own). How they hold themselves is one function, `limber` in `lib/mb/cast.ts`; looks only, never movement. The old look (`?old`) keeps its own heroes.
 - After a hit you pulse softly instead of turning white (`view.ts`). The open mouth is a laugh, not a frown.
 - Not checked on a real phone.
+
+Round 27 (30 Dec 2026, Mikey: "recreate Mo and Barry to look that way", about the finish of the best platform heroes; asked for a near copy with small changes, which we do not make: the finish is learned, the people are ours):
+- All four are made again in `heroes_c.py`: `tone` (one plain colour, one darker shade), `creased` (folds in cloth), `nape` (hair under a hat). Mo: green beanie with two leaves, brown curls, golden jacket, dark blue trousers. Barry: raspberry hat, black beard along the jaw, raspberry jacket, dark plum trousers. Pip: acorn cup, ginger hair, teal. Dilly: petals, golden hair, coral jacket, dark green trousers.
+- New small faces in `public/mb/items/*_c.webp`. Same number of triangles as before.
