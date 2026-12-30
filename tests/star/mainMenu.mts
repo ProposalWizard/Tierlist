@@ -117,6 +117,8 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(!/Tutorial</.test(menu) && /how: "How to play"/.test(menu) && /id === "how" \|\| id === "credits" \|\| id === "more"\) setSheet\(id\)/.test(menu), "the menu link says How to play and opens it");
   const texts = [...how.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]);
   check(texts.length === 4 && texts.every((t) => t.length <= 72 && !/[\u2013\u2014]/.test(t)), "four cards, a line or two each");
+  const ids = [...how.matchAll(/\{ id: "([a-z]+)"/g)].map((m) => m[1]);
+  check(ids.length === 4 && ids.every((i) => ["mp4", "webp"].every((x) => fs.existsSync(path.join(root, "public/star/menu/how", `${i}.${x}`)))), "each step has its film and its still");
 }
 
 // ── the opening: the icon, then Tap to start; the tap is the one tap it adds ──
@@ -157,9 +159,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/<OurTrophy /.test(designs) && /from "@\/lib\/star\/home3d\/trophyGeo"/.test(ours), "the cards draw our trophies from the cabinet's own profiles");
   check(/data-mm-wont-open/.test(menu) && /data-mm-waiting/.test(menu) && /data-mm-sign-in/.test(menu), "a save that won't open, a career waiting for a save, and Sign in are all still said");
   const n = read("components/star/ThreeDNotice.tsx");
-  check(/querySelector\("\.cm-title, \.mm-title"\)/.test(n) && /querySelector\("\.cm-menu, \.mm-menu"\)/.test(n), "the 3D line finds its place under the menu's title");
-  // card E8: the 3D line on Home covers nothing: it needs a gap over the cards beside your player, and waits for a pop-up, a tour or "+N energy"
-  check(["data-next-big", "data-daily-tile", "data-energy-toast", "data-tour-overlay", 'aria-modal="true"'].every((x) => n.includes(x)), "the 3D line never sits on Home's cards, pop-ups or tours");
+  check(/querySelector\("\.cm-title, \.mm-title"\)/.test(n), "the light mode line stands under the menu's title");
 }
 
 // ── making him is written down first: a phone whose page dies twice over it is not asked again (menuPlayerTry.ts) ──

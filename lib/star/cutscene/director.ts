@@ -15,6 +15,7 @@
  * filming tool (scripts/film/frames3d.mjs) step through any cut scene.
  */
 import type { MoodId, ShotSpec, CameraTrack, CareerContext, CutsceneActor, CutsceneScript, FxTrack, LightTrack, PoseTrack, PropTrack, ReachTrack, Target, TraceTrack, Vec3, HandTrack, LookTrack, FaceTrack, SpeakTrack } from "./types";
+import { gentleRenderer } from "../three3d/gentleContext";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
 import { governScene } from "../three3d/governThree";
 import { acquireRenderer, flushReleased } from "../three3d/perf";
@@ -174,7 +175,7 @@ const IN_PLACE = new Set(["sitdown", "sitidle", "boss-sit", "slump_walk", "jog",
 let directorSeq = 0;
 /** A renderer of its own (DirectorOptions.ownRenderer): the same settings as the shared one, dropped with the scene. */
 function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean; maxPixelRatio: number }, alpha = false) {
-  const r = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: alpha ? "low-power" : "high-performance", alpha });
+  const r = gentleRenderer(T, { antialias: prof.antialias, powerPreference: alpha ? "low-power" : "high-performance", alpha });
   r.outputColorSpace = T.SRGBColorSpace;
   r.setPixelRatio(Math.min(prof.maxPixelRatio, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
   const c = r.domElement;
