@@ -382,7 +382,7 @@ export function ReputationScreen({ career, onBack }: { career: CareerState; onBa
 // ---------- CONTRACT RENEWAL (higher-or-lower) ----------
 export function ContractRenewal({ career, offerReason, onComplete }: {
   career: CareerState;
-  offerReason?: "form" | "star";
+  offerReason?: "form" | "star" | "league";
   onComplete: (newContract: CareerState["contract"] | null) => void;
 }) {
   const [phase, setPhase] = useState<"intro" | "playing">("intro");
