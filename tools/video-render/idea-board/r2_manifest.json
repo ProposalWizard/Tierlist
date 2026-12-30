@@ -5110,5 +5110,17 @@
   "bytes": 414846,
   "sha256": "cbdb9b951bf2f3f0",
   "ok": true
+ },
+ "board/b-now-av24.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-av24-64df89.mp4",
+  "bytes": 7511090,
+  "sha256": "eecbf38cf3135406",
+  "ok": true
+ },
+ "thumbnails/board/b-now-av24.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-av24-5420ca.jpg",
+  "bytes": 462480,
+  "sha256": "353fbefbcd820801",
+  "ok": true
  }
 }
