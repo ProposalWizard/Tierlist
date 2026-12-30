@@ -33,6 +33,7 @@ import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
 import FitName from "./FitName";
 import { Confetti, GOLD, IconPicture, Plate } from "./IconBackdrop";
 import MusicButton from "./MusicButton";
+import { musicInGame } from "@/lib/star/gameMusic";
 import Sheet from "./Sheet";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
@@ -149,7 +150,7 @@ export default function MainMenu(p: MainMenuProps) {
         <div className="mm-caps">Knowitball</div>
         <h1 className="mm-display">Road to the<span>Golden Ball</span></h1>
       </header>
-      <MusicButton />
+      {musicInGame() && <MusicButton />}
 
       <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>

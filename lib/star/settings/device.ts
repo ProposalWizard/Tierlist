@@ -4,7 +4,7 @@
  * you see in it (tests/star/settingsHome.mts writes every one the old way and reads it here, and the other way round).
  */
 import { setSfxOn, sfx, sfxOn } from "../sfx";
-import { gameMusicOn, setGameMusicOn } from "../gameMusic";
+import { gameMusicOn, musicInGame, setGameMusicOn } from "../gameMusic";
 import { setVibrationOn, vibrationOn } from "../tapFeel";
 import { matchView3d, setMatchView3d } from "../matchView3d";
 import { loadFaceStyle, saveFaceStyle } from "../faceStyle";
@@ -24,7 +24,7 @@ export type DeviceSetting = (SwitchSetting | PickSetting | SliderSetting) & { no
 
 export const DEVICE = {
   sound: { kind: "switch", label: "Sound", get: sfxOn, set: (on) => { setSfxOn(on); if (on) sfx("ui-confirm"); } },
-  music: { kind: "switch", label: "Music", get: gameMusicOn, set: setGameMusicOn },
+  music: { kind: "switch", label: "Music", get: gameMusicOn, set: setGameMusicOn, when: musicInGame },
   vibration: { kind: "switch", label: "Vibration", get: vibrationOn, set: setVibrationOn },
 
   match3d: { kind: "switch", label: "Matches in 3D", get: () => matchView3d() === "on", set: (on) => setMatchView3d(on ? "on" : "off") },
