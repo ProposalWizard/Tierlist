@@ -2960,6 +2960,35 @@ export const ADMIN_GUIDES = {
     dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
   },
 
+  "/star-hall-dev": {
+    title: "Hall of Fame choices",
+    what: "Three looks for the Hall of Fame, where finished careers are kept, to pick one from: The museum (you walk a 3D hall and each legend stands on his plinth), The shirt wall (giant framed shirts under their own lamps) and The gold cards (thick cards you can turn over). Today's Hall is beside them.",
+    buttons: [
+      {
+        items: [
+          ["Empty, playing now / Empty, no career / One legend / Six legends", "Who is in the Hall. All made-up players at real clubs. Playing now shows the career you are still in as the next place."],
+          ["My Hall here", "Shows the finished careers on this device, and the career you last played as the next place."],
+          ["Phone / Computer", "The size of the screens on this page."],
+          ["Full screen", "Opens that one Hall full screen on this device. Use the browser's back to return."],
+        ],
+      },
+      {
+        group: "Inside a Hall",
+        items: [
+          ["Swipe, or ‹ ›", "The museum and the cards: on to the next legend. The wall scrolls."],
+          ["Tap him", "The museum: he turns all the way round (when the 3D is on). The cards: the card turns over."],
+          ["See his career, or a frame", "His own page: goals, trophies, clubs, best moments."],
+          ["Share / Compare / Whole career", "On his page: the share picture, the compare screen and today's full career pages, all real."],
+          ["Take him out of the Hall", "On this page it only says what it would do. In the game it asks first."],
+          ["Leaderboard / Back", "On this page they only say what they would do."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved. My Hall here only reads what is on this device."],
+    inGame: ["Nowhere yet. The game keeps the Hall it has, with the new 3D Golden Ball in it, until one of these is picked."],
+    dev: "components/star/hall/{NewHall,Museum,Wall,Cards,parts}.tsx, hall.css · lib/star/hall/{look,legend,museum,museum3d,shirt,colours,sample}.ts · pictures public/star/hall/, made with tools/hall/ (Blender) · one switch: HALL_LOOK in lib/star/hall/look.ts (null = today's Hall). ?bare=1&look=museum|wall|cards|now&hall=empty|fresh|one|six|mine[&open=sample-1] for stills.",
+  },
+
   "/star-menu-dev": {
     title: "Main menu choices",
     what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
