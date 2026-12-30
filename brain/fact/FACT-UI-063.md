@@ -13,3 +13,4 @@ Rewards for signing in: any device, 2 energy cans once, Knowitball XP earned so
 far, 150 XP a day. The launch switch still decides who reaches the game. Every
 case of the move: `tests/star/guestBringIn.mts`. The schedule:
 `lib/guest/promptSchedule.ts`. Way back: NEXT_PUBLIC_PLAY_FIRST=off.
+Harry said yes to the 150 XP a day for every signed-in player, from the first push (29 Dec 2026, chat).

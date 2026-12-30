@@ -100,7 +100,7 @@ describe("finding and the notebook", () => {
 const TODAY = "2026-12-28", NOW = Date.parse("2026-12-28T10:00:00Z"), TZ = "Europe/London";
 let n = 0;
 const card = (title: string, o: Partial<VideoCard> = {}): VideoCard => ({
-  id: `v${++n}`, kind: "short", num: n, code: String(n).padStart(3, "0"), title, stage: "idea", who: null, hook: null, series: null, audience: null, note: null, planDate: null, planTime: null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null,
+  id: `v${++n}`, kind: "short", num: n, code: String(n).padStart(3, "0"), title, stage: "idea", who: null, hook: null, series: null, audience: null, note: null, planDate: null, planTime: null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, partOf: null,
   by: "u_harry", via: "site", at: NOW - DAY + n, changedAt: NOW, stageAt: NOW - DAY, archivedAt: null, poster: null, latest: null, approved: null, versions: 0, openNotes: 0, hasScript: false, examples: 0, nextPostAt: null, postState: null, postId: null, views: null, out: 0, outAt: null, ...o,
 });
 const row = (v: VideoCard) => rowOf(v, TZ, TODAY, NOW), NONE: Want = { q: "", stage: "", kind: "", who: "", hook: "", series: "", audience: "", from: "", to: "" };
@@ -150,7 +150,7 @@ describe("filters and signs", () => {
   it("shows what is being made, and everything once somebody asks for more", () => {
     const film = { id: "r1", n: 1, notes: 0, approved: false, at: NOW } as VideoCard["latest"], all = [card("idea"), card("script", { stage: "script" }), card("making", { stage: "making" }), card("a cut to look at", { stage: "review", latest: film }), card("at review with no film", { stage: "review" }), card("finished", { stage: "ready", latest: film }), card("finished, film elsewhere", { stage: "ready" }), card("scheduled", { stage: "scheduled", postState: "approved", nextPostAt: NOW + DAY, latest: film }), card("scheduled by hand", { stage: "scheduled" }), card("out", { stage: "posted", outAt: NOW - DAY })].map(row);
     const names = (x: Partial<Want>) => all.filter((r) => fits(r, { ...NONE, ...x })).map((r) => r.v.title);
-    expect(names({ stage: MADE })).toEqual(["idea", "script", "making", "at review with no film", "scheduled by hand"]); expect(names({})).toHaveLength(all.length); expect(names({ stage: "ready" })).toEqual(["finished", "finished, film elsewhere"]); expect(names({ stage: "review" })).toEqual(["a cut to look at", "at review with no film"]);
+    expect(names({ stage: MADE })).toEqual(["idea", "script", "making", "scheduled by hand"]); expect(names({})).toHaveLength(all.length); expect(names({ stage: "ready" })).toEqual(["finished", "finished, film elsewhere"]); expect(names({ stage: "review" })).toEqual(["a cut to look at", "at review with no film"]);
   });
   it("says the one thing worth knowing", () => {
     const v3 = { id: "r3", n: 3, at: 1, by: "u_harry", approved: false, seconds: 30, notes: 0 };

@@ -27,7 +27,8 @@ const v = kitDesign("Aston Villa", { "Aston Villa": { home: { shirt: "#00aa55", 
 ok("a kit the player changed is worn as he made it", v.a === "#00aa55" && v.pattern === "plain");
 
 const hair = (h: string) => hairShape({ ...trial, hair: h });
-ok("hair: the nearest of the five heads", hair("fade.c.0..") === "buzz" && hair("twists.k.0..") === "locs" && hair("manBun.w.0..") === "bun" && hair("afro.k.0..") === "afro" && hair("crew.s.0..") === "short");
+// a cut saved before the allowed-looks rule (RUL-3D-026, 28 Dec) is drawn as his own hair, never as the banned cut
+ok("hair: an old cut nobody may have now is his own hair", ["fade.c.0..", "twists.k.0..", "manBun.w.0..", "afro.k.0..", "crew.s.0.."].every((h) => hair(h) === hair("own.s.0..")));
 
 let gaps = 0, heavy: string[] = [], gone: string[] = [];
 for (const { id: look } of CAREER_LOOKS) for (const { id: s } of STAGES) {

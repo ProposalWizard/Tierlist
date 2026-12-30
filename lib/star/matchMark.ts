@@ -12,7 +12,7 @@
  * Its own key, never in the career: nothing here can touch a save.
  *
  * `matchRunning()` is also how the save bars know a match is on, so a tap on
- * one can wait until full time (card D5, components/star/SaveBar.tsx).
+ * one can wait until full time (card D5, components/star/careers/SaveMessages.tsx).
  */
 import type { CareerState, Fixture } from "./types";
 

@@ -30,7 +30,7 @@ export function usePeople() {
   const { people } = useBasics();
   return useMemo(() => {
     const by = new Map(people.map((p) => [p.id, p]));
-    return { /** People here now, A to Z. */ list: people.filter((p) => !p.goneAt), get: (id: string | null | undefined) => (id ? by.get(id) ?? null : null), name: (id: string | null | undefined) => (!id ? "" : id === "hub" ? "The hub" : (by.get(id)?.name ?? "Someone")) };
+    return { /** People here now, A to Z. */ list: people.filter((p) => !p.goneAt), get: (id: string | null | undefined) => (id ? by.get(id) ?? null : null), name: (id: string | null | undefined) => (!id ? "" : id === "hub" ? "The hub" : id === "guest" ? "A viewer" : (by.get(id)?.name ?? "Someone")) };
   }, [people]);
 }
 

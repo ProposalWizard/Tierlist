@@ -123,6 +123,8 @@ export interface AirStrikeOut {
   /** Where on the goal line it is aimed (pitch x). */
   aimX: number;
   word: TimingWord;
+  /** You never went for it: no touch at all, the cross runs on past you and the chance is gone. */
+  untouched?: true;
 }
 
 /** The hardest a volley is struck (the old ball screen struck it at 0.92). */

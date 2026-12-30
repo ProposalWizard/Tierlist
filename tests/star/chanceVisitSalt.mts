@@ -57,9 +57,12 @@ ok(okAfter >= okBefore, "no worse where the memory already worked");
 // with no drawings (the builder / the formula's plan). That path never read
 // the salt, so restarting the match put the ball on the same pixel 6 times
 // out of 6, salt or no salt.
-console.log("\nA KIND WITH NO DRAWINGS (THE BUILDER / THE PLAN)");
+// 29 Dec 2026: through balls have drawings now (card M20), as every kind a match serves does, so no chance takes that
+// path any more. The same question is asked of the drawn path, with the storage full (when the memory cannot help).
+console.log("\nTHROUGH BALLS, THE KIND HARRY SAW, STORAGE FULL");
+mode.store = "full"; store.clear();
 for (const kind of ["through_ball"] as const) {
-  ok(!C.servesDrawings(kind), `${kind} has no drawings, so it takes this path`);
+  ok(C.servesDrawings(kind), `${kind} is served from its drawings`);
   const open = (salt: number) => {
     C.setVisitSalt(salt);
     const mem = new C.PictureMemory("game", true);
@@ -72,14 +75,15 @@ for (const kind of ["through_ball"] as const) {
   ok(salted.size >= 10, "with it the picture changes from visit to visit");
 }
 {
-  // Same count of random numbers drawn, salt or not (the match plays on).
+  // As many random numbers drawn, salt or not (the match plays on). One drawing takes more tries than another to fit
+  // (56 against 115 on a single start), so it is the average over 60 starts that has to stay the same.
   let n0 = 0, n1 = 0;
-  const counted = (cnt: () => void) => { const r = mulberry32(99); return () => { cnt(); return r(); }; };
-  C.setVisitSalt(0);
-  C.makeChance({ source: { from: "kind", kind: "through_ball" }, rng: counted(() => n0++), memory: new C.PictureMemory("game", true) });
-  C.setVisitSalt(424242);
-  C.makeChance({ source: { from: "kind", kind: "through_ball" }, rng: counted(() => n1++), memory: new C.PictureMemory("game", true) });
-  ok(n0 > 0 && Math.abs(n0 - n1) <= Math.max(2, n0 * 0.5), `about as many random numbers drawn either way (${n0} vs ${n1})`);
+  for (let i = 0; i < 60; i++) for (const salt of [0, Math.imul(i + 1, 2654435761) >>> 0]) {
+    const r = mulberry32(99 + i * 31);
+    C.setVisitSalt(salt);
+    C.makeChance({ source: { from: "kind", kind: "through_ball" }, rng: () => { if (salt) n1++; else n0++; return r(); }, memory: new C.PictureMemory("game", true) });
+  }
+  ok(n0 > 0 && Math.abs(n0 - n1) <= n0 * 0.25, `about as many random numbers drawn either way (${(n0 / 60).toFixed(0)} vs ${(n1 / 60).toFixed(0)} a start)`);
   const r = C.saltedRng(mulberry32(5), 0), base = mulberry32(5);
   ok(r() === base(), "no salt: the stream itself, untouched");
 }

@@ -49,6 +49,8 @@ import { PcMatchTap } from "@/lib/star/pcMatch";
 import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/matchView3d";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { kick2dAllowed, thisLine } from "@/lib/star/kick2d";
+import { settingsLook } from "@/lib/star/settings/look";
+import { lazyScreen } from "@/lib/star/lazyScreen";
 import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
@@ -451,9 +453,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   );
 }
 
+const SettingsHome = lazyScreen(() => import("./settings/SettingsHome"));
 /** This phone's Settings over the held match: sound, then the Look groups. */
 function MatchSettings({ onClose }: { onClose: () => void }) {
   const sfxNow = useSfxOn();
+  // the new Settings, once a look is picked (card C4, lib/star/settings/look.ts)
+  const [look] = useState(settingsLook);
+  if (look) return <SettingsHome look={look} place="match" career={null} account={{ kind: "asking" }} onBack={onClose} />;
   return (
     <div data-match-settings-sheet className="fixed inset-0 z-[80] flex flex-col bg-gray-950/95 backdrop-blur-sm">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">

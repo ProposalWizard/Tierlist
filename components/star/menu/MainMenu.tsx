@@ -15,12 +15,12 @@
  *
  * THE CHOICES only decide where to go, through the handlers app/star-dev/page.tsx already had (the
  * same ones the old title used): Continue lowers the menu (one tap into the game), Load opens the
- * saves (SaveSlotsPanel: online slots, "on another device", Backups), New career, Settings. Escape,
+ * careers page (components/star/careers/CareersPage.tsx, opened by the page this menu is on), New career, Settings. Escape,
  * ✕ and a tap outside close every sheet; nothing here can trap anyone.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CareerState } from "@/lib/star/types";
-import type { OnlineSlotsAnswer, SaveSlotSummary } from "@/lib/star/storage";
+import type { SaveSlotSummary } from "@/lib/star/storage";
 import { starLevel } from "@/lib/star/starPoints";
 import { lazyScreen } from "@/lib/star/lazyScreen";
 import { menuClubName, menuItems, menuScene, newCareerSlot, type MenuItem, type MenuScene, type MenuTrophy } from "@/lib/star/menu/mainMenu";
@@ -38,12 +38,9 @@ import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
 
-/** The saves list (online slots, Backups) downloads only when Load is opened, and quietly once the menu is up. */
-const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
 
 const HowToPlay = lazyScreen(() => import("./HowToPlay"));
 const MenuCredits = lazyScreen(() => import("./MenuCredits"));
-const ReplaceSaves = lazyScreen(() => import("./ReplaceSaves"));
 
 export interface MainMenuProps {
   /** The save that is open now (the last one played), or null. */
@@ -52,18 +49,8 @@ export interface MainMenuProps {
   activeSlot: number;
   onContinue: () => void;
   onNewGameInSlot: (slot: number) => void;
-  onLoadSlot: (slot: number) => void;
-  /** My careers (card D1) in place of the Load and "every place is taken" lists. */
-  onCareers?: (mode: "play" | "replace") => void;
-  onDeleteSlot: (slot: number) => void;
-  /** New career with every save in use: keep a copy, clear this slot, open the new career. False: nothing changed. */
-  onReplaceSlot: (slot: number, wanted?: () => boolean) => Promise<boolean>;
-  /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
-  onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
-  /** A slot changed on this device: read the saves again (SaveSlotsPanel). */
-  onSavesChanged?: () => void;
-  /** The account the saves belong to (Load's "Replace online copy"). */
-  accountScope?: string;
+  /** Load, and New career with every place taken: the careers page (card D1). */
+  onCareers: (mode: "play" | "replace") => void;
   onSettings?: () => void;
   /** Story mode ("Half Each", its own mode): a line of its own under Continue. */
   onStory?: () => void;
@@ -76,8 +63,6 @@ export interface MainMenuProps {
   showPlayArea?: boolean;
   /** Test pages: play the entrance at once, whatever the opening is doing. */
   forceIn?: boolean;
-  /** Test pages: answer Load's online check without a server. */
-  fetchOnline?: () => Promise<OnlineSlotsAnswer>;
   /** Test pages: what the menu shows with no save (default MENU_NO_SAVE, the icon's cup). */
   noSave?: MenuNoSave;
 }
@@ -94,24 +79,23 @@ export default function MainMenu(p: MainMenuProps) {
   const items = menuItems(!!career);
   // the open save is there but will not open: said here, never passed off as no save (card D7)
   const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
-  const [sheet, setSheet] = useState<null | "load" | "credits" | "full" | "how">(null);
+  const [sheet, setSheet] = useState<null | "credits" | "how">(null);
 
-  // the saves list: fetched in the background once the menu is up, so Load opens at once
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); void HowToPlay.preload().catch(() => {}); void MenuCredits.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { void HowToPlay.preload().catch(() => {}); void MenuCredits.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
   const newCareer = useCallback(() => {
     const slot = newCareerSlot(saves, activeSlot, !!career);
-    if (slot === null) { if (p.onCareers) p.onCareers("replace"); else setSheet("full"); }
+    if (slot === null) p.onCareers("replace");
     else p.onNewGameInSlot(slot);
   }, [saves, activeSlot, career, p]);
 
   const go = (id: MenuItem) => {
     if (id === "continue") p.onContinue();
-    else if (id === "load") { if (p.onCareers) p.onCareers("play"); else setSheet("load"); }
+    else if (id === "load") p.onCareers("play");
     else if (id === "new") newCareer();
     else if (id === "story") p.onStory?.();
     else p.onSettings?.();
@@ -220,26 +204,6 @@ export default function MainMenu(p: MainMenuProps) {
         </nav>
       </div>
 
-      {sheet === "full" && <Sheet title="Choose a save to replace" onClose={() => setSheet(null)}><ReplaceSaves saves={saves} activeSlot={activeSlot} onReplace={p.onReplaceSlot} /></Sheet>}
-      {sheet === "load" && (
-        <Sheet title="Load" onClose={() => setSheet(null)}>
-          <div className="mm-saves">
-            <SaveSlotsPanel
-              saves={saves}
-              activeSlot={activeSlot}
-              onSwitch={(s) => { setSheet(null); p.onLoadSlot(s); }}
-              onStartNew={(s) => { setSheet(null); p.onNewGameInSlot(s); }}
-              onDelete={p.onDeleteSlot}
-              glow="#f5b83d"
-              accountScope={p.accountScope}
-              currentCareer={career}
-              onRestored={p.onRestored}
-              onSavesChanged={p.onSavesChanged}
-              fetchOnline={p.fetchOnline}
-            />
-          </div>
-        </Sheet>
-      )}
       {sheet === "how" && <HowToPlay onClose={() => setSheet(null)} />}
       {sheet === "credits" && <Sheet title="Credits" onClose={() => setSheet(null)}><MenuCredits /></Sheet>}
     </div>

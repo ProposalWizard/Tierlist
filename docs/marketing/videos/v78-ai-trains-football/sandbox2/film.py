@@ -61,9 +61,9 @@ class Film:
         cam = dict(push=dict(at=round(lead - .7, 2), len=.9, amt=.2 if e[5].get('from_m', 0) > 11 else .5 if K < 4 else .42)) if push else {}
         return s.add(tag, film, a, t + 1, lead + after, says, cam | (o or {}), goal=t, who=team, own=e[0] == 'own goal', **q)
 
-    def jump(s, a, b, secs=2.4, says=(), via=(), film=None):
+    def jump(s, a, b, secs=2.4, says=(), via=(), film=None, land=None):
         """washed-out fast forward from save point a to b: real football from b, eight times too fast, while the counter and the shares roll"""
-        A, B = s.D[a], s.D[b]; film = film or s.look(b, 8, 77)[1][0][2]; steps = [A, *[s.D[v] for v in via], B]; T = np.linspace(.15, secs - .3, len(steps)); sh = lambda x: x['share'] if x['stage'] == 'bar' else x['wins']; C = [[round(float(t), 2), x['total']] for t, x in zip(T, steps)]; SH = [[0, sh(A) if A['total'] else None]] + [[round(float(t), 2), sh(x)] for t, x in zip(T[1:], steps[1:])]
+        A, B = s.D[a], s.D[b]; film = film or s.look(b, 8, 77)[1][0][2]; steps = [A, *[s.D[v] for v in via], B]; T = np.linspace(.15, land or secs - .3, len(steps)); sh = lambda x: x['share'] if x['stage'] == 'bar' else x['wins']; C = [[round(float(t), 2), x['total']] for t, x in zip(T, steps)]; SH = [[0, sh(A) if A['total'] else None]] + [[round(float(t), 2), sh(x)] for t, x in zip(T[1:], steps[1:])]
         BD = dict(count=C, shares=SH, clock=0, noscore=True)
         if s.D[b]['stage'] == 'bar': K, z, gh = s.kickers(steps, T, secs); return s.add(b, K, 0, z, secs, says, dict(cam='half'), board=BD, speed=2, ff=1, crowd=1, ghosts=gh)
         n = int(secs * 30); K = film['k']; G = [q[2] for q in s.look(b, 8, 77)[1] if q[2] is not film][:6]; at = lambda g, v: g['frames'][min(len(g['frames']) - 1, 30 + 8 * v)]; r2 = lambda x: round(float(x), 2)      # the other matches of the same save point, all at once

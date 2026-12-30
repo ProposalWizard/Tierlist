@@ -735,7 +735,7 @@ export default function FirstPersonDribble({
       last = now;
       const run = runRef.current;
 
-      if (phaseRef.current === "run" && run) {
+      if (phaseRef.current === "run" && run && !holdRef.current) {
         const result = stepRun(run, dt);
         if (run.events && run.events.length !== duelNoteCountRef.current) {
           duelNoteCountRef.current = run.events.length;

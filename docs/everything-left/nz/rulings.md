@@ -13,7 +13,8 @@ me in chat 1 in a row in chronological order": straight down the list, N1, N2, N
 | 5 | W11 goal video straight away | asked 04:48, not answered | back in its place under W |
 | - | X40 the old goal-replay test page | "Delete the test page" | deleted |
 | - | Q9 "it says why you must leave" | "non problem - remove this" | off the list; the sentence is still in the game |
-| N1 | the full-time screen | asked 05:08 (pick: keep it) | waiting |
+| N1 | the full-time screen | "Keep full-time screen" (30 Dec 2026) | kept, no change |
+| N2 | the cup draw fix | asked 30 Dec (pick: keep it) | waiting |
 
 Built ahead, to show him when we reach them:
 - **N2** cup draw: the results board no longer names your next opponent before the draw, and the draw has a bowl of balls. Nothing else needs cutting: 77% of matches go feed, then Home (1,438 matches measured).

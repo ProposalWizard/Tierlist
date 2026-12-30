@@ -2,6 +2,10 @@
 .folded { --side: 68px; }
 .side { background: var(--bar); color: #fff; position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 14px 12px 12px; overflow-y: auto; scrollbar-width: none; }
 .prof { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border: 1px solid #ffffff59; border-radius: var(--r); font-weight: 600; width: 100%; line-height: 1.25; margin-bottom: 8px; color: #fff; }
+.head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.head .prof { flex: 1; min-width: 0; margin: 0; }
+.fold { flex: none; width: 36px; height: 48px; display: grid; place-items: center; color: #fff; border-radius: var(--r); }
+.fold svg { width: 20px; height: 20px; }
 .prof span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prof svg { width: 18px; height: 18px; flex: none; opacity: .85; }
 .mark { box-sizing: border-box; width: 26px; height: 26px; border-radius: 7px; background: #ffffff; color: var(--bar); display: grid; place-items: center; font: 700 14px/1 var(--head); flex: none !important; }
@@ -9,7 +13,7 @@
 .link svg { width: 20px; height: 20px; flex: none; }
 .link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .link[aria-current="page"] { background: #fff; color: #141714; font-weight: 600; }
-@media (hover: hover) { .link:hover:not([aria-current="page"]), .prof:hover { background: #ffffff1f; } }
+@media (hover: hover) { .link:hover:not([aria-current="page"]), .prof:hover, .fold:hover { background: #ffffff1f; } }
 .side :focus-visible, .topbar :focus-visible, .foot :focus-visible { outline-color: var(--pop); border-radius: var(--r); }
 .link i, .foot i { font: 600 13px/20px var(--body); min-width: 20px; padding: 0 5px; border-radius: 6px; background: var(--pop); color: #231b00; text-align: center; font-variant-numeric: tabular-nums; }
 .link i { margin-left: auto; }
@@ -17,6 +21,8 @@
 .folded .link { justify-content: center; padding: 9px 0; position: relative; }
 .folded .link i { position: absolute; right: 0; top: 0; min-width: 17px; padding: 0 4px; font-size: 11px; line-height: 17px; }
 .folded .link span, .folded .prof span:not(.mark), .folded .prof > svg { display: none; }
+.folded .head { flex-direction: column-reverse; align-items: stretch; }
+.folded .fold { width: 100%; height: 44px; }
 .folded .prof { justify-content: center; padding: 6px 0; border-color: transparent; }
 .main { padding: 26px max(3vw, 24px) 60px; max-width: 1340px; width: 100%; }
 .main:focus { outline: none; }
