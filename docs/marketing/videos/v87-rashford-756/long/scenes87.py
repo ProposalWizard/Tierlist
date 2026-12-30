@@ -10,9 +10,26 @@ JK, TON = "Jan Kruger/Getty Images", "Oli Scarff/AFP via Getty Images"
 def s_days(u, c):
     im = photo("rf1w.jpg", u, c.D, .5, .3, 1.0, 1.06, JK); t = c.w("days"); n = int(756 * min(1, max(0, u + .2) / (t + .25))); _count(im, u, n // 40); big(im, str(n), 430, 420, 300, YEL, name="n"); at(im, u, t - .1, "DAYS", 430, 640, 110, KT.CREAM, name="dy"); return im
 def s_long(u, c):
-    im = photo("rf2.jpg", u, c.D, .5, .2, 1.0, 1.08, JK); at(im, u, .05, "756 DAYS", 1500, 640, 84, YEL, name="d7"); at(im, u, c.w("goals") - .1, "BETWEEN UNITED GOALS", 1440, 745, 52, KT.CREAM, name="bg"); return im
+    im = photo("rf2.jpg", u, c.D, .5, .2, 1.0, 1.08, JK); at(im, u, c.w("seven") - .1, "756 DAYS", 1500, 640, 84, YEL, name="d7"); at(im, u, c.w("goals") - .1, "BETWEEN UNITED GOALS", 1440, 745, 52, KT.CREAM, name="bg"); return im
+def s_nev(u, c):
+    im = photo("nevw.jpg", u, c.D, .5, .2, 1.0, 1.05, "Sky Sports"); at(im, u, .15, "“GET HIM OUT”", 500, 400, 116, RED, name="gh"); at(im, u, c.w("gary") - .1, "GARY NEVILLE", 500, 550, 60, KT.CREAM, name="gn"); at(im, u, c.w("forest") - .1, "BEFORE FOREST", 500, 650, 54, YEL, name="bf"); return im
+def s_marr(u, c):
+    im = photo("nevw.jpg", u, c.D, .5, .2, 1.05, 1.1, "Sky Sports"); at(im, u, c.w("marriage") - .1, "“A MARRIAGE", 480, 420, 104, KT.CREAM, name="mr0"); at(im, u, c.w("marriage") + .1, "THAT ENDED”", 480, 560, 104, KT.CREAM, name="mr"); return im
+def s_mou(u, c):
+    im = ground(OT, u, c.D); kicker(im, "JOSE MOURINHO ON RASHFORD", u + .1, y=250); at(im, u, c.w("doesn't") - .1, "“HE DOESN'T SCORE AS MANY GOALS", 960, 400, 76, KT.CREAM, name="q1"); at(im, u, c.w("many") + .2, "AS A STRIKER SHOULD DO”", 960, 520, 76, KT.CREAM, name="q2"); at(im, u, c.w("better") - .1, "“PROBABLY BETTER THAN AT NINE”", 960, 690, 72, YEL, name="q3"); return im
+def s_gamble(u, c):
+    im = ground(OT, u, c.D); stand(im, "poch3_t.png", u, 1370, 880, 0); at(im, u, c.w("up") - .1, "RASHFORD UP FRONT", 500, 420, 86, YEL, name="ru"); at(im, u, c.w("arsenal") - .1, "ARSENAL AWAY", 500, 560, 66, KT.CREAM, name="aa"); return im
+def s_rio(u, c):
+    im = photo("riow.jpg", u, c.D, .5, .2, 1.0, 1.05, "GOAL"); at(im, u, .1, "RIO FERDINAND", 480, 400, 60, KT.CREAM, name="rf"); at(im, u, c.w("stupid") - .1, "“THEY'D BE STUPID”", 480, 540, 96, YEL, name="st"); return im
+def s_hit(u, c):
+    im = photo("nevw.jpg", u, c.D, .5, .2, 1.0, 1.05, "Sky Sports"); at(im, u, .1, "NEVILLE, AFTER FOREST", 500, 330, 58, YEL, name="na"); at(im, u, c.w("anybody") - .1, "“I DON'T THINK", 500, 470, 84, KT.CREAM, name="h1"); at(im, u, c.w("anybody") + .3, "ANYBODY THAT", 500, 585, 84, KT.CREAM, name="h2"); at(im, u, c.w("played") - .1, "I PLAYED WITH...”", 500, 700, 84, KT.CREAM, name="h3"); return im
+def s_risk(u, c):
+    im = photo("nevw.jpg", u, c.D, .5, .2, 1.05, 1.1, "Sky Sports"); at(im, u, .1, "SUNDAY: “GET HIM OUT”", 500, 400, 70, RED, name="k1"); at(im, u, c.w("far") - .1, "NOW: “TOO BIG A RISK”", 500, 550, 74, YEL, name="k2"); return im
+def s_who(u, c):
+    a = photo("nev.jpg", u, c.D, .5, .1, 1.0, 1.05, "Sky Sports").copy(); b = photo("rf1.jpg", u, c.D, .5, 0, 1.0, 1.05, JK); w, h = a.size; a = a.crop((int(w * .22), 0, int(w * .72), h)); b = b.crop((int(w * .25), 0, int(w * .75), h)); im = Image.new(a.mode, (w, h)); im.paste(a, (0, 0)); im.paste(b, (w // 2, 0)); ImageDraw.Draw(im).rectangle((w // 2 - 5, 0, w // 2 + 5, h), fill=(255, 255, 255, 255) if im.mode == "RGBA" else (255, 255, 255))
+    at(im, u, c.w("neville") - .1, "“GET HIM OUT”", 480, 830, 90, RED, name="n1"); at(im, u, c.w("four") - .1, "5 IN 4 GAMES", 1440, 830, 90, YEL, name="r1"); return im
 def s_two(u, c):
-    im = photo("t_rash.jpg", u, c.D, .55, .02, 1.0, 1.08, TON); at(im, u, c.w("five") - .1, "5 GOALS AND ASSISTS", 560, 770, 88, YEL, name="g2"); at(im, u, c.w("last") - .1, "4 GAMES", 1400, 770, 88, KT.CREAM, name="as"); return im
+    im = photo("t_rash.jpg", u, c.D, .55, .02, 1.0, 1.08, TON); at(im, u, c.w("scores") - .1, "SUNDAY: GOAL", 420, 740, 76, YEL, name="g2"); at(im, u, c.w("again") - .1, "WEDNESDAY: GOAL + ASSIST", 1250, 740, 76, YEL, name="as"); at(im, u, c.w("wrong") - .1, "WRONG?", 330, 330, 120, RED, name="wr"); return im
 TL = [("goal", 0.0, "EVERTON", "1 DEC 2024"), ("derby", .23, "DROPPED", "15 DEC 2024"), ("villa", .47, "ASTON VILLA", "LOAN"), ("barca", .74, "BARCELONA", "LOAN"), ("back", 1.0, "UNITED", "BACK")]
 def _tl(im, u, upto, on, y=560):
     x0, x1 = 280, 1640; d = ImageDraw.Draw(im); d.rectangle([x0 + 6, y + 6, x1 + 6, y + 26], fill=(14, 17, 22)); d.rectangle([x0, y, x1, y + 20], fill=(150, 156, 168)); d.rectangle([x0, y, x0 + (x1 - x0) * upto, y + 20], fill=YEL)
@@ -26,14 +43,14 @@ def s_derby(u, c):
 def s_villa(u, c):
     t = c.w("villa") - .3; im = ground("dusk", u, c.D, ((-52, 2.0, 10), (-40, 4.4, -20), 1080), ((-49, 1.9, 8), (-40, 4.4, -20), 1100)); _tl(im, u, .23 + .24 * sstep(t - .4, t, u), ["goal", "derby"] + ["villa"] * (u > t), y=440); at(im, u, c.w("four") - .1, "4 GOALS", 740, 700, 84, YEL, name="v4"); at(im, u, c.w("seventeen") - .1, "17 GAMES", 1160, 700, 84, KT.CREAM, name="v17"); return im
 def s_loans(u, c):
-    b = c.w("barcelona") - .2; im = ground("dusk", u, c.D, ((-49, 1.9, 8), (-40, 4.4, -20), 1100), ((-46, 1.8, 6), (-40, 4.4, -20), 1130)); _tl(im, u, .47 + .27 * sstep(b - .4, b, u), ["goal", "derby", "villa"] + ["barca"] * (u > b), y=440); at(im, u, c.w("fourteen") - .1, "14 GOALS", 330, 700, 74, YEL, name="g14"); at(im, u, c.w("league") - .1, "LEAGUE WINNERS", 830, 700, 74, YEL, name="lw"); at(im, u, c.w("twenty-six") - .1, "£26 MILLION?", 1400, 700, 74, KT.CREAM, name="m26"); at(im, u, c.w("no") - .1, "NO", 1735, 700, 84, RED, name="no"); return im
+    v, b = c.w("villa") - .2, c.w("barcelona") - .2; im = ground("dusk", u, c.D, ((-52, 2.0, 10), (-40, 4.4, -20), 1080), ((-46, 1.8, 6), (-40, 4.4, -20), 1130)); _tl(im, u, .23 + .24 * sstep(v - .3, v, u) + .27 * sstep(b - .4, b, u), ["goal", "derby"] + ["villa"] * (u > v) + ["barca"] * (u > b), y=440); at(im, u, c.w("fourteen") - .1, "14 GOALS", 330, 700, 74, YEL, name="g14"); at(im, u, c.w("league") - .1, "LEAGUE WINNERS", 830, 700, 74, YEL, name="lw"); at(im, u, c.w("twenty-six") - .1, "£26 MILLION?", 1400, 700, 74, KT.CREAM, name="m26"); at(im, u, c.w("no") - .1, "NO", 1735, 700, 84, RED, name="no"); return im
 def s_back(u, c):
-    im = photo("rf4.jpg", u, c.D, .5, .1, 1.0, 1.08, "Darren Staples/AFP"); at(im, u, .1, "BACK AT UNITED", 420, 640, 80, KT.CREAM, name="bu"); at(im, u, c.w("contract") - .1, "CONTRACT: 2028", 1500, 700, 60, YEL, name="ct"); at(im, u, c.w("hip") - .1, "2 MONTHS OUT INJURED", 420, 755, 60, RED, name="hp"); return im
+    im = photo("rf4.jpg", u, c.D, .5, .1, 1.0, 1.08, "Darren Staples/AFP"); at(im, u, .1, "BACK AT UNITED", 420, 640, 80, KT.CREAM, name="bu"); at(im, u, c.w("hip") - .1, "2 MONTHS OUT INJURED", 420, 755, 60, RED, name="hp"); return im
 def _as(im, u, t, who): at(im, u, t, "RASHFORD TO " + who, 1480, 440, 66, YEL, name="ra")
 def s_pal(u, c):
     v = photo("r_pal0.jpg", u, c.D, .5, .1, credit="Crystal Palace FC"); t = c.w("sets") - .1; kicker(v, "13 DECEMBER · LEAGUE", u + .3, y=515); score(v, u + .4, "PALACE", 2, "MAN UNITED", 1 if u > t + .5 else 0, x=SAFE[0] + 20, y=570, big=1.6); at(v, u, .3, "OFF THE BENCH", 1480, 612, 56, KT.CREAM, name="ob"); _as(v, u, t, "MBEUMO"); goalclock(v, u, [81] if u > t + .5 else [], [35, 59], .5 if u <= t + .5 else 0); return v
 def s_ars(u, c):
-    v = photo("r_arsN0.jpg", u, c.D, .5, 0, credit="Getty Images"); t = c.w("sets") - .1; kicker(v, "20 DECEMBER · LEAGUE", u + .3, y=515); score(v, u + .4, "ARSENAL", 3, "MAN UNITED", 2 if u > t + .5 else 1, x=SAFE[0] + 20, y=570, big=1.6); at(v, u, c.w("up") - .1, "UP FRONT", 1480, 612, 64, KT.CREAM, name="up"); _as(v, u, t, "BRUNO"); goalclock(v, u, [45.5] + ([53] if u > t + .5 else []), [7, 32, 49], .5 if u <= t + .5 else 0); return v
+    v = photo("r_arsN0.jpg", u, c.D, .5, 0, credit="Getty Images"); t = c.w("sets") - .1; kicker(v, "20 DECEMBER · LEAGUE", u + .3, y=515); score(v, u + .4, "ARSENAL", 3, "MAN UNITED", 2 if u > t + .5 else 1, x=SAFE[0] + 20, y=570, big=1.6); at(v, u, .4, "UP FRONT", 1480, 612, 64, KT.CREAM, name="up"); _as(v, u, t, "BRUNO"); goalclock(v, u, [45.5] + ([53] if u > t + .5 else []), [7, 32, 49], .5 if u <= t + .5 else 0); return v
 def s_nobody(u, c):
     im = ground("dusk", u, c.D); stand(im, "k_r_livA0.png", u, 1450, 880, 0); at(im, u, c.w("two") - .1, "2 GAMES, 2 ASSISTS", 520, 300, 78, YEL, name="g22"); row(im, u - max(0, c.w("bottom") - .3), 20, 11, 470, hot=False, w=900, xc=600) if u > c.w("bottom") - .3 else None; return im
 def s_home(u, c):
@@ -60,7 +77,7 @@ def s_low(u, c):
     if u < t2: tag(im, C, "r", "RASHFORD")
     score(im, u + 1, "MAN UNITED", 2 if gl else 1, "FOREST", 0, x=SAFE[0] + 20, y=190, big=1.5); at(im, u + 1, .1, "51 MINUTES", 330, 370, 56, YEL, name="m51"); at(im, u, t2 + .72, "OFF THE POST", 1500, 330, 72, KT.CREAM, name="op"); illus16(im); return im
 def s_done(u, c):
-    im = photo("rf2.jpg", u, c.D, .5, .2, 1.0, 1.1, JK); at(im, u, .05, "756 DAYS", 1500, 640, 92, KT.CREAM, name="d7"); at(im, u, c.w("finally") - .1, "FINALLY", 1500, 765, 92, YEL, name="fin"); return im
+    im = photo("rf2.jpg", u, c.D, .5, .2, 1.0, 1.1, JK); at(im, u, c.w("seven") - .1, "756 DAYS", 1500, 640, 92, KT.CREAM, name="d7"); at(im, u, c.w("goal") - .1, "GOAL", 1500, 765, 92, YEL, name="fin"); return im
 _re("s_rash0", "s_tonight2", ('c.w("puts") - .1', "c.w(\"takes\")"))
 _re("s_mbeumo", "s_smash", ('c.w("rashford") - .2', 'c.w("finds") - .2'), ("s_mbeumo", "s_smash"))
 def s_four(u, c):
@@ -94,8 +111,8 @@ def s_special(u, c):
 def s_isback(u, c):
     im = photo("rf5.jpg", u, c.D, .35, .3, 1.0, 1.08, "Simon Stacpoole/Offside"); at(im, u, .1, "IS HE BACK?", 1500, 300, 92, YEL, name="ib"); at(im, u, c.w("goals") - .1, "2 GOALS", 1500, 440, 76, KT.CREAM, name="g2"); at(im, u, c.w("assists") - .1, "3 ASSISTS", 1500, 555, 76, KT.CREAM, name="a1"); at(im, u, c.w("won") - .1, "2 WINS", 1500, 670, 76, GREEN, name="w2"); return im
 _re("s_end", "s_keep", ("DO UNITED STAY UP?", "KEEP HIM UP FRONT?"))
-SHOTS = [("H1", s_days, None, 0, 0), ("H1", s_long, "marcus", -.1, 0), ("H2", s_two, None, 0, .4), ("W1", s_ever, None, 0, .4), ("W2", s_derby, None, 0, 0), ("W3", s_villa, None, 0, 0), ("W4", s_loans, None, 0, 0), ("W5", s_back, None, 0, .4),
-    ("R1", s_pal, None, 0, 0), ("R2", s_ars, None, 0, .4), ("R3", s_nobody, None, 0, .4),
-    ("F0", s_home, None, 0, 0), ("F1", s_early, None, 0, .4), ("F2", s_short, None, 0, .4), ("F3", s_low, None, 0, 0), ("F4", s_done, None, 0, .4),
+SHOTS = [("H1", s_nev, None, 0, 0), ("H2", s_two, None, 0, .4), ("W0", s_marr, None, 0, .4), ("W1", s_ever, None, 0, .4), ("W2", s_derby, None, 0, 0), ("W4", s_loans, None, 0, 0), ("W5", s_back, None, 0, .4),
+    ("R1", s_pal, None, 0, 0), ("M1", s_gamble, None, 0, .4), ("M2", s_mou, None, 0, .4), ("R2", s_ars, None, 0, .4),
+    ("F0", s_home, None, 0, 0), ("F1", s_early, None, 0, .4), ("F2", s_short, None, 0, .4), ("F3", s_low, None, 0, 0), ("F4", s_done, None, 0, .4), ("F5", s_hit, None, 0, .4),
     ("S1", s_tonight2, None, 0, 0), ("S2", s_smash, None, 0, .4), ("S3", s_four, None, 0, .4), ("S4", s_assist, None, 0, .4), ("S5", s_count, None, 0, .4),
-    ("Y1", s_move, None, 0, 0), ("Y2", s_inbehind, None, 0, .4), ("Y3", s_bayern, None, 0, .4), ("Y4", s_special, None, 0, .4), ("N10", s_isback, None, 0, .4), ("L42", s_keep, None, 0, .4)]
+    ("Y1", s_move, None, 0, 0), ("Y2", s_inbehind, None, 0, .4), ("Y3", s_bayern, None, 0, .4), ("V0", s_risk, None, 0, .4), ("V1", s_rio, None, 0, .4), ("N10", s_isback, None, 0, .4), ("L42", s_who, None, 0, .4)]
