@@ -12,7 +12,7 @@
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { makeInitialCareer, creditMatchResult, advanceSeason, simulateMissedFixture, awardLeagueTrophyIfWon, checkForContractOffer, markContractOfferUsed } from "../../lib/star/careerFlow";
+import { makeInitialCareer, creditMatchResult, advanceSeason, simulateMissedFixture, awardLeagueTrophyIfWon, behindPayOfferDue, checkForContractOffer, markContractOfferUsed } from "../../lib/star/careerFlow";
 import * as C from "../../lib/star/clubs";
 import { externalClubsFor } from "../../lib/star/clubs";
 import { nextFixtureFor } from "../../lib/star/competitions";
@@ -204,7 +204,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
         if (c.starRating < CAPTAIN_RULE.stars) run.captainFails.stars++;
         if (apps < CAPTAIN_RULE.apps) run.captainFails.apps++;
       }
-      const offer = checkForContractOffer(c);
+      const offer = behindPayOfferDue(c) ? "league" as const : checkForContractOffer(c);
       if (offer) c = renew(markContractOfferUsed(c, offer), true);
       for (const k of TRAINED) if (c.skills[k] >= 100) run.maxed[k] ??= s;
     }

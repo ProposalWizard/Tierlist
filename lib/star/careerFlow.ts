@@ -558,15 +558,20 @@ const FORM_OFFER_MIN_MATCHES = 5;
 export type ContractOfferReason = "form" | "star" | "league";
 /** The club comes to you once a season when you earn this much less than what it pays a man as good as you (R10). */
 export const UNDERPAID = 1.5;
-export function checkForContractOffer(career: CareerState): ContractOfferReason | null {
+/** You came up with the club and still earn what the league below pays. */
+export function behindPay(career: CareerState): boolean {
+  return !career.placement && !signedThisSeason(career) && openingWage(career, true) >= career.contract.wage * UNDERPAID;
+}
+/** Then it puts that right early in the season, not up to three years later when the old deal ends (R10, 30 Dec 2026).
+ *  Asked before checkForContractOffer; it uses up the season's one form offer. */
+export function behindPayOfferDue(career: CareerState): boolean {
+  return career.contract.seasonsRemaining >= 2 && career.contractFormOfferSeason !== career.season
+    && career.seasonStats.appearances >= 3 && behindPay(career);
+}
+export function checkForContractOffer(career: CareerState): "form" | "star" | null {
   if (career.contract.seasonsRemaining < 2) return null;
   // "An improved deal" has to be one: a club already paying you the most it can stays quiet (Everything Left N4).
   if (openingWage(career, true) <= career.contract.wage) return null;
-
-  // You came up with the club and still earn what the league below pays (R10, 30 Dec 2026): it puts that right early in
-  // the season, not up to three years later when the old deal ends.
-  if (!career.placement && !signedThisSeason(career) && career.contractFormOfferSeason !== career.season
-    && career.seasonStats.appearances >= 3 && openingWage(career, true) >= career.contract.wage * UNDERPAID) return "league";
 
   // Star milestone — lowest unmet threshold the player has now cleared
   const milestones = career.contractStarMilestones ?? [];

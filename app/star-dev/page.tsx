@@ -74,7 +74,7 @@ import {
 import { withStandInSquads, swapInSquads, isStandIn } from "@/lib/star/standInSquads";
 import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor, WAGE_TALKS_TIP } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
-import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
+import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, behindPay, behindPayOfferDue, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
 import { renameHorse } from "@/lib/star/horse";
 import { spendGoalieGo } from "@/lib/star/goaliePay";
@@ -1201,7 +1201,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       const at = underSettings(navStack.current, phase, settingsFromTitle);
       const summerDeal = at === "transfer-request-talk";
       const resumable = at.startsWith("farewell-") ? "retirement" : summerDeal ? "season-transfer" : at;
-      saveStarPhase(resumable, slotScope(scopeRef.current, activeSlotRef.current), contractOfferReason ?? undefined, wonBallonDor);
+      saveStarPhase(resumable, slotScope(scopeRef.current, activeSlotRef.current), contractOfferReason === "league" ? "form" : contractOfferReason ?? undefined, wonBallonDor);
     }
   }, [hydrated, phase, contractOfferReason, wonBallonDor, settingsFromTitle]);
 
@@ -2215,7 +2215,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
     // Mid-season contract offer — fires when the club wants to lock in a player
     // who has hit a star milestone or maintained exceptional form for 5+ matches.
-    const earlyOffer = checkForContractOffer(from);
+    const earlyOffer = behindPayOfferDue(from) ? "league" as const : checkForContractOffer(from);
     if (earlyOffer) {
       setCareer(markContractOfferUsed(from, earlyOffer));
       setContractOfferReason(earlyOffer);
@@ -3068,7 +3068,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       return;
     }
     if (pending?.phase === "contract-renewal") {
-      setContractOfferReason(pending.offerReason ?? null);
+      setContractOfferReason(pending.offerReason === "form" && behindPay(saved) ? "league" : pending.offerReason ?? null);
       setPhase("contract-renewal");
       return;
     }

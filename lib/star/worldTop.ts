@@ -21,7 +21,7 @@ const room = (rating: number) => TOP_ROOM.find(([r]) => r === rating)?.[1] ?? AB
 /** `before` and `after` are the same squads on either side of the summer. Returns `after` with the climbs that had no
  *  room cut short. Best first, so the men closest to the top get the places. */
 export function holdTheTop<T extends LeagueSquad[][]>(before: LeagueSquad[][], after: T): T {
-  const was = new Map(before.flat().flatMap((s) => s.players.map((p) => [`${s.club}|${p.id}`, p.overall] as const)));
+  const was = new Map<string, number>(before.flat().flatMap((s) => s.players.map((p) => [`${s.club}|${p.id}`, p.overall] as [string, number])));
   const count = new Map<number, number>();
   const add = (from: number, to: number) => { for (let r = Math.max(LOWEST, Math.floor(from) + 1); r <= to; r++) count.set(r, (count.get(r) ?? 0) + 1); };
   const climbs: { key: string; from: number; to: number }[] = [];
