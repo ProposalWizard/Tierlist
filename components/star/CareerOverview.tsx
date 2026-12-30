@@ -331,7 +331,6 @@ function PositionTag({ s }: { s: OverviewSeason }) {
   );
 }
 
-const AWARD_ICON: Record<string, string> = { "Golden Boot": "👟", "Player of the Season": "⭐", "Player of the Month": "📅" };
 
 function SeasonsPage({ o }: { o: CareerOverviewData }) {
   const titles = o.totals.leagueTitles;
@@ -386,8 +385,8 @@ export function SeasonList({ o, newestFirst = false, awardsFor }: {
                     <PositionTag s={s} />
                     {s.trophies.map((t, k) => <TapTip key={k} tip={t}><TrophyImage name={t} height={15} /></TapTip>)}
                     {s.ballonDorRank === 1 && <TapTip tip="Golden Ball"><TrophyImage name="Golden Ball" height={15} /></TapTip>}
-                    {s.awards.map(a => <TapTip key={a} tip={a} className="text-[11px]">{AWARD_ICON[a.replace(/ ×\d+$/, "")] ?? "🏅"}{/×(\d+)/.test(a) ? <span className="text-[9px] font-black text-white/70">{a.match(/×\d+/)![0]}</span> : null}</TapTip>)}
-                    {s.ballonDorRank !== undefined && s.ballonDorRank > 1 && <span className="px-1 text-[9px] font-black text-amber-200" style={{ background: "rgba(251,191,36,.15)", borderRadius: 2 }}>BdO #{s.ballonDorRank}</span>}
+                    {s.awards.map(a => <TapTip key={a} tip={a} className="inline-flex items-end"><TrophyImage name={a.replace(/ ×\d+$/, "")} height={15} />{/×(\d+)/.test(a) ? <span className="text-[9px] font-black text-white/70">{a.match(/×\d+/)![0]}</span> : null}</TapTip>)}
+                    {s.ballonDorRank !== undefined && s.ballonDorRank > 1 && <TapTip tip={`Golden Ball vote: number ${s.ballonDorRank}`} className="inline-flex items-center gap-0.5 px-1 text-[10px] font-black text-amber-200"><TrophyImage name="Golden Ball" height={12} />#{s.ballonDorRank}</TapTip>}
                   </span>
                 </span>
                 {s.stats ? (

@@ -1,34 +1,51 @@
-import { existsSync } from "node:fs";
-import { trophyArt, TROPHY_ART_NAMES } from "../../lib/star/trophyArt";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { trophyArt } from "../../lib/star/trophyArt";
+import { trophySvg, flatShape, trophyTrim } from "../../lib/star/ourTrophy";
+import { CABINET_TARGETS, trophyMetal } from "../../lib/star/home3d/trophies";
 import { leagueNameFor } from "../../lib/star/calendar";
 
 /**
- * TROPHY PICTURES (24 Sep 2026): every pictured name points at a file that
- * exists, and the names are the ones the game actually uses — a typo here
- * would silently fall back to the emoji forever.
+ * TROPHY PICTURES. From 24 Sep to 30 Dec 2026 this checked that 14 photo files of real trophies existed. Harry,
+ * 28 Nov 2026: "Remember to use our trophies and not real life ones", and on 30 Dec 2026 every screen moved to our
+ * own drawings (O49). So it now checks the opposite: no screen reaches a real trophy's picture, and every trophy and
+ * award the game gives out has a drawing of ours that can be told from the others.
  */
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
-for (const name of TROPHY_ART_NAMES) {
-  const src = trophyArt(name)!;
-  check(existsSync(`public${src}`), `${name}: ${src} exists`);
+const names = Array.from(new Set([
+  ...CABINET_TARGETS,
+  ...(["premier", "championship", "league_one", "league_two", "national_league"] as const).map((d) => leagueNameFor(d)),
+  "Conference League", "Super Cup", "European Championship", "Assist King", "Golden Glove", "Young Player of the Season", "Play-Offs", "Lower League Trophy",
+]));
+const seen = new Map<string, string>();
+for (const name of names) {
+  const url = trophyArt(name);
+  check(url.startsWith("data:image/svg+xml,"), `${name}: drawn by us, not a picture file`);
+  const svg = decodeURIComponent(url.slice(url.indexOf(",") + 1));
+  check(/ width="\d+" height="512"/.test(svg) && !/NaN|undefined|Infinity/.test(svg), `${name}: a whole drawing with a size (a canvas needs one)`);
+  const { half, tall } = trophySvg(name, "x");
+  check(half > 0.05 && tall > 0.15 && half * 2 / tall < 1.25, `${name}: a sensible shape (${half}, ${tall})`);
+  const key = `${flatShape(name)}|${trophyMetal(name)}|${trophyTrim(name)}`;
+  check(!seen.has(key), `${name} looks the same as ${seen.get(key)}`);
+  seen.set(key, name);
 }
-for (const d of ["premier", "championship", "league_one", "league_two", "national_league"] as const) {
-  check(!!trophyArt(leagueNameFor(d)), `the ${leagueNameFor(d)} title has a picture`);
+check(trophyArt("Ballon d'Or") === trophyArt("Golden Ball"), "the award's old name gives the same trophy");
+check(flatShape("Golden Glove") === "glove" && flatShape("Golden Boot") === "boot", "a glove is a glove, a boot is a boot");
+check(!trophySvg("FA Cup", "a").body.includes("url(#b") && trophySvg("FA Cup", "a").body.includes("url(#a"), "two pictures on one page keep their own colours");
+
+// nobody points at the photo set any more (the files themselves stay until Harry says delete)
+const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) ? [join(d, e.name)] : []));
+for (const f of ["components", "app", "lib"].flatMap(walk)) {
+  if (/assetVersions\.ts$/.test(f)) continue; // the list of every file's version
+  check(!/["'`(]\/star\/trophies\//.test(readFileSync(f, "utf8")), `${f} still uses a real trophy's picture`);
 }
-for (const c of ["FA Cup", "League Cup", "Champions League", "Europa League", "World Cup"]) {
-  check(!!trophyArt(c), `${c} has a picture`);
-}
-for (const a of ["Ballon d'Or", "Golden Boot", "Player of the Month", "Player of the Season"]) {
-  check(!!trophyArt(a), `${a} has a picture`);
-}
-check(trophyArt("Community Shield") === null, "a trophy with no picture yet returns null, so its emoji stays");
 
 if (problems.length) {
   console.error("FAIL");
   for (const p of problems) console.error("  ✗ " + p);
   process.exit(1);
 }
-console.log(`PASS — ${TROPHY_ART_NAMES.length} trophies have real pictures, under the names the game uses`);
+console.log(`PASS — ${names.length} trophies and awards, every one our own drawing and no two alike`);
