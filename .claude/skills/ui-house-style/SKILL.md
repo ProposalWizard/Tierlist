@@ -41,6 +41,11 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — the kick-ups loading screen is gone (Harry)
+- **"this loading screen with the kick ups has to go aswell."** Every 3D place now loads behind a still of itself, its
+  name low left and the small ring (RUL-UI-023). No ball, no counter, no "Tap as it lands". The still never moves
+  (measured: 18.3 s to load the garden with it moving, 15.2 s without).
+
 ### 30 Dec 2026 — the main menu: your own 3D player, and one line at the bottom (Harry)
 - **"You, but the animation has to match the opening screen or use your current players model (also has to match where
   you are in your career)."** Never a stranger with your number on: the save's own 3D player (head, hair, skin, kit, name,
@@ -239,7 +244,7 @@ Newest first. Each is something that was actually said.
   lib/star/loading/pick.ts): a match → the matchday programme ("the match day
   programme": three covers built from the real fixture) or the tunnel in the
   walk-out cut scene's look ("a cut-scene vibe if you use it as loading": no
-  input); a 3D place → keepie-uppies ("keepie-uppies look good") over a real still
+  input); a 3D place → ~~keepie-uppies ("keepie-uppies look good") over~~ (gone 30 Dec, RUL-UI-023) a real still
   of that place, several lights (day, sunset, night, rain, lamp, neon); training →
   the coach's drill board; the award nights → the gala; the first load → the
   game's opening. Never the same one twice in a row.

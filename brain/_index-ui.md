@@ -71,3 +71,4 @@ RUL-UI-018 | Breaking News must not look AI-made: a sports front cover with one 
 RUL-UI-019 | Road to the Golden Ball is play first: sign-in is offered, never forced, and the game gives reasons to sign in once you are playing. | rule,ui
 RUL-UI-021 | No music in the game for now; every tune and the idea are kept, because it may come back later. The opening film keeps music, but new music. | process,ui
 RUL-UI-022 | Settings uses the Picture tiles look; the account and saves page, and every saves screen, use Your ground, and all saves screens match the new Settings. | ui
+RUL-UI-023 | The keepie-uppies loading screen is gone; every 3D place loads behind a still picture of itself with its name and the small ring. | three-d,ui
