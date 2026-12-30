@@ -618,7 +618,8 @@ class Out {
     const walk = (from: string, not: Set<string>) => { const out: string[] = []; let cur: string | undefined = from; while (cur) { out.push(cur); not.add(cur); cur = Array.from(adj.get(cur) ?? []).find((n) => !not.has(n)); } return out; };
     const seen = new Set<string>([start]);
     const nb = Array.from(adj.get(start) ?? []);
-    const left = nb[0] ? walk(nb[0], seen) : [], right = nb[1] ? walk(nb[1], seen) : [];
+    // (round a whole ring the first walk comes back to the start's other neighbour: walked twice, the ring never closed and stood open at the back)
+    const left = nb[0] ? walk(nb[0], seen) : [], right = nb[1] && !seen.has(nb[1]) ? walk(nb[1], seen) : [];
     const chain = [...left.reverse(), start, ...right].map((k) => rep.get(k)!);
     let closed = chain.length > 6 && (adj.get(this.wid[chain[0]])?.has(this.wid[chain[chain.length - 1]]) ?? false);
     // resample by arc length, then smooth (the cut edge zigzags a little across triangles)
@@ -672,8 +673,8 @@ class Out {
     // the first fork), so the collar came out in strips with the neck showing between them. A collar that goes all
     // the way round is laid by angle instead: every edge point binned by its angle round the neck, each bin's mean,
     // empty bins filled from their neighbours, smoothed round the ring. Shirt, polo and (25 Dec 2026: its edge was
-    // torn on every head) the kit's crew collar; the hood and the lapel (open at the V) keep the walk.
-    if (kind === "shirt" || kind === "polo" || kind === "crew") {
+    // torn on every head) the kit's crew collar, and the hood; the lapel (open at the V) keeps the walk.
+    if (kind === "shirt" || kind === "polo" || kind === "crew" || kind === "hood") {
       const NB = 96, bins: { p: number[]; n: number; src: number; d: number }[] = Array.from({ length: NB }, () => ({ p: [0, 0, 0], n: 0, src: -1, d: 1e9 }));
       const all = new Set<number>(); for (const [a, b] of edges) { all.add(a); all.add(b); }
       for (const i of Array.from(all)) {
@@ -754,6 +755,38 @@ class Out {
       }
     }
     const rows: number[][] = [];
+    // A HOOD LYING DOWN (30 Dec 2026: it was a square block with a slot down it, like a rucksack): a soft roll round the
+    // neck, thin at the throat, full behind; then a pouch with a round foot, laid on the cloth of the upper back.
+    const lying = kind === "hood" ? this.layer((i) => this.wid[i] !== "" && Math.abs(this.pos[i * 3] - C[0]) < 0.26 && this.pos[i * 3 + 1] > C[1] - 0.3) : null;
+    const pouchSkin = new Map<number[], [number, number][]>();
+    const hoodRow = (k: number): number[][] => {
+      const [x, y, z] = S[k].p, R = Math.hypot(x - C[0], z - C[2]) || 1, ux = (x - C[0]) / R, uz = (z - C[2]) / R, cb = -uz, b = ss(-0.8, 0.45, cb), g = Math.max(0, cb);
+      const out: number[][] = [], put = (o: number, u: number) => out.push([x + ux * o, y + u, z + uz * o]);
+      const w = 0.007 + 0.03 * b, h = 0.008 + 0.024 * b;
+      put(0.001, -0.004);
+      for (const t of [0.12, 0.3, 0.5, 0.7, 0.88]) { const a = Math.PI * t; put(w * (0.5 - 0.5 * Math.cos(a)), h * Math.sin(a) + 0.002); }
+      // the pouch: from the roll's outside down to a round foot, 1.9 cm thick, thinning to nothing at the foot and at the throat
+      const x0 = x + ux * w, z0 = z + uz * w, X = (R + 0.05) * ux * (0.96 + 0.04 * b), D = 0.006 + 0.142 * Math.pow(g, 0.62);
+      const M = 9;
+      for (let q = 1; q <= M; q++) {
+        const f = q / M, p = [x0 + (C[0] + X - x0) * Math.sin((f * Math.PI) / 2), y - D * f, z0], full = 0.003 + 0.018 * b;
+        const th = q === M ? -0.004 : full * Math.sqrt(Math.max(0, 1 - Math.pow(f, 5))) * (1 + 0.25 * Math.sin(f * Math.PI)), at = lying!(p, th);
+        // (just under the roll it still leaves the roll's own side)
+        const mix = ss(0, 0.3, f) * ss(-0.2, 0.25, cb), stay = [x + ux * (w + 0.004), y - (0.006 + 0.01 * b) * Math.min(1, f * 2), z + uz * (w + 0.004)];
+        const pt = at.p.map((v, i) => stay[i] + (v - stay[i]) * mix); if (mix > 0.5) pouchSkin.set(pt, at.skin); out.push(pt);
+      }
+      return out;
+    };
+    // (the whole hood is laid first, then smoothed as one soft piece: laid point by point it kept every lump of the cloth under it)
+    const hoods = kind === "hood" ? S.slice(0, -1).map((_, k) => hoodRow(k)) : [];
+    if (hoods.length) {
+      const NR = hoods.length, NC = hoods[0].length;
+      for (let it = 0; it < 14; it++) {
+        const was = hoods.map((rw) => rw.map((p) => p.slice()));
+        for (let k = 0; k < NR; k++) for (let c1 = 2; c1 < NC - 1; c1++) for (let q = 0; q < 3; q++) hoods[k][c1][q] = was[k][c1][q] * 0.4 + (was[(k + 1) % NR][c1][q] + was[(k + NR - 1) % NR][c1][q]) * 0.2 + (c1 < 7 ? was[k][c1][q] * 0.2 : (was[k][c1 - 1][q] + was[k][c1 + 1][q]) * 0.1);
+      }
+      hoods.push(hoods[0]);
+    }
     for (const s of S) {
       const [x, y, z] = s.p;
       let ix = C[0] - x, iz = C[2] - z; const hl = Math.hypot(ix, iz) || 1; ix /= hl; iz /= hl;
@@ -762,10 +795,7 @@ class Out {
       const pts: number[][] = [[x, y, z]];
       const lapelZone = kind === "lapel" && front > 0.45;
       if (kind === "hood") {
-        // a hood lying down: a rounded pouch that rises behind the neck and rests on the upper back
-        const back = Math.max(0, Math.min(1, (C[2] - z) / 0.045)), r = 0.045 * back + 0.003;
-        for (const th of [0.5, 1.1, 1.7, 2.3, 2.9]) pts.push([x - ix * r * (1 - Math.cos(th)) * 1.2, y + r * Math.sin(th) * 1.1 - (th > 2 ? 0.02 * back * (th - 2) : 0), z - iz * r * (1 - Math.cos(th)) * 1.2]);
-        pts.push([x - ix * r * 2.1, y - 0.11 * back, z - iz * r * 2.1]);
+        pts.length = 0; pts.push(...hoods[s.k ?? 0]);
       } else if (lapelZone) {
         // a lapel: lies open on the coat, outward from the V edge, widest at the top, nothing at the V's foot
         const side = Math.sign(x - C[0]) || 1;
@@ -800,7 +830,7 @@ class Out {
         }
       }
       const row: number[] = [];
-      for (const q of pts) { const d = this.dup(s.src); this.pos[d * 3] = q[0]; this.pos[d * 3 + 1] = q[1]; this.pos[d * 3 + 2] = q[2]; this.band[d * 4] = 0.5; this.lip[d] = 0; if (s.k !== undefined) skinAs(d, s.k); row.push(d); }
+      for (const q of pts) { const d = this.dup(s.src); this.pos[d * 3] = q[0]; this.pos[d * 3 + 1] = q[1]; this.pos[d * 3 + 2] = q[2]; this.band[d * 4] = 0.5; this.lip[d] = 0; const own = pouchSkin.get(q); if (own) own.forEach(([b, w], j) => { this.si[d * 4 + j] = b; this.sw[d * 4 + j] = w; }); else if (s.k !== undefined) skinAs(d, s.k); row.push(d); }
       row.push(front);
       rows.push(row);
     }
@@ -824,12 +854,29 @@ class Out {
       for (const v of [a, b, c2]) { const q = acc.get(v) ?? [0, 0, 0]; q[0] += n[0] / l; q[1] += n[1] / l; q[2] += n[2] / l; acc.set(v, q); }
     }
     // (a closed collar has an outside and an inside: all its faces wind one way, so one sign, from its outside, does for all)
-    let face = 0; if (rows.length) { for (const rw of rows) { const v = rw[kind === "crew" || c.fold === 0 ? 1 : Math.max(0, rw.length - 2)], q = acc.get(v); if (q) face += q[0] * (this.pos[v * 3] - C[0]) + q[2] * (this.pos[v * 3 + 2] - C[2]); } } face = face < 0 ? -1 : 1;
+    let face = 0; if (rows.length) { for (const rw of rows) { const v = rw[kind === "hood" ? 7 : kind === "crew" || c.fold === 0 ? 1 : Math.max(0, rw.length - 2)], q = acc.get(v); if (q) face += q[0] * (this.pos[v * 3] - C[0]) + q[2] * (this.pos[v * 3 + 2] - C[2]); } } face = face < 0 ? -1 : 1;
     acc.forEach((q, v) => {
       const ox = this.pos[v * 3] - C[0], oz = this.pos[v * 3 + 2] - C[2];
-      const sg = closed && kind !== "hood" && kind !== "lapel" ? face : q[0] * ox + q[2] * oz < 0 ? -1 : 1, l = Math.hypot(q[0], q[1], q[2]) || 1;
+      const sg = closed && kind !== "lapel" ? face : q[0] * ox + q[2] * oz < 0 ? -1 : 1, l = Math.hypot(q[0], q[1], q[2]) || 1;
       this.nor[v * 3] = (sg * q[0]) / l; this.nor[v * 3 + 1] = (sg * q[1]) / l; this.nor[v * 3 + 2] = (sg * q[2]) / l;
     });
+  }
+  /** This garment's own surface as something to lay a piece on: a point goes to `th` metres outside the cloth nearest to it, with that cloth's bones. */
+  layer(which: (i: number) => boolean) {
+    const at: number[] = []; for (let i = 0; i < this.n0; i++) if (which(i)) at.push(i);
+    return (p: number[], th: number): { p: number[]; skin: [number, number][] } => {
+      const cur = p.slice(), bones = new Map<number, number>();
+      for (let pass = 0; pass < 3; pass++) {
+        const near: { i: number; d: number }[] = [];
+        for (const i of at) { const d = Math.hypot(this.pos[i * 3] - cur[0], this.pos[i * 3 + 1] - cur[1], this.pos[i * 3 + 2] - cur[2]); near.push({ i, d }); }
+        near.sort((a, b) => a.d - b.d); near.length = Math.min(near.length, 10);
+        const n = [0, 0, 0]; let gap = 0, W = 0; const reach = (near[near.length - 1]?.d ?? 0) * 1.02 + 1e-5; bones.clear();
+        for (const { i, d } of near) { const w = (1 - d / reach) ** 2 + 1e-4; W += w; let g = 0; for (let q = 0; q < 3; q++) { n[q] += this.nor[i * 3 + q] * w; g += (cur[q] - this.pos[i * 3 + q]) * this.nor[i * 3 + q]; } gap += g * w; for (let q = 0; q < 4; q++) { const sw = this.sw[i * 4 + q]; if (sw) bones.set(this.si[i * 4 + q], (bones.get(this.si[i * 4 + q]) ?? 0) + sw * w); } }
+        const l = Math.hypot(n[0], n[1], n[2]) || 1; for (let q = 0; q < 3; q++) cur[q] += (n[q] / l) * (th - gap / (W || 1));
+      }
+      const top = Array.from(bones).sort((a, b) => b[1] - a[1]).slice(0, 4), t = top.reduce((a, [, w]) => a + w, 0) || 1;
+      return { p: cur, skin: Array.from({ length: 4 }, (_, q) => [top[q]?.[0] ?? 0, (top[q]?.[1] ?? 0) / t] as [number, number]) };
+    };
   }
   /** A tie down the centre front, laid on this garment's outer surface (skinned like the surface under it). */
   addTie(t: { top: number; bottom: number; w: number; /** where the coat closes over it: from here down it goes in behind (it came through the coat in torn scraps) */ under?: number }) {
