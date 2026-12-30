@@ -44,6 +44,11 @@ for (const kind of ["header", "volley"] as const) for (const column of [0, 2, 4]
     const L = careerBuildUp(sc, { opening: false, fresh: true, seed, us: "Us", them: "Them", usStrength: 75, themStrength: 75, frame: { ...sc.viewport }, minute: 30, scoreDiff: 0 } as never);
     if (!L || L.offside) continue;
     const before = men(sc), keys = leadInEntities(sc).map((q) => q.key), W = leadWithBall(L, sc, keys), clock = airCrossClock(W), last = W.ballAt(W.durS);
+    { // the build-up moves the match's own ball about while it plays: the pass must not follow it (30 Dec 2026: it stayed at the passer's feet)
+      const at = { x: sc.ball.x, y: sc.ball.y }, mid = W.ballAt(clock.t0 + clock.D * 0.6), q = W.ballAt(clock.t0);
+      Object.assign(sc.ball, { x: q.x, y: q.y }); const now = W.ballAt(clock.t0 + clock.D * 0.6); Object.assign(sc.ball, at);
+      ok(Math.hypot(now.x - mid.x, now.y - mid.y) < 1e-6, "the pass goes where it goes, whatever the match's ball does");
+    }
     ok(Math.hypot(last.x - sc.ball.x, last.y - sc.ball.y) < 1e-6 && clock.D >= 1.1 - 1e-6, `${b.id}: the build-up ends on it`);
     for (const key of keys) {
       const x = L.posAt(key, L.durS), y = W.posAt(key, W.durS); ok((!x && !y) || (!!x && !!y && Math.hypot(x.x - y.x, x.y - y.y) < 1e-6), `${b.id}: everyone ends where the drawing has him`);
