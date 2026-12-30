@@ -38,8 +38,8 @@ export type ToyKind = keyof ToyKinds;
 export type ToyOf<K extends ToyKind> = { kind: K; id: string } & ToyKinds[K];
 export type Toy = { [K in ToyKind]: ToyOf<K> }[ToyKind];
 
-/** The ten worlds, garden to stadium. */
-export type SetId = "garden" | "street" | "playground" | "rooftops" | "pier" | "station" | "park" | "training" | "tunnel" | "stadium";
+/** The ten worlds, garden to stadium, and the secret one. */
+export type SetId = "garden" | "street" | "playground" | "rooftops" | "pier" | "station" | "park" | "training" | "tunnel" | "stadium" | "moon";
 
 /** One thing a kick has to do. A star needs all of its list, and the ball in the target. */
 export type Need =
