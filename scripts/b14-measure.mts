@@ -131,7 +131,7 @@ function playMatch(seed: number, after: boolean, t: Tally) {
           let po: PlayOn | null = null;
           if (after) {
             sc.player = { x: sc.ball.x, y: sc.ball.y };
-            po = startPlayOnRun(sc, brng, p.to, { pace: 70, physical: 70, energy: 80 });
+            po = startPlayOnRun(sc, brng, p.to, { pace: Number(process.env.B14_PACE ?? 70), physical: 70, energy: 80 });
           }
           const { res, caught } = playOut(sc, p.ball, crng, po, layOffsLeft, t);
           if (sc.receiverShot) { t.mateShots++; if (OUTCOME_TEXT[res].kind === "goal") t.mateGoals++; }

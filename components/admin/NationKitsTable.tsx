@@ -6,6 +6,7 @@
  * knows, where it came from, and the gaps. Read-only; the data is
  * lib/star/data/sources/nation_kits_2026-10.json (see lib/star/data/nationKits.ts).
  */
+import { getFlagUrl } from "@/lib/nationalities";
 import { useMemo, useState } from "react";
 import { NATIONS } from "@/lib/star/intl/nations";
 import { nationKitProfile, type NationKitInfo } from "@/lib/star/data/nationKits";
@@ -49,6 +50,9 @@ function KitWords({ kit }: { kit?: NationKitInfo }) {
   );
 }
 
+/** Drawn, or our own flag picture (components/star/NationFlag.tsx shows either). */
+const hasFlag = (n: string) => hasDrawnFlag(n) || !!getFlagUrl(n);
+
 export default function NationKitsTable() {
   const [confed, setConfed] = useState<(typeof CONFEDS)[number]>("All");
   const [search, setSearch] = useState("");
@@ -57,15 +61,15 @@ export default function NationKitsTable() {
     (confed === "All" || r.n.confederation === confed)
     && (!search || r.n.name.toLowerCase().includes(search.toLowerCase())));
   const withKits = rows.filter(r => r.p?.homeKit.shirtHex && r.p?.awayKit.shirtHex).length;
-  const withFlags = rows.filter(r => hasDrawnFlag(r.n.name)).length;
+  const withFlags = rows.filter(r => hasFlag(r.n.name)).length;
 
   const downloadCsv = () => {
     const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
     const side = (k?: NationKitInfo) => [k?.pattern ?? "", k?.shirtHex ?? "", k?.trimHex ?? "", k?.sleevesHex ?? "", k?.shorts ?? "", k?.shortsHex ?? "", k?.socks ?? "", k?.socksHex ?? ""];
     const parts = ["pattern", "shirt", "second colour", "sleeves", "shorts", "shorts hex", "socks", "socks hex"];
-    const head = ["Nation", "Confederation", "FIFA rank", "Flag drawn", ...parts.map(p => `Home ${p}`), ...parts.map(p => `Away ${p}`), "Source"];
+    const head = ["Nation", "Confederation", "FIFA rank", "Flag", ...parts.map(p => `Home ${p}`), ...parts.map(p => `Away ${p}`), "Source"];
     const lines = [head, ...shown.map(({ n, p }) => [
-      n.name, n.confederation, String(n.rank), hasDrawnFlag(n.name) ? "Yes" : "No",
+      n.name, n.confederation, String(n.rank), hasFlag(n.name) ? "Yes" : "No",
       ...side(p?.homeKit), ...side(p?.awayKit), p?.source ?? "",
     ])].map(l => l.map(esc).join(","));
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -108,8 +112,8 @@ export default function NationKitsTable() {
               <tr key={n.code} className="border-t border-white/10 align-middle">
                 <td className="sticky left-0 z-10 whitespace-nowrap bg-slate-950 px-2 py-1.5 font-black">{n.name}</td>
                 <td className="px-2 py-1.5 font-bold">{n.confederation}</td>
-                <td className="px-2 py-1.5" style={{ background: hasDrawnFlag(n.name) ? "#14532d" : "#78350f" }}
-                  title={hasDrawnFlag(n.name) ? "Drawn flag" : "No drawing yet: two bands in the kit colours"}>
+                <td className="px-2 py-1.5" style={{ background: hasFlag(n.name) ? "#14532d" : "#78350f" }}
+                  title={hasDrawnFlag(n.name) ? "Drawn flag" : hasFlag(n.name) ? "Flag picture" : "No flag: two bands in the kit colours"}>
                   <NationFlag nation={n.name} width={30} />
                 </td>
                 <td className="px-2 py-1.5"><KitPicture kit={p?.homeKit} worn={worn.home} /></td>

@@ -219,6 +219,11 @@ const MV = 10_000_000;
   const seen = new Set(Array.from({ length: 200 }, (_, i) => open(`7|${i}|AFC Bournemouth`)));
   check(seen.size >= 5, `200 summers give only ${seen.size} different first offers`);
   check(Array.from(seen).every(v => v < 12000), "an opening offer is at or over the fair wage");
+  // And their answers (N9): close the game, open the talks again and ask for the same, and they say the same.
+  const talk = (k: string) => { let s = startNegotiation(12000, "selling", openingRng(k)); for (const ask of [13500, 13000, 12600]) s = makeOffer(s, ask, openingRng(`${k}|answer ${s.round + 1}`)); return `${s.status} ${s.theirPosition} ${s.finalPrice}`; };
+  const talks = Array.from({ length: 200 }, (_, i) => talk(`7|${i}|AFC Bournemouth`));
+  check(talks.every((t, i) => t === talk(`7|${i}|AFC Bournemouth`)), "the same talks, asked the same way, end differently after a refresh");
+  check(new Set(talks).size >= 10 && talks.some(t => t.startsWith("walked")) && talks.some(t => t.startsWith("accepted")), "the answers no longer vary from one club and summer to another");
 }
 
 if (problems.length) {

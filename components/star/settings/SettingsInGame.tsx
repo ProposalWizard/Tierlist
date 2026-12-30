@@ -16,7 +16,8 @@ import { ANON_SCOPE, isSignedInScope } from "@/lib/star/storage";
 import { GAME_PATH } from "@/lib/star/gamePath";
 import { moveSavesShown } from "@/lib/star/moveSavesShown";
 import { careerPlace, fullName, placeLine, stateLine } from "@/lib/star/myCareers/cards";
-import { problemReport, realWays } from "@/lib/star/myCareers/ways";
+import { problemNow } from "@/lib/star/problemReport";
+import { realWays } from "@/lib/star/myCareers/ways";
 import { sendReport } from "@/lib/star/tellUs";
 import AppBackupCard from "@/components/app/AppBackupCard";
 import MoveSavesPanel from "../MoveSavesPanel";
@@ -82,7 +83,7 @@ export default function SettingsInGame({ slot, scope = ANON_SCOPE, onImported, t
       onFix={() => { if (line?.fix === "choose") p.onCareers?.(); else void again(); }}
       onSignIn={PACKED_APP ? undefined : () => { void (guest ? upgradeGuestWithGoogle(GAME_PATH, "settings") : signInFromDevice(GAME_PATH, "settings")); }}
       onSignOut={PACKED_APP ? undefined : signOut}
-      onReport={(words) => (career ? sendReport(problemReport(words, fullName(career), placeLine(careerPlace(slot, career)), slot)) : sendReport(`Road to the Golden Ball, Settings: ${words}`.slice(0, 500)))}
+      onReport={(words) => sendReport(problemNow(words, career ?? null, slot))}
       you={you && { ...you, onBarber: you.onBarber && (() => { openNext = "you"; you.onBarber!(); }) }}
       slots={{
         team,

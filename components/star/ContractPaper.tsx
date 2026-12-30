@@ -15,12 +15,22 @@ import { clauseSummary } from "@/lib/star/contracts";
 import { divisionOf, leagueNameFor } from "@/lib/star/calendar";
 import { kitsOf } from "@/lib/star/kits";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
+import { askConfirm } from "@/lib/star/askConfirm";
+import { canChooseToRetire, retiringNow } from "@/lib/star/retirement";
 import ClubBadge from "./ClubBadge";
 import { ClubCard, PressButton, useClubTheme } from "./ui";
 import { CardTitle, youRowStyle } from "./screenKit";
 import { SIGNATURE_D } from "./TrialReward";
 
-export default function ContractPaper({ career, onRenew }: { career: CareerState; onRenew: () => void }) {
+export default function ContractPaper({ career, onRenew, onRetireAfter }: {
+  career: CareerState; onRenew: () => void;
+  /** From 33: say this season is your last, or take it back (null). */
+  onRetireAfter?: (season: number | null) => void;
+}) {
+  const retiring = retiringNow(career);
+  const askRetire = async () => {
+    if (await askConfirm("Retire when this season ends? Your career will be over.", "Retire")) onRetireAfter?.(career.season);
+  };
   const { glow } = useClubTheme(career);
   const c = career.contract;
   const kit = kitsOf(c.club).home;
@@ -87,6 +97,14 @@ export default function ContractPaper({ career, onRenew }: { career: CareerState
         </div>
       </ClubCard>
       <PressButton variant="primary" onClick={onRenew} className="mt-1 w-full">Propose renewal</PressButton>
+      {onRetireAfter && canChooseToRetire(career) && (retiring ? (
+        <ClubCard glow={glow} className="flex items-center gap-3 p-2.5" data-retiring>
+          <span className="min-w-0 flex-1 text-[14px] font-black text-white">This is your last season</span>
+          <PressButton variant="secondary" size="sm" onClick={() => onRetireAfter(null)}>Play on</PressButton>
+        </ClubCard>
+      ) : (
+        <PressButton variant="secondary" onClick={askRetire} className="w-full" data-retire-early>Retire after this season</PressButton>
+      ))}
     </div>
   );
 }

@@ -44,6 +44,9 @@ export function canPlaceCompetitionBet(career: CareerState): boolean {
   return month === 7 || month === 8; // August and September (0 = January); it was `< 7`, open January to May instead
 }
 
+/** A footballer may not bet on his own club (30 Dec 2026): the book shows it, but it takes no money. */
+export const isOwnClub = (career: CareerState, club: string): boolean => club === career.player.club;
+
 export type BetCompetition = "league" | "faCup" | "leagueCup" | "championsLeague" | "europaLeague";
 
 export const BET_COMPETITIONS: { id: BetCompetition; label: string }[] = [

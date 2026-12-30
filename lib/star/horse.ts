@@ -24,9 +24,14 @@ export function horseRating(horse: Horse): number {
 
 /** The purse for finishing 1st/2nd/3rd — 4th and worse pay nothing, same as
  *  a real race. Scales with the horse's own rating, same idea as
- *  `marketValue.ts`'s player curve: a better horse races for more. */
+ *  `marketValue.ts`'s player curve: a better horse races for more.
+ *
+ *  Set on 30 Dec 2026 so that an owner who races whenever the horse is rested
+ *  (every second match) has its price and its keep back after about ten
+ *  seasons (tests/star/horseOwner.mts). Before, three of the four horses lost
+ *  money every season and none ever paid back its price. */
 export function horseRacePrize(finish: number, horse: Horse): number {
-  const win = getTuning("horseRacing.winPrizeBase") + horseRating(horse) * getTuning("horseRacing.winPrizePerRating");
+  const win = getTuning("horseRacing.winPrizeBase") + Math.max(0, horseRating(horse) - 50) * getTuning("horseRacing.winPrizePerRating");
   if (finish === 1) return Math.round(win);
   if (finish === 2) return Math.round(win * getTuning("horseRacing.placeShare"));
   if (finish === 3) return Math.round(win * getTuning("horseRacing.showShare"));
@@ -50,3 +55,11 @@ export function renameHorse(career: CareerState, name: string): CareerState {
   if (!career.horse || !trimmed) return career;
   return { ...career, horse: { ...career.horse, name: trimmed } };
 }
+
+/** The horses the casino sells. */
+export const HORSES_FOR_SALE: { horse: Omit<Horse, "energy" | "racesRun" | "racesWon" | "earnings">; price: number }[] = [
+  { horse: { name: "Clover Lad", breed: "Cob", speed: 55, stamina: 58 }, price: 60_000 },
+  { horse: { name: "Midnight Dash", breed: "Thoroughbred", speed: 68, stamina: 62 }, price: 120_000 },
+  { horse: { name: "Golden Arrow", breed: "Arabian", speed: 78, stamina: 72 }, price: 240_000 },
+  { horse: { name: "Thunderhoof", breed: "Champion", speed: 88, stamina: 84 }, price: 480_000 },
+];

@@ -52,6 +52,8 @@ const nextConfig = {
     // route reads by a computed path are not traced into the serverless
     // bundle on their own, so the folder is listed here or Vercel 404s them.
     outputFileTracingIncludes: {
+      // The share picture of a career link reads its font and background from disk (X30).
+      "/legend/[code]/opengraph-image": ["./lib/star/share/*"],
       // The page route reads only the .html pages (every PATCH_NOTE_PAGES entry
       // is one); its pictures come through the file route below.
       "/api/admin/patch-notes/page": ["./patch-notes/**/*.html"],

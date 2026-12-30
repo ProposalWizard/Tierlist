@@ -826,12 +826,12 @@ export const TUNABLES: TunableDef[] = [
   {
     key: "horseRacing.winPrizeBase", category: "Horse Racing", label: "Win purse — base",
     description: "The flat part of what 1st place pays, before the horse's own rating adds anything on top.",
-    default: 800, min: 0, max: 5000, step: 50,
+    default: 1500, min: 0, max: 5000, step: 50,
   },
   {
     key: "horseRacing.winPrizePerRating", category: "Horse Racing", label: "Win purse — per rating point",
-    description: "How much extra the win purse is worth per point of the horse's own rating (average of speed/stamina) — a better horse races for a bigger purse.",
-    default: 30, min: 0, max: 100, step: 1,
+    description: "How much extra the win purse is worth per point of the horse's own rating above 50 (average of speed/stamina) — a better horse races for a bigger purse.",
+    default: 150, min: 0, max: 500, step: 5,
   },
   {
     key: "horseRacing.placeShare", category: "Horse Racing", label: "2nd place — share of the win purse",

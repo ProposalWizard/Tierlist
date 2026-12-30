@@ -1,4 +1,5 @@
 import {
+  minBetFor, firstBetFor,
   cryptoRng, seededRng, spinRoulette, roulettePayout, isRed, spinSlots, slotsPayout, SLOTS_SYMBOLS,
   drawCard, handValue, dealerPlay, blackjackSettle, raceWinOdds, dealRaceRatings, raceScores, finishOf,
   horseBetPayout, ownHorseScores, validRouletteChoice, raceWinChances, type Card, type RouletteChoice,
@@ -45,19 +46,21 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   check(mism === 0, `roulette pays exactly as before on all ${choices.length * 37} bets × results (${mism} differ)`);
   check(!validRouletteChoice(37) && !validRouletteChoice("green") && !validRouletteChoice(1.5) && validRouletteChoice(0), "roulette only takes real bets");
 
-  const oldSlots = (a: string, b: string, c: string, bet: number) => {
-    let win = 0;
-    if (a === b && b === c) win = a === "7️⃣" ? bet * 20 : a === "⭐" ? bet * 10 : bet * 5;
-    else if (a === b || b === c) win = bet;
-    return win;
-  };
-  let slotMism = 0, slotReturn = 0;
+  // Slots (O39, 30 Dec 2026): £91 of every £100 back, one spin in six a real win.
+  let slotReturn = 0, slotWins = 0;
   for (const a of SLOTS_SYMBOLS) for (const b of SLOTS_SYMBOLS) for (const c of SLOTS_SYMBOLS) {
-    if (slotsPayout([a, b, c], 100) !== oldSlots(a, b, c, 100)) slotMism++;
-    slotReturn += slotsPayout([a, b, c], 1);
+    const p = slotsPayout([a, b, c], 1);
+    slotReturn += p; if (p > 1) slotWins++;
   }
-  check(slotMism === 0, `slots pay exactly as before on all 216 lines (${slotMism} differ)`);
+  check(slotReturn === 197 && slotWins === 36, `slots: 197 back of 216, 36 winning lines (${slotReturn}, ${slotWins})`);
+  check(slotsPayout(["7️⃣", "7️⃣", "7️⃣"], 100) === 3000 && slotsPayout(["🍒", "🍋", "🍒"], 100) === 100 && slotsPayout(["⭐", "🍋", "⭐"], 100) === 200 && slotsPayout(["🍒", "🍋", "🔔"], 100) === 0,
+    "slots: three sevens 30x, a pair wherever it stands gives the bet back, two stars 2x");
   console.log(`slots return per ★1 staked (exact): ${(slotReturn / 216).toFixed(4)}; roulette, red: ${(18 / 37 * 2).toFixed(4)}; a number: ${(35 / 37).toFixed(4)}`);
+
+  // The smallest bet fits the wage (O39): never more than about a tenth of a week.
+  check(minBetFor(35) === 1 && minBetFor(280) === 10 && minBetFor(1_770) === 50 && minBetFor(6_336) === 200 && minBetFor(100_000) === 2_000 && minBetFor(5_000_000) === 2_000,
+    `the smallest bet follows the wage (${[35, 280, 1_770, 6_336, 100_000].map(minBetFor)})`);
+  check([1, 35, 280, 1_770, 6_336, 90_000].every(w => firstBetFor(w) >= minBetFor(w) && firstBetFor(w) <= Math.max(1, w / 10)), "the first bet is about a tenth of a week's wage");
 
   // Blackjack: win 2×, push 1×, lose/bust 0 (as Casino.tsx's hold()).
   const c = (rank: string): Card => ({ rank, value: rank === "A" ? 11 : ["J", "Q", "K"].includes(rank) ? 10 : parseInt(rank, 10), suit: "♠" });
@@ -96,8 +99,9 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   check(Math.abs(red / N - 18 / 37) < 0.01, `red comes up 18 times in 37 (${(red / N).toFixed(4)})`);
 
   let ret = 0;
-  for (let i = 0; i < 60_000; i++) ret += slotsPayout(spinSlots(rng), 1);
-  check(Math.abs(ret / 60_000 - 110 / 216) < 0.02, `slots return about ★0.51 per ★1 (${(ret / 60_000).toFixed(3)})`);
+  for (let i = 0; i < 1_000_000; i++) ret += slotsPayout(spinSlots(rng), 1);
+  console.log(`slots over 1,000,000 spins: £${(ret / 10_000).toFixed(2)} back of every £100`);
+  check(Math.abs(ret / 1_000_000 - 197 / 216) < 0.01, `slots return about £0.91 per £1 over a million spins (${(ret / 1_000_000).toFixed(3)})`);
 
   let bjRet = 0;
   for (let i = 0; i < 20_000; i++) {

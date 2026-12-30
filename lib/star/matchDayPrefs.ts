@@ -3,7 +3,8 @@
  * convention as postMatchPrefs.ts and the match speed/mute keys.
  *
  *   - Live-score notifications (item 35): the clubs whose goals pop up during
- *     your match. None are ticked by default.
+ *     your match. Until you touch the list yourself it is your nearest
+ *     rivals (Y11, 30 Dec 2026; liveScores.ts nearestRivals).
  *   - Developer info (item 24): the substitute's minute and ladder on the
  *     pre-match card. Off for normal players; Settings → Developer tools.
  */
@@ -27,10 +28,15 @@ const NOW_KEY = "star-live-score-week";
 
 export interface FollowedFixture { season: number; week: number; home: string; away: string }
 
+/** Ticked for you while you have never touched the list yourself. The career page keeps it up to date. */
+let rivalTicks: string[] = [];
+export function setRivalTicks(clubs: string[]): void { rivalTicks = clubs; }
+
 /** The clubs you have ticked in Settings → Live scores (club ticks only). */
 export function followedClubs(): string[] {
   try {
     const raw = localStorage.getItem(FOLLOW_KEY);
+    if (raw === null) return [...rivalTicks];
     const list = raw ? JSON.parse(raw) : [];
     return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [];
   } catch {
