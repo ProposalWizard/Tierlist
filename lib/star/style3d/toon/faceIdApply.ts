@@ -192,9 +192,9 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiBrowA.value.set(0, 1, 0, 0);
   // (… until his own are drawn on their line, a man with a face from people/faces.ts: a painted one is one shape for everybody)
   {
-    const line = man && !opts.exact ? BROW_LINE[NEW_HEADS[p.toonHead]?.base ?? p.toonHead] : undefined, b = faceById(f.mould)?.brow, old = Math.max(0, Math.min(1, (f.age - 0.35) / 0.5));
+    const line = man && !opts.exact ? BROW_LINE[NEW_HEADS[p.toonHead]?.base ?? p.toonHead] : undefined, his = faceById(f.mould), b = his?.brow, old = Math.max(0, Math.min(1, (f.age - 0.35) / 0.5));
     if (line && b) {
-      u.uFiBrL.value.set(...line.line); u.uFiBrS.value.set(...line.skin); u.uFiBrM.value.set(0.0055 * b[0] * (1 - 0.1 * old) * (f.young ? 0.86 : 1), b[1] + 0.25 * old, b[2], b[3]); u.uFiBrN.value.set(b[4], b[5], 0.94 - 0.14 * old, old);
+      u.uFiBrL.value.set(...line.line); u.uFiBrS.value.set(...line.skin); u.uFiBrM.value.set(0.0055 * b[0] * (1 - 0.1 * old) * (f.young ? 0.86 : 1), b[1] + 0.25 * old, b[2], b[3]); u.uFiBrN.value.set(b[4], b[5], 0.94 - 0.14 * old, old); u.uFiBrR.value.set(...(his?.rest ?? [1, 0]));
     } else u.uFiBrL.value.set(0, 0, 0, 0);
   }
   u.uFiMarks.value.set(0, opts.light ? 0 : Math.max(0, f.age), 0, 0);

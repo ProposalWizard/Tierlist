@@ -24,7 +24,7 @@ import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { realLookOf } from "../realLooks";
 import { ageLook, greyAt } from "./age";
 import { toonBrowDark, toonSkinHex } from "./paint";
-import { FACES, faceSuits } from "./faces";
+import { FACES, faceSuits, restFor } from "./faces";
 import { PLACES, placesOf, type Place } from "./places";
 
 export interface AllowedHead {
@@ -256,7 +256,7 @@ export function wholeLook(asked0: Who): WholeLook {
   const own = ALLOWED_HEADS[head]!.beard;
   const beard = own.length === 2 ? age >= BEARD_FROM_AGE && (w.beard ?? (grey > CROP_GREY_BEARD || u01(id, "beard") < 0.75)) : own[0] === "own";
   // (his face: like the head, the highest of his own numbers, so nobody else changes when one joins the list. It does not follow his hair)
-  const face = FACES.filter((f) => faceSuits(f, place, age)).reduce((a, b) => (u01(id, `face-${b.id}`) > u01(id, `face-${a.id}`) ? b : a)).id;
+  const face = FACES.filter((f) => faceSuits(f, place, age)).reduce((a, b) => (u01(id, `face-${b.id}`) > u01(id, `face-${a.id}`) ? b : a)).id + "+" + restFor(id);
   const hair = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", w.grey !== undefined ? grey : grey ** 1.7);
   return {
     id, place, heritage: P.heritage, texture, age, skinIndex, skin: toonSkinHex(skinIndex), hairId, hair: allowedHair(head, hair, 0).hair ?? hair, grey,
