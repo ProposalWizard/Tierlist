@@ -3264,6 +3264,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit?.dispose(); kit = null;
       // the spares never reached the scene, so release(root) never saw them: their own materials and bones go here
       spareBins.forEach((l) => { for (const p of l) disposeObject3D(p.root); }); spareBins.clear();
+      if (homeMen) { const yours = toonYou().head; void import("./toon/faceClean").then((m) => m.dropCleaned(yours)).catch(() => {}); }
       numberCache.forEach((t) => t.dispose()); numberCache.clear();
       new Set(smallMaps.values()).forEach((t) => t?.dispose()); smallMaps.clear();
       goldSparks.forEach((s) => s.material.dispose()); goldTex.dispose();

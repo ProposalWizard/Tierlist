@@ -18,8 +18,15 @@ import { BEARD_FIT } from "./beardFit";
 
 type Three = typeof THREE;
 
-interface Clean { map: THREE.Texture; mask: THREE.Texture }
+interface Clean { map: THREE.Texture; mask: THREE.Texture; /** Whose head. */ head?: string }
 const CACHE = new Map<string, Clean | null>();
+/**
+ * A match is over: the heads its men wore go (about 8 MB each of picture kept in the page), all but yours, which Home and
+ * the shop dress next. A man still wearing one keeps it; the next match makes its own again, a few ms at a time.
+ */
+export function dropCleaned(yours?: string): void {
+  CACHE.forEach((c, k) => { if (yours && (c?.head === yours || k.replace("+", "") === yours)) return; CACHE.delete(k); c?.mask.dispose(); if (!k.endsWith("+")) c?.map.dispose(); });
+}
 
 function pixels(img: CanvasImageSource & { width: number; height: number }): { d: Uint8ClampedArray; w: number; h: number; cv: HTMLCanvasElement; g: CanvasRenderingContext2D } | null {
   if (typeof document === "undefined" || !img || !img.width) return null;
@@ -111,7 +118,7 @@ export function cleanBeard(T: Three, p: Person3D, lm: ToonFaceLandmarks, keep = 
   let clean = CACHE.get(key);
   let own = OWN.get(p);
   if (!own) OWN.set(p, own = { map: mat.map, mask: u.uMask.value });
-  if (clean === undefined) { clean = build(T, p, lm, own.map, own.mask, keep); CACHE.set(key, clean); }
+  if (clean === undefined) { clean = build(T, p, lm, own.map, own.mask, keep); if (clean) clean.head = p.toonHead; CACHE.set(key, clean); }
   if (!clean) return false;
   if (mat.map === clean.map && u.uMask.value === clean.mask) return true;
   mat.map = clean.map;
@@ -146,7 +153,7 @@ export function cleanBeardAhead(T: Three, p: Person3D, beard: number): Promise<v
       const t = performance.now();
       let s = g.next();
       while (!s.done && performance.now() - t < 8) s = g.next();
-      if (s.done) { if (!CACHE.has(key)) CACHE.set(key, s.value); else { s.value?.mask.dispose(); if (!keep) s.value?.map.dispose(); } return; }
+      if (s.done) { if (s.value) s.value.head = p.toonHead; if (!CACHE.has(key)) CACHE.set(key, s.value); else { s.value?.mask.dispose(); if (!keep) s.value?.map.dispose(); } return; }
       await new Promise((ok) => setTimeout(ok, 0));
     }
   })().finally(() => { AHEAD.delete(key); });
