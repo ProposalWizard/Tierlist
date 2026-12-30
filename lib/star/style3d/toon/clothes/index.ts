@@ -170,6 +170,7 @@ function recolour(T: Three, slots: ClothSlot[], names: string[], kind: ClothKind
     if (role === "top") s.trim = c.trim ? C(c.trim) : C(hexOf).multiplyScalar(0.82);
     else if (role === "trousers") s.trim = C(hexOf).multiplyScalar(0.78);
     else if (role === "inner") s.trim = C(hexOf).multiplyScalar(0.86);
+    else if (role === "shoes" && s.trim2 && 0.3 * s.color.r + 0.59 * s.color.g + 0.11 * s.color.b > 0.45) s.trim2 = new T.Color(0.42, 0.42, 0.43); // (a pale shoe: a pale sock, as outfits.ts shoeSlot; it kept the black boot's, torn bits of black at the ankle)
     if (s.trim2 && role === "inner") s.trim2 = C(hexOf);
   });
 }
