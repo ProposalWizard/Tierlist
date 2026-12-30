@@ -120,8 +120,46 @@ export function cleanBeard(T: Three, p: Person3D, lm: ToonFaceLandmarks, keep = 
   return true;
 }
 
-function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture, mask: THREE.Texture, keep: boolean): Clean | null {
-  const C = pixels(map.image as HTMLImageElement), M = pixels(mask.image as HTMLImageElement);
+/** All of it now. */
+function build(...a: Parameters<typeof steps>): Clean | null {
+  const g = steps(...a);
+  for (;;) { const s = g.next(); if (s.done) return s.value; }
+}
+
+/** Being made ahead: a second ask waits for the first. */
+const AHEAD = new Map<string, Promise<void>>();
+/**
+ * The same work for a man still to come (0.1 to 0.3 s for a head's first man, in one block), a few ms at a time with a turn for
+ * the page between: made once for each head, so dressing him then finds it done. `beard`: his haircut's (HairCut.beard).
+ */
+export function cleanBeardAhead(T: Three, p: Person3D, beard: number): Promise<void> {
+  const u = p.u as Record<string, { value: any }>, mat = p.body.material as THREE.MeshStandardMaterial; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const lm = p.toonHead ? TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead] : undefined;
+  if (!lm || !p.toonHead || p.meta.softHair || !TOON_PAINTED_BEARD.includes(p.toonHead) || !mat.map || !u.uMask?.value) return Promise.resolve();
+  const keep = !(beard >= 0.5 || beard < 0), key = `${String(p.meta.file ?? p.toonHead)}${keep ? "+" : ""}`, own = OWN.get(p);
+  if (CACHE.has(key)) return Promise.resolve();
+  const had = AHEAD.get(key);
+  if (had) return had;
+  const job = (async () => {
+    const g = steps(T, p, lm, own?.map ?? mat.map!, own?.mask ?? u.uMask.value, keep);
+    for (;;) {
+      const t = performance.now();
+      let s = g.next();
+      while (!s.done && performance.now() - t < 8) s = g.next();
+      if (s.done) { if (!CACHE.has(key)) CACHE.set(key, s.value); else { s.value?.mask.dispose(); if (!keep) s.value?.map.dispose(); } return; }
+      await new Promise((ok) => setTimeout(ok, 0));
+    }
+  })().finally(() => { AHEAD.delete(key); });
+  AHEAD.set(key, job);
+  return job;
+}
+
+/** The work itself; each yield is a place where the page may take its turn. */
+function* steps(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture, mask: THREE.Texture, keep: boolean): Generator<void, Clean | null, void> {
+  const C = pixels(map.image as HTMLImageElement);
+  yield;
+  const M = pixels(mask.image as HTMLImageElement);
+  yield;
   if (!C || !M) return null;
   const geo = p.body.geometry;
   const rest = (geo.getAttribute("aRest") ?? geo.getAttribute("position")) as THREE.BufferAttribute;
@@ -168,6 +206,7 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
   const n = C.w * C.h, place = new Uint8Array(n), hole = new Uint8Array(n), known = new Uint8Array(n), shade = new Uint8Array(n), dark = new Uint8Array(n);
   let x0 = C.w, y0 = C.h, x1 = 0, y1 = 0;
   for (let t = 0; t < index.count; t += 3) {
+    if (t % 384 === 0) yield;
     const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2);
     const ymax = Math.max(rest.getY(a), rest.getY(b), rest.getY(c)), ymin = Math.min(rest.getY(a), rest.getY(b), rest.getY(c));
     const near = !(ymax < F.collarY || ymin > F.eyeY + 0.05);
@@ -209,6 +248,7 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
   // the beard's own drawn edge goes with it: the hole grows a few texels, over beard ground only (and into the picture's unused padding)
   const wide = Math.max(3, Math.round(C.w / 95));
   for (let s = 0; s < wide + 8; s++) {
+    yield;
     const add: number[] = [];
     for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { const i = y * C.w + x; if (hole[i] || !(place[i] === 0 || (s < wide && place[i] === 1))) continue; if (hole[i - 1] || hole[i + 1] || hole[i - C.w] || hole[i + C.w]) add.push(i); }
     for (const i of add) { hole[i] = 1; known[i] = 0; }
@@ -216,7 +256,9 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
   const outC = new Uint8ClampedArray(C.d), outM = new Uint8ClampedArray(M.d);
   // (the ear's hollow and the mouth's line were painted as HAIR, so they turned grey or ginger with it: skin in shade now)
   for (let i = 0; i < n; i++) if (shade[i]) hole[i] = 1;
+  yield;
   fillFrom(outC, C.w, C.h, known, hole, [x0, y0, x1, y1]);
+  yield;
   for (let i = 0; i < n; i++) if (shade[i]) {
     const l0 = (C.d[i * 4] + C.d[i * 4 + 1] + C.d[i * 4 + 2]) / 3, l1 = Math.max(1, (outC[i * 4] + outC[i * 4 + 1] + outC[i * 4 + 2]) / 3), k = Math.min(1, Math.max(shade[i] === 5 ? 0.5 : 0.66, l0 / l1));
     outC[i * 4] *= Math.pow(k, 0.85); outC[i * 4 + 1] *= k; outC[i * 4 + 2] *= Math.pow(k, 1.05);
@@ -225,7 +267,10 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
     const i = Math.min(C.h - 1, Math.floor(((y + 0.5) / M.h) * C.h)) * C.w + Math.min(C.w - 1, Math.floor(((x + 0.5) / M.w) * C.w));
     if (hole[i]) { const o = (y * M.w + x) * 4; outM[o] = 0; outM[o + 1] = 255; outM[o + 2] = 0; }
   }
-  return { map: texOf(T, C, outC, map), mask: texOf(T, M, outM, mask) };
+  yield;
+  const cleanMap = texOf(T, C, outC, map);
+  yield;
+  return { map: cleanMap, mask: texOf(T, M, outM, mask) };
 }
 
 /** A picture of these pixels, set up as the one it stands in for. */

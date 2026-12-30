@@ -213,7 +213,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const [kick2dReady, setKick2dReady] = useState(false);
   const onRef = useRef(on);
   onRef.current = on;
-  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; /** The step whose men and shaders are made. */ built: number; next: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, built: -1, next: 0, asked: -1e9, over: false });
+  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; /** The step whose men and shaders are made. */ built: number; next: number; /** When the match last said it is quiet (the commentary). */ quiet: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, built: -1, next: 0, quiet: 0, asked: -1e9, over: false });
   /** It failed: the painted kick screen for the rest of this match. */
   const kick2dFailed = useCallback((why: string, e?: unknown) => {
     console.warn("Kick screen in the 2D match: the painted one from here,", why, e ?? "");
@@ -232,6 +232,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"], them: readonly string[] = []) => {
     const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
     if (!holder) return;
+    k.quiet = performance.now();
     if (k.preparing !== v) { const W = (globalThis as unknown as { WeakRef?: new (o: object) => { deref(): object | undefined } }).WeakRef; if (W) kick2d.views.push(new W(v)); k.preparing = v; k.step = 0; k.built = -1; k.next = 0; }
     if (performance.now() < k.next) return;
     const us = whoRef.current ?? [], n = k.step, i = n - 3, who = i < 0 ? null : i % 2 ? them[i >> 1] : us[i >> 1], last = 3 + 2 * Math.max(us.length, them.length), good = Math.min(last, 11);
@@ -252,9 +253,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     };
     const at = { ...f, phase: "contact" as const, t: f.t + 1 };
     if (k.built !== n) {
-      const job = unseen("make", () => v.prepare(...(n < 3 ? [f, at] : [at])));
       k.built = n; k.next = Infinity;
-      void job.catch(() => {}).then(() => { if (k.preparing === v) k.next = performance.now() + 60; });
+      void v.prepare(() => performance.now() - k.quiet < 400, ...(n < 3 ? [f, at] : [at])).catch(() => 0).then((ms) => {
+        if (k.preparing !== v) return;
+        if (ms < 0) k.built = -1; // (a chance began: again in the next commentary)
+        else kick2d.log.push({ what: `make ${n + 1}`, at: "commentary", ms });
+        k.next = performance.now() + 60;
+      });
       return;
     }
     unseen("draw", () => v.frame(at));

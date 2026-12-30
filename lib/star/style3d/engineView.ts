@@ -35,6 +35,7 @@ import { createMssFx, type MssFx } from "./mss/fx";
 const HALF_W_CELEB = 30;
 import type { EngineFrame, EngineFrameFigure } from "../engineFrame";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
+import { allowedCut } from "../people/allowedLooks";
 import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp } from "../three3d/perf";
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
@@ -111,8 +112,11 @@ export interface EngineView {
   setVisible(on: boolean): void;
   /** The top strip of the picture (px) that the score lies over (Match3DLayer `wide`): the camera is set for the glass below it, and the picture runs on behind it. */
   setTopBar(px: number): void;
-  /** Takes these frames in without drawing them, and builds whatever shaders it needs in the background: the picture after is then a plain one. */
-  prepare(...fs: EngineFrame[]): Promise<void>;
+  /**
+   * The kick screen, ahead: takes these frames in without drawing them, and builds the men and shaders they need, a little at a
+   * time: the picture after is then a plain one. `still`: may it go on (no chance has started)? The answer is the ms of its longest go, or -1: not done.
+   */
+  prepare(still: () => boolean, ...fs: EngineFrame[]): Promise<number>;
   /** Everything it draws with is built (its look and shaders): before this, a first picture builds them all at once, on the page. */
   settled(): boolean;
   /** Still holds the one shared renderer, its canvas in this view (false: another 3D place took it; rebuild). */
@@ -798,7 +802,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const spareQueue = toonOn && homeMen && !storyOn() && o.people?.length
     ? [toonYou().head, ...o.people.slice(0, Math.max(6, SPARE_TARGET) - 1).map((id) => manLook("mate0", id).head)]
     : LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
-  for (let i = 0; i < 6 && spareQueue.length; i++) spares.push(buildShell(spareQueue.shift()));
+  for (let i = 0; i < 6 && spareQueue.length; i++) { spares.push(buildShell(spareQueue.shift())); await new Promise((r) => setTimeout(r, 0)); } // (one at a time: the page gets a turn between)
   const topUpSpares = () => { if (spareQueue.length && built < SPARE_TARGET + 6) spares.push(buildShell(spareQueue.shift())); };
   /** Hold the hips over his spot: a clip's own travel (a step into a pass, a run-up) never walks him off where the 2D put him. */
   const pinHips = (p: Person3D) => {
@@ -2778,7 +2782,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // the test tools' handles on window reach into this view: let go as it closes, or the whole view stays in memory until the next one
   const handles = ["__cam3dOrbit", "__cam3dTilt", "__cam3dInput", "__ev3dProject"] as const, onWin = window as unknown as Record<string, unknown>;
   const ours = handles.map((k) => onWin[k]);
-  return {
+  let gone = false;
+  const view: EngineView = {
     frame(f) {
       frameNo++;
       nowT = f.t;
@@ -3214,11 +3219,24 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const r = container.getBoundingClientRect(), v = tmpV.set(x - CX, z, y).project(camera);
       return v.z > 1 ? null : { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
-    prepare(...fs) {
-      const w = window as unknown as { __view3dSkipDraw?: boolean }, was = w.__view3dSkipDraw;
-      w.__view3dSkipDraw = true;
-      try { fs.forEach((f) => (this as EngineView).frame(f)); } finally { w.__view3dSkipDraw = was; }
-      return h ? h.compile(scene, camera) : Promise.resolve();
+    async prepare(still, ...fs) {
+      // the slow part of a man's first time, his head's clean picture, a little at a time before he is made
+      const { cleanBeardAhead } = await import("./toon/faceClean");
+      for (const g of fs.flatMap((f) => f.figures)) {
+        if (!homeMen || bodies.has(g.sid) && !g.who) continue;
+        const l = g.sid === "you" ? toonYou() : manLook(g.sid, g.who), shell = bin(l.head)[0];
+        if (shell && l.head) await cleanBeardAhead(THREE, shell, allowedCut(l.head, "hairCut" in l ? l.hairCut : toonYou().hairLook?.cut).beard);
+      }
+      const keeperHead = fs.some((f) => f.keeper?.drawn) && homeMen ? manLook("keeper", fs[0].keeper?.who ?? "keeper") : null, kp = keeperHead ? bin(keeperHead.head)[0] : undefined;
+      if (keeperHead && kp) await cleanBeardAhead(THREE, kp, allowedCut(keeperHead.head, keeperHead.hairCut).beard);
+      if (gone || visible || !still()) return -1;
+      const t0 = performance.now(), cut3d = mssKickBall.ball3d;
+      const w = window as unknown as { __view3dSkipDraw?: boolean }, was = w.__view3dSkipDraw, wasOn = visible;
+      visible = true; w.__view3dSkipDraw = true; mssKickBall.ball3d = true;
+      try { fs.forEach((f) => view.frame(f)); } finally { w.__view3dSkipDraw = was; visible = wasOn; mssKickBall.ball3d = cut3d; }
+      const ms = performance.now() - t0;
+      await h?.compile(scene, camera);
+      return ms;
     },
     settled: () => hDone,
     setVisible(on) {
@@ -3228,6 +3246,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       visible = on; gov.setPaused("hidden", !on); if (!on) (window as unknown as { __engineView3dBall?: unknown }).__engineView3dBall = null; container.style.pointerEvents = on && o.canvas2d ? "auto" : "none"; canvas3d.style.visibility = on ? "" : "hidden"; svg.style.visibility = edgeSvg.style.visibility = on ? "" : "hidden"; },
     setTopBar(px) { topBar = Math.max(0, Math.min(px, 0.4 * (size.h || px * 3))); },
     dispose() {
+      gone = true;
       hToken++;
       handles.forEach((k, i) => { if (k === "__ev3dProject" || onWin[k] === ours[i]) delete onWin[k]; });
       onWin.__engineView3dBall = null; onWin.__engineView3dFrame = undefined;
@@ -3263,4 +3282,5 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       release(root);
     },
   };
+  return view;
 }
