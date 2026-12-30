@@ -22,7 +22,7 @@
 .kst-back { position: absolute; inset: 0; z-index: 0; overflow: hidden; } .kst-back .yc-pic { position: absolute; inset: 24px 0 auto; height: auto; aspect-ratio: 9 / 16; }
 /* your own 3D player (YouPicture.tsx): how tall he is and where he stands, in each place he is shown */
 .kst-back .you-pic { inset: 0; height: 100%; aspect-ratio: auto; --you-tall: 78%; --you-top: 7%; --you-x: 50%; } .kst-back .you-ground { height: 78%; }
-.kst-park { position: absolute; inset: 0; background: url(/star/menu/you/new-wide.webp) 100% 32% / 232% auto #150d06; } .kst-back .kst-park { inset: 0; background: url(/star/menu/ball/new.webp) 50% 20% / cover; }
+.kst-park { position: absolute; inset: 0; background: url(/star/menu/place/new-wide.webp) 38% 32% / 210% auto #150d06; } .kst-back .kst-park { inset: 0; background: url(/star/menu/place/new.webp) 50% 20% / cover; }
 .kst-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 26%, rgba(6,3,1,.66) 46%, #080502 66%); }
 :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-bar { background: none; box-shadow: none; min-height: 76px; padding: 18px 20px 8px; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-bar h1 { font-size: 42px; }
 :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back { left: 14%; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back .yc-pic { inset: 0; height: 100%; aspect-ratio: auto; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back .yc-pic > canvas { object-position: 50% 20%; }

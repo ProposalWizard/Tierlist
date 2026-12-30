@@ -78,7 +78,7 @@ export interface DirectorOptions {
   /** You, dressed by the places' own wearer (home3d/wear.ts WearInput, less outline/shadow): the transition clips. */
   youWear?: unknown;
   /**
-   * A CUT-OUT (the main menu's player, lib/star/menu/menuPlayerRender.ts; 28 Nov 2026): draw only these cast
+   * A CUT-OUT (made for the main menu's player of 28 Nov 2026, which has gone; nothing asks for it today): draw only these cast
    * members and props on a clear background, on its own see-through renderer, with the low tier's direct draw
    * (no post pass). The set, the sky and everyone else are still built (the light is theirs) but not drawn.
    */

@@ -40,8 +40,8 @@ export function usePainted(make: (block: string) => Promise<HTMLCanvasElement | 
 
 export const keyOf = (p: Place) => [p.name, p.club, p.career?.squadNumber, p.career?.hair, p.career?.player.skinTone, p.career?.player.hairColour, stageOfPlace(p), JSON.stringify(p.career?.clubKits?.[p.club ?? ""] ?? 0)].join("|");
 export const youIn = (p: Place, wide: boolean, block: string) => paintMenu({
-  look: "you", stage: stageOfPlace(p), wide, kit: kitOfPlace(p), name: shirtName(p), number: p.career?.squadNumber ?? 9, club: p.club ?? "",
-  skin: skinToneHex(p.career?.player.skinTone), hair: p.career ? hairShape(p.career) : "short", hairHex: hairColourHex(p.career?.player.hairColour), block, hand: block,
+  stage: stageOfPlace(p), wide, kit: kitOfPlace(p), name: shirtName(p), number: p.career?.squadNumber ?? 9, club: p.club ?? "",
+  skin: skinToneHex(p.career?.player.skinTone), hair: p.career ? hairShape(p.career) : "short", hairHex: hairColourHex(p.career?.player.hairColour), block,
 });
 
 /** You at your ground. `wide`: a long card (a phone); else a tall one (a computer). `full`: the whole painted ground, to fill a screen behind other things. */

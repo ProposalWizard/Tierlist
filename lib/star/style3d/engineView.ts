@@ -1719,7 +1719,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const busy = b.sid === "you" || b.sid === "keeper" || !!g.tell || !!g.kick || !!g.celeb || /^(once|wind|skill|shot1|celeb):/.test(b.state);
       men.push(b); st.push({ x: b.x, y: b.y, size, holds: busy, you: b.sid === "you" });
     }
-    const lens = { x: camera.position.x + CX, y: camera.position.z }, me = f.run.bare ? undefined : bodies.get("you");
+    const lens = { x: camera.position.x + CX, y: camera.position.z }, me = bodies.get("you");
     stepAside(st, dt).forEach((o, i) => {
       const b = men[i], was = b.off2;
       let k = Math.exp(-APART.back * dt);
