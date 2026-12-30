@@ -11,7 +11,7 @@
  *
  * Built once per body file and piece (cached), coloured per person.
  */
-import { layOn, wearUnder } from "../style3d/toon/clothes/layers";
+import { layOn, wearUnder, outerOf, layUnder } from "../style3d/toon/clothes/layers";
 import type * as THREE from "three";
 import type { Person3D } from "../people3d";
 import { people3dOutline } from "../people3d";
@@ -148,10 +148,16 @@ function scarfOn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buff
   return g;
 }
 
-/** A tee's sleeve is never under a tabard (its inside, close to the tabard's side with her arms out, was pressed into her arm: a step in the sleeve's end). */
-function notSleeve(p: Person3D, g: THREE.BufferGeometry) {
-  const SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), B = g.getAttribute("aBand"), arm = p.body.skeleton.bones.map((b) => /Arm|Hand/.test(b.name)), si = new Uint16Array(SI.array), sw = Float32Array.from(SW.array);
-  return (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if (arm[si[i * 4 + q]]) a += sw[i * 4 + q]; return !(a > 0.55 && (B ? B.getY(i) : 0) > -0.055); };
+/** Her arms inside her sleeves again: the tabard's side pressed the sleeve in where the arm rests against it, and the skin came out through the sleeve's end. */
+const ARMS = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function armsIn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g0 = p.body.geometry, had = ARMS.get(g0); if (had) return had;
+  const g = new T.BufferGeometry(), arm = p.body.skeleton.bones.map((b) => /Arm|Hand/.test(b.name));
+  for (const [n, a] of Object.entries(g0.attributes)) g.setAttribute(n, n === "position" || n === "skinIndex" || n === "skinWeight" ? (a as THREE.BufferAttribute).clone() : a);
+  g.setIndex(g0.index); for (const q of g0.groups) g.addGroup(q.start, q.count, q.materialIndex); g.boundingBox = g0.boundingBox; g.boundingSphere = g0.boundingSphere; g.morphAttributes = g0.morphAttributes; g.userData = g0.userData;
+  const SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), onArm = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if (arm[SI.getComponent(i, q)]) a += SW.getComponent(i, q); return a > 0.6; };
+  layUnder(g, cloth, outerOf(cloth, 0), 0.004, 0.03, onArm, undefined, 0.045);
+  ARMS.set(g0, g); return g;
 }
 
 function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot): THREE.Object3D[] {
@@ -168,7 +174,7 @@ function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot)
   }
   if (kind === "tabard") {
     const cloth = own("Cloth"), line = own("ClothInk");
-    if (cloth && line) { let u = UNDER.get(cloth.geometry); if (!u) UNDER.set(cloth.geometry, (u = wearUnder(T, cloth.geometry, line.geometry, built.cloth, undefined, undefined, notSleeve(p, cloth.geometry)))); cloth.geometry = u.cloth; line.geometry = u.ink; }
+    if (cloth && line) { let u = UNDER.get(cloth.geometry); if (!u) UNDER.set(cloth.geometry, (u = wearUnder(T, cloth.geometry, line.geometry, built.cloth, 0.009))); cloth.geometry = u.cloth; line.geometry = u.ink; p.body.geometry = p.outline.geometry = armsIn(T, p, u.cloth); }
   }
   const mat = clothMaterial(T, [slot], []);
   const m = new T.SkinnedMesh(built.cloth, mat);

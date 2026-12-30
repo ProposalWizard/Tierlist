@@ -303,7 +303,21 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
-    if (gm.hemSmooth) { const torso = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a < 0.2; }; let low = 9; for (let i = 0; i < o.n; i++) if (torso(i)) low = Math.min(low, o.pos[i * 3 + 1]); o.faceNormals(); o.relax(30, 0.6, 10, (i) => o.pos[i * 3 + 1] < low + gm.hemSmooth! && torso(i)); }
+    if (gm.hemSmooth) {
+      // where the cloth lies pleated flat (a face that looks up, down or in): that place, and a finger's breadth round it, is let slide till it is open
+      const armOf = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a; };
+      let low = 9; for (let i = 0; i < o.n; i++) if (armOf(i) < 0.2) low = Math.min(low, o.pos[i * 3 + 1]);
+      const at = (i: number, k: number) => o.pos[i * 3 + k], near = new Uint8Array(o.n), pleat: number[][] = [];
+      for (let t = 0; t < o.ind.length; t += 3) {
+        const [a, b, c] = [o.ind[t], o.ind[t + 1], o.ind[t + 2]]; if (at(a, 1) > low + gm.hemSmooth || at(a, 1) < low + 0.02 || armOf(a) >= 0.2) continue;
+        const u = [0, 1, 2].map((k) => at(b, k) - at(a, k)), v = [0, 1, 2].map((k) => at(c, k) - at(a, k)), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, m = [0, 1, 2].map((k) => (at(a, k) + at(b, k) + at(c, k)) / 3);
+        if (Math.abs(n[1]) / l > 0.6 || n[0] * m[0] + n[2] * (m[2] - rig.j("Hips")[2]) < 0) pleat.push(m);
+      }
+      if (pleat.length) {
+        for (let i = 0; i < o.n; i++) if (at(i, 1) < low + gm.hemSmooth + 0.03 && armOf(i) < 0.2) for (const m of pleat) if (Math.hypot(at(i, 0) - m[0], at(i, 1) - m[1], at(i, 2) - m[2]) < 0.03) { near[i] = 1; break; }
+        o.relax(14, 0.6, 0, (i) => near[i] > 0, true); o.faceNormals(); o.relax(12, 0.5, 8, (i) => near[i] > 0);
+      }
+    }
     // (between the legs the two tubes met in a crumple: a dark smudge at the top of the trousers)
     if (gm.shape?.legs) { const cy = L("LeftUpLeg")[1] - 0.05; o.faceNormals(); o.relax(14, 0.55, 10, (i) => Math.abs(o.pos[i * 3]) < 0.075 && Math.abs(o.pos[i * 3 + 1] - cy) < 0.1); }
     if (gm.tube) {
@@ -348,7 +362,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
   garments.forEach((up, i) => { if (upper(up)) garments.forEach((lo, j) => { if (lower(lo)) { if (up.over) lay(j, i); else if (coatAt < 0) lay(i, j); } }); });
   { const so = garments.findIndex((q) => q.name === "socks"), sh = garments.findIndex((q) => q.name === "shorts"); if (so >= 0 && sh >= 0) lay(so, sh); }
   // (and the sock over a shoe goes up inside the trouser leg: at the heel it came out through the hem)
-  { const sh = garments.findIndex((q) => q.name === "shoes"), tr = garments.findIndex((q) => q.name === "trousers"); if (sh >= 0 && tr >= 0) tuck(geos[sh], geos[tr], outs[tr](), covers[sh], 0.004, 0.012); }
+  { const sh = garments.findIndex((q) => q.name === "shoes"), tr = garments.findIndex((q) => q.name === "trousers"); if (sh >= 0 && tr >= 0) layUnder(geos[sh], geos[tr], outs[tr](), 0.004, 0.012, undefined, covers[sh]); }
   // (the arm goes on slimmer for a finger's breadth past the cuff: the wrist came out through the sleeve's end in teeth)
   { const bi = trimmedBody.getAttribute("skinIndex"), bw = trimmedBody.getAttribute("skinWeight"), onArm = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[bi.getComponent(i, q)] ?? "").startsWith("arm")) a += bw.getComponent(i, q); return a > 0.6; }; geos.forEach((q, k) => { if (upper(garments[k]) || garments[k].name === "sleeves") layUnder(trimmedBody, q, outs[k](), 0.004, 0.016, onArm, undefined, 0.02); }); }
   geos.forEach((q, k) => { if (garments[k].name !== "socks" && garments[k].name !== "shoes") layUnder(trimmedBody, q, outs[k](), 0.003, 0, undefined, undefined, 0.015); });
@@ -528,7 +542,7 @@ class Out {
   }
   /** Cloth bridges the body's small bumps (muscle, rib, the generated mesh's lumps): relax the shell's points and
    *  normals over their welded neighbours. Edges stay put so the cut line keeps its shape. */
-  relax(iters: number, lambda: number, normalIters: number, only?: (i: number) => boolean) {
+  relax(iters: number, lambda: number, normalIters: number, only?: (i: number) => boolean, /** the points may slide too: a pleat pressed flat opens out only that way */ free = false) {
     // (flat number lists, not sets and strings: the same sums in the same order, several times quicker)
     const at = new Map<string, number>(), id = new Int32Array(this.n);
     for (let i = 0; i < this.n; i++) { let k = at.get(this.wid[i]); if (k === undefined) { k = at.size; at.set(this.wid[i], k); } id[i] = k; }
@@ -566,6 +580,7 @@ class Out {
       // decals, which are drawn from each vertex's own rest point, into zigzags
       const n0 = [M[k * 3] / l, M[k * 3 + 1] / l, M[k * 3 + 2] / l];
       const d = (Q[k * 3] - P[k * 3]) * n0[0] + (Q[k * 3 + 1] - P[k * 3 + 1]) * n0[1] + (Q[k * 3 + 2] - P[k * 3 + 2]) * n0[2];
+      if (free) { for (let c = 0; c < 3; c++) { this.pos[i * 3 + c] = Q[k * 3 + c]; this.nor[i * 3 + c] = n0[c]; } continue; }
       const dd = Math.max(0, d);           // only ever outwards: cloth bridges hollows, never sinks into the body
       for (let c = 0; c < 3; c++) { this.pos[i * 3 + c] = P[k * 3 + c] + n0[c] * dd; this.nor[i * 3 + c] = n0[c]; }
     }
