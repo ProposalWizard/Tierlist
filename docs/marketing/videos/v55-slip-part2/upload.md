@@ -4,6 +4,16 @@ Written 17 Dec 2026 with the `youtube-upload-copy` skill; description, chapters 
 Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.1.mp4` (guide voice, 3:37; v6's picture with sound effects; v6 itself has voice and music only). When Harry records, the
 chapter times below change: `long/drop_in.py` prints the new ones (or `python3 long/chapters55.py`).
 
+## IN USE from 30 Dec 2026 (the words below this section are the older version)
+Proposed to Harry, waiting for a pick. The exact words are in the hub on long 008, post for Thu 31 Dec 16:00.
+| | Title | Thumbnail (`.recordings/thumbs/v55-slip-part2/recommended-2/`) |
+|---|---|---|
+| 1, the pick | Is Bellingham A Diver, Or Just That Good? | `1_who-me.png` |
+| 2 | Why Is Bellingham Always On The Floor? | `2_red-card.png` |
+| 3 | Why Does Bellingham Keep Falling Over? (It's Not Cheating) | `3_again.png` |
+
+Why: YouTube suggests "bellingham dive", "dive or not", "dive red card", "dive alaves" (30 Dec). It suggests nothing for "always on the floor". "Bellingham cheating" brings up his private life, so never in the main title or tags.
+
 ## Title research (from `saturation.md`, 293 niche videos, 14 Dec)
 - Words the winners use: the player's name first; "floor", "fall", "dive", "on purpose", "explained"; a question or a short claim.
 - The exact search ("Bellingham always on the floor") has no long video. The 7 recent "floor" videos are all the Alavés red card.
