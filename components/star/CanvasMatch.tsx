@@ -4200,6 +4200,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       /** Your aerial move (aerialMoves.ts): its 3D clip, frame time, facing and
        *  mirror, and how high (px) he is off the grass. Looks only. */
       aerial?: { clip: SpriteClip; t: number; facing: number; mirror: boolean; liftPx: number } | null;
+      /** He keeps his eyes on this point, and steps back when he moves away from it. Looks only. */
+      faces?: { x: number; y: number };
     };
 
     // ── Nearer men in front of further ones ──
@@ -4251,7 +4253,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       }
       const speed = Math.hypot(m.vx, m.vy);
       let facing: number;
-      if (speed > 0.6) facing = screenAngle(x, y, x + m.vx, y + m.vy);
+      const goesBack = !!opts.faces && m.vx * (opts.faces.x - x) + m.vy * (opts.faces.y - y) < 0;
+      if (opts.faces) facing = screenAngle(x, y, opts.faces.x, opts.faces.y);
+      else if (speed > 0.6) facing = screenAngle(x, y, x + m.vx, y + m.vy);
       else if (Math.hypot(spriteBall.x - x, spriteBall.y - y) > 0.25) facing = screenAngle(x, y, spriteBall.x, spriteBall.y);
       else facing = Number.isFinite(m.facing) ? m.facing : -Math.PI / 2;
       // A little hysteresis so a man between two of the eight facings does not flicker.
@@ -4299,10 +4303,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         else { clip = "idle"; t = now + spriteSeed(id); }
       } else if (phaseRef.current === "result" && goalSideRef.current === (them ? "them" : "us")) {
         clip = "celebrate"; t = now + spriteSeed(id);
-      } else if (speed > 4.8) {
+      } else if (speed > 4.8 && !goesBack) {
         clip = "sprint"; t = m.dist / 5.2;
       } else if (speed > 0.6) {
-        clip = "jog"; t = m.dist / 2.8;
+        clip = "jog"; t = goesBack ? 1000 - m.dist / 2.8 : m.dist / 2.8;
       } else {
         clip = "idle"; t = now + spriteSeed(id);
       }
@@ -4553,10 +4557,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           : d.phase === "bitten" ? (d.leanDir ?? 0) * 0.45
           : d.phase === "telegraph" ? d.commitSide * 0.18
           : d.phase === "jockey" ? (d.show ?? 0) * 0.1 : 0;
-        ctx.globalAlpha = d.phase === "beaten" ? 0.55 : d.phase === "waiting" ? 0.8 : 1;
-        footballer(d.x, d.y, R, theirKit().shirt, theirKit().trim, {
+        // the new dribble in 2D: his eyes on the ball, and once beaten he turns and trots after you (the 3D has its own, skillPlay.ts)
+        const flat = td.takeOn && !frameObsRef.current?.hide2D ? td.takeOn : null, after = flat && d.phase === "beaten" ? Math.max(0, (flat.past ?? 0) - 0.35) * 2.6 : 0, off = Math.hypot(td.x - d.x, td.y - d.y) || 1;
+        const trot = Math.min(after, Math.max(0, off - 2)) / off, dx = d.x + (td.x - d.x) * trot, dy = d.y + (td.y - d.y) * trot;
+        ctx.globalAlpha = flat ? 1 : d.phase === "beaten" ? 0.55 : d.phase === "waiting" ? 0.8 : 1;
+        footballer(dx, dy, R, theirKit().shirt, theirKit().trim, {
           sid: `td${i}`, who: d.who?.id,
-          pose: d.phase === "waiting" ? "idle" : poseFor(`td${i}`, d.x, d.y),
+          ...(flat ? { faces: takeOnBallRef.current } : {}),
+          pose: d.phase === "waiting" ? "idle" : poseFor(`td${i}`, dx, dy),
           phase: runPhase(d.x + i),
           facing: lean || undefined,
           face: getFaceImage(d.who?.face ?? fakeFaceFor(d.who?.id ?? `td${i}`)),
@@ -4593,7 +4601,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         tdBallAt = { x: bx, y: by };
         if (one) takeOnBallRef.current = tdBallAt;
         const drawTdBall = () => {
-          const { px, py, scale } = toPx(bx, by);
+          // (the new dribble from above: at the side of his boots, where his own body does not hide it)
+          const flat = one && !one.gone && w < 0.5 && !frameObsRef.current?.hide2D, sd = bx < td.x ? -1 : 1;
+          const { px, py, scale } = toPx(flat ? td.x + sd * Math.max(0.55, Math.abs(bx - td.x)) : bx, flat ? td.y - 0.1 - knockedOn(td) : by);
           const br = BALL_PX * scale;
           if (nv && matchBallLook() === "new") { drawMatchBall(ctx, px, py, py, br, seamRef.current, 0, 1); return; }
           ctx.beginPath();
@@ -4607,7 +4617,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             ctx.beginPath(); ctx.arc(px, py, br, 0, Math.PI * 2); ctx.fillStyle = "#fefefe"; ctx.fill();
           }
         };
-        figureQueue.push({ py: toPx(bx, by).py, draw: drawTdBall });
+        figureQueue.push({ py: toPx(bx, by).py + (one && !frameObsRef.current?.hide2D ? 60 : 0), draw: drawTdBall }); // (seen from above behind you, your own body would hide it)
       }
       flushFigures();
       // How far up the pitch you are.
