@@ -41,6 +41,18 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — the main menu: your own 3D player, and one line at the bottom (Harry)
+- **"You, but the animation has to match the opening screen or use your current players model (also has to match where
+  you are in your career)."** Never a stranger with your number on: the save's own 3D player (head, hair, skin, kit, name,
+  number, boots) stands from behind at the place his career has reached, moving. The opening's push goes on into it.
+- **"bits at the bottom shouldnt take up 2 lines."** One row, measured at 360, 375, 390 and 430 px
+  (`lib/star/menu/career/line.ts lineFits`, `tests/star/careerMenu.mts`). What does not fit goes behind More; nothing shrinks
+  under 12 px and nothing is dropped.
+- (inferred, waiting for his pick of three layouts on `/star-menu-dev`) Continue and Story mode are two cards side by side:
+  the two things a player comes for, with room for Story to grow. Load, New career, Settings and More are the line.
+- (seen) A 3D man on a photo reads as one picture when he takes the photo's light: rim from the picture's own sun, its dark
+  at the bottom, its colour and its grain. Without the rim he was a cut-out. (FACT-UI-067)
+
 ### 30 Dec 2026 — Settings: picture tiles, and your ground behind account and saves (Harry)
 - **"use picture tiles but for the account and saves screen use 'your ground' version".** And: **"All of D needs to match
   the new ui decided in C."** Every group of settings is a photograph; anything about your account or your saves has your

@@ -9,11 +9,13 @@ import type { CareerState } from "../types";
 import { yourHairLook3d, hairLookKey } from "../barber";
 import { hasClub } from "../calendar";
 import { kitsOf } from "../kits";
-import { TRIAL_KIT } from "../menu/menuPlayer";
 import { stageOf, type Stage } from "../menu/career/look";
 import { hairColourHex, skinToneHex } from "../playerIdentity";
 import { yourToonBody, yourToonHead, type ToonHead, type ToonPick } from "../style3d/toon/bodies";
 import { bootLookOf, type BootLook } from "../wearables";
+
+/** The plain training kit before there is a club: a white shirt, dark trim. */
+export const TRIAL_KIT = { shirt: "#e9e9e6", trim: "#1d2433" } as const;
 
 /** Change this when the drawing itself changes (pose, light, frame): every kept picture is then made again. */
 export const YOU_PICTURE_VERSION = 1;

@@ -125,7 +125,7 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
  * This is the one everyone starts with. The trophy lifts are rewards a player unlocks and picks in Settings (card
  * B2, 28 Dec 2026: ./openings.ts).
  * Both can be seen on /star-loading-dev → First load. Harry picked the icon (28 Nov 2026, 14:05: "Yes that
- * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/MainMenu.tsx).
+ * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/career/CareerMenu.tsx).
  */
 export const FIRST_LOAD_LOOK: "trophy" | "icon" = "icon";
 
