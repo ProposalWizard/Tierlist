@@ -1,4 +1,5 @@
 "use client";
+import { afterChance, newKickRun } from "@/lib/star/kickabout";
 import { PACKED_APP } from "@/lib/app/packed";
 
 /**
@@ -215,7 +216,7 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
                   style={{ background: `radial-gradient(110% 38% at 50% 0%, ${rgba(theme.glow, 0.24)} 0%, transparent 70%), linear-gradient(180deg, #0b1220, #05080f)` }}
                 >
                   {app === "social" && <MediaFeed career={career} mode="browse" onToggleLike={onToggleLike} onVote={onVote} inPhone />}
-                  {app === "kickabout" && <Kickabout ready />}
+                  {app === "kickabout" && <Kickabout ready best={career.kickaboutBest} onBest={apps && ((kickaboutBest) => apps.onCareer({ ...career, kickaboutBest }))} />}
                   {app === "squad" && (
                     <AppShell app={appOf("squad")}>
                       <div className="kib-noscroll min-h-0 flex-1 overflow-y-auto px-2 pb-2 text-[12px]"><LeagueScreen career={career} compact view="squad" hideTabs /></div>
@@ -437,9 +438,10 @@ function AppShell({ app, children, right }: { app: App; children: React.ReactNod
 
 /**
  * KICKABOUT — Infinite Highlights on your phone. The real match through
- * EnginePlay, one random chance after another, with a running score.
+ * EnginePlay, one random chance after another, with a running score,
+ * the goals you have scored in a row and your best ever (kept in the career).
  */
-function Kickabout({ ready }: { ready: boolean }) {
+function Kickabout({ ready, best, onBest }: { ready: boolean; best?: number; onBest?: (n: number) => void }) {
   const stream = useRef<{ rng: () => number; mem: ReturnType<typeof newSimMemory>; last?: string } | null>(null);
   if (!stream.current) stream.current = { rng: mulberry32((Date.now() & 0xffff) + 7), mem: newSimMemory() };
   const kinds = withoutSwitchedOff(SCENARIO_KINDS);
@@ -451,25 +453,32 @@ function Kickabout({ ready }: { ready: boolean }) {
     return sc;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [score, setScore] = useState({ goals: 0, chances: 0 });
-  const onResolved = useCallback((r: ChanceResolved) => {
-    setScore((s) => ({ goals: s.goals + (r.outcome === "goal" ? 1 : 0), chances: s.chances + 1 }));
-  }, []);
+  const [score, setScore] = useState(() => newKickRun(best));
+  const onResolved = useCallback((r: ChanceResolved) => setScore((s) => afterChance(s, r)), []);
+  const keep = useRef(onBest);
+  keep.current = onBest;
+  useEffect(() => { if (score.best > (best ?? 0)) keep.current?.(score.best); }, [score.best, best]);
 
-  // The pitch is 5:8. Fit it to the phone's screen by height as well as width.
+  // The match is 4:7 (it was 5:8 until its picture grew taller, and the bottom 48 px, with "Pull back from the ball",
+  // were cut off). Fit it to the phone's screen by height as well as width.
   const areaRef = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
     // Layout size, not the on-screen box: the app may still be zooming in.
     const el = areaRef.current;
-    if (ready && el) setW(Math.floor(Math.min(el.clientWidth - 8, (el.clientHeight - 4) * (5 / 8))));
+    if (ready && el) setW(Math.floor(Math.min(el.clientWidth - 8, (el.clientHeight - 8) * (4 / 7))));
   }, [ready]);
   return (
     <AppShell
       app={appOf("kickabout")}
       right={
-        <span className="rounded-full bg-gradient-to-b from-emerald-400/30 to-emerald-600/20 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-emerald-100 ring-1 ring-emerald-300/30">
-          ⚽ {score.goals} / {score.chances}
+        <span className="flex items-end gap-3 text-center tabular-nums" data-kickabout-run={score.run} data-kickabout-best={score.best}>
+          {([["Goals", `${score.goals}/${score.chances}`, "text-white"], ["In a row", score.run, "text-emerald-300"], ["Best", score.best, "text-amber-300"]] as const).map(([label, n, tone]) => (
+            <span key={label} className="leading-none">
+              <span className={`block text-[16px] font-black ${tone}`}>{n}</span>
+              <span className="mt-1 block text-[10px] font-bold text-white/80">{label}</span>
+            </span>
+          ))}
         </span>
       }
     >

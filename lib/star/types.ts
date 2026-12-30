@@ -1386,6 +1386,8 @@ export interface CareerState {
   retired?: boolean;
   /** The last day (UTC, "2026-12-24") today's goal on Home paid its can (dailyGoal.ts). */
   dailyGoalDay?: string;
+  /** Kickabout (the phone app): your most goals in a row (lib/star/kickabout.ts). Absent: none yet. */
+  kickaboutBest?: number;
   /** The star level the Golden Pass has paid its cans up to (lib/star/gemShop.ts). Who owns the pass is never in the save. */
   goldenPassPaid?: number;
   /** The invented forward who chases the Golden Ball with you, from your first Premier League season (goldenRival.ts). */
