@@ -100,11 +100,8 @@ function Bare({ q }: { q: { get: (k: string) => string | null } }) {
         look={look} career={career} saves={saves} activeSlot={1} forceIn
         onContinue={say("Continue: into the game")}
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
-        onLoadSlot={(s) => say(`Load save ${s}`)()}
-        onDeleteSlot={(s) => say(`Delete save ${s}`)()}
-        onReplaceSlot={async (s) => { say(`Replace save ${s}`)(); return true; }}
+        onCareers={(m) => say(m === "play" ? "Load: your careers" : "All three are taken: pick one to replace")()}
         onSettings={say("Settings")} onStory={say("Story mode")} onHallOfFame={say("Hall of Fame")}
-        fetchOnline={async () => ({ check: "ok", slots: [] })}
       />
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
     </>

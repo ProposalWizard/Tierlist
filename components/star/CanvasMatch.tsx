@@ -90,7 +90,7 @@ import { playLateGoalCall, preloadLateGoalCalls } from "@/lib/star/lateCommentar
 import { finaliseMatch, liveRating, regressForMinutes, fairRating } from "@/lib/star/matchStats";
 import { goalZone, passGrade, missKind } from "@/lib/star/chanceRating";
 import { runStretch } from "@/lib/star/stretchRun";
-import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLOOR, type HookReason } from "@/lib/star/selection";
+import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, TIRED_WARNING_FROM, type HookReason } from "@/lib/star/selection";
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
 import SecondLegLine from "./SecondLegLine";
@@ -163,6 +163,7 @@ import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, 
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
+import { clearOf } from "@/lib/star/clearOf";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import DribbleStick from "./DribbleStick";
@@ -1637,6 +1638,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * cross is struck; it arrives at D. After a build-up it is the build-up's own cross.
    */
   const airLabRef = useRef<{ sc: Scenario; path: CrossPath; t: number; done: boolean } | null>(null);
+  /** Where you are DRAWN during a header or volley (off your own spot, to meet the ball). */
+  const airYouRef = useRef<{ sc: Scenario; x: number; y: number } | null>(null);
+  /** A cross you never went for, still flying on past you (drawing only). */
+  const airPastRef = useRef<{ sc: Scenario; path: CrossPath; t: number; at: number } | null>(null);
   /** What your thumb has done with it: holding (up he goes), and the hit, kept until the ball reaches you. */
   const airInRef = useRef<{ sc: Scenario; held: boolean; out: AirStrikeOut | null; move: AerialMove | null } | null>(null);
   /** The chance's own frame, while the camera is closer for the cross (lib/star/airLive.ts). */
@@ -2677,13 +2682,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setPause({ cta: "Watch the rest", onContinue: () => { setSubBoard(null); setPause(null); } });
   }, [log]);
   // …and one warning line first, when your energy drops to where it can happen.
-  const tiredFloor = subOnRef.current ? SUB_TIRED_FROM : HOOK_LEGS_FLOOR;
   useEffect(() => {
-    if (liveEnergy >= tiredFloor + 15) tiredWarnedRef.current = false;
-    if (!matchMode || phase !== "feed" || farewell || youAreOff || neverHookedRef.current || tiredWarnedRef.current || liveEnergy >= tiredFloor || matchMinute <= 0) return;
+    if (liveEnergy >= TIRED_WARNING_FROM + 15) tiredWarnedRef.current = false;
+    if (!matchMode || phase !== "feed" || farewell || youAreOff || neverHookedRef.current || tiredWarnedRef.current || liveEnergy >= TIRED_WARNING_FROM || matchMinute <= 0) return;
     if (matchMinute >= (hookedAtRef.current ?? Infinity)) return;
     tiredWarnedRef.current = true;
-    setLog(l => [...l, logLine(tiredWarning(tiredFloor, energyModeRef.current), "warn", matchMinuteRef.current)]);
+    setLog(l => [...l, logLine(tiredWarning(TIRED_WARNING_FROM, energyModeRef.current), "warn", matchMinuteRef.current)]);
   }, [liveEnergy, phase, matchMinute]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Other scores, revealed as the clock passes each goal (item 35) ──
@@ -3763,8 +3767,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       fouled();
       return;
     }
-    resolveOutcome("tackled");
-    showAction(why === "letgo" ? "CHANCE GONE" : "CLOSED DOWN");
+    resolveOutcome("tackled", why === "letgo" ? "CHANCE GONE" : "CLOSED DOWN");
     pushLine(why === "letgo" ? "Hesitates, lets it go — and the chance is gone." : "Closed down before he could play it!");
   };
   /**
@@ -4297,6 +4300,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // After your goal (celebration.ts roomFor): anyone on your run steps aside, in 2D and 3D alike.
       const cr = celebRef.current;
       if (cr && opts.sid !== "you" && phaseRef.current === "result") ({ x, y } = roomFor(cr.plan, { x, y }, performance.now() / 1000 - cr.t0));
+      // Your header or volley: nobody stands where you jump and land (M26). Drawing only.
+      const air = airYouRef.current;
+      if (air?.sc === sc && opts.sid !== "you") ({ x, y } = clearOf(air, { x, y }));
       if (rec) {
         const sid = opts.sid ?? `fig${rec.figures.length}`;
         const them = shirt === theirKit().shirt || sid.startsWith("def") || sid.startsWith("chase");
@@ -5253,6 +5259,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         }
       }
     }
+    airYouRef.current = !auto && youShown && (aerialFig || hb) ? { sc, x: youX, y: youY } : null;
     if (auto) {
       footballer(tx, ty, R, takerKit.shirt, takerKit.trim, {
         anim: youFeelAnim,
@@ -5890,7 +5897,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       }
     }
     // Live chances: the pass still coming to you (or, missed, rolling on).
-    const liveAt = !ball && !leadRef.current ? liveBallNow(sc) : null;
+    const past = airPastRef.current?.sc === sc ? airPastRef.current : null;
+    const liveAt = !ball && !leadRef.current ? liveBallNow(sc) ?? (past ? airBallAt(past.path, past.t + (performance.now() - past.at) / 1000) : null) : null;
     const ballAt0 = headerBallAt ?? (ball ? { x: ball.pos.x, y: ball.pos.y, z: ball.z }
       : liveAt ? { x: liveAt.x, y: liveAt.y, z: liveAt.z }
       : onTheSpot ? (crossAt ?? { x: sc.ball.x, y: sc.ball.y, z: leadRef.current?.z ?? airZ }) : null);
@@ -6810,7 +6818,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (!leadRef.current && airLabRef.current) airLabRef.current.t += dt;
     const inp = airIn(sc);
     const spot = leadRef.current ? leadRef.current.ball : sc.ball;
-    if (aerialMovesOn() && sceneRef.current?.you !== false && (inp.held || inp.out || airModeNow(sc) !== "beat")) {
+    if (aerialMovesOn() && sceneRef.current?.you !== false && (inp.held || (inp.out && !inp.out.untouched) || airModeNow(sc) !== "beat")) {
       const kind = sc.kind as AirKind, tech = careerRef.current?.skills.technique ?? skills.technique;
       const before = airBallAt({ durS: lab.D, at: (t) => (leadRef.current ? leadRef.current.lead.ballAt(leadRef.current.lead.durS - lab.D + t) : airLabRef.current!.path.at(t)) }, 0);
       let move = inp.move ?? forcedAerialMove(kind) ?? pickAerialMove({
@@ -6829,6 +6837,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           aerialRef.current = { sc, move, e: Math.min(e, dt), preS: 0, foot: 1, from: { x: sc.player.x, y: sc.player.y }, ballFrom: lab.at, opened: false, struck: null, contactBall: null, probe: null };
         } else ar.e = Math.min(e, ar.e + dt * 2.5);
       }
+    }
+    if (inp.out?.untouched && !leadRef.current && airLabRef.current) {
+      // Never went for it: no touch, so never a shot. The cross runs on and the chance is gone.
+      const L = airLabRef.current;
+      L.done = true;
+      airPastRef.current = { sc, path: L.path, t: L.t, at: performance.now() };
+      airCrossOnRef.current = false; setAirCrossOnState(false);
+      resolveOutcome("tackled", "MISSED IT");
+      pushLine("He never goes for it, and the cross runs past him. Chance gone.");
+      return;
     }
     if (inp.out && !leadRef.current && lab.t >= lab.D) {
       const out = inp.out;
@@ -7154,8 +7172,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     thumbOriginRef.current = null;
     setAim(null);
     try { window.dispatchEvent(new CustomEvent("kib-live-swing", { detail: { hit: false, why: "tackled", touch: !!lv.touch } })); } catch { /* no window */ }
-    resolveOutcome("tackled");
-    showAction("TACKLED");
+    resolveOutcome("tackled", "TACKLED");
     pushLine(lv.touch ? "A defender gets back and nicks it off him before he can get there." : "He's closed down and robbed before he can get it under control.");
   };
   /** The keeper rushing at you on a live chance (a one-on-one), or null. */
@@ -7349,8 +7366,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     dragRef.current = null;
     thumbOriginRef.current = null;
     setAim(null);
-    resolveOutcome("tackled");
-    showAction(why === "closed" ? "CLOSED DOWN" : swung ? "FRESH AIR" : "MISSED IT");
+    resolveOutcome("tackled", why === "closed" ? "CLOSED DOWN" : swung ? "FRESH AIR" : "MISSED IT");
     if (why === "closed") { pushLine("He takes too long on the ball and they close him down."); return; }
     pushLine(swung
       ? (early ? `${playerLabel()} swings too early — fresh air!` : `${playerLabel()} swings too late — it's gone past him.`)
@@ -7533,7 +7549,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   useEffect(() => {
     const loop = (ts: number) => {
       // held by the screen (its Settings open): nothing moves, and no jump on return
-      if (frameObsRef.current?.hold) { lastTsRef.current = ts; rafRef.current = requestAnimationFrame(loop); return; }
+      if (frameObsRef.current?.hold) { if (frameObsRef.current.holdPaint) render(); lastTsRef.current = ts; rafRef.current = requestAnimationFrame(loop); return; }
       const last = lastTsRef.current ?? ts;
       let dt = (ts - last) / 1000;
       lastTsRef.current = ts;
@@ -8457,7 +8473,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     window.setTimeout(run, left);
   };
 
-  const resolveOutcome = (res: Outcome) => {
+  /** `word`: what the pop-up says for a chance lost without a kick, in place of BLOCKED / INTERCEPTED (one message, never two). */
+  const resolveOutcome = (res: Outcome, word?: string) => {
     setOutcome(res);
     setPhase("result");
     // A clean clearance ended it: hold the hand-back until the boot is off
@@ -8670,7 +8687,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // …and it says WHICH thing happened. Both used to read BLOCKED, including
       // the one the outcome text called DISPOSSESSED, so the banner and the line
       // under it disagreed about your own move.
-      showAction(res === "blocked" ? "BLOCKED" : "INTERCEPTED");
+      showAction(word ?? (res === "blocked" ? "BLOCKED" : "INTERCEPTED"));
       nudge(0.18, 0.14);
       playSave();
     } else if (res === "offside") {

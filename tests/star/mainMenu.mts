@@ -97,12 +97,12 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx") + read("components/star/menu/Sheet.tsx");
   check(/if \(id === "continue"\) p\.onContinue\(\)/.test(menu), "Continue is one call (one tap into the game)");
   check(/e\.key !== "Escape"/.test(menu) && /if \(sheet\) setSheet\(null\)/.test(menu) && /aria-label="Close"/.test(menu), "Escape and ✕ close a sheet; nothing traps");
-  check(/lazyScreen\(\(\) => import\("@\/components\/star\/SaveSlotsPanel"\)\)/.test(menu), "the saves list is not in the first download");
+  check(/p\.onCareers\("play"\)/.test(menu) && /p\.onCareers\("replace"\)/.test(menu) && !/careers\/|YouPicture/.test(menu.replace(/\/\*[\s\S]*?\*\//g, "")), "Load and a full New career open the careers page, which is not in the first download");
   check(!/three|@react-three|canvas/i.test(menu.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), "no 3D, no canvas");
   check(/data-ready/.test(menu) && /\.decode\(\)/.test(menu), "pictures dark until decoded");
   const page = read("app/star-dev/page.tsx");
   check(/<MainMenu\b/.test(page) && !/<TitleScreen\b/.test(page), "the New UI's front door is the main menu");
-  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{cloudLoading \? \(\) => \{\} : handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{cloudLoading \? \(\) => \{\} : handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had (held still while a save loads, card B5)");
+  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /if \(careersOpen && !cloudLoading\)/.test(page) && /onNewGameInSlot=\{cloudLoading \? \(\) => \{\} : handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had (held still while a save loads, card B5)");
   check(!fs.readdirSync(path.join(root, "components/star/legacy")).some((f) => f.endsWith(".tsx") && /star\/menu\//.test(read(path.join("components/star/legacy", f)))), "the Old UI is untouched");
 }
 

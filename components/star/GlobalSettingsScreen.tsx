@@ -6,6 +6,10 @@ import type { TourStep } from "@/lib/star/tours";
 import { RiseIn } from "./ui";
 import { Screen, ScreenHeader } from "./ui/Screen";
 import { SettingsTop, SettingsGroups } from "./DeviceSettings";
+import type { CareerState } from "@/lib/star/types";
+import { useIsTester } from "@/lib/useIsAdmin";
+import { settingsLook } from "@/lib/star/settings/look";
+import { lazyScreen } from "@/lib/star/lazyScreen";
 import MoveSavesPanel from "./MoveSavesPanel";
 import { moveSavesShown, moveSavesWords } from "@/lib/star/moveSavesShown";
 
@@ -22,6 +26,10 @@ import { moveSavesShown, moveSavesWords } from "@/lib/star/moveSavesShown";
  * career parts.
  */
 
+const SettingsInGame = lazyScreen(() => import("./settings/SettingsInGame"));
+/** Its own download, and only for the team: a player never fetches it. */
+const TeamTools = lazyScreen(() => import("./SettingsScreen").then((m) => ({ default: m.TeamTools })));
+
 const GREEN = "#10b981";
 
 const TOUR: TourStep[] = [
@@ -30,12 +38,26 @@ const TOUR: TourStep[] = [
   { target: "back", text: "Back to the main menu" },
 ];
 
-export default function GlobalSettingsScreen({ onBack, fullscreen, moveSaves }: {
+interface Props {
   onBack: () => void;
   fullscreen: { support: FullscreenSupport; on: boolean; onToggle: () => void };
   /** The save code (MoveSavesPanel). Shown only where moveSavesShown() says. */
   moveSaves?: { scope: string; onImported: (openSlot: number) => void };
-}) {
+  /** The career the menu would continue, and its place: the new Settings (card C4) shows whether it is saved. */
+  career?: CareerState | null;
+  slot?: number;
+  onCareers?: () => void;
+}
+
+/** Today's page, or the new Settings once a look is picked (card C4, lib/star/settings/look.ts). */
+export default function GlobalSettingsScreen(p: Props) {
+  const [look] = useState(settingsLook);
+  const isTester = useIsTester();
+  if (!look) return <TodaysGlobalSettings {...p} />;
+  return <SettingsInGame look={look} place="title" career={p.career ?? null} slot={p.slot ?? 1} scope={p.moveSaves?.scope} onBack={p.onBack} fullscreen={p.fullscreen} onCareers={p.onCareers} onImported={p.moveSaves?.onImported} team={isTester ? <TeamTools /> : undefined} />;
+}
+
+function TodaysGlobalSettings({ onBack, fullscreen, moveSaves }: Props) {
   const [help, setHelp] = useState(false);
   return (
     <Screen glow={GREEN} className="max-w-md px-3 pb-10 pt-4">

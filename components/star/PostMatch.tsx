@@ -240,7 +240,7 @@ export default function PostMatch({ stats, homeTeam, awayTeam, onContinue, compe
             <Shine trigger={moneyIn ? 1 : 0} />
             <div className="flex-1 text-sm font-black text-white">Total Cash</div>
             <div className="relative flex items-center gap-1 text-[17px] font-black tabular-nums text-white">
-              <StarIcon /> <CountUp value={moneyIn ? stats.totalCash : 0} ms={900} format={exact} />
+              <span>{MONEY_SIGN}<CountUp value={moneyIn ? stats.totalCash : 0} ms={900} format={exact} /></span>
               <FloatText trigger={moneyIn && stats.totalCash > 0 ? 1 : 0} text={`+${MONEY_SIGN}${exact(stats.totalCash)}`} color="#fde047" className="left-1/2 -top-3" size={13} />
             </div>
           </div>
@@ -515,7 +515,7 @@ function RowStar({ label, value, on }: { label: string; value: number; on: boole
     <div className="flex items-center border-b border-white/[0.06] px-3 py-1.5">
       <div className="flex-1 text-xs font-black text-white">{label}</div>
       <div className="flex items-center gap-1 text-sm font-black tabular-nums text-white">
-        <StarIcon /> <CountUp value={on ? value : 0} ms={700} format={exact} />
+        <span>{MONEY_SIGN}<CountUp value={on ? value : 0} ms={700} format={exact} /></span>
       </div>
     </div>
   );
@@ -544,13 +544,5 @@ function RelBar({ label, from, to, on, delay }: { label: string; from: number; t
         }} />
       </div>
     </div>
-  );
-}
-function StarIcon({ large }: { large?: boolean } = {}) {
-  const s = large ? 22 : 14;
-  return (
-    <svg width={s} height={s} viewBox="0 0 24 24" fill="#fbbf24" style={{ filter: "drop-shadow(0 0 4px rgba(251,191,36,.6))" }}>
-      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-    </svg>
   );
 }

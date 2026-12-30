@@ -41,6 +41,27 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
+- **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
+  anyway)."** Account and saves is the first and biggest thing in Settings: who you are, your careers, sign out.
+- (inferred, waiting for his pick of three looks) The first page fits one phone screen (360x640 too) and never
+  scrolls: account, four one-tap switches (sound, music, vibration, full screen), four groups (Match, Graphics, Your
+  player, Help). A group opens its own page; Back puts you where you were. One switch, one gold button, one quiet button.
+- (inferred, cards E4 and M36) A test switch or team tool is never on a player's page: they are on Team tools, seen by
+  testers and admins only. A new setting gets a line in `lib/star/settings/pages.ts`; the test fails without one.
+- (measured) Today: 37 rows for a player, 3,966 px with every group open (4.7 screens). New: 844 px, 9 things to tap, 26
+  rows kept, 11 test switches moved to Team tools, none deleted. (FACT-UI-064, `/star-settings-dev`)
+- (seen, my own fault) `justify-content: flex-end` on a page that can be taller than the screen hides its top for good:
+  push it down with a top margin of `auto`.
+
+### 29 Dec 2026 — the careers page: your own 3D player on every save (Harry)
+- **"your grounds but change the name and make it so it's your 3d character at that time in the save".** Where a career
+  is shown, show HIM: the real 3D player of that save (face, hair, age, kit, number), facing us, in front of the ground
+  he has reached. Never a stranger, never from behind when his face could show. A picture drawn once, not live 3D
+  (`components/star/YouPicture.tsx`, FACT-DAT-027). Title: "Choose your career".
+- (seen) He needs the light of the ground behind him: gold on a gold ground, cool under floodlights. The
+  number goes on the middle stripe of a striped shirt, or it is lost.
+
 ### 28 Dec 2026 — story mode's level map (Harry)
 - **"nah the rest screen sucks we want that mini star soccer candy crush stuff."** Said of a dark page with an energy
   bar and "Rest your legs / Work on your left". A page that asks you to pick a chore is dead. Between levels: a bright
@@ -51,10 +72,10 @@ Newest first. Each is something that was actually said.
 - **"In general D is confusing and looks bad - think it needs a big revamp."** Said of every Saves card: phone copy
   against online copy, "not checked online", Backups, three warning bars and four button styles, in a panel at the
   bottom of Settings.
-- (inferred, waiting for his pick of three looks) Saves are the player's careers: one full page of cards with his
+- (inferred; he picked the grounds look, above) Saves are the player's careers: one full page of cards with his
   player, one tap plays. A career says Saved, Saving or Only on this phone, nothing else. Rare things sit behind
   "...". Every rare message is one card: what happened, what is safe, one gold button; never over a match.
-  (FACT-DAT-026, `/star-careers-dev`)
+  (FACT-DAT-027, `/star-careers-dev`)
 
 ### 28 Dec 2026 — the content hub is an app on the phone and the PC (Harry)
 - **"can you make this a desktop app for me and would it still be internet connected? I want a phone and pc app."**
