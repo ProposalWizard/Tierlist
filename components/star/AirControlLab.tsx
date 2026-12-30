@@ -208,6 +208,8 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
             const x = Math.max(26, Math.min(W0 - 26, mssEye.x - (R?.left ?? 0))), y = Math.max(26, Math.min(H0 - 26, mssEye.y - (R?.top ?? 0))), r = mssEye.r, left = Math.min(1.3, Math.max(0, -dtNow));
             return (
               <>
+                {/* a thin light edge, dark outside it: the ball is always clear of what is behind it */}
+                {!hit && f.t > 0 && dtNow < 0 && x === mssEye.x - (R?.left ?? 0) && <><circle cx={x} cy={y} r={r + 2.4} fill="none" stroke="rgba(3,10,30,.55)" strokeWidth={2} /><circle cx={x} cy={y} r={r + 0.7} fill="none" stroke="rgba(255,255,255,.95)" strokeWidth={1.4} /></>}
                 {!hit && f.t > 0 && <circle data-eyes-ring cx={x} cy={y} r={r * 1.12 + 3 + left * 95} fill="none" stroke={inSweet ? "#4ade80" : "#fde047"} strokeWidth={inSweet ? 7 : 4.5} opacity={dtNow > W ? 0.3 : Math.min(0.95, 0.35 + f.t * 2)} />}
                 {hit && <circle cx={x + hit.cx * r} cy={y + hit.cy * r} r={9} fill="#fde047" stroke="rgba(0,0,0,.7)" strokeWidth={3} />}
               </>

@@ -162,7 +162,7 @@ transformed.y += uCheer * 0.05 * (1.0 + sin(uTime * 8.0 + aWave.y));`,
   fragHead: /* glsl */ `
 varying float vTeam;
 varying float vShade;
-uniform float uTime, uCheer, uMipBias, uToe, uVivid;
+uniform float uTime, uCheer, uMipBias, uToe, uVivid, uCalm;
 uniform vec3 uHome, uHome2, uAway, uAway2, uFloor, uGain;
 uniform vec2 uSkin;
 uniform float uCoats;
@@ -188,6 +188,8 @@ float ch(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }`,
   kit = mix(one, kit, max(other, smoothstep(0.12, 0.2, tc.g)));
   float shade = vShade < -1.001 ? -vShade - 1.0 : abs(vShade);
   vec3 c = mix(pow(tc * 0.75, vec3(uSkin.x)) * uSkin.y, kit * tc.g * 1.7, cloth) * shade;
+  // a ball is on its way to you (engineView.ts): the club's own colour, quieter, the faces only just there, so the ball stands out
+  c = mix(c, one * 0.3 * shade, 0.72 * uCalm);
   float cl = dot(c, vec3(0.299, 0.587, 0.114));
   c = max(mix(vec3(cl), c, 1.0 + 0.25 * uVivid), vec3(1e-4));
   diffuseColor.rgb = uFloor + uGain * pow(c, vec3(uToe));
