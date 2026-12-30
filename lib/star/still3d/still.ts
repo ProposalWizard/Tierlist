@@ -48,6 +48,8 @@ export function stillOfYou(l: YouLook, pose: StillPose, o: Pick<StillAsk, "cut" 
 }
 /** You from behind on the main menu, where the moving 3D man would be (components/star/menu/career/YouStanding.tsx). */
 export const stillOnMenu = (l: YouLook): StillAsk => stillOfYou(l, "back", { place: l.ground });
+/** The legends' place stands him to the left of the ball he lifts (box.ts YOU_ASIDE). The picture has no ball: back to the middle. */
+const LEG_OVER = 0.11;
 /** A man on a card. Null for one in a suit (no pictures of those yet). */
 export function stillOfLook(l: HeadshotLook, frame: HeadshotFrame = "head"): StillAsk | null {
   if (l.suit) return null;
@@ -103,7 +105,7 @@ function built(c: HTMLCanvasElement, a: StillAsk, ball: HTMLImageElement | null)
   g.imageSmoothingQuality = "high";
   if (a.pose === "back") { // (the menu's frame for that place: the last one is taller, with room for the ball he lifts there)
     g.resetTransform(); if (a.place) out.height = Math.round((c.height * (1 - YOU_BOX[a.place][1])) / 0.9);
-    g.imageSmoothingQuality = "high"; g.translate(c.width / 2, out.height - c.height + BACK_FEET_Y); g.scale(sx, sy); g.drawImage(c, -c.width / 2, -BACK_FEET_Y);
+    g.imageSmoothingQuality = "high"; g.translate(c.width * (a.place === "leg" ? 0.5 + LEG_OVER : 0.5), out.height - c.height + BACK_FEET_Y); g.scale(sx, sy); g.drawImage(c, -c.width / 2, -BACK_FEET_Y);
     if (a.place) inPlace(out, a.place);
     return out;
   }
