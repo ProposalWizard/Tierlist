@@ -33,8 +33,7 @@ import ReadyList from "./ReadyList";
 import SignInScreen from "@/components/star/menu/SignInScreen";
 import GuestPlayButton from "@/components/guest/GuestPlayButton";
 import { openIntroGate } from "@/lib/star/loading/introGate";
-import BackupCard from "@/components/star/BackupCard";
-import { guestSaveNote } from "@/components/guest/GuestSaveCard";
+import { sampleMenuCareer } from "@/lib/star/menu/sampleCareers";
 import { CareerSavedCard } from "@/components/guest/AfterSignIn";
 import { XpLine } from "@/components/guest/AccountRewards";
 import { SIGN_IN_CANS } from "@/lib/guest/bringIn";
@@ -48,6 +47,8 @@ const VARIANTS: { key: GuestSaveVariant; name: string }[] = [
 const SAMPLE_LINE = "Jay Carter · 1 game · 1 goal";
 const LATER_LINE = "Jay Carter · 38 games · 16 goals";
 const noop = () => {};
+/** A made-up career for the cards: who they show. */
+const JAY = sampleMenuCareer("premier");
 /** A fixed trial seed so the picture is the same every time. */
 const SAMPLE_SEED = 20261025;
 
@@ -89,6 +90,7 @@ function PromptBackdrop({ variant }: { variant: GuestSaveVariant }) {
       <div className="rounded-2xl bg-white/5 p-4 text-sm font-bold text-white/40">The career&apos;s home screen sits behind the prompt.</div>
       <GuestSaveSheet
         variant={variant}
+        career={JAY}
         xp={45}
         playerLine={variant === "taken" ? undefined : variant === "first-win" ? SAMPLE_LINE : LATER_LINE}
         onSave={noop} onExisting={noop} onLater={noop}
@@ -125,10 +127,9 @@ export default function StarGuestDevPage() {
     if (c) return <FirstClub campaign={c} />;
   }
 
-  if (shot === "prompt:saved") return <CareerSavedCard name="Jay Carter" cans={SIGN_IN_CANS} xp={45} onCarryOn={noop} onMenu={noop} />;
+  if (shot === "prompt:saved") return <CareerSavedCard name="Jay Carter" career={JAY} cans={SIGN_IN_CANS} xp={45} onCarryOn={noop} onMenu={noop} />;
   if (shot === "xp") return <div className="min-h-screen bg-gray-900"><XpLine xp={150} streak={3} /></div>;
   if (shot === "signin") return <SignInScreen next="/star-guest-dev" guest={<GuestPlayButton />} />;
-  if (shot === "settings") return <div className="min-h-screen bg-gray-900 p-4"><BackupCard title="Save your careers" note={guestSaveNote(45)} button="Save with Google" onPress={noop} /></div>;
 
   const tryGuest = async () => {
     setResult("Starting…");
@@ -174,10 +175,9 @@ export default function StarGuestDevPage() {
 
       <ReadyList />
 
-      <Panel title="The signed-out screen, and Settings" note="with guest play on">
+      <Panel title="The signed-out screen" note="with guest play on">
         <div className="flex flex-wrap gap-2">
           <Btn href="/star-guest-dev?shot=signin">Play now screen</Btn>
-          <Btn href="/star-guest-dev?shot=settings">Settings card</Btn>
           <Btn href="/star-guest-dev?shot=prompt:saved">Career saved, after signing in</Btn>
           <Btn href="/star-guest-dev?shot=xp">XP line on Home</Btn>
         </div>

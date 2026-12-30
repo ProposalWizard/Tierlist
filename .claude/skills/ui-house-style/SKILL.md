@@ -45,6 +45,12 @@ Newest first. Each is something that was actually said.
 - **"this loading screen with the kick ups has to go aswell."** Every 3D place now loads behind a still of itself, its
   name low left and the small ring (RUL-UI-023). No ball, no counter, no "Tap as it lands". The still never moves
   (measured: 18.3 s to load the garden with it moving, 15.2 s without).
+### 30 Dec 2026 — every save screen matches the new Settings (Harry)
+- **"All of D needs to match the new ui decided in C".** Load career, Earlier saves, which copy, a save that won't open,
+  the save warnings, the match left half way, the save code, "Save your career" and "Your saves are full" share Settings'
+  Your ground look: his ground behind, one dark gold bar, one card, one gold button, one bordered quiet button. Written
+  once (`components/star/careers/careers.css`, FACT-DAT-028); never a second style for a save.
+- (inferred) A message about one career shows him across its top; behind cards that already show him, only the ground.
 
 ### 30 Dec 2026 — the main menu: your own 3D player, and one line at the bottom (Harry)
 - **"You, but the animation has to match the opening screen or use your current players model (also has to match where

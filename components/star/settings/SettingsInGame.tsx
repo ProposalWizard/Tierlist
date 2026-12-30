@@ -87,7 +87,7 @@ export default function SettingsInGame({ slot, scope = ANON_SCOPE, onImported, t
       slots={{
         team,
         appAccount: APP_SIGN_IN ? <AppBackupCard /> : undefined,
-        code: onImported && moveSavesShown() ? <MoveSavesPanel scope={scope} onImported={onImported} glow="#a46d17" /> : undefined,
+        code: onImported && moveSavesShown() ? <MoveSavesPanel scope={scope} onImported={onImported} /> : undefined,
       }} />
   );
 }

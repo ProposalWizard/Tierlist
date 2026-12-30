@@ -11,9 +11,12 @@
  * The list is HallOfFameList (no storage), so the test page
  * (/star-retirement-dev) can show made-up careers without saving anything.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { loadHall, syncHall, removeFromHall, type HallEntry, type HallCloud } from "@/lib/star/hallOfFame";
-import { collectRetiredIntoHall } from "@/lib/star/storage";
+import { collectRetiredIntoHall, loadActiveSlot, peekSlotCareer } from "@/lib/star/storage";
+import { HALL_LOOK } from "@/lib/star/hall/look";
+import { hallRoom } from "@/lib/star/hall/legend";
+import { lazyScreen } from "@/lib/star/lazyScreen";
 import { askConfirm } from "@/lib/star/askConfirm";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { seasonStartYear } from "@/lib/star/calendar";
@@ -24,10 +27,12 @@ import CareerOverview from "./CareerOverview";
 import { ShareLinkSheet, CompareFlow } from "./LegendShare";
 import LegendBoard from "./LegendBoard";
 import ClubBadge from "./ClubBadge";
-import TrophyImage from "./TrophyImage";
 import { BestGoalsSheet } from "./CareerGoalsGallery";
 import { ScreenShell, RiseIn, BottomBar, BarButton, clubTheme, rgba } from "./ui";
 import { Rays } from "./ui/Screen";
+
+/** The new Hall (card E5), only once a look is picked: lib/star/hall/look.ts. */
+const NewHall = lazyScreen(() => import("./hall/NewHall"));
 
 const GOLD = "#fbbf24";
 const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "").replace(/^(FC|AFC)\s+/i, "");
@@ -63,6 +68,23 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
   const [goalsOpen, setGoalsOpen] = useState(false);
   // Best goals: Leo's 24 Oct update only (lib/star/leoUpdate.ts).
   const goalsOn = useLeoUpdate("goalsGallery");
+  /** The new Hall: which legend's own page is open, and the career being played now (read only) as its next place. */
+  const [page, setPage] = useState<string | null>(null);
+  const room = useMemo(() => {
+    if (!HALL_LOOK || !entries) return null;
+    let playing: ReturnType<typeof peekSlotCareer> = null;
+    try { playing = peekSlotCareer(account, loadActiveSlot(account)); } catch { /* an empty next place */ }
+    return hallRoom(entries, playing);
+  }, [entries, account]);
+  const remove = (e: HallEntry) => {
+    void askConfirm(`Take ${e.card.name} out of the Hall of Fame? This can't be undone.`, "Remove").then(ok => {
+      if (!ok) return;
+      const book = removeFromHall(account, e.id);
+      setEntries(book.entries);
+      setOpen(null); setPage(null);
+      void syncHall(account);
+    });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -95,21 +117,21 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
           { icon: "⚖️", label: "Compare", onClick: () => { setComparing({ start: opened.id }); window.scrollTo({ top: 0 }); } },
           ...(goalsOn && (opened.career.goalLog?.length ?? 0) > 0 ? [{ icon: "⚽", label: "Best goals", onClick: () => setGoalsOpen(true) }] : []),
           {
-            icon: "🗑", label: "Remove", onClick: () => {
-              void askConfirm(`Take ${opened.card.name} out of the Hall of Fame? This can't be undone.`, "Remove").then(ok => {
-                if (!ok) return;
-                const book = removeFromHall(account, opened.id);
-                setEntries(book.entries);
-                setOpen(null);
-                void syncHall(account);
-              });
-            },
+            icon: "🗑", label: "Remove", onClick: () => remove(opened),
           },
         ]}
       />
       {linkOpen && <ShareLinkSheet entry={opened} onClose={() => setLinkOpen(false)} />}
       {goalsOn && goalsOpen && <BestGoalsSheet career={opened.career} onClose={() => setGoalsOpen(false)} />}
       </>
+    );
+  }
+  if (HALL_LOOK && room) {
+    return (
+      <NewHall
+        look={HALL_LOOK} room={room} note={cloud ? CLOUD_LINE[cloud] : null} backLabel={backLabel} onBack={onBack} open={page} onOpen={setPage}
+        onBoard={() => setBoard(true)} onCompare={(id) => setComparing({ start: id })} onWhole={(l) => { setOpen(l.id); window.scrollTo({ top: 0 }); }} onRemove={(l) => { if (l.entry) remove(l.entry); }}
+      />
     );
   }
   return (
@@ -222,7 +244,7 @@ function HallCardRow({ entry, onOpen }: { entry: HallEntry; onOpen: () => void }
           <div className="sk-num text-[24px] leading-none tabular-nums text-white">{c.goals}</div>
           <div className="text-[9px] font-black uppercase tracking-wider text-white/65">goals</div>
           <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] font-black tabular-nums text-amber-200">
-            {c.ballonDors > 0 && <span className="flex items-end gap-0.5"><TrophyImage name="Golden Ball" height={14} />{c.ballonDors}</span>}
+            {c.ballonDors > 0 && <span className="flex items-end gap-0.5">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/star/hall/ball.webp" alt="Golden Balls" width={13} height={20} />{c.ballonDors}</span>}
             <span>🏆 {c.trophies}</span>
           </div>
         </div>
