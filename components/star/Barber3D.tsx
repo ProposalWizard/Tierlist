@@ -13,6 +13,8 @@
  *
  * Nothing is saved until you pay (onCareer). Leaving without paying puts your own look back.
  */
+import { lightMode } from "@/lib/star/three3d/webglProbe";
+import StillPlace from "./StillPlace";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { BarberController, BarberState } from "@/lib/star/barber3d/scene";
@@ -111,6 +113,7 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    if (lightMode()) { setLoad("failed"); return; } // (no 3D here: his picture in the place, at once)
     let gone = false;
     const q = new URLSearchParams(window.location.search);
     const quality = parseQuality3d(q.get("q")) ?? quality3dTier();
@@ -161,14 +164,7 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
   const seatedUi = load === "ready" && state === "seated" && !cutting && !done;
 
   if (load === "failed") {
-    return (
-      <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: BG, color: INK, display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif" }} data-barber3d="failed">
-        <div style={{ textAlign: "center", padding: 24 }}>
-          <div style={{ fontSize: 18, fontWeight: 900 }}>The barber&apos;s could not open its 3D on this phone</div>
-          <button onClick={onBack} style={{ ...pill, marginTop: 16, cursor: "pointer" }}>&#8249; {backLabel}</button>
-        </div>
-      </div>
-    );
+    return <StillPlace id="barber" career={career} picture="street" title="Barber" onBack={onBack} backLabel={backLabel} embedded={embedded} />;
   }
 
   const chip = (on: boolean): React.CSSProperties => ({
