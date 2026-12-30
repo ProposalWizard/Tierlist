@@ -60,14 +60,13 @@ function specs(p: Person3D, whole: THREE.BufferGeometry): GarmentSpec[] {
     const plane = ((Math.abs(pt.x) - tx) * (ty - py) - (ty - pt.y) * (px - tx)) / len, k = Math.max(0, Math.min(1, (pt.y - py + 0.015) / 0.02));
     // (a wide bust goes past that plane, and is part arm by its bones: in front, only what lies round the arm itself is cut)
     const d = [0, 1, 2].map((q) => el[q] - sh[q]), v = [Math.abs(pt.x) - Math.abs(sh[0]), pt.y - sh[1], pt.z - sh[2]], ax = [Math.abs(el[0]) - Math.abs(sh[0]), d[1], d[2]];
-    const t = Math.max(0, Math.min(1, (v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2]) / (ax[0] ** 2 + ax[1] ** 2 + ax[2] ** 2))), round = 0.1 - Math.hypot(v[0] - ax[0] * t, v[1] - ax[1] * t, v[2] - ax[2] * t);
-    return Math.min((arm - 0.3) * 0.1 * (1 - k) + plane * k, round + Math.max(0, sh[2] + 0.05 - pt.z) * 3 + Math.max(0, arm - 0.5) * 0.6);
+    const t = Math.max(0, Math.min(1, (v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2]) / (ax[0] ** 2 + ax[1] ** 2 + ax[2] ** 2))), round = 0.115 - Math.hypot(v[0] - ax[0] * t, v[1] - ax[1] * t, v[2] - ax[2] * t);
+    return Math.min((arm - 0.3) * 0.1 * (1 - k) + plane * k, round + Math.max(0, sh[2] + 0.05 - pt.z) * 3 + Math.max(0, Math.abs(pt.x) - tx - 0.045) * 3);   // (by its place, never by its bones: they wander, and the front edge was torn)
   };
   return [{
-    name: "tabard", edge: 30, offset: 0.024, lip: 0.005, relax: [3, 10],
-    // its own swept shape, bigger than the tee and the trousers' seat under it at every height (nothing pokes through)
-    shape: { torso: { knots: [[0, 1.14, 1.14], [0.45, 1.08, 1.08], [1, 1.05, 1.05]], hold: true } },
-    fields: (pt, arm) => ({ neck: ring(pt), sleeve: armhole(pt, arm), hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
+    name: "tabard", edge: 30, offset: 0.016, lip: 0.005, relax: [3, 10],
+    // it follows her own figure (31 Dec 2026: swept as a tube 5 to 17 cm wider than her clothes it had no waist, and she read as a block); what is under it is laid inside it
+    fields: (pt, arm) => ({ neck: ring(pt), sleeve: (arm - 0.3) * 0.1, hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
   }];
 }
 

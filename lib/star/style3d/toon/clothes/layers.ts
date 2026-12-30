@@ -145,7 +145,18 @@ export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry
   g.setIndex(cloth.index);
   const O = outerOf(over), covered: Uint8Array = new Uint8Array(cloth.getAttribute("position").count), i = new T.BufferGeometry();
   for (const [n, a] of Object.entries(g.attributes)) i.setAttribute(n, a);
+  // (which of her own two garments lies inside the other, before anything is pressed: a top over trousers, or tucked into them)
+  const G = cloth.getAttribute("aGarment") as THREE.BufferAttribute | undefined, P0 = cloth.getAttribute("position"), N0 = cloth.getAttribute("normal"), low = new Map<number, number>();
+  if (G) for (let k = 0; k < G.count; k++) { const q = Math.round(G.getX(k)); low.set(q, Math.min(low.get(q) ?? 9, P0.getY(k))); }
+  const by = Array.from(low).sort((a, b) => b[1] - a[1]), top = by.find(([, y]) => y > 0.3)?.[0], legs = by.find(([, y]) => y <= 0.3 && y > 0.02)?.[0];
+  let inner = -1, outer = -1;
+  if (G && top !== undefined && legs !== undefined) {
+    const share = (u: number, o: number) => { const on = outerOf(cloth, o); let n = 0, m = 0; for (let k = 0; k < G.count; k++) if (Math.round(G.getX(k)) === u) { const h = on.near(P0.getX(k), P0.getY(k), P0.getZ(k), N0.getX(k), N0.getY(k), N0.getZ(k)); if (h && pastEdge(h, P0.getX(k), P0.getY(k), P0.getZ(k)) < 0.002) { n++; if (h.d < 0) m++; } } return n ? m / n : 0; };
+    if (share(legs, top) >= share(top, legs)) { inner = legs; outer = top; } else { inner = top; outer = legs; }
+  }
   tuck(g, over, O, covered, gap, fade);
+  // (pressed in under a close tabard the two came to lie on one line: the inner one is laid inside the other again)
+  if (inner >= 0) tuck(g, g, outerOf(g, outer), new Uint8Array(covered.length), 0.004, 0.012, (k) => Math.round(G!.getX(k)) === inner);
   i.setIndex(inkWithout(ink.index!.array, covered));
   return { cloth: g, ink: i };
 }
