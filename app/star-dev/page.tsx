@@ -4629,6 +4629,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             skill={trainingSkill}
             trainingLevel={trainingLevel}
             levelStars={starsOf(career, trainingSkill)}
+            skillKeep={career.skillKeep}
             skills={career.skills}
             glow={clubTheme(career.player.club, career).glow}
             onComplete={handleTrainingComplete}
