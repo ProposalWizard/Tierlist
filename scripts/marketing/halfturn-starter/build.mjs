@@ -44,7 +44,7 @@ const r = await esbuild.build({ absWorkingDir: path.dirname(out), entryPoints: [
 console.log("our files in the library:", Object.keys(r.metafile.inputs).filter((f) => f.includes("lib/star")).map((f) => f.split("lib/star/")[1]).join(" "));
 // the 3D files as text, because a page opened by double-click may not read files next to it
 const P = path.join(repo, "public/star"), all = {}, b64 = (f) => fs.readFileSync(f).toString("base64");
-for (const n of ["toon-p1", "toon-p2", "toon-p3", "toon-p4", "toon-p5", "toon-p6", "toon-p7", "toon-p8", "toon-p9", "toon-mgr", "toon-mgr2", "toon-mgr3", "anims"]) all[n + ".glb"] = b64(path.join(P, "people3d", n + ".glb"));
+for (const n of ["toon-p1", "toon-p2", "toon-p3", "toon-p4", "toon-p5", "toon-p6", "toon-p7", "toon-p8", "toon-p9", "toon-mgr", "toon-mgr2", "toon-mgr3", "anims"]) all[n + ".glb"] = b64(/^toon-mgr[23]$/.test(n) ? path.join(repo, "tools/heads3d/retired", n + ".glb") : path.join(P, "people3d", n + ".glb"));
 for (const n of ["football", "mocap"]) all[n + ".glb"] = b64(path.join(P, "anims3d", n + ".glb"));
 for (const m of ["ice-140", "drift-150", "halo-80", "tape-96"]) all[`music-${m}.mp3`] = b64(path.join(P, "edits", m + ".mp3"));
 for (const m of ["walkout", "trophy"]) all[`music-${m}.mp3`] = b64(path.join(repo, "public/sfx", `cut-music-${m}.mp3`));

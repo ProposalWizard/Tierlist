@@ -60,7 +60,7 @@ export function beardCut(f: BeardWords, head: ToonHead, join = 1): Cut | null {
   const cheeks = f.beardCheek > 0.4, chin = f.beardChin > 0.4, mous = f.beardMous > 0.4;
   if (!cheeks && !chin && !mous) return null;
   // the three suit heads have a long chin (their file's own beard modelled in): less on top of it
-  const k = head === "m1" || head === "m2" || head === "m3" ? 0.62 : 1;
+  const k = head === "m1" ? 0.62 : 1;
   const L = f.beardLen;
   return {
     cheeks, chin, mous, line: f.beardLine, strap: f.beardStrap, soul: f.beardSoul,

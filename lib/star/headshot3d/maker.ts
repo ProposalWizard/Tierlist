@@ -264,11 +264,15 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
   const t0 = performance.now();
   const p = s.p;
   people.setToonBuild(p, look.body);
+  // (one man per head: he puts on each one's face, and takes the suit off for a man in a kit)
+  { const { wearMould } = await import("../style3d/toon/mould"); wearMould(T, p, look.face); }
+  { const s = (p.u as unknown as Record<string, { value: unknown }>).uSuit; if (s && !look.suit) s.value = 0; }
   people.dressPerson3d(T, p, {
     skin: look.skin, hair: look.hair,
     kit: { shirt: look.shirt, trim: look.trim, shorts: look.shorts },
     number: null, badge: null, name: null,
     ...(look.grey !== undefined ? { grey: look.grey } : {}),
+    ...(look.suit ? { suit: look.suit } : {}),
     ...(look.cut ? { hairCut: ((c) => ({ scalp: c[0], beard: c[1], stubble: c[2], pattern: c[3] }))(look.cut.split(",").map(Number)), browDark: look.browDark ?? 0 } : {}),
   });
   // your barber's hairstyle on (or off again: one man per head, his hair changes hands), before the draw

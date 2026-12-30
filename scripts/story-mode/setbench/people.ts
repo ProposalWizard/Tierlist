@@ -16,10 +16,10 @@ const cass = () => { const w = womanLook("cass", "sister", { age: 26, heritage: 
 const PEOPLE: Record<string, () => PersonLookResult> = {
   you: () => man("you", { build: "c1", head: "h7", texture: "curly", hairMesh: "curlyTop", hair: "darkBrown", skin: 2, heritage: "latin", age: 19, coat: "grey", trousers: "grey" }),
   marv: () => man("marv", { build: "c3", head: "h8", hairMesh: "crew", hair: "ginger", skin: 0, age: 19, coat: "blue", trousers: "charcoal" }),
-  dad: () => man("dad", { build: "c2", head: "m3", hairMesh: "thinning", hair: "darkBrown", grey: 0.3, cut: "cleanStubble", age: 48, skin: 1, coat: "navy", trousers: "charcoal", shirt: "grey" }),
+  dad: () => man("dad", { build: "c2", head: "h15", hairMesh: "thinning", hair: "darkBrown", grey: 0.3, cut: "cleanStubble", age: 48, skin: 1, coat: "navy", trousers: "charcoal", shirt: "grey" }),
   mum, cass,
-  len: () => man("len", { build: "c1", head: "m3", hairMesh: "thinning", hair: "fair", grey: 1, age: 71, skin: 0, coat: "tan", trousers: "charcoal", shirt: "cream" }),
-  vic: () => man("vic", { build: "c2", head: "m2", heritage: "black", texture: "coily", cut: "as", hair: "black", grey: 0.35, age: 55, skin: 6, coat: "black", trousers: "black", shirt: "white" }),
+  len: () => man("len", { build: "c1", head: "h21", hairMesh: "thinning", hair: "fair", grey: 1, age: 71, skin: 0, coat: "tan", trousers: "charcoal", shirt: "cream" }),
+  vic: () => man("vic", { build: "c2", head: "h22", heritage: "black", texture: "coily", cut: "as", hair: "black", grey: 0.35, age: 55, skin: 6, coat: "black", trousers: "black", shirt: "white" }),
   ellis: () => man("ellis", { build: "c1", head: "h6", hair: "brown", age: 20, skin: 1, coat: "black", trousers: "black", shirt: "white" }),
   garrity: () => man("garrity", { build: "c2", head: "h3", cut: "bald", hair: "darkBrown", age: 36, skin: 1, coat: "black", trousers: "black" }),
   nicky: () => man("nicky", { build: "c1", head: "h7", hairMesh: "slickBack", hair: "darkBrown", outfit: "suit", age: 39, skin: 2, coat: "blue", trousers: "blue", shirt: "white" }),

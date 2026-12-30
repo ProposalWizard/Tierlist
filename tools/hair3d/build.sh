@@ -4,7 +4,7 @@ set -e
 S=$1; GT=$2; shift 2
 cd "$(dirname "$0")/../.."
 mkdir -p public/star/people3d/hair
-for pair in h3:toon-p3 m2:toon-mgr2; do
+for pair in h3:toon-p3; do
   base=${pair%%:*}; file=${pair##*:}
   node tools/hair3d/dump_head.mjs public/star/people3d/$file.glb $S/$base --tools=$GT > /dev/null
   blender -b --python tools/hair3d/build_hair.py -- $S/$base $S/out $base "$@" 2>&1 | grep -E "^(HEAD|HAIR|HAIRLINE)|Error|Traceback|line "

@@ -77,6 +77,7 @@ const MOVE: Face = { spacing: 0.025, eyeW: 0.02, eyeH: 0.05, level: 0.012, toNos
  * His own face's shape (people/faces.ts, RUL-3D-034: "different FACES, not one face with new hair") may be this far from the head
  * file's: more than a build's small changes, never so far that an eye or a mouth stops being a man's. Everything else (his build's
  * shape, an expression) is measured from his own face, with the limits above.
+ * FROZEN (28 Dec 2026): never raise these to let a face through; change the face. Passing is not a pass by eye.
  */
 const OWN: Face = { spacing: 0.07, eyeW: 0.05, eyeH: 0.06, level: 0.008, toNose: 0.06, toMouth: 0.09, mouthW: 0.09, toChin: 0.14 };
 let mostOwn: Partial<Face> = {};
