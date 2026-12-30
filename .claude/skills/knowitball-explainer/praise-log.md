@@ -10,7 +10,8 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 - Voice and text: https://www.youtube.com/watch?v=xCXGhvPdXYc (Harry 7 Dec: "I like the text and voice here alot").
 
 ## Latest
-- 30 Dec 2026 · CRITICISM · *"horrible captions, horrible"* · v86 Pochettino long: big all-capital Anton words, 3 or 4 at a time, the spoken word popping in yellow. Never use that style on a long video again. Four calm options shown instead (clean, dark glass, two weights, TV strap); his pick goes here.
+- 30 Dec 2026 · CRITICISM · *"horrible captions, horrible"* · v86 Pochettino long: big all-capital Anton words, 3 or 4 at a time, the spoken word popping in yellow. Never use that style on a long video again. Four calm options shown instead (clean, dark glass, two weights, TV strap).
+- 30 Dec 2026 · PRAISE · *"3 is good"* · the caption style for long videos now: a short phrase at a time, Montserrat, light with names, numbers and key words in extra bold, white, soft shadow, no box, no colour. Tool: `docs/marketing/videos/v86-poch-turnaround/long/cap86.py`.
 - 30 Dec 2026 · REQUEST · *"I'd also like more real images that are combined in"* · v86: a real photo for every game, real cut-outs standing in the 3D ground.
 
 ## Score so far

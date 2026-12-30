@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The new captions (Harry, 30 Dec: "let's change up the captions"): 1 to 4 big words at a time, no box, the spoken word pops in yellow. Laid over a finished film.
+"""The captions Harry picked (30 Dec, option 3: "3 is good"): a short phrase at a time, two weights, names, numbers and key words in bold, soft shadow, no box. Laid over a finished film.
+(The all-capital yellow-pop version before it: "horrible captions, horrible". Never again.)
 python3 cap86.py film.mp4 sound.wav out.mp4 [from s] [to s] · python3 cap86.py --still 12.5 film.mp4 out.jpg"""
 import json, os, re, subprocess, sys, functools
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 H_ = os.path.dirname(os.path.abspath(__file__)); RUN = os.path.abspath(H_ + "/../../../../../.recordings/v86-poch-turnaround/run"); FPS, W, SH, Y0 = 30, 1920, 170, 878
 sys.path.insert(0, H_ + "/../../v55-slip-part2/long")
-from scenes55 import AN
 D = json.load(open(RUN + "/timings.json")); SMALL = {"a", "an", "the", "of", "to", "in", "at", "on", "and", "by", "is", "it", "but", "for", "with", "his", "their", "they", "that's", "there's"}
 CH = []                                                                # chunks: (start, end, [(word, start, end)])
 for l in D["lines"]:
@@ -21,25 +21,43 @@ for l in D["lines"]:
             CH.append([cur[0][1], cur[-1][2], cur]); cur = carry
 for a, b in zip(CH, CH[1:]): a[1] = min(b[0], a[1] + .45)
 CH[-1][1] += .5
-clean = lambda w: re.sub(r"[.,!]+$", "", w).upper()
-@functools.lru_cache(4000)
-def strip(ci, act, pop):
-    """One state: chunk ci, word act lit, pop 0..3 (how far its little jump has gone)."""
-    im = Image.new("RGBA", (W, SH), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ws = [clean(w[0]) for w in CH[ci][2]]; size = 104; f = AN(size); gap = 40
-    while sum(d.textlength(w, font=f) for w in ws) + gap * (len(ws) - 1) > 1500: size -= 4; f = AN(size)
-    x = (W - sum(d.textlength(w, font=f) for w in ws) - gap * (len(ws) - 1)) / 2; y = SH / 2; later = None
-    for i, w in enumerate(ws):
-        L = d.textlength(w, font=f)
-        if i == act: later = (x + L / 2, w)
-        else: d.text((x + 4, y + 6), w, font=f, fill=(0, 0, 0, 190), anchor="lm", stroke_width=9, stroke_fill=(0, 0, 0, 190)); d.text((x, y), w, font=f, fill=(255, 255, 255), anchor="lm", stroke_width=8, stroke_fill=(12, 14, 18))
-        x += L + gap
-    if later: k = (1.0, 1.13, 1.09, 1.04)[pop]; g = AN(int(size * k)); d.text((later[0] + 4, y + 6), later[1], font=g, fill=(0, 0, 0, 190), anchor="mm", stroke_width=9, stroke_fill=(0, 0, 0, 190)); d.text((later[0], y), later[1], font=g, fill=(255, 214, 40), anchor="mm", stroke_width=9, stroke_fill=(12, 14, 18))
+import glob
+def font(n):
+    for r, ds, fs in os.walk(os.path.abspath(H_ + "/../../../../..")):
+        ds[:] = [x for x in ds if x != "node_modules"]
+        if n in fs: return os.path.join(r, n)
+LI, BO = font("Montserrat-Light.ttf"), font("Montserrat-ExtraBold.ttf"); SIZE = 64
+NUM = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "twelve", "sixteen", "twentieth", "two-nil", "two-one", "two-all", "four-nil", "three-nil", "three-two", "one-all", "nil-nil", "one-nil", "1936", "double"}
+KEY = {"half-time", "break", "red", "card", "strange", "first", "goals", "goal", "corner", "short", "deflection", "post", "win", "won", "bottom", "top", "switch", "shape", "binned", "back", "clock", "penalty", "spot", "clean", "sheet", "sessions", "press", "grass", "catch", "fixed", "beaten", "lose", "lost", "follow", "comments", "again", "straight", "shots", "wide", "high"}
+low = lambda w: re.sub(r"[^a-z0-9'-]", "", w.lower())
+STARTS = {ws[0][1] for _, _, ws in CH} & {l["start"] + l["words"][0][1] for l in D["lines"]}
+def heavy(ci):
+    """Which words of a phrase are bold: names, numbers and key words; if there are none, the last word that means something."""
+    ws = CH[ci][2]; prev = CH[ci - 1][2][-1][0] if ci else "."; out = []
+    for w, a, _ in ws: first = prev[-1] in ".?!" or a in STARTS; name = w[0].isupper() and low(w) not in ("i", "i'm") and not (first and low(w) in SMALL | {"so", "now", "then", "here's", "three", "it's", "you", "you'd", "under", "after", "losing", "ahead", "behind", "do", "tell", "which", "what", "between", "even"}); out.append(name or low(w) in NUM | KEY or any(c.isdigit() for c in w)); prev = w
+    if not any(out):
+        for k in range(len(ws) - 1, -1, -1):
+            if low(ws[k][0]) not in SMALL | {"been", "did", "me", "us", "them", "you", "than", "as", "who", "when", "though", "before", "one", "here", "how"}: out[k] = True; break
+    return out
+@functools.lru_cache(800)
+def strip(ci, fade):
+    from PIL import ImageFilter
+    t = " ".join(w[0] for w in CH[ci][2]).rstrip(".,"); ws = t.split(" "); hv = heavy(ci); size = SIZE
+    while True:
+        f = [ImageFont.truetype(BO if h else LI, size) for h in hv]; sp = size * .27; L = [g.getlength(w) for g, w in zip(f, ws)]; tot = sum(L) + sp * (len(ws) - 1)
+        if tot <= 1500: break
+        size -= 3
+    def put(d, c):
+        x = (W - tot) / 2
+        for g, w, l in zip(f, ws, L): d.text((x, SH / 2 + size * .34), w, font=g, fill=c, anchor="ls"); x += l + sp
+    sh = Image.new("L", (W, SH), 0); put(ImageDraw.Draw(sh), 255); a = np.maximum(np.asarray(sh.filter(ImageFilter.GaussianBlur(4)), np.float32) * 2.6, np.asarray(sh.filter(ImageFilter.GaussianBlur(16)), np.float32) * 3.0).clip(0, 225)
+    im = Image.merge("RGBA", [Image.new("L", (W, SH), v) for v in (6, 8, 12)] + [Image.fromarray(a.astype(np.uint8))]); tx = Image.new("RGBA", (W, SH), (255, 255, 255, 0)); m = Image.new("L", (W, SH), 0); put(ImageDraw.Draw(m), 255); tx.putalpha(m); im.alpha_composite(tx)
+    if fade < 3: o = np.array(im); o[..., 3] = (o[..., 3] * (.4, .7, .88)[fade]).astype(np.uint8); im = Image.fromarray(o)
     return im.tobytes()
 EMPTY = bytes(W * SH * 4)
 def state(T):
     for ci, (a, b, ws) in enumerate(CH):
-        if a - .03 <= T < b:
-            act = max([0] + [i for i, w in enumerate(ws) if w[1] - .03 <= T]); return ci, act, 3 if (n := int((T - ws[act][1] + .03) * FPS)) == 2 else min(n + 1, 3) if n < 2 else (0 if n > 2 else 3)
+        if a - .05 <= T < b - (.05 if ci + 1 < len(CH) and CH[ci + 1][0] - b < .06 else 0): return ci, min(3, max(0, int((T - a + .05) * FPS)))
 def by(T): s = state(T); return strip(*s) if s else EMPTY
 if __name__ == "__main__":
     A = sys.argv[1:]
