@@ -36,6 +36,7 @@ RUL-3D-031 | "The 3D match camera is framed like Score! Hero and Mini Soccer Sta
 RUL-3D-032 | "Every player always somewhat faces the ball: chest within 60 degrees when not running elsewhere, head towards it; not while shielding, turning or celebrating." | team
 RUL-3D-033 | "Dribbling is built again, one dribble for the match and training: seen from behind you, read a man and beat him with a flick, 4 to 8 seconds, ends in a shot, cross, pass or foul. Harry plays it on the test page before the match gets it." | ui,team
 RUL-3D-035 | "Match players must never read skinny or blocky: original body, no outline, filled out about 2 cm below the neck to replace what the outline gave. Any change to how they are drawn is shown zoomed in beside the old one first." | rule,team
+RUL-3D-036 | "Every change to a head, hair, body or clothes is measured before it is shown: before and after from four sides through scripts/lookcheck (outline, thinner or fatter, holes, loose bits, torn edges), then looked at by eye." | ui,team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team

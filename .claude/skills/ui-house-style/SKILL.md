@@ -41,6 +41,14 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 29 Dec 2026 — the content hub's Plan page is pictures (Harry)
+- **"A mix of A and B — whenever shorts relate to a video have them be like B."**
+  Plan opens on big pictures with a YouTube | Shorts | Pictures switch; under a
+  YouTube video, its shorts sit in a small row. Table, Board and Notebook stay
+  as other ways of looking.
+- (measured) Two switch rows plus the "needs you" box left one picture half off
+  a 390x844 phone: on the phone the other views sit behind one ⋯ button.
+
 ### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
 - **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
   anyway)."** Account and saves is the first and biggest thing in Settings: who you are, your careers, sign out.

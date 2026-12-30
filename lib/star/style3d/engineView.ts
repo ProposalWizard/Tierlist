@@ -77,7 +77,7 @@ import { createReach, glance, READY, readyPose, smooth as ease, SPREAD, spreadAt
 import { lostStep, ON_BALL, touchLead, tripAt } from "./onTheBall";
 import { createLean } from "./boneLean";
 import { SETTLED_FINGERS, settledPose, WAITING, waitingAt } from "./kickStance";
-import { BLEND, blendFor, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
+import { BLEND, blendFor, facesNow, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
 import { kickStyleFor, type KickStyle } from "./kickStyle";
 import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
@@ -1263,8 +1263,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     else if (!b.turn && want !== null) {
       const d = wrapPi(want - b.yaw);
       const aiming = fig.sid === "you" && (!!f.aim || f.phase === "aim" || f.phase === "runup" || f.phase === "contact");
-      if (!aiming && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
-      else turnTo(b, want, dt, sp > 0.7 ? 7 : 4);
+      if (!aiming && !fig.shields && !fig.tell && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
+      else turnTo(b, want, dt, fig.shields ? 11 : sp > 0.7 ? 7 : 4);
     }
     // After your goal (lib/star/celebration.ts): the move you equipped, at exactly the 2D's moment
     // in it. The 2D moves him along the grass (a knee slide, a jog with his arms up); his hips stay put.
@@ -1390,7 +1390,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       } else {
         if (b.outWalk && (u > 2.4 || sp < MO.idleBelow)) b.outWalk = undefined;
         if (b.jockey) jockey(b, fig, u); else {
-          const g = b.outWalk ? "walk" : gaitFor(b, sp, u);
+          const g0 = b.outWalk ? "walk" : gaitFor(b, sp, u), g = fig.tell && (g0 === "run" || g0 === "sprint") ? "jog" : g0; // (nobody runs flat out backwards)
           if (f.phase !== "flight") b.watch = undefined;
           startLoopM(b, g === "idle" && b.watch ? "ready_shuffle" : g, g === "idle" && b.watch ? 0.35 : undefined); // his kick is still on its way: up on his toes, watching it
         }
@@ -1399,7 +1399,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a stride as long as his drawn legs: the feet stay where they land
     const mine = ownRun && isOwnRun(b.state) ? runInfoOf(b.p, b.state) : undefined; // his own legs' pace
     const cs = info(b.state)?.speed, pace = mine ? sp / (mine.speed * b.p.root.scale.z * b.p.root.children[0].scale.z) : typeof cs === "number" && cs > 0 ? u / cs : 0;
-    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * (b.jockey && b.backing ? -1 : 1);
+    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * ((b.jockey && b.backing) || (fig.tell && b.vx * Math.sin(b.yaw) + b.vy * Math.cos(b.yaw) < -0.3) ? -1 : 1);
     b.play.update(dt);
     b.p.mixer.update(dt);
     if (sDraw && b.state === "idle" && fig.sid === "you") readyStance(b);
@@ -1567,10 +1567,40 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (Math.abs(m.chest) > 0.01) for (const n of ["Spine", "Spine01", "Spine02"]) lean1(b.p, n, [0, 1, 0], (m.chest / 3) * deg);
     if (Math.abs(m.look) > 0.01) { lean1(b.p, "neck", [0, 1, 0], m.look * 0.45 * deg); lean1(b.p, "Head", [0, 1, 0], m.look * 0.55 * deg); }
   };
+  /**
+   * The man you are taking on tells you what he is about to do (takeOn.ts), in his whole body, to be read from behind you:
+   * his weight thrown over one knee, a dive in low with an arm out, or back on his heels with his hands up. `k` 0..1.
+   */
+  const tellPose = (b: Body, tell: NonNullable<EngineFrameFigure["tell"]>) => {
+    const k = tell.k, left = tell.dir * Math.cos(b.yaw) >= 0 ? 1 : -1; // +1: to his own left
+    if (k <= 0) return;
+    if (tell.kind === "lean") {
+      const over: [number, number, number] = [-Math.sin(b.yaw), 0, Math.cos(b.yaw)]; // across the picture, however he stands
+      lean1(b.p, "Spine", over, -tell.dir * 20 * k); lean1(b.p, "Spine02", over, -tell.dir * 14 * k); lean1(b.p, "Head", over, tell.dir * 14 * k);
+      for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+        const on = s === left; // the leg his weight has gone over bends; the other is left out straight
+        lean1(b.p, `${side}UpLeg`, [0, 0, 1], s * (on ? 14 : 24) * k); lean1(b.p, `${side}UpLeg`, [1, 0, 0], (on ? -34 : 0) * k);
+        lean1(b.p, `${side}Leg`, [1, 0, 0], (on ? 48 : 0) * k); lean1(b.p, `${side}Foot`, [1, 0, 0], (on ? -14 : 0) * k);
+        lean1(b.p, `${side}Arm`, [0, 0, 1], s * (on ? 30 : 55) * k);
+      }
+    } else if (tell.kind === "dive") {
+      lean1(b.p, "Spine", [1, 0, 0], 26 * k); lean1(b.p, "Spine02", [1, 0, 0], 20 * k); lean1(b.p, "neck", [1, 0, 0], -28 * k);
+      const f = left > 0 ? "Left" : "Right", o = left > 0 ? "Right" : "Left";
+      lean1(b.p, `${f}UpLeg`, [1, 0, 0], -52 * k); lean1(b.p, `${f}Leg`, [1, 0, 0], 38 * k);
+      lean1(b.p, `${o}UpLeg`, [1, 0, 0], 22 * k); lean1(b.p, `${o}Leg`, [1, 0, 0], 26 * k);
+      lean1(b.p, "LeftArm", [0, 0, 1], 48 * k); lean1(b.p, "RightArm", [0, 0, 1], -48 * k);
+    } else {
+      lean1(b.p, "Spine", [1, 0, 0], -16 * k); lean1(b.p, "Spine02", [1, 0, 0], -10 * k); lean1(b.p, "neck", [1, 0, 0], 16 * k);
+      for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+        lean1(b.p, `${side}UpLeg`, [0, 0, 1], s * 12 * k); lean1(b.p, `${side}UpLeg`, [1, 0, 0], -26 * k); lean1(b.p, `${side}Leg`, [1, 0, 0], 26 * k);
+        lean1(b.p, `${side}Arm`, [0, 0, 1], s * 40 * k); lean1(b.p, `${side}Arm`, [1, 0, 0], -30 * k);
+      }
+    }
+  };
   /** Is he holding up a man on the ball? He faces it side on, showing him away from the middle of the goal: +1 opened to his left, -1 to his right. */
   const holdsUp = (b: Body, fig: EngineFrameFigure, f: EngineFrame, sp: number): number => {
     const bl = f.ball;
-    if (fig.team !== "them" || fig.skill || !bl || f.goalSide || f.phase === "result" || (f.phase === "flight" && Math.hypot(bl.vx, bl.vy) > 9)) return 0;
+    if (fig.team !== "them" || fig.skill || fig.tell || !bl || f.goalSide || f.phase === "result" || (f.phase === "flight" && Math.hypot(bl.vx, bl.vy) > 9)) return 0;
     const d = Math.hypot(bl.x - b.x, bl.y - b.y), on = b.jockey ? 1 : 0;
     if (d < 0.7 || d > (on ? 10 : 8.5) || sp > (on ? 3.4 : 2.7) || b.y > bl.y + 1.5) return 0;
     return b.jockey || (bl.x - CX >= 0 ? 1 : -1);
@@ -1699,15 +1729,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // your celebration: a slide or a jog on faces where he goes; a move on the spot turns back to the pitch
       want = sp > 0.9 ? yawOf(Math.atan2(b.vy, b.vx)) : yawOf(Math.atan2(HALF_W_CELEB - b.y, CX - b.x));
     } else if (fig.sid === "you" && lost && b.trip === undefined) want = yawOf(Math.atan2(lost.man.y - b.y, lost.man.x - b.x)); // his balance back: after the man who took it
+    else if (fig.shields) want = yawOf(Math.atan2(fig.shields.y - b.y, fig.shields.x - b.x)); // your body between him and the ball: side on, away from him
+    else if (fig.tell && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)); // the man you are taking on: square to the ball, going back on his heels
     else if (b.jockey && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) + b.jockey * JOCKEY_OPEN;
-    else if (sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7)) want = yawOf(Math.atan2(b.vy, b.vx));
-    else if (fig.sid === "you" && f.aim) want = yawOf(Math.atan2(f.aim.to.y - f.aim.from.y, f.aim.to.x - f.aim.from.x));
-    else if (fig.sid === "you" && f.phase === "aim" && bl && animFix && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.6) {
-      // the stance: looking down his run at the ball (a penalty, a free kick, a corner, open play)
-      want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
-    }
-    else if (fig.sid === "you" && (f.phase === "aim" || f.phase === "runup")) want = yawOf(Math.atan2(0 - b.y, CX - b.x));
-    else if (bl && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.4) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
+    else want = facesNow({ you: fig.sid === "you", x: b.x, y: b.y, vx: b.vx, vy: b.vy, runs: sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7), ball: bl, aim: f.aim, phase: f.phase, goalX: CX, stance: animFix });
     if (fresh && mo && want !== null) { b.yaw = want; b.turn = undefined; b.unturn = undefined; }
     if (cr?.on) { b.vx *= 0.8; b.vy *= 0.8; b.play.update(dt); b.p.mixer.update(dt); }
     else if (mo) moveMocap(b, fig, f, dt, sp, want);
@@ -1741,8 +1766,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (animFix && b.sid !== "keeper") {
       if (b.state.startsWith("once:") || b.state.startsWith("wind:") || b.state.startsWith("shot1:") || b.state.startsWith("celeb:")) b.pinUntil = nowT + 0.4;
       if (b.pinUntil !== undefined && nowT < b.pinUntil) pinHips(b.p);
+      else if (b.unturn) pinHips(b.p); // a step round fading out: he stays on his spot (its own travel carried him off it, up to 1.75 m, and back)
     }
     if (mo && dt > 0) weigh(b, f, dt);
+    if (mo && dt > 0 && fig.tell) tellPose(b, fig.tell);
     if (mo && dt > 0) waitsToGo(b, fig, f, dt, sp);
     if (mo && dt > 0 && b.strike) settle(b, b.strike.clip, dt, f.phase === "contact" && !b.swing, f.phase === "contact" ? 1 : fig.kickIn === undefined ? 0 : fig.kickIn - dt); else if (!b.strike) b.settle = 0;
     // Mocap, a left-foot kick: kick_l's ball sits further on than shot_r's, so he stands back by the difference
@@ -2957,7 +2984,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const goes = you2d && dt > 0 ? Math.hypot(at.x - you2d.x, at.y - you2d.y) / dt : 0;
           you2d = { ...at };
           if (f.phase !== "result" || chanceCut || !b0?.init) lost = null;
-          if (b0?.init && wasPhase === "tdDribble" && f.phase === "result" && Math.hypot(b0.vx, b0.vy) > 2) {
+          if (b0?.init && wasPhase === "tdDribble" && f.phase === "result" && !f.run?.through && Math.hypot(b0.vx, b0.vy) > 2) {
             let man: { x: number; y: number } | null = null, near = 6;
             for (const q of f.figures) if (q.team === "them") { const d = Math.hypot(q.x - b0.x, q.y - b0.y); if (d < near) { near = d; man = { x: q.x, y: q.y }; } }
             if (man) { lost = { man, t: 0, x: b0.x, y: b0.y, ...lostStep(b0.vx, b0.vy, b0, man) }; b0.trip = 0; }

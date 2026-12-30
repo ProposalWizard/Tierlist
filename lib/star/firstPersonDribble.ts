@@ -2,6 +2,7 @@ import { CX } from "./pitch";
 import { getTuning } from "./tuningStore";
 import { STICK } from "./three3d/gait";
 import { stepLegs, CARRY_SPEED_K, type Legs } from "./legs";
+import type { TakeOnState } from "./takeOn";
 
 /**
  * FIRST-PERSON DRIBBLING — THREE WAVES, ONE TO THREE MEN EACH, THROUGH HIS
@@ -379,6 +380,8 @@ export interface FpRunState {
   surge?: number;
   /** Every knock graded, oldest first (tests and the screen read it). */
   knocks?: KnockGrade[];
+  /** One man, the new dribble's rules (takeOn.ts; /star-dribble-dev only until Harry has played it). Absent = the run exactly as before. */
+  takeOn?: TakeOnState;
 }
 
 // ── Tuned constants ─────────────────────────────────────────────────────────
@@ -957,6 +960,7 @@ function stepDefender(idx: number, s: FpRunState, sdt: number): void {
 
 /** Advance the run by one tick. */
 export function stepRun(s: FpRunState, dt: number): RunPhase {
+  if (s.takeOn) return s.takeOn.step(s, dt);
   if (s.duels) return stepRunDuels(s, dt);
   if (s.phase !== "running") return s.phase;
 

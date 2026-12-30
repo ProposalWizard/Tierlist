@@ -28,6 +28,23 @@ const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
 const wrap = (d: number) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 /**
+ * The way his hips go on (0 = +y, + to his left; null: as he is): where he runs, else down his aim, else at the ball, else at
+ * the goal. His chest and eyes come round to the ball from there (feelStep). RUL-3D-032: tests/star/facesBall.mts.
+ */
+export function facesNow(o: { you: boolean; x: number; y: number; vx: number; vy: number; runs: boolean; ball: { x: number; y: number } | null; aim: { from: { x: number; y: number }; to: { x: number; y: number } } | null | undefined; phase: string; goalX: number; stance: boolean }): number | null {
+  const to = (dx: number, dy: number) => Math.atan2(dx, dy), bx = o.ball ? o.ball.x - o.x : 0, by = o.ball ? o.ball.y - o.y : 0, d = Math.hypot(bx, by);
+  if (o.runs) return to(o.vx, o.vy);
+  if (o.you && o.aim) {
+    // down his aim, but never with the ball more than 45 degrees off (stood wide for his run-up, he aimed right past it)
+    const w = to(o.aim.to.x - o.aim.from.x, o.aim.to.y - o.aim.from.y), b = to(bx, by);
+    return o.ball && d > 0.6 ? b + clamp(wrap(w - b), Math.PI / 4) : w;
+  }
+  if (o.you && o.phase === "aim" && o.ball && o.stance && d > 0.6) return to(bx, by); // the stance: looking down his run at the ball
+  if (o.you && (o.phase === "aim" || o.phase === "runup")) return to(o.goalX - o.x, -o.y);
+  return o.ball && d > 0.4 ? to(bx, by) : null;
+}
+
+/**
  * One picture on. `vx, vy`: his pace (pitch m/s); `yaw`: the way he faces (0 = +y, + to his left); `lookYaw`: where the ball is
  * (null: no ball to watch); `free`: 0 in a kick, a dive, a header (the clip has all of him), 1 otherwise.
  * `lean` + forward, `bank` + to his left, `chest` round from his hips and `look` round from his chest, + to his left (rad).

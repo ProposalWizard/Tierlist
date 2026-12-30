@@ -1,11 +1,11 @@
 /** The plan: what is being made, as a table, or every video from idea to posted on a board, and the notebook beside it. */
-import { BookOpen, Columns3, Plus, TableProperties } from "lucide-react";
+import { BookOpen, Columns3, Image as Pictures, Plus, TableProperties, MoreHorizontal } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useSearch } from "wouter";
 import { STAGES, STAGE_NAMES, type Kind, type Stage } from "../../../../shared/lists";
 import { onEdits, onPlan } from "../../../../shared/stand";
 import type { VideoCard } from "../../../../shared/types";
-import { Answer, Button, ChoicePick, DayInput, Empty, FilterBar, KindPick, Pick, SavedViews, Seg, Switch, toast, Top, useFilters } from "../../kit";
+import { Answer, Button, ChoicePick, DayInput, Empty, FilterBar, IconButton, KindPick, Menu, Pick, SavedViews, Seg, Switch, toast, Top, useFilters } from "../../kit";
 import { keepList } from "../../lib/back";
 import { useQ } from "../../lib/hub";
 import { keep } from "../../lib/look";
@@ -13,6 +13,7 @@ import { useBasics, usePeople, useSpace, useWhen } from "../../lib/me";
 import { useTitle } from "../../lib/title";
 import { Details, nameOf, useEdits, useNarrow } from "./bits";
 import { Board } from "./Board";
+import { Gallery } from "./Gallery";
 import { Needs } from "./Needs";
 import { NewVideo, type Start } from "./NewVideo";
 import { Notebook } from "./Notebook";
@@ -20,7 +21,7 @@ import { fits, fold, GROUPS, MADE, NOBODY, parts, rowOf, sorted, type Row, type 
 import { PlanCards, PlanTable } from "./Table";
 
 const START = { q: "", stage: "", kind: "", who: "", hook: "", series: "", audience: "", from: "", to: "", away: "", view: "", sort: "", group: "", older: "", saved: "" };
-const VIEWS = [{ value: "table", label: "Table", icon: TableProperties }, { value: "board", label: "Board", icon: Columns3 }, { value: "notebook", label: "Notebook", icon: BookOpen }] as const;
+const VIEWS = [{ value: "videos", label: "Videos", icon: Pictures }, { value: "table", label: "Table", icon: TableProperties }, { value: "board", label: "Board", icon: Columns3 }, { value: "notebook", label: "Notebook", icon: BookOpen }] as const;
 type View = (typeof VIEWS)[number]["value"];
 const SORTS: Record<SortBy, string> = { title: "Title", stage: "Stage", who: "Responsible", kind: "Format", series: "Series", date: "Date" };
 
@@ -34,7 +35,8 @@ const PAGE: Partial<Record<Stage, string>> = { ready: "Ready to upload", schedul
 /** The bare address opens the way of looking this device used last. */
 export default function Plan() {
   useTitle("Plan"); const space = useSpace(), search = useSearch();
-  if (!search && keep.get("plan-view") === "board") return <Redirect to="/plan?view=board" replace />;
+  const last = keep.get("plan-view");
+  if (!search && (last === "board" || last === "table")) return <Redirect to={`/plan?view=${last}`} replace />;
   return <Page key={space.id} />;
 }
 
@@ -45,7 +47,7 @@ const sideways = new Map<string, number>();
 
 function Page() {
   const space = useSpace(), when = useWhen(), people = usePeople(), narrow = useNarrow(), search = useSearch(), { may } = space, fl = useFilters(START, ["view", "sort", "group", "older"]), { f } = fl;
-  const view: View = f.view === "board" || f.view === "notebook" ? f.view : "table", [making, setMaking] = useState<Start | null>(null), [open, setOpen] = useState<string | null>(null), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const view: View = f.view === "board" || f.view === "notebook" || f.view === "table" ? f.view : "videos", [making, setMaking] = useState<Start | null>(null), [open, setOpen] = useState<string | null>(null), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const q = useQ("videos.list", f.away ? { archived: true } : {}), late = useDeferredValue(f), want = useMemo(() => ({ ...late, stage: stageOf(late) }), [late]);
 
   /* ---- Back from a video lands on the same list and the same place ---- */
@@ -81,20 +83,21 @@ function Page() {
   }, [moved]); // eslint-disable-line react-hooks/exhaustive-deps
   const details = useCallback((v: VideoCard) => setOpen(v.id), []), shows = useCallback((v: VideoCard) => fits(rowOf(v, now.current.when.tz, now.current.when.today), now.current.want), []);
   const start: Start = { ...(f.kind ? { kind: f.kind as Kind } : {}), ...(f.who ? { who: f.who === NOBODY ? null : f.who } : {}), ...(f.hook ? { hook: f.hook } : {}), ...(f.series ? { series: f.series } : {}), ...(f.audience ? { audience: f.audience } : {}) }, one = open ? all.find((r) => r.v.id === open)?.v : null, fill = useRef(start); fill.current = start;
-  const look = (v: View) => { keep.set("plan-view", v === "board" ? "board" : v === "table" ? null : keep.get("plan-view")); setTicked(new Set()); fl.set({ view: v === "table" ? "" : v }); };
+  const look = (v: View) => { keep.set("plan-view", v === "board" || v === "table" ? v : v === "videos" ? null : keep.get("plan-view")); setTicked(new Set()); fl.set({ view: v === "videos" ? "" : v }); };
   // N opens "New video", unless someone is typing or a window is open.
   useEffect(() => { if (!may.edit) return; const k = (e: KeyboardEvent) => { if (e.key !== "n" || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest("input,textarea,select,[contenteditable],[popover]") || document.querySelector("dialog[open]")) return; e.preventDefault(); setMaking(fill.current); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [may.edit]);
 
   // With nothing planned yet there is nothing to search or filter either: one box says what to do.
   const none = !!q.data && !q.data.length && !f.away && view !== "notebook";
   const saves = useBasics().views.some((v) => v.screen === "plan") || (may.edit && Object.keys(fl.data).length > 0);
-  const seg = <Seg label="Way of looking" value={view} onValue={look} options={narrow ? VIEWS.map(({ value, label }) => ({ value, label })) : VIEWS} />, person = [...people.list.map((p) => ({ value: p.id, label: p.name })), { value: NOBODY, label: "Nobody yet" }];
+  const ways = narrow && view === "videos" ? <Menu end items={VIEWS.slice(1).map((w) => ({ label: w.label, icon: w.icon, onPick: () => look(w.value) }))} button={(p) => <IconButton {...p} icon={MoreHorizontal} label="Table, board or notebook" bare={false} />} /> : null;
+  const seg = ways ? null : <Seg label="Way of looking" value={view} onValue={look} options={narrow ? VIEWS.map(({ value, label }) => ({ value, label })) : VIEWS} />, person = [...people.list.map((p) => ({ value: p.id, label: p.name })), { value: NOBODY, label: "Nobody yet" }];
   const list = { rows, groups, edits, details, folded, unfolded, onFold: (open: boolean) => fl.set({ older: open ? "1" : "" }), first: back?.n ?? 0, onDrawn: (n: number) => { drawn.current = n; }, start, shows, moved };
   return (
     <>
-      <Top title="Plan">{!narrow && seg}{may.edit && !none && <Button go icon={Plus} onClick={() => setMaking(start)} title="New video (N)">New video</Button>}</Top>
+      <Top title="Plan">{!narrow && seg}{ways}{may.edit && !none && <Button go icon={Plus} onClick={() => setMaking(start)} title="New video (N)">New video</Button>}</Top>
       {view === "notebook" ? <Notebook end={narrow && seg} first={list.first} onDrawn={list.onDrawn} /> : <>
-      {!!q.data?.length && !f.away && <Needs room={narrow ? 2 : 3} small={narrow} />}
+      {!!q.data?.length && !f.away && <Needs room={view === "videos" ? 1 : narrow ? 2 : 3} small={narrow} />}
       {(!none || narrow) && <FilterBar of={fl} search={none ? undefined : "Search videos"} views={narrow || none ? undefined : "plan"} end={narrow && seg} items={none ? [] : [
         // On a phone the saved views are in the Filters window, so the switch keeps its place beside the search.
         narrow && saves && { label: "Saved views", key: "saved", more: true, show: <SavedViews of={fl} screen="plan" /> },
@@ -114,6 +117,7 @@ function Page() {
         !l.length && !f.away ? <Empty title="Nothing planned yet" action={may.edit && <Button go icon={Plus} onClick={() => setMaking(start)}>New video</Button>}>{may.edit ? "Start with an idea. A title is enough." : "Videos show here as soon as someone adds one."}</Empty>
         : !rows.length && !fl.n ? <Empty title="Nothing is being made" action={<div className="row">{may.edit && <Button go icon={Plus} onClick={() => setMaking(start)}>New video</Button>}<Button onClick={() => fl.set({ stage: "all" })}>Show every video</Button></div>}>Everything on the plan is finished.</Empty>
         : !rows.length ? <Empty title={f.q ? `Nothing matches "${f.q.trim()}"` : f.away && fl.n === 1 ? "Nothing has been put away" : "No video fits these filters"} action={<div className="row"><Button onClick={fl.clear}>{f.away && fl.n === 1 ? "Back to the plan" : "Clear the filters"}</Button>{may.edit && f.q && !f.away && <Button icon={Plus} onClick={() => setMaking({ ...start, title: f.q.trim() })}>Add it as a new video</Button>}</div>}>{f.q ? "Titles, numbers, series, notes and scripts were searched." : f.away && fl.n === 1 ? "What you put away can be brought back from here." : "Take one off, or clear them all."}</Empty>
+        : view === "videos" ? <Gallery rows={rows} all={all} />
         : view === "board" ? <Board rows={wanted} edits={edits} details={details} open={looking || f.older === "1"} unfolded={unfolded} onFold={list.onFold} moved={moved} first={back ? Math.ceil((back.y + innerHeight) / 120) : 0} side={side.current} exact={!!back?.search.includes("view=board")} look={JSON.stringify({ ...want, stage: "", view: "", sort: "", group: "", older: "", saved: "" })} onSide={(x) => { side.current = x; sideways.set(space.id, x); }} />
         : narrow ? <PlanCards {...list} group={f.group} name={want.stage === MADE ? "Being made" : undefined} />
         : <PlanTable {...list} sort={f.sort} onSort={(sort) => fl.set({ sort })} group={f.group} onGroup={(group) => fl.set({ group })} ticked={ticked} onTicked={setTicked} onHold={setHeld} />
