@@ -186,7 +186,7 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
   for (let i = 0; i < n; i++) {
     const v = at[i]; if (v < 0 || !w2[v]) continue;
     pos.setXYZ(i, P[v * 3], P[v * 3 + 1], P[v * 3 + 2]);
-    const l = Math.hypot(F[v * 3], F[v * 3 + 1], F[v * 3 + 2]) || 1, k = L > 0 ? 0.85 * Math.min(1, w2[v] * 1.6) : 0;
+    const l = Math.hypot(F[v * 3], F[v * 3 + 1], F[v * 3 + 2]) || 1, k = L > 0 && !CURLS.has(p.toonHead ?? "") ? 0.85 * Math.min(1, w2[v] * 1.6) : 0;
     let nx = keep.nor[i * 3] * (1 - k) + (F[v * 3] / l) * k, ny = keep.nor[i * 3 + 1] * (1 - k) + (F[v * 3 + 1] / l) * k, nz = keep.nor[i * 3 + 2] * (1 - k) + (F[v * 3 + 2] / l) * k;
     const q = Math.hypot(nx, ny, nz) || 1; nx /= q; ny /= q; nz /= q;
     nor.setXYZ(i, nx, ny, nz);

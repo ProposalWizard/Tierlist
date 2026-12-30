@@ -90,6 +90,7 @@ class Head:
         used = texmap(s.D, s.S, ymin=-9)[2] >= 0; s.col[~used] = fill(s.col, used)[~used]; s.mask[~used] = fill(s.mask, used)[~used]
         if hasattr(s, 'patchpx'): s.paint_patch(); ex['hairPatch'] = s.patch
         ids = weld(s.P); N = normals(s.P, s.I, ids); head = s.P[:, 1] > s.ex['kit']['collarY'] + .02; s.N = np.where(head[:, None], N, s.N)
+        for a, D, k in getattr(s, 'balls', []): N = s.N[a:a + len(D)] * (1 - k) + D * k; s.N[a:a + len(D)] = N / (np.linalg.norm(N, axis=1)[:, None] + 1e-9)
         if hasattr(s, 'round'): k, G = s.round; N = s.N * (1 - k[:, None]) + G * k[:, None]; s.N = N / (np.linalg.norm(N, axis=1)[:, None] + 1e-9)   # (a shaved crown is lit as the round thing it is)
         for n, a, t in (('pos.f32', s.P, 'f4'), ('nor.f32', s.N, 'f4'), ('uv.f32', s.UV, 'f4'), ('idx.u32', s.I, 'u4'), ('joints.u16', s.J, 'u2'), ('weights.f32', s.W, 'f4')): np.ascontiguousarray(a).astype(t).tofile(f'{out}/{n}')
         Image.fromarray(np.clip(srgb(s.col), 0, 255).round().astype('u1')).save(out + '/color.png')
@@ -231,6 +232,10 @@ def scalp(h, al, v, r_to=1.0, rough=.004):
     v = np.maximum(v, sm(h.eyeY + .085, h.eyeY + .10, h.P[:, 1]))   # (whatever stands on the crown, a bun's foot too)
     c, d, r = skull(h); up = v * sm(h.eyeY + .045, h.eyeY + .075, h.P[:, 1]); h.P = c + d * np.where(r > r_to, 1 + up * (r_to / r - 1), 1)[:, None]; broken(h, v, rough)
 
+def roots_dark(h, al, k=.62):
+    """the scalp the strands stand on, in the hair's own shade: as light as the hair itself it was a flat grey plate at the front, where they start. Soft at the hairline"""
+    d = sm(.3, .95, h.smooth(al, .006)) * sm(h.eyeY + .03, h.eyeY + .06, h.pos[..., 1]); h.col = np.where(h.on[..., None], h.col * (1 - k * np.nan_to_num(d))[..., None], h.col)
+
 def jaw(h, wide=0., nose=0., cheek=0., chin=0., lips=0., brow=0., noseLen=0., noseUp=0., lipH=1., mouthW=1., smile=0., eyeW=1., eyeH=1., eyeX=0., tilt=0., browY=0., long=0., face=1., crown=0.):
     """HIS OWN FACE (metres, or a scale round 1). The skin and its paint move together with the shape, and the measured spots with them.
     wide jaw width, chin down, long the whole lower face down, face its width, crown the skull behind up; nose nostrils out, noseLen its tip out,
@@ -312,7 +317,7 @@ def h12(h):
         path = w.fall(p, way, L, r, steps=5, drop=.55 - .2 * f)
         if ((path[1:, 2] > .10) & (path[1:, 1] < h.eyeY + .062) & (np.abs(path[1:, 0]) < .075)).any(): continue   # (none alone on his forehead)
         w.tube(path, r * np.array([.9, 1.1, 1.05, 1., .9, .5]), 5, light=.45 + .3 * R.random(), rib=.07, sway=np.linspace(0, 1, 6) ** 1.5)
-    w.done(); jaw(h, nose=.002)
+    w.done(); roots_dark(h, al); jaw(h, nose=.002)
 
 def h14(h):
     """CURLY TOP: loose clumps of curls falling forward and out, the sides short; the Quiff's face, longer, with a stronger nose"""
@@ -320,8 +325,8 @@ def h14(h):
     for p in w.roots((v > .6) & (h.P[:, 1] > h.eyeY + .068), .0232):
         f = sm(.05, .14, p[2]); d = p - [0, h.eyeY + .05, .037]; d /= np.linalg.norm(d); a = R.random() * 6.28; t1 = np.cross(d, [0, .3, 1]); t1 /= np.linalg.norm(t1) + 1e-9; t2 = np.cross(d, t1); n = 5; turn_ = R.choice([-1, 1]) * 4.6; r = .0088 + .002 * R.random()
         path = [p - d * .006] + [p + d * (.004 + .034 * k / n * (1 - .12 * k / n)) + (t1 * np.cos(a + turn_ * k / n) + t2 * np.sin(a + turn_ * k / n)) * .0125 * min(1, k / 2) + np.array([0, -.004, .012 * f]) * (k / n) ** 2 for k in range(1, n)]
-        w.tube(path, r * np.array([.85, 1.2, 1.25, 1.1, .5]), 4, light=.35 + .5 * R.random(), rib=.05, sway=np.linspace(0, .35, 5))
-    w.done()
+        path = [path[0], path[1], path[2] * .4 + path[3] * .6, path[4]]; w.tube(path, r * np.array([.95, 1.32, 1.12, .5]), 5, light=.4 + .35 * R.random(), sway=np.linspace(0, .35, 4), ball=.75, grain=.1)
+    w.done(); roots_dark(h, al)
 
 def h15(h):
     """LONG HAIR: swept back off the face, to the collar; the Crop's face, clean, a leaner jaw"""
@@ -332,7 +337,7 @@ def h15(h):
         path = w.comb(p, np.array([side * .16, .05, -1.]) + R.normal(size=3) * .05, .085 + .13 * top + .06 * f + .02 * R.random(), h.eyeY - .125 - .02 * R.random(), lift=.004 + .012 * top + .006 * R.random())
         if ((path[1:, 2] > .085) & (path[1:, 1] < h.eyeY + .04)).any(): continue   # (never over his face)
         n = len(path); w.tube(path, r * np.concatenate([[.5], np.full(n - 4, 1.1), [1., .8, .25]]), 5, flat=.42, light=.35 + .5 * R.random(), sway=sm(h.eyeY + .02, h.eyeY - .13, path[:, 1]))
-    w.done()
+    w.done(); roots_dark(h, al)
 
 PIECES = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pieces.npz'))   # (hair_pieces.mjs; 'skull' is the h3 head they were modelled on)
 def radius(surf, c0, V, soft=.004):
