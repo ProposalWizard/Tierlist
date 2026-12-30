@@ -237,8 +237,8 @@ class Hair:
         B = np.cross(T, A); an = np.arange(sides) / sides * 2 * np.pi + (s.R.random() * 6 if phase is None else phase); rad = np.broadcast_to(rad, n); rd = (1 - ridge * (np.arange(sides) % 2))[:, None]; P = np.concatenate([path[i] + rad[i] * rd * (np.cos(an + ridge * 1.5 * i / n)[:, None] * A[i] + flat * np.sin(an + ridge * 1.5 * i / n)[:, None] * B[i]) for i in range(n)]); 
         sl = np.concatenate([[0], np.linalg.norm(np.diff(path, axis=0), axis=1).cumsum()]); vv = sl / sl[-1] if v is None else v; u = np.abs((np.arange(sides) / sides * 2 * rep) % 2 - 1); uv = np.stack([np.tile(u, n), np.repeat(vv, sides)], 1); F = []
         for i in range(n - 1):
-            for k in range(sides): a0, a1 = i * sides + k, i * sides + (k + 1) % sides; F += [(a0, a0 + sides, a1), (a1, a0 + sides, a1 + sides)]
-        P = np.vstack([P, path[-1:] + T[-1:] * rad[-1] * .6]); uv = np.vstack([uv, [.5, 1]]); t = (n - 1) * sides; F += [(t + k, n * sides, t + (k + 1) % sides) for k in range(sides)]; lo = np.linspace(0, 1, n) if loose is None else np.asarray(loose, float)
+            for k in range(sides): a0, a1 = i * sides + k, i * sides + (k + 1) % sides; F += [(a0, a1, a0 + sides), (a1, a1 + sides, a0 + sides)]   # (facing out: they were inside out until 30 Dec 2026)
+        P = np.vstack([P, path[-1:] + T[-1:] * rad[-1] * .6]); uv = np.vstack([uv, [.5, 1]]); t = (n - 1) * sides; F += [(t + k, t + (k + 1) % sides, n * sides) for k in range(sides)]; lo = np.linspace(0, 1, n) if loose is None else np.asarray(loose, float)
         s.add(P, uv, np.array(F), np.append(np.repeat(lo, sides), lo[-1]), down, pic)
     def partings(s, roots, w=.0016, k=.8):
         """the scalp between one braid and the next: lines of skin, halfway between the roots"""
