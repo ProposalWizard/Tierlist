@@ -96,7 +96,8 @@
 "clip": null,
 "reply": {
 "state": "One question: the gate",
-"text": "The trailer or One kick now comes up at random. The trial letter is gone.\nYou said the gate could work with some changes, but not which. My suggestion: show the golden ball glowing behind the bars, put fans queuing outside, and let people push the gate with a finger.\nWrite yes to that in the note, or say what you want.\nThe live site is still open to everyone, so players see none of these pages yet."
+"text": "The trailer or One kick now comes up at random. The trial letter is gone.\nYou said the gate could work with some changes, but not which. My suggestion: show the golden ball glowing behind the bars, put fans queuing outside, and let people push the gate with a finger.\nWrite yes to that in the note, or say what you want.\nThe live site is still open to everyone, so players see none of these pages yet.",
+"open": 1
 },
 "again": "2026-12-30T18:45:00.000Z",
 "choices": {
@@ -220,7 +221,7 @@
 },
 {
 "ok": 2,
-"t": "The gate: tell me what to change."
+"t": "The gate: tell me what to change, or say yes to my idea below."
 }
 ]
 }
@@ -359,7 +360,8 @@
 "clipNote": "Sound on: a low swell, the crowd rises, a hit as the title lands, a cheer on the tap",
 "reply": {
 "state": "New music being made",
-"text": "You want different music for the opening. You also said no music in the game (B6), so I am reading that as: the opening keeps music, but new music, and everything after it has none. Tell me if you want the opening silent too."
+"text": "You want different music for the opening. You also said no music in the game (B6), so I am reading that as: the opening keeps music, but new music, and everything after it has none. Tell me if you want the opening silent too.",
+"open": 1
 },
 "again": null,
 "rounds": [
@@ -1615,7 +1617,8 @@
 "clipNote": "Broken save: Move to Backups, tap again, the slot is free",
 "reply": {
 "state": "Your question, answered",
-"text": "A broken save is a career the game cannot read any more. It can happen when a phone runs out of space or dies while the game is saving, when a career is very old, or when one of our updates has a mistake in it.\nThe copy is there because a broken career can often be mended. If our update caused it, the next update can bring the career back. With no copy, starting a new career in that place would wipe the old one for good.\nIt should be rare, but we have not counted how many players have one. I suggest Keep it."
+"text": "A broken save is a career the game cannot read any more. It can happen when a phone runs out of space or dies while the game is saving, when a career is very old, or when one of our updates has a mistake in it.\nThe copy is there because a broken career can often be mended. If our update caused it, the next update can bring the career back. With no copy, starting a new career in that place would wipe the old one for good.\nIt should be rare, but we have not counted how many players have one. I suggest Keep it.",
+"open": 1
 },
 "again": "2026-12-30T18:45:00.000Z",
 "rounds": [
