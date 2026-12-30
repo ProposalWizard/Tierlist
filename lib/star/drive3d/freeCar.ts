@@ -166,7 +166,7 @@ export function stepFreeCar(c: FreeCar, input: FreeInput, net: Pick<RoadNet, "cl
     if (Math.abs(c.side) < 0.01) c.side = 0;
   }
   const slip = sp > 3 ? Math.abs(Math.atan2(c.side, sp)) : 0;
-  c.slide += (ease01(slip, 0.13, 0.3) - c.slide) * Math.min(1, dt * 12);
+  c.slide += (ease01(slip, 0.1, 0.24) - c.slide) * Math.min(1, dt * 12);
 
   // ── move ──
   const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);

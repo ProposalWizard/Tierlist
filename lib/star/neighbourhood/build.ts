@@ -41,6 +41,8 @@ export interface DrawOpts {
   atlas?: { map: any; nrm: any } | null;
   /** How far districts are drawn (m from the camera to the district's box); the drive's fog + a margin. */
   drawDistance?: number;
+  /** Streets someone else draws (the free drive's own tarmac, ../drive3d/roadSkin.ts): `road` = not their tarmac, `pave` = nor their pavement. */
+  leaveOut?: { road: Set<unknown>; pave: Set<unknown> };
 }
 
 export interface NeighbourhoodBuild {
@@ -220,7 +222,8 @@ function buildHouse(T: any, Z: ZoneBuckets, b: LBldg, style: (typeof AREA_TYPES)
   }
   // a chimney on near houses
   if (b.near && tier !== "low" && b.use === USE.house && (rr1 - rr0) > 4) {
-    const r = (b.tint & 1) ? rr0 + 0.9 : rr1 - 0.9;
+    // on the ridge: a hipped roof's ridge starts further in (over the slope the chimney hung in the air)
+    const inn = hip ? Math.min((rr1 - rr0) / 2, halfW + 0.3) : 0.9, r = (b.tint & 1) ? rr0 + inn : rr1 - inn;
     const [x, , z] = P(r, cm + 0.3, 0);
     boxTo(Z.props, x, z, ridgeY - 0.8, ridgeY + 0.9, 0.7, 0.55, Rx, Rz, hexRGB(T, "#8c4d3a"));
     boxTo(Z.props, x, z, ridgeY + 0.9, ridgeY + 1.05, 0.8, 0.65, Rx, Rz, hexRGB(T, "#6f6a64"));
@@ -330,8 +333,9 @@ export async function drawLayout(T: any, L: Layout, opts: DrawOpts): Promise<Nei
       }
     }
     // roads and their pavements (paths and tracks below roads, pavements below both)
-    for (const r of Zl.roads) if (r.pave > 0) ribbonTo(Z.ways, r.pts, r.w / 2 + r.pave, 0.035, hexRGB(T, PAVING));
+    for (const r of Zl.roads) if (r.pave > 0 && !opts.leaveOut?.pave.has(r)) ribbonTo(Z.ways, r.pts, r.w / 2 + r.pave, 0.035, hexRGB(T, PAVING));
     for (const r of Zl.roads) {
+      if (opts.leaveOut?.road.has(r)) continue;
       const col = hexRGB(T, ROAD_COL[r.kind] ?? TARMAC);
       ribbonTo(Z.ways, r.pts, r.w / 2, r.kind === "path" || r.kind === "track" ? 0.05 : 0.065, col);
     }

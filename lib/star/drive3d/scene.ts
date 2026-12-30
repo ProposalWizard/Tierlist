@@ -29,6 +29,7 @@ import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from 
 import { buildRoadNet, type RoadNet } from "./freeRoads";
 import { startFreeCar, stepFreeCar, followInput, HANDLING, type FreeCar } from "./freeCar";
 import { camView, startChase, stepChase, type ChaseCam } from "./driveCam";
+import { roadSkin, lined, type RoadSkin } from "./roadSkin";
 import { buildSkyline, SKY } from "./skyline";
 import { buildDriveFx } from "./driveFx";
 import { mapPlaces, bayAt, siteModels, type MapPlace, type MapPlaceId, type PlacedInput } from "./mapPlaces";
@@ -355,28 +356,37 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // the roundabout and the car park are plain asphalt (u from the clean column); streets and lanes have lines
   // the drive in: the road runs straight on past the compound's way in (the drive hands over before it)
   const roadEnd = opts.leg === "in" ? R.gateS : R.length;
-  roadGs.push(ribbon(THREE, R, 0, roadEnd, -ROAD_HALF, ROAD_HALF, 0.0, (k) => (k === "roundabout" || k === "park" ? [0.02, 0.06] : [0, 1])));
+  roadGs.push(ribbon(THREE, R, 0, roadEnd, -ROAD_HALF, ROAD_HALF, 0.0, (k) => (k === "roundabout" || k === "park" ? [0.15, 0.46] : [0, 1])));
   if (opts.leg === "in") {
     // straight on past the compound's way in, with its lines (a short road of its own, from the gate)
     const e = at(R, R.gateS);
     const on = buildRoute([{ kind: "approach", len: 80, speed: 13 }], 1, { x: e.x, z: e.z, h: e.h });
     roadGs.push(ribbon(THREE, on, 0, on.length, -ROAD_HALF, ROAD_HALF, 0.0, () => [0, 1]));
   }
-  if (FREE) {
-    // free driving: the few metres between the start of your street and the town's road behind it (it was a strip of grass)
-    const e = at(R, 0), b = 5.5;
-    roadGs.push(ribbon(THREE, buildRoute([{ kind: "approach", len: b + 0.2, speed: 13 }], 1, { x: e.x - Math.sin(e.h) * b, z: e.z - Math.cos(e.h) * b, h: e.h }), 0, b, -ROAD_HALF, ROAD_HALF, -0.002, () => [0.02, 0.06]));
+  // free driving: every street of the town in the same tarmac, lines and all, in this same draw (./roadSkin.ts)
+  let skin: RoadSkin | null = null;
+  const triGeo = (o: { pos: number[]; nrm: number[]; uv?: number[] }) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(o.pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(o.nrm, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(o.uv ?? new Array((o.pos.length / 3) * 2).fill(0), 2)); return g; };
+  const townRoads = FREE && nbL && !nbF ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : [];
+  if (townRoads.length) {
+    skin = roadSkin(R, townRoads);
+    if (skin.pos.length) roadGs.push(triGeo(skin));
+    if (!skin.behind) {
+      // the few metres between the start of your street and the town's road behind it (it was a strip of grass)
+      const e = at(R, 0), b = 5.5;
+      roadGs.push(ribbon(THREE, buildRoute([{ kind: "approach", len: b + 0.2, speed: 13 }], 1, { x: e.x - Math.sin(e.h) * b, z: e.z - Math.cos(e.h) * b, h: e.h }), 0, b, -ROAD_HALF, ROAD_HALF, -0.002, () => [0, 1]));
+    }
   }
   {
     const I = R.island;
     const ring = new THREE.RingGeometry(I.r, I.ringOuter, 48, 1); ring.rotateX(-Math.PI / 2); ring.translate(I.x, 0.004, I.z);
-    setUv(ring, 0.04, 0.5);
+    // the road's own tarmac round the ring (between the edge line and the dashes), not a flat grey
+    { const P = ring.getAttribute("position"), U = ring.getAttribute("uv"); for (let i = 0; i < P.count; i++) { const dx = P.getX(i) - I.x, dz = P.getZ(i) - I.z, r = Math.hypot(dx, dz), a = Math.floor(i % 49) / 48; U.setXY(i, 0.15 + 0.31 * Math.max(0, Math.min(1, (r - I.r) / (I.ringOuter - I.r))), a * Math.round((Math.PI * 2 * I.ringOuter) / 8)); } }
     roadGs.push(ring);
     // the other two arms (left and right), so it reads as a real junction
     for (const h of R.arms) {
       const arm = new THREE.PlaneGeometry(ROAD_HALF * 2, 40); arm.rotateX(-Math.PI / 2);
       arm.translate(0, 0.003, I.ringOuter + 18); arm.rotateY(h); arm.translate(I.x, 0, I.z);
-      setUv(arm, 0.5, 0.5, true);
+      { const U = arm.getAttribute("uv"); for (let i = 0; i < U.count; i++) U.setXY(i, 0.15 + 0.31 * U.getX(i), U.getY(i) * 5); }
       roadGs.push(arm);
     }
   }
@@ -398,6 +408,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const kerb = new THREE.RingGeometry(I.r - 0.4, I.r, 48, 1); kerb.rotateX(-Math.PI / 2); kerb.translate(I.x, 0.14, I.z);
     paveGs.push(kerb);
   }
+  if (skin?.pave.pos.length) paveGs.push(triGeo(skin.pave));
   scene.add(new THREE.Mesh(merge(paveGs.map((g) => (g.index ? g.toNonIndexed() : g)).map(stripUv)), paveM));
 
   // ── props in plain colours (lamp posts, walls, fences, the gate, the signpost): one draw, vertex colours ──
@@ -518,7 +529,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     }
     dressStreets({
       R, step: UPS, seed: opts.mapSeed ?? 1, low: tier === "low", box: propBox, kit, solids: FREE ? solids : null,
-      street: streetSpans, lane: laneSpans, mouth: (x, z, r) => mouthNear(x, z, r) || nbRoad(x, z, r * 0.6),
+      street: streetSpans, lane: laneSpans, moreKerbs: skin?.kerbs, mouth: (x, z, r) => mouthNear(x, z, r) || nbRoad(x, z, r * 0.6),
       houses: mapHouses, homeAt: opts.leg === "in" && mapHouses.length ? { x: mapHouses[0], z: mapHouses[1] } : null,
       shops, kit3: FREE ? opts.kit : undefined, bushes: upBushes, trees: upTrees,
     });
@@ -636,7 +647,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // ── the neighbourhood, drawn (joined per district: lib/star/neighbourhood/build.ts) ──
   let nb: NeighbourhoodBuild | null = null;
   if (nbL && nbMod) {
-    nb = await nbMod.drawLayout(THREE, nbL, { tier, area: opts.area ?? "city-suburb", shadows: realShadow, renderer, drawDistance: FOG + 45 });
+    nb = await nbMod.drawLayout(THREE, nbL, { tier, area: opts.area ?? "city-suburb", shadows: realShadow, renderer, drawDistance: FOG + 45, leaveOut: skin ? { road: new Set(townRoads.filter(lined)), pave: new Set(skin.behind ? [skin.behind] : []) } : undefined });
     if (nbF) { nb.group.rotation.y = nbF.rotY; nb.group.position.set(nbF.x, 0, nbF.z); }
     nb.group.updateMatrixWorld(true);
     scene.add(nb.group);
@@ -662,12 +673,11 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     if (st === "compound" || !P0) { const p = offsetAt(R, R.gateS - 30, -LANE); fc = startFreeCar(p.x, p.z, p.h + Math.PI); }
     else fc = startFreeCar(P0.x, P0.z, st === "casino" ? P0.h + Math.PI : P0.h);
     if (st === "casino" && P0) { fc.x -= Math.cos(P0.h) * LANE * 2; fc.z += Math.sin(P0.h) * LANE * 2; const k = net.clamp(fc.x, fc.z); fc.x = k.x; fc.z = k.z; }
-    // each bay: a ring on the road in the place's colour and a marker post you can see down the street
+    // each bay: a marker post you can see down the street, in the place's colour
     const markGs: any[] = [];
     for (const p of places) {
       if (p.gone) continue;
-      // small and quiet: a thin ring inside the bay, a slim post and a little diamond by the kerb
-      const ring = new THREE.RingGeometry(2.3, 2.42, 28, 1); ring.rotateX(-Math.PI / 2); ring.translate(p.x, 0.035, p.z); paint(THREE, ring, p.colour); markGs.push(stripUv(ring.toNonIndexed()));
+      // a slim post and a little diamond on the pavement (no rings on the road: nothing is drawn round your car)
       const post = new THREE.CylinderGeometry(0.035, 0.035, 2.5, 5); post.translate(p.x + Math.cos(p.h) * 3.4, 1.25, p.z - Math.sin(p.h) * 3.4); paint(THREE, post, "#e5e7eb"); markGs.push(stripUv(post.toNonIndexed()));
       const pin = new THREE.OctahedronGeometry(0.34); pin.translate(p.x + Math.cos(p.h) * 3.4, 2.85, p.z - Math.sin(p.h) * 3.4); paint(THREE, pin, p.colour); markGs.push(stripUv(pin.toNonIndexed()));
     }
@@ -1129,10 +1139,6 @@ function ribbon(T: any, R: Route, s0: number, s1: number, a: number, b: number, 
   return g;
 }
 
-function setUv(g: any, u: number, v: number, along = false) {
-  const U = g.getAttribute("uv");
-  for (let i = 0; i < U.count; i++) U.setXY(i, along ? (u === 0.5 ? U.getX(i) * 0 + 0.04 : u) : u, along ? U.getY(i) * 5 : v);
-}
 const stripUv = (g: any) => { const h = g.index ? g.toNonIndexed() : g; h.deleteAttribute?.("uv"); if (!h.getAttribute("color")) { /* filled by caller */ } return h; };
 const fixUv = (g: any) => (g.index ? g.toNonIndexed() : g);
 

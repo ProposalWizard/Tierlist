@@ -116,6 +116,8 @@ export interface DressCtx {
   /** Your street, and the high street / lane / compound road, as stretches of the drive's road (s from, s to). */
   street: [number, number][];
   lane: [number, number][];
+  /** Kerbs of streets that are not the drive's own (side +1 = on the left going along the run). */
+  moreKerbs?: { run: [number, number][]; side: 1 | -1 }[];
   /** Is a side street's mouth within r of (x, z)? (nothing is put across one) */
   mouth: (x: number, z: number, r: number) => boolean;
   /** The houses of your street: x, z, turn (their front faces the road), and which one is yours. */
@@ -196,6 +198,11 @@ export function dressStreets(c: DressCtx): void {
       run.push([p.x, p.z]);
     }
     flush();
+  }
+  // the street behind your gate has the same kerbs (./roadSkin.ts)
+  for (const k of c.moreKerbs ?? []) if (k.run.length >= 3) {
+    if (L.kerbs) { if (!c.low) c.kit?.kerb(k.run, { road: k.side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: c.step === 3 ? 0.3 : 0.38 }); }
+    else c.kit?.path(k.run, { kind: "gutter", width: 0.5, smooth: false, tint: c.step === 0 ? "#bdb6a4" : "#ffffff" });
   }
   // muddy, rutted verges on the lane (run down)
   if (L.muddyVerge > 0) for (const [a, b] of c.lane) for (const side of [1, -1]) {
@@ -363,9 +370,9 @@ export function lampPost(box: PropBox, step: UpkeepStep, rnd: () => number, lp: 
     // a black heritage post on a plinth, a bigger lantern, a basket of flowers on every other one
     box(0.3, 0.5, 0.3, lp.x, 0.25, lp.z, lp.h, "#1d2227");
     box(0.15, 5.2, 0.15, lp.x, 2.6, lp.z, lp.h, "#1d2227");
-    box(0.9, 0.09, 0.1, arm.x, 5.15, arm.z, lp.h + Math.PI / 2, "#1d2227");
-    box(0.5, 0.18, 0.3, arm.x - Math.cos(lp.h) * side * 0.3, 5.02, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, "#fff3cf");
-    box(0.56, 0.06, 0.36, arm.x - Math.cos(lp.h) * side * 0.3, 5.14, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, "#1d2227");
+    box(0.9, 0.09, 0.1, arm.x, 5.15, arm.z, lp.h, "#1d2227");
+    box(0.5, 0.18, 0.3, arm.x - Math.cos(lp.h) * side * 0.3, 5.05, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, "#fff3cf");
+    box(0.56, 0.06, 0.36, arm.x - Math.cos(lp.h) * side * 0.3, 5.17, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, "#1d2227");
     if (k < 0.5) { box(0.46, 0.34, 0.46, lp.x, 3.6, lp.z, lp.h + 0.6, "#4f8a3a"); box(0.36, 0.14, 0.36, lp.x, 3.84, lp.z, lp.h, "#d65a8a"); }
     return;
   }
@@ -376,9 +383,11 @@ export function lampPost(box: PropBox, step: UpkeepStep, rnd: () => number, lp: 
     return;
   }
   box(0.12, 5.2, 0.12, lp.x, 2.6, lp.z, lp.h, post);
-  box(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h + Math.PI / 2, post);
+  // the arm reaches out over the road (it lay along it, so the lamp hung in the air beside the post)
+  box(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h, post);
+  box(0.5, 0.07, 0.24, arm.x - Math.cos(lp.h) * side * 0.3, 5.16, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, post);
   const dark = k < L.leaningLamps + L.darkLamps;
   // a dark lamp: its glass smashed, the head grey; a third of them lost their head altogether
   if (dark && k2 < 0.33) return;
-  box(0.42, 0.12, 0.2, arm.x - Math.cos(lp.h) * side * 0.3, 5.07, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, dark ? "#3b3d40" : "#f3efd8");
+  box(0.42, 0.07, 0.18, arm.x - Math.cos(lp.h) * side * 0.3, 5.09, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, dark ? "#3b3d40" : "#f3efd8");
 }

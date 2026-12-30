@@ -20,7 +20,7 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
   // the body's shading from its own shape (BufferGeometryUtils.toCreasedNormals, 45°): the file's normals are packed
   // to 8 bits (scripts/perf3d/shrink-models.mjs) and read dented close up; the parked compound cars do the same
   // the paint first (its colours tell the body from the glass and the trim), then the lumps out of the paint, then the normals
-  if (o.paint) { evenPaint(T, tilt, o.paint, rearPlate(T, tilt, wheels.some((w) => w.front && w.node.position.z < 0) ? 1 : -1)); relaxPaint(T, tilt, o.paint); }
+  if (o.paint) { evenPaint(T, tilt, o.paint, rearPlate(T, tilt, wheels.some((w) => w.front && w.node.position.z < 0) ? 1 : -1)); relaxPaint(T, tilt, o.paint); flattenFin(T, tilt); }
   if (o.creased) tilt.traverse((m: any) => { if (m.isMesh && !m.userData.creased) { const g = o.creased!(m.geometry, Math.PI / 4); if (g && g !== m.geometry) { m.geometry = g; m.userData.creased = true; } } });
   const box = new T.Box3().setFromObject(tilt);
   // a wheel that came out of the cut with a bit of body on it (the light copies' front arches): the bit spins with
@@ -54,6 +54,43 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
 
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+/**
+ * The little fin on the roof (a generated aerial, painted the car's colour): from behind it read as a red spike. Any
+ * point near the roof's middle that stands clear of the roof beside it is laid down onto it.
+ */
+function flattenFin(T: any, root: any) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), v = new T.Vector3();
+  root.traverse((m: any) => {
+    if (!m.isMesh || !m.material?.map || m.material.name === "plate" || m.userData.finless) return;
+    const p = m.geometry.attributes.position, M = inv.clone().multiply(m.matrixWorld), back = M.clone().invert();
+    const P: number[] = []; let top = 0;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); P.push(v.x, v.y, v.z); top = Math.max(top, v.y); }
+    // the roof beside it: a straight line fitted through the points near this distance along the car
+    const side: [number, number][] = [], mid: number[] = [];
+    for (let i = 0; i < P.length; i += 3) { const x = Math.abs(P[i]); if (P[i + 1] < top * 0.8) continue; if (x > 0.13 && x < 0.34) side.push([P[i + 2], P[i + 1]]); else if (x < 0.1) mid.push(i); }
+    const level = (z: number) => {
+      let w = 0, wz = 0, wy = 0, zz = 0, zy = 0;
+      for (const [a, y] of side) { const d = a - z; if (Math.abs(d) > 0.3) continue; const k = Math.exp(-d * d * 90); w += k; wz += k * d; wy += k * y; zz += k * d * d; zy += k * d * y; }
+      const D = w * zz - wz * wz;
+      return w < 1 ? null : D > 1e-6 ? (wy * zz - wz * zy) / D : wy / w;
+    };
+    // the roof's crown: how much higher its middle is than its sides (most middle points are plain roof)
+    const lv = mid.map((i) => level(P[i + 2])), up = mid.map((i, k) => (lv[k] === null ? null : P[i + 1] - lv[k]!)).filter((q): q is number => q !== null).sort((a, b) => a - b);
+    const crown = up.length ? Math.max(0, Math.min(0.05, up[Math.floor(up.length * 0.4)])) : 0;
+    let g: any = null;
+    mid.forEach((i, k) => {
+      const y = lv[k];
+      if (y === null || P[i + 1] < y + crown + 0.018) return;
+      if (!g) { g = m.geometry.clone(); const f = new Float32Array(p.count * 3); for (let q = 0; q < p.count; q++) { f[q * 3] = p.getX(q); f[q * 3 + 1] = p.getY(q); f[q * 3 + 2] = p.getZ(q); } g.setAttribute("position", new T.BufferAttribute(f, 3)); }
+      v.set(P[i], y + crown, P[i + 2]).applyMatrix4(back);
+      g.attributes.position.setXYZ(i / 3, v.x, v.y, v.z);
+    });
+    if (g) m.geometry = g;
+    m.userData.finless = true;
+  });
+}
+
 /** The middle of the back number plate, in the tilt group's own space (`end`: which way the back of the car is), or null. */
 function rearPlate(T: any, root: any, end: 1 | -1): any {
   let at: any = null;
@@ -74,7 +111,7 @@ function rearPlate(T: any, root: any, end: 1 | -1): any {
  * light and dark kept), so the real lights and the smoothed normals shape the body instead. Glass, lamps, tyres,
  * trim and the plates keep their picture.
  * `plate`: the made-up lettering the car came with was painted out in one flat near-black (tools/models3d/deplate.mjs),
- * and that patch is wider than the new plate: round the back plate, exactly that colour is the car's paint again.
+ * and that patch is wider than the new plate: round the back plate, anything that dark is the car's paint again.
  */
 function evenPaint(T: any, root: any, paint: [number, number, number], plate: any = null) {
   const f = new T.Vector3(lin(paint[0]), lin(paint[1]), lin(paint[2]));
@@ -95,7 +132,7 @@ function evenPaint(T: any, root: any, paint: [number, number, number], plate: an
     near *= smoothstep(0.02, 0.08, l / uPaintL) * (1.0 - smoothstep(1.6, 2.4, l / uPaintL));
     diffuseColor.rgb = mix(cc, uPaint * mix(1.0, l / uPaintL, 0.3), near);
     vec3 q = abs(vPlate);
-    if (q.x < 0.6 && q.y < 0.22 && q.z < 0.3 && distance(cc, vec3(0.0116, 0.0116, 0.013)) < 0.008) diffuseColor.rgb = uPaint * 0.8;
+    if (q.x < 0.6 && q.y < 0.22 && q.z < 0.3) diffuseColor.rgb = mix(uPaint * 0.8, diffuseColor.rgb, smoothstep(0.3, 0.62, l / uPaintL));
   }`);
     };
     mat.customProgramCacheKey = () => `drive-even-${paint.join(",")}`;
