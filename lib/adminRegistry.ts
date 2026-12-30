@@ -131,7 +131,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   // Mikey, 25 Dec 2026: its own game, separate from the Golden Ball career. Team only until he opens it.
   P("/pro-career", "Pro Career", "One player, one career: a trial, a story, and every match played as one man", "site", "site", "Mikey", "live", "browser", "team"),
   P("/read-the-game", "Read the Game", "The daily football IQ test: five different rounds a day, at least three from real matches", "site", "site", "Harry", "live", "browser", "team"),
-  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden, a school playground and a rainy street, 34 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden, a school playground, a rainy street and the rooftops, 42 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Mo and Barry", "Two-player run-and-jump game, online with a friend: two worlds, a map you walk, voice chat", "site", "site", "Leo", "live", "browser", "team"),
   P("/stadium-royale", "Stadium Royale", "Build a football club from a park pitch, up to a level 10 stadium: place, collect, upgrade, and visit 30 other clubs before they visit you", "site", "site", "Harry", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),

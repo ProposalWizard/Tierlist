@@ -46,11 +46,12 @@ async function shape(from, to) {
 if (!only || only.includes("shape")) { await shape(`${WORK}/out/garden_raw.glb`, `${SET}/set.glb`); await shape(`${WORK}/out/toys_raw.glb`, `${OUT}/toys.glb`); }
 
 // ---------------------------------------------------------------- any other world: --world=street
-const WORLDS = { street: { tex: [["tar_d", 1024, 70], ["tar_nr", 1024, 62], ["pave_d", 1024, 68], ["pave_nr", 1024, 60], ["slate_d", 512, 68], ["slate_nr", 512, 60], ["street_d", 1024, 74], ["street_nr", 1024, 62]], sky: 92 } };
+const WORLDS = { street: { tex: [["tar_d", 1024, 70], ["tar_nr", 1024, 62], ["pave_d", 1024, 68], ["pave_nr", 1024, 60], ["slate_d", 512, 68], ["slate_nr", 512, 60], ["street_d", 1024, 74], ["street_nr", 1024, 62]], sky: 92 },
+  rooftops: { tex: [["roof_d", 1024, 72], ["roof_nr", 1024, 62]], sky: 90, flat: ["pano", "sky"] } };
 if (WORLD) {
   const w = WORLDS[WORLD], D = path.join(OUT, WORLD), part = args.find((a) => a.startsWith("--part="))?.slice(7) ?? "all", is = (p) => part === "all" || part.includes(p); fs.mkdirSync(D, { recursive: true });
   if (is("tex")) for (const [n, side, q] of w.tex) await sharp(`${WORK}/tex/${n}.png`).removeAlpha().resize(side, side, { kernel: "lanczos3" }).flip().webp({ quality: q, effort: 6, smartSubsample: n.endsWith("_d") }).toFile(path.join(D, `${n}.webp`));
-  if (is("light")) { for (const [n, q] of [["ground", 88], ["lamps", 88], ["sun", 70], ["pano", 92], ["sky", w.sky]]) { const f = `${WORLD}_${n}`; await sharp(`${WORK}/out/${f}.png`).flip().webp({ quality: q, effort: 6, smartSubsample: n !== "sun" }).toFile(path.join(D, `${n}.webp`)); } fs.copyFileSync(`${WORK}/out/${WORLD}_light.json`, path.join(ROOT, `lib/toss/sets/${WORLD}.light.json`)); }
+  if (is("light")) { for (const [n, q] of [["ground", 88], ["lamps", 88], ["sun", 70], ["pano", 92], ["sky", w.sky]]) { if (w.flat && !w.flat.includes(n)) continue; const f = `${WORLD}_${n}`; await sharp(`${WORK}/out/${f}.png`).flip().webp({ quality: q, effort: 6, smartSubsample: n !== "sun" }).toFile(path.join(D, `${n}.webp`)); } fs.copyFileSync(`${WORK}/out/${WORLD}_light.json`, path.join(ROOT, `lib/toss/sets/${WORLD}.light.json`)); }
   if (is("shape")) { await shape(`${WORK}/out/${WORLD}_raw.glb`, `${D}/set.glb`); await shape(`${WORK}/out/${WORLD}_toys_raw.glb`, `${D}/toys.glb`); }
 }
 for (const d of WORLD ? [path.join(OUT, WORLD)] : [SET, TEX, OUT]) for (const f of fs.readdirSync(d).sort()) if (fs.statSync(path.join(d, f)).isFile()) console.log(`${path.relative(OUT, path.join(d, f)).padEnd(24)} ${kb(path.join(d, f))}`);
