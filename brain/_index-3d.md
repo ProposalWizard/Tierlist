@@ -28,3 +28,5 @@ RUL-3D-038 | Dribbling is fast, happens inside the live match with every player 
 RUL-3D-039 | The next big build after the dribble is the cities, streets, driving and side missions, built as one job; what was there on 30 Dec 2026 is "pretty mid". | three-d
 RUL-3D-040 | The city build starts small with the driving and slowly grows to huge, amazing cities, GTA 6 style. | three-d
 RUL-3D-041 | Headers and volleys have no yellow or green circle round the ball; the player just shoots. | three-d
+RUL-3D-042 | From the live start through the trick to the kick, the animation must read as one joined-up movement. | rule,three-d
+RUL-3D-043 | Streets and houses must look like the new 3D; the garden is the standard they are held to. | three-d,ui,rule
