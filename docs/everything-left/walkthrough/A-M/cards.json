@@ -2343,7 +2343,29 @@
 },
 "clip": "clips/E6.mp4",
 "clipNote": "How to play: one page, four cards, one Got it button",
-"rounds": [],
+"reply": {
+"state": "New page being finished",
+"text": "The new page is made. Two films are missing."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:32:57.064Z",
+"from": "note",
+"pick": "Change it",
+"said": "make it look better, more like the actual game looks.",
+"did": [
+{
+"ok": 1,
+"t": "New page made: four big steps, each a film of the real game instead of an icon."
+},
+{
+"ok": 0,
+"t": "Two of the four films are still being made, so it is not in the game yet."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2383,7 +2405,20 @@
 },
 "clip": "clips/E7.mp4",
 "clipNote": "Credits: a line each, then See every credit opens the list",
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:33:59.502Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2425,7 +2460,33 @@
 },
 "clip": "clips/E8.mp4",
 "clipNote": "The 3D line: How to fix opens the steps, cross hides it",
-"rounds": [],
+"reply": {
+"state": "Being fixed",
+"text": "First our side: 3D should stay on for more people. Then the game must look good without it."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:34:48.355Z",
+"from": "note",
+"pick": "Change it",
+"said": "there has to be a fix on our side and the game can't look trash as soon as 3d is off. it's a good warning but it will put people off playing.",
+"did": [
+{
+"ok": 0,
+"t": "Being done: finding every reason 3D switches off, and fixing what we can."
+},
+{
+"ok": 0,
+"t": "Being done: without 3D, screens show ready-made pictures of your real 3D player, not the flat man."
+},
+{
+"ok": 0,
+"t": "The warning becomes one friendly line that does not sound broken."
+}
+]
+}
+],
 "pack": "p05"
 },
 {
@@ -2466,7 +2527,42 @@
 },
 "clip": "clips/F1.mp4",
 "clipNote": "Type a hate name: red line, Continue goes grey. Real name: fine",
-"rounds": [],
+"reply": {
+"state": "Two lists to check",
+"text": "The 56 blocked words (these are slurs, so they are not nice to read):\nnigger, niggers, nigga, niggas, niggaz, nignog, sandnigger, coon, coons, darkie, darky, jigaboo, golliwog, paki, pakis, wog, wogs, raghead, towelhead, chink, chinks, chinky, gook, gooks, spic, spics, wetback, kike, kikes, pikey, pikeys, gypo, gyppo, faggot, faggots, fag, fags, tranny, trannies, retard, retards, retarded, spastic, spaz, mongoloid, nazi, nazis, neonazi, hitler, adolfhitler, siegheil, heilhitler, kkk, kukluxklan, whitepower, 1488.\nHate phrases are blocked too, such as kill all and a group of people.\nRude but harmless names stay allowed. A few real names are blocked because they are also slurs, such as the Spanish nickname Kike."
+},
+"again": "2026-12-30T18:50:00.000Z",
+"choices": {
+"ask": "Any country here you do not want in the game?",
+"list": [
+{
+"name": "Keep all 211 countries",
+"line": "Every flag a player can pick when making a player.",
+"pics": [],
+"clip": null,
+"pc": "choices/F1/flags.jpg"
+}
+],
+"note": "The blocked names are a separate list, under More detail above."
+},
+"rounds": [
+{
+"at": "2026-12-30T18:36:19.745Z",
+"from": "note",
+"pick": "",
+"said": "give me all 211 flags and i can confirm which ones need to be kept flagged",
+"did": [
+{
+"ok": 1,
+"t": "All 211 flags are below. They are the countries you can pick, not blocked names."
+},
+{
+"ok": 2,
+"t": "Blocked names are a different list, 56 words. They are under More detail. Tell me any to allow."
+}
+]
+}
+],
 "pack": "p05"
 },
 {
@@ -2507,7 +2603,37 @@
 },
 "clip": "clips/F2.mp4",
 "clipNote": "Tap a head: six real 3D heads. What you tap you get",
-"rounds": [],
+"reply": {
+"state": "Three new versions being made",
+"text": "The whole set-up is being made again, in three versions to choose from. Your 3D player will be on the screen the whole time."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:37:11.075Z",
+"from": "note",
+"pick": "",
+"said": "i'd prefer a screen where you can actually see your model with changes as you",
+"did": [
+{
+"ok": 0,
+"t": "Being built: your 3D player is on the screen and changes as you choose."
+}
+]
+},
+{
+"at": "2026-12-30T18:38:30Z",
+"from": "chat",
+"pick": "",
+"said": "the whole of F needs completely revamping to match the flow and look of the opening we picked, right now this dead ai slop green fest is horrible, give us options (the picture tile screens was good.)",
+"did": [
+{
+"ok": 0,
+"t": "Being made: three new versions of the whole set-up, following on from the opening. No green pages."
+}
+]
+}
+],
 "pack": "p05"
 },
 {
@@ -2549,6 +2675,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2590,6 +2721,11 @@
 },
 "clip": "clips/F4.mp4",
 "clipNote": "The counter reads Step 1 of 2, then Step 2 of 2",
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2631,6 +2767,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2672,6 +2813,11 @@
 },
 "clip": "clips/F6.mp4",
 "clipNote": "It says what comes next, then Start your trial opens drill one",
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2716,34 +2862,10 @@
 "clip": "clips/F7.mp4",
 "clipNote": "New cut: straight into the chair, then back with the new hair",
 "reply": {
-"state": "Fixed: missing haircut pictures",
-"text": "Ten of the 15 haircuts showed a broken picture in Settings. All 15 have one now."
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
 },
 "again": null,
-"choices": {
-"ask": "Which pictures for the haircuts?",
-"list": [
-{
-"name": "All 15 from the real 3D heads",
-"line": "In the game now. Plainer, but each one is the head you actually get.",
-"pics": [
-"choices/F7/real.jpg"
-],
-"clip": null,
-"pc": null
-},
-{
-"name": "The old painted five",
-"line": "Prettier, but not what you get (there is no ginger hair in the game), and the other ten would not match.",
-"pics": [
-"choices/F7/painted.jpg"
-],
-"clip": null,
-"pc": null
-}
-],
-"note": "I'd keep the real ones: all 15 match. Ten of these were missing and showed as broken pictures."
-},
 "rounds": [],
 "pack": "p05"
 },
