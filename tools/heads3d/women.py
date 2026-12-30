@@ -51,18 +51,22 @@ def radius(surf, c0, V, soft=.0035):
 def line(h, z, high=0., nape=0.):
     """how high the edge of her hair is, at each distance back: over the forehead, down in front of the ear, over it, down to the nape"""
     e = h.ear; return h.eyeY + np.interp(z, [e - .085, e - .060, e - .046, e + .004, e + .010, e + .022, .090, .112, .135, .16], [-.105 + nape, -.085 + nape, .012, .036, .006, .014, .050 + high * .6, .068 + high, .080 + high, .083 + high])
-def inside(h, p, **k):
+def inside(h, p, off=0., swept=0, **k):
     """above her hairline: over 0 (in metres, near enough). In front of the ear it never comes lower than just over the brow"""
-    return np.minimum(_in(h, p, **k), p[..., 1] - (h.lm['browY'] + .017) + 3 * np.maximum(0, h.ear + .030 - p[..., 2]))
+    # (swept: one long curve, high over the forehead and down through the temple to the front of her ear; hair combed back shows all of it)
+    # (off: how far behind the line the modelled hair starts, over the forehead. At the temple it comes over the line: the game clears paint that near a brow)
+    if swept: z = p[..., 2]; e = h.ear; off = off - 2.6 * off * sm(.136, .118, z) * sm(e - .01, e + .01, z); return p[..., 1] - np.where(z < e + .006, line(h, z, **k) - .009 * sm(e - .050, e - .040, z), h.eyeY + k.get("high", 0) * sm(.07, .12, z) + np.interp(z, [e + .006, e + .018, .082, .100, .120, .135, .145, .153], [-.012, .004, .020, .038, .054, .066, .080, .095])) - off
+    return np.minimum(_in(h, p, **k), p[..., 1] - (h.lm['browY'] + .017) + 3 * np.maximum(0, h.ear + .030 - p[..., 2])) - off
 def _in(h, p, **k): return p[..., 1] - line(h, p[..., 2], **k) + sm(.075, .10, p[..., 2]) * (.020 * np.clip(np.abs(p[..., 0]) / .062, 0, 1.2) ** 2.4 - .008)
 
-def bare(h, high=0., nape=0., full=1., burn=1):
-    h.burn = burn; h.lkw = dict(high=high, nape=nape); _bare(h, high, nape, full)
-def _bare(h, high, nape, full):
+def bare(h, high=0., nape=0., full=1., burn=1, swept=0):
+    h.burn = burn; h.lkw = dict(high=high, nape=nape, swept=swept); _bare(h, high, nape, full, swept)
+def _bare(h, high, nape, full, swept=0):
     """the old haircut off: its paint cleaned to skin, its shape pressed to the skull; then her own hairline painted, soft and uneven, on the skin"""
     a, keep, brows = matte(h); on = h.on; p = np.nan_to_num(h.pos); x, y, z = p[..., 0], p[..., 1], p[..., 2]; ax = np.abs(x)
     # (a fringe over the forehead is hair too)
     fore = on & (y > h.lm['browY'] + .017) & (h.mask[..., 2] > .25); a[fore] = np.maximum(a[fore], 1); keep = keep & ~fore
+    if swept: keep = keep & (y < h.lm['browY'] + .014) & (inside(h, p, high=high, nape=nape, swept=1) < -.004); brows = brows & keep   # (hair at her temple is not a brow)
     skin = clean(h, a, keep); L = (skin @ LUM) / h.ls
     up = on & ~keep & (y > h.eyeY - .02); skin = np.where((up & ((L < .72) | (L > 1.2)))[..., None], h.skin * .97, skin)
     fh = on & ~keep & (y > h.lm['browY'] + .016) & (z > .05); sf = np.stack([h.smooth(np.where(fh, skin[..., c], h.skin[c]), .006) for c in range(3)], -1); k_ = sm(h.lm['browY'] + .016, h.lm['browY'] + .026, y)[..., None] * fh[..., None]; skin = skin * (1 - k_) + k_ * (h.skin * .55 + .45 * np.clip(sf, h.skin * .85, h.skin * 1.12))
@@ -77,12 +81,12 @@ def _bare(h, high, nape, full):
     # a bun or long hair at the nape: in to the neck
     P0 = h.P.copy(); low = sm(h.eyeY + .030, h.eyeY + .0, P0[:, 1]) * sm(h.ear - .01, h.ear - .03, P0[:, 2]); low = low * (1 - sm(.070, .080, np.abs(P0[:, 0])) * sm(1.35, 1.1, np.hypot((P0[:, 2] - (h.ear - .022)) / .036, (P0[:, 1] - (h.eyeY - .013)) / .050)));   # (not her ears)
     ax_ = np.array([0, h.ear + .005]); q = P0[:, [0, 2]] - ax_; rr = np.hypot(*q.T); cap = np.interp(P0[:, 1] - h.eyeY, [-.14, -.09, -.055, -.015, .02], [.060, .064, .076, .096, .110]); f_ = 1 + low * (np.minimum(1, cap / np.maximum(rr, 1e-6)) - 1); h.P[:, 0] = q[:, 0] * f_; h.P[:, 2] = ax_[1] + q[:, 1] * f_
-    F = inside(h, p, high=high, nape=nape); n1, n2 = noise(p, .0035, 1), noise(p * [1, .22, 1], .0013, 2)
+    F = inside(h, p, high=high, nape=nape, swept=swept); n1, n2 = noise(p, .0035, 1), noise(p * [1, .22, 1], .0013, 2)
     al = sm(-.008, .008, F + .006 * (n1 - .5) + .018 * (n2 - .5)) * on * full; al[keep] = 0
-    al[(z > h.ear + .03) & (y < h.lm['browY'] + .02)] = 0
+    if not swept: al[(z > h.ear + .03) & (y < h.lm['browY'] + .02)] = 0
     if not h.burn: al = al * np.maximum(sm(h.eyeY + .040, h.eyeY + .056, y), sm(h.ear + .002, h.ear - .012, z))   # (nothing painted in front of her ears: strands fall there)
     L_ = (h.col @ LUM) / h.ls; m = h.mask.copy(); hd = on & ~keep & ~cloth(h) & (y > h.ex['kit']['collarY'] + .002); m[..., 2] = np.where(hd, al, m[..., 2]); m[..., 1] = np.where(hd, 1 - al, m[..., 1]); m[..., 0] = np.where(hd, 0, m[..., 0])
-    ear = on & (np.hypot((z - (h.ear - .022)) / .0285, (y - (h.eyeY - .013)) / .0395) < 1) & (ax > .066) | on & (np.hypot((z - (h.ear - .022)) / .037, (y - (h.eyeY - .013)) / .050) < 1) & (ax > .079); m[..., 2] = np.where(ear, 0, m[..., 2]); m[..., 1] = np.where(ear, 1, m[..., 1])
+    ear = on & (np.hypot((z - (h.ear - .022)) / .0285, (y - (h.eyeY - .013)) / .0395) < 1) & (ax > .066) | on & (np.hypot((z - (h.ear - .022)) / .037, (y - (h.eyeY - .013)) / (.040 if swept else .050)) < 1) & (ax > .079); m[..., 2] = np.where(ear, 0, m[..., 2]); m[..., 1] = np.where(ear, 1, m[..., 1])
     low_ = on & (z < h.ear - .01) & (F < -.007) & ~cloth(h) & ((m[..., 2] > .02) | (L_ < .75)); m[low_] = [0, 1, 0]; skin = np.where(low_[..., None], h.skin * .95, skin); al[low_] = 0
     lp = h.lipmask() & (m[..., 2] < .5); m[..., 1] = np.where(lp, .80, m[..., 1]); fl = h.fleshy() & (m[..., 2] < .5); m[..., 1] = np.where(fl, 1 - m[..., 2], m[..., 1]); h.mask = m
     L = (h.col @ LUM) / h.ls; red = (h.col[..., 0] + 1e-4) / (h.col[..., 1] + 1e-4) > 1.25 * h.skin[0] / h.skin[1]; odd = fl & (red | (L < .5) & ~((ax < .034) & (z > .1)))
@@ -107,6 +111,7 @@ def paint(h, brow=(.0026, .006, .0), browX=(.017, .073), lash=.0011, wing=.35, l
     """brows redrawn (thickness, arch, how high), the lash line, colour in the lips and cheeks. At the places of h.newlm, after `shape`"""
     lm = h.newlm if hasattr(h, 'newlm') else h.lm; p = pos_now(h); on = h.on; x, y, z = p[..., 0], p[..., 1], p[..., 2]; ax = np.abs(x); front = z > lm['nose'][2] - .115
     old = h.brows & front & (y > lm['browY'] - .02); stray = on & (h.mask[..., 2] > .05) & (inside(h, p, **h.lkw) < -.006) & (z > .02) & (y > lm['browY'] - .03); wide = (h.smooth(old.astype(float), .003) > .12) | (h.smooth(stray.astype(float), .003) > .10); wide &= y > h.eyeY + .012
+    if h.lkw.get('swept'): wide &= ~(h.al > .2)   # (her temple hair is not an old brow)
     known = on & ~wide & (h.mask[..., 1] > .6) & (h.mask[..., 2] < .1) & front & (y > h.eyeY - .06); f = fill(h.col, known); h.col = np.where((wide & on & front)[..., None], f, h.col)
     m = h.mask; m[..., 2] = np.where(wide & front, 0, m[..., 2]); m[..., 1] = np.where(wide & front, 1, m[..., 1])
     th, arch, hi = brow; x0, x1 = browX; t = (ax - x0) / (x1 - x0); yc = lm['browY'] + hi + arch * (np.sin(np.clip(t, 0, 1) ** .85 * np.pi * .82) - .45) - .003 * np.clip(t, 0, 1); w = th * np.interp(t, [-.06, 0.02, .3, .65, 1, 1.03], [0, .8, 1, .85, .22, 0])
@@ -147,8 +152,8 @@ def shape(h, slim=0., tilt=0., eyeDown=0., bridge=0., forehead=0., cheekFat=0., 
 class Hair:
     """Grown on her own scalp. `sheet`: a surface from a parting (or the place it is tied) out to her hairline, or on past it and down.
     Every point is stored with how loose it is (0 on the head, 1 a free end) and how it grows (0 out and round, 1 down)."""
-    def __init__(s, h, seed=1, high=0., nape=0.):
-        s.h = h; s.R = np.random.default_rng(seed); s.kw = h.kw = dict(high=high, nape=nape); s.P, s.uv, s.I, s.sw, s.n = [], [], [], [], 0; hd = (h.P[:, 1] > h.eyeY - .13) & ~((np.abs(h.P[:, 0]) > .073) & (np.hypot((h.P[:, 2] - (h.ear - .022)) / .038, (h.P[:, 1] - (h.eyeY - .013)) / .05) < 1)); s.surf, s.sn = h.P[hd], h.N[hd]; s.c0 = h.c0; s.pics = {}
+    def __init__(s, h, seed=1, high=0., nape=0., swept=0):
+        s.h = h; s.R = np.random.default_rng(seed); s.kw = h.kw = dict(high=high, nape=nape, swept=swept); s.P, s.uv, s.I, s.sw, s.n = [], [], [], [], 0; hd = (h.P[:, 1] > h.eyeY - .13) & ~((np.abs(h.P[:, 0]) > .073) & (np.hypot((h.P[:, 2] - (h.ear - .022)) / .038, (h.P[:, 1] - (h.eyeY - .013)) / .05) < 1)); s.surf, s.sn = h.P[hd], h.N[hd]; s.c0 = h.c0; s.pics = {}
         s.hit, s.hn = np.vstack([s.surf, h.bodyP]), np.vstack([s.sn, h.bodyN])   # (what hair may not go into: her head and neck, and her shoulders in their clothes)
     def clear(s, p, gap):
         for _ in range(4):
@@ -190,7 +195,7 @@ class Hair:
             Q = Q[:k + 1]; W = W[:k + 1]
             if hang:
                 # past the widest of the head it falls: straight down from there, a little in or out at the ends
-                top = Q[-1].copy(); o = np.array([W[-1][0], 0, W[-1][2]]); o /= np.linalg.norm(o); L = top[1] - ye; q = max(2, int(np.ceil(L / .012))); d = np.linspace(0, L, q + 1)[1:]; drop = top + np.outer(d, [0, -1., 0]) + np.outer(wide * np.sin(np.clip(d / max(L, 1e-6), 0, 1) * np.pi * .55) - turnIn * sm(.55, 1, d / max(L, 1e-6)), o); drop[:, 2] -= behind * sm(.05, .19, d) * sm(2.6, 1.6, abs(a)); drop = np.array([s.clear(p_, .004) for p_ in drop]); Q = np.vstack([Q, drop]); W = np.vstack([W, np.repeat(W[-1:], len(drop), 0)])
+                top = Q[-1].copy(); o = np.array([W[-1][0], 0, W[-1][2]]); o /= np.linalg.norm(o); L = top[1] - ye; q = max(2, int(np.ceil(L / .012))); d = np.linspace(0, L, q + 1)[1:]; drop = top + np.outer(d, [0, -1., 0]) + np.outer(wide * np.sin(np.clip(d / max(L, 1e-6), 0, 1) * np.pi * .55) - turnIn * sm(.55, 1, d / max(L, 1e-6)), o); drop[:, 2] -= behind * sm(.05, .19, d) * sm(2.6, 1.6, abs(a)); cy = h.lm['chinY']; drop = np.array([s.clear(p_, .004 + (.017 * sm(cy - .015, cy - .060, p_[1]) if even else 0)) for p_ in drop]); Q = np.vstack([Q, drop]); W = np.vstack([W, np.repeat(W[-1:], len(drop), 0)])
             sl = np.concatenate([[0], np.linalg.norm(np.diff(Q, axis=0), axis=1).cumsum()]); T = np.linspace(0, 1, n) ** (.92) * sl[-1]; C = np.stack([np.interp(T, sl, Q[:, c]) for c in range(3)], 1); D = np.stack([np.interp(T, sl, W[:, c]) for c in range(3)], 1); D /= np.linalg.norm(D, axis=1)[:, None]
             fallen = np.clip((e + .030 - C[:, 1]) / .05, 0, 1) if hang else np.zeros(n); D = D * (1 - fallen[:, None]) + fallen[:, None] * np.array([D[-1][0], 0, D[-1][2]]); D /= np.linalg.norm(D, axis=1)[:, None]
             up = thick * (sm(0, .03, T) if lift is None else lift(a, T / sl[-1])); 
@@ -202,6 +207,7 @@ class Hair:
             if comb: up = up - comb * (j % 2) * sm(.02, .10, T / sl[-1]) * (1 if hang else sm(edge * .15, edge, sl[-1] - T)) * (.7 + .6 * R.random())
             if knob: gap = 2 * np.pi * np.hypot(C[:, 0], C[:, 2] - .0) / m; up = up + knob * (((j + np.arange(n)) % 2) * .9 + .7 * R.random(n) - .8) * np.clip(gap / .008, .15, 1) * (1 if hang else sm(0, edge * .8, sl[-1] - T))
             if open is not None: ed = sm(-.2, roll, min(abs(j - m // 2 + (1 if a < 0 else 0)), 9)); up = up * ed - (tuck * .4) * (1 - ed)
+            if s.kw.get('swept'): up = np.maximum(up, .0040 * sm(.140, .126, C[:, 2]) * sm(h.ear - .05, h.ear - .035, C[:, 2]) * sm(h.eyeY - .01, h.eyeY + .01, C[:, 1]))   # (at her temple it lies on the skin, it does not thin out into it)
             q = C + D * up[:, None]
             if wave: q = q + wave(a, T, fallen, D)
             if hang:

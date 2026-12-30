@@ -28,7 +28,7 @@ export type ClubId = keyof typeof CLUB;
 
 export interface Wear { cloth: ClothKind; colours?: ClothColours; kit?: { club: ClubId; number?: number }; on?: Extra[] }
 interface Man { man: Partial<PeoplePreset> & Pick<PeoplePreset, "heritage" | "texture" | "head" | "build" | "skin" | "hair" | "age">; face?: Partial<Omit<FaceId, "shape">> & { shape?: Partial<FaceId["shape"]> } }
-/** Mum and Cass keep the face they have had from the start, not a new woman's (30 Dec 2026, until Harry picks). */
+/** Mum, Cass and the reporter keep the face they have had from the start, not a new woman's (30 Dec 2026, until Harry picks). */
 const OLD_FACE = ["w1"] as const;
 interface Woman { woman: WomanRole; opts: WomanLookOptions; hair: WomanHair; colour: string; face?: Man["face"] }
 type Who = (Man | Woman) & { role: Role; wear: (s: WearScene) => Wear };
@@ -136,7 +136,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "press", colours: { top: "#c9d9ec", trousers: "#2a2f3a", shoes: "#2a1d15" } }),
   },
   rep2: {
-    role: "journalist", woman: "reporter", opts: { age: 44, heritage: "white", outfit: "work" }, hair: "manBun", colour: "#5a3a22",
+    role: "journalist", woman: "reporter", opts: { age: 44, heritage: "white", outfit: "work", only: OLD_FACE }, hair: "manBun", colour: "#5a3a22",
     wear: () => ({ cloth: "press", colours: { top: "#efe6d2", trousers: "#33363d", shoes: "#2a1d15" } }),
   },
   ref: {
