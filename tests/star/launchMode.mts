@@ -1,4 +1,4 @@
-import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, cleanWaveSize, placesLine, LAUNCH_MODES, MODE_WORDS, LOCK_PAGES, LOCK_PAGE_KEYS, cleanLockPage, PICKED_PAGES } from "../../lib/beta/launchMode";
+import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, cleanWaveSize, placesLine, LAUNCH_MODES, MODE_WORDS, LOCK_PAGES, LOCK_PAGE_KEYS, cleanLockPage, PICKED_PAGES, LOCK_MIX, rollLockPage } from "../../lib/beta/launchMode";
 
 /** The launch switch (Harry, 28 Nov 2026): parsing, where the mode comes from, who may play, the home button. */
 const problems: string[] = [];
@@ -40,9 +40,12 @@ check(cleanWaveSize("40") === 40 && cleanWaveSize(0) === 25 && cleanWaveSize("x"
 check(placesLine("closed_beta", 25) === "25 places in the next wave" && placesLine("coming_soon", 1) === "1 place in the first wave", "places line");
 
 // The page people land on (card A1, 28 Dec 2026): "0" or junk = today's page.
-check(cleanLockPage("3") === "3" && cleanLockPage("0") === null && cleanLockPage(undefined) === null && cleanLockPage("9") === null, "lock page: 1 to 4, else today's");
-check(PICKED_PAGES.coming_soon === "3" && PICKED_PAGES.closed_beta === "4", "no row: The trailer in Coming soon, One kick in Closed beta");
-check(new Set(LOCK_PAGES.map((p) => p.source)).size === 4 && LOCK_PAGES.every((p) => p.source.length <= 40) && LOCK_PAGE_KEYS.coming_soon !== LOCK_PAGE_KEYS.closed_beta, "lock pages: own source each, own row per mode");
+check(cleanLockPage("3") === "3" && cleanLockPage("0") === null && cleanLockPage(undefined) === null && cleanLockPage("9") === null, "lock page: a page, else today's");
+check(cleanLockPage("2") === null && !LOCK_PAGES.some((p) => p.slug === "letter"), "the trial letter is gone");
+check(PICKED_PAGES.coming_soon === LOCK_MIX && PICKED_PAGES.closed_beta === LOCK_MIX && cleanLockPage("mix") === LOCK_MIX, "no row: the trailer or One kick, at random, in both");
+{ let t = 0; for (let i = 0; i < 1000; i++) { const p = rollLockPage(LOCK_MIX); if (p === "3") t++; else if (p !== "4") t = -9999; }
+  check(t > 400 && t < 600 && rollLockPage(LOCK_MIX, 1) === "4" && rollLockPage("1") === "1" && rollLockPage(null) === null, `at random: about half each (${t} trailers in 1,000)`); }
+check(new Set(LOCK_PAGES.map((p) => p.source)).size === 3 && LOCK_PAGES.every((p) => p.source.length <= 40) && LOCK_PAGE_KEYS.coming_soon !== LOCK_PAGE_KEYS.closed_beta, "lock pages: own source each, own row per mode");
 
 // The app links (Harry, 5 Dec 2026): https only, nothing else ever reaches the home.
 check(cleanLink(" https://testflight.apple.com/join/abc ") === "https://testflight.apple.com/join/abc", "a real link, trimmed");
