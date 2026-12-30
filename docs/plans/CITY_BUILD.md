@@ -68,6 +68,56 @@ has none of it. On for players only when Harry says so.
 | Young team-mate's first drive | he drives, you tell him when to brake |
 | The club legend needs a lift | a talk on the way; choices that come back later |
 
+## How it is built
+
+The rule: **only what is near you exists.** A city of 200 blocks costs a phone the same as one street.
+
+**The block.** 96 m square, on a grid. One small data file (5 to 15 KB): its roads (lines, width, one-way, lights), the
+plots along them (building kind, style, seed), pavement and crossings, trees and lamps, spots (parking, a mission, a
+doorway, people), and its style. A road must leave a block at the same point the next block picks it up; a test checks
+every edge. Numbers first, pictures from them, so a new district is new data and no new code.
+
+**Loading.** Each frame we know the car's block and direction. Keep 3 x 3 blocks solid, plus 2 more ahead at speed; drop a
+block once it is 2 away (so turning round never reloads). At the top speed (36 m/s) a block lasts 2.7 s: data must be
+ready 6 s ahead. Building one block may take at most 4 ms a frame, spread over frames. If a phone cannot keep up, the car
+is not stopped: the far block shows as its low shape first.
+
+**Three distances.** Near (0 to 60 m): walls with windows, doors, signs. Middle (60 to 180 m): the same building as a
+box with its roof, from the 3D map's own little buildings (`map3d.ts`, the best looking part today). Far: one painted
+skyline ring round you (step 1a adds it), later drawn from the real city: towers, floodlights, the stadium.
+
+**Kits.** One per style: terrace, semis, high street, estate, city centre, docks, village. About 12 parts each, one
+picture sheet, no more than 250 KB. Drawn as instances: one draw per part and material for ALL the blocks near you, not
+per block. This replaces today's "join each district into one big shape", which cannot be dropped piece by piece.
+The house you live in, the stadium, the training ground and one landmark per city are their own models.
+
+**What a style must change.** Today `?area=city` looks the same as the terrace from your house: the area only changes side
+streets, your own street and the main road are always the same semis. And the high street is one brick house in a field.
+So a style covers EVERY plot, the main road's width and furniture, and your own street. The test: nobody should mix up
+two cities from one still.
+
+**Traffic and people.** They follow the block's road lines. At most 8 cars and 14 people on Medium, 4 and 6 on Low, made
+70 to 120 m away out of sight and removed 130 m behind. No memory of them, except named people, who live in the save.
+
+**The save.** Never the city. Only: city id and seed, where you parked, blocks you have been in (one bit each: 200 blocks =
+25 bytes), missions done and the people who remember you. The city is made again from its seed. Old saves have none of
+this and open as now; the old fog squares are read once and turned into blocks.
+
+**Limits for a weak phone (Low / Medium).** Draws 60 / 110. Triangles 60k / 150k. 3D memory for the city 60 / 120 MB.
+Download for a new city 600 KB at most, kits shared. Never above today's budget line for the drive without Harry's yes.
+(Reasoned from today's counts; checked on a real phone before step 2.)
+
+**What stays:** the car (`freeCar.ts`), the thumb (`thumb.ts`), the chase camera (`driveCam.ts`), the skyline
+(`skyline.ts`), marks and dust (`driveFx.ts`), sound, walking and the bike, places as data, the maps, the towns' fog idea.
+They ask the world only four questions: where is road here and which way does it run (`clamp`), the way from A to B
+(`path`), is something solid here (`depth`), and what is the ground. The blocks will answer the same four.
+**What is replaced:** `scene.ts`'s fixed street, lane and roundabout; `neighbourhood/build.ts`'s joined districts (its
+wall sheet and roofs move into the kits); the fixed route as the spine of the map; the plain coloured rings.
+`scene.ts` (1,500 lines) is split when the blocks arrive, not before.
+
+**Order of building it:** blocks from today's one street (same picture, new engine) → the second style → edges and loading
+at speed → the skyline from real data → a whole city.
+
 ## Rules
 
 - Football in a mission runs the one real match (EnginePlay). Racing may use the kart game's parts.
