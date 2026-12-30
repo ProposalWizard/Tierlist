@@ -14,6 +14,7 @@ import type { BushAt, TreeAt } from "./plantZones";
 import { foldCloth } from "./recCloth";
 import { joinPlain } from "./recJoin";
 import { dropInside, thinShadow } from "./recThin";
+export { thinReady } from "./recThin"; // (scene.ts waits for it: the lighter men are made while the garden is built)
 import { LANTERNS5, PLACE_START, placeSolids, recPlace, type Place } from "./recPlaces";
 import { clearedRects, inRect } from "./levelLayout";
 import { recGround, type RecGround } from "./recGround";
@@ -187,7 +188,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       // the people's clothes take the light in three steps so close together that one colour read as flat: in here the shade side is a real shade
       const steps = new T.DataTexture(new Uint8Array([72, 158, 250]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.LinearFilter; steps.needsUpdate = true; own.push(steps);
       for (const p of [...(people?.roots ?? []), ...(you ? [you.root] : [])]) p.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) x.material.gradientMap = steps; });
-      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material, footAt(x.geometry), o.kit.shirt); own.push(m, m.gradientMap); x.material = m; if (hoodie) x.geometry = dropInside(T, x.geometry) ?? x.geometry; } if (x.isSkinnedMesh && x.castShadow && x.visible) thinShadow(T, x, 0.03); }); // (he is the biggest thing on the screen: all of him, always)
+      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material, footAt(x.geometry), o.kit.shirt); own.push(m, m.gradientMap); x.material = m; if (hoodie) x.geometry = dropInside(T, x.geometry) ?? x.geometry; } if (x.isSkinnedMesh && x.castShadow && x.visible) thinShadow(T, x, 0.004); }); // (he is the biggest thing on the screen: all of him, always)
     },
 
     mates(list) { for (const m of list) people?.lighten(m.root, false); },

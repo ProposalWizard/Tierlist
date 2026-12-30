@@ -93,7 +93,8 @@ const ROLE: Record<PlayerRole | "any", { h: [number, number]; flair: number }> =
   ST: { h: [0.97, 1.04], flair: 0.4 },
   any: { h: [0.97, 1.03], flair: 0.25 },
 };
-const BOOTS = ["#141416", "#141416", "#141416", "#f4f4f4", "#e11d48", "#f97316", "#facc15", "#22d3ee", "#a3e635", "#1d4ed8", "#d946ef", "#f5d0a9"];
+/** (Never a colour near skin: one was, and those men looked barefoot, 30 Dec 2026.) */
+const BOOTS = ["#141416", "#141416", "#141416", "#f4f4f4", "#e11d48", "#f97316", "#facc15", "#22d3ee", "#a3e635", "#1d4ed8", "#d946ef", "#7c3aed"];
 
 const u01 = (id: string, salt: string) => (hashId(`${id}#${salt}`) % 10007) / 10007;
 
