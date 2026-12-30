@@ -75,7 +75,7 @@ import {
 import { withStandInSquads, swapInSquads, isStandIn } from "@/lib/star/standInSquads";
 import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor, WAGE_TALKS_TIP } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
-import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
+import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, behindPay, behindPayOfferDue, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
 import { renameHorse } from "@/lib/star/horse";
 import { spendGoalieGo } from "@/lib/star/goaliePay";
@@ -1218,7 +1218,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       const at = underSettings(navStack.current, phase, settingsFromTitle);
       const summerDeal = at === "transfer-request-talk";
       const resumable = at.startsWith("farewell-") ? "retirement" : summerDeal ? "season-transfer" : at;
-      saveStarPhase(resumable, slotScope(scopeRef.current, activeSlotRef.current), contractOfferReason ?? undefined, wonBallonDor);
+      saveStarPhase(resumable, slotScope(scopeRef.current, activeSlotRef.current), contractOfferReason === "league" ? "form" : contractOfferReason ?? undefined, wonBallonDor);
     }
   }, [hydrated, phase, contractOfferReason, wonBallonDor, settingsFromTitle]);
 
@@ -2232,7 +2232,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
     // Mid-season contract offer — fires when the club wants to lock in a player
     // who has hit a star milestone or maintained exceptional form for 5+ matches.
-    const earlyOffer = checkForContractOffer(from);
+    const earlyOffer = behindPayOfferDue(from) ? "league" as const : checkForContractOffer(from);
     if (earlyOffer) {
       setCareer(markContractOfferUsed(from, earlyOffer));
       setContractOfferReason(earlyOffer);
@@ -3085,7 +3085,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       return;
     }
     if (pending?.phase === "contract-renewal") {
-      setContractOfferReason(pending.offerReason ?? null);
+      setContractOfferReason(pending.offerReason === "form" && behindPay(saved) ? "league" : pending.offerReason ?? null);
       setPhase("contract-renewal");
       return;
     }
@@ -5243,12 +5243,15 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return <CareerStore career={career} onChange={setCareer} onBack={handleBackToDashboard} hud={screenHud("shop")} />;
   }
 
+  // Until the garden is yours (your agent gives it to you after season 1, U2), the doors that lead there stay shut.
+  const gardenIsYours = appInstalled(career, "garden");
   if (phase === "shop-3d") {
     // Walk the 3D shop (beta): a look round, then "See it in the shop" opens
     // that item in the normal shop to buy it. Nothing is bought in 3D.
     const leaveShopByDoor = () => {
       setShopAtDoor(false);
       if (shopFromStreet) { setShopFromStreet(false); setStreetArrive("shop"); setPhase("street-3d"); return; }
+      if (!gardenIsYours) { setActiveNav("home"); setPhase("dashboard"); return; }
       setGardenArrive("shop"); setPhase("garden");
     };
     return (
@@ -5257,9 +5260,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onTime={(mins) => setCareer((c) => (c ? passTime(c, mins) : c))}
         onMatch={() => handleNavigate("play")}
         atDoor={shopAtDoor}
-        onDoor={leaveShopByDoor}
+        onDoor={shopFromStreet || gardenIsYours ? leaveShopByDoor : undefined}
         // walked in (the street, the garden, the fork): Back goes back out where you came from, and says so (sweep fix, 28 Nov 2026)
-        backLabel={shopFromStreet ? "Street" : shopAtDoor ? "Garden" : undefined}
+        backLabel={shopFromStreet ? "Street" : shopAtDoor ? (gardenIsYours ? "Garden" : "Home") : undefined}
         onBack={() => {
           if (shopFromStreet || shopAtDoor) { leaveShopByDoor(); return; }
           setShopAtDoor(false); setActiveNav("home");
@@ -5378,7 +5381,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         career={career}
         backLabel={backLabelFor(navBackFrom(navStack.current, phase).spot)}
         onBack={() => { if (career) setCareer(endCasinoVisit(career)); if (goBackRemembered()) return; setActiveNav("home"); setPhase("dashboard"); }}
-        onDoor={() => { if (career) setCareer(endCasinoVisit(career)); setGardenArrive("casino"); setPhase("garden"); }}
+        onDoor={() => { if (career) setCareer(endCasinoVisit(career)); if (!gardenIsYours) { setActiveNav("home"); setPhase("dashboard"); return; } setGardenArrive("casino"); setPhase("garden"); }}
         onBank={handleCasinoBank}
         onTime={clockLink.onTime}
         onMatch={() => { setCareer((c) => (c ? endCasinoVisit(c) : c)); clockLink.onMatch(); }}
@@ -5445,6 +5448,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           setGardenArrive("gate");
           if (f === "casino" && !PACKED_APP) { setPhase("casino-3d"); return; }
           if (f === "shop") { setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); return; }
+          if (!gardenIsYours) { setActiveNav("home"); setPhase("dashboard"); return; }
           setPhase("garden");
         }}
       />
@@ -5678,7 +5682,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         house={{
           backLabel: houseBack(homeFromGarden).label,
           onBack: homeFromGarden ? toGarden : () => { setHomeFromGarden(false); handleBackToDashboard(); },
-          onDoor: toGarden,
+          onDoor: gardenIsYours ? toGarden : undefined,
           onOutfit: (choice) => setCareer((c) => (c ? withOutfit(c, choice) : c)),
           // "come round?" texted to a team-mate: saved on the clock; the house plans him in (life/dayPlan.ts)
           onInvite: (mateId, day, minute) => setCareer((c) => (c ? withInvite(c, day, mateId, minute).career : c)),

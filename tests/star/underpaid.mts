@@ -1,4 +1,4 @@
-import { makeInitialCareer, checkForContractOffer, markContractOfferUsed, UNDERPAID } from "../../lib/star/careerFlow";
+import { makeInitialCareer, behindPayOfferDue, markContractOfferUsed, UNDERPAID } from "../../lib/star/careerFlow";
 import { openingWage } from "../../lib/star/renewal";
 import { PREMIER_LEAGUE_CLUBS, LEAGUE_TWO_CLUBS } from "../../lib/star/clubs";
 import type { CareerState, StarPlayer } from "../../lib/star/types";
@@ -11,12 +11,12 @@ const make = (clubs: readonly string[], division: "premier" | "league_two", wage
   return { ...c, season: 6, starRating: 2.5, form: [6.5, 6.5, 6.5, 6.5, 6.5], seasonStats: { ...c.seasonStats, appearances: apps }, contract: { ...c.contract, wage, seasonsRemaining: 3, signedSeason: 4 } };
 };
 const up = make(PREMIER_LEAGUE_CLUBS, "premier", 400);
-check(checkForContractOffer(up) === "league", `on League One money in the Premier League: the club comes (${checkForContractOffer(up)})`);
+check(behindPayOfferDue(up), `on League One money in the Premier League: the club comes`);
 check(openingWage(up, true) >= 400 * UNDERPAID, "and the offer is the league's money");
-check(checkForContractOffer(markContractOfferUsed(up, "league")) === null, "say no and it does not come back this season");
-check(checkForContractOffer({ ...up, contract: { ...up.contract, signedSeason: 6 } }) === null, "signed this season: nothing");
-check(checkForContractOffer(make(PREMIER_LEAGUE_CLUBS, "premier", 400, 1)) === null, "not before he has played");
+check(!behindPayOfferDue(markContractOfferUsed(up, "league")), "say no and it does not come back this season");
+check(!behindPayOfferDue({ ...up, contract: { ...up.contract, signedSeason: 6 } }), "signed this season: nothing");
+check(!behindPayOfferDue(make(PREMIER_LEAGUE_CLUBS, "premier", 400, 1)), "not before he has played");
 const fair = make(LEAGUE_TWO_CLUBS, "league_two", 1); const w = openingWage(fair, false);
-check(checkForContractOffer(make(LEAGUE_TWO_CLUBS, "league_two", w)) === null, "paid what the league pays: the club stays quiet");
+check(!behindPayOfferDue(make(LEAGUE_TWO_CLUBS, "league_two", w)), "paid what the league pays: the club stays quiet");
 if (problems.length) { console.error(`FAIL underpaid\n  - ${problems.join("\n  - ")}`); process.exit(1); }
 console.log("PASS underpaid");
