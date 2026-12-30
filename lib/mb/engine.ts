@@ -16,7 +16,7 @@ export class Engine {
     const g = this.getting, n = performance.now(); if (!g) { this.since = 0; return false; } if (!this.since || g !== this.gotFor) { this.since = n; this.gotFor = g; this.trips = 0; }
     // Nothing may keep the cover up for ever (Mikey, 28 Dec 2026: three minutes on the way to World 2): a step that goes wrong is started again, and after half a minute the cover comes off whatever happened.
     let ok = false; try { ok = g === "map" ? this.land().work(12) : this.view.ready(); } catch (e) { console.error("mb: getting ready", g, e); this.trips++; if (g === "map" && this.trips < 3) this.map?.redo(); else ok = this.trips > 3; }
-    if (!ok && n - this.since < 30000) return true; this.since = 0; this.getting = ""; stock(this.view.size.low, this.onMap ? Math.max(0, this.map?.world ?? 0) : this.w && this.w.lv.id > 23 ? Math.floor((this.w.lv.id - 16) / 8) : 0); this.onReady(); return false;
+    if (!ok && n - this.since < 30000) return true; this.since = 0; this.getting = ""; stock(this.view.size.low, this.onMap ? Math.max(0, this.map?.world ?? 0) : this.w && this.w.lv.id > 23 ? Math.floor((this.w.lv.id - 16) / 8) : 0, this.onMap ? this.map?.next() ?? -1 : this.playing && this.w.lv.id >= 16 ? this.w.lv.id + 1 : -1); this.onReady(); return false;
   }
   private since = 0; private gotFor = ""; private trips = 0;
   /** Walk about on the world map. */

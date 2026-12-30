@@ -19,7 +19,7 @@ w = mk(8); const r = w.lv.rushes[0]; put(w, 0, r.x + 0.5, r.y); go(w, 0.05); ass
 // Can one person do it? A plain run and jump, no powers.
 for (const [n, lv] of LEVELS.entries()) for (const c of lv.rushes) { const span = c.drops[c.drops.length - 1].x - c.x; assert.ok(span / 7 < c.secs, `${n + 1}: ${span} long in ${c.secs}s`); }
 // Hidden rooms are empty inside and solid above.
-for (const lv of LEVELS) for (const h of lv.hollows) { let open = 0; for (let y = h.y; y < h.y + h.h; y++) for (let x = h.x; x < h.x + h.w; x++) if (lv.g[y][x] !== "#") open++; assert.equal(open, h.w * h.h, lv.name); assert.equal(lv.g[h.y + h.h][h.x + 3], "#", lv.name); }
+for (const lv of LEVELS) for (const h of lv.hollows) { let open = 0; for (let y = h.y; y < h.y + h.h; y++) for (let x = h.x; x < h.x + h.w; x++) if (lv.g[y][x] !== "#") open++; assert.equal(open, h.w * h.h, lv.name); assert.ok("#Q".includes(lv.g[h.y + h.h][h.x + 3]), lv.name) /* or a hatch */; }
 // The bell: how high you ring it, waiting for the friend, and ringing it together.
 const G = (w: World) => w.lv.goal; w = mk(); put(w, 0, G(w).x, G(w).y + 3.4); go(w, 0.05); assert.equal(w.p[0].rang, 3); assert.equal(w.p[0].lives, LIVES + 1); assert.ok(!w.won, "waits"); put(w, 1, G(w).x, G(w).y); go(w, 0.05); assert.equal(w.p[1].rang, 1); assert.ok(w.both); assert.equal(w.drops, 15 + 5 + 10); go(w, 1); assert.ok(w.won);
 w = mk(); put(w, 0, G(w).x, G(w).y); go(w, RING_WAIT - 1); assert.ok(!w.won); go(w, 1.5); assert.ok(w.won && !w.both, "does not wait for ever"); w = new World(LEVELS[0], [0], 1); put(w, 0, G(w).x, G(w).y); go(w, 1); assert.ok(w.won, "alone, straight away");

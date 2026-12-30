@@ -47,3 +47,10 @@ stays up until the pictures have arrived (`hung()`, asked by `View.ready`), so n
 
 A new place: copy `plot.py`, make its layers, pack them into `public/mb/art/<theme>`, add it to `PLACES`.
 Never copy another game's art. Style only.
+
+## The 64 places (30 Dec 2026)
+
+Every level has pictures of its own. `scenes.py` (with `pieces.py` and `world1.py` to `world8.py`) draws the three background layers,
+`grounds.py` the ground and ledges (`ONLY=shelf` for ledges alone), `plants_set.py` the plants, `boxes.py` the blocks, and `finish.py` copies
+them to `public/mb/art/<place>` and writes `lib/mb/strips.ts`. A layer that is there is skipped: empty its folder to draw it again.
+Which level wears which place: `lib/mb/scenes.ts`. Raise `MADE` in `lib/mb/art.ts` afterwards. The 17 older themes stay for the old levels.
