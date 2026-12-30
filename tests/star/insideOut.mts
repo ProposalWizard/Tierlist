@@ -14,6 +14,7 @@ import { TOON_FACE_LANDMARKS } from "../../lib/star/style3d/toon/faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "../../lib/star/style3d/toon/faceFileLandmarks";
 import { wearMould } from "../../lib/star/style3d/toon/mould";
 import { growHair, growHairMesh } from "../../lib/star/style3d/toon/hairGrow";
+import { setToonBeard } from "../../lib/star/style3d/toon/faceIdApply";
 import { FACES } from "../../lib/star/people/faces";
 
 const PIECE = 12;
@@ -69,5 +70,16 @@ for (const head of TOON_ALL_HEADS) {
   const p = make(), u = p.u as Record<string, { value: unknown }>; u.uMask = { value: { image: { width: 1, height: 1 } } }; (p.body.material as THREE.MeshStandardMaterial).map ??= new THREE.Texture();
   for (const w of [8, 16, 24]) { growHair(THREE, p, lm, w, 0.5); if (p.body.geometry === file) problems.push(`${head}: its hair did not grow in this test`); check(`${head} at ${w} weeks`, p.body.geometry, file); }
 }
+// the beard sewn on in code: a sheet over the jaw, so every part of it faces away from the middle of the head
+let beards = 0;
+for (const head of TOON_ALL_HEADS) for (const len of [0.3, 0.9]) {
+  const model = await loadPeople3d(nodeLoader as never, "player", "new", [head as never]), p = makePerson3d(THREE, SK as never, model, F.anims, { toonHead: head, outline: 0 } as never);
+  try { setToonBeard(THREE, p, { beardStyle: "blend", beardCheek: 1, beardChin: 1, beardMous: 1, beardDensity: 1, beardLen: len, beardLine: 0.75, beardStrap: 0, beardSoul: 1 } as never); } catch { continue; }
+  const g = p.body.geometry, b = (g.userData as { beard?: { tris: number } }).beard; if (!b) continue; beards++;
+  const P = g.getAttribute("position"), N = g.getAttribute("normal"), I = g.index!, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(); let back = 0, all = 0;
+  for (let t = b.tris; t < I.count; t += 3) { const v = [0, 1, 2].map((q) => I.getX(t + q)); A.fromBufferAttribute(P, v[0]); B.fromBufferAttribute(P, v[1]).sub(A); C.fromBufferAttribute(P, v[2]).sub(A); B.cross(C); const area = B.length(); if (area < 1e-9) continue; n.set(0, 0, 0); for (const q of v) n.add(C.fromBufferAttribute(N, q)); all += area; if (B.dot(n) < 0) back += area; }
+  if (process.env.SHOW) console.log(head, len, (back / all).toFixed(3)); if (back > 0.05 * all) problems.push(`${head}: ${Math.round((100 * back) / all)}% of its sewn beard faces inwards`);
+}
+if (!beards) problems.push("no beard was looked at");
 if (problems.length) { console.log(`insideOut: ${problems.length} problem(s)`); for (const p of problems.slice(0, 60)) console.log(" - " + p); process.exit(1); }
-console.log(`insideOut OK: ${looked} models, ${pieces} closed pieces, all facing out`);
+console.log(`insideOut OK: ${looked} models, ${pieces} closed pieces and ${beards} beards, all facing out`);
