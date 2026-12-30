@@ -198,7 +198,7 @@ import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
 import { transitionsOn } from "@/lib/star/transitions/flag";
 import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
-import { openIntroGate } from "@/lib/star/loading/introGate";
+import { introHolds, openIntroGate } from "@/lib/star/loading/introGate";
 import { playTapCheer, prepareTapCheer } from "@/lib/star/loading/introCheer";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
@@ -223,7 +223,7 @@ import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
-import MainMenu from "@/components/star/menu/MainMenu";
+import CareerMenu from "@/components/star/menu/career/CareerMenu";
 import SignInScreen from "@/components/star/menu/SignInScreen";
 import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
@@ -1575,12 +1575,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // the real moments your matches use, fetched quietly once a career is open (lib/star/fhr/preloadRealMoments.ts)
   const careerOpen = !!career;
   useEffect(() => (careerOpen ? preloadRealMoments() : undefined), [careerOpen]);
-
-  const handleSetPortrait = useCallback((portrait: string | undefined) => {
-    setCareer(c => (c
-      ? { ...c, player: { ...c.player, ...(portrait ? { portrait } : { portrait: undefined }) } }
-      : c));
-  }, []);
 
   // Which saved goal replay is currently on screen — see the "goal-replay"
   // phase below and SettingsScreen's admin-only "Goal Replays" section.
@@ -4151,7 +4145,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const waiting = broughtIn?.waiting && scopeRef.current !== ANON_SCOPE ? guestCareersWaiting(scopeRef.current).first : null;
     return (
       <>
-      <MainMenu
+      <CareerMenu
         career={career}
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
@@ -5777,31 +5771,21 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           onRemovePlayer: withGodMode(handleDevRemovePlayer, markGod),
           onSetPlayerStart: withGodMode(handleDevSetStart, markGod),
         }}
-        onSetPortrait={handleSetPortrait}
         onSetLook3d={handleSetLook3d}
         onOpenBarber={career && hasClub(career) && !appLock(career, "garden") ? () => { pushFrom({ phase: "settings", nav: activeNav }, "barber-3d"); setPhase("barber-3d"); } : undefined}
         onWatchReplay={handleWatchReplay}
         onSaveReplay={handleSaveReplay}
         onDeleteSavedReplay={handleDeleteSavedReplay}
         onRefreshPhotos={handleRefreshPhotos}
-        onOpenFaceEditor={() => setPhase("face-editor")}
-        onOpenFakeFaceEditor={() => setPhase("fake-face-editor")}
-        saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
-        onSwitchSave={handleSwitchSave}
         onCareers={() => setCareersOpen("play")}
-        onStartNewInSlot={handleStartNewInSlot}
-        onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
-        onRestoredSave={handleRestoredSave}
-        onSavesChanged={() => bumpSaves(v => v + 1)}
         immersiveActive={immersive.active}
         onToggleImmersive={immersive.toggle}
         fullscreenSupport={immersive.support}
         onSetPenaltyRunup={handleSetPenaltyRunup}
         onSetFreeKickRunup={handleSetFreeKickRunup}
         onExitCareer={handleExit}
-        hud={screenHud("settings", "settings")}
       />
       </>
     );
@@ -6374,7 +6358,7 @@ function bootDone() {
   requestAnimationFrame(() => { bootReadyAt = performance.now(); window.dispatchEvent(new Event(BOOT_DONE)); });
 }
 // TAP TO START (Harry, 28 Nov 2026, 14:05): in the New UI the intro holds its final frame with "Tap to start",
-// then fades onto the main menu (components/star/menu/MainMenu.tsx), which opens its gate (lib/star/loading/introGate.ts).
+// then fades onto the main menu (components/star/menu/career/CareerMenu.tsx), which opens its gate (lib/star/loading/introGate.ts).
 // The Old UI, and drivers that skip the title (titleScreenSkipped), fade straight in as before.
 function Boot({ ui }: { ui: string | null }) {
   const [clock, setClock] = useState<IntroClock>({ readyAt: bootReadyAt, skippedAt: null });
@@ -6382,7 +6366,7 @@ function Boot({ ui }: { ui: string | null }) {
   useEffect(() => {
     if (ui !== null) setClock((c) => ({ ...c, holdForTap: ui === "new" && !titleScreenSkipped() }));
   }, [ui]);
-  useEffect(() => { if (stage === "fading" || stage === "gone") openIntroGate(); }, [stage]);
+  useEffect(() => { if (stage === "tap") introHolds(); if (stage === "fading" || stage === "gone") openIntroGate(); }, [stage]);
   useEffect(() => {
     if (stage !== "tap") return;
     const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); setClock((c) => (c.startedAt == null ? { ...c, startedAt: performance.now() } : c)); playTapCheer(); } };

@@ -86,7 +86,7 @@ for (const v of LOAD_VARIANTS["first-load"].filter((x) => x.look === "trophy")) 
   check(sum > 60 && sum <= 150, `${v.id}: its pictures are ${Math.round(sum)} KB together (150 at most, like the icon's)`);
   check(!all.some((f) => read("components/star/loading/TrophyMotion.tsx").includes(` src="${f}"`)), "no picture asked for before it is known which one plays");
 }
-const motion = read("components/star/loading/TrophyMotion.tsx"), css = read("components/star/loading/trophies.css"), page = read("app/star-dev/page.tsx"), settings = read("components/star/DeviceSettings.tsx");
+const motion = read("components/star/loading/TrophyMotion.tsx"), css = read("components/star/loading/trophies.css"), page = read("app/star-dev/page.tsx"), settings = read("components/star/settings/SettingsHome.tsx");
 check(!/<img src=/.test(motion) && /<img data-src=/.test(motion), "their pictures carry data-src: only the opening on show is downloaded");
 { // the page's own script: wakes the one on show, leaves the other alone
   const script = /const wakeScript = `([^`]+)`/.exec(motion)?.[1] ?? "";

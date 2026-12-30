@@ -70,7 +70,7 @@ export default function ThreeDNotice() {
       if (!m) return;
       had = m;
       setMenu(m);
-      const title = m.querySelector(".mm-title")?.getBoundingClientRect();
+      const title = m.querySelector(".cm-title, .mm-title")?.getBoundingClientRect();
       setTop(title ? Math.round(title.bottom + 10) : 64);
     };
     look();

@@ -2935,48 +2935,48 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: ["No save is read, changed or sent. The players' pictures are kept on this device, so the page opens at once next time."],
-    inGame: ["Load on the main menu, New career when every place is taken, and Your careers in Settings open this page with your own careers. The messages show by themselves when they are true, never during a match."],
+    inGame: ["Load on the main menu, New career when every place is taken, and Settings, Account and saves open this page with your own careers. The messages show by themselves when they are true, never during a match."],
     dev: "components/star/careers/ · lib/star/myCareers/ (the title: cards.ts CAREERS_TITLE) · the picture of your player: components/star/YouPicture.tsx + lib/star/youPicture/ (look.ts who he is, make.ts the one 3D drawing, store.ts where it is kept) · grounds public/star/grounds/ (tools/grounds/clean.py) · ?bare=1&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
   },
 
   "/star-settings-dev": {
-    title: "Settings choices",
-    what: "One new Settings page in three looks, to pick one from: Your ground (your own 3D player at his ground, filling the screen), Picture tiles (a photograph for every group) and Club colours (your player on your club's colours). Same groups, buttons and words in all three.",
+    title: "Settings",
+    what: "The game's own Settings, with a made-up career and account: picture tiles everywhere, and your own 3D player at his ground behind Account and saves. The two phones show the first page and the Account and saves page.",
     buttons: [
       {
         items: [
-          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. All three looks change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
-          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The pictures and colours change with the club."],
+          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. Both phones change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
+          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The player, his ground and his shirt change with the club."],
           ["As the team", "Adds Team tools at the bottom, as testers and admins get it. A player never has it."],
-          ["Full screen", "Opens that one look full screen on this device. Back brings you here."],
-          ["In my game", "Shows that look in the real game, with your own career and account, on this device only. Tap it again to go back to the Settings the game has now."],
-          ["Sound, Music, Vibration and every other switch", "These are real: they change this device, as in the game."],
+          ["Full screen", "Opens that page full screen on this device. Back brings you here."],
+          ["Sound, Vibration and every other switch", "These are real: they change this device, as in the game."],
           ["Sign in, Sign out, Delete my account", "They only show what would happen. No account is touched. Delete my account is drawn, not built, and is hidden in the game."],
         ],
       },
     ],
-    saving: ["The switches and In my game are remembered on this device. Nothing is sent, and no career is changed."],
-    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps today's Settings until one of these is picked."],
-    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
+    saving: ["The switches are remembered on this device. Nothing is sent, and no career is changed."],
+    inGame: ["Settings on the main menu, Settings in a career, and the gear over a paused match."],
+    dev: "components/star/settings/ · lib/star/settings/ (look.ts: which pages are Your ground; pages.ts: what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
   },
 
   "/star-menu-dev": {
-    title: "Main menu choices",
-    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+    title: "Main menu",
+    what: "The main menu: your own 3D player from behind, at the place your career has reached (a park, a small ground, a town's stadium, a big one, the Golden Ball night), in three layouts to pick from. The one marked In the game is what players see.",
     buttons: [
       {
         items: [
-          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
-          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
-          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
-          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
-          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+          ["1. One button / 2. Two cards / 3. Title screen", "The three layouts. The picture and your player are the same in all three; only where the choices sit changes."],
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. The place, the light, the kit and what he does change with it; at the Golden Ball he lifts the ball. These are made-up players at real clubs."],
+          ["My save here", "The menu for the career you last played on this device, with your own player."],
+          ["His own club / His own head / His own skin tone / His own hair colour", "Changes the made-up player, to see any kit and any head from behind."],
+          ["Phone / Computer", "Shows the menu at a phone's size or a computer's."],
+          ["Full screen", "Opens that menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
         ],
       },
     ],
-    saving: ["Nothing is saved. My save here only reads your career."],
-    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
-    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
+    saving: ["Nothing is saved in a career. The first time a player is shown, one still picture of him is kept on this device, so the menu shows him at once the next time."],
+    inGame: ["Yes: the layout marked In the game is the main menu. The other two are only here, until one is picked."],
+    dev: "components/star/menu/career/ (CareerMenu, Designs = the three layouts, YouStanding = the man's layer, Air, careerMenu.css) · lib/star/menu/career/ (line.ts holds the one switch, MENU_DESIGN, and what is on the bottom line; look.ts the places; you3d.ts the live man; goldenBall3d.ts; youStill.ts his kept still; frames.json) · public/star/menu/place/ (the places without the painted man, tools/menu-you/README.md) · ?bare=1&design=1|2|3&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&head=&skin=&hair=&hairColour=&first=&name=&number=&guest=1&wont=1&waiting=1&play=1&story=0&hall=0][&you=still|live] for stills; window.__menuYou.hold = seconds holds him.",
   },
 
   "/star-loading-dev": {
@@ -3018,12 +3018,12 @@ export const ADMIN_GUIDES = {
     inGame: [
       "Yes. Each 3D place (garden, house, shop, casino) shows its keepie-uppies while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
       "The screen goes the moment the place is ready (a 0.2 s fade). A place that is ready at once never shows one.",
-      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (components/star/menu/MainMenu.tsx). Continue is one more tap into Home. The Old UI keeps its own start.",
+      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (/star-menu-dev shows every step of it). Continue is one more tap into Home. The Old UI keeps its own start.",
     ],
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers; menuPlayer.ts what your player holds and the light per tier; menuPlayerLook.ts his look and the picture's key; menuPlayerRender.ts the picture, made once by the cut-scene director cut out; menuPlayerStore.ts where it is kept on the device), components/star/menu/MenuPlayer.tsx, tests/star/mainMenu.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: see /star-menu-dev, tests/star/careerMenu.mts, tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",

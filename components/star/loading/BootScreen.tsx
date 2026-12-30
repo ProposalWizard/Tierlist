@@ -150,7 +150,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
           shine; the last beat is a gold flash from the cup. */}
       {keep("boot-icon-motion") && <IconMotion style={on("boot-icon-motion")} />}
       {/* TAP TO START (28 Nov 2026, 14:05): after the last beat the final frame holds, still moving, until a tap; then
-          the fade, onto the main menu (components/star/menu/MainMenu.tsx). */}
+          the fade, onto the main menu (components/star/menu/career/CareerMenu.tsx). */}
       {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start><PressToStart /></button>}
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
