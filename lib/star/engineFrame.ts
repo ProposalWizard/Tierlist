@@ -54,6 +54,10 @@ export interface EngineFrameFigure {
   label?: string;
   /** The photo the 2D picture puts on his head. */
   face?: string;
+  /** A man you are taking on (takeOn.ts): what his body tells you, the side (+1 to a higher x), and how far into it (0..1). */
+  tell?: { kind: "lean" | "dive" | "sit"; dir: 1 | -1; k: number };
+  /** You, with your body between the ball and your man: the point you turn to (side on, away from him). */
+  shields?: { x: number; y: number };
   /** Drawn by the 2D picture. False: a man the 3D view may add (you, in open play, where 2D draws the ball as you). */
   drawn: boolean;
   /**
@@ -69,7 +73,7 @@ export interface EngineFrameFigure {
    * are past him, when the run has no more use for him and he can go where his own feet take him.
    * `feint`: a step-over and no more: the foot goes round the ball and he runs on (`dir` is still the way it opens).
    */
-  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean; feint?: boolean } | null;
+  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean; feint?: boolean; /** How fast a man you have beaten comes after you (m/s). */ chase?: number } | null;
 }
 
 /** The marks the 2D picture lays on the grass during a dribble run, for a 3D view to lay on its own. */
@@ -82,6 +86,10 @@ export interface EngineFrameRun {
   rings: { x: number; y: number; color: string }[];
   /** The run's own clock against real time (it slows while a man winds up). */
   rate: number;
+  /** The line is not painted on the grass (a flat green band, 2.2 m deep, that reads as a hole in the turf from behind you). */
+  bare?: boolean;
+  /** You have come out of it with the ball (nobody took it off you). */
+  through?: boolean;
 }
 
 export interface EngineFrameKeeper {
