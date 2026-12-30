@@ -156,6 +156,42 @@ export function clearance(m: Man, s: Snap, A: number[], B: number[], y0 = -1, y1
   return { near, inside, at };
 }
 
+/**
+ * Do the two legs' skins really go THROUGH each other? How many edges of one leg's surface pierce a face of the other's,
+ * between y0 and y1 (the body, not the cloth). The legs start side by side, so one can only get inside the other by
+ * crossing its surface: 0 here = no overlap, whatever `clearance` reads. (`clearance` goes by the nearest point's
+ * direction, and on the bodies whose shorts hang lower it takes the underside of the crotch for the other leg's inside:
+ * it read 18 to 28 mm on walks where the thighs were 19 mm apart, 30 Dec 2026.)
+ */
+export function crossings(m: Man, s: Snap, y0: number, y1: number, mesh = 0): number {
+  const P = s.pos[mesh], ix = s.idx[mesh], pt = m.parts[mesh], n = ix ? ix.length / 3 : P.length / 9;
+  type Tri = { v: number[][]; b: number[] };
+  const T: [Tri[], Tri[]] = [[], []];
+  for (let t = 0; t < n; t++) {
+    const id = [0, 1, 2].map((k) => (ix ? ix[t * 3 + k] : t * 3 + k)), p = pt[id[0]];
+    if ((p !== 1 && p !== 2) || pt[id[1]] !== p || pt[id[2]] !== p) continue;
+    const v = id.map((i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]);
+    const b = [0, 1, 2].flatMap((a) => [Math.min(v[0][a], v[1][a], v[2][a]), Math.max(v[0][a], v[1][a], v[2][a])]);
+    if (b[3] >= y0 && b[2] <= y1) T[p - 1].push({ v, b });
+  }
+  const meet = (a: number[], b: number[]) => a[0] <= b[1] && a[1] >= b[0] && a[2] <= b[3] && a[3] >= b[2] && a[4] <= b[5] && a[5] >= b[4];
+  const all = T.map((q) => q.reduce((a, t) => a.map((x, k) => (k % 2 ? Math.max(x, t.b[k]) : Math.min(x, t.b[k]))), [9, -9, 9, -9, 9, -9]));
+  const near = [T[0].filter((t) => meet(t.b, all[1])), T[1].filter((t) => meet(t.b, all[0]))];
+  const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const x = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  let count = 0;
+  for (const [A, B] of [[near[0], near[1]], [near[1], near[0]]]) for (const a of A) for (const b of B) {
+    if (!meet(a.b, b.b)) continue;
+    const e1 = sub(b.v[1], b.v[0]), e2 = sub(b.v[2], b.v[0]);
+    for (let k = 0; k < 3; k++) {
+      const d = sub(a.v[(k + 1) % 3], a.v[k]), h = x(d, e2), q = dot(e1, h); if (Math.abs(q) < 1e-12) continue;
+      const o = sub(a.v[k], b.v[0]), u = dot(o, h) / q, r = x(o, e1), w = dot(d, r) / q, t = dot(e2, r) / q;
+      if (u >= 0 && w >= 0 && u + w <= 1 && t > 1e-4 && t < 1 - 1e-4) count++;
+    }
+  }
+  return count;
+}
+
 // ── pictures ─────────────────────────────────────────────────────────────────────────────────────────────
 export type View = "front" | "back" | "side";
 const COLS: [number, number, number][] = [[205, 205, 200], [70, 120, 235], [240, 140, 40], [160, 200, 160], [200, 160, 200], [225, 190, 165], [160, 200, 160], [200, 160, 200]];

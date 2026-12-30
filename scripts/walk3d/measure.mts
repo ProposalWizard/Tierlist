@@ -18,7 +18,7 @@
  *   --strips: per build and clip, a picture of 8 frames across the stride from the front, back and side
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { loadAll, person, pose, dur, wp, snapshot, clearance, render, Img, THREE, clipInfo, type Man, type View } from "./lib.mts";
+import { loadAll, person, pose, dur, wp, snapshot, clearance, crossings, render, Img, THREE, clipInfo, type Man, type View } from "./lib.mts";
 import { GAIT_SPEED } from "../../lib/star/cutscene/presets/clips";
 import type { ToonBody, ToonHead } from "../../lib/star/style3d/toon/bodies";
 
@@ -91,7 +91,8 @@ export async function measureClip(m: Man, clip: string, opts: { skin?: boolean }
     if (opts.skin !== false && f % (N > 60 ? 3 : 2) === 0) {
       const s = snapshot(m);
       const c = clearance(m, s, [1], [2], 0.0, kneeY + 0.05);
-      thighIn = Math.max(thighIn, clearance(m, s, [1], [2], kneeY + 0.05, hipY - 0.12, 0).inside);
+      // (how deep, only where the skins really go through each other: lib.mts crossings)
+      if (crossings(m, s, kneeY + 0.05, hipY - 0.12)) thighIn = Math.max(thighIn, 0.001, clearance(m, s, [1], [2], kneeY + 0.05, hipY - 0.12, 0).inside);
       if (m.meshes.length > 1) shortsIn = Math.max(shortsIn, clearance(m, s, [1], [2], kneeY + 0.05, hipY - 0.25, 1).inside);
       legNear = Math.min(legNear, c.near); if (c.inside > legIn) { legIn = c.inside; if (process.env.WHERE) console.log("  leg IN", clip, t.toFixed(2), c.at.map((q) => +q.toFixed(3))); }
       if (f % 6 === 0) { const a = clearance(m, s, [3, 4], [0, 1, 2], 0.0, 3); armNear = Math.min(armNear, a.near); if (a.inside > armIn) { armIn = a.inside; if (process.env.WHERE) console.log("  arm IN", clip, t.toFixed(2), a.at.map((q) => +q.toFixed(3))); } }
