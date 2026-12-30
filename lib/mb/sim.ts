@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Now } from "./thumbs"; import type { Chase, Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { fell, settle, BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
+import type { Now } from "./thumbs"; import type { Chase, Gust, Hot, Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { fell, settle, BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit): tall with a power; a suit picked up when small takes you straight there (Mikey, 28 Dec 2026). Each hit takes you down one stage.
@@ -78,9 +78,15 @@ export const isHot = (f: Foe, t: number) => f.kind === "cinder" && part(t / 3.4 
 const PRICKLY = (f: Foe, t: number) => f.kind === "burr" || f.kind === "spud" || f.kind === "spark" || isHot(f, t);
 /* the workings of the two new worlds, all sums of the clock too */
 /** how far outside the water still counts as in it */ const JET_SIDE = 0.4;
-export const jetOn = (j: Jet, t: number) => { if (j.pull !== undefined) { const u = t - (j.t0 ?? 1e9); return u < 0.35 || u > (j.secs ?? 1e9) ? 0 : Math.min(1, (u - 0.35) / 0.25); } if (j.on >= 1) return 1; const h = part(t / j.every + j.phase); return h < j.on ? Math.min(1, h / 0.06, (j.on - h) / 0.05) : 0; };
+/** A lid goes up in half a second and comes down in one. */ const lidOn = (j: Jet, t: number) => { const u = part(t / j.every + j.phase) * j.every, off = j.on * j.every, e = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }; return e(u / 0.55) * (1 - e((u - off) / 1)); };
+export const jetOn = (j: Jet, t: number) => { if (j.cap) return lidOn(j, t); if (j.pull !== undefined) { const u = t - (j.t0 ?? 1e9); return u < 0.35 || u > (j.secs ?? 1e9) ? 0 : Math.min(1, (u - 0.35) / 0.25); } if (j.on >= 1) return 1; const h = part(t / j.every + j.phase); return h < j.on ? Math.min(1, h / 0.06, (j.on - h) / 0.05) : 0; };
 /** Just before a jet comes on it fizzes, so nobody is caught out. */
 export const jetSoon = (j: Jet, t: number) => j.pull !== undefined ? t - (j.t0 ?? 1e9) >= 0 && t - j.t0! < 0.35 : j.on < 1 && part(t / j.every + j.phase) > 1 - 0.7 / j.every;
+/** How high a glowing pit stands now. The sea is out for 46 parts in a hundred, comes in over 17, stays for 17 and goes out over 20. */
+export const SEA = [0.46, 0.63, 0.8] as const, seaOf = (h: Hot, t: number) => (h.sea ? part(t / h.sea.every + h.sea.phase) : 0);
+export function hotAt(h: Hot, t: number) { if (!h.sea) return h.y; const u = seaOf(h, t), e = (k: number) => k * k * (3 - 2 * k); return h.y + h.sea.up * (u < SEA[0] ? 0 : u < SEA[1] ? e((u - SEA[0]) / (SEA[1] - SEA[0])) : u < SEA[2] ? 1 : 1 - e((u - SEA[2]) / (1 - SEA[2]))); }
+/** How hard a gust blows now, 0 to 1. */
+export const gustOn = (g: Gust, t: number) => { if (g.on >= 1) return 1; const h = part(t / g.every + g.phase); return h < g.on ? Math.min(1, h / 0.1, (g.on - h) / 0.1) : 0; };
 export function swingAt(s: Swing, t: number) { const a = s.arc * Math.sin((t / s.every + s.phase) * 6.283185); return { x: s.x + Math.sin(a) * s.len, y: s.y - Math.cos(a) * s.len, a }; }
 /** The slamming pots: where the bottom of one is, whether it is about to fall, and how it is moving. */
 export function stampAt(s: Stamp, t: number): { y: number; soon: boolean; fall: boolean; hit: boolean } { if (s.pull !== undefined) { if (!(t > (s.t0 ?? 1e9))) return { y: s.y + s.up, soon: false, fall: false, hit: false }; t -= s.t0!; } const h = part(t / s.every + s.phase), a = 0.55, b = a + 0.17 / s.every; if (h < a) return { y: s.y + s.up, soon: h > a - 0.65 / s.every, fall: false, hit: false }; if (h < b) { const u = (h - a) / (b - a); return { y: s.y + s.up * (1 - u * u), soon: false, fall: true, hit: false }; } if (h < b + 0.2) return { y: s.y, soon: false, fall: false, hit: h < b + 0.03 }; return { y: s.y + s.up * soft((h - b - 0.2) / (1 - b - 0.2)), soon: false, fall: false, hit: false }; }
@@ -107,7 +113,7 @@ const lengths = new WeakMap<object, number[]>(); const legs = (l: Lift) => { let
 /** Seconds from stepping on to the far end. */ export const rideSecs = (l: Lift) => { const a = legs(l); return BOARD + a[a.length - 1] / l.speed! + 0.5; };
 /** The wall of snow, or the great mouth: where its front is, `u` seconds after it woke. Null = not about. */
 export const CHASE_SOON = 1; export function chaseAt(c: Chase, u: number): { x: number; go: boolean; soon?: number } | null { if (u < 0) return null; if (u < CHASE_SOON) return { x: c.x, go: false, soon: u / CHASE_SOON }; const v = u - CHASE_SOON, x = c.x + (v < 1 ? (c.speed * v * v) / 2 : c.speed * (v - 0.5)); if (x < c.to) return { x, go: true }; const w = (x - c.to) / c.speed; return w < 1.6 ? { x: c.to - w * 5, go: false } : null; }
-export function liftAt(l: Lift, t: number) { if (l.path) { const u = t - (l.t0 ?? 1e9), a = legs(l), all = a[a.length - 1]; if (u < BOARD || u > rideSecs(l) + REST_END) return { x: l.path[0][0], y: l.path[0][1] - (u > 0 && u < BOARD ? 0.06 : 0) }; const v = u - BOARD, d = Math.min(all, v < 1 ? (l.speed! * v * v) / 2 : l.speed! * (v - 0.5)); let i = 1; while (i < a.length - 1 && a[i] < d) i++; const k = (d - a[i - 1]) / Math.max(0.001, a[i] - a[i - 1]), [p, q] = [l.path[i - 1], l.path[i]]; return { x: p[0] + (q[0] - p[0]) * k, y: p[1] + (q[1] - p[1]) * k }; } if (l.pull !== undefined) t = Math.max(0, t - (l.t0 ?? 1e9)); if (l.r) { const a = (t / l.every + l.phase) * 6.283185; return { x: l.x + Math.cos(a) * l.r - l.n / 2, y: l.y + Math.sin(a) * l.r }; } const s = (1 - Math.cos((t / l.every + l.phase) * 6.283185)) / 2; return { x: l.x + l.dx * s, y: l.y + l.dy * s }; }
+export function liftAt(l: Lift, t: number) { if (l.path) { const u = t - (l.t0 ?? 1e9), a = legs(l), all = a[a.length - 1]; if (u < BOARD || u > rideSecs(l) + REST_END) return { x: l.path[0][0], y: l.path[0][1] - (u > 0 && u < BOARD ? 0.06 : 0) }; const v = u - BOARD, d = Math.min(all, v < 1 ? (l.speed! * v * v) / 2 : l.speed! * (v - 0.5)); let i = 1; while (i < a.length - 1 && a[i] < d) i++; const k = (d - a[i - 1]) / Math.max(0.001, a[i] - a[i - 1]), [p, q] = [l.path[i - 1], l.path[i]]; return { x: p[0] + (q[0] - p[0]) * k, y: p[1] + (q[1] - p[1]) * k }; } if (l.pull !== undefined) t = Math.max(0, t - (l.t0 ?? 1e9)); if (l.float) return { x: l.x, y: Math.max(l.float.rest, hotAt(l.float.sea, t) + 0.35) }; if (l.cap) return { x: l.x, y: l.y + l.cap.h * lidOn(l.cap, t) }; if (l.hang) { const a = l.hang.arc * Math.sin((t / l.every + l.phase) * 6.283185); return { x: l.x + Math.sin(a) * l.hang.len - l.n / 2, y: l.y - Math.cos(a) * l.hang.len }; } if (l.r) { const a = (t / l.every + l.phase) * 6.283185; return { x: l.x + Math.cos(a) * l.r - l.n / 2, y: l.y + Math.sin(a) * l.r }; } const s = (1 - Math.cos((t / l.every + l.phase) * 6.283185)) / 2; return { x: l.x + l.dx * s, y: l.y + l.dy * s }; }
 
 /** A creature that has seen you (dozer, chick, goon, drip-free walkers on the flat): a hop on the spot, then a short run at you, then back to its walk. Worked out from one word, so every phone agrees. */
 export interface Spot { t0: number; x: number; y: number; dir: 1 | -1 }
@@ -271,7 +277,7 @@ export class World {
 
   /** Riding a jet of water (Mikey, 26 Dec 2026: "I can get really close, but I can't actually get it"). It carries you up and holds you at the top; a fresh jump there is a full jump, and going off the side throws you clear. */
   private ride(p: Player, k: Input, dir: number, g: number, dt: number) {
-    const j = (this.lv.jets ?? []).find((q) => q.kind === "lift" && p.x > q.x - JET_SIDE && p.x < q.x + q.w + JET_SIDE && p.y > q.y - 0.2 && p.y < q.y + q.h + (p.jet ? 1.4 : 0) && jetOn(q, this.t) > 0.5);
+    const j = (this.lv.jets ?? []).find((q) => q.kind === "lift" && !q.cap && p.x > q.x - JET_SIDE && p.x < q.x + q.w + JET_SIDE && p.y > q.y - 0.2 && p.y < q.y + q.h + (p.jet ? 1.4 : 0) && jetOn(q, this.t) > 0.5);
     if (!j) { if (p.jet && !p.ground && dir && p.slam === 0) p.vy = Math.max(p.vy, k.jump ? 16.5 : 12); p.jet = false; return; }
     p.jet = true; if (p.y >= j.y + j.h) return; p.coyote = 0.12; p.hops = 0; p.hopped = false; const room = j.y + j.h - p.y, up = Math.min(k.jump || p.glide ? 11 : 9, 3 + room * 5); if (p.vy < up) p.vy = Math.min(up, p.vy + (g + 70) * dt); if (!dir) p.vx += (j.x + j.w / 2 - p.x) * 9 * dt;
   }
@@ -320,6 +326,10 @@ export class World {
   /** Who has picked up the most drops: wears the crown. Nobody, alone or level. */
   get best() { const l = this.here; if (l.length < 2) return -1; const a = l.slice().sort((p, q) => q.got - p.got); return a[0].got >= 5 && a[0].got > a[1].got ? a[0].id : -1; }
   /** The strength of the warm wind here: 0 or 1. */
+  /** How hard the wind pushes sideways here, and which way. */
+  gust(x: number, y: number) { let v = 0; for (const g of this.lv.gusts ?? []) if (x > g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h && (g.pull === undefined || this.pulled(g.pull))) v += g.push * gustOn(g, this.t); return v; }
+  /** A dark place, until somebody lights it. 0 dark, 1 lit. */
+  lit() { const k = this.lv.lit; return !this.lv.dark ? 1 : k === undefined || !this.pulled(k) ? 0 : Math.min(1, Math.max(0, (this.t - this.pullAt[k]) / 0.9)); }
   wind(x: number, y: number) { return this.lv.winds.some((v) => x > v.x && x < v.x + v.w && y >= v.y - 0.1 && y < v.y + v.h) ? 1 : 0; }
   private bankDrops(n: number) { const was = Math.floor((this.bank + this.drops) / DROPS_A_LIFE); this.drops += n; if (!this.replay && Math.floor((this.bank + this.drops) / DROPS_A_LIFE) > was) for (const i of this.mine) { const p = this.p[i]; this.life(p); } }
   /* ── one to another ── What one does to another is a word too: x<number>,<who>,<what>,<x>,<y>,<way>,<to whom, -1 = everybody near>. The one it happens to decides what it does to him, so all phones agree. */
@@ -459,9 +469,9 @@ export class World {
     if (p.ground && !p.slope) { const c = this.tile(Math.floor(p.x), Math.floor(p.y - 0.3)); if ((c === ">" || c === "<") && (this.lv.power === undefined || this.pulled(this.lv.power))) { const d = (c === ">" ? 4.2 : -4.2) * dt, nx = p.x + d + Math.sign(d) * HW; if (!this.solid(Math.floor(nx), Math.floor(p.y + 0.1)) && !this.solid(Math.floor(nx), Math.floor(p.y + 0.9))) p.x += d; } }
     // Riding a lift. Jump off a ride and you keep its speed.
     let ride = 0, on = -1; if (p.lift < 0 && p.rode) { p.vx += p.rode; } p.rode = 0;
-    if (p.lift >= 0) { const l = this.lv.lifts[p.lift], a = liftAt(l, t0), b = liftAt(l, this.t); const far = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 0.6; if (far) p.lift = -1; else { p.x += b.x - a.x; p.y = b.y; if (l.path) { ride = (b.x - a.x) / (this.t - t0 || dt); on = p.lift; } } }
+    if (p.lift >= 0) { const l = this.lv.lifts[p.lift], a = liftAt(l, t0), b = liftAt(l, this.t); const far = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 0.6; if (far) p.lift = -1; else { p.x += b.x - a.x; p.y = b.y; if (l.path || l.hang) { ride = (b.x - a.x) / (this.t - t0 || dt); on = p.lift; } } }
     // Sideways.
-    const wasAir = !p.ground, vy0 = p.vy; p.x += p.vx * dt; p.wall = 0; const onHill = p.slope !== 0, y0 = Math.floor(p.y + (onHill || this.surf(p.x, p.y) ? 0.6 : 0.02)), y1 = Math.floor(p.y + H - 0.02);
+    const wasAir = !p.ground, vy0 = p.vy; p.x += (p.vx + this.gust(p.x, p.y + 0.6) * (p.ground ? (p.duck ? 0 : 0.35) : p.slam ? 0 : 1)) * dt; p.wall = 0; const onHill = p.slope !== 0, y0 = Math.floor(p.y + (onHill || this.surf(p.x, p.y) ? 0.6 : 0.02)), y1 = Math.floor(p.y + H - 0.02);
     for (const s of [-1, 1] as const) { const ex = Math.floor(p.x + s * HW); let hit = false, slide = false; for (let ty = y0; ty <= y1; ty++) if (this.solid(ex, ty)) { if (p.slide && Math.abs(p.vx) > 7 && this.tile(ex, ty) === "x") { this.mark(`p${ex},${ty}`); continue; } hit = true; if (ty > 0) slide = true; } if (hit) { p.x = s > 0 ? ex - HW - 0.0005 : ex + 1 + HW + 0.0005; if (p.vx * s > 0) p.vx = 0; if (p.ground && dir === s && !p.duck) p.shove = 0.15; if (slide && !p.ground && p.vy < 6 && dir === s && this.solid(ex, Math.floor(p.y + 0.6))) p.wall = s; } }
     if (!p.ground && !p.swim && p.slam === 0) for (const s of [-1, 1] as const) { const ex = Math.floor(p.x + s * (HW + WALL_NEAR)); if (this.solid(ex, Math.floor(p.y + 0.15)) && this.solid(ex, Math.floor(p.y + 0.6))) { p.wallS = s; p.wallT = WALL_LATE; if (p.wall === s) break; } }
     // Up and down.
@@ -474,11 +484,11 @@ export class World {
       if (!sat) for (let tx = xa; tx <= xb; tx++) { const c = this.tile(tx, ty); if (SOLID.has(c)) { if (p.slam < 0 && (isPot(c) || c === "x")) { this.hit(tx, ty, p); broke = true; } else land = true; } else if (c === "=" && feet >= ty + 1 - 0.02) land = true; }
       if ((land || sat) && !broke) for (let tx = xa; tx <= xb; tx++) if (this.tile(tx, ty) === "c" && this.t - (this.crumbs.get(`${tx},${ty}`) ?? -99) > CRUMB_BACK) this.mark(`k${tx},${ty},${Math.round(this.t * 100)}`);
       if (land && !broke) { p.y = ty + 1; p.ground = true; } else if (broke) { p.slam = 0; p.vy = 11; }
-      p.lift = -1; if (!sat && !p.ground) for (let i = 0; i < this.lv.lifts.length; i++) { const l = this.lv.lifts[i], b = liftAt(l, this.t), a = liftAt(l, t0); if (p.x > b.x - HW + 0.05 && p.x < b.x + l.n + HW - 0.05 && p.y <= b.y + 0.03 && feet >= a.y - 0.12) { p.y = b.y; p.ground = true; p.lift = i; if (l.path) { const v = (b.x - a.x) / (this.t - t0 || dt); if (on !== i) p.vx -= v; ride = v; const s = this.rides[i]; if (this.t - s.t0 > rideSecs(l) + REST_END) this.mark(`j${Math.min(i, l.with ?? i)}@${s.n + 1}@${this.t.toFixed(2)}`); } break; } }
+      p.lift = -1; if (!sat && !p.ground) for (let i = 0; i < this.lv.lifts.length; i++) { const l = this.lv.lifts[i], b = liftAt(l, this.t), a = liftAt(l, t0); if (p.x > b.x - HW + 0.05 && p.x < b.x + l.n + HW - 0.05 && p.y <= b.y + 0.03 && feet >= a.y - 0.12) { p.y = b.y; p.ground = true; p.lift = i; if (l.hang) { const v = (b.x - a.x) / (this.t - t0 || dt); if (on !== i) p.vx -= v * 0.6; ride = v; } if (l.path) { const v = (b.x - a.x) / (this.t - t0 || dt); if (on !== i) p.vx -= v; ride = v; const s = this.rides[i]; if (this.t - s.t0 > rideSecs(l) + REST_END) this.mark(`j${Math.min(i, l.with ?? i)}@${s.n + 1}@${this.t.toFixed(2)}`); } break; } }
       if (!p.ground && !wasAir && p.slide && Math.abs(p.vx) > 9 && !this.under(p.x, p.y - 1)) { p.vy = 11; p.loft = true; this.say("ride", p.x, p.y, p.id); } // off the lip of a slide
       if (p.ground) { if (p.slam < 0) { this.say("slam", p.x, p.y, p.id); p.slam = 0; this.pound(p.x, p.y, false); p.slamT = this.t; if (this.p.length > 1) this.tell(p.id, "slam", -1, p.x, p.y); } else if (wasAir && vy0 < -7) this.say("land", p.x, p.y, p.id, -vy0); p.vy = 0; p.glide = false; }
     }
-    if (p.lift >= 0 && this.lv.lifts[p.lift].path) p.rode = ride;
+    if (p.lift >= 0 && (this.lv.lifts[p.lift].path || this.lv.lifts[p.lift].hang)) p.rode = ride;
     // One screen for everybody: you cannot run off and leave the others behind; whoever drops too far below all of them floats back up.
     if (this.tether && pal && !p.up) {
       const up = this.p.filter((q) => q !== p && !down(q)), dir = Math.sign(p.vx), far = dir > 0 ? Math.min(...up.map((q) => q.x)) : Math.max(...up.map((q) => q.x)), d = p.x - far;
@@ -486,7 +496,7 @@ export class World {
       if (!p.ground && up.every((q) => q.y - p.y > this.tether * 0.85 && (q.ground || q.swim || q.up))) { p.drift = true; p.vx = 0; p.vy = 6; if (p.carry) this.letGo(p, false); this.say("puff", p.x, p.y + 0.5, p.id); return; }
     }
     if (p.y < this.deep) return this.knock(p);
-    for (const h of this.lv.hots ?? []) if (p.x > h.x && p.x < h.x + h.w && p.y < h.y - 0.25 && p.y > h.y - 4) { this.say("burn", p.x, h.y, p.id); return this.knock(p); }
+    for (const h of this.lv.hots ?? []) if (p.x > h.x && p.x < h.x + h.w && p.y > h.y - 4) { const top = hotAt(h, this.t); if (p.y < top - 0.25 && !(h.sea && top < h.y + 0.05 && p.ground)) { this.say("burn", p.x, top, p.id); return this.knock(p); } }
     this.touch(p);
   }
   private hit(tx: number, ty: number, p?: Player) { const c = this.tile(tx, ty); if (p && c in POT) { const d = tx + 0.5 - p.x; this.mark(`v${tx},${ty},${Math.abs(d) < 0.08 ? p.face : d > 0 ? 1 : -1},${p.y > ty ? 1 : 0},${Math.round(this.t * 100)}`); } if (isPot(c) || c === "x") this.mark(`p${tx},${ty}`); }
