@@ -173,6 +173,7 @@ import DashboardStats from "@/components/star/DashboardStats";
 // Swipe home screens — Stats · Home · Training (v0.15 item 34).
 import MainBar from "@/components/star/MainBar";
 import { reportBlankScreen } from "@/lib/star/blankScreen";
+import SoundAsk from "@/components/star/SoundAsk";
 import { noteBroke, notePlaying, noteScreen } from "@/lib/star/problemReport";
 import SwipeBack from "@/components/star/SwipeBack";
 import SwipePages from "@/components/star/SwipePages";
@@ -4551,7 +4552,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "loan-brief") { setPhase("dashboard"); return null; }
 
   if (phase === "profile-setup" || !career) {
-    return <ProfileSetup onComplete={handleProfileComplete} onMainMenu={() => setTitleOpen(true)} />;
+    return <><ProfileSetup onComplete={handleProfileComplete} onMainMenu={() => setTitleOpen(true)} /><SoundAsk careers={listSaveSlots(scopeRef.current).filter((s) => !s.empty).length} /></>;
   }
 
   if (phase === "season-awards" && career?.lastSeasonAwardStats) {
