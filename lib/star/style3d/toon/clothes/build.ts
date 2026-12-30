@@ -310,10 +310,11 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     // showed its dark inside: black marks on the thigh. It is turned to face out like the cloth round it (taking it away left holes)
     if (gm.shape?.legs) for (let t = 0; t < o.ind.length; t += 3) {
       const [a, b, c] = [o.ind[t], o.ind[t + 1], o.ind[t + 2]];
-      if (o.lip[a] || o.lip[b] || o.lip[c]) continue;
+      if (o.lip[a] || o.lip[b] || o.lip[c] || Math.max(o.pos[a * 3 + 1], o.pos[b * 3 + 1], o.pos[c * 3 + 1]) > L("LeftUpLeg")[1] + 0.03) continue;   // (the legs only)
       const P = (i: number, q: number) => o.pos[i * 3 + q], u = [0, 1, 2].map((q) => P(b, q) - P(a, q)), v = [0, 1, 2].map((q) => P(c, q) - P(a, q)), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       if (n.reduce((d, x, q) => d + x * (o.nor[a * 3 + q] + o.nor[b * 3 + q] + o.nor[c * 3 + q]), 0) < 0) { o.ind[t + 1] = c; o.ind[t + 2] = b; }
     }
+    if (gm.tie) o.addTie(gm.tie);
     const geo = o.geometry(T, false);
     stats[`${gm.name}Tris`] = geo.index!.count / 3;
     geos.push(geo);
