@@ -161,7 +161,7 @@ import {
 import { goldenTrailAt, mirrorTrail, isGolden, goldTrailPoints, type GoldenTrail } from "@/lib/star/goldenTrail";
 import { createFaceImageCache, fallbackFaceFor } from "@/lib/star/faceImageCache";
 import { airborneOn, strikeMotion, applyAirborne, type StrikeContact } from "@/lib/star/airborneChance";
-import { testBallPath } from "@/lib/star/style3d/ballTypes";
+import { ballOf, BALL_COLUMN, leadWithBall } from "@/lib/star/style3d/ballTypes";
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
@@ -1652,6 +1652,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * cross, from the crosser to where you meet it, on one clock. t = 0 when the
    * cross is struck; it arrives at D. After a build-up it is the build-up's own cross.
    */
+  const airBallRng = useRef<(() => number) | null>(null);
   const airLabRef = useRef<{ sc: Scenario; path: CrossPath; t: number; done: boolean } | null>(null);
   /** Where you are DRAWN during a header or volley (off your own spot, to meet the ball). */
   const airYouRef = useRef<{ sc: Scenario; x: number; y: number } | null>(null);
@@ -6825,8 +6826,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       return lead.t < c.t0 ? null : { at: lead.lead.ballAt(lead.t), t: lead.t - c.t0, D: c.D };
     }
     let L = airLabRef.current;
-    if (!L || L.sc !== sc) { const tp = testBallPath(sc.kind, sc.ball), m = sc.teammates[0]; if (tp && m) { const a = tp.at(0); m.x = a.x; m.y = Math.max(0.6, a.y - 0.3); } } // (the test page's ball: its man stands where it comes from)
-    if (!L || L.sc !== sc) L = airLabRef.current = { sc, path: testBallPath(sc.kind, sc.ball) ?? airPathFor(sc), t: -AIR_LAB_PRE_S, done: false };
+    if (!L || L.sc !== sc) L = airLabRef.current = { sc, path: airPathFor(sc), t: -AIR_LAB_PRE_S, done: false };
     return L.done ? null : { at: airBallAt(L.path, L.t), t: L.t, D: L.path.durS };
   };
   /** Before the cross is struck when no build-up played: a moment to see who has it. */
@@ -6848,7 +6848,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const at = (p: { x: number; y: number }, z = 0) => see3d?.(p.x, p.y, z) ?? flat(p, z);
     const s0 = at(spot), s1 = at({ x: spot.x + 1, y: spot.y });
     return {
-      t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current,
+      t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current, ground: !!ballOf(sc) && meetZ === 0,
       ball: at(lab.at, lab.at.z), ballGround: at(lab.at),
       meet: at(spot, meetZ), meetPitch: { x: spot.x, y: spot.y },
       postL: at({ x: CX - GOAL_W / 2, y: 0 }), postR: at({ x: CX + GOAL_W / 2, y: 0 }),
@@ -6989,6 +6989,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     };
     try { lead = build(sc, moment ?? opening); } catch (e) { console.error("Lead-in could not be built (the chance plays as normal)", e); }
     if (!lead || !(lead.durS > 0)) return;
+    lead = leadWithBall(lead, sc, leadInEntities(sc).map((e) => e.key)); // the last pass is the ball this chance has (ballTypes.ts)
     runOnRef.current = null;
     liveRef.current = null;
     leadJoinersRef.current = new Set();
@@ -10396,6 +10397,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         memory: pictureMemory("game"),
         selection: chanceMemoryRef.current,
         formation: formationShapeFor(),
+        // Which ball comes to you for a header or a first-time hit, by your division (its own seeded draw).
+        airBall: {
+          column: BALL_COLUMN[dribbleLevelFor(careerRef.current ? divisionOf(careerRef.current) : undefined, fixture?.competition)],
+          u: (airBallRng.current ??= mulberry32((seed ^ 0x8ba11) >>> 0))(),
+        },
       });
       scenarioRef.current = made.sc;
       // v0.26: the match leans away from serving this kind straight back.

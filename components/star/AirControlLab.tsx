@@ -27,6 +27,8 @@ export interface AirLabFrame {
   /** Seconds since the cross was struck; it reaches you at D. */
   t: number; D: number;
   kind: AirKind; aerial: number; seed: number;
+  /** It comes along the grass: a shot, not a volley. */
+  ground?: boolean;
   /** The ball on the glass (client px, its height drawn), its shadow, and the spot you meet it. */
   ball: P; ballGround: P; meet: P; meetPitch: P;
   postL: P; postR: P; pxPerM: number;
@@ -185,7 +187,7 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
       {f && (
         <div className={`pointer-events-none absolute left-4 right-4 ${mode === "beat" ? "bottom-[92px]" : "bottom-4"} rounded-xl px-3 py-2 text-center text-white`}
           style={{ background: "rgba(5,16,12,.86)", boxShadow: "inset 0 0 0 1.5px rgba(253,224,71,.9)" }}>
-          <div className="text-[15px] font-black uppercase leading-tight tracking-wide text-amber-300">{f.kind === "header" ? "Header" : "Volley"}</div>
+          <div className="text-[15px] font-black uppercase leading-tight tracking-wide text-amber-300">{f.kind === "header" ? "Header" : f.ground ? "Shot" : "Volley"}</div>
           <div className="text-[14px] font-bold leading-tight">{info.how}</div>
         </div>
       )}

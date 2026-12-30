@@ -25,6 +25,8 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const leve
           const bf = fr(Math.hypot(q.x - v.pos[0], q.y - v.pos[2]), q.z + 0.15);
           ok(bf > 0.1 && bf < 0.8, id + `: the ball is in the picture, top to bottom (${bf.toFixed(2)})`);
           ok(0.5 + (0.5 * Math.tan(pi)) / hv < 0.52, id + ": stands and sky never take more than half");
+          // (30 Dec 2026, Harry: "there's too much crowd in alot of these shots": the foot of the boards, 4 m off the pitch, along the middle of the picture)
+          { const yw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), dx = Math.sin(yw), dy = -Math.cos(yw), away = Math.min(dx > 0 ? (72 - v.pos[0]) / dx : (-4 - v.pos[0]) / Math.min(-1e-9, dx), dy > 0 ? (108.6 - v.pos[2]) / dy : (-3.6 - v.pos[2]) / Math.min(-1e-9, dy)); if (t >= 0 && q.z < 1.1) ok(fr(away, 0) < 0.26, id + `: stands and boards are at most a quarter while the ball is low (${fr(away, 0).toFixed(2)})`); }
           if (Math.abs(t - p.durS) < DT / 2) { ok(0.5 + (0.5 * Math.tan(pi)) / hv < 0.35, id + ": as you hit it, the grass starts a third of the way down at most"); ok(fr(v.pos[2], 2.44) > 0.04, id + ": the bar is in as you hit it"); }
         }
         ok(Math.hypot(v.pos[0] - q.x, v.pos[2] - q.y) > 1.2, id + ": the ball never goes through you");
