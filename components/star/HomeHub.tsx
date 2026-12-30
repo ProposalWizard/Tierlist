@@ -272,7 +272,7 @@ function NeedsChip({ need, more, onClick }: NonNullable<Props["needs"]>) {
           onClick={onClick}
           data-needs-chip={need.id}
           aria-label={`Needs you: ${need.label}${need.count ? ` (${need.count})` : ""}`}
-          className={`kib-press flex h-[30px] items-center gap-1.5 rounded-[4px] pl-1.5 pr-2.5 text-[12px] font-black leading-none ${urgent ? "bg-amber-400 text-gray-950" : "bg-gray-950/80 text-white"}`}
+          className={`kib-press ${need.id === "season-end" ? "kib-gold-pulse" : ""} flex h-[30px] items-center gap-1.5 rounded-[4px] pl-1.5 pr-2.5 text-[12px] font-black leading-none ${urgent ? "bg-amber-400 text-gray-950" : "bg-gray-950/80 text-white"}`}
           style={{ boxShadow: urgent ? "inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px -4px rgba(0,0,0,.8)" : "inset 0 0 0 1px rgba(251,191,36,.6), 0 4px 12px -4px rgba(0,0,0,.8)" }}
         >
           <span className="text-[14px] leading-none">{need.icon}</span>
