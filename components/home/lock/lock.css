@@ -296,6 +296,9 @@ body:has(.lk) { background: #07090d; }
 .kk-miss [data-go-again] { width: 100%; max-width: 320px; min-height: 60px; border: 0; border-radius: 12px; background: #f6c945; color: #1a1300; font: inherit; font-size: 20px; font-weight: 900; cursor: pointer; }
 .kk-miss .kk-skip { font-size: 16px; }
 .kk-game { position: fixed; inset: 0; z-index: 120; color: #fff; }
+/* A computer or a phone on its side: the 3D match fills the window, so Stop stays over it and the title goes to the top right, clear of the match's own words. */
+.kk-game:has([data-match-stage]) [data-mode-strip] { position: relative; z-index: 45; align-self: flex-start; }
+.kk-game:has([data-match-stage]) [data-mode-hud] { position: absolute !important; top: 0; right: 0; padding: 10px 12px !important; }
 .kk-load { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: #071226; font-size: 20px; font-weight: 800; }
 /* The floodlights come on in three thumps. */
 @keyframes kk-lights { 0%, 16% { filter: brightness(.08); } 18% { filter: brightness(.5); } 24%, 40% { filter: brightness(.3); } 42% { filter: brightness(.8); } 50%, 64% { filter: brightness(.58); } 67% { filter: brightness(1.35); } 100% { filter: none; } }
