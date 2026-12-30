@@ -129,7 +129,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   // Harry, 25 Dec 2026: on the site for the team only (home page, Team only row) until he opens them.
   P("/unsaveable", "Unsaveable", "The daily rare-answer game: name a player who fits both labels, the rarer the better goal", "site", "site", "Harry", "live", "browser", "team"),
   // Mikey, 25 Dec 2026: its own game, separate from the Golden Ball career. Team only until he opens it.
-  P("/pro-career", "Pro Career", "The whole match played as one man: eight clubs to beat, lessons and a daily challenge", "site", "site", "Mikey", "live", "browser", "team"),
+  P("/pro-career", "Pro Career", "One player, one career: a trial, a story, and every match played as one man", "site", "site", "Mikey", "live", "browser", "team"),
   P("/read-the-game", "Read the Game", "The daily football IQ test: five different rounds a day, at least three from real matches", "site", "site", "Harry", "live", "browser", "team"),
   P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden, a school playground and a rainy street, 34 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Mo and Barry", "Two-player run-and-jump game, online with a friend: two worlds, a map you walk, voice chat", "site", "site", "Leo", "live", "browser", "team"),

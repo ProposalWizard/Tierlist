@@ -25,7 +25,7 @@ import type { Cam } from "./camera";
 export interface Kit { shirt: string; trim: string; shorts?: string; socks?: string }
 export interface ViewLook { kits: [Kit, Kit]; keepers: [Kit, Kit]; tod: TimeOfDay; rain: number; quality?: Quality3d }
 /** What the picture needs to know: the match itself, or one frame of a replay. */
-export interface Seen { men: Man[]; ball: Ball; owner: number }
+export interface Seen { /** Somebody else is playing one of them. */ pal?: { you: number }; men: Man[]; ball: Ball; owner: number }
 export interface Marks {
   /** Dots along the way your shot will go. */
   path: { x: number; y: number; z: number }[]; pathColor: string;
@@ -141,7 +141,7 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
     const p: Person3D = makePerson3d(T, SK, menG, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: false, who: who(m), you: m.you, ...(m.you ? {} : { toonBody: m.build > 1.07 ? "c2" as const : m.tall > 1.85 ? "c3" as const : "c1" as const }) });
     const kit = m.keeper ? look.keepers[m.team] : look.kits[m.team]; let tex = nums.get(m.num); if (!tex) { tex = numberTexture(T, m.num); nums.set(m.num, tex); }
     const me = m.you ? toonYou() : null;
-    dressPerson3d(T, p, { skin: me?.skin ?? toonSkinFor(who(m)), hair: me?.hair ?? toonHairFor(who(m)), kit, number: tex, name: m.you ? m.name : null, face: null });
+    dressPerson3d(T, p, { skin: me?.skin ?? toonSkinFor(who(m)), hair: me?.hair ?? toonHairFor(who(m)), kit, number: tex, name: m.you || first.pal?.you === m.id ? m.name : null, face: null });
     relaxHands(T, p); addClips(T, p, small);
     // real sizes, the same all match: big centre-backs look big
     const sy = m.tall / 1.83, sx = 1.08 * (0.55 + 0.45 * m.build); p.root.scale.set(sx, sy, sx); p.root.rotation.order = "YXZ"; root.add(p.root);
