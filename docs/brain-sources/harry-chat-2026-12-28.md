@@ -22,3 +22,7 @@ Page answers unless marked. His words are in quotes.
 - 30 Dec, D1: pick "Load career". D7: "what is a broken save? in what case would you need to have a broken save have the save copied?" (answered on the card). C1, D4, D6, D8 to D12: "Keep it".
 - 30 Dec, chat: "read feedback as it comes in and start making changes".
 - 30 Dec, chat: "All of D needs to match the new ui decided in C".
+- 30 Dec, E1: pick "You"; note: "You , but the animation has to match the opening screen or use your current players model (also has to match where you are in your career.)".
+- 30 Dec, E2: "come back to main menu look once weve changed some things about the game with the story mode as well. bits at the bottom shouldnt take up 2 lines. mock up some new designs". E3: "Keep it".
+- 30 Dec, E4: "Update to new settings that we did in C".
+- 30 Dec, E5: "This dead 2d golden ball has to go, the whole hall of fame could look way better - need options".

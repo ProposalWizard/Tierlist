@@ -1985,8 +1985,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Three new menus to pick from",
-"text": "You said the home screen is poor and you like it changing with each career. All three change with your club, your name, your number and how far you have got. Play the videos to see the whole journey. They are on a test page, so the game still has the old menu."
+"state": "You picked You. Being built",
+"text": "It is being made again with your real 3D player instead of the painted man. The videos below are the version you picked from."
 },
 "again": null,
 "choices": {
@@ -2050,6 +2050,18 @@
 "t": "They are on a test page. Pick one and it goes in the game."
 }
 ]
+},
+{
+"at": "2026-12-30T18:27:48.317Z",
+"from": "note",
+"pick": "You",
+"said": "You , but the animation has to match the opening screen or use your current players model (also has to match where you are in your career.)",
+"did": [
+{
+"ok": 0,
+"t": "Being built: your own 3D player from behind, moving, in the place that fits your career, following on from the opening."
+}
+]
 }
 ],
 "pack": "p04"
@@ -2090,7 +2102,29 @@
 "seen": true
 },
 "clip": null,
-"rounds": [],
+"reply": {
+"state": "New designs being made",
+"text": "Three designs are coming to this card. The full menu look waits until after the story mode changes, as you said."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:29:42.922Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "come back to main menu look once weve changed some things about the game with the story mode as well. bits at the bottom shouldnt take up 2 lines. mock up some new designs",
+"did": [
+{
+"ok": 0,
+"t": "Being made: three new menu designs, each with one line at the bottom."
+},
+{
+"ok": 1,
+"t": "Written down: come back to the menu look after the story mode changes."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2134,7 +2168,20 @@
 },
 "clip": "clips/E3.mp4",
 "clipNote": "Three saves full: tap Replace, then Sure?, and a new career starts",
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:30:09.102Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2178,11 +2225,24 @@
 "clip": "clips/E4.mp4",
 "clipNote": "Match now holds After you pass; the test switches are gone",
 "reply": {
-"state": "Part of the new Settings",
-"text": "Players no longer see the team's test switches in the new Settings. They move to a Team tools page that only we see. Pick the look on card C4."
+"state": "Being changed",
+"text": "The main menu's Settings becomes the new one you picked on C4."
 },
 "again": null,
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:30:52.470Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "Update to new settings that we did in C",
+"did": [
+{
+"ok": 0,
+"t": "Being done: Settings on the main menu becomes the new Settings from C4."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2224,7 +2284,25 @@
 },
 "clip": "clips/E5.mp4",
 "clipNote": "Hall of Fame with nobody in it yet: one golden display",
-"rounds": [],
+"reply": {
+"state": "Options being made",
+"text": "Three new Halls of Fame are coming to this card."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:31:35.546Z",
+"from": "note",
+"pick": "Change it",
+"said": "This dead 2d golden ball has to go, the whole hall of fame could look way better - need options",
+"did": [
+{
+"ok": 0,
+"t": "Being made: three new Halls of Fame to choose from, with no flat 2D ball."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
