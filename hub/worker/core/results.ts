@@ -12,7 +12,7 @@ import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
 import { fillAges, keepReading, typedNumbers } from "./readings";
 import { allCards } from "./cards";
 import { each, posterOf, postViews, SHOWN, urlOf } from "./views";
-import { addDays } from "../../shared/time";
+import { addDays, dayOf } from "../../shared/time";
 import { choicesOf } from "./settings";
 import { clean, tidyTags } from "../../shared/words";
 import { knownSwipe, lookSoon } from "./swipes";
@@ -75,6 +75,16 @@ const calm = (c: Ctx, p: T.Published) => { const age = c.now - p.at; return p.nu
 /** Meta and TikTok sign the links of their pictures anew every time they are asked, and the end stands in them. The one in here will do until its last two days. */
 const lasts = (link: string | null, now: number) => { const m = /[?&](?:oe=([0-9a-f]{8})|x-expires=(\d{10}))\b/i.exec(link ?? ""); return !!m && (m[1] ? parseInt(m[1], 16) : Number(m[2])) * 1000 - now > 2 * DAY; };
 /** Writes down what a reading says about a post, in one go. `said`: what it says besides the numbers. */
+/** A day of thumbnail views and clicks at a time. The totals only count for a post that went out since the first day we have: for an older one they would be a part, shown as the whole. */
+type Reach = { since: string; days: Record<string, [number, number]> };
+function addReach(c: Ctx, p: T.Published, got: Reach) {
+  const row = c.db.all<{ data: string }>("SELECT data FROM details WHERE publishedId=? AND kind='reach'", p.id)[0], old = row ? (JSON.parse(row.data) as Reach) : null;
+  const all: Reach = { since: old && old.since < got.since ? old.since : got.since, days: { ...old?.days, ...got.days } };
+  c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,'reach',?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, c.now, JSON.stringify(all));
+  if (dayOf(p.at, "America/Los_Angeles") < all.since) return;
+  const rows = Object.values(all.days), impressions = rows.reduce((s, [n]) => s + n, 0), clicks = rows.reduce((s, [n, r]) => s + n * r, 0);
+  saveNumbers(c, p, { impressions, clickRate: impressions ? clicks / impressions : null });
+}
 function saveNumbers(c: Ctx, p: T.Published, n: Partial<T.Numbers>, said: Partial<T.Published> = {}) {
   const set = Object.fromEntries(Object.entries(n).filter(([, v]) => v != null).map(([k, v]) => [k, ["avgPct", "avgSeconds", "minutes", "clickRate", "skipRate"].includes(k) ? v : Math.round(v as number)])) as Partial<T.Numbers>;
   const news = Object.keys(set).length > 0 && !(calm(c, p) && Object.entries(set).every(([k, v]) => p[k as keyof T.Numbers] === v));
@@ -98,7 +108,7 @@ function hits(c: Ctx, accountId: string) {
 
 export const resultRules = {
   /** Everything a platform told us, saved in one go. Posts the hub did not make are added too. */
-  "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
+  "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries", "reach"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
     const acc = c.t.accounts.get(a.accountId); if (!acc) return { found: 0 }; let found = 0, other = false, known = false;
     const by = (ids: string[]) => { for (const id of ids) { const p = c.t.published.first("accountId=? AND externalId=?", acc.id, id); if (p) return p; } return null; };
     // Only a post nobody knew is looked for among the videos.
@@ -119,7 +129,7 @@ export const resultRules = {
     }
     for (const id of a.gone ?? []) { const p = by([id]); if (p && !p.goneAt) { c.t.published.patch(p.id, { goneAt: c.now }); other = true; known ||= !!p.videoId; } }
     for (const d of a.days ?? []) c.db.run("INSERT INTO days (accountId,day,followers,views,reach,minutes) VALUES (?,?,?,?,?,?) ON CONFLICT(accountId,day) DO UPDATE SET followers=coalesce(excluded.followers,followers), views=coalesce(excluded.views,views), reach=coalesce(excluded.reach,reach), minutes=coalesce(excluded.minutes,minutes) WHERE excluded.followers<>coalesce(followers,-1) OR excluded.views<>coalesce(views,-1) OR excluded.reach<>coalesce(reach,-1) OR excluded.minutes<>coalesce(minutes,-1)", acc.id, d.day, d.followers ?? null, d.views ?? null, d.reach ?? null, d.minutes ?? null);
-    for (const d of a.details ?? []) { const p = by([d.externalId]); if (p) c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,?,?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, d.kind, c.now, JSON.stringify(d.data)); }
+    for (const d of a.details ?? []) { const p = by([d.externalId]); if (p && d.kind === "reach") addReach(c, p, d.data as Reach); else if (p) c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,?,?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, d.kind, c.now, JSON.stringify(d.data)); }
     for (const g of a.comments ?? []) { const p = by([g.externalId]); if (p) for (const m of g.list) c.db.run("INSERT INTO comments (id,publishedId,externalId,author,text,likes,at,replies,replied) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(publishedId,externalId) DO UPDATE SET text=excluded.text, likes=excluded.likes, replies=excluded.replies, replied=max(replied,excluded.replied) WHERE text<>excluded.text OR likes<>excluded.likes OR replies<>excluded.replies OR replied<excluded.replied", newId("o"), p.id, m.externalId, m.author, m.text, m.likes, m.at, m.replies, m.replied ? 1 : 0); }
     const about = Object.entries(a.profile ?? {}).filter(([k, v]) => v && v !== acc[k as "handle"] && !(k === "pictureUrl" && lasts(acc.pictureUrl, c.now))); for (const [k, v] of about) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v, acc.id);
     if (a.done) c.db.run("UPDATE accounts SET syncedAt=?, syncNote=? WHERE id=?", c.now, a.note ?? null, acc.id);
