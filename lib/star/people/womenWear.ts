@@ -85,11 +85,11 @@ function scarfOn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buff
   const sheet = (rows: number[][], round: boolean) => { for (let a = 0; a + 1 < rows.length; a++) for (let b = 0; b + (round ? 0 : 1) < rows[a].length; b++) { const c = (b + 1) % rows[a].length; ind.push(rows[a][b], rows[a + 1][b], rows[a][c], rows[a][c], rows[a + 1][b], rows[a + 1][c]); } };
   // the loop: a soft oval roll, a little lower and fuller at the throat
   const M = 12, loop: number[][] = [];
-  let run = 0; const mid = Array.from({ length: NB }, (_, b) => { const t = ang(b), f = Math.max(0, Math.cos(t)), rr = R[b] + 0.006 * k; return [C[0] + Math.sin(t) * rr, Y[b] + (0.012 - 0.016 * f * f) * k, C[2] + Math.cos(t) * rr]; });
+  let run = 0; const mid = Array.from({ length: NB }, (_, b) => { const t = ang(b), f = Math.max(0, Math.cos(t)), rr = R[b] + 0.004 * k; return [C[0] + Math.sin(t) * rr, Y[b] + (0.012 - 0.016 * f * f) * k, C[2] + Math.cos(t) * rr]; });
   for (let b0 = 0; b0 <= NB; b0++) {
     const b = b0 % NB, t = ang(b), f = Math.max(0, Math.cos(t)), c = mid[b], skin = on([c[0], c[1] - 0.02 * k, c[2]], 0).skin, tw = 0.45 + 0.12 * Math.sin(3 * t), row: number[] = [];
     if (b0) { const q = mid[b0 - 1]; run += Math.hypot(c[0] - q[0], c[1] - q[1], c[2] - q[2]); }
-    for (let m = 0; m < M; m++) { const a = (m / M) * 2 * Math.PI, o = (0.019 + 0.005 * f) * k * Math.cos(a), u = (0.029 + 0.003 * f) * k * Math.sin(a), oo = o * Math.cos(tw) - u * Math.sin(tw) * 0.6 + 0.008 * k, uu = o * Math.sin(tw) + u * Math.cos(tw); row.push(put([c[0] + Math.sin(t) * oo, c[1] + uu, c[2] + Math.cos(t) * oo], skin, run, 1)); }
+    for (let m = 0; m < M; m++) { const a = (m / M) * 2 * Math.PI, o = (0.012 + 0.004 * f) * k * Math.cos(a), u = (0.02 + 0.004 * f) * k * Math.sin(a), oo = o * Math.cos(tw) - u * Math.sin(tw) * 0.6 + 0.006 * k, uu = o * Math.sin(tw) + u * Math.cos(tw); row.push(put([c[0] + Math.sin(t) * oo, c[1] + uu, c[2] + Math.cos(t) * oo], skin, run, 1)); }
     loop.push(row);
   }
   sheet(loop, true);

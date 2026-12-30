@@ -241,7 +241,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       (out, i) => out.band.push(fN[i], fS[i], fH[i], fL[i]),
       (out, a, b, t) => out.band.push(fN[a] + (fN[b] - fN[a]) * t, fS[a] + (fS[b] - fS[a]) * t, fH[a] + (fH[b] - fH[a]) * t, fL[a] + (fL[b] - fL[a]) * t));
     // average the normals over welded points (no cracks where the file's UV seams split a vertex)
-    o.smoothNormals();
+    o.smoothNormals(); o.oneSkin();
     o.relax(gm.relax?.[0] ?? 3, 0.5, gm.relax?.[1] ?? 6);
     // A SLEEVE FALLS AS A SLEEVE (round 3, Harry: the suit sleeves showed his biceps): the arm's surface under the
     // sleeve smoothed (points only ever move outwards, so it never goes into the arm; still skinned to the same
@@ -556,6 +556,28 @@ class Out {
       this.nor[i * 3] = q[0] / l; this.nor[i * 3 + 1] = q[1] / l; this.nor[i * 3 + 2] = q[2] / l;
     }
   }
+  /** Points of one place move with one set of bones (split by the file's picture seams they had two, and the seam opened in a row of pale dots as an arm moved). */
+  oneSkin() {
+    const first = new Map<string, number>();
+    for (let i = 0; i < this.n; i++) { const f = first.get(this.wid[i]); if (f === undefined) { first.set(this.wid[i], i); continue; } for (let q = 0; q < 4; q++) { this.si[i * 4 + q] = this.si[f * 4 + q]; this.sw[i * 4 + q] = this.sw[f * 4 + q]; } }
+  }
+  /** A sleeve's end moves as one ring (its points followed the arm, the shoulder and the chest by turns: the ring came apart behind the arm into two edges). */
+  cuffs(ring: [number, number][]) {
+    for (const side of [1, -1]) {
+      const at = new Set<number>(); for (const e of ring) for (const v of e) if (Math.abs(this.band[v * 4 + 1]) < 0.004 && Math.sign(this.pos[v * 3]) === side) at.add(v);
+      if (at.size < 8) continue;
+      const m = new Map<number, number>(); at.forEach((v) => { for (let q = 0; q < 4; q++) { const w = this.sw[v * 4 + q]; if (w) m.set(this.si[v * 4 + q], (m.get(this.si[v * 4 + q]) ?? 0) + w); } });
+      const top = Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 2), t = top.reduce((a, [, w]) => a + w, 0) || 1, P = Array.from(at, (v) => [this.pos[v * 3], this.pos[v * 3 + 1], this.pos[v * 3 + 2]]);
+      for (let i = 0; i < this.n0; i++) {
+        if (Math.sign(this.pos[i * 3]) !== side || this.band[i * 4 + 1] < -0.12) continue;
+        let d = 9; for (const q of P) d = Math.min(d, Math.hypot(q[0] - this.pos[i * 3], q[1] - this.pos[i * 3 + 1], q[2] - this.pos[i * 3 + 2]));
+        const k = 1 - ss(0.012, 0.075, d); if (k <= 0) continue;
+        const w = new Map<number, number>(); for (let q = 0; q < 4; q++) { const v = this.sw[i * 4 + q]; if (v) w.set(this.si[i * 4 + q], (w.get(this.si[i * 4 + q]) ?? 0) + v * (1 - k)); } for (const [b, v] of top) w.set(b, (w.get(b) ?? 0) + (v / t) * k);
+        const best = Array.from(w).sort((a, b) => b[1] - a[1]).slice(0, 4), S = best.reduce((a, [, v]) => a + v, 0) || 1;
+        for (let q = 0; q < 4; q++) { this.si[i * 4 + q] = best[q]?.[0] ?? 0; this.sw[i * 4 + q] = (best[q]?.[1] ?? 0) / S; }
+      }
+    }
+  }
   smoothNormals() {
     const acc = new Map<string, number[]>();
     for (let i = 0; i < this.n; i++) { const a = acc.get(this.wid[i]) ?? [0, 0, 0]; a[0] += this.nor[i * 3]; a[1] += this.nor[i * 3 + 1]; a[2] += this.nor[i * 3 + 2]; acc.set(this.wid[i], a); }
@@ -589,6 +611,7 @@ class Out {
       const was = new Map(Array.from(at, ([k, v]) => [k, v.slice()]));
       for (let it = 0; it < 10; it++) { const nx = new Map<string, number[]>(); at.forEach((p0, k) => { const nb = Array.from(ad.get(k)!); if (nb.length !== 2) { nx.set(k, p0); return; } const A = at.get(nb[0])!, B = at.get(nb[1])!; nx.set(k, p0.map((v, q) => v * 0.5 + (A[q] + B[q]) * 0.25)); }); nx.forEach((v, k) => at.set(k, v)); }
       for (let i = 0; i < n0; i++) { const q = at.get(this.wid[i]); if (!q) continue; const w = was.get(this.wid[i])!; if (Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) < 0.02) for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += q[k] - w[k]; } }
+    this.cuffs(ring);
     const neckEdge = ring.filter(([a, b]) => Math.abs(this.band[a * 4]) < 0.004 && Math.abs(this.band[b * 4]) < 0.004);
     // A TRIM IS AS WIDE AS IT SAYS (30 Dec 2026): how far each point is from the finished edge, measured, not taken from the formula the edge
     // was cut with (the edge has been smoothed since, and the formula runs unevenly over a shoulder or a bust: ragged white bands)
@@ -620,7 +643,7 @@ class Out {
     const inner = new Map<number, number>();
     for (const [a, b] of ring) {
       for (const v of [a, b]) if (!inner.has(v)) {
-        const d = this.dup(v), len = (v < n0 ? offs[v] : off) + lip, w = [0, 1, 2].map((k) => -this.nor[v * 3 + k] * len), e = offEdge.get(this.wid[v]);
+        const d = this.dup(v), len = (v < n0 ? offs[v] : off) + lip + 0.003, w = [0, 1, 2].map((k) => -this.nor[v * 3 + k] * len), e = offEdge.get(this.wid[v]);
         if (e) { const over = w[0] * e[0] + w[1] * e[1] + w[2] * e[2] + 0.0015; if (over > 0) for (let k = 0; k < 3; k++) w[k] -= e[k] * over; }
         for (let k = 0; k < 3; k++) this.pos[d * 3 + k] += w[k];
         this.lip[d] = 1; this.lip[v] = Math.max(this.lip[v], 0.5);

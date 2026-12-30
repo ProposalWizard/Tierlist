@@ -365,6 +365,7 @@ const TOON_BODY = `
   // The mask is a small picture: at the cuff it fades from cloth to skin over some centimetres, in steps, and what was still half cloth took the
   // white trim. On the arm the sleeve ends at its own measured length, straight round the arm; everywhere else the mask's half-way line is the edge.
   float tnMade = 0.0, tnNeckF = -1.0, tnSlv = 0.0;
+#ifndef TN_WORN   // (a body with clothes on, clothes/index.ts: his painted shirt is switched off, nothing here may paint it back)
   if (uSuit < 0.5 && r.y < uFaceF.x - 0.02 + (0.06 * step(r.z, uNeck.z + 0.03) + 0.022 * step(uNeck.z + 0.03, r.z) * step(r.z, uNeck.z + 0.07)) * step(0.001, uNeckY.x)) {
     vec3 eS = r.x > 0.0 ? uShL : uShR, eE = r.x > 0.0 ? uElL : uElR;
     float eT = p3SegT(r, eS, eE), eD = p3SegD(r, eS, eE, 0.0, 1.0), was = kit;
@@ -392,6 +393,7 @@ const TOON_BODY = `
     if (tnNeckF > 0.0 && tnNeckF < 0.006) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
     c = mix(c, uSkinAvg, skin * max(clamp(-tnMade * 3.0, 0.0, 1.0), eArm * (1.0 - smoothstep(TN_CUFF + 0.04, TN_CUFF + 0.16, eT))));
   }
+#endif
   float lum = max(c.r, max(c.g, c.b));
   float shade = clamp(pow(max(c.g, 1e-4), 1.0 / 2.2) / 0.7, 0.25, 1.4);
   float head = smoothstep(uFaceF.x - 0.045, uFaceF.x - 0.025, r.y);
