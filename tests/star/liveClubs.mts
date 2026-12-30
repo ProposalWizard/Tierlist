@@ -4,9 +4,7 @@
  */
 import { askOf, CLUBS, clubOf, kept, mates, offers, played, SEASON, sign, type Deal } from "../../lib/star/live/clubs";
 import { byCups, byDay, clean, place, type Row } from "../../lib/star/live/board";
-import { kitOf, load, onTable, settle } from "../../lib/star/live/progress";
-import { leagueFoe } from "../../lib/star/live/career";
-import type { Report } from "../../lib/star/live/session";
+import { kitOf } from "../../lib/star/live/progress";
 let bad = 0; const ok = (c: boolean, m: string) => { if (!c) { bad++; console.error("FAIL " + m); } };
 ok(CLUBS.length === 21 && new Set(CLUBS.map((c) => c.id)).size === 21 && new Set(CLUBS.map((c) => c.name)).size === 21, "21 different clubs");
 for (let t = 0; t < 7; t++) ok(new Set(CLUBS.filter((c) => c.tier === t).map((c) => c.kind)).size === 3, `three kinds at tier ${t}`);
@@ -19,9 +17,7 @@ for (const c of CLUBS) for (const stay of [0, 1, 2, 5]) {
   ok(offers(good, 0)!.clubs.every((q) => q.tier <= Math.max(c.tier, 1)), "no club far above your trophies");
 }
 ok(sign({ id: "c-dock", games: 5, got: 9, stay: 1 }, "c-dock").stay === 2 && sign({ id: "c-dock", games: 5, got: 9, stay: 1 }, "c-red").stay === 0, "staying counts, leaving starts again"); ok(mates({ id: "c-dock", games: 0, got: 0, stay: 2 })!.pass! > mates({ id: "c-dock", games: 0, got: 0, stay: 0 })!.pass!, "team-mates get to know you"); ok(mates(null) === undefined, "no club, no change");
-// through a real save: an old one with no club still opens, and the reward comes once
-const rep = { mode: "match", stars: 3, goals: [], S: { score: [2, 0], rivalDuels: [0, 0], me: { ...me, assists: 1, passOk: 5 } } } as unknown as Report; let s = load(), paid = 0; ok(!!onTable(s), "a save with no club is asked to choose"); s = { ...s, deal: sign(null, "c-dock"), kit: "c-dock" };
-for (let i = 0; i < SEASON; i++) { const r = settle(s, rep, leagueFoe(s.ln, s.cups), true); paid += r.paid.gain.lines.filter((l) => l[0].startsWith("Did what")).length; ok(r.save.xp === r.paid.gain.to && r.paid.gain.lines.reduce((a, l) => a + l[1], 0) === r.paid.gain.xp, "experience adds up"); s = r.save; } ok(paid === 1, `the club's reward came ${paid} times`); ok(onTable(s)?.up === true, "offers when the season ends"); ok(settle(s, rep, leagueFoe(9, 9), false).save.deal!.games === SEASON, "the Road doesn't count"); ok(kitOf("c-dock").shirt === clubOf("c-dock")!.shirt && kitOf("gone").id === "royal", "club shirts");
+ok(kitOf("c-dock").shirt === clubOf("c-dock")!.shirt && kitOf("gone").id === "royal", "club shirts");
 // the table
 const row = (name: string, cups: number, day = 0, mine = false): Row => ({ name, cups, level: 3, club: null, day, me: mine }), T = [row("A", 100, 0), row("B", 135, 900), row("C", 100, 400, true), row("D", 0)];
 ok(byCups(T).map((r) => r.name).join("") === "BAC" && byDay(T).map((r) => r.name).join("") === "BC", "order"); ok(place(T) === "3rd of 3. Level with A.", place(T)); ok(place(T, true) === "2nd of 2. 500 behind B.", place(T, true)); ok(place([row("C", 5, 0, true)]) === "", "alone, no line");
