@@ -2287,7 +2287,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     : null;
   // Chances two and three of that first match teach one more thing each (25 Dec 2026, COACH_LINES),
   // unless a header's line or a new move's own line is due. Display only.
-  const coachLines = coachFirstChance ? COACH_LINES[0]
+  const coachLines = carryTest() ? undefined : coachFirstChance ? COACH_LINES[0]
     : isStoryCareer && (career?.careerStats?.appearances ?? 0) === 0 && !coachFirstHeader && !firstUse && !runLive
       && !(scenarioRef.current && isAirKind(scenarioRef.current.kind)) ? COACH_LINES[coachChanceNow - 1] : undefined;
   // M34: your first chance as captain gets one clear box, then never again (kept on this device, like the lines above).

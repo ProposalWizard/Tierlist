@@ -90,7 +90,7 @@ import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
-import { pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
 import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
@@ -2167,6 +2167,29 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** The strip under the score at the top of the picture, px (EngineView.setTopBar). */
   let topBar = 0;
   let crowdSeen: import("three").Object3D | null = null;
+  /**
+   * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera (gameCam.ts RUN_CAM, which decides where it
+   * hangs and how it moves), further back and higher, and round to the side the ball is on: you, the ball, the goal, the men
+   * near you. It comes on and goes off softly, so the build-up before it and the shot after it join up.
+   */
+  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.15, elevDeg: 26, fr: 0.7, sideDeg: 9, goalDeg: 9, inS: 0.7, turnS: 0.6 };
+  const carryIn = { w: 0, yaw: 0, t: -1 };
+  const carryCam = (f: EngineFrame, s: CamSpec, W: number, H: number): CamSpec => {
+    const C = CARRY_CAM, on = !!f.run?.carry, dt = carryIn.t < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - carryIn.t));
+    carryIn.t = f.t;
+    if (camCut && !on) carryIn.w = 0;
+    const fresh = carryIn.w === 0;
+    carryIn.w = Math.max(0, Math.min(1, carryIn.w + (on ? dt : -dt) / C.inS));
+    if (on && f.ball) {
+      const you = f.figures.find((g) => g.sid === "you") ?? f.ball, back = 12, side = f.ball.x < you.x ? 1 : -1;
+      const goal = Math.atan2(CX - you.x, you.y + back) / RAD, half = Math.min(C.goalDeg, (Math.atan(Math.tan(s.fov * RAD / 2) * W / H) / RAD) * 0.6);
+      const want = Math.max(goal - half, Math.min(goal + half, side * C.sideDeg)) * RAD;
+      carryIn.yaw = fresh ? want : carryIn.yaw + (want - carryIn.yaw) * (1 - Math.exp(-dt * (f.run!.rate ?? 1) / C.turnS));
+    }
+    if (carryIn.w <= 0) return s;
+    const w = carryIn.w * carryIn.w * (3 - 2 * carryIn.w), m = (a: number, b: number) => a + (b - a) * w;
+    return { ...s, yaw: m(s.yaw, carryIn.yaw), share: m(s.share, C.share), elevDeg: m(s.elevDeg, C.elevDeg), fr: m(s.fr, C.fr) };
+  };
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
     if (!(W2 > 0 && H2 > 0)) return;
@@ -2200,7 +2223,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
         run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,
       });
-      if (spec) def = camFromSpec(spec, W, H);
+      if (spec) def = camFromSpec(carryCam(f, spec, W, H), W, H);
     }
     // the whole scenario the 2D draws (match2dCam.ts): the far end of the zoom, seen from the camera's own side; the only camera of a replay
     if (!def) {
@@ -2441,7 +2464,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const b2d = f?.ball ? to2dClient(f.ball) : null;
     const in2dGrab = !!b2d && !!f && Math.hypot(at.x - b2d.x, at.y - b2d.y) <= 0.2 * f.cam.H;
     const glass = b3 ? Math.hypot(e.clientX - b3.x, e.clientY - b3.y) : Infinity;
-    touch.shot = !!f?.ball && (f.phase === "aim" || (f.phase === "tdDribble" && !!f.run?.carry)) && grabsBall(glass, in2dGrab || false, Math.hypot(g.x - f.ball.x, g.y - f.ball.y));
+    touch.shot = !!f?.ball && (f.phase === "aim" || (f.phase === "tdDribble" && !!f.run?.carry)) && (f.run?.carry ? glass <= CARRY_GRAB : grabsBall(glass, in2dGrab || false, Math.hypot(g.x - f.ball.x, g.y - f.ball.y)));
     if (touch.shot && f?.ball) {
       const b2 = to2dClient(f.ball);
       if (b2) { touch.start2 = b2; touch.g0 = { x: f.ball.x, y: f.ball.y }; }
@@ -2472,6 +2495,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // matching grass) and never back here. Take the capture back.
     try { container.setPointerCapture(e.pointerId); } catch { /* fine */ }
   };
+  /** Running with it, a press this near the ball (CSS px) is a kick; anywhere else steers. */
+  const CARRY_GRAB = 40;
   const moveTarget = (e: PointerEvent) => {
     // above the horizon there is no grass under the finger: the aim keeps the way it points (gameCam.ts)
     const g = grassToward((X, Y) => groundAt(X, Y), { X: touch.start3.x, Y: touch.start3.y }, e.clientX, e.clientY);
@@ -2761,7 +2786,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     edgeSvg.style.opacity = at ? "0.85" : "0";
     if (!at || !camNow) return;
     let n = 0;
-    for (const m of air ? (seen && airOff(seen) ? [{ sid: "ball", x: seen.x, y: seen.y }] : []) : run ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
+    for (const m of air ? (seen && airOff(seen) ? [{ sid: "ball", x: seen.x, y: seen.y }] : []) : run && !f.run!.carry ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
       if (n >= EDGE_MAX) break;
       if (!air && Math.hypot(m.x - at.x, m.y - at.y) > EDGE_FAR) continue;
       const g = edgeMark(camNow, size.w, size.h - topBar, m);
@@ -3170,7 +3195,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = legOf(rb) / 0.756, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
           if (pace > 0.8) carry.u = ((((ra.time - (info(rb.state)?.plants?.R?.[0]?.[0] ?? 0)) / T + ON_BALL.early) % 1) + 1) % 1;
           carry.w = Math.min(1, carry.w + dt / ON_BALL.blend);
-          const e = carry.w * carry.w * (3 - 2 * carry.w), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k + BALL_MORE, x = -ON_BALL.across * k;
+          // (running with it in the chance: while you aim it stays where the match has it, clear of his legs)
+          const e = carry.w * carry.w * (3 - 2 * carry.w) * (f.run?.carry ? Math.max(0, Math.min(1, (f.run.rate - 0.35) / 0.6)) * 0.6 : 1), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k + BALL_MORE, x = -ON_BALL.across * k;
           v.x += (rb.x - CX + lead * q + x * c - v.x) * e; v.z += (rb.y + lead * c - x * q - v.z) * e;
         } else carry.w = 0;
         if (you?.kickIn !== undefined && fb0.z < 0.15) v.y = BALL_R * bs; // struck, but not gone yet: still on the grass under his boot

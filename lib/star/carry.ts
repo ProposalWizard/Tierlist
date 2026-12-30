@@ -27,7 +27,9 @@ export const CARRY = {
   /** In a move he slows to this first (m/s): slow into him, away fast. */
   into: 4.4, again: 0.3,
   /** While you aim the clock runs at this. */
-  aimRate: 0.22,
+  aimRate: 0.3,
+  /** The ball runs this far to one side of him (m), the side away from the goal's middle, so he never hides it. */
+  side: 0.45,
   /** A man near enough, and in front enough (degrees), for a move and not only a touch. */
   near: 4.6, front: 80,
   /** The ball is his from this near (m), at technique 0 and 100: the better you are the closer you keep it; a man who only stands there needs it there this long (s). */
@@ -53,7 +55,7 @@ export interface CarryMan {
 export interface CarryMove { id: string; dir: 1 | -1; n: number }
 export interface Carry {
   p: Vec2; v: Vec2; ball: Vec2; head: Vec2; stick: Vec2 | null; bar: number;
-  run: number; burst: number; tech: number;
+  run: number; burst: number; tech: number; foot: number;
   men: CarryMan[]; mates: { o: Vec2; v: Vec2; lane: number; pace: number; ahead: number }[]; keeper: Vec2;
   move: { id: string; t: number; len: number; from: Vec2; to: Vec2 } | null; burstT: number; coolT: number; knock: number;
   /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
@@ -74,7 +76,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
   const v = o.v && len(o.v) > 1 ? { ...o.v } : { x: 0, y: -3.5 };
   return {
     p: o.you, v, ball: o.ball, head: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), stick: null, bar: 1,
-    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100),
+    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), foot: o.you.x < CX - 3 ? -1 : 1,
     men: o.men.map((m) => {
       const bold = rng();                                       // 0 holds you up .. 1 dives in
       return {
@@ -161,8 +163,10 @@ export function stepCarry(c: Carry, real: number): void {
   }
   c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
   c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
-  const lead = 0.62 + 0.05 * len(c.v) + 1.1 * Math.sin(Math.PI * clamp(c.knock, 0, 1)) , f = 1 - Math.exp(-dt / 0.06);
-  c.ball.x += c.v.x * dt * (1 - f) + (c.p.x + c.head.x * lead - c.ball.x) * f; c.ball.y += c.v.y * dt * (1 - f) + (c.p.y + c.head.y * lead - c.ball.y) * f;
+  const foot = c.p.x < CX - 4 ? -1 : c.p.x > CX + 4 ? 1 : Math.sign(c.foot) || 1;
+  c.foot += (foot - c.foot) * (1 - Math.exp(-dt / 0.2));
+  const wide = C.side * c.foot, lead = 0.62 + 0.05 * len(c.v) + 1.1 * Math.sin(Math.PI * clamp(c.knock, 0, 1)) , f = 1 - Math.exp(-dt / 0.06);
+  c.ball.x += c.v.x * dt * (1 - f) + (c.p.x + c.head.x * lead - c.head.y * wide - c.ball.x) * f; c.ball.y += c.v.y * dt * (1 - f) + (c.p.y + c.head.y * lead + c.head.x * wide - c.ball.y) * f;
   c.ball.x = clamp(c.ball.x, 0.4, 67.6); c.ball.y = Math.max(0.5, c.ball.y);
 
   // ── them ──
@@ -209,8 +213,10 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── your team-mates: up with you, each in his lane, never offside ──
   const ys = c.men.map((m) => m.o.y).concat(c.keeper.y).sort((a, b) => a - b), on = Math.min(ys[1] ?? 0, c.ball.y) + 0.5;
+  // the two nearest offer themselves either side of you, close enough to be seen and found
+  const near = c.mates.map((m) => m).sort((a, b) => Math.hypot(a.o.x - c.p.x, a.o.y - c.p.y) - Math.hypot(b.o.x - c.p.x, b.o.y - c.p.y)).slice(0, 2).sort((a, b) => a.o.x - b.o.x);
   for (const m of c.mates) {
-    const y = Math.max(on, c.p.y - m.ahead), g = { x: m.lane + Math.sin(c.t * 0.9 + m.ahead) * 2 - m.o.x, y: y - m.o.y }, l = len(g), k = Math.min(m.pace, l * 1.6) / Math.max(l, 1e-6);
+    const o = near.indexOf(m), y = Math.max(on, c.p.y - (o < 0 ? m.ahead : 7.5 + o)), g = { x: (o < 0 ? m.lane : clamp(c.p.x + (o ? 5 : -5), 3, 65)) + Math.sin(c.t * 0.9 + m.ahead) * (o < 0 ? 2 : 0.6) - m.o.x, y: y - m.o.y }, l = len(g), k = Math.min(m.pace, l * 1.6) / Math.max(l, 1e-6);
     toward(m.v, { x: g.x * k, y: g.y * k }, 7 * dt);
     m.o.x += m.v.x * dt; m.o.y += m.v.y * dt;
   }

@@ -70,11 +70,16 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
   );
   return (
     <div className="mx-auto max-w-[430px] pb-24" data-take-on>
-      {ready && chance && (
+      {ready && chance && (<div className="relative">
         <Match3DLayer key={`3d-${key}`} tod="day">
           <EnginePlay key={key} seed={11} bare openOn={openOn} leadIn={leadIn} settings={settings} onChanceResolved={() => { over.current = now.current; }} />
         </Match3DLayer>
-      )}
+        {at + run === 0 && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-[15px] font-bold leading-snug text-white">
+            Push your thumb to run. Snap it to beat a man.<br />Pull the ball back to shoot or pass, any time.
+          </div>
+        )}
+      </div>)}
       <div className="space-y-3 px-3 pt-3">
         <ul className="space-y-1 text-sm text-white/80">
           <li><b className="text-white">Run:</b> hold a thumb on the grass and push. Leave it alone and he runs at goal.</li>
