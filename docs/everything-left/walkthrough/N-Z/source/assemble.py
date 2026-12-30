@@ -7,6 +7,7 @@ items=json.load(open(N+'items.json')); order=[i['id'] for i in items]; names={i[
 clean=lambda v: v.replace(' \u2014 ',', ').replace('\u2014',', ').replace(' \u2013 ',', ') if isinstance(v,str) else [clean(x) for x in v] if isinstance(v,list) else v
 bad=[]; cards={}
 notes={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(N+'notes/*.json')}
+pn=json.load(open(N+'now/notes.json')) if os.path.exists(N+'now/notes.json') else {}   # captions of the pictures made later
 KEEP=('id','title','verdict','problem','now','nowPic','nowNote','fix','fixPic','fixNote','plan','size','question','options','sure','proof','links')
 def put(src,out):
     im=Image.open(src).convert('RGB'); os.makedirs(D+os.path.dirname(out),exist_ok=True)
@@ -23,6 +24,7 @@ for c in allc:
     v=notes.get(i)
     for k,d in(('nowPic','now'),('fixPic','fix')):
         p=N+f'{d}/{i}.jpg'; c[k]=put(p,f'{d}/{i}.jpg') if os.path.exists(p) else None
+    if c['nowPic'] and i in pn: c['nowNote']=clean(pn[i])
     if os.path.exists(N+f'shots/{i}-before.jpg'): c['nowPic']=put(N+f'shots/{i}-before.jpg',f'now/{i}.jpg'); c['nowNote']=(v or {}).get('beforeNote','')
     c['realPic']=put(N+f'shots/{i}.jpg',f'real/{i}.jpg') if v and os.path.exists(N+f'shots/{i}.jpg') else None
     c['built']={k:clean(v.get(k)) for k in('status','what','differs','check','numbers','seen')} if v and v.get('status') else None

@@ -12,7 +12,7 @@
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { makeInitialCareer, creditMatchResult, advanceSeason, simulateMissedFixture, awardLeagueTrophyIfWon, checkForContractOffer, markContractOfferUsed } from "../../lib/star/careerFlow";
+import { makeInitialCareer, creditMatchResult, advanceSeason, simulateMissedFixture, awardLeagueTrophyIfWon, behindPayOfferDue, checkForContractOffer, markContractOfferUsed } from "../../lib/star/careerFlow";
 import * as C from "../../lib/star/clubs";
 import { externalClubsFor } from "../../lib/star/clubs";
 import { nextFixtureFor } from "../../lib/star/competitions";
@@ -25,6 +25,8 @@ import { CAPTAIN_RULE } from "../../lib/star/recognition";
 import { projectedEnergy, trainingLeft, spendTrainingSession } from "../../lib/star/week";
 import { KIB_CANS, kibCanPrice } from "../../lib/star/shopData";
 import { applyLevelResult, starsOf } from "../../lib/star/trainingLevels";
+import { gymExercise, takeProtein, gymOf, gapOf } from "../../lib/star/gym/progress";
+import type { GymGameKind } from "../../lib/star/gym/games";
 import { computeStarRating, displayOverall } from "../../lib/star/rating";
 import { periodDue, decide, applyDecision, syncIntl } from "../../lib/star/intl/career";
 import { tournamentDue, openTournament, applyTournament } from "../../lib/star/tournament";
@@ -89,6 +91,8 @@ export interface Profile {
   /** Buys a Basic can whenever he has no energy left for a session (rest is automatic since 24 Dec 2026, RUL-UI-016,
    *  so a can is the only way to train more). What he pays comes off his money. */
   cans?: boolean;
+  /** Spends whatever the week has left in the gym, perfectly. */
+  gym?: boolean;
 }
 // Every new career is placed in National League North or South on ★35 a week
 // (scoutedPlacement.ts), so all three start there; they differ in training and moves.
@@ -101,6 +105,8 @@ export const PROFILES: Profile[] = [
   // As good as "star", and buys a can whenever he is too tired to train: the quickest climb there is.
   { name: "keen", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", cans: true },
 ];
+/** The keen one, who also spends the week's last thing in the gym, perfectly, every week (T13; scripts/gym/keenest.mts). */
+export const KEEN_GYM: Profile = { name: "keengym", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", cans: true, gym: true };
 
 export interface SeasonRow {
   season: number; division: CareerDivision; club: string; position: number; wage: number; sponsorWeekly: number;
@@ -133,8 +139,12 @@ function train(c: CareerState, p: Profile, used: { n: number; cans?: number }): 
     c = { ...c, starRating: computeStarRating(c) };
     done++; used.n++;
   }
+  if (p.gym) c = { ...c, gym: takeProtein(gymOf(c), gapOf(c)) };   // a shake every visit: the most the gym can give
+  if (p.gym) for (const kind of GYM_WEEKS[c.week % GYM_WEEKS.length]) c = gymExercise(c, { kind, quality: 1 }).career;
   return c;
 }
+
+const GYM_WEEKS: GymGameKind[][] = [["pullup", "treadmill", "nordic"], ["squat", "ladder", "copenhagen"], ["bench", "boxjump", "mobility"]];
 
 async function squads(c: CareerState): Promise<CareerState> {
   const have = new Set((c.leagueSquads ?? []).map((s) => s.club));
@@ -150,7 +160,8 @@ async function squads(c: CareerState): Promise<CareerState> {
   return withLiveOpponents(c); // as the page does whenever the squads change
 }
 
-export async function robot(p: Profile, seed: number, seasons = 20, nation = "England", onSeason?: (c: CareerState, s: number) => void): Promise<Run> {
+export async function robot(p: Profile, seed: number, seasons = 20, nation = "England", onSeason?: (c: CareerState, s: number) => void,
+  /** The career as it stands when a season's last game is played, before the rollover. */ onEnd?: (c: CareerState, s: number) => void): Promise<Run> {
   const clubs = CLUBS[p.division];
   const player = { firstName: `Robot${seed}`, lastName: p.name, age: 17, skinTone: "light", club: clubs[(p.clubIndex + seed * 5) % clubs.length], clubBadge: null, position: "ST", nationality: nation, startYear: 2027 } as StarPlayer;
   let c = makeInitialCareer(player, [...clubs], p.division);
@@ -203,11 +214,12 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
         if (c.starRating < CAPTAIN_RULE.stars) run.captainFails.stars++;
         if (apps < CAPTAIN_RULE.apps) run.captainFails.apps++;
       }
-      const offer = checkForContractOffer(c);
+      const offer = behindPayOfferDue(c) ? "league" as const : checkForContractOffer(c);
       if (offer) c = renew(markContractOfferUsed(c, offer), true);
       for (const k of TRAINED) if (c.skills[k] >= 100) run.maxed[k] ??= s;
     }
     // ── Season end, in the page's order ──
+    onEnd?.(c, s);
     const awarded = awardLeagueTrophyIfWon(c).career;
     let from: CareerState = { ...awarded, lastSeasonAwardStats: computeSeasonAwardStats(awarded) };
     const bdor = computeBallonDorShortlist(from).playerRank === 1;
@@ -246,5 +258,5 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
 /** A renewal with one right guess in the talks (+4%), three years, as ContractRenewal writes it. */
 function renew(c: CareerState, clubCame = false): CareerState {
   const wage = wageAfterCards(c, openingWage(c, clubCame), 1, false);
-  return { ...c, contract: { club: c.contract.club, ...renewalTerms(c, wage), seasonsRemaining: 3, signedSeason: c.season, ...offerClauses(c, wage, mulberry32(c.season * 71 + 13)) } };
+  return { ...c, contract: { club: c.contract.club, ...renewalTerms(c, wage), seasonsRemaining: 3, signedSeason: c.season, ...(clubCame ? { countsAfter: c.season } : {}), ...offerClauses(c, wage, mulberry32(c.season * 71 + 13)) } };
 }

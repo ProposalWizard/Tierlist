@@ -233,6 +233,8 @@ export function acceptOffer(
     goalBonus: offer.goalBonus,
     assistBonus: offer.assistBonus,
     seasonsRemaining: offer.seasons,
+    // Signed now, counted from next season: three years are three seasons (Q12).
+    countsAfter: career.season,
     ...rescaleClauses(offer.clauses, offer.wage, wage),
   };
   const record: TransferRecord = {

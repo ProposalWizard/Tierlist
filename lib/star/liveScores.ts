@@ -14,13 +14,15 @@
  *
  * What the match screen does with them (Harry's decisions, 27 Sep):
  *   - a goal pops up as your clock passes its minute, ONLY for a club you
- *     have ticked (matchDayPrefs.ts's followedTeams — none by default), one
+ *     have ticked (matchDayPrefs.ts's followedTeams; your nearest rivals until you
+ *     choose for yourself), one
  *     card at a time;
  *   - a button opens every game in the division as it stands right now
  *     (`scoresAt`), Football Manager style.
  */
 import type { CareerState, Fixture, LeagueResult } from "./types";
-import { playLeagueWeek, mulberry32 } from "./season";
+import { playLeagueWeek, mulberry32, sortLeague } from "./season";
+import { strongestTier, isDerby } from "./rivalries";
 import { ruleBookFor } from "./ruleBook";
 
 /** The other games' own seed: season and week, nothing about your match. */
@@ -88,6 +90,21 @@ function goalsOf(career: CareerState, fixture: Fixture, results: LeagueResult[])
 export function liveWeekFor(career: CareerState, fixture: Fixture): { fixtures: { home: string; away: string }[]; goals: LiveGoal[] } {
   const results = previewOtherGames(career, fixture);
   return { fixtures: results.map(r => ({ home: r.home, away: r.away })), goals: goalsOf(career, fixture, results) };
+}
+
+/**
+ * YOUR NEAREST RIVALS (Y11, 30 Dec 2026): ticked for you until you choose for yourself. The two biggest rivals playing
+ * in your league, then the club right above you and the club right below you in the table. Most clubs outside the top
+ * two leagues have no known rival in their league, so the table is what makes this work for everybody.
+ */
+export function nearestRivals(career: Pick<CareerState, "league" | "player">): string[] {
+  const you = career.player.club;
+  const table = sortLeague(career.league).map(t => t.name);
+  const at = table.indexOf(you);
+  if (at < 0) return [];
+  const heat = (c: string) => ({ R1: 30, R2: 20, R3: 10 }[strongestTier(you, c) as string] ?? 0) + (isDerby(you, c) ? 8 : 0);
+  const rivals = table.filter(c => c !== you && heat(c) > 0).sort((a, b) => heat(b) - heat(a)).slice(0, 2);
+  return Array.from(new Set([...rivals, table[at - 1], table[at + 1]].filter((c): c is string => !!c)));
 }
 
 /** Only the goals for clubs you have ticked. */

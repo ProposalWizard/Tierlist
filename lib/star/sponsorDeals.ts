@@ -7,6 +7,7 @@ import { WAGE_FLOOR, bootPriceForWage } from "./economy";
 import { mulberry32 } from "./season";
 import { starLevel } from "./starPoints";
 import { MONEY_SIGN } from "./money";
+import { baseIdOf } from "./wearables";
 
 /**
  * SPONSORS, REBUILT — brands come to you (Mikey, 30 Sep 2026).
@@ -131,6 +132,10 @@ export interface BrandCategory {
 const ownsWorking = (c: CareerState, category: "vehicle" | "property") =>
   (c.ownedItems ?? []).some(i => i.category === category && !isWornOut(i));
 
+/** Something from this list, yours and not worn out: what makes a kind of brand look at you (V14: drip and gadgets do something besides fame). */
+const hasThing = (c: CareerState, ids: readonly string[]) => (c.ownedItems ?? []).some(i => ids.includes(baseIdOf(i)) && !isWornOut(i));
+const DRIP = ["cap", "shades", "silver", "suit", "gold", "diamond", "rolex"], CONSOLES = ["console", "gaming-pc"];
+
 export const BRAND_CATEGORIES: BrandCategory[] = [
   { category: "Boots", icon: "👟", fame: 10, share: 0.16, clause: "exclusive",
     fits: c => c.seasonStats.goals + c.seasonStats.assists >= 3 || c.careerStats.goals + c.careerStats.assists >= 10,
@@ -155,12 +160,12 @@ export const BRAND_CATEGORIES: BrandCategory[] = [
     brands: [["Kinetic", "#34d399"], ["Arrow Athletic", "#f97316"]],
     targets: ["goals", "involvements", "rating"] },
   { category: "Casual Clothing", icon: "🧥", fame: 25, share: 0.14, clause: "behaviour",
-    fits: c => c.relationships.fans >= 55, wants: "55 with the fans",
+    fits: c => c.relationships.fans >= 55 || hasThing(c, DRIP), wants: "55 with the fans, or some drip from the Shop",
     brands: [["Northside", "#94a3b8"], ["Harbour & Co", "#fbbf24"]],
     targets: ["starMan", "potm", "appearances"] },
   { category: "Video Game", icon: "🎮", fame: 25, share: 0.15,
-    fits: c => c.seasonStats.starMan >= 2 || c.careerStats.starMan >= 5,
-    wants: "2 Star Man awards this season (or 5 in your career)",
+    fits: c => c.seasonStats.starMan >= 2 || c.careerStats.starMan >= 5 || hasThing(c, CONSOLES),
+    wants: "2 Star Man awards this season (or 5 in your career), or a Games Console",
     brands: [["Kickoff League", "#818cf8"], ["Pixel Pitch", "#2dd4bf"]],
     targets: ["starMan", "goals", "potm"] },
   { category: "Electronics", icon: "📱", fame: 40, share: 0.17,
@@ -226,8 +231,8 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n
 const pick = <T,>(xs: readonly T[], rng: () => number): T => xs[Math.min(xs.length - 1, Math.floor(rng() * xs.length))];
 const roundMoney = (n: number) => (n >= 1000 ? Math.round(n / 50) * 50 : n >= 100 ? Math.round(n / 5) * 5 : Math.max(1, Math.round(n)));
 
-/** What a brand of this kind would pay you a week, right now. */
-export function fairWeekly(career: CareerState, category: string, rng: () => number): number {
+/** What a brand of this kind pays a player like you a week, before its own mood. */
+function plainWeekly(career: CareerState, category: string): number {
   const cat = categoryOf(category);
   if (!cat) return 0;
   const wage = Math.max(WAGE_FLOOR, career.contract?.wage ?? 0);
@@ -235,8 +240,25 @@ export function fairWeekly(career: CareerState, category: string, rng: () => num
   // Fame is what gets you the offer; your star rating nudges the money.
   // (1-100 since 1 Oct 2026; /10 keeps the nudge the size it was on 1-10.)
   const stars = starLevel(career) / 10;
-  return roundMoney(wage * cat.share * taper * (0.9 + rng() * 0.3) * (1 + stars * 0.02));
+  return wage * cat.share * taper * (1 + stars * 0.02);
 }
+
+/** What a brand of this kind would pay you a week, right now. */
+export function fairWeekly(career: CareerState, category: string, rng: () => number): number {
+  const plain = plainWeekly(career, category);
+  return plain > 0 ? roundMoney(plain * (0.9 + rng() * 0.3)) : 0;
+}
+
+/**
+ * THE MOST a brand of this kind ever pays you (V11, 30 Dec 2026). A happy
+ * renewal adds 15 to 30%, a rival 20 to 45%, and nothing ever stopped them
+ * adding up: by season 20 a star's sponsors paid him over three times his
+ * wage, and he had earned the whole shop almost twice. A deal still grows with
+ * a happy brand, up to half as much again as a plain offer; after that it grows
+ * only when your wage does. A deal you have signed is never cut short.
+ */
+export const DEAL_TOP = 1.5;
+export const topWeekly = (career: CareerState, category: string): number => roundMoney(plainWeekly(career, category) * DEAL_TOP);
 
 export function weeklySponsorTotal(career: Pick<CareerState, "brands">): number {
   return brandsOf(career).deals.reduce((s, d) => s + d.weekly, 0);
@@ -407,7 +429,8 @@ function maybeOffer(career: CareerState, s0: BrandsState, rng: () => number): Br
     const rivals = (cat?.brands ?? []).filter(b => b[0] !== d.brand);
     if (cat && rivals.length) {
       const o = buildOffer(career, s, d.category, pick(rivals, rng), "poach", rng);
-      o.weekly = roundMoney(Math.max(o.weekly, d.weekly * (1.2 + rng() * 0.25)));
+      o.weekly = Math.min(topWeekly(career, d.category), roundMoney(Math.max(o.weekly, d.weekly * (1.2 + rng() * 0.25))));
+      if (o.weekly <= d.weekly) return s; // you are already on the most this kind of brand pays
       o.signingOn = o.weekly * SIGNING_ON_WEEKS;
       o.replaces = d.id;
       o.note = `${o.brand} will buy you out of your ${d.brand} deal. It costs you nothing.`;
@@ -534,15 +557,15 @@ export function brandsAfterSeason(before: CareerState, after: CareerState, promo
     if (happiness < HAPPY.wheel || !cat) { say(`${d.brand} haven't renewed. That's the deal over.`); continue; }
     const roll = rng();
     const mult = happiness >= HAPPY.renew ? 1.15 + rng() * 0.15 : roll < 0.4 ? 1.1 : roll < 0.75 ? 1 : 0.85;
-    const weekly = roundMoney(d.weekly * mult);
+    const weekly = Math.min(topWeekly(after, d.category), roundMoney(d.weekly * mult));
     seq += 1;
     offers.push({
       id: `o${seq}`, kind: "renewal", brand: d.brand, color: d.color, category: d.category, weekly,
       seasons: 1 + Math.floor(rng() * 3), targets: makeTargets(after, d.category, weekly, rng), clause: d.clause,
       signingOn: weekly * SIGNING_ON_WEEKS, expires: { season: after.season, week: after.week + OFFER_WEEKS + 1 },
-      note: happiness >= HAPPY.renew ? `${d.brand} love you. They want to renew, for more.`
-        : mult > 1 ? `${d.brand} had a think. They've come back with a bit more.`
-          : mult === 1 ? `${d.brand} had a think. Same money.` : `${d.brand} had a think. They'll renew, for less.`,
+      note: weekly > d.weekly ? (happiness >= HAPPY.renew ? `${d.brand} love you. They want to renew, for more.` : `${d.brand} had a think. They've come back with a bit more.`)
+        : weekly === d.weekly ? `${d.brand} had a think. Same money.`
+          : mult >= 1 ? `${d.brand} want to stay. This is the most they pay now.` : `${d.brand} had a think. They'll renew, for less.`,
     });
     say(`Your ${d.brand} deal's run out. There's a new offer on your phone.`);
   }

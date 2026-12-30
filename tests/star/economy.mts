@@ -318,9 +318,9 @@ const ALL_CLUBS: Record<CareerDivision, string[]> = {
 
   // In play a can is priced off the buyer's OWN wage (owners, 21 Sep 2026),
   // so it costs a real slice of the week at every level.
-  for (const wage of [25, 256, 6_336, 100_000]) {
+  for (const wage of [25, 35, 100, 256, 1_770, 6_336, 100_000]) {
     const prices = KIB_CANS_DEFAULT.map(c => kibCanPrice(c, wage));
-    check(prices[1] < prices[2], `Premium is cheaper than Elite at wage ★${wage}`);
+    check(prices[0] < prices[1] && prices[1] < prices[2], `a better can always costs more, at wage ★${wage} (${prices.join(" / ")})`);
     const weeks = prices[0] / Math.max(20, wage);
     check(weeks >= 0.99 && weeks <= 2.01, `a Basic can is 1 to 2 weeks' wage at ★${wage} (${weeks.toFixed(2)})`);
     if (wage <= 100) check(prices[0] === wage, `a starter pays 1 week's wage (★${prices[0]})`);

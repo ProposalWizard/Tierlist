@@ -1,6 +1,10 @@
 "use client";
 import { useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+
+// Only in the football game, and only once it has crashed (X37).
+const CrashReport = dynamic(() => import("@/components/star/CrashReport"), { ssr: false });
 
 export default function Error({
   error,
@@ -46,6 +50,7 @@ export default function Error({
             Go Home
           </Link>
         </div>
+        <CrashReport broke={error.message} />
       </div>
     </div>
   );

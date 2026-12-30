@@ -1,4 +1,5 @@
 "use client";
+import { afterChance, newKickRun } from "@/lib/star/kickabout";
 import { PACKED_APP } from "@/lib/app/packed";
 
 /**
@@ -215,7 +216,7 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
                   style={{ background: `radial-gradient(110% 38% at 50% 0%, ${rgba(theme.glow, 0.24)} 0%, transparent 70%), linear-gradient(180deg, #0b1220, #05080f)` }}
                 >
                   {app === "social" && <MediaFeed career={career} mode="browse" onToggleLike={onToggleLike} onVote={onVote} inPhone />}
-                  {app === "kickabout" && <Kickabout ready />}
+                  {app === "kickabout" && <Kickabout ready best={career.kickaboutBest} onBest={apps && ((kickaboutBest) => apps.onCareer({ ...career, kickaboutBest }))} />}
                   {app === "squad" && (
                     <AppShell app={appOf("squad")}>
                       <div className="kib-noscroll min-h-0 flex-1 overflow-y-auto px-2 pb-2 text-[12px]"><LeagueScreen career={career} compact view="squad" hideTabs /></div>
@@ -297,7 +298,7 @@ function AppIcon({ app, size = 50, badge = 0, index = 0, onOpen, label = true, o
           <span data-app-new className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 px-1.5 py-[2px] text-[8.5px] font-black uppercase leading-none tracking-wide text-gray-950 ring-2 ring-black/40">New</span>
         )}
       </span>
-      {label && <span className="w-full truncate text-center text-[9.5px] font-bold text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.9)" }}>{app.label}</span>}
+      {label && <span className="w-full truncate text-center text-[9.5px] font-bold leading-tight text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.9)" }}>{app.label}</span>}
     </button>
   );
 }
@@ -326,7 +327,7 @@ function Grid({ career, glow, badges, onOpen, onClose, installed, isNew }: {
           <div className="text-[11px] font-bold text-white/75">{MONEY_SIGN}{formatWallet(career.money)} in the bank</div>
         </ClubCard>
       )}
-      <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-2.5">
+      <div className="mt-2 grid grid-cols-4 gap-x-2 gap-y-2">
         {grid.map((a, i) => (
           <AppIcon key={a.id} app={a} index={i} badge={badges[a.id as AppId] ?? 0} onOpen={onOpen} off={!!installed && a.id !== "appstore" && !installed(a.id)} fresh={!!isNew?.(a.id)} />
         ))}
@@ -357,19 +358,19 @@ function TodayWidget({ career }: { career: CareerState }) {
   const rows = all.filter((r) => !r.now).slice(0, 2);
   const now = all[0];
   return (
-    <div className="mb-2 px-1" data-phone-today>
+    <div className="mb-2 shrink-0 px-1 leading-tight" data-phone-today>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[34px] font-black leading-none tracking-tight text-white" style={{ fontVariantNumeric: "tabular-nums" }}>{hhmm(s.m)}</span>
         <span className="truncate text-[11px] font-bold text-white/70">{longDate(dateOf(career, s.d))}</span>
       </div>
       <div className="mt-1.5 rounded-[14px] px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.08)" }}>
-        <div className="text-[8.5px] font-black uppercase tracking-[0.18em] text-amber-300">Today and next</div>
+        <div className="text-[8.5px] font-black uppercase leading-tight tracking-[0.18em] text-amber-300">Today and next</div>
         {[now, ...rows].map((r, i) => (
           <div key={i} className="grid gap-2 py-[3px]" style={{ gridTemplateColumns: "50px 1fr", borderTop: i ? "1px solid rgba(255,255,255,.07)" : "none" }}>
-            <span className={`text-[10.5px] font-black ${r.now ? "text-emerald-300" : "text-white/70"}`}>{r.when}</span>
+            <span className={`leading-tight text-[10.5px] font-black ${r.now ? "text-emerald-300" : "text-white/70"}`}>{r.when}</span>
             <span className="min-w-0">
-              <span className="block truncate text-[11px] font-black text-white">{r.what}</span>
-              {r.sub && <span className="block truncate text-[9.5px] font-semibold text-white/60">{r.sub}</span>}
+              <span className="block truncate text-[11px] font-black leading-tight text-white">{r.what}</span>
+              {r.sub && <span className="block truncate text-[9.5px] font-semibold leading-tight text-white/60">{r.sub}</span>}
             </span>
           </div>
         ))}
@@ -385,7 +386,7 @@ function NextMatchWidget({ career, next }: { career: CareerState; next: CareerSt
   const hk = kitsOf(home, career.clubKits?.[home]).home;
   const ak = kitsOf(away, career.clubKits?.[away]).home;
   return (
-    <ClubCard duel={[glowOf(hk.shirt, hk.trim), glowOf(ak.shirt, ak.trim)]} className="kit-rise relative overflow-hidden rounded-[20px] px-3 pb-2 pt-1.5">
+    <ClubCard duel={[glowOf(hk.shirt, hk.trim), glowOf(ak.shirt, ak.trim)]} className="kit-rise relative shrink-0 overflow-hidden rounded-[20px] px-3 pb-1.5 pt-1.5 leading-tight">
       <div className="flex items-center justify-between">
         <span className="text-[8.5px] font-black uppercase tracking-[0.2em] text-emerald-300">Next match</span>
         <span className="truncate pl-2 text-[9.5px] font-black text-white/70">
@@ -399,7 +400,7 @@ function NextMatchWidget({ career, next }: { career: CareerState; next: CareerSt
         </div>
         <Crest club={away} kit={ak} />
       </div>
-      <div className="mt-1 text-center text-[10px] font-bold text-white/65">
+      <div className="text-center text-[10px] font-bold leading-tight text-white/65">
         {MONEY_SIGN}<CountUp value={career.money} format={(n) => formatMoney(Math.round(n))} className="font-black text-yellow-200" /> in the bank
       </div>
     </ClubCard>
@@ -437,9 +438,10 @@ function AppShell({ app, children, right }: { app: App; children: React.ReactNod
 
 /**
  * KICKABOUT — Infinite Highlights on your phone. The real match through
- * EnginePlay, one random chance after another, with a running score.
+ * EnginePlay, one random chance after another, with a running score,
+ * the goals you have scored in a row and your best ever (kept in the career).
  */
-function Kickabout({ ready }: { ready: boolean }) {
+function Kickabout({ ready, best, onBest }: { ready: boolean; best?: number; onBest?: (n: number) => void }) {
   const stream = useRef<{ rng: () => number; mem: ReturnType<typeof newSimMemory>; last?: string } | null>(null);
   if (!stream.current) stream.current = { rng: mulberry32((Date.now() & 0xffff) + 7), mem: newSimMemory() };
   const kinds = withoutSwitchedOff(SCENARIO_KINDS);
@@ -451,25 +453,32 @@ function Kickabout({ ready }: { ready: boolean }) {
     return sc;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [score, setScore] = useState({ goals: 0, chances: 0 });
-  const onResolved = useCallback((r: ChanceResolved) => {
-    setScore((s) => ({ goals: s.goals + (r.outcome === "goal" ? 1 : 0), chances: s.chances + 1 }));
-  }, []);
+  const [score, setScore] = useState(() => newKickRun(best));
+  const onResolved = useCallback((r: ChanceResolved) => setScore((s) => afterChance(s, r)), []);
+  const keep = useRef(onBest);
+  keep.current = onBest;
+  useEffect(() => { if (score.best > (best ?? 0)) keep.current?.(score.best); }, [score.best, best]);
 
-  // The pitch is 5:8. Fit it to the phone's screen by height as well as width.
+  // The match is 4:7 (it was 5:8 until its picture grew taller, and the bottom 48 px, with "Pull back from the ball",
+  // were cut off). Fit it to the phone's screen by height as well as width.
   const areaRef = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
     // Layout size, not the on-screen box: the app may still be zooming in.
     const el = areaRef.current;
-    if (ready && el) setW(Math.floor(Math.min(el.clientWidth - 8, (el.clientHeight - 4) * (5 / 8))));
+    if (ready && el) setW(Math.floor(Math.min(el.clientWidth - 8, (el.clientHeight - 8) * (4 / 7))));
   }, [ready]);
   return (
     <AppShell
       app={appOf("kickabout")}
       right={
-        <span className="rounded-full bg-gradient-to-b from-emerald-400/30 to-emerald-600/20 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-emerald-100 ring-1 ring-emerald-300/30">
-          ⚽ {score.goals} / {score.chances}
+        <span className="flex items-end gap-3 text-center tabular-nums" data-kickabout-run={score.run} data-kickabout-best={score.best}>
+          {([["Goals", `${score.goals}/${score.chances}`, "text-white"], ["In a row", score.run, "text-emerald-300"], ["Best", score.best, "text-amber-300"]] as const).map(([label, n, tone]) => (
+            <span key={label} className="leading-none">
+              <span className={`block text-[16px] font-black ${tone}`}>{n}</span>
+              <span className="mt-1 block text-[10px] font-bold text-white/80">{label}</span>
+            </span>
+          ))}
         </span>
       }
     >

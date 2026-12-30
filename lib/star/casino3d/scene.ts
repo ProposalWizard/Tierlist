@@ -49,12 +49,11 @@
  * are not worked out.
  */
 import { installAssetVersions } from "../three3d/assetUrl";
-import { toonYou, TOON_SUIT_HEADS } from "../style3d/toon/bodies";
 import { turnTo } from "../three3d/animBlend";
 import { strideFor, type GaitBlend } from "../three3d/gaitBlend";
 import { neonCanvas, numberCanvas, blobCanvas } from "../shop3d/textures";
 import { dressInKit, type KitColours } from "../shop3d/scene";
-import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, type Person3D } from "../people3d";
+import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, toonHeadsFor, type Person3D } from "../people3d";
 import { ownMotion, lifeSeed, type OwnMotion } from "../people/life";
 import { addToonFace, blinkAt, wanderGaze, type ToonFaceRig } from "../style3d/toon/face";
 import { people3dLook } from "../look3d";
@@ -76,7 +75,7 @@ import { clampBoom, type V3 } from "./camera";
 import { withMeshopt } from "../three3d/meshopt";
 import { addClips, ClipPlayer, loadAnims3d, withMocapOwn } from "../three3d/footballAnims";
 import {
-  carpetCanvas, panelCanvas, feltCanvas, layoutCanvas, slotScreenCanvas, marqueeCanvas,
+  carpetCanvas, panelCanvas, blackjackFeltCanvas, layoutCanvas, slotScreenCanvas, marqueeCanvas,
   oddsBoardCanvas, drawRaceScreen, goalieScreenCanvas,
 } from "./textures";
 import {
@@ -443,14 +442,13 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     bg.add(g);
     bg.userData.table = g;
     add(new THREE.CylinderGeometry(BJ.r, BJ.r, 0.14, 40, 1, false, -Math.PI / 2, Math.PI), darkWoodM, 0, 0.8, 0, g);
-    const feltLines = ["", "", "", "WINS PAY 1 TO 1", "Dealer stands on 17"];
     if (mats) {
       // New: the house felt, lit, with the printed lines on a clear layer over it
       const fg = new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI);
       metresUV(fg, 2 * (BJ.r - 0.12), 2 * (BJ.r - 0.12));
       add(fg, mats.felt({ colour: "#11703d" }), 0, 0.875, 0, g, -Math.PI / 2);
-      add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), mat("#ffffff", { map: canvasTex(feltCanvas(feltLines, 512, 256, false)), roughness: 0.95, transparent: true, depthWrite: false }), 0, 0.879, 0, g, -Math.PI / 2);
-    } else add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), basic(canvasTex(feltCanvas(feltLines)), { toneMapped: true }), 0, 0.875, 0, g, -Math.PI / 2);
+      add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), mat("#ffffff", { map: canvasTex(blackjackFeltCanvas(false)), roughness: 0.95, transparent: true, depthWrite: false }), 0, 0.879, 0, g, -Math.PI / 2);
+    } else add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), basic(canvasTex(blackjackFeltCanvas()), { toneMapped: true }), 0, 0.875, 0, g, -Math.PI / 2);
     box(BJ.r * 2, 0.16, 0.12, darkWoodM, 0, 0.8, -0.04, g);
     add(new THREE.CylinderGeometry(0.45, 0.6, 0.75, 20), darkWoodM, 0, 0.375, 0.5, g);
     // the dealer's chip rack and the card shoe
@@ -617,7 +615,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     const SkeletonUtils = await import("three/examples/jsm/utils/SkeletonUtils.js");
     const model = playerModelFor(opts.player?.hairStyle);
     const [g, a, cas] = await Promise.all([
-      loadPeople3d(loader, model, people3dLook(), [toonYou().head, ...TOON_SUIT_HEADS]), loadPeople3d(loader, "anims"),
+      loadPeople3d(loader, model, people3dLook(), toonHeadsFor([{ you: true }, ...(["croupier", "dealer", "bartender", "slots", "leaner", "slots"] as const).map((r, i) => ({ who: `casino-${r}-${i}`, suit: true }))])), loadPeople3d(loader, "anims"),
       loadAnims3d(loader, "casino").catch((e) => { console.error("casino clips", e); return null; }),
     ]);
     // ── The casino's people: the same body, on the casino clips. The tables

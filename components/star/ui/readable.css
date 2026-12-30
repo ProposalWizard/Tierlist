@@ -1,0 +1,42 @@
+/* CAN YOU READ IT, CAN YOU HIT IT (X35, Harry 30 Dec 2026). One layer over the glass look, for every screen at once.
+   Measured by scripts/readable/measure.mjs on the ten most used screens: words at least 4.5 to 1 against what is behind
+   them, nothing under 11 px but the badges and the names on the pitch, and a 44 px reach round the small buttons.
+   Loaded last by app/star-dev/page.tsx. The Old UI is another page and never sees it. */
+
+/* 1. The smallest words come up to a readable size. Their boxes keep the line height they had. */
+.star-skin-glass :is([class*="text-[8px]"], [class*="text-[8.5px]"], [class*="text-[9px]"]):not([data-player-card] *, [data-pitch-name]) { font-size: 10.5px; }
+.star-skin-glass :is([class*="text-[9.5px]"], [class*="text-[10px]"], [class*="text-[10.5px]"]):not([data-player-card] *, [data-pitch-name]) { font-size: 11px; }
+
+/* 2. Quiet words are quiet, not faint. */
+.star-skin-glass :is([class~="text-white/40"], [class~="text-white/45"], [class~="text-white/50"], [class~="text-white/55"], [class~="text-white/60"]) { color: rgba(255, 255, 255, .82); }
+.star-skin-glass .kit-tab { color: rgba(255, 255, 255, .85); }
+
+/* 3. Bars over the sky are dark enough for white words. */
+.star-skin-glass .sk-top { background: rgba(10, 24, 44, .86) !important; }
+.star-skin-glass .sk-nav:not([data-solid]) { background: rgba(12, 27, 48, .9) !important; }
+.star-skin-glass [data-seg-tabs] { background: rgba(9, 21, 38, .82) !important; }
+.star-skin-glass [data-world-choose] { background: rgba(12, 28, 50, .82) !important; }
+.star-skin-glass [data-back-button] { background: rgba(9, 21, 38, .82) !important; }
+
+/* 4. White words on green: a deeper green under them. */
+.star-skin-glass [data-tour="nav-play"] { background: radial-gradient(circle at 50% 28%, #2bc96b, #0b7f37 44%, #06662a) !important; }
+.star-skin-glass [data-tour="nav-play"] * { text-shadow: 0 0 2px rgba(0, 50, 20, .9), 0 1px 2px rgba(0, 50, 20, .9); }
+.star-skin-glass .lgs-bigbuy:not(.lgs-buy-off) { background: linear-gradient(180deg, #12935f, #04724b 55%, #045c3e) !important; }
+
+.star-skin-glass .sk-top .text-amber-500 { color: #fbbf24; }
+.star-skin-glass [data-variant="primary"] { background: linear-gradient(180deg, #14a066, #05784f 55%, #045c3e) !important; }
+
+/* White words on a bright bar, a club's own colour or the open sky get a thin dark line round the letters.
+   (The next match stays as see-through as Harry asked, 1 Oct 2026.) */
+.star-skin-glass :is([data-inked], [data-inked] *, [data-star-pass-label], .sk-nav [data-nav-badge]:not([class*="text-gray"])) {
+  text-shadow: -1px -1px 0 rgba(0, 0, 0, .62), 1px -1px 0 rgba(0, 0, 0, .62), -1px 1px 0 rgba(0, 0, 0, .62), 1px 1px 0 rgba(0, 0, 0, .62), 0 1px 3px rgba(0, 0, 0, .7) !important;
+}
+
+.star-skin-glass [data-seg-tabs] > button { overflow-x: clip; overflow-y: visible; }
+
+/* 5. A finger's reach: an unseen margin that answers the tap. Nothing moves and nothing looks bigger. */
+.star-skin-glass :is([data-back-button], [data-phone-back], [data-phone-home], [data-reach]):not(.absolute, .fixed) { position: relative; }
+.star-skin-glass :is([data-tour="rating"], [data-back-button], [data-seg-tabs] > button, [data-reach])::after { content: ""; position: absolute; inset: -8px 0; }
+.star-skin-glass :is([data-help-dot], [data-phone-back], [data-phone-home], [data-alerts-bell])::after { content: ""; position: absolute; inset: -12px; }
+.star-skin-glass [data-reach="round"]::after { inset: -5px; }
+.star-skin-glass [data-seg-tabs] > button[class*="tracking-tight"] { font-size: 10.5px; letter-spacing: -.03em; }

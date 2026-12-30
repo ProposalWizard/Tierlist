@@ -1,8 +1,9 @@
 import type { CareerState } from "./types";
 import type { CareerDivision } from "./calendar";
 import type { LadderOutcome } from "./promotion";
+import { divisionOf } from "./calendar";
 import {
-  FAME_FOR_TROPHY, FAME_FOR_PROMOTION_TO, FAME_EVENTS, addFame, fadedFame,
+  FAME_FOR_TROPHY, FAME_FOR_PROMOTION_TO, FAME_EVENTS, addFame, fadedFame, fameForSeason,
 } from "./fame";
 import { REPUTATION_EVENTS, clampReputation } from "./reputation";
 import { computeSeasonAwardStats } from "./seasonAwards";
@@ -17,8 +18,8 @@ import { sortLeague } from "./season";
  * season that has just finished. Pure, and returns its reasons as lines so
  * the dashboard can say WHY a number moved rather than just that it did.
  *
- * Fame here is EARNED fame only — see fame.ts. Nothing in this file pays
- * fame for merely playing; that was removed on purpose.
+ * Fame here is EARNED fame only — see fame.ts. Merely playing pays nothing;
+ * a season of high ratings pays 1 to 3 (V19, fameForSeason).
  */
 export interface SeasonStanding {
   fame: number;
@@ -84,6 +85,9 @@ export function seasonStanding(
 
   // ── A season mostly on the bench ──
   const leagueGames = Math.max(1, (career.league.length - 1) * 2);
+  // ── Playing well (V19): a little, for a season you really played ──
+  const s = career.seasonStats;
+  gain(fameForSeason(s.ratingCount > 0 ? s.totalRating / s.ratingCount : 0, s.appearances, leagueGames, fame, divisionOf(career)), "played well all season");
   if (career.seasonStats.appearances < leagueGames / 2) gain(FAME_EVENTS.benchedSeason, "a season mostly out of the side");
 
   // ── The fade: drop toward your NEXT division's natural level ──

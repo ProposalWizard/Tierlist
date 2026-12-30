@@ -58,6 +58,36 @@ export function validStake(n: unknown): n is number {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+//  THE BET — steps up and down, and the smallest one your wage makes fair
+// ═══════════════════════════════════════════════════════════════════════
+
+/** Every bet the ▲ and ▼ buttons can land on. */
+export const BET_STEPS: readonly number[] = [
+  1, 2, 5, 10, 20, 50, 100, 200, 500, 1_000,
+  2_000, 4_000, 10_000, 20_000, 50_000, 100_000, 200_000, 300_000, 400_000, 500_000, 600_000, 800_000,
+  1_000_000, 1_200_000, 1_400_000, 1_600_000, 1_800_000, 2_000_000,
+  2_500_000, 3_000_000, 3_500_000, 4_000_000, 5_000_000, 6_000_000, 7_000_000, 8_000_000, 10_000_000, 12_000_000,
+  14_000_000, 16_000_000, 18_000_000, 20_000_000,
+  25_000_000, 30_000_000, 35_000_000, 40_000_000, 50_000_000, 60_000_000, 70_000_000, 80_000_000, 100_000_000,
+  120_000_000, 140_000_000, 160_000_000, 180_000_000, 200_000_000,
+  500_000_000, 1_000_000_000, 2_000_000_000,
+];
+
+/** The nearest step at or below `n` (the first step for anything smaller). */
+export function stepAtOrBelow(n: number): number {
+  let best = BET_STEPS[0];
+  for (const s of BET_STEPS) { if (s <= n) best = s; else break; }
+  return best;
+}
+
+/** The smallest bet is about a twentieth of a week's wage, never more than
+ *  £2,000 (what everyone had to bet until 30 Dec 2026: 57 weeks' pay for a
+ *  man on his first £35 a week). */
+export const minBetFor = (wage: number): number => stepAtOrBelow(Math.min(2_000, Math.max(0, wage) / 20));
+/** Where the bet stands the first time you sit down: about a tenth of a week. */
+export const firstBetFor = (wage: number): number => Math.max(minBetFor(wage), stepAtOrBelow(Math.max(0, wage) / 10));
+
+// ═══════════════════════════════════════════════════════════════════════
 //  ROULETTE — European, 0-36
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -102,13 +132,22 @@ export function spinSlots(rng: Rng): [string, string, string] {
   return [roll(), roll(), roll()];
 }
 
-/** 777 = 20×, ⭐⭐⭐ = 10×, any other triple 5×, a pair next to each other
- *  gives the stake back. */
+/** What each line pays, as shown on the machine. */
+export const SLOTS_PAYS = { sevens: 30, stars: 15, triple: 8, goodPair: 2, pair: 1 } as const;
+export const SLOTS_PAYS_TEXT = `777 = ${SLOTS_PAYS.sevens}x · ⭐⭐⭐ = ${SLOTS_PAYS.stars}x · any three ${SLOTS_PAYS.triple}x · two 7s or two ⭐ ${SLOTS_PAYS.goodPair}x · any other pair: bet back`;
+
+/**
+ * 777 = 30×, ⭐⭐⭐ = 15×, any other three 8×; two 7s or two ⭐ 2×, any other
+ * pair gives the stake back. A pair counts wherever the two stand.
+ * Exactly 197 of every 216 staked comes back (£91 of £100, like a real
+ * machine). Until 30 Dec 2026 it was £51 of £100: only one spin in 36 won.
+ */
 export function slotsPayout(reels: readonly string[], stake: number): number {
   const [a, b, c] = reels;
-  if (a === b && b === c) return a === "7️⃣" ? stake * 20 : a === "⭐" ? stake * 10 : stake * 5;
-  if (a === b || b === c) return stake;
-  return 0;
+  if (a === b && b === c) return stake * (a === "7️⃣" ? SLOTS_PAYS.sevens : a === "⭐" ? SLOTS_PAYS.stars : SLOTS_PAYS.triple);
+  const two = a === b || a === c ? a : b === c ? b : null;
+  if (two === null) return 0;
+  return stake * (two === "7️⃣" || two === "⭐" ? SLOTS_PAYS.goodPair : SLOTS_PAYS.pair);
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -241,7 +280,11 @@ export function horseBetPayout(pickIdx: number, scores: readonly number[], odds:
   return finishOf(scores, pickIdx) === 1 ? Math.round(stake * odds[pickIdx]) : 0;
 }
 
-/** Racing your own horse: index 0 is yours, five rivals rated 46-88. */
+/** Racing your own horse: index 0 is yours, five rivals of its own class
+ *  (rated from 30 under it to 6 over it), so a rested horse wins about one
+ *  race in three whatever you paid. Until 30 Dec 2026 every horse met the same
+ *  46-88 field: the cheapest won 3 races in 100. */
+export const RIVALS_UNDER = 30, RIVALS_OVER = 6;
 export function ownHorseScores(
   horse: { speed: number; stamina: number; energy: number }, rng: Rng, noise = DEFAULT_RACE_NOISE,
 ): { scores: number[]; ratings: number[] } {
@@ -249,14 +292,14 @@ export function ownHorseScores(
   const scores = [(horse.speed * 0.55 + horse.stamina * 0.45) * energyFactor + rng() * noise];
   const ratings = [Math.round((horse.speed + horse.stamina) / 2)];
   for (let i = 0; i < 5; i++) {
-    const rating = 46 + rng() * 42;
+    const rating = ratings[0] - RIVALS_UNDER + rng() * (RIVALS_UNDER + RIVALS_OVER);
     ratings.push(Math.round(rating));
     scores.push(rating + rng() * noise);
   }
   return { scores, ratings };
 }
 
-/** The best horse the casino sells (Casino.tsx PURCHASABLE_HORSES). No horse
+/** The best horse the casino sells (horse.ts HORSES_FOR_SALE). No horse
  *  ever gets better than what was bought. */
 export const BEST_HORSE = { speed: 88, stamina: 84 };
 export const MY_HORSE_RACE_COST = 40;

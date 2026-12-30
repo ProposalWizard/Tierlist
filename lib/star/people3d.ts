@@ -52,8 +52,9 @@ import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/p
 import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
-import { wearMould } from "./style3d/toon/mould";
+import { wearMould, facePull } from "./style3d/toon/mould";
 import { brownEyes, allowedCut, allowedHair, allowedHead, wholeLook, type WholeLook } from "./people/allowedLooks";
+import { yourSquadIds } from "./people/known";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
 import type { ToonHair } from "./style3d/toon/hairStyles";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, RELAXED_FINGERS_DEG } from "./three3d/runPosture";
@@ -119,7 +120,7 @@ export interface PersonMeta {
   quant?: { scale: number; offset: V3 };
   /** A Style A body (style3d/toon): its kit lines also carry the collar, shorts hem and sleeve end. */
   toon?: boolean;
-  /** Sculpted by tools/heads3d: clean skin under a soft hair mask (toon/shader.ts uSoftHair). */
+  /** Sculpted by tools/heads3d: clean skin under a soft hair mask (toon/shader.ts uSoftHair). 2: shaved, no hair above the brows. */
   softHair?: number;
   /** A Style A body drawn at real proportions carries its own head, neck and hand scales
    *  (1, 1, 1: the file is already right), over TOON_LOOK_DEFAULT's cartoon ones. */
@@ -325,6 +326,8 @@ export function loadPeople3d(loader: { loadAsync(url: string): Promise<unknown>;
  * from memory instead of the network and the unpacker. The exact calls the
  * scenes make, so they hit this page's cache. Speed job B, 9 Oct 2026.
  */
+/** The heads worth having before anybody asks: yours and your first ten team-mates' (every head there is came to 2.9 MB). */
+const earlyHeads = (): ToonHead[] => Array.from(new Set([toonYou().head, ...yourSquadIds().slice(0, 10).map((id) => allowedHead(toonHeadFor(id)))]));
 /** The files loadPeople3d(…, "player") and (…, "anims") fetch under the current Settings (for the early download). */
 export function people3dFiles(): string[] {
   // the packed twin where the scenes will ask for it (three3d/ktx2.ts)
@@ -337,7 +340,7 @@ function people3dPlainFiles(): string[] {
   const anims = (body === "new" ? ONEBODY_FILES : PEOPLE3D_FILES).anims;
   const plain = body === "new" && humanBodyLook() === "human" ? HUMAN3D_FILE : (body === "new" ? ONEBODY_FILES : PEOPLE3D_FILES).player;
   // the 3D match draws realistic players (toon/matchLook.ts) while the rest of the game is Style A: fetch both
-  if (playerStyleLook() === "new") return [...[...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS].map((h) => toonFileFor(h)), ...(matchPlayerStyle() === "old" ? [plain] : []), anims];
+  if (playerStyleLook() === "new") return [...earlyHeads().map((h) => toonFileFor(h)), ...(matchPlayerStyle() === "old" ? [plain] : []), anims];
   return [plain, anims];
 }
 let warming: Promise<void> | null = null;
@@ -350,7 +353,7 @@ export function warmPeople3d(): Promise<void> {
       const loader = await withMeshopt(new GLTFLoader());
       const body = people3dLook();
       await loadPeople3d(loader, "anims", body);
-      await loadPeople3d(loader, "player", body);
+      await loadPeople3d(loader, "player", body, earlyHeads());
     })().catch((e) => { warming = null; console.warn("3D people warm-up skipped", e); });
   }
   return warming;
@@ -764,7 +767,7 @@ export function makePerson3d(
     // the skin's own shading, so long sleeves over the arms shade like the cloth (casual sets)
     tu.uCloth.value.z = Math.min(1.4, Math.max(0.25, Math.pow(Math.max(meta.skinAvg[1], 1e-4), 1 / 2.2) / 0.7));
     u.uKit.value = 1;
-    tu.uSoftHair.value = meta.softHair ? 1 : 0;
+    tu.uSoftHair.value = meta.softHair ? 1 : 0; tu.uShaven.value = meta.softHair === 2 ? 1 : 0;
     // (2 = a head modelled in its suit: its own collar and tie stand round the neck; 1 = a suit or tracksuit painted on a kit head)
     // (a man in smart clothes on a kit head: a navy suit until the scene names his own; colours in linear light)
     const plainSuit = !suit && !opts.you && role === "player" && (opts.suit ?? toonWearsSuit(role, opts.human?.outfit)) || !suit && role === "manager" && !/^toon-[wk]\d/.test(String(meta.file));
@@ -874,7 +877,7 @@ export function makePerson3d(
     }
   }
   const person: Person3D = { ...(whole ? { whole } : {}), root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
-  if (whole) wearMould(T, person, whole.face);
+  if (whole) wearMould(T, person, whole.face, facePull(whole.age));
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);

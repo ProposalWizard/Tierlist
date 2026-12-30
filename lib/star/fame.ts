@@ -10,7 +10,8 @@ import { afterBuying, isPassGift } from "./shopDefaults";
  *  - CAPPED AT 100. An endless number needs something new every so many
  *    points forever; a cap with six named levels gives every level a real
  *    unlock and makes 100 a genuine goal. It also lets fame go down.
- *  - PLAYING WELL EARNS NOTHING. "You shouldn't even get any fame from
+ *  - PLAYING WELL EARNS A LITTLE since 30 Dec 2026 (V19, `fameForSeason`): 1 to 3 a season for a high average
+ *    rating. The rule before it, kept because it is still why the number is small: PLAYING WELL EARNS NOTHING. "You shouldn't even get any fame from
  *    playing football… the only way is if you were by far the best player
  *    of all time." Fame comes from BIG MOMENTS: promotion, Europe, trophies,
  *    individual awards, the Ballon d'Or.
@@ -192,6 +193,17 @@ export function fadedFame(earned: number, division: CareerDivision): number {
   const level = DIVISION_FAME_LEVEL[division] ?? 15;
   if (earned <= level) return earned;
   return earned - (earned - level) * FAME_FADE_SHARE;
+}
+
+/**
+ * FAME FOR A GOOD SEASON (V19, 30 Dec 2026): slow, and only for a season you really played. A name already as big as
+ * his division gets one point at most, so the fade and the 20-season shape stay as they were.
+ */
+export const FAME_FOR_RATING: readonly [number, number][] = [[7.8, 3], [7.3, 2], [6.9, 1]];
+export function fameForSeason(avgRating: number, appearances: number, leagueGames: number, earned: number, division: CareerDivision): number {
+  if (appearances < leagueGames / 2) return 0;
+  const n = FAME_FOR_RATING.find(([min]) => avgRating >= min)?.[1] ?? 0;
+  return earned >= DIVISION_FAME_LEVEL[division] ? Math.min(1, n) : n;
 }
 
 /** Scandal fame, 1-4, from a random draw in [0,1). */

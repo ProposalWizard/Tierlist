@@ -206,6 +206,8 @@ export interface Contract {
   releaseClause?: number;
   /** The season you last signed a new deal here: your club talks money once a season (lib/star/renewal.ts). */
   signedSeason?: number;
+  /** Signed during (or at the end of) this season: its years are counted from the season after (Q12). */
+  countsAfter?: number;
 }
 
 export interface SeasonStats {
@@ -636,23 +638,9 @@ export interface Boot {
   /** The boot this is a level of ("galaxy" for "galaxy-l2"). */
   baseId?: string;
   /**
-   * INERT — kept for save compatibility, deliberately not shown anywhere.
-   *
-   * Nothing has ever read this for gameplay. `effectivePower`/
-   * `effectiveTechnique` (app/star-dev/page.tsx) add the two fields below to
-   * your skills before a match; there is no `effectivePace`, and the engine
-   * reads `career.skills.pace` raw. So every boot's advertised pace rating
-   * was a number that did nothing, and the shop was claiming otherwise.
-   *
-   * Removed from both places it was displayed (the boots table in Shop.tsx
-   * and the current-boot line in DashboardStats.tsx) on 18 Sep 2026 rather
-   * than wired up: making it real would change how every match plays for
-   * every existing save and could disturb the finishing distributions that
-   * were measured and tuned over many sessions.
-   *
-   * The field itself stays so that a boot stored in an existing save still
-   * matches this type. **Don't put it back on screen without making it do
-   * something first.**
+   * Counts on your own legs in a match (the run after a pass, the dribble):
+   * lib/star/bootPace.ts. It did nothing at all until 30 Dec 2026 (O50); the
+   * shot and the drills still never read it.
    */
   pace: number;
   power: number;
@@ -1384,8 +1372,12 @@ export interface CareerState {
   transfers?: { season: number; from: string; to: string; fee: number; /** The wage at the club left (see TransferRecord, transfers.ts). */ fromWage?: number; window?: "january"; transferFee?: number }[];
   /** Hung up. The career is over and only the legacy screen remains. */
   retired?: boolean;
+  /** You chose to retire when this season ends (from 33; retirement.ts, R6). Undone any time before the season is over. */
+  retireAfter?: number;
   /** The last day (UTC, "2026-12-24") today's goal on Home paid its can (dailyGoal.ts). */
   dailyGoalDay?: string;
+  /** Kickabout (the phone app): your most goals in a row (lib/star/kickabout.ts). Absent: none yet. */
+  kickaboutBest?: number;
   /** The star level the Golden Pass has paid its cans up to (lib/star/gemShop.ts). Who owns the pass is never in the save. */
   goldenPassPaid?: number;
   /** The invented forward who chases the Golden Ball with you, from your first Premier League season (goldenRival.ts). */
@@ -1999,7 +1991,7 @@ export type StarPhase =
    *  Home's "Your house". See components/star/Home3D.tsx. */
   | "home-3d"
   /** The 3D gym (28 Nov 2026), from the Training page's Gym card while it is tested: all 13 exercises,
-   *  the gym's own numbers saved (career.gym), no career effect. See components/star/Gym3D.tsx. */
+   *  the gym's own numbers saved (career.gym), its effect in gym/effect.ts. See components/star/Gym3D.tsx. */
   | "gym-3d"
   /** The shopping street (28 Nov 2026), out of the garden's gate: the 3D shop, the car showroom, the boutique
    *  and the barber on a short high street. See components/star/Street3D.tsx, lib/star/street3d/. */

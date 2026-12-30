@@ -138,26 +138,26 @@ export default function RuleBookScreen({
               Invest
             </button>
           </div>
-          {!canPropose && <div className="mt-1.5 text-[9px] text-white font-semibold">Needs real influence before you can propose a rule change.</div>}
+          {!canPropose && <div className="mt-1.5 text-[9px] text-white font-semibold">You need more influence before you can propose a rule change.</div>}
         </div>
 
         <div className="kit-card ring-1 ring-amber-500/40 p-3 mb-3">
-          <div className="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-1.5">President / King (§5)</div>
+          <div className="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-1.5">President</div>
           {isBodyPresident(career, body) ? (
             <div className="text-[11px] text-amber-200 font-bold">
-              You are president of {body} — you can propose any rule change here regardless of influence, and overrule any vote in it outright.
+              You are president of {body}. You can change any rule here and overrule any vote.
             </div>
           ) : (
             <>
               <div className="text-[11px] text-white font-semibold mb-2">
-                Needs 90+ world reputation and 90+ influence in this body — the "president or king" end-game the brief itself named, built as president of a governing body rather than an invented country.
+                Be famous around the world and win almost everyone here over, and you can take the top job. A president can change any rule and overrule any vote.
               </div>
               <button
                 disabled={!canStandForBodyPresidency(career, body)}
                 onClick={() => run(onStandForBodyPresidency(body))}
                 className="w-full py-1.5 rounded-lg kit-btn kit-btn-amber disabled:opacity-40 text-[10px] font-black"
               >
-                Stand for president of {body}
+                Stand for president
               </button>
             </>
           )}
@@ -171,7 +171,7 @@ export default function RuleBookScreen({
 
         <div className="kit-card ring-1 ring-purple-500/40 p-3 mb-3">
           <div className="text-[10px] font-black uppercase tracking-widest text-purple-300 mb-1.5">
-            Corruption (optional, Phase 5)
+            Bribe the vote
           </div>
           <div className="flex items-center gap-2 mb-1.5">
             <input
@@ -182,10 +182,10 @@ export default function RuleBookScreen({
           </div>
           <label className="flex items-center gap-2 text-[10px] text-white">
             <input type="checkbox" checked={useLawyers} onChange={e => setUseLawyers(e.target.checked)} />
-            Hire lawyers first (£5000 — cuts the risk of getting caught, doesn&apos;t remove it)
+            Hire lawyers first (£5,000). You can still be caught, but less often.
           </label>
           <div className="mt-1.5 text-[9px] text-white font-semibold">
-            {bribeAmount > 0 ? "Any proposal below will try to sway real votes toward yes, at a real risk." : "Leave at 0 to just propose honestly."}
+            {bribeAmount > 0 ? "Your next proposal gets more yes votes. If you are caught, you pay for it." : "Leave it at 0 to play fair."}
           </div>
         </div>
 
@@ -209,7 +209,7 @@ export default function RuleBookScreen({
             onClick={() => run(onProposeChange(body, { noDraws: !rules.noDraws }, bribe))}
             className="w-full py-1.5 rounded-lg kit-btn kit-btn-blue disabled:opacity-40 text-[10px] font-black"
           >
-            Propose: {rules.noDraws ? "Bring back draws" : "Abolish draws — penalties every time"}
+            Propose: {rules.noDraws ? "Bring back draws" : "No more draws, penalties every time"}
           </button>
         </div>
 
@@ -267,16 +267,6 @@ export default function RuleBookScreen({
           >
             Propose: {rules.offsideAbolished ? "Bring back offside" : "Abolish offside entirely"}
           </button>
-        </div>
-
-        <div className="kit-card p-3 mt-2">
-          <div className="text-[10px] font-black uppercase tracking-widest text-white mb-1.5">Squad size per side</div>
-          <div className="text-[11px] text-white font-semibold mb-2">{rules.squadSize} a side</div>
-          <div className="flex gap-1">
-            <button disabled={!canPropose} onClick={() => run(onProposeChange(body, { squadSize: 9 }, bribe))} className="flex-1 py-1.5 rounded-lg kit-btn kit-btn-blue disabled:opacity-40 text-[10px] font-black">Propose: 9 a side</button>
-            <button disabled={!canPropose} onClick={() => run(onProposeChange(body, { squadSize: 20 }, bribe))} className="flex-1 py-1.5 rounded-lg kit-btn kit-btn-blue disabled:opacity-40 text-[10px] font-black">Propose: 20 a side</button>
-          </div>
-          <div className="mt-1.5 text-[9px] text-white font-semibold">Real, votable data — the match/team-sheet engine still assumes 11 a side, so this doesn&apos;t change anything on the pitch yet.</div>
         </div>
 
         {body === "UEFA" && (

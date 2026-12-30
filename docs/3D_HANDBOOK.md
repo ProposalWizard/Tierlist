@@ -101,7 +101,7 @@ exactly today's bodies. You never pick a file yourself:
 - `{ you: true }`: your own look from Settings → Your look (`CareerState.player.head3d`,
   `body3d`, `skinTone`, `hairColour`; the page calls `setToonYou`).
 - Managers, staff, presenters: `{ suit: true }` (or role "manager", or a
-  cut-scene outfit that is not a kit) → a suit head (`toon-mgr`, `toon-mgr2`),
+  cut-scene outfit that is not a kit) → a suit head (`toon-mgr`; the two suit heads are retired to `tools/heads3d/retired`),
   greyer hair (`toonGreyHairFor`).
 - Kit: `dressPerson3d(..., { kit: { shirt, trim, shorts?, socks? }, number, badge })`.
   `toonKitColours` maps it onto the textured kit (base, trim on collar/cuffs/sock
@@ -860,7 +860,7 @@ arms/hands?", and gave ~200 Higgsfield credits for better models.
 `PREVIEW_ROWS`; Old = exactly the old bodies and materials):
 - Eight new generated people: six player heads (`public/star/people3d/toon-p1.glb` … `toon-p6.glb`:
   curls, quiff, buzz & beard, bun, fringe, ginger crop & beard) and two in suits
-  (`toon-mgr.glb` grey & stubble, `toon-mgr2.glb` fade & beard). ~14.5k triangles
+  (`toon-mgr.glb` grey & stubble, `toon-mgr2.glb` fade & beard; retired 28 Dec 2026, now in `tools/heads3d/retired/`). ~14.5k triangles
   each (old body 20.9k), 206–235 KB packed. The old C1–C3 files are gone from
   `public/` (sources stay in `tools/modeltest/c1`–`c3`).
 - Builds are a scale now, not a file: Slim / Strong / Tall on any head.

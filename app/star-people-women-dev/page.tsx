@@ -80,6 +80,7 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
 
   const made: import("@/lib/star/people/women3d").Woman3D[] = [];
   const K = await import("@/lib/star/people/kids");
+  const AL = await import("@/lib/star/people/allowedLooks");
   const make = async (L: import("@/lib/star/people/women3d").OwnLook) => {
     const w = await W3.makeWoman3d(T, SK, loader, anims, L, { outlinePx: 2.2, detail: shot === "faces" ? 1 : 0.5 });
     addClips(T, w.person, foot);
@@ -213,7 +214,7 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
       const w = await make(base(`turn-${body}`, body));
       for (const view of ["front", "34", "side", "back"] as const) cells.push({ w, view, close: false, label: view === "34" ? "three-quarter" : view });
     } else {
-      const all: readonly string[] = kidB ? K.KID_HAIRS : W.WOMAN_HAIRS;
+      const all: readonly string[] = kidB ? K.KID_HAIRS : AL.ownBodyRule(body).hair;   // (only what she may wear: the other files are not in the game)
       const want = (q.get("hairs") ?? "").split(",").filter((h) => all.includes(h));
       for (const h of want.length ? want : all) {
         const w = await make(base(`hair-${body}-${h}`, body, h));

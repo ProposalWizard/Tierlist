@@ -8,7 +8,7 @@ import type { HTMLAttributes, ReactNode } from "react";
  * should be looks wise, remove the white bar". So no stage sits on the old
  * white card any more. Every stage is:
  *
- *   - the dark-green page (`TrialPage`)
+ *   - the League page's stadium (`TrialPage`; dark green until 30 Dec 2026)
  *   - its own scoreboard strip above the pitch (`TrialBoard`, with a ✓ / ✗
  *     `TrialSlot` per attempt)
  *   - the pitch, full width — the real match's width: every
@@ -19,16 +19,16 @@ import type { HTMLAttributes, ReactNode } from "react";
  * Looks only. Nothing here scores, times or moves anything.
  */
 
-/** The page behind every trial stage. */
-export const TRIAL_PAGE_BG = "radial-gradient(90% 50% at 50% 30%, #14532d, #052e16 70%, #02140a)";
+/** The page behind every trial stage: the League page's blurred stadium (W1, Harry 30 Dec 2026; it was dark green). The pitch stays the pitch. */
+export const TRIAL_PAGE_BG = "linear-gradient(180deg, rgba(6,18,34,.25), rgba(4,14,24,.62)), url(/home/title-stadium-day-glass.webp) center 30% / cover no-repeat, #1d3a5c";
 
 /** The scoreboard strip's own background (the shootout's). */
 const BOARD_STYLE = {
-  background: "linear-gradient(180deg, rgba(8,14,28,.9), rgba(8,14,28,.78))",
-  boxShadow: "0 6px 16px -6px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12)",
+  background: "linear-gradient(180deg, #14263f, #0d1c32)",
+  boxShadow: "0 8px 22px -10px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.22)",
 } as const;
 
-/** The full dark-green page a stage sits on. `top` is the dev bar, the stage
+/** The full page a stage sits on. `top` is the dev bar, the stage
  *  pips and any trial-day banner. */
 export function TrialPage({ top, children, ...rest }: { top?: ReactNode; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return (
@@ -102,12 +102,12 @@ export function TrialBoard({
           {left}
         </div>
         <div className="text-center">
-          {centreLabel != null && <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/60">{centreLabel}</div>}
+          {centreLabel != null && <div className="text-[11px] font-black uppercase tracking-[0.12em] text-white/80">{centreLabel}</div>}
           {centreValue != null && <div className="text-[24px] font-black tabular-nums leading-none text-white">{centreValue}</div>}
         </div>
         <div className="min-w-0 text-right">{right}</div>
       </div>
-      <div className="mt-1 min-h-[14px] text-center text-[10.5px] font-black uppercase tracking-wide text-white/75">
+      <div className="mt-1 min-h-[14px] text-center text-[11.5px] font-black uppercase tracking-wide text-white/85">
         {footer}
       </div>
     </div>
