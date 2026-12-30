@@ -18,7 +18,7 @@ export function copperyard(): Level {
   a = m.land(12, 3); m.jet("lift", a + 7, 3, 3, 8, 4, 0.75).row(a + 8, 8, "d").row(a + 8, 10, "d"); a = m.land(12, 10); m.jet("burn", a + 5, 10, 1, 5, 3.2, 0.4).foe("chick", a + 7, a + 11, 10); m.rise(5); a = m.land(9); m.lamp(a + 4);
   // Harder: up on one, past the other. Seed 1 off the top of the second.
   a = m.gap(34); m.row(a + 1, 5, "====").jet("lift", a + 2, 6, 2, 8, 3.8, 0.65).jet("burn", a + 7, 1, 1, 15, 3, 0.35).row(a + 9, 8, "====").jet("lift", a + 10, 9, 2, 9, 3.8, 0.65, 0.4).jet("burn", a + 15, 3, 1, 16, 3, 0.35, 0.5).row(a + 17, 11, "====").jet("lift", a + 18, 12, 2, 8, 3.8, 0.65).row(a + 25, 14, "====").row(a + 9, 20, "===").seed(a + 10, 21).foe("moth", a + 12, a + 22, 22); a = m.land(9, 14); m.lamp(a + 4).foe("burr", a + 6, a + 8, 14);
-  m.top = 14; pals(m);
+  m.top = 14; pals(m, 2);
   // The surprise: a yard full of cold pipes, and a lever. Twelve seconds of steam. Go.
   a = m.land(9, 14); const L = m.pull("lever", a + 5, 14, 2); a = m.gap(52); m.row(a + 1, 12, "====").row(a + 10, 13, "====").row(a + 19, 17, "====").row(a + 28, 21, "====").row(a + 37, 25, "====").row(a + 46, 28, "====").jet("lift", a + 2, 13, 2, 9, 1, 1).jet("lift", a + 11, 14, 2, 10, 1, 1).jet("lift", a + 20, 18, 2, 10, 1, 1).jet("lift", a + 29, 22, 2, 10, 1, 1).jet("lift", a + 38, 26, 2, 9, 1, 1); valve(m, 5, L, 14); m.row(a + 28, 35, "===").seed(a + 29, 33).foe("moth", a + 14, a + 24, 27).foe("wasp", a + 33, a + 35, 32, { amp: 1.4 }); a = m.land(10, 30); m.lamp(a + 4).row(a + 6, 33, "%F%");
   // Finish: the whole works at once. Up the white, between the orange, and off the very top.
@@ -32,7 +32,7 @@ export function longbelt(): Level {
   a = belt(m, 18, 3, ">"); m.row(a + 4, 3, "ddd").row(a + 11, 3, "ddd"); a = m.gap(11); m.arc(a, 6, 11, 2); a = m.land(9, 3); m.lamp(a + 4).foe("chick", a + 5, a + 8, 3);
   // Harder: presses. Then the other way. Seed 1 on the road above, where the belt runs backwards.
   a = belt(m, 32, 5, ">"); m.stamp(a + 7, 5, 3, 8, 3.4, 7).row(a + 11, 5, "ddd").row(a + 19, 5, "ddd"); m.gap(4); a = belt(m, 28, 6, "<"); m.stamp(a + 6, 6, 2, 11, 3.4, 5).row(a + 1, 9, "===").row(a + 10, 12, "<<<<<<<<<<<<").seed(a + 20, 14).foe("burr", a + 12, a + 16, 6).row(a + 4, 11, "==").row(a + 11, 6, "ddd"); a = m.land(9, 8); m.lamp(a + 4).row(a + 6, 11, "F");
-  m.top = 8; pals(m);
+  m.top = 8; pals(m, 7);
   // The surprise: up the packing tower, where every shelf wants to throw you back down.
   a = m.land(26, 8); m.box(a + 24, 8, 2, 24).row(a + 2, 11, ">>>>>>>>").row(a + 13, 14, "<<<<<<<<<").row(a + 3, 17, ">>>>>>>>").row(a + 13, 20, "<<<<<<<<<").row(a + 3, 23, ">>>>>>>>").row(a + 13, 26, "<<<<<<<<<").row(a + 4, 29, ">>>>>>>").row(a + 16, 31, "========").stamp(a + 16, 21, 1, 5, 3.4, 4.6, 2).row(a, 26, "===").seed(a + 1, 27).foe("moth", a + 6, a + 18, 19).foe("moth", a + 6, a + 18, 32).foe("chick", a + 8, a + 18, 8); a = m.land(9, 32); m.lamp(a + 4).foe("burr", a + 6, a + 8, 32);
   // Finish: all of it, faster and faster, and every gap needs the belt before it. Seed 3 for a held jump.
@@ -45,8 +45,8 @@ export function pipes(): Level {
   // Learn: over a hole, up a little, down again.
   a = m.land(8, 4); cap(8, 20); a = m.gap(28); cap(28, 24); m.rideOn("tube", from(a, 4, [[0, 0], [8, 0], [14, 7], [25, 7]]), 9, 3).row(a + 3, 5, "d d").row(a + 16, 12, "d d d d"); a = m.land(10, 11); cap(10, 24); m.lamp(a + 4).foe("chick", a + 5, a + 9, 11).row(a + 5, 14, "%K%");
   // Harder: two of them. One goes on. The other goes to seed 1, and you have to jump for the first from there.
-  a = m.land(9, 11); cap(9, 34); a = m.gap(46); cap(46, 36); m.rideOn("tube", from(a, 11, [[0, 0], [10, 0], [18, -6], [28, -6], [28, 2], [42, 2]]), 10.5, 3).row(a - 7, 15, "====").row(a - 3, 18, "===").rideOn("tube", from(a, 20, [[0, 0], [12, 0], [12, 8], [24, 8]]), 9, 3).row(a + 28, 24, "====").seed(a + 29, 25).foe("moth", a + 12, a + 24, 15).foe("spider", a + 35, a + 35, 30, { amp: 5 }).row(a + 13, 13, "d").row(a + 20, 6, "d d d d").row(a + 33, 14, "d d d d"); a = m.land(9, 13); cap(9, 34); m.lamp(a + 4).foe("burr", a + 6, a + 8, 13);
-  m.top = 13; a = m.at; pals(m); m.roof(a, m.at, 34);
+  a = m.land(9, 11); cap(9, 34); a = m.gap(46); cap(46, 36); m.rideOn("tube", from(a, 11, [[0, 0], [10, 0], [18, -6], [28, -6], [28, 2], [42, 2]]), 9.5, 4).row(a - 7, 15, "====").row(a - 3, 18, "===").rideOn("tube", from(a, 20, [[0, 0], [12, 0], [12, 8], [24, 8]]), 8.5, 4).row(a + 28, 24, "====").seed(a + 29, 25).foe("moth", a + 12, a + 24, 15).foe("spider", a + 35, a + 35, 30, { amp: 5 }).row(a + 13, 13, "d").row(a + 20, 6, "d d d d").row(a + 33, 14, "d d d d"); a = m.land(9, 13); cap(9, 34); m.lamp(a + 4).foe("burr", a + 6, a + 8, 13);
+  m.top = 13; a = m.at; pals(m, 5); m.roof(a, m.at, 34);
   // The surprise: straight up. All the way up.
   a = m.land(26, 13); cap(26, 52); m.box(a + 24, 13, 2, 29).rideOn("tube", from(a + 6, 13.3, [[0, 0], [0, 27], [9, 29]]), 12, 3); for (let y = 17; y < 40; y += 3) m.put(a + 7, y, "d"); m.row(a + 19, 41, "=====").row(a + 13, 27, "=====").seed(a + 15, 26).foe("moth", a + 11, a + 20, 32).foe("chick", a + 12, a + 20, 13).row(a + 1, 30, "==").row(a + 12, 20, "====").row(a + 19, 23, "===="); a = m.land(9, 42); cap(9, 53); m.lamp(a + 4).row(a + 6, 45, "%F%");
   // Finish: down, round, up, and out at the far end of the works, with a jump from tray to tray in the middle.
@@ -60,7 +60,7 @@ export function clockwork(): Level {
   a = m.gap(16); cap(16, 20); m.wheel(a + 8, 6, 4.4, 5, 3, 15).arc(a + 6, 12, 5, 1); a = m.land(10, 7); cap(10, 20); m.lamp(a + 3).foe("chick", a + 5, a + 9, 7);
   // Harder: two cogs and the pendulum. Seed 1 at the end of its swing.
   a = m.gap(42); cap(42, 34); m.wheel(a + 8, 10, 4.6, 5, 3, 14).hang(a + 21, 32, 19, 4, 4.8).wheel(a + 34, 14, 4.6, 5, 3, -14).seed(a + 13, 22).foe("moth", a + 16, a + 26, 23).arc(a + 18, 17, 7, 0).foe("spider", a + 28, a + 28, 28, { amp: 4 }); a = m.land(9, 16); cap(9, 32); m.lamp(a + 4).foe("burr", a + 6, a + 8, 16);
-  m.top = 16; a = m.at; pals(m); m.roof(a, m.at, 36);
+  m.top = 16; a = m.at; pals(m, 4); m.roof(a, m.at, 36);
   // The surprise: everything in here stands still. One lever, and the whole tower wakes.
   a = m.land(34, 16); cap(34, 70); m.box(a + 32, 16, 2, 40).box(a, 28, 2, 42); const L = m.pull("lever", a + 5, 16, 2), k = m.lifts.length; m.wheel(a + 14, 23, 5, 5, 3, 13).wheel(a + 23, 32, 5, 5, 3, -13).wheel(a + 12, 41, 5, 5, 3, 13).wheel(a + 23, 49, 4.6, 5, 3, -12); for (const l of m.lifts.slice(k)) l.pull = L; m.row(a + 2, 32, "====").seed(a + 3, 33).row(a + 28, 40, "====").row(a + 2, 49, "===").row(a + 28, 54, "====").foe("moth", a + 6, a + 16, 34).foe("moth", a + 14, a + 26, 56).foe("chick", a + 14, a + 24, 16).arc(a + 12, 31, 5, 0).arc(a + 20, 40, 5, 0).arc(a + 10, 48, 5, 0); a = m.land(9, 56); cap(9, 70); m.lamp(a + 4).row(a + 6, 59, "%W%");
   // Finish: across the face of the clock, on its hands. Seed 3 on the hub.
@@ -72,7 +72,7 @@ export function boiler(): Level {
   const m = new Make(56); open(m, "steps", "single", { roof: 14 }); let a = 0; const cap = (n: number, y: number) => m.roof(m.at - n, m.at, y);
   // Learn: it fills slowly. Up.
   a = m.land(20, 3); cap(20, 30); m.box(a + 18, 3, 2, 12).row(a + 2, 6, "=====").row(a + 9, 9, "=====").row(a + 3, 12, "=====").row(a + 11, 14, "=======").row(a, 16, "===").seed(a + 1, 17).tide(a, 3, 18, 10, 16, { x: a + 4, y: 6, w: 14, h: 4 }); a = m.land(9, 15); cap(9, 28); m.lamp(a + 4).foe("burr", a + 6, a + 8, 15);
-  m.top = 15; a = m.at; pals(m); m.roof(a, m.at, 34);
+  m.top = 15; a = m.at; pals(m, 1); m.roof(a, m.at, 34);
   // Harder: steps that give way, and steam that helps.
   a = m.land(24, 15); cap(24, 46); m.box(a + 22, 15, 2, 19).row(a + 2, 18, "ccccc").row(a + 9, 20, "====").jet("lift", a + 10, 21, 2, 8, 3.6, 0.65).row(a + 14, 27, "=====").row(a + 5, 30, "=====").row(a + 13, 33, "=========").foe("moth", a + 4, a + 14, 26).row(a, 33, "===").seed(a + 1, 34).tide(a, 15, 22, 17, 20, { x: a + 5, y: 18, w: 14, h: 4 }); a = m.land(9, 34); cap(9, 48); m.lamp(a + 4).row(a + 6, 37, "%F%");
   // The surprise: the wall gives. It comes after you, along the pipes.
@@ -88,7 +88,7 @@ export function craneyard(): Level {
   m.rise(8); a = m.land(8, 8); a = m.gap(20); m.hang(a + 9, 24, 16, 5, 5).arc(a + 6, 12, 7, 0); a = m.land(12, 9); m.lamp(a + 3).foe("chick", a + 6, a + 11, 9).row(a + 6, 12, "%o%");
   // Harder: loads that swing and loads that climb. Seed 1 at the top of the hoist.
   a = m.gap(44); m.hang(a + 7, 27, 17, 4, 4.8).lift(a + 17, 9, 4, 0, 12, 7).hang(a + 31, 34, 17, 4, 4.8, 0.5).row(a + 16, 24, "====").seed(a + 17, 25.6).foe("moth", a + 20, a + 30, 27).foe("wasp", a + 11, a + 13, 19, { amp: 1.6 }).row(a + 38, 18, "====").arc(a + 28, 21, 7, 0); a = m.land(9, 18); m.lamp(a + 4).foe("burr", a + 6, a + 8, 18);
-  m.top = 18; pals(m);
+  m.top = 18; pals(m, 3);
   // The surprise: the big crane is only waiting for somebody to pull the lever. Then it carries everything across at once: get on.
   a = m.land(9, 18); const L = m.pull("lever", a + 5, 18, 2); a = m.gap(56); const k = m.lifts.length; m.lift(a + 1, 17, 4, 11, 4, 7).lift(a + 27, 20, 4, -11, 4, 7).lift(a + 30, 25, 4, 12, 3, 7).lift(a + 51, 31, 3, -6, 0, 5); for (const l of m.lifts.slice(k)) l.pull = L; m.row(a + 14, 25, "===").seed(a + 15, 26).foe("moth", a + 8, a + 20, 26).foe("wasp", a + 34, a + 38, 33, { amp: 1.6 }).arc(a + 4, 22, 9, 1).arc(a + 32, 30, 9, 1); a = m.land(10, 32); m.lamp(a + 4).row(a + 6, 35, "%W%");
   // Finish: right over the harbour in the storm, load to load. Seed 3 out on the long chain.

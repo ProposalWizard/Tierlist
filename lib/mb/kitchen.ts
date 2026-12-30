@@ -12,9 +12,18 @@ import { Make, type Level } from "./make"; import { open } from "./openers";
  * Something to do together, and always a way to do it alone. A ledge that a throw from standing still just reaches (alone: three
  * running jumps in a row), and a great stone: two of you slam it together, or one of you three times, and the store beside it opens.
  */
-export function pals(m: Make, prize = "C") {
-  const h = m.top, a = m.land(19, h); m.row(a + 1, h + 5, "===").put(a + 2, h + 8, prize).row(a + 1, h + 6, "d d"); const s = m.pull("stone", a + 6, h, 3);
-  m.box(a + 11, h, 6, 5).box(a + 12, h, 4, 3, " ").row(a + 12, h, "dddd").row(a + 12, h + 1, "dddd").put(a + 14, h + 2, "d").door(s, a + 11, h, 1, 3); return a;
+export function pals(m: Make, kind = 0, prize = "C") {
+  const h = m.top, a = m.land(19, h); if (kind === 1 && h < 6) kind = 5;
+  /* A ledge to throw a friend up to, with a jar over it. */ const ledge = (x: number) => m.row(x, h + 5, "===").put(x + 1, h + 8, prize).row(x, h + 6, "d d");
+  if (kind === 1) { /* a cellar: the stone opens a hatch in the floor */ const s = m.pull("stone", a + 4, h, 3); m.hollow(a + 9, h - 4, 7, 3).box(a + 11, h - 1, 3, 1, " ").door(s, a + 11, h - 1, 3, 1); m.row(a + 9, h - 4, "dd").row(a + 13, h - 4, "ddd").row(a + 9, h - 3, "dd").row(a + 13, h - 3, "ddd").put(a + 9, h - 2, "d").put(a + 15, h - 2, "d").row(a + 11, h + 4, "%" + prize + "%"); }
+  else if (kind === 2) { /* a loft: over your heads, and its floor falls open */ const s = m.pull("stone", a + 2, h, 3); m.box(a + 8, h + 5, 8, 4).box(a + 9, h + 6, 6, 2, " ").row(a + 9, h + 6, "dddddd").row(a + 9, h + 7, "dd").row(a + 13, h + 7, "dd").box(a + 11, h + 5, 2, 1, " ").door(s, a + 11, h + 5, 2, 1); m.row(a + 5, h + 3, "=="); m.put(a + 17, h + 4, prize); }
+  else if (kind === 3) { /* a button, and stairs that do not wait */ m.plate(a + 2, h, 6, [[a + 5, h + 2, 2], [a + 9, h + 4, 2], [a + 5, h + 6, 2]]).row(a + 9, h + 8, "=====").row(a + 9, h + 9, "d d d").put(a + 13, h + 11, prize).row(a + 14, h, "dd"); }
+  else if (kind === 4) { /* a stone on a vent: move it and up you go */ const s = m.pull("stone", a + 5, h, 3); m.wind(a + 5, h, 3, 9, { pull: s }); for (let y = h + 2; y < h + 9; y += 2) m.put(a + 6, y, "d"); m.row(a + 10, h + 7, "====").row(a + 10, h + 8, "dddd").put(a + 12, h + 11, prize); }
+  else if (kind === 5) { /* one stone, two stores */ const s = m.pull("stone", a + 8, h, 3); for (const [x, d] of [[a + 2, a + 5], [a + 13, a + 13]]) { m.box(x, h, 4, 4).box(x === a + 2 ? x + 1 : x + 1, h, 2, 3, " ").row(x + 1, h, "dd").row(x + 1, h + 1, "dd").door(s, d, h, 1, 3); } m.row(a + 8, h + 5, "%" + prize + "%"); }
+  else if (kind === 6) { /* a heap of crates with something in the middle of it */ m.row(a + 5, h, "xxxxxxx").put(a + 8, h, prize).row(a + 6, h + 1, "xxxxx").row(a + 7, h + 2, "x%x").row(a + 14, h, "xx").row(a + 14, h + 1, "x"); ledge(a + 15); m.put(a + 16, h + 9, " ").put(a + 16, h + 8, "o"); }
+  else if (kind === 7) { /* ring it and run: two of you get them all */ m.chime(a + 9, h, 6, [[a + 1, h], [a + 3, h + 2], [a + 5, h], [a + 7, h + 3], [a + 11, h + 3], [a + 13, h], [a + 15, h + 2], [a + 17, h]]).put(a + 9, h + 5, prize); }
+  else { ledge(a + 1); const s = m.pull("stone", a + 6, h, 3); m.box(a + 11, h, 6, 5).box(a + 12, h, 4, 3, " ").row(a + 12, h, "dddd").row(a + 12, h + 1, "dddd").put(a + 14, h + 2, "d").door(s, a + 11, h, 1, 3); }
+  return a;
 }
 const steep = (m: Make, h: number) => { const b = m.hill(h, true); m.trail(b, m.at, 2); return b; };
 
@@ -23,7 +32,7 @@ export function peas(): Level {
   const m = new Make(34); open(m, "bank", "wide"); let a = 0, b = 0;
   // Learn: one hill, one snail at the bottom of it.
   b = m.rise(8); m.trail(b + 2, m.at); m.land(5); steep(m, 3); a = m.land(14); m.foe("chick", a + 3, a + 6, 3).row(a + 8, 6, "o%o"); b = m.rise(9); m.trail(b + 2, m.at); m.land(4); steep(m, 3); a = m.land(16); for (let i = 0; i < 3; i++) m.foe("chick", a + 3 + i * 2, a + 5 + i * 2, 3); m.lamp(a + 13);
-  pals(m);
+  pals(m, 0);
   // Harder: from slide to slide. The lip throws you over the gap and onto the next one.
   b = m.rise(17); m.trail(b + 2, m.at); a = m.land(5); m.row(a + 1, 20, "%F%"); steep(m, 11); a = m.gap(6); m.arc(a, 14, 6, 1); m.land(2, 10); steep(m, 6); a = m.gap(6); m.arc(a, 9, 6, 1); a = m.land(12, 5); m.foe("dozer", a + 2, a + 7, 5).lamp(a + 9);
   // Seed 1: only somebody flying off the slide gets this far out.
@@ -44,7 +53,7 @@ export function sprinkler(): Level {
   // Harder: wait for your moment. Seed 1 hangs over the second one.
   a = m.gap(26); m.row(a + 1, 7, "=====").jet("lift", a + 2, 8, 2, 8, 4, 0.62).row(a + 7, 9, "========").jet("lift", a + 11, 10, 2, 8, 4, 0.62, 0.4).row(a + 17, 11, "=========").jet("lift", a + 20, 12, 2, 7, 4, 0.62, 0.75).arc(a + 5, 14, 5, 1).arc(a + 14, 17, 5, 1).row(a + 12, 22, "===").seed(a + 13, 23); a = m.land(12, 13); m.foe("burr", a + 3, a + 6, 13).lamp(a + 9, 13);
   // The surprise: this one never stops.
-  pals(m); a = m.land(12, 13); m.jet("lift", a + 5, 13, 3, 24, 4, 2); for (let y = 17; y < 36; y += 3) m.put(a + 6, y, "d");
+  pals(m, 1); a = m.land(12, 13); m.jet("lift", a + 5, 13, 3, 24, 4, 2); for (let y = 17; y < 36; y += 3) m.put(a + 6, y, "d");
   // Up here it is all cloud. (Seed 2 is back over your shoulder.)
   m.row(a - 5, 37, "=======").seed(a - 4, 38).row(a + 9, 36, "======").row(a + 10, 37, "d d d"); m.lamp(a + 12, 37); a = m.gap(50); m.row(a + 3, 36, "===").row(a + 5, 38, "=====").foe("moth", a + 2, a + 9, 41).jet("lift", a + 12, 32, 2, 8, 4, 0.62).row(a + 11, 31, "====").row(a + 15, 38, "========").row(a + 18, 39, "%W%").row(a + 26, 36, "====").jet("lift", a + 27, 37, 2, 8, 3.8, 0.62, 0.5).row(a + 32, 41, "========").foe("wasp", a + 31, a + 39, 47, { amp: 2.4 }).lamp(a + 35, 42).row(a + 41, 39, "====");
   // The secret: stay on this one past the top of the picture. Seed 3, on a path nobody can see from below.
@@ -66,14 +75,14 @@ export function under(): Level {
   for (let x = drop; x < drop + 18; x++) m.box(x, 0, 1, 3); m.arc(drop + 2, 6, 14, 2); m.sly = { x: drop - 15.5, y: 3 }; m.hollows.push({ x: drop - 20, y: 3, w: 14, h: 7 }); m.row(drop - 5, 3, "d d"); m.box(drop - 30, 10, 22, 3).row(drop - 30, 13, "^".repeat(20)); // its roof, with thorns on: nobody drops in by accident
   a = m.at; for (let x = a; x < a + 9; x++) { m.box(x, 0, 1, 40); m.box(x, 3, 1, 7, " "); } m.at = a + 9; m.top = 3; m.lamp(a + 3, 3);
   const R = 17; a = m.gap(14); cap(14, R); m.row(a, 2, "cccc").row(a + 5, 4, "ccc").row(a + 9, 6, "cccc").row(a + 5, 9, "ccc").row(a, 11, "===").seed(a + 1, 12).foe("moth", a + 2, a + 10, 10); a = m.land(12, 5); cap(12, R); m.foe("toad", a + 9, a + 9, 5); a = m.gap(16); cap(16, R + 1); m.row(a, 4, "ccc").row(a + 5, 5, "cc").row(a + 9, 6, "cc").row(a + 13, 5, "ccc").foe("spider", a + 6, a + 6, 15, { amp: 6 }).foe("spider", a + 10, a + 10, 15, { amp: 6 }); a = m.land(10, 6); cap(10, R); m.lamp(a + 2, 6);
-  m.top = 6; a = m.land(19, 6); cap(19, 34); m.at -= 19; pals(m);
+  m.top = 6; a = m.land(19, 6); cap(19, 34); m.at -= 19; pals(m, 5);
   // Finish: up and out, with every step going behind you. Seed 3 wants you to go back one.
   a = m.gap(30); cap(30, 42); m.row(a, 5, "cccc").row(a + 6, 8, "cccc").row(a + 12, 11, "cccc").row(a + 18, 14, "ccc").row(a + 12, 17, "ccc").row(a + 5, 19, "===").seed(a + 6, 20).row(a + 18, 20, "cccc").row(a + 24, 23, "ccccc").foe("moth", a + 8, a + 17, 24).arc(a + 6, 12, 5, 1); a = m.land(28, 26); m.row(a + 1, 30, "cc").row(a + 4, 32, "cc").foe("dozer", a + 11, a + 15, 26).bell(a + 8); m.extra = { air: "cave" }; m.moods.push({ kind: "open", x: a, y: 24, w: 40, h: 20 }); return m.done(18, "Under the Rows", "roots");
 }
 
 /** 4 — up. One giant beanpole, round and round it, through the clouds, and then all the way down on your back. */
 export function beanpole(): Level {
-  const m = new Make(92); open(m, "planks", "row"); pals(m); const s = m.land(12, 3), P = m.at + 12, L = (dx: number, y: number, n = 5, c = "=") => m.row(P + dx, y, c.repeat(n)); m.land(26, 3); m.foe("chick", s + 4, s + 10, 3);
+  const m = new Make(92); open(m, "planks", "row"); pals(m, 2); const s = m.land(12, 3), P = m.at + 12, L = (dx: number, y: number, n = 5, c = "=") => m.row(P + dx, y, c.repeat(n)); m.land(26, 3); m.foe("chick", s + 4, s + 10, 3);
   // Learn: wide leaves, close together, first one side of the pole and then the other.
   L(-9, 6, 6); L(-1, 9, 6); L(5, 12, 6); L(-2, 15, 6); L(-9, 18, 7); m.row(P - 8, 7, "d d").row(P + 6, 13, "d d").lamp(P - 7, 19).foe("chick", P - 1, P + 3, 16).row(P - 11, 22, "===").seed(P - 10, 23);
   // Harder: leaves that sink under you, and watering cans swinging between them.
@@ -103,7 +112,7 @@ export function hill(): Level {
   b = m.rise(17); a = m.land(14); const d1 = b + 7, d2 = a + 4; dip(m, d1); dip(m, d2); volley(m, b + 1, a + 12, 2, 5, [d1, d2]); m.row(a + 1, 21, "===").seed(a + 2, 22); a = m.land(9); m.lamp(a + 5).row(a + 2, 20, "%F%");
   // The secret: this dip has no bottom. Duck in as one goes over and follow the tunnel: seed 2.
   b = m.rise(27); a = m.land(16); dip(m, a + 6, 2, 2); volley(m, b + 1, a + 14, 1, 6, [a + 6]); volley(m, b + 1, a + 14, 1, 4.4, [a + 6], true); m.box(a + 6, 21, 2, 6, " ").box(a + 1, 21, 5, 2, " ").seed(a + 2, 21).row(a + 4, 21, "d").put(a + 7, 21, "S"); a = m.land(8); m.lamp(a + 4);
-  m.top = 27; pals(m);
+  m.top = 27; pals(m, 4);
   // The surprise: it was never the small ones you had to worry about. Run.
   a = m.land(14, 27); m.row(a + 3, 30, "d d d"); const from = a; b = m.rise(20); m.trail(b, m.at); a = m.land(6); m.gap(4); m.arc(a + 6, 23, 4, 1); a = m.land(8, 20); m.row(a + 3, 23, "ddd"); b = steep(m, 14); a = m.land(7); m.gap(5); m.arc(a + 7, 17, 5, 1); a = m.land(6, 14); m.box(a + 3, 14, 2, 2); b = m.rise(8); m.trail(b, m.at); a = m.land(9); m.box(a + 4, 8, 2, 2); m.row(a + 1, 14, "===").seed(a + 2, 15); m.gap(4); m.land(4, 8); steep(m, 4); a = m.land(8, 4); const to = m.at; m.boulder(from + 1, to - 0.5, 7, { x: from + 8, y: 24, w: 5, h: 8 });
   // It cannot stop at the pit.
@@ -124,7 +133,7 @@ export function butt(): Level {
   const p = m.pull("plug", x + 57, 2, 3); m.waters[m.waters.length - 1].drain = { pull: p, to: 1.2, secs: 8 }; m.lamps.push({ x: x + 51.5, y: 2 });
   // The surprise and the finish: up the walls you just swam past. The hatch at the top was held shut by the water.
   m.box(x + 46, 5, 3, 1).box(x + 53, 8, 5, 1).box(x + 46, 11, 3, 1).box(x + 60, 11, 4, 1).box(x + 52, 15, 5, 1).box(x + 59, 18, 5, 1).box(x + 46, 18, 3, 1).seed(x + 47, 19).box(x + 52, 21, 5, 1).box(x + 59, 25, 5, 1).row(x + 53, 28, "===").foe("chick", x + 53, x + 56, 22).foe("drip", x + 60, x + 62, 12);
-  a = m.at; m.land(6, 30); m.box(a, 30, 2, 20); m.box(a, 26, 6, 3, " ").box(a, 26, 6, 1).door(p, a, 27, 1, 2); m.box(a, 25, 6, 1); a = m.land(8, 27); m.lamp(a + 2, 27).foe("chick", a + 4, a + 7, 27); m.top = 27; pals(m);
+  a = m.at; m.land(6, 30); m.box(a, 30, 2, 20); m.box(a, 26, 6, 3, " ").box(a, 26, 6, 1).door(p, a, 27, 1, 2); m.box(a, 25, 6, 1); a = m.land(8, 27); m.lamp(a + 2, 27).foe("chick", a + 4, a + 7, 27); m.top = 27; pals(m, 1);
   // A last look at what is left of it, from outside: over the puddles. Seed 3 is under the spout.
   a = m.gap(4); m.arc(a, 30, 4, 1); a = m.land(8, 24); m.jet("lift", a + 4, 24, 2, 9, 4, 0.6).row(a, 34, "===").seed(a + 1, 35); steep(m, 12); a = m.land(6); m.gap(5); m.arc(a + 6, 15, 5, 1); a = m.land(28, 10); m.row(a + 1, 13, "===").row(a + 4, 16, "===").foe("chick", a + 10, a + 15, 10).bell(a + 9); return m.done(21, "The Water Butt", "plot");
 }
@@ -136,7 +145,7 @@ export function compost(): Level {
   a = m.land(16, 3); cap(16, 22); shelf(a + 3, 6); shelf(a + 9, 9); shelf(a + 3, 12, 4); m.row(a + 4, 7, "ddd").row(a + 10, 10, "ddd").tide(a, 3, 16, 7, 10, { x: a + 5, y: 3, w: 9, h: 3 }); m.box(a + 15, 3, 1, 8); a = m.land(12, 12); cap(12, 22); m.lamp(a + 3).foe("dozer", a + 6, a + 10, 12).row(a + 7, 15, "oFo");
   // Harder: twice as far, with moths about. The store in the wall opens as the muck reaches it: seed 1, if you are quick.
   a = m.land(18, 5); m.box(a - 7, 5, 7, 7); cap(18, 34); shelf(a + 2, 8); shelf(a + 10, 10); shelf(a + 3, 13, 4); shelf(a + 11, 16, 4); shelf(a + 2, 19); shelf(a + 9, 22, 4); m.foe("moth", a + 5, a + 13, 14).foe("moth", a + 4, a + 12, 21).tide(a, 5, 18, 18, 17, { x: a + 4, y: 5, w: 13, h: 3 }); m.box(a + 17, 5, 1, 19); { const b = m.land(9, 24); m.box(b, 10, 6, 3, " ").seed(b + 4, 10).row(b + 1, 10, "dd"); m.box(a + 17, 10, 1, 3, " "); m.doors.push({ pull: -1, tide: 1, at: 4, tiles: [0, 1, 2].map((j) => [a + 17, 10 + j] as [number, number]) }); for (let j = 0; j < 3; j++) m.put(a + 17, 10 + j, "Q"); cap(9, 36); m.lamp(b + 4); }
-  a = m.land(3, 24); cap(3, 38); m.top = 24; pals(m); for (let x = m.at - 19; x < m.at; x++) m.roof(x, x + 1, 38);
+  a = m.land(3, 24); cap(3, 38); m.top = 24; pals(m, 2); for (let x = m.at - 19; x < m.at; x++) m.roof(x, x + 1, 38);
   // Seed 2: over the hot heap, before the long one.
   a = m.hot(16, 20); cap(16, 38); m.row(a, 23, "ccc").row(a + 5, 24, "ccc").row(a + 10, 23, "ccc").row(a + 6, 28, "===").seed(a + 7, 29).foe("moth", a + 2, a + 12, 27); a = m.land(9, 24); cap(9, 38); m.lamp(a + 4);
   // Finish: the long one. No rest, all the way to the lid.

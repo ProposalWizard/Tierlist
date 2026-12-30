@@ -17,7 +17,7 @@ export function cinder(): Level {
   // Learn: a small shore with a dry rock half way.
   m.rise(8); a = m.land(9, 8); m.foe("cinder", a + 3, a + 7, 8); a = shore(m, 15, 4, 6.6, 7, [[6, 3, 8]]); m.row(a + 1, 4, "d d d").row(a + 10, 4, "d d d").row(a + 6, 11, "o%o"); a = m.land(11, 8); m.lamp(a + 2).foe("dozer", a + 5, a + 9, 8);
   // Harder: fewer rocks, and somebody lives down there. Seed 1 lies in a hole that is only dry for a moment.
-  a = shore(m, 30, 5, 8, 7, [[7, 2, 9], [16, 2, 9], [23, 3, 10]], 0.3); m.foe("cinder", a + 9, a + 14, 5).row(a + 2, 5, "d d").row(a + 18, 5, "d d"); m.box(a + 11, 3, 3, 2, " ").seed(a + 12, 3); m.hots[m.hots.length - 1].y = 2.2; m.hots[m.hots.length - 1].sea!.up = 5.8; m.row(a + 23, 13, "%F%"); a = m.land(9, 10); m.lamp(a + 3); b = m.rise(6); m.trail(b, m.at); m.top = 6; pals(m);
+  a = shore(m, 30, 5, 8, 7, [[7, 2, 9], [16, 2, 9], [23, 3, 10]], 0.3); m.foe("cinder", a + 9, a + 14, 5).row(a + 2, 5, "d d").row(a + 18, 5, "d d"); m.box(a + 11, 3, 3, 2, " ").seed(a + 12, 3); m.hots[m.hots.length - 1].y = 2.2; m.hots[m.hots.length - 1].sea!.up = 5.8; m.row(a + 23, 13, "%F%"); a = m.land(9, 10); m.lamp(a + 3); b = m.rise(6); m.trail(b, m.at); m.top = 6; pals(m, 3);
   // The surprise: it goes out a very long way. Run for it, before it comes back.
   m.rise(9); a = m.land(8, 9); m.lamp(a + 3); a = shore(m, 46, 5, 8.4, 13, [[20, 3, 9]]); for (let x = 2; x < 44; x += 3) if (x < 18 || x > 23) m.put(a + x, 5, "d"); m.foe("cinder", a + 10, a + 15, 5).foe("cinder", a + 28, a + 34, 5).foe("moth", a + 24, a + 36, 11).row(a + 34, 9, "===").row(a + 38, 12, "===").seed(a + 39, 13); a = m.land(10, 9); m.lamp(a + 4).foe("burr", a + 6, a + 8, 9);
   // And then it helps: slabs that float up with it, to where nobody can jump.
@@ -33,7 +33,7 @@ export function geysers(): Level {
   a = m.land(10, 3); m.cap(a + 6, 3, 7, 5, 0.5).row(a + 6, 12, "ddd"); a = m.land(12, 10); m.foe("dozer", a + 4, a + 9, 10).row(a + 5, 13, "%W%"); a = m.land(9, 3); m.jet("burn", a + 4, 3, 1, 5, 3.2, 0.4).row(a + 1, 3, "d d"); m.lamp(a + 7);
   // Harder: from lid to lid. Seed 1 is one good jump off the top of the second.
   a = m.hot(30, 2); m.cap(a + 2, 3, 5, 4.6, 0.5).cap(a + 9, 4, 6, 4.6, 0.5, 0.5).cap(a + 16, 5, 6, 4.6, 0.5).cap(a + 23, 7, 5, 4.6, 0.5, 0.5, 4).row(a + 9, 15, "===").seed(a + 10, 16).arc(a + 5, 11, 4, 1).arc(a + 12, 13, 4, 1).jet("burn", a + 21, 3, 1, 9, 4.6, 0.32, 0.1); a = m.land(10, 11); m.lamp(a + 3, 11).foe("cinder", a + 5, a + 8, 11);
-  m.top = 11; pals(m);
+  m.top = 11; pals(m, 6);
   // The surprise: it was not only the lids. The whole field goes up, and everybody on it.
   a = m.land(4, 11); a = m.hot(16, 3); m.cap(a + 1, 10, 15, 9, 0.55, 0, 14).row(a + 3, 28, "ddddddddd"); a = m.land(12, 26); m.lamp(a + 3, 26).row(a + 6, 29, "%F%").foe("burr", a + 6, a + 10, 26);
   // The high road: quick little lids, with flames in between. Seed 2 is back over the field.
@@ -49,7 +49,7 @@ export function gorge(): Level {
   a = m.land(12, 6); m.lamp(a + 9); a = m.hot(11, 1.4); m.gust(a - 3, 4, 15, 14, 5.5).arc(a, 9, 11, 1); a = m.land(12, 6); m.foe("cinder", a + 5, a + 10, 6).row(a + 6, 9, "%o%");
   // Harder: it comes and goes. And the other way: duck, and it cannot push you.
   a = m.hot(15, 1.4); m.gust(a - 3, 4, 20, 16, 7, 4.5, 0.55).arc(a + 1, 10, 13, 1); a = m.land(10, 6); m.lamp(a + 4); a = m.land(26, 6); m.gust(a, 5, 26, 18, -9, 4.4, 0.5).row(a + 5, 6, "d d d").box(a + 11, 6, 2, 2).row(a + 13, 6, "^^").box(a + 19, 6, 2, 3).row(a + 21, 6, "^^").foe("wasp", a + 6, a + 16, 12, { amp: 2 }).row(a + 1, 10, "===").row(a + 7, 13, "===").seed(a + 8, 14); a = m.land(9, 6); m.lamp(a + 4);
-  m.top = 6; pals(m);
+  m.top = 6; pals(m, 1);
   // Up on warm air, and across on cold.
   a = m.hot(34, 1.4); m.wind(a + 2, 2, 3, 14).gust(a + 5, 9, 12, 12, 7).row(a + 15, 12, "====").wind(a + 20, 2, 3, 19).gust(a + 23, 14, 11, 14, 7).arc(a + 6, 15, 8, 0).arc(a + 24, 20, 8, 0).foe("wasp", a + 9, a + 13, 11, { amp: 2 }).row(a + 25, 20, "===").seed(a + 26, 21); a = m.land(10, 15); m.lamp(a + 3, 15).row(a + 6, 18, "W");
   // The surprise: it turns. First one way, then the other.
@@ -65,7 +65,7 @@ export function crystals(): Level {
   a = m.land(8, 3); cap(8, 17); m.lamp(a + 2); a = m.hot(12); cap(12, 17); m.plate(a - 2, 3, 7, [[a, 2, 12]]).arc(a + 1, 5, 10, 0); a = m.land(10, 3); cap(10, 17); m.foe("dozer", a + 4, a + 8, 3).row(a + 4, 6, "o%o");
   // Harder: the way one of them builds ends at the next. Seed 1 is off to the side of the second.
   a = m.hot(34); cap(34, 22); m.plate(a - 2, 3, 7, [[a + 1, 4, 3], [a + 6, 6, 3]]).box(a + 11, 0, 4, 8).plate(a + 12, 8, 8, [[a + 17, 9, 3], [a + 22, 8, 3], [a + 12, 12, 2], [a + 8, 15, 3]]).seed(a + 9, 17).box(a + 27, 0, 3, 7).row(a + 30, 7, "==").foe("moth", a + 16, a + 25, 13).foe("spark", a + 4, a + 4, 1, { amp: 8 }); a = m.land(9, 8); cap(9, 20); m.lamp(a + 4, 8);
-  m.top = 8; a = m.land(19, 8); cap(19, 24); m.at -= 19; pals(m);
+  m.top = 8; a = m.land(19, 8); cap(19, 24); m.at -= 19; pals(m, 7);
   // The surprise: this one builds the way up, and wakes the mountain. Do not look down.
   a = m.land(18, 5); m.roof(a, a + 18, 48); m.box(a + 16, 5, 2, 27); m.plate(a + 8, 5, 26, [[a + 1, 8, 4], [a + 8, 11, 4], [a + 2, 14, 4], [a + 9, 17, 4], [a + 2, 20, 4], [a + 9, 23, 4], [a + 2, 26, 4], [a + 9, 29, 4]]).tide(a, 5, 16, 22, 24, { x: a + 7, y: 8, w: 9, h: 6 }).row(a + 2, 15, "d d").row(a + 10, 18, "d d").row(a + 3, 21, "d d").row(a + 10, 24, "d d").row(a, 24, "==").seed(a, 25); a = m.land(10, 32); cap(10, 46); m.lamp(a + 4, 32).row(a + 6, 35, "W");
   // Up here two of them share one gap: the second has to be trodden on in the air.
@@ -83,7 +83,7 @@ export function dark(): Level {
   a = m.land(16, 5); cap(16, 20); m.row(a + 4, 5, "^^").row(a + 10, 5, "^^").foe("spider", a + 8, a + 8, 18, { amp: 6 }).row(a + 1, 9, "===").row(a + 6, 12, "===").row(a + 11, 15, "===").seed(a + 12, 16); a = m.gap(17); cap(17, 17); m.row(a + 1, 5, "===").row(a + 7, 6, "===").row(a + 13, 5, "===").foe("spider", a + 5, a + 5, 15, { amp: 6 }).foe("moth", a + 7, a + 14, 11); a = m.land(9, 5); cap(9, 16); m.lamp(a + 4); a = m.land(14, 5); cap(14, 18); m.box(a + 3, 7, 3, 8).box(a + 9, 5, 2, 4).foe("toad", a + 12, a + 12, 5).row(a + 7, 5, "d");
   // The surprise: the lever. And now you can see where you have been standing.
   a = m.land(10, 5); cap(10, 20); m.lamp(a + 1); const L = m.pull("lever", a + 5, 5, 2); m.door(L, a + 9, 5, 1, 15); m.row(a + 2, 5, "d d");
-  m.top = 5; a = m.land(19, 5); cap(19, 32); m.at -= 19; pals(m);
+  m.top = 5; a = m.land(19, 5); cap(19, 32); m.at -= 19; pals(m, 4);
   // In the light: a hall so big that you can see the end of it from the start, and everything that lives there.
   a = m.gap(48); cap(48, 34); m.row(a + 2, 6, "====").row(a + 9, 9, "====").row(a + 2, 12, "====").row(a + 9, 15, "=====").foe("moth", a + 3, a + 12, 19).swing(a + 17, 28, 9, 3.4).row(a + 19, 15, "===").wheel(a + 30, 14, 5, 4, 3, 12).foe("spider", a + 24, a + 24, 32, { amp: 8 }).row(a + 38, 17, "=====").foe("cinder", a + 39, a + 41, 18).row(a + 28, 21, "=====").seed(a + 30, 22).arc(a + 13, 19, 6, 1); a = m.land(10, 18); cap(10, 33); m.lamp(a + 4, 18).row(a + 6, 21, "%F%");
   // Finish: down the long bright slope with everybody awake.
@@ -97,7 +97,7 @@ export function rocks(): Level {
   a = m.gap(14); m.hang(a + 7, 15, 10, 4, 5).arc(a + 3, 8, 8, 0); a = m.land(12, 6); m.lamp(a + 3).foe("dozer", a + 6, a + 10, 6).row(a + 7, 9, "%o%");
   // Harder: from one to the next. Seed 1 is under the ledge between them.
   a = m.gap(36); m.hang(a + 7, 18, 11, 3, 4.6).hang(a + 18, 19, 11, 3, 4.6, 0.5).row(a + 25, 9, "===").hang(a + 31, 19, 9, 3, 4).arc(a + 11, 11, 4, 1).row(a + 11, 3, "===").seed(a + 12, 4).put(a + 13, 4, "S").foe("moth", a + 15, a + 23, 15); a = m.land(10, 10); m.lamp(a + 3, 10).foe("cinder", a + 5, a + 8, 10);
-  m.top = 10; pals(m);
+  m.top = 10; pals(m, 5);
   // The surprise: a giant. Hold on to the end of the swing and jump: it throws you further than any run.
   a = m.gap(34); m.hang(a + 12, 28, 18, 4, 6.4, 0, 0.85).arc(a + 25, 18, 7, 1).row(a + 14, 16, "===").seed(a + 15, 17); a = m.land(12, 13); m.lamp(a + 4, 13).row(a + 6, 16, "oWo").foe("burr", a + 8, a + 10, 13);
   // Rocks that carry you, and weights that do not.

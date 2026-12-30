@@ -14,7 +14,7 @@ export function tail(): Level {
   m.rise(9); a = m.land(7); m.foe("cinder", a + 2, a + 5, 9); b = m.hill(4, true); m.trail(b, m.at); m.land(5); m.rise(9); a = m.land(9); m.lamp(a + 4);
   // Harder: with something rolling down them. Seed 1 between two spines.
   for (let i = 0; i < 3; i++) { b = m.hill(5, true); m.trail(b, m.at); m.land(3); a = m.gap(6); m.jet("burn", a + 2, 0, 2, 9, 3.2, 0.35, i * 0.33).arc(a, 8, 6, 1); if (i === 1) m.seed(a + 3, 13); a = m.land(6, 8); if (i) m.foe(i > 1 ? "goon" : "cinder", a + 1, a + 4, 8); } b = m.rise(16); a = m.land(9); m.spud(b + 1, a + 6, -1, 2, 6).lamp(a + 7);
-  m.top = 16; pals(m);
+  m.top = 16; pals(m, 4);
   // The surprise: it has felt you. Run, all the way along the back, with what it has shaken loose behind you.
   m.rise(24); a = m.land(18); const x = a; m.lamp(a + 2); b = m.hill(16); m.trail(b, m.at); m.land(6); a = m.gap(4); m.arc(a, 19, 4, 1); a = m.land(8, 16); b = m.rise(20); m.trail(b, m.at); m.land(5); b = m.hill(12); m.trail(b, m.at); a = m.land(7); m.gap(4); a = m.land(10, 12); m.row(a + 4, 12, "ddd"); b = m.hill(6); m.trail(b, m.at); a = m.land(8); m.boulder(x + 1.5, m.at - 1, 7.6, { x: x + 9, y: 24, w: 6, h: 9 }); m.seed(x + 24, 25); a = m.gap(9); m.arc(a, 9, 9, 1); a = m.land(10, 7); m.lamp(a + 4).row(a + 6, 10, "%F%");
   // Finish: up the ridge of its back, spine by spine, before each one drops. Seed 3 over the tallest.
@@ -28,7 +28,7 @@ export function bones(): Level {
   a = m.gap(18); m.row(a, 5, "c".repeat(18)).arc(a + 3, 8, 12, 1).jet("burn", a + 8, 0, 1, 9, 3.4, 0.3); a = m.land(11, 6); m.lamp(a + 3).foe("goon", a + 6, a + 10, 6);
   // Harder: ribs that swing. Seed 1 between them.
   a = m.gap(46); m.hang(a + 8, 24, 16, 4, 4.6).row(a + 15, 9, "ccccc").hang(a + 26, 27, 17, 4, 4.6, 0.5).row(a + 33, 12, "ccccc").row(a + 40, 13, "cccc").row(a + 16, 17, "===").seed(a + 17, 17).jet("burn", a + 21, 0, 1, 15, 3, 0.35).foe("moth", a + 12, a + 22, 21).foe("wasp", a + 36, a + 37, 18, { amp: 1.4 }); a = m.land(9, 14); m.lamp(a + 4).foe("cinder", a + 6, a + 8, 14);
-  m.top = 14; pals(m);
+  m.top = 14; pals(m, 2);
   // The surprise: pull it down yourself. What was the roof is now the way.
   a = m.land(9, 14); const L = m.pull("lever", a + 5, 14, 2); a = m.gap(44); m.spikes(L, 24, [[a + 3, 15, 4], [a + 11, 18, 4], [a + 19, 21, 4], [a + 27, 24, 4], [a + 35, 27, 4]]).jet("burn", a + 9, 0, 1, 22, 3, 0.35).jet("burn", a + 25, 0, 1, 28, 3, 0.35, 0.5).row(a + 11, 26, "===").seed(a + 12, 25).foe("moth", a + 14, a + 26, 31).arc(a + 7, 20, 4, 1).arc(a + 15, 23, 4, 1).arc(a + 23, 26, 4, 1).arc(a + 31, 29, 4, 1); a = m.land(10, 29); m.lamp(a + 4).row(a + 6, 32, "%K%");
   // Finish: the spine, from one end to the other. It never stops falling, so nor do you.
@@ -42,7 +42,7 @@ export function forge(): Level {
   a = belt(m, 26, 3, ">"); cap(26, 16); m.stamp(a + 6, 3, 1, 5, 3.2, 7).jet("burn", a + 12, 3, 1, 5, 3.2, 0.4).stamp(a + 17, 3, 1, 5, 3.2, 7).row(a + 9, 3, "dd").row(a + 14, 3, "dd"); a = m.land(9, 5); cap(9, 17); m.lamp(a + 4).foe("goon", a + 5, a + 8, 5);
   // Harder: over the melt, on belts that go the wrong way. Seed 1 on the slow road.
   a = m.hot(38, 2); cap(38, 28); m.row(a + 1, 5, ">>>>>>").stamp(a + 3, 6, 1, 5, 3, 6).row(a + 10, 7, "<<<<<<").jet("burn", a + 13, 8, 1, 5, 3, 0.4).row(a + 19, 9, ">>>>>>").stamp(a + 21, 10, 1, 5, 3, 6).row(a + 28, 11, "<<<<<<<").row(a + 10, 13, "=====").row(a + 16, 16, "====").seed(a + 17, 17).foe("moth", a + 20, a + 30, 18); a = m.land(9, 12); cap(9, 28); m.lamp(a + 4).foe("cinder", a + 6, a + 8, 12);
-  m.top = 12; a = m.at; pals(m); m.roof(a, m.at, 32);
+  m.top = 12; a = m.at; pals(m, 3); m.roof(a, m.at, 32);
   // The surprise: the furnace is filling. That is iron on it, and iron floats here.
   a = m.land(5, 12); cap(5, 46); a = m.gap(40); cap(40, 46); m.sea(a, 40, 4, 22, 11).box(a + 9, 0, 3, 11).float(a + 1, 5, 5).float(a + 14, 5, 5).box(a + 22, 0, 3, 16).float(a + 27, 5, 5).row(a + 35, 23, "=====").row(a + 8, 24, "=====").seed(a + 10, 27).arc(a + 5, 30, 8, 1).arc(a + 19, 30, 7, 1).foe("moth", a + 12, a + 22, 34); a = m.land(12, 23); cap(12, 44); m.lamp(a + 4).row(a + 6, 26, "%W%");
   // Finish: the long line, all to one beat. Left foot, right foot.
@@ -56,7 +56,7 @@ export function breath(): Level {
   a = m.land(30, 4); m.gust(a + 2, 4, 28, 14, -8, 5, 0.45).gust(a + 2, 4, 28, 14, 6, 5, 0.45, 0.5).row(a + 5, 4, "d d d d d d d d d").box(a + 12, 4, 2, 2).foe("cinder", a + 16, a + 22, 4); a = m.land(9, 6); m.lamp(a + 4);
   // Harder: over the fire, on the breath in. Seed 1 in the hot air above it.
   a = m.hot(40, 2); m.gust(a - 2, 3, 44, 24, 7.5, 6, 0.5).gust(a - 2, 3, 44, 24, -6, 6, 0.4, 0.5).row(a + 9, 7, "=====").jet("burn", a + 16, 2, 1, 12, 3, 0.4).row(a + 19, 9, "=====").jet("burn", a + 26, 2, 1, 14, 3, 0.4, 0.5).row(a + 29, 11, "=====").row(a + 19, 15, "===").seed(a + 20, 16).arc(a + 2, 10, 6, 1).arc(a + 14, 12, 4, 1).arc(a + 24, 14, 4, 1).foe("wasp", a + 31, a + 33, 17, { amp: 1.4 }); a = m.land(9, 12); m.lamp(a + 4).foe("goon", a + 6, a + 8, 12);
-  m.top = 12; pals(m);
+  m.top = 12; pals(m, 6);
   // The surprise: up its throat. Hot on one side, warm on the other, and it swallows.
   a = m.land(26, 12); m.box(a + 24, 12, 2, 29).jet("lift", a + 4, 12, 3, 11, 3.6, 0.7).jet("burn", a + 9, 12, 1, 9, 3.6, 0.4, 0.3).row(a + 11, 19, "=====").jet("lift", a + 13, 20, 2, 9, 3.6, 0.7, 0.4).row(a + 17, 27, "======").row(a + 5, 29, "=====").jet("burn", a + 11, 26, 1, 9, 3.6, 0.35).jet("lift", a + 6, 30, 2, 9, 3.6, 0.7, 0.2).row(a + 11, 37, "=====").row(a + 18, 40, "======").row(a, 35, "===").seed(a + 1, 36).foe("moth", a + 8, a + 20, 33).foe("spark", a + 18, a + 21, 28); a = m.land(9, 41); m.lamp(a + 4).row(a + 6, 44, "%F%");
   // Finish: it breathes out, and there is nothing under you. Fly.
@@ -70,7 +70,7 @@ export function armoury(): Level {
   a = m.gap(24); cap(24, 22); m.row(a + 1, 4, "=====").swing(a + 7, 16, 7.4, 3).row(a + 9, 6, "=====").swing(a + 15, 18, 7.4, 3, 0.5).row(a + 17, 8, "=====").arc(a + 6, 9, 3, 1).arc(a + 14, 11, 3, 1); a = m.land(9, 9); cap(9, 22); m.lamp(a + 4).foe("goon", a + 5, a + 8, 9);
   // Harder: a shield on a chain to stand on, and axes in between. Seed 1 over the second axe.
   a = m.gap(48); cap(48, 36); m.hang(a + 7, 27, 17, 4, 4.6).row(a + 14, 11, "====").swing(a + 20, 27, 9, 3).hang(a + 27, 30, 17, 4, 4.6, 0.5).row(a + 34, 14, "====").swing(a + 40, 30, 9, 3, 0.4).row(a + 43, 15, "====").row(a + 19, 21, "===").seed(a + 20, 20).foe("moth", a + 10, a + 18, 20); a = m.land(9, 15); cap(9, 30); m.lamp(a + 4).foe("cinder", a + 6, a + 8, 15);
-  m.top = 15; a = m.at; pals(m); m.roof(a, m.at, 32);
+  m.top = 15; a = m.at; pals(m, 5); m.roof(a, m.at, 32);
   // The surprise: the cannon at the end of the hall is loaded.
   const r = m.land(16, 15); m.gap(4); let q = m.land(13, 15); m.arc(q - 4, 18, 4, 1).row(q + 5, 15, "x").row(q + 5, 16, "x"); m.gap(4); q = m.land(13, 15); m.arc(q - 4, 18, 4, 1).put(q + 3, 15, "S").row(q + 5, 22, "===").seed(q + 6, 23); m.gap(5); q = m.land(12, 15); m.arc(q - 5, 18, 5, 1).row(q + 3, 15, "ddd"); m.gap(4); q = m.land(9, 15); m.arc(q - 4, 18, 4, 1); m.roof(r, q + 9, 29); m.roller(r + 2.5, 15, q + 8.6, 7.8, { x: r + 9, y: 15, w: 6, h: 9 }); a = m.gap(7); cap(7, 30); m.arc(a, 18, 7, 1); a = m.land(9, 13); cap(9, 30); m.lamp(a + 4).row(a + 6, 16, "%K%");
   // Finish: the hall of blades. Lever first: the shields come down, and the axes are already swinging.
@@ -84,7 +84,7 @@ export function darkwing(): Level {
   m.rise(8); a = m.land(9); m.lamp(a + 2); a = m.gap(26); m.plate(a - 2, 8, 8, [[a + 1, 9, 4], [a + 8, 11, 4], [a + 15, 12, 4]]).wind(a + 21, 4, 4, 14).arc(a + 5, 13, 3, 0).arc(a + 12, 15, 3, 0).foe("moth", a + 6, a + 14, 18); a = m.land(11, 13); m.lamp(a + 3).foe("goon", a + 6, a + 10, 13).row(a + 6, 16, "%C%");
   // Harder: the storm comes from both sides. Seed 1 where only the warm air goes.
   a = m.gap(48); m.gust(a - 2, 6, 52, 34, 7, 6, 0.46).gust(a - 2, 6, 52, 34, -7, 6, 0.46, 0.5).row(a + 7, 13, "=====").wind(a + 17, 4, 5, 19).row(a + 25, 17, "=====").hang(a + 38, 37, 18, 4, 4.8).seed(a + 19, 26).foe("wasp", a + 12, a + 14, 21, { amp: 1.6 }).foe("moth", a + 26, a + 34, 25).arc(a + 2, 16, 5, 1).arc(a + 29, 22, 5, 1); a = m.land(9, 19); m.lamp(a + 4).foe("cinder", a + 6, a + 8, 19);
-  m.top = 19; pals(m);
+  m.top = 19; pals(m, 0);
   // The surprise: climb the wing itself. There is a lever where it joins the back.
   a = m.land(34, 19); m.box(a + 32, 19, 2, 22).row(a + 3, 22, "=====").row(a + 10, 25, "=====").row(a + 17, 28, "=====").row(a + 9, 31, "=====").row(a + 2, 34, "=====").row(a + 10, 37, "=====").row(a + 18, 40, "==============").row(a + 26, 32, "===").seed(a + 27, 33).foe("moth", a + 8, a + 20, 35).foe("spark", a + 18, a + 20, 29).foe("cinder", a + 12, a + 24, 19).foe("wasp", a + 6, a + 7, 30, { amp: 1.6 }); const L = m.pull("lever", a + 28, 41, 2); m.box(a + 32, 41, 1, 7).door(L, a + 32, 41, 1, 7).lamp(a + 24, 41); a = m.land(8, 41); m.row(a + 5, 44, "F");
   // Finish: it lifts, there is the sky again, and you are on the wind under it.

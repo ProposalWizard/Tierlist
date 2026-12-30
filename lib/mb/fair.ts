@@ -15,7 +15,7 @@ export function lanterns(): Level {
   a = m.land(9, 3); a = m.gap(14); m.plate(a - 3, 3, 6, [[a, 2, 14]]).arc(a + 2, 5, 10, 1); a = m.land(12, 3); m.foe("chick", a + 5, a + 10, 3).row(a + 5, 6, "%B%"); m.rise(7); a = m.land(9); m.lamp(a + 3);
   // Harder: lights that climb. Seed 1 is at the top, for whoever is quick.
   a = m.gap(32); m.plate(a - 2, 7, 8, [[a + 1, 8, 4], [a + 8, 10, 4], [a + 15, 12, 4], [a + 22, 10, 4], [a + 28, 8, 3], [a + 9, 15, 4]]).seed(a + 10, 17).foe("moth", a + 6, a + 16, 14).foe("wasp", a + 20, a + 26, 14, { amp: 1.8 }).arc(a + 5, 12, 3, 0).arc(a + 12, 14, 3, 0); a = m.land(9, 8); m.lamp(a + 4).foe("burr", a + 6, a + 8, 8);
-  m.top = 8; pals(m);
+  m.top = 8; pals(m, 6);
   // The surprise: the next lamp hangs on the bridge itself. Each one lights the way to the next, and behind you it goes dark.
   a = m.gap(66); m.plate(a - 2, 8, 6, [[a + 1, 8, 9]]).row(a + 11, 9, "====").plate(a + 13, 10, 5, [[a + 16, 10, 9]]).row(a + 26, 12, "====").plate(a + 28, 13, 5, [[a + 31, 13, 4], [a + 36, 15, 4]]).row(a + 41, 17, "====").plate(a + 43, 18, 5, [[a + 46, 17, 6], [a + 54, 15, 6]]).arc(a + 2, 10, 7, 0).arc(a + 17, 12, 7, 0).arc(a + 32, 16, 7, 1).arc(a + 47, 20, 10, 0).row(a + 26, 19, "===").seed(a + 27, 17).foe("moth", a + 18, a + 25, 15).foe("moth", a + 34, a + 40, 20).foe("wasp", a + 48, a + 54, 21, { amp: 1.6 }); a = m.land(10, 14); m.lamp(a + 4).row(a + 6, 17, "F");
   // Finish: one lamp, and a road of light right up into the night. Do not stop.
@@ -29,7 +29,7 @@ export function bigwheel(): Level {
   a = m.gap(17); m.wheel(a + 8, 8, 5, 6, 3, 17).arc(a + 6, 15, 5, 1); a = m.land(12, 9); m.foe("chick", a + 5, a + 10, 9).row(a + 4, 12, "%o%").lamp(a + 2);
   // Harder: from one to the other while they turn. Seed 1 is where they nearly touch.
   a = m.gap(38); m.wheel(a + 8, 12, 5.4, 5, 3, 15).wheel(a + 20, 16, 5.4, 5, 3, -15).wheel(a + 31, 20, 4.6, 4, 3, 13).row(a + 13, 24, "===").seed(a + 14, 25).foe("moth", a + 10, a + 20, 22).foe("wasp", a + 24, a + 28, 27, { amp: 1.6 }).arc(a + 11, 20, 7, 0); a = m.land(9, 22); m.lamp(a + 4).foe("burr", a + 6, a + 8, 22);
-  m.top = 22; pals(m);
+  m.top = 22; pals(m, 3);
   // The surprise: the biggest wheel in the world. It goes up into the clouds, and so do you.
   a = m.gap(46); m.wheel(a + 22, 38, 19, 12, 4, 44).row(a + 20, 38, "=====").put(a + 22, 39, "S").seed(a + 22, 45).arc(a + 10, 32, 24, 0).arc(a + 10, 46, 24, 0).foe("moth", a + 14, a + 30, 50).foe("wasp", a + 8, a + 12, 42, { amp: 2 }); m.row(a + 42, 51, "===="); a = m.land(16, 52); m.lamp(a + 4, 52).row(a + 8, 55, "%W%").foe("chick", a + 8, a + 13, 52);
   // Finish: a long way down, over three that turn against each other. Seed 3 under the middle one.
@@ -43,7 +43,7 @@ export function bigtop(): Level {
   m.rise(9); a = m.land(9, 9); cap(9, 30); a = m.gap(17); cap(17, 32); m.hang(a + 8, 25, 15, 4, 4.4).arc(a + 5, 13, 7, 0); net(a + 1, 15, 3); a = m.land(12, 9); cap(12, 30); m.lamp(a + 3).foe("chick", a + 6, a + 10, 9).row(a + 6, 12, "%F%");
   // Harder: from one to the next, in the dark between two lamps. Seed 1 is out at the far end of the second.
   a = m.gap(40); cap(40, 36); m.hang(a + 7, 28, 17, 3, 4.4).hang(a + 20, 30, 17, 3, 4.4, 0.5).hang(a + 33, 31, 16, 3, 4.4).row(a + 12, 21, "===").seed(a + 13, 20).foe("spider", a + 26, a + 26, 28, { amp: 5 }).arc(a + 11, 16, 5, 1).arc(a + 24, 18, 5, 1); net(a + 14, 13, 4); a = m.land(9, 15); cap(9, 32); m.lamp(a + 4).foe("burr", a + 6, a + 8, 15);
-  m.top = 15; a = m.at; pals(m); m.roof(a, m.at, 36);
+  m.top = 15; a = m.at; pals(m, 4); m.roof(a, m.at, 36);
   // The surprise: ring for the rest of the show, and down it all comes: steps on ropes, up to the roof of the tent.
   a = m.land(9, 15); cap(9, 46); const L = m.pull("lever", a + 5, 15, 2); a = m.gap(38); cap(38, 46); m.spikes(L, 26, [[a + 3, 17, 4], [a + 10, 20, 4], [a + 17, 23, 4], [a + 24, 26, 4], [a + 31, 28, 4]]); m.foe("moth", a + 8, a + 18, 29).foe("spider", a + 28, a + 28, 41, { amp: 5 }).arc(a + 7, 22, 4, 1).arc(a + 14, 25, 4, 1).arc(a + 21, 28, 4, 1).row(a + 10, 30, "===").seed(a + 11, 28); a = m.land(10, 30); cap(10, 46); m.lamp(a + 4).row(a + 6, 33, "%W%");
   // Finish: the great flight. Four trapezes, higher than all the others, and nothing under them.
@@ -57,7 +57,7 @@ export function dodgems(): Level {
   a = m.land(26, 3); m.bump([[a + 5, 4.6]]).row(a + 5, 9, "d").row(a + 5, 11, "d").row(a + 9, 8, "====").row(a + 9, 9, "dddd").bump([[a + 19, 4.6]]).foe("chick", a + 11, a + 15, 3); m.rise(7); a = m.land(9); m.lamp(a + 4);
   // Harder: over a hole, from one to the next. Seed 1 above the third: hold jump.
   a = m.gap(38); m.bump([[a + 4, 6], [a + 12, 7], [a + 20, 8], [a + 28, 9]], 1.4).row(a + 33, 11, "====").seed(a + 20, 15).foe("moth", a + 8, a + 16, 14).foe("wasp", a + 24, a + 26, 16, { amp: 1.6 }).arc(a + 6, 11, 5, 1).arc(a + 14, 12, 5, 1).arc(a + 22, 13, 5, 1); a = m.land(9, 9); m.lamp(a + 4).foe("burr", a + 6, a + 8, 9);
-  m.top = 9; pals(m);
+  m.top = 9; pals(m, 0);
   // The surprise: a pinball machine as high as a house, and you are the ball.
   a = m.land(26, 9); m.box(a + 24, 9, 2, 25).box(a, 15, 2, 24).bump([[a + 7, 11.4], [a + 15, 13.4], [a + 6, 18.4], [a + 14, 21], [a + 20, 25], [a + 6, 26], [a + 13, 30]], 1.3).row(a + 2, 15, "===").row(a + 20, 17, "====").row(a + 2, 22, "===").row(a + 9, 25, "==").row(a + 20, 29, "====").row(a + 7, 33, "=====").row(a + 16, 34, "====").seed(a + 3, 29).foe("moth", a + 8, a + 18, 28).row(a + 6, 14, "d").row(a + 14, 17, "d").row(a + 6, 21, "d").row(a + 14, 24, "d").row(a + 13, 34, "d"); a = m.land(10, 34); m.lamp(a + 4).row(a + 6, 37, "%F%");
   // Finish: down the whole table. Every one of them sends you somewhere: steer. Seed 3 past the last.
@@ -71,7 +71,7 @@ export function mirrors(): Level {
   a = m.land(8, 3); cap(8, 14); a = m.gap(12); cap(12, 14); m.plate(a - 3, 3, 7, [[a, 3, 5], [a + 7, 4, 4]]); a = m.land(11, 4); cap(11, 16); m.foe("toad", a + 8, a + 8, 4).lamp(a + 3);
   // Harder: up. Seed 1 is on the way that looks wrong.
   a = m.land(28, 4); cap(28, 34); m.box(a + 26, 4, 2, 18).plate(a + 3, 4, 9, [[a + 6, 7, 4], [a + 12, 10, 4], [a + 18, 13, 4], [a + 1, 11, 3], [a + 1, 15, 3]]).seed(a + 2, 17).row(a + 21, 16, "=====").plate(a + 23, 17, 8, [[a + 15, 19, 4], [a + 21, 22, 5]]).foe("spider", a + 10, a + 10, 24, { amp: 5 }).foe("burr", a + 12, a + 20, 4).row(a + 7, 9, "dd").row(a + 13, 12, "dd").row(a + 19, 15, "dd"); a = m.land(9, 22); cap(9, 36); m.lamp(a + 4).row(a + 6, 25, "F");
-  m.top = 22; a = m.at; pals(m); m.roof(a, m.at, 40);
+  m.top = 22; a = m.at; pals(m, 7); m.roof(a, m.at, 40);
   // The surprise: here the lamps take the floor for a walk: each piece is only lit while you stand near the one before.
   a = m.gap(56); cap(56, 40); m.plate(a - 2, 22, 3.4, [[a + 1, 22, 5], [a + 7, 23, 3]]).plate(a + 8, 24, 3.4, [[a + 11, 24, 5], [a + 17, 25, 3]]).row(a + 21, 25, "===").plate(a + 22, 26, 3.4, [[a + 25, 24, 5], [a + 32, 22, 4]]).row(a + 37, 21, "===").plate(a + 38, 22, 4, [[a + 41, 21, 4], [a + 46, 19, 4], [a + 51, 18, 4]]).row(a + 21, 30, "===").seed(a + 22, 31).foe("moth", a + 12, a + 18, 30).foe("spider", a + 34, a + 34, 35, { amp: 6 }).arc(a + 3, 24, 4, 0).arc(a + 12, 27, 4, 0).arc(a + 26, 27, 5, 0).arc(a + 42, 24, 8, 0); a = m.land(9, 18); cap(9, 34); m.lamp(a + 4).foe("burr", a + 6, a + 8, 18);
   // Finish: find the great lamp in the dark. And then look: it was a palace all the time.
@@ -85,7 +85,7 @@ export function cannons(): Level {
   b = m.land(20, 3); m.spud(b + 3, b + 18, -1, 1, 5).row(b + 5, 6, "d").row(b + 10, 6, "d").row(b + 15, 6, "d"); m.rise(5); a = m.land(9); m.lamp(a + 4);
   // Harder: up a hill, and on two floors. Seed 1 between them.
   b = m.rise(12); a = m.land(9); m.spud(b + 1, a + 6, -1, 2, 6).trail(b, a); m.gap(5); b = m.land(30, 12); m.spud(b + 2, b + 28, -1, 3, 7).row(b + 4, 15, "=====").row(b + 12, 16, "=======").row(b + 22, 15, "=====").foe("chick", b + 13, b + 17, 17).row(b + 14, 20, "===").seed(b + 15, 21).row(b + 6, 12, "d").row(b + 18, 12, "d"); a = m.land(9, 15); m.lamp(a + 4).row(a + 6, 18, "K");
-  m.top = 15; pals(m);
+  m.top = 15; pals(m, 2);
   // The surprise: a firework. Sit on it. It waits for everybody.
   a = m.land(8, 15); m.lamp(a + 2); a = m.gap(66); m.rideOn("rocket", from(a, 16, [[0, 0], [10, 1], [24, 14], [34, 14], [46, 24], [62, 26]]), 10, 4).foe("moth", a + 14, a + 18, 30).foe("wasp", a + 28, a + 33, 34, { amp: 1.2 }).foe("moth", a + 44, a + 50, 38).arc(a + 10, 23, 5, 1).arc(a + 28, 33, 6, 0).arc(a + 50, 44, 8, 0).seed(a + 40, 40); a = m.land(12, 41); m.lamp(a + 4, 41).foe("burr", a + 6, a + 9, 41);
   // Finish: from one to the next, right through the fireworks, before it goes out. Seed 3 off the top of the last.
