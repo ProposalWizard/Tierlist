@@ -327,7 +327,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
         doors={onGoToItem ? [{ id: "boots", label: "Boots", go: () => onGoToItem("boots", "", 1) }, { id: "cans", label: "Energy cans", go: () => onGoToItem("cans", "", 1) }, { id: "clothes", label: "Clothes", go: () => onGoToItem("counter", "", 1) }, { id: "cars", label: "Cars", go: () => onGoToItem("car", "", 1) }] : []}
         onReload={() => { healReset(heal.current);  setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} />}
 
-      {/* the loading screen: keepie-uppies in the shop (components/star/loading) */}
+      {/* the loading screen: a still of the shop (components/star/loading) */}
       <LoadingCurtain section="shop" loading={status === "loading"} box={embedded} />
 
       {status === "ready" && !open && ctrlRef.current?.setView && <ViewToggle3D onChange={(m) => ctrlRef.current?.setView?.(m)} style={dev ? { top: "calc(max(12px, env(safe-area-inset-top)) + 70px)" } : undefined} />}

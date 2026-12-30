@@ -47,22 +47,16 @@ import { resolveStyle } from "@/lib/star/style3d/styles";
 import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
 import { PcMatchTap } from "@/lib/star/pcMatch";
 import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/matchView3d";
-import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { kick2dAllowed, thisLine } from "@/lib/star/kick2d";
-import { settingsLook } from "@/lib/star/settings/look";
 import { lazyScreen } from "@/lib/star/lazyScreen";
-import { SettingsGroups } from "./DeviceSettings";
-import Quality3dRow from "./Quality3dRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
 import { kick2d, mssFlags, mssKickBall, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
 import { afterLoss, healReset, healSoon, newHealState } from "@/lib/star/three3d/autoHeal";
-import { SetCard, SetToggle } from "./settingsKit";
 import LoadingCurtain from "./loading/LoadingCurtain";
 
 /** The TV camera's angle, degrees from straight down (the Style Testing page's default). */
 const CAREER_3D_TILT = 45;
-const GLOW = "#10b981";
 /** The 3D picture failing this many frames in a row hands the match back to 2D. */
 export const MAX_FRAME_ERRORS = 3;
 /** A shot's flight plays at this share of real speed, so its bend and the keeper's dive can be read. */
@@ -460,30 +454,5 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
 }
 
 const SettingsHome = lazyScreen(() => import("./settings/SettingsHome"));
-/** This phone's Settings over the held match: sound, then the Look groups. */
-function MatchSettings({ onClose }: { onClose: () => void }) {
-  const sfxNow = useSfxOn();
-  // the new Settings, once a look is picked (card C4, lib/star/settings/look.ts)
-  const [look] = useState(settingsLook);
-  if (look) return <SettingsHome look={look} place="match" career={null} account={{ kind: "asking" }} onBack={onClose} />;
-  return (
-    <div data-match-settings-sheet className="fixed inset-0 z-[80] flex flex-col bg-gray-950/95 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <div className="text-[17px] font-black text-white">Settings</div>
-        <button onClick={onClose} className="kib-press rounded-lg bg-emerald-500 px-3.5 py-1.5 text-[14px] font-black text-gray-950">
-          Back to the match
-        </button>
-      </div>
-      <div className="flex-1 overflow-y-auto px-3 pb-10 pt-3">
-        <div className="mx-auto max-w-md space-y-2">
-          <div className="text-[12px] font-bold text-white/85">The match is paused.</div>
-          <SetCard tone={GLOW} className="px-3 py-1">
-            <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const v = !sfxNow; setSfxOn(v); if (v) sfx("ui-confirm"); }} />
-            <div className="py-2.5"><Quality3dRow when="Changes when you go back to the match." /></div>
-          </SetCard>
-          <SettingsGroups glow={GLOW} inMatch />
-        </div>
-      </div>
-    </div>
-  );
-}
+/** Settings over the held match: only what matters mid-game (lib/star/settings/pages.ts IN_MATCH). */
+const MatchSettings = ({ onClose }: { onClose: () => void }) => <SettingsHome place="match" career={null} account={{ kind: "asking" }} onBack={onClose} />;

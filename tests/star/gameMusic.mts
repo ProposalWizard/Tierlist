@@ -47,13 +47,14 @@ const pretend: Record<string, unknown> = { state: "running" };
   await settle();
   check(started === 0 && fetched.length === 0, `parked: nothing plays and nothing is fetched, even with it switched on (${fetched})`);
   check(M.gameMusicOn() && store.get(M.MUSIC_KEY) === "on", "what the device chose is kept");
+  check(!process.getActiveResourcesInfo().includes("Timeout"), "parked: no timer keeps asking");
   M.unparkMusicForTest(true); await settle();
   check(started === 1 && fetched.join() === M.cueUrl("20-trophy"), `switched back on, the same screen plays (${fetched}, ${started})`);
   M.unparkMusicForTest(false); M.clearMusicScene("test"); await settle();
   delete g.__kibAudio; g.window = had.window; g.fetch = had.fetch; store.clear();
   M.setGameMusicOn(false); store.clear();
   // no control anywhere
-  for (const [f, shown] of [["components/star/menu/MainMenu.tsx", "<MusicButton />"], ["components/star/menu/career/CareerMenu.tsx", "<Music />"], ["components/star/DeviceSettings.tsx", '<SetToggle label="Game music"']] as const) check(read(f).includes(`{musicInGame() && ${shown}`), `${f} still offers music`);
+  for (const [f, shown] of [["components/star/menu/career/CareerMenu.tsx", "<MusicButton />"], ["components/star/DeviceSettings.tsx", '<SetToggle label="Game music"']] as const) check(read(f).includes(`{musicInGame() && ${shown}`), `${f} still offers music`);
   check(/DEVICE\.music\.when\(\)/.test(read("components/star/settings/rows.tsx")) && /set: setGameMusicOn, when: musicInGame/.test(read("lib/star/settings/device.ts")), "the new Settings still offer music");
   check(/musicInGame\(\) \? "The crowd, the ball and the music\." : "The crowd and the ball\."/.test(read("components/star/SoundAsk.tsx")) && /if \(musicInGame\(\)\) setGameMusicOn/.test(read("components/star/SoundAsk.tsx")), "the sound question still speaks of music");
   check(/only === "crowd" \|\| parked \? null/.test(read("lib/star/goalClip/reelAudio.ts")), "the season reel still plays a game track");
@@ -131,7 +132,7 @@ check(M.MATCH_VOLUME < M.MENU_VOLUME && M.MATCH_VOLUME < M.RESULT_VOLUME, "a mat
 {
   const { readFileSync } = await import("node:fs");
   const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
-  check(/<MusicButton \/>/.test(read("components/star/menu/MainMenu.tsx")) && /setGameMusicOn\(!on\)/.test(read("components/star/menu/MusicButton.tsx")), "the main menu has the music button, on Settings' switch");
+  check(/<MusicButton \/>/.test(read("components/star/menu/career/CareerMenu.tsx")) && /setGameMusicOn\(!on\)/.test(read("components/star/menu/MusicButton.tsx")), "the main menu has the music button, on Settings' switch");
 check(/setMusicScene\("page", careerScene\(/.test(read("app/star-dev/page.tsx")), "the page asks musicMoments.ts");
 }
 

@@ -19,8 +19,8 @@ import { youLook, type YouLook } from "@/lib/star/youPicture/look";
 import { stillOfYou, stillUrl, YOU_CUT } from "@/lib/star/still3d/still";
 import { youPictureFromMemory } from "@/lib/star/youPicture/store";
 
-/** His picture's address; "wait" while it is made; null when there will not be one (soon enough). */
-export function useYouPicture(look: YouLook | null): string | "wait" | null {
+/** His picture's address; "wait" while it is made; null when there will not be one (soon enough: `slowMs`). */
+export function useYouPicture(look: YouLook | null, slowMs = STAND_IN_MS): string | "wait" | null {
   const key = look?.key ?? "";
   const [got, setGot] = useState<{ key: string; url: string | null } | null>(null);
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useYouPicture(look: YouLook | null): string | "wait" | null {
     // slow: the painted player stands in, and gives way if the picture still comes
     // (E8, 30 Dec 2026: the stand-in is the ready-made picture of the same 3D man, in the same frame; painted only if that cannot come)
     const ready = () => stillUrl(stillOfYou(look, "home", { cut: YOU_CUT }));
-    const slow = setTimeout(() => { void ready().then((url) => { if (live) setGot((g) => (g?.key === key ? g : { key, url })); }); }, STAND_IN_MS);
+    const slow = setTimeout(() => { void ready().then((url) => { if (live) setGot((g) => (g?.key === key ? g : { key, url })); }); }, slowMs);
     void youPicture(look).then(async (made) => { clearTimeout(slow); const url = made ?? (await ready()); if (live) setGot({ key, url }); });
     return () => { live = false; clearTimeout(slow); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps

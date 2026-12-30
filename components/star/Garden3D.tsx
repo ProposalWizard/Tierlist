@@ -310,7 +310,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
       {status === "loading" && (
         <div style={{ position: "absolute", inset: 0, background: "#0d1420" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />
       )}
-      {/* the loading screen: keepie-uppies in the garden (components/star/loading) */}
+      {/* the loading screen: a still of the garden (components/star/loading) */}
       <LoadingCurtain section="garden" loading={status === "loading"} box={embedded} />
 
       {/* garden level 1 builds nothing new, so its chip is drawn here (from level 2 the scene's own HUD draws it: levelZones.ts) */}

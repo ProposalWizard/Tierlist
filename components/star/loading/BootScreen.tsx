@@ -21,14 +21,15 @@
  * start should stay"). app/star-dev/page.tsx's Boot runs the clock and
  * passes the stage.
  *
- * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (card B3): a five second
- * track per opening, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
+ * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (cards B3 and B1): a
+ * track per opening, gone when the menu comes, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
  */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
 import { OPENINGS, currentOpening, openingKit, openingScript } from "@/lib/star/loading/openings";
-import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash } from "@/lib/star/loading/introSound";
+import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash, stopIntroMusic } from "@/lib/star/loading/introSound";
+import { INTRO } from "@/lib/star/loading/intro";
 import { LiftMotion, RoarMotion, Title, wake } from "./TrophyMotion";
 import "./curtain.css";
 
@@ -136,7 +137,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
     introSoundHere(fresh);
     if (id !== "boot-icon-motion") wake(r.querySelector(`[data-v="${id}"]`));
   }, [show]);
-  useEffect(() => { if (stage === "finale") playIntroFlash(); }, [stage]);
+  useEffect(() => { if (stage === "finale") playIntroFlash(); else if (stage === "fading" || stage === "gone") stopIntroMusic(INTRO.fade); }, [stage]);
   return (
     <div ref={root} className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
       {!show && <script dangerouslySetInnerHTML={{ __html: openingScript + introSoundScript }} />}
@@ -150,7 +151,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
           shine; the last beat is a gold flash from the cup. */}
       {keep("boot-icon-motion") && <IconMotion style={on("boot-icon-motion")} />}
       {/* TAP TO START (28 Nov 2026, 14:05): after the last beat the final frame holds, still moving, until a tap; then
-          the fade, onto the main menu (components/star/menu/MainMenu.tsx). */}
+          the fade, onto the main menu (components/star/menu/career/CareerMenu.tsx). */}
       {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start><PressToStart /></button>}
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>

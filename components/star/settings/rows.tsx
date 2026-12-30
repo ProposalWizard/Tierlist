@@ -14,11 +14,10 @@ import { OPENINGS, openingToPlay, useOpenings } from "@/lib/star/loading/opening
 import { TEXTURE_PACK_NAMES, TEXTURE_PACK_PREVIEW } from "@/lib/star/style3d/texturePack";
 import { careerFreeKickRunup, careerPenaltyRunup, ownedFreeKickRunups, ownedPenaltyRunups } from "@/lib/star/runupStyles";
 import { moveSavesWords } from "@/lib/star/moveSavesShown";
-import { careerPlace, placeLine } from "@/lib/star/myCareers/cards";
+import { CAREERS_TITLE, careerPlace, placeLine } from "@/lib/star/myCareers/cards";
 import KibCanIcon from "../KibCanIcon";
 import YourLookPanel from "../YourLookPanel";
 import { GoogleMark } from "../menu/SignInMarks";
-import { GroundPicture } from "../careers/pictures";
 import { State } from "../careers/parts";
 import { DeviceRow, GoRow, Icon, SwitchRow, Tick, Chevron, saidChanged, useDevice } from "./kit";
 import type { SettingsProps } from "./SettingsHome";
@@ -32,7 +31,7 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
   ) : c.account.kind === "phone" ? (
     <div className="kst-who" data-set="who"><i className="kst-disc"><Icon id="phone" /></i><span className="kst-words"><b>Saved on this phone</b><small>No signal needed</small></span><i className="kst-ok"><Tick /></i></div>
   ) : null),
-  signIn: (c) => (c.slots?.appAccount ? <div className="kst-old mm-saves">{c.slots.appAccount}</div> : c.account.kind !== "out" || !c.onSignIn ? null : (
+  signIn: (c) => (c.slots?.appAccount ? c.slots.appAccount : c.account.kind !== "out" || !c.onSignIn ? null : (
     <div className="kst-sign" data-set="signIn">
       <h2 className="mm-display">Save your careers</h2>
       <ul>
@@ -48,9 +47,8 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
     const p = c.career ? careerPlace(0, c.career) : null;
     return (
       <div className="kst-mine" data-set="careers">
-        {p && <GroundPicture p={p} wide />}
-        <button type="button" className="kst-tap" aria-label="Your careers" onClick={c.onCareers} />
-        <div className="kst-mine-w"><b className="mm-display">Your careers</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
+        <button type="button" className="kst-tap" aria-label={CAREERS_TITLE} onClick={c.onCareers} />
+        <div className="kst-mine-w"><b className="mm-display">{CAREERS_TITLE}</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
         <Chevron />
       </div>
     );

@@ -426,7 +426,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
         doors={[...(onSleep ? [{ id: "sleep", label: slept ? "Morning. Slept well" : "Go to bed", go: slept ? undefined : () => { onSleep(); setSlept(true); } }] : []), ...(onDoor ? [{ id: "garden", label: "Garden", go: onDoor }] : [])]}
         onReload={() => { void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); healReset(heal.current);  setStatus("loading"); setRestarts(0); setRetry((n) => n + 1); }); }} />}
 
-      {/* the loading screen: keepie-uppies at home (components/star/loading). Not while the
+      {/* the loading screen: a still of home (components/star/loading). Not while the
           phone is up over the house (chrome off): the phone is what you are looking at. */}
       <LoadingCurtain section="house" loading={status === "loading" && chrome} box={embedded} />
 

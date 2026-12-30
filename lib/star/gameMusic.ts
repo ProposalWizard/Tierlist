@@ -312,6 +312,8 @@ function apply(): void {
   if (!ctx) return;
   const scene = currentScene();
   const want = musicOn() && holds.size === 0 ? sceneCue(scene) : null;
+  // nothing on and nothing wanted (off, or parked): no timer left asking five times a second
+  if (!playing && !want) { if (pending) { clearTimeout(pending); pending = null; } return; }
   const vol = muted ? 0 : sceneVolume(scene);
   const since = playing ? ctx.currentTime - playing.since : 0;
   if (playing && playing.id === want) {
