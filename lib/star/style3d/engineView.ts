@@ -1835,7 +1835,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
 
   /**
    * The keeper in a really bright kit (Harry, 13 Oct 2026: "make the goalie rlly bright in 3d"): his own
-   * colour's hue, full saturation and lit up, so he never sinks into the stand shadow on the goal line.
+   * colour's hue, full saturation and lit up, so he never sinks into the stand shadow on the goal line. (The shirt only:
+   * his dark shorts lit up the same way came out orange, close to skin, and he looked to have none on, 30 Dec 2026.)
    */
   const neonKit = (hex: string) => {
     const c = new THREE.Color(hex), hsl = { h: 0, s: 0, l: 0 };
@@ -1846,7 +1847,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return `#${c.setHSL(hsl.h, 1, 0.56).getHexString()}`;
   };
   const placeKeeper = (k: NonNullable<EngineFrame["keeper"]>, f: EngineFrame, dt: number, frameNo: number) => {
-    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined, k.who);
+    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), k.shorts, faces ? k.face : undefined, k.who);
     // never capped below full white by the Home light (its 0.95 cap keeps shorts from blooming; he can glow)
     const hu = (b.p.u as any).uHome?.value;
     if (hu && !sDraw) hu.z = 1.6;
