@@ -6834,7 +6834,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const at = (p: { x: number; y: number }, z = 0) => see3d?.(p.x, p.y, z) ?? flat(p, z);
     const s0 = at(spot), s1 = at({ x: spot.x + 1, y: spot.y });
     return {
-      t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current,
+      t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current, ground: !leadRef.current && !!airLabRef.current && airLabRef.current.path.at(lab.D).z < 0.05,
       ball: at(lab.at, lab.at.z), ballGround: at(lab.at),
       meet: at(spot, meetZ), meetPitch: { x: spot.x, y: spot.y },
       postL: at({ x: CX - GOAL_W / 2, y: 0 }), postR: at({ x: CX + GOAL_W / 2, y: 0 }),

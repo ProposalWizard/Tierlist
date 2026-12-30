@@ -33,7 +33,7 @@ export const EYE = {
   /** Where the ball is in the picture as you hit it, share from the top: low on you, at your head. */
   lowFr: 0.47, highFr: 0.185, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.22,
   /** The rest of the way: grass, goal and men, not stands (Harry: "there's too much crowd in alot of these shots"): the far line of the pitch lies this far down the picture; you look up only as far as keeps a high ball this far from the top. */
-  landFr: 0.26, topFr: 0.14, /** ...and a lens wide enough for a high ball that the horizon stays this far down at most: */ skyFr: 0.42,
+  landFr: 0.26, /** ...and the foot of the boards round it no further down than this, while no high ball needs more. */ crowdFr: 0.225, topFr: 0.14, /** ...and a lens wide enough for a high ball that the horizon stays this far down at most: */ skyFr: 0.42,
   /** A header: you jump, and your eyes go up this much (m) by the time you hit it. */
   jump: 0.45,
   /** The picture opens this long before the ball is struck (s). */
@@ -47,6 +47,12 @@ export interface EyeCam { pos: [number, number, number]; look: [number, number, 
 const RAD = Math.PI / 180;
 const smooth = (u: number) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 const wrap = (a: number) => ((a + 540) % 360) - 180;
+
+/** How far off the advertising boards are, looking this way (they stand 4 m off the pitch). */
+function boardsOff(q: P2, yaw: number): number {
+  const dx = Math.sin(yaw), dy = -Math.cos(yaw), x = dx > 1e-6 ? (72 - q.x) / dx : dx < -1e-6 ? (-4 - q.x) / dx : 1e9, y = dy > 1e-6 ? (108.6 - q.y) / dy : dy < -1e-6 ? (-3.6 - q.y) / dy : 1e9;
+  return Math.max(1, Math.min(x, y));
+}
 
 /** The clock the ball is drawn on: 0 at 0, D at D. */
 export function eyeBallT(t: number, D: number): number {
@@ -141,8 +147,10 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
   const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, up = EYE.up + (head ? EYE.jump * smooth((a.t - 0.6 * a.D) / (0.4 * a.D)) : 0);
   const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
   const at = Math.min(s.still && !head ? lift(0.31) : 9, Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), s.still ? EYE.calmBack : EYE.back) + lift(head ? EYE.highFr : EYE.lowFr))), land = lift(EYE.landFr);
-  const b = eyeBall(a), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr), go = land + (at - land) * k;
-  const pitch = (go + high + Math.hypot(go - high, 0.05)) / 2 + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
+  const b = eyeBall(a), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr), yaw = s.g0 + (turn + look.yaw) * RAD, out = Math.atan(half * Math.min(aspect, 1)) * 0.6;
+  // never more stand and advertising board than this, unless the ball is up there (Harry: "there's too much crowd")
+  const foot = [-out, 0, out].reduce((n, o) => n + Math.atan2(up, boardsOff(q, yaw + o)), 0) / 3, go = Math.min(land + (at - land) * k, lift(EYE.crowdFr) - foot);
+  const pitch = (go + high + Math.hypot(go - high, 0.03)) / 2 + look.pitch * RAD, c = Math.cos(pitch);
   return { pos: [q.x, up, q.y], look: [q.x + Math.sin(yaw) * c, up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn };
 }
 
