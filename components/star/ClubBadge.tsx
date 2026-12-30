@@ -6,6 +6,7 @@ import { badgeSvg, type BadgeOverride } from "@/lib/star/clubBadge";
 import { useBadgeLook, type BadgeLook } from "@/lib/star/badgeLook";
 import { useBadgeOverrides } from "@/lib/star/badgeOverrides";
 import { hasDrawnFlag } from "@/lib/star/nationFlags";
+import { nationFor } from "@/lib/star/intl/nations";
 import NationFlag from "./NationFlag";
 
 /**
@@ -47,7 +48,7 @@ export default function ClubBadge({ club, kit, size = 28, look: forced }: {
 
   // A nation (an international, the summer tournament): its flag, drawn —
   // never a made-up club crest in a nation's colours (lib/star/nationFlags.ts).
-  if (hasDrawnFlag(club)) {
+  if (hasDrawnFlag(club) || nationFor(club)) {
     return (
       <span className="grid shrink-0 place-items-center" style={{ height: size, width: size }}>
         <NationFlag nation={club} width={size} rounded={Math.max(2, size / 12)} />
