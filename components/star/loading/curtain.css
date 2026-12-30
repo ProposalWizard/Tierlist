@@ -41,87 +41,16 @@
 .lc-ring .bg { stroke: rgba(255,255,255,.18); }
 .lc-ring .fg { stroke: #34d399; stroke-linecap: round; transition: stroke-dashoffset 400ms ease-out; }
 
-/* ═════════════════════ KEEPIE-UPPIES (the 3D places) ═════════════════════ */
+/* ═════════════════════ THE PLACE (every 3D place: a still of it and its name) ═════════════════════ */
 /* Still on purpose: a whole-screen layer that moves makes the phone redraw the whole screen every
-   frame (measured on the garden: 18.3 s to ready with it moving, 15.2 s without the screen). Only
-   small things move: the ball, the boot, the count. */
-.lc-kp-bg { position: absolute; inset: 0; background-size: cover; background-position: center 55%; }
-.lc-kp-shade { position: absolute; inset: 0; background:
-  linear-gradient(180deg, rgba(6,10,20,.78) 0%, rgba(6,10,20,.28) 34%, rgba(6,10,20,.05) 55%, rgba(6,10,20,.35) 80%, rgba(4,10,8,.7) 100%); }
-.lc-kp-head { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; z-index: 10; }
-.lc-box .lc-kp-head { top: 14px; }
-.lc-kp-head .lc-caps { color: #fde68a; text-shadow: 0 0 10px rgba(251,191,36,.45), 0 1px 3px rgba(0,0,0,.8); }
-.lc-kp-count { height: 1em; overflow: hidden; font-size: clamp(84px, 30vw, 132px); line-height: 1; margin: 8px auto 0; width: 3em; position: relative;
-  text-shadow: 0 6px 0 rgba(0,0,0,.35), 0 0 30px rgba(250,204,21,.35);
-  animation: lc-pop .9s cubic-bezier(.3,.7,.4,1) infinite; animation-delay: var(--lc-t, 0s); }
-.lc-box .lc-kp-count { font-size: 64px; }
-/* transform only: a colour that changes every frame is redrawn on the page's own thread, the one building the place */
-@keyframes lc-pop { 0% { transform: scale(1.16); } 35%, 100% { transform: scale(1); } }
-.lc-kp-strip { display: flex; flex-direction: column; will-change: transform;
-  animation: lc-kp-count calc(59 * .9s) steps(59, end) forwards; animation-delay: var(--lc-t, 0s); }
-.lc-kp-strip span { display: block; height: 1em; }
-@keyframes lc-kp-count { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -59em, 0); } }
-.lc-kp-place { margin-top: 6px; font-size: 13px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.78); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
-
-/* the ball: x drifts between touches, y bounces, the ball spins — three nested transforms */
-.lc-kp-x { position: absolute; left: 50%; bottom: calc(176px + env(safe-area-inset-bottom)); width: 0; height: 0; z-index: 8; will-change: transform;
-  animation: lc-kp-x 3.6s linear infinite; animation-delay: var(--lc-t, 0s); }
-.lc-box .lc-kp-x { bottom: 46px; }
-@keyframes lc-kp-x { 0% { transform: translate3d(0,0,0); } 25% { transform: translate3d(-15vw,0,0); } 50% { transform: translate3d(11vw,0,0); } 75% { transform: translate3d(-5vw,0,0); } 100% { transform: translate3d(0,0,0); } }
-.lc-kp-y { position: absolute; left: 0; top: 0; will-change: transform; animation: lc-kp-y 3.6s infinite; animation-delay: var(--lc-t, 0s); }
-@keyframes lc-kp-y {
-  0%    { transform: translate3d(0,0,0);      animation-timing-function: cubic-bezier(.2,.65,.4,1); }
-  12.5% { transform: translate3d(0,-31vh,0);  animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-  25%   { transform: translate3d(0,0,0);      animation-timing-function: cubic-bezier(.2,.65,.4,1); }
-  37.5% { transform: translate3d(0,-24vh,0);  animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-  50%   { transform: translate3d(0,0,0);      animation-timing-function: cubic-bezier(.2,.65,.4,1); }
-  62.5% { transform: translate3d(0,-35vh,0);  animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-  75%   { transform: translate3d(0,0,0);      animation-timing-function: cubic-bezier(.2,.65,.4,1); }
-  87.5% { transform: translate3d(0,-27vh,0);  animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-  100%  { transform: translate3d(0,0,0); }
-}
-.lc-box .lc-kp-y { animation-name: lc-kp-y-box; }
-@keyframes lc-kp-y-box {
-  0%, 25%, 50%, 75% { transform: translate3d(0,0,0); animation-timing-function: cubic-bezier(.2,.65,.4,1); }
-  12.5%, 62.5% { transform: translate3d(0,-120px,0); animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-  37.5%, 87.5% { transform: translate3d(0,-96px,0); animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-  100% { transform: translate3d(0,0,0); }
-}
-.lc-kp-ball { position: absolute; width: min(22vw, 92px); height: min(22vw, 92px); left: calc(min(22vw, 92px) / -2); top: calc(min(22vw, 92px) * -1); }
-.lc-box .lc-kp-ball { width: 54px; height: 54px; left: -27px; top: -54px; }
-.lc-kp-ball img { width: 100%; height: 100%; display: block; will-change: transform; animation: lc-spin .9s linear infinite; animation-delay: var(--lc-t, 0s); }
-@keyframes lc-spin { to { transform: rotate(360deg); } }
-.lc-kp-sh { position: absolute; left: -46px; top: 4px; width: 92px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent);
-  will-change: transform, opacity; animation: lc-kp-sh 3.6s infinite; animation-delay: var(--lc-t, 0s); }
-@keyframes lc-kp-sh {
-  0%, 25%, 50%, 75%, 100% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(.2,.65,.4,1); }
-  12.5%, 37.5%, 62.5%, 87.5% { transform: scale(.42); opacity: .35; animation-timing-function: cubic-bezier(.6,0,.8,.35); }
-}
-/* your boot, flicking up to meet each touch (first person: the camera is you) */
-.lc-kp-boot { position: absolute; width: 112px; left: -76px; top: -6px; transform-origin: 70% 30%; will-change: transform;
-  animation: lc-kp-boot .9s infinite; animation-delay: var(--lc-t, 0s); }
-.lc-box .lc-kp-boot { width: 80px; left: -54px; }
-@keyframes lc-kp-boot {
-  0%   { transform: translate3d(0, 0, 0) rotate(-16deg); animation-timing-function: cubic-bezier(.3,.6,.5,1); }
-  28%  { transform: translate3d(-10px, 46px, 0) rotate(4deg); }
-  70%  { transform: translate3d(-10px, 46px, 0) rotate(4deg); animation-timing-function: cubic-bezier(.5,0,.8,.5); }
-  100% { transform: translate3d(0, 0, 0) rotate(-16deg); }
-}
-.lc-kp-ring { position: absolute; left: -44px; top: -86px; width: 88px; height: 88px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85);
-  opacity: 0; will-change: transform, opacity; animation: lc-kp-ring .9s ease-out infinite; animation-delay: var(--lc-t, 0s); }
-@keyframes lc-kp-ring { 0% { opacity: .85; transform: scale(.5); } 40%, 100% { opacity: 0; transform: scale(1.5); } }
-.lc-box .lc-kp-ring { display: none; }
-.lc-kp-plus { position: absolute; left: 44px; top: -70px; font-size: 26px; color: #facc15; text-shadow: 0 2px 6px rgba(0,0,0,.7);
-  opacity: 0; will-change: transform, opacity; animation: lc-kp-plus .9s ease-out infinite; animation-delay: var(--lc-t, 0s); }
-@keyframes lc-kp-plus { 0% { opacity: 0; transform: translate3d(0,6px,0) scale(.8); } 15% { opacity: 1; transform: translate3d(0,-4px,0) scale(1.1); } 70%, 100% { opacity: 0; transform: translate3d(0,-44px,0) scale(1); } }
-.lc-box .lc-kp-plus { display: none; }
-/* the optional tap (only offered once the wait is long): a word where the ball is */
-.lc-kp-tap { position: absolute; left: 0; right: 0; top: 49%; text-align: center; z-index: 12; font-size: 14px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
-  text-shadow: 0 2px 8px rgba(0,0,0,.85); opacity: 0; transition: opacity 400ms; pointer-events: none; }
-.lc-kp-tap.on { opacity: 1; }
-.lc-kp-judge { position: absolute; left: 0; right: 0; top: 42%; text-align: center; z-index: 13; font-size: 34px; pointer-events: none; text-shadow: 0 3px 10px rgba(0,0,0,.8);
-  animation: lc-judge 700ms ease-out both; }
-@keyframes lc-judge { 0% { opacity: 0; transform: scale(.7); } 20% { opacity: 1; transform: scale(1.08); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-16px); } }
+   frame (measured on the garden: 18.3 s to ready with it moving, 15.2 s without the screen). */
+.lc-pl-bg { position: absolute; inset: 0; background-size: cover; background-position: center 55%; }
+.lc-pl-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,20,.18) 0%, rgba(6,10,20,0) 40%, rgba(6,10,20,.2) 62%, rgba(4,8,12,.86) 100%); }
+.lc-pl-name { position: absolute; left: 22px; right: 22px; bottom: calc(62px + env(safe-area-inset-bottom)); font-size: clamp(38px, 12vw, 64px); line-height: 1.02; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+.lc-box .lc-pl-name { left: 16px; bottom: 40px; font-size: 30px; }
+/* the words and the ring sit under the name, on its left edge */
+.lc-where.lc-pl-where { left: 22px; right: 22px; justify-content: flex-start; text-align: left; }
+.lc-box .lc-where.lc-pl-where { left: 16px; }
 
 /* weather and light over the still */
 .lc-wx { position: absolute; inset: 0; pointer-events: none; }
@@ -340,7 +269,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lc-root *, .lc-root *::before, .lc-root *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .lc-kp-strip { animation: none !important; }
 }
 
 /* NO FLASH (28 Nov 2026, lib/star/loading/noFlash.ts): once up at least 1.2 s, then this fade out (0.3 s), never a blink */
@@ -357,7 +285,7 @@
 .lc-root.lc-intro-finale .lc-bt-word, .lc-root.lc-intro-fade .lc-bt-word { transform: scale(1.06); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 .lc-root.lc-intro-fade { opacity: 0; transition: opacity 450ms ease-in-out; pointer-events: none; }
 /* …and the camera goes on, through the ball: the main menu's picture under it carries on the same push (menu/career/careerMenu.css cm-arrive) */
-.lc-root.lc-intro-fade .lc-im-cam { transform: scale(1.2); transform-origin: 51% 32%; transition: transform 620ms cubic-bezier(.45,0,.75,.6); }
+.lc-root.lc-intro-fade .lc-im-cam { transform: scale(1.34); transform-origin: 51% 32%; transition: transform 520ms cubic-bezier(.3,.05,.6,.8); }
 @media (prefers-reduced-motion: reduce) { .lc-root.lc-intro-fade .lc-im-cam { transform: none; } }
 
 /* camera flashes and confetti, shared by every opening (the two you win: trophies.css) */
@@ -466,12 +394,14 @@
 .lc-root.lc-intro-fade .lc-im-burst { animation: lc-im-burst 600ms ease-out both; }
 @keyframes lc-im-burst { 0% { opacity: 0; transform: scale(.15); } 35% { opacity: .95; transform: scale(.7); } 100% { opacity: 0; transform: scale(1); } }
 .lc-root.lc-intro-finale .lc-im-word, .lc-root.lc-intro-fade .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
+/* the title is gone before the menu's cards rise where it stood */
+.lc-root.lc-intro-fade .lc-im-word, .lc-root.lc-intro-fade .lc-bt-word { opacity: 0; transition: transform 600ms cubic-bezier(.2,.8,.2,1), opacity 190ms ease-out; }
 
 /* ── TAP TO START (28 Nov 2026, 14:05: "then click to get into the main menu"): after the last beat the final
    frame holds (everything in it keeps moving), the title stays at its last-beat size, and "Tap to start" breathes
    under it. The loading words go. A tap, Enter or Space: the fade onto the main menu. */
 .lc-root.lc-intro-tap { cursor: pointer; }
-.lc-root.lc-intro-tap .lc-where, .lc-root.lc-intro-fade .lc-where, .lc-root.lc-intro-tap .lc-bt-slow { visibility: hidden; }
+.lc-root.lc-intro-tap .lc-where, .lc-root.lc-intro-fade .lc-where, .lc-root.lc-intro-tap .lc-bt-slow, .lc-root.lc-intro-fade .lc-bt-slow { visibility: hidden; }
 .lc-root.lc-intro-tap .lc-bt-word, .lc-root.lc-intro-tap .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 .lc-intro-start { position: absolute; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 33; transform: translateX(-50%);
   appearance: none; border: 0; background: none; padding: 12px 22px; cursor: pointer; white-space: nowrap;

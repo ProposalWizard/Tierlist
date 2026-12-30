@@ -24,7 +24,7 @@ import { lazyScreen } from "@/lib/star/lazyScreen";
 import { menuItems, menuScene, newCareerSlot, type MenuItem } from "@/lib/star/menu/mainMenu";
 import { framePicture, kitDesign, placeOf, spot, stageOf, type Place, type Stage } from "@/lib/star/menu/career/look";
 import { LINE_LABEL, MENU_DESIGN, bottomLine, type Design, type LineItem } from "@/lib/star/menu/career/line";
-import { YOU_BOX } from "@/lib/star/menu/career/box";
+import { YOU_ASIDE, YOU_BOX } from "@/lib/star/menu/career/box";
 import { menuYou } from "@/lib/star/menu/career/youStill";
 import { storyLine, storyProgress } from "@/lib/star/storyMode/progress";
 import { useIntroGate, useIntroHold } from "@/lib/star/loading/introGate";
@@ -208,7 +208,7 @@ function Picture({ stage, place, career, club, go }: { stage: Stage; place: Plac
     return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
   }, []);
 
-  const [l, t, r, b] = YOU_BOX[stage], [x0, y0] = spot(stage, wide, l, t), [x1, y1] = spot(stage, wide, r, b);
+  const [l, t, r, b] = YOU_BOX[stage], aside = wide ? 0 : YOU_ASIDE[stage] ?? 0, [x0, y0] = spot(stage, wide, l + aside, t), [x1, y1] = spot(stage, wide, r + aside, b);
   return (
     <div ref={cam} className="cm-pic" data-ready={ready === src ? "" : undefined} style={{ left: place.x, top: place.y, width: place.w, height: place.h }} aria-hidden>
       <div className="cm-cam">

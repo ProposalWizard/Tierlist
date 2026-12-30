@@ -133,7 +133,8 @@ export function framePicture(s: Stage, vw: number, vh: number, menuH: number): P
     return { wide: true, w, h, x: ACROSS * vw - w / 2, y: Math.min(0, Math.max(vh - h, vh / 2 - mid * h)) };
   }
   const h = Math.max(vh, (vw * 16) / 9), w = (h * 9) / 16;
-  return { wide: false, w, h, x: (vw - w) / 2, y: Math.min(0, vh - menuH - LOW[s] * h) };
+  // with the ball up on his right, the picture moves over and down until all of the ball is on the screen
+  return { wide: false, w, h, x: s === "leg" ? vw - w : (vw - w) / 2, y: s === "leg" ? 0 : Math.min(0, vh - menuH - LOW[s] * h) };
 }
 /** A point of the tall picture (0 to 1 each way) in the picture that is on show. */
 export function spot(s: Stage, wide: boolean, u: number, v: number): [number, number] {

@@ -434,7 +434,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
         </div>
       )}
 
-      {/* the loading screen: keepie-uppies at home (components/star/loading). Not while the
+      {/* the loading screen: a still of home (components/star/loading). Not while the
           phone is up over the house (chrome off): the phone is what you are looking at. */}
       <LoadingCurtain section="house" loading={status === "loading" && chrome} box={embedded} />
 
