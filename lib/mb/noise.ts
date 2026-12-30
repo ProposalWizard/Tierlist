@@ -14,6 +14,6 @@ export function noises(w: World, was: number, x: number): [Noise, number][] {
   // What is after you, and what you ride on.
   const beat = (every: number, add = 0) => Math.floor((t + add) / every) !== Math.floor((was + add) / every);
   (lv.chases ?? []).forEach((_, i) => { const o = w.run_(i); if (o && Math.abs(o.x - x) < 26) { if (beat(1.7)) out.push(["growl", x + Math.max(-6, Math.min(6, o.x - x))]); if (beat(0.34)) out.push(["thud", x]); } });
-  lv.lifts.forEach((l, i) => { if (!l.path || !w.rides[i].n) return; const o = liftAt(l, t), a = liftAt(l, was), look = l.look; if (!near(o.x) || Math.hypot(o.x - a.x, o.y - a.y) < (t - was) * 1.5) return; if ((look === "cart" || look === "coaster") && beat(0.42, i * 0.2)) out.push(["clank", o.x]); if ((look === "turtle" || look === "dragon") && beat(1.3)) out.push([look === "turtle" ? "stroke" : "whoosh", o.x]); });
+  lv.lifts.forEach((l, i) => { if (!l.path || !w.rides[i].n) return; const o = liftAt(l, t), a = liftAt(l, was), look = l.look; if (!near(o.x) || Math.hypot(o.x - a.x, o.y - a.y) < (t - was) * 1.5) return; if ((look === "cart" || look === "coaster" || look === "tube") && beat(0.42, i * 0.2)) out.push(["clank", o.x]); if ((look === "turtle" || look === "dragon" || look === "rocket") && beat(1.3)) out.push([look === "turtle" ? "stroke" : "whoosh", o.x]); });
   return out;
 }

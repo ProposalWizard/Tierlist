@@ -3,7 +3,7 @@ import assert from "node:assert/strict"; import fs from "node:fs";
 import { LEVELS, OLD } from "../../lib/mb/levels";
 const NEW = LEVELS.slice(OLD); assert.equal(NEW.length, 64);
 // 1. No two places start alike: the first 14 tiles of ground, planks and boxes are different everywhere, and so are the shape and what hangs over it.
-const src = ["kitchen", "ember", "sands", "frost", "moments", "worlds", "isles", "shows", "peaks"].map((f) => fs.readFileSync(new URL(`../../lib/mb/${f}.ts`, import.meta.url), "utf8")).join("\n"), pairs = Array.from(src.matchAll(/open\(m, "(\w+)", "(\w+)"/g)).map((q) => `${q[1]} ${q[2]}`);
+const src = ["kitchen", "ember", "sands", "frost", "fair", "steam", "moments", "worlds", "isles", "shows", "peaks"].map((f) => fs.readFileSync(new URL(`../../lib/mb/${f}.ts`, import.meta.url), "utf8")).join("\n"), pairs = Array.from(src.matchAll(/open\(m, "(\w+)", "(\w+)"/g)).map((q) => `${q[1]} ${q[2]}`);
 assert.equal(pairs.length, 64); assert.equal(new Set(pairs).size, 64, "two places with the same opening");
 const face = NEW.map((lv) => lv.g.map((r) => Array.from(r).slice(8, 24).join("")).join("\n").trimEnd()); assert.equal(new Set(face).size, 64, "two places with the same first screen");
 // 2. Somebody or something in the picture: never more than about a screen of nothing at all once a place has begun.
