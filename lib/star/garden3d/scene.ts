@@ -272,7 +272,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // "make the light golden-hour quality"). The day sky's sun was high and near white
   // and the H pass graded it as plain day; now the sun sits lower and warmer (longer
   // shadows, warm fronts) and the H pass uses its golden grade. Old look: as before.
-  const rec: RecGarden = (await import("./rec")).makeRec(THREE, { level: gardenLevelOf(opts.levels?.xp ?? 0).level, month: opts.rec?.month ?? 8, weather: opts.rec?.weather, time: data.sky, tier, kit: data.kit, number: data.number });
+  const rec: RecGarden = (await import("./rec").then(async (m) => { await m.thinReady; return m; })).makeRec(THREE, { level: gardenLevelOf(opts.levels?.xp ?? 0).level, month: opts.rec?.month ?? 8, weather: opts.rec?.weather, time: data.sky, tier, kit: data.kit, number: data.number });
   const goldenDay = !rec && data.sky === "day" && look3dStyle() === "h";
   const look = rec ? rec.sky : goldenDay
     ? { ...SKY.day, sun: "#ffc98c", sunI: 3.3, dir: [0.75, 0.26, 0.6] as [number, number, number] /* the golden bake's own sun (tools/bake3d), so baked and live shadows agree */, low: "#f7d39c", fog: "#e8cfa8", hemi: ["#d6e2f0", "#5a4a2a", 0.5] as [string, string, number] }

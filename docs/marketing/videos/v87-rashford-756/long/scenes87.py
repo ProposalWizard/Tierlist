@@ -26,7 +26,7 @@ def s_hit(u, c):
 def s_risk(u, c):
     im = photo("nevw.jpg", u, c.D, .5, .2, 1.05, 1.1, "Sky Sports"); at(im, u, .1, "SUNDAY: “GET HIM OUT”", 500, 400, 70, RED, name="k1"); at(im, u, c.w("far") - .1, "NOW: “TOO BIG A RISK”", 500, 550, 74, YEL, name="k2"); return im
 def s_who(u, c):
-    a = photo("nev.jpg", u, c.D, .5, .1, 1.0, 1.05, "Sky Sports").copy(); b = photo("rf1.jpg", u, c.D, .5, 0, 1.0, 1.05, JK); w, h = a.size; a = a.crop((int(w * .22), 0, int(w * .72), h)); b = b.crop((int(w * .25), 0, int(w * .75), h)); im = Image.new(a.mode, (w, h)); im.paste(a, (0, 0)); im.paste(b, (w // 2, 0)); ImageDraw.Draw(im).rectangle((w // 2 - 5, 0, w // 2 + 5, h), fill=(255, 255, 255, 255) if im.mode == "RGBA" else (255, 255, 255))
+    a = photo("nev.jpg", u, c.D, .5, .1, 1.0, 1.05, "Sky Sports").copy(); b = photo("rf1w.jpg", u, c.D, .5, 0, 1.0, 1.03, JK); w, h = a.size; a = a.crop((int(w * .22), 0, int(w * .72), h)); b = b.crop((int(w * .25), 0, int(w * .75), h)); im = Image.new(a.mode, (w, h)); im.paste(a, (0, 0)); im.paste(b, (w // 2, 0)); ImageDraw.Draw(im).rectangle((w // 2 - 5, 0, w // 2 + 5, h), fill=(255, 255, 255, 255) if im.mode == "RGBA" else (255, 255, 255))
     at(im, u, c.w("neville") - .1, "“GET HIM OUT”", 480, 830, 90, RED, name="n1"); at(im, u, c.w("four") - .1, "5 IN 4 GAMES", 1440, 830, 90, YEL, name="r1"); return im
 def s_two(u, c):
     im = photo("t_rash.jpg", u, c.D, .55, .02, 1.0, 1.08, TON); at(im, u, c.w("scores") - .1, "SUNDAY: GOAL", 420, 740, 76, YEL, name="g2"); at(im, u, c.w("again") - .1, "WEDNESDAY: GOAL + ASSIST", 1250, 740, 76, YEL, name="as"); at(im, u, c.w("wrong") - .1, "WRONG?", 330, 330, 120, RED, name="wr"); return im

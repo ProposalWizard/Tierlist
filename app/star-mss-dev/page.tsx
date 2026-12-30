@@ -28,7 +28,7 @@ import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { kick2d, mssKickBall, setMssFlags } from "@/lib/star/style3d/mss/flags";
-import { setTestBall } from "@/lib/star/style3d/ballTypes";
+import { BALL_TYPES, giveBall } from "@/lib/star/style3d/ballTypes";
 import { setTestAirControl } from "@/lib/star/airControl";
 import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } from "@/lib/star/matchView3d";
 
@@ -62,12 +62,11 @@ export default function MssDev() {
     kick2d.on = true; setMatchView3d("off");
     return () => { kick2d.on = false; };
   }, []);
-  // ?ball=cross (ballTypes.ts), &side=left, &level=0 (bottom of the ladder) to 1 (top): a ball that comes to you, hit from your own eyes. Play it on Volley or Header.
+  // ?ball=cross (ballTypes.ts), &level=0 (bottom of the ladder) to 1 (top): a ball that comes to you, hit from your own eyes. Play it on Volley or Header.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search), id = q.get("ball");
-    if (!id) return;
-    setTestBall(id, q.get("side") === "left" ? -1 : 1, Number(q.get("level") ?? 0)); setTestAirControl("eyes");
-    return () => { setTestBall(null); setTestAirControl(null); };
+    if (!new URLSearchParams(window.location.search).get("ball")) return;
+    setTestAirControl("eyes");
+    return () => { setTestAirControl(null); };
   }, []);
   // ?vision=99: how far you can turn your head on the kick screen
   useEffect(() => { const v = Number(new URLSearchParams(window.location.search).get("vision")); mssKickBall.vision = v > 0 ? v : null; return () => { mssKickBall.vision = null; }; }, []);
@@ -111,7 +110,8 @@ export default function MssDev() {
 
   useEffect(() => {
     setVisitSalt(0);
-    setPool(servedChances({ count: 160, seed: 29 }).filter((c) => KINDS_HERE(c.sc.kind)));
+    const q = new URLSearchParams(window.location.search), ball = BALL_TYPES.find((b) => b.id === q.get("ball"));
+    setPool(servedChances({ count: ball ? 800 : 160, seed: 29 }).filter((c) => KINDS_HERE(c.sc.kind) && (!ball || giveBall(c.sc, ball, Number(q.get("level") ?? 0)))));
   }, []);
 
   const kinds = useMemo(() => Array.from(new Set(pool.map((c) => c.sc.kind))), [pool]);
