@@ -162,7 +162,7 @@ import { testBallPath } from "@/lib/star/style3d/ballTypes";
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
-import { airControlMode, GAME_AIR_CONTROL, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { airControlMode, airControlOn, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
 import { clearOf } from "@/lib/star/clearOf";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
@@ -6766,10 +6766,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // carried with the ball. Nothing is stepped. At the end everyone is put back
   // exactly where the chance has them, and the chance starts.
   /** Your own eyes need the 3D pitch (style3d/eyeView.ts); without it the chance is hit the game's way. */
-  const eyesOr = (m: AirControlMode, kind: string): AirControlMode => (m === "eyes" && !(frameObsRef.current?.strike3d && frameObsRef.current?.hide2D) ? GAME_AIR_CONTROL[kind as AirKind] : m);
+  const pitch3dUp = () => !!(frameObsRef.current?.strike3d && frameObsRef.current?.hide2D);
   /** How this chance's header or volley is hit: "screen" = the old ball screen (and any other kind of chance). */
   const airModeNow = (sc: Scenario): AirControlMode =>
-    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? eyesOr(airControlMode(sc.kind), sc.kind) : "screen";
+    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? airControlOn(sc.kind, pitch3dUp()) : "screen";
   /** The cross to you (airLabRef, or the last pass of the build-up playing now): where it is and its clock. Null = no such cross. */
   const airLabNow = (sc: Scenario): { at: { x: number; y: number; z: number }; t: number; D: number } | null => {
     if (airModeNow(sc) === "screen") return null;
