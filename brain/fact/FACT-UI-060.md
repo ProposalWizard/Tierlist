@@ -3,7 +3,8 @@ id: FACT-UI-060
 type: fact
 client: ui
 tags: [three-d, ui]
-status: live
+status: superseded
+superseded_by: FACT-UI-067
 date: 2026-12-28
 source: "components/star/menu/MenuPlayer.tsx"
 summary: Every phone with a graphics chip, Low 3D quality too, makes the main menu picture of your 3D player once and keeps it; the drawn man (your skin, hair, drawn face) stands in after 6 s, and stays with no WebGL, on slow software drawing, or after two page deaths.

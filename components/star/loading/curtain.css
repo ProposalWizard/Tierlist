@@ -356,6 +356,9 @@
 @keyframes lc-intro-open { from { opacity: 0; } to { opacity: 1; } }
 .lc-root.lc-intro-finale .lc-bt-word, .lc-root.lc-intro-fade .lc-bt-word { transform: scale(1.06); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 .lc-root.lc-intro-fade { opacity: 0; transition: opacity 450ms ease-in-out; pointer-events: none; }
+/* …and the camera goes on, through the ball: the main menu's picture under it carries on the same push (menu/career/careerMenu.css cm-arrive) */
+.lc-root.lc-intro-fade .lc-im-cam { transform: scale(1.2); transform-origin: 51% 32%; transition: transform 620ms cubic-bezier(.45,0,.75,.6); }
+@media (prefers-reduced-motion: reduce) { .lc-root.lc-intro-fade .lc-im-cam { transform: none; } }
 
 /* camera flashes and confetti, shared by every opening (the two you win: trophies.css) */
 .lc-tr-flash { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none; opacity: 0;

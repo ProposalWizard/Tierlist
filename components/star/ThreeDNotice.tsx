@@ -104,8 +104,8 @@ interface Place { menu: HTMLElement | null; top: number; /** how far down the op
 function findPlace(): Place | null {
   const menu = document.querySelector<HTMLElement>(".mm-root[data-mm-in]");
   if (menu) {
-    const title = menu.querySelector(".mm-title")?.getBoundingClientRect();
-    const buttons = menu.querySelector(".mm-menu")?.getBoundingClientRect();
+    const title = menu.querySelector(".cm-title, .mm-title")?.getBoundingClientRect();
+    const buttons = menu.querySelector(".cm-menu, .mm-menu")?.getBoundingClientRect();
     if (!title || !buttons) return null;
     const top = Math.round(title.bottom + 12);
     return { menu, top, room: Math.max(230, Math.round(buttons.top - top - 8)) }; // a very short phone: the open steps may reach over the card

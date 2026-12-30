@@ -2961,22 +2961,23 @@ export const ADMIN_GUIDES = {
   },
 
   "/star-menu-dev": {
-    title: "Main menu choices",
-    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+    title: "Main menu",
+    what: "The main menu: your own 3D player from behind, at the place your career has reached (a park, a small ground, a town's stadium, a big one, the Golden Ball night), in three layouts to pick from. The one marked In the game is what players see.",
     buttons: [
       {
         items: [
-          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
-          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
-          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
-          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
-          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+          ["1. One button / 2. Two cards / 3. Title screen", "The three layouts. The picture and your player are the same in all three; only where the choices sit changes."],
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. The place, the light, the kit and what he does change with it; at the Golden Ball he lifts the ball. These are made-up players at real clubs."],
+          ["My save here", "The menu for the career you last played on this device, with your own player."],
+          ["His own club / His own head / His own skin tone / His own hair colour", "Changes the made-up player, to see any kit and any head from behind."],
+          ["Phone / Computer", "Shows the menu at a phone's size or a computer's."],
+          ["Full screen", "Opens that menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
         ],
       },
     ],
-    saving: ["Nothing is saved. My save here only reads your career."],
-    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
-    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
+    saving: ["Nothing is saved in a career. The first time a player is shown, one still picture of him is kept on this device, so the menu shows him at once the next time."],
+    inGame: ["Yes: the layout marked In the game is the main menu. The other two are only here, until one is picked."],
+    dev: "components/star/menu/career/ (CareerMenu, Designs = the three layouts, YouStanding = the man's layer, Air, careerMenu.css) · lib/star/menu/career/ (line.ts holds the one switch, MENU_DESIGN, and what is on the bottom line; look.ts the places; you3d.ts the live man; goldenBall3d.ts; youStill.ts his kept still; frames.json) · public/star/menu/place/ (the places without the painted man, tools/menu-you/README.md) · ?bare=1&design=1|2|3&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&head=&skin=&hair=&hairColour=&first=&name=&number=&guest=1&wont=1&waiting=1&play=1&story=0&hall=0][&you=still|live] for stills; window.__menuYou.hold = seconds holds him.",
   },
 
   "/star-loading-dev": {
@@ -3018,12 +3019,12 @@ export const ADMIN_GUIDES = {
     inGame: [
       "Yes. Each 3D place (garden, house, shop, casino) shows its keepie-uppies while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
       "The screen goes the moment the place is ready (a 0.2 s fade). A place that is ready at once never shows one.",
-      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (components/star/menu/MainMenu.tsx). Continue is one more tap into Home. The Old UI keeps its own start.",
+      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (/star-menu-dev shows every step of it). Continue is one more tap into Home. The Old UI keeps its own start.",
     ],
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers; menuPlayer.ts what your player holds and the light per tier; menuPlayerLook.ts his look and the picture's key; menuPlayerRender.ts the picture, made once by the cut-scene director cut out; menuPlayerStore.ts where it is kept on the device), components/star/menu/MenuPlayer.tsx, tests/star/mainMenu.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: see /star-menu-dev, tests/star/careerMenu.mts, tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",
