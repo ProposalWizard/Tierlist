@@ -219,7 +219,7 @@ export interface EngineFrame {
   /** A dribble run is on (or has just ended): its marks on the grass. */
   run?: EngineFrameRun | null;
   /** A cross to you (a header or volley hit on the pitch), from just before it is struck (t < 0) until you hit it: its clock (it reaches `spot` at t = D), where it was struck, and where it is just before it gets to you. For a 3D camera; the match does not read it. */
-  air?: { /** How this kind of ball is met (style3d/eyeView.ts). */ feel?: { side?: number; lean?: number; down?: number }; t: number; D: number; spot: Vec2; from: Vec2; late: Vec2 & { z: number }; /** How high it is when it reaches you (m), and the move the match has you make (lib/star/aerialMoves.ts; none until you go up for a header). */ z?: number; move?: string | null; /** Seen and hit from your own eyes (airControl.ts "eyes"). */ eyes?: boolean; /** The ball u seconds after it was struck. */ at?: (u: number) => Vec2 & { z: number } } | null;
+  air?: { /** How this kind of ball is met (style3d/eyeView.ts). */ feel?: { side?: number; lean?: number; down?: number; jumpers?: number }; t: number; D: number; spot: Vec2; from: Vec2; late: Vec2 & { z: number }; /** How high it is when it reaches you (m), and the move the match has you make (lib/star/aerialMoves.ts; none until you go up for a header). */ z?: number; move?: string | null; /** Seen and hit from your own eyes (airControl.ts "eyes"). */ eyes?: boolean; /** The ball u seconds after it was struck. */ at?: (u: number) => Vec2 & { z: number } } | null;
   /** Whose ground it is and who has come: the stands wear these (a 3D view only; the match does not read it). */
   clubs?: { home: { shirt: string; trim: string }; away: { shirt: string; trim: string } };
 }

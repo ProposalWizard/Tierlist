@@ -1175,7 +1175,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // he has just brought it down: the touch is seen first, then he goes into the shot
     if (fig.strikesIn !== undefined && fig.strikesIn > TOUCH_THEN && b.state === "once:first_touch") return;
     if (fig.strikesIn !== undefined) { clip = "shot_r"; soon = fig.strikesIn; }
-    else if (bl?.live && f.phase === "flight" && reach.has(fig.sid)) {
+    else if (reach.has(fig.sid) && (reach.get(fig.sid)!.up || (bl?.live && f.phase === "flight"))) {
       const r = reach.get(fig.sid)!;
       soon = r.soon; air = r.air;
       clip = air ? "header_stand" : fig.team === "them" ? "poke_tackle" : "first_touch";
@@ -1190,13 +1190,17 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (b.turn) leaveTurn(b);
     b.play.play(clip, { fade: 0.12, from: Math.max(0, cc - w.from), speed: w.rate, once: true });
     b.state = `once:${clip}`; b.early = clip; b.leadTo = undefined;
-    b.leap = air && bl ? leapTo({ x: bl.x + bl.vx * soon - b.x, y: bl.y + bl.vy * soon - b.y, z: bl.z + bl.vz * soon - 4.905 * soon * soon }, b.k * figNow()) : undefined;
+    b.leap = air && reach.get(fig.sid)?.up ? leapTo({ x: 0, y: 0, z: 2.1 }, b.k * figNow()) : air && bl ? leapTo({ x: bl.x + bl.vx * soon - b.x, y: bl.y + bl.vy * soon - b.y, z: bl.z + bl.vz * soon - 4.905 * soon * soon }, b.k * figNow()) : undefined;
   };
   /** The men this ball is about to get to (moveFeel.ts meets), worked out once a frame: everyone who can go up for a high one, the nearest of each side for a low one. */
-  const reach = new Map<string, { soon: number; z: number; air: boolean }>();
+  const reach = new Map<string, { soon: number; z: number; air: boolean; /** Straight up, where he stands. */ up?: boolean }>();
   const whoNext = (f: EngineFrame) => {
     reach.clear();
-    const bl = f.ball;
+    const bl = f.ball, wait = f.phase === "aim" && f.air?.eyes && f.air.feel?.jumpers ? f.air : null;
+    if (mo && wait && wait.D - wait.t > 0 && wait.D - wait.t < 1.2) { // a corner to your head: the men round you go up with you, each where he stands
+      const near = f.figures.map((g) => ({ sid: g.sid, b: bodies.get(g.sid) })).filter((q) => q.sid !== "you" && q.b?.init && !q.b.dive && q.sid !== "keeper").map((q) => ({ sid: q.sid, d: Math.hypot(q.b!.x - wait.spot.x, q.b!.y - wait.spot.y) }));
+      near.sort((a, b) => a.d - b.d).slice(0, wait.feel!.jumpers).forEach((q, i) => { if (q.d < 6) reach.set(q.sid, { soon: wait.D - wait.t + [0, 0.07, -0.05][i % 3], z: 2.1, air: true, up: true }); });
+    }
     if (!mo || !bl?.live || bl.inNet || f.phase !== "flight" || f.goalSide) return;
     // a ball struck at the goal: your own men step out of its way
     const at0 = bl.vy < -13 ? bl.x + bl.vx * (bl.y / -bl.vy) : 99, shot = Math.abs(at0 - CX) < 6;
@@ -2167,6 +2171,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** The strip under the score at the top of the picture, px (EngineView.setTopBar). */
   let topBar = 0;
   let crowdSeen: import("three").Object3D | null = null;
+  let quietCrowd: import("three").Object3D | null = null, quiet = 0;
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
     if (!(W2 > 0 && H2 > 0)) return;
@@ -2939,6 +2944,15 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
       }
       mssEye.on = !!eye;
+      { // the crowd goes quiet behind a ball on its way to you (real/playCrowd.ts), and is itself again as you hit it
+        const to = eye ? 1 : 0;
+        if (to || quiet) {
+          quiet += (to - quiet) * (1 - Math.exp(-dt / 0.15)); if (!to && quiet < 0.01) quiet = 0;
+          let up = quietCrowd; while (up && up !== scene) up = up.parent;
+          if (!up) quietCrowd = scene.getObjectByName("h-crowd") ?? null;
+          const calmed = (quietCrowd as { material?: { userData?: { calm?: { value: number } } } } | null)?.material?.userData?.calm; if (calmed) calmed.value = quiet;
+        }
+      }
       if (kick.live && !low && !eye && !kick.tapAt) kick.tapAt = performance.now(); // (your time ran out: nothing was tapped)
       if (kick.live && !eye && (kick.tapAt || !low)) kick.w = calm || camCut || !kick.tapAt ? 0 : Math.max(0, 1 - Math.max(0, performance.now() - kick.tapAt) / 1000 / KICK_CAM.outS);
       if (!low && !eye && kick.w <= 0) kick.live = false;

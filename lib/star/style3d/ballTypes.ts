@@ -37,7 +37,7 @@ export const BALL_TYPES: readonly BallType[] = [
   { id: "dropping", name: "Dropping from high", kind: "volley", side: 5, fwd: 9, pace: 6.5, range: [8, 20], dur: [1.3, 1.7], from: "near", z0: 0.3, arc: [{ to: 1, z: 1.12, over: 3.2 }], eye: { side: 0 } },
   { id: "rolling", name: "Rolling to you", kind: "volley", side: 9, fwd: 6, pace: 7.5, range: [6, 16], dur: [1.1, 1.5], from: "near", z0: 0, arc: [{ to: 1, z: 0, over: 0 }], eye: { side: -4 } },
   { id: "cutback", name: "Cut-back", kind: "volley", side: 13, fwd: 8, pace: 11, range: [8, 24], dur: [1.1, 1.4], from: "byline", z0: 0, arc: [{ to: 1, z: 0, over: 0 }], eye: { side: 15, lean: 4 } },
-  { id: "corner", name: "Corner", kind: "header", side: 0, fwd: 0, flag: true, pace: 17.5, range: [20, 40], dur: [1.5, 1.9], from: "wide", z0: 0, arc: [{ to: 1, z: 1.95, over: 1.9 }], eye: { side: 10 } },
+  { id: "corner", name: "Corner", kind: "header", side: 0, fwd: 0, flag: true, pace: 17.5, range: [20, 40], dur: [1.5, 1.9], from: "wide", z0: 0, arc: [{ to: 1, z: 1.95, over: 1.9 }], eye: { side: 10, jumpers: 3 } },
   { id: "headcross", name: "Cross to your head", kind: "header", side: 25, fwd: 4, pace: 17, range: [12, 36], dur: [1.2, 1.42], from: "wide", z0: 0.3, arc: [{ to: 1, z: 1.95, over: 1.5 }], eye: { side: 10, lean: 3 } },
 ];
 /** At the bottom of the ladder a ball takes this much longer to reach you than at the top (a high cross: about 1.8 s against 1.35). How long it is good to hit does not change. */
