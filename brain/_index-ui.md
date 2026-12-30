@@ -48,7 +48,7 @@ FACT-UI-063 | How play first works: a guest's careers stay in the browser and mo
 FACT-UI-064 | [SUPERSEDED] The new Settings (account and saves first, four one-tap switches, four groups, Team tools for the team only) is built in three looks and OFF until Harry picks; one line in lib/star/settings/look.ts puts it in the game. Every setting keeps its saved value. | ui,team
 FACT-UI-065 | Remove trial letter - have either trailer or One kick randomly pop up in Coming soon and Closed beta; the trailer more based on the 2D game and newer animations; the gate one could work with some changes. | ui
 FACT-UI-066 | "Game music is parked: MUSIC_IN_GAME = false in lib/star/gameMusic.ts, so no game track plays and no screen offers music (Settings, menus, sound question, season reel). Crowd, kicks, effects, cut-scene beds, story mode and the opening are not touched." | ui,career
-FACT-UI-067 | Settings is the new page for everyone (main menu, in a career, over a paused match); picture tiles, with your own ground behind the account and saves pages. The old Settings screens and the third look are gone. | ui,career
+FACT-UI-068 | Settings is the new page for everyone (main menu, in a career, over a paused match); picture tiles, with your own ground behind the account and saves pages. The old Settings screens and the third look are gone. | ui,career
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui

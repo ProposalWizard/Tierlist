@@ -44,7 +44,7 @@ Newest first. Each is something that was actually said.
 ### 30 Dec 2026 — Settings: picture tiles, and your ground behind account and saves (Harry)
 - **"use picture tiles but for the account and saves screen use 'your ground' version".** And: **"All of D needs to match
   the new ui decided in C."** Every group of settings is a photograph; anything about your account or your saves has your
-  own player at his ground filling the screen, dark gold cards over it (RUL-UI-022, FACT-UI-067, `lookOf`).
+  own player at his ground filling the screen, dark gold cards over it (RUL-UI-022, FACT-UI-068, `lookOf`).
 - (seen) His face must show: on a phone the cards stand on the bottom of the screen, so he has the top. With cards from
   the top down, all that was left of him was a dark shirt. Where he fills the screen, no card shows him a second time.
 - (inferred) The big picture for the next page is painted under this one before the tap, so nothing flashes.
