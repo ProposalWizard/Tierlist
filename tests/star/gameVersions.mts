@@ -39,7 +39,7 @@ const src = (p: string) => readFileSync(new URL(p, root), "utf8");
 
 // 1.
 check(!existsSync(new URL("lib/star/gameVersions.ts", root)), "lib/star/gameVersions.ts still exists");
-const settings = src("components/star/DeviceSettings.tsx");
+const settings = src("components/star/DeviceSettings.tsx") + src("components/star/settings/rows.tsx") + src("components/star/settings/SettingsHome.tsx");
 check(!/VersionCard|applyGameVersion|data-version-card|data-version=|GAME_VERSION/.test(settings), "Settings still shows a Version picker");
 
 // 2.

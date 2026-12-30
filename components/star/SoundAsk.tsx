@@ -2,7 +2,7 @@
 /** "Play with sound?", once, before you make your first player (X34, lib/star/soundAsk.ts). */
 import { useEffect, useState } from "react";
 import { resumeAudio } from "@/lib/star/audioOut";
-import { setGameMusicOn } from "@/lib/star/gameMusic";
+import { musicInGame, setGameMusicOn } from "@/lib/star/gameMusic";
 import { setSfxOn } from "@/lib/star/sfx";
 import { soundAskHere } from "@/lib/star/soundAsk";
 import { GoldButton } from "./careers/SaveMessage";
@@ -14,7 +14,7 @@ export default function SoundAsk({ careers }: { careers: number }) {
   if (!ask) return null;
   const pick = (on: boolean) => {
     if (on) resumeAudio();
-    setSfxOn(on); setGameMusicOn(on); setAsk(false);
+    setSfxOn(on); if (musicInGame()) setGameMusicOn(on); setAsk(false);
   };
   return (
     <div className={`yc-over ${pitchFont.variable}`} role="alertdialog" aria-modal="true" aria-label="Play with sound?" data-sound-ask>
@@ -25,9 +25,9 @@ export default function SoundAsk({ careers }: { careers: number }) {
           </svg>
         </span>
         <h2 className="mm-display">Play with sound?</h2>
-        <p>The crowd, the ball and the music. Change it any time in Settings.</p>
+        <p>{musicInGame() ? "The crowd, the ball and the music." : "The crowd and the ball."} Change it any time in Settings.</p>
         <GoldButton id="sound-on" onClick={() => pick(true)}>Sound on</GoldButton>
-        <button type="button" className="yc-quiet" data-yc-do="sound-off" onClick={() => pick(false)}>Play quietly</button>
+        <button type="button" className="kst-quiet" data-yc-do="sound-off" onClick={() => pick(false)}>Play quietly</button>
       </div>
     </div>
   );

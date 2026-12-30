@@ -27,6 +27,7 @@ import type { ToonFaceRig } from "../style3d/toon/face";
 import type { ToonHead } from "../style3d/toon/bodies";
 import { HEADSHOT_PX, HEADSHOT_SHOT, HEADSHOT_LIGHT, CARD_SHOT, TALK_PX, TALK_OVER_HEAD, headshotKey, type HeadshotLook, type HeadshotFrame } from "./look";
 import { getHeadshot, putHeadshot, headshotFromMemory } from "./store";
+import { gentleContext, spareContext } from "../three3d/gentleContext";
 import { safeCompileAsync } from "../three3d/safeCompile";
 
 type Three = typeof import("three");
@@ -69,16 +70,21 @@ export const headshotStats = {
 };
 
 let rig: Promise<Rig | null> | null = null;
-let noWebgl = false;
+/** Refused: nobody asks again until then (it was for the rest of the visit: one refused try and every face stayed drawn). */
+let refusedUntil = 0;
+const REFUSED_FOR_MS = 60_000;
 let buildFails = 0;
+/** The maker itself, once built: given back the moment another 3D place is refused one. */
+let built: Rig | null = null;
+spareContext(() => { if (pumping || !built) return false; const r = built.renderer; if (idleTimer) clearTimeout(idleTimer); dropRig(); r.forceContextLoss(); return true; });
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 const inflight = new Map<string, Promise<string | null>>();
 const queue: { key: string; look: HeadshotLook; frame: HeadshotFrame; done: (url: string | null) => void }[] = [];
 let pumping = false;
 
-/** Can this page make headshots at all? (false: no document, or WebGL failed once this visit). */
+/** Can this page make headshots at all? (false: no document, or 3D was refused in the last minute). */
 export function headshotsPossible(): boolean {
-  return typeof document !== "undefined" && !noWebgl;
+  return typeof document !== "undefined" && Date.now() >= refusedUntil;
 }
 
 /**
@@ -136,10 +142,10 @@ function breath(): Promise<void> {
 }
 
 function getRig(): Promise<Rig | null> {
-  if (noWebgl) return Promise.resolve(null);
+  if (Date.now() < refusedUntil) return Promise.resolve(null);
   // a file that would not load: this picture fails (the drawn head stays) and the next one tries again
-  // (twice in a visit and it gives up: no context made over and over)
-  rig ??= buildRig().catch((e) => { console.warn("headshot renderer", e); rig = null; if (++buildFails >= 2) noWebgl = true; return null; });
+  // (twice and it rests a minute: no context made over and over)
+  rig ??= buildRig().catch((e) => { console.warn("headshot renderer", e); rig = null; if (++buildFails >= 2) { buildFails = 0; refusedUntil = Date.now() + REFUSED_FOR_MS; } return null; });
   return rig.then((r) => {
     if (r && r.lost) { rig = null; return getRig(); }
     return r;
@@ -160,8 +166,8 @@ async function buildRig(): Promise<Rig | null> {
   // One renderer, never on screen. preserveDrawingBuffer: the picture is read after the draw.
   // The context is asked for first, so a phone without WebGL 2 simply keeps the drawn heads (no errors).
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
-  if (!context) { noWebgl = true; return null; }
+  const context = gentleContext(canvas, { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
+  if (!context) { refusedUntil = Date.now() + REFUSED_FOR_MS; return null; }
   const renderer = new T.WebGLRenderer({ canvas, context: context as unknown as WebGLRenderingContext, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   renderer.setPixelRatio(1);
   renderer.setSize(HEADSHOT_PX, HEADSHOT_PX, false);
@@ -185,6 +191,7 @@ async function buildRig(): Promise<Rig | null> {
   const SK = ((SkU as unknown as { default?: unknown }).default ?? SkU) as Rig["SK"];
   const r: Rig = { T, people, renderer, scene, cam, loader, SK, anims, sitters: new Map(), addFace: addToonFace, faceFor: toonFaceFor, withRim: withToonRim, lost: false };
   canvas.addEventListener("webglcontextlost", () => { r.lost = true; }, false);
+  built = r;
   headshotStats.setupMs.push(Math.round(performance.now() - t0));
   return r;
 }
@@ -341,6 +348,7 @@ function dropRig() {
   idleTimer = null;
   const was = rig;
   rig = null;
+  built = null;
   if (!was) return;
   void was.then(async (r) => {
     if (!r) return;

@@ -3,7 +3,8 @@ id: FACT-DAT-027
 type: fact
 client: dat
 tags: [three-d, career, data]
-status: live
+status: superseded
+superseded_by: FACT-DAT-028
 date: 2026-12-29
 source: "lib/star/youPicture/make.ts:1-20"
 summary: The careers page ("Choose your career") is ON and is the only saves screen; each card shows that save's own 3D player in front of his ground, drawn once and kept as a picture. How a save is kept did not change.

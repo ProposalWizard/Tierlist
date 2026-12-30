@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * AppBackupCard: "Back up your careers" in the phone app's Settings → Saves (card
+ * AppBackupCard: "Back up your careers" in the phone app's Settings → Account and saves (card
  * C4). Only drawn while APP_SIGN_IN (lib/app/signInState.ts), which is OFF.
  */
 import { useEffect, useState } from "react";
@@ -34,12 +34,11 @@ export function AppBackupView({ account, busy, error, providers = ["google"], on
       <button
         type="button"
         onClick={() => { if (sure) onSignOut(); else setSure(true); }}
-        className="kib-press mt-2 min-h-[44px] w-full rounded-lg px-3 text-[13px] font-black text-white"
-        style={{ background: "rgba(3,7,18,.4)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)" }}
+        className="kst-quiet"
       >
         {sure ? "Tap again to stop backing up" : "Sign out"}
       </button>
-      {sure && <p className="mt-1.5 text-[12px] font-semibold leading-snug text-white">Your careers stay on this phone and in your account.</p>}
+      {sure && <p>Your careers stay on this phone and in your account.</p>}
     </BackupCard>
   );
 }

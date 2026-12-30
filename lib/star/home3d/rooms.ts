@@ -329,17 +329,24 @@ export const CAR_HF: Record<string, { model: string; tris: number }> = {
   classic: { model: "/star/shop3d/items/car-classic-hf.glb", tris: 23279 },
   "car-4": { model: "/star/shop3d/items/car-super-hf.glb", tris: 23279 },
 };
-/** The garage's car triangles at most (full models while they fit; light copies about 4k each). */
+/** The middle copies (tools/home3d/make_lods.mjs): what a full garage parks, so every car keeps its shape close up. */
+export const CAR_MID: Record<string, { model: string; tris: number }> = {
+  suv: { model: "/star/shop3d/items/car-suv-mid.glb", tris: 8800 },
+  "car-3": { model: "/star/shop3d/items/car-sports-mid.glb", tris: 8800 },
+  classic: { model: "/star/shop3d/items/car-classic-mid.glb", tris: 8800 },
+  "car-4": { model: "/star/shop3d/items/car-super-mid.glb", tris: 8800 },
+};
+/** The garage's car triangles at most (full models while they fit; middle copies after, light ones about 4k each). */
 export const GARAGE_HF_TRIS = 50000;
-/** The garage's cars: full models for the best while they fit the budget, light copies after. */
+/** The garage's cars: full models for the best while they fit the budget, middle copies after. */
 export function garageCars<T extends { id: string; model: string }>(cars: T[]): T[] {
   let used = 0;
   return cars.slice(0, 4).map((c, i, all) => {
-    const hf = CAR_HF[c.id];
-    const restLight = (all.length - i - 1) * 4000;
-    if (hf && used + hf.tris + restLight <= GARAGE_HF_TRIS) { used += hf.tris; return { ...c, model: hf.model }; }
-    used += 4000;
-    return c;
+    const hf = CAR_HF[c.id], mid = CAR_MID[c.id];
+    const rest = all.slice(i + 1).reduce((n, o) => n + (CAR_MID[o.id]?.tris ?? 4000), 0);
+    if (hf && used + hf.tris + rest <= GARAGE_HF_TRIS) { used += hf.tris; return { ...c, model: hf.model }; }
+    used += mid?.tris ?? 4000;
+    return mid ? { ...c, model: mid.model } : c;
   });
 }
 

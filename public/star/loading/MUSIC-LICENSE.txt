@@ -1,0 +1,6 @@
+The opening's music (intro-music-piano-*, intro-music-choir-*, intro-music-drums-*). Original compositions for
+Knowitball, 2026. Played with recordings from VS Chamber Orchestra: Community Edition
+(https://github.com/sgossner/VSCO-2-CE) and the Versilian Community Sample Library (https://github.com/sgossner/VCSL),
+Versilian Studios, both CC0 1.0 Universal, and with synthesisers and a choir written by us (no recordings of singers).
+The crowds under it are the game's own (public/sfx). How they are made: scripts/loading-stills/opening-music.py
+intro-sound-*: the first opening sound, 28 Dec 2026, made by scripts/loading-stills/intro-sound.py.

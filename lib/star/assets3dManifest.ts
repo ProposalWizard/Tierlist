@@ -1424,6 +1424,10 @@ export const ASSETS_3D: Asset3dFolder[] = [
         "bytes": 633816
       },
       {
+        "path": "/star/shop3d/items/car-classic-mid.glb",
+        "bytes": 178812
+      },
+      {
         "path": "/star/shop3d/items/car-classic.glb",
         "bytes": 200612
       },
@@ -1452,6 +1456,10 @@ export const ASSETS_3D: Asset3dFolder[] = [
         "bytes": 559352
       },
       {
+        "path": "/star/shop3d/items/car-sports-mid.glb",
+        "bytes": 154296
+      },
+      {
         "path": "/star/shop3d/items/car-super-hf.glb",
         "bytes": 368072
       },
@@ -1460,12 +1468,20 @@ export const ASSETS_3D: Asset3dFolder[] = [
         "bytes": 561132
       },
       {
+        "path": "/star/shop3d/items/car-super-mid.glb",
+        "bytes": 163376
+      },
+      {
         "path": "/star/shop3d/items/car-suv-hf.glb",
         "bytes": 399608
       },
       {
         "path": "/star/shop3d/items/car-suv-hf.ktx2.glb",
         "bytes": 635364
+      },
+      {
+        "path": "/star/shop3d/items/car-suv-mid.glb",
+        "bytes": 174076
       },
       {
         "path": "/star/shop3d/items/car-suv.glb",

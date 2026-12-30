@@ -9,7 +9,8 @@ import { hairColourHex, skinToneHex } from "@/lib/star/playerIdentity";
 import { surnameOf } from "@/lib/surname";
 import { hairShape, kitDesign, stageOf, type KitDesign, type Stage } from "@/lib/star/menu/career/look";
 import { canvas, ctxOf, paintMenu } from "@/lib/star/menu/career/paint";
-import type { Place } from "@/lib/star/myCareers/cards";
+import { careerPlace, type Place } from "@/lib/star/myCareers/cards";
+import type { CareerState } from "@/lib/star/types";
 import YouPicture from "../YouPicture";
 
 export const shirtName = (p: Place) => (p.career?.player.nickname?.trim() || p.career?.player.lastName || surnameOf(p.name) || "");
@@ -39,8 +40,8 @@ export function usePainted(make: (block: string) => Promise<HTMLCanvasElement | 
 
 export const keyOf = (p: Place) => [p.name, p.club, p.career?.squadNumber, p.career?.hair, p.career?.player.skinTone, p.career?.player.hairColour, stageOfPlace(p), JSON.stringify(p.career?.clubKits?.[p.club ?? ""] ?? 0)].join("|");
 export const youIn = (p: Place, wide: boolean, block: string) => paintMenu({
-  look: "you", stage: stageOfPlace(p), wide, kit: kitOfPlace(p), name: shirtName(p), number: p.career?.squadNumber ?? 9, club: p.club ?? "",
-  skin: skinToneHex(p.career?.player.skinTone), hair: p.career ? hairShape(p.career) : "short", hairHex: hairColourHex(p.career?.player.hairColour), block, hand: block,
+  stage: stageOfPlace(p), wide, kit: kitOfPlace(p), name: shirtName(p), number: p.career?.squadNumber ?? 9, club: p.club ?? "",
+  skin: skinToneHex(p.career?.player.skinTone), hair: p.career ? hairShape(p.career) : "short", hairHex: hairColourHex(p.career?.player.hairColour), block,
 });
 
 /** You at your ground. `wide`: a long card (a phone); else a tall one (a computer). `full`: the whole painted ground, to fill a screen behind other things. */
@@ -48,6 +49,29 @@ export function GroundPicture({ p, wide, full }: { p: Place; wide: boolean; full
   const painted = <PaintedPicture p={p} wide={wide} full={full} />;
   return full ? painted : <YouPicture className="yc-pic" career={p.career} ground={stageOfPlace(p)} painted={painted} />;
 }
+
+/** A computer (or a tablet on its side): the three stand side by side. */
+export function useWide(): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)"), set = () => setWide(m.matches);
+    set(); m.addEventListener("change", set); return () => m.removeEventListener("change", set);
+  }, []);
+  return wide;
+}
+
+/** You at your ground, filling the screen behind the cards. `him` false: only the ground, for a page whose cards show him. */
+export function GroundBack({ p, wide, him = true }: { p: Place | null; wide: boolean; him?: boolean }) {
+  return (
+    <div className="kst-back" aria-hidden>
+      {!p ? <span className="kst-park" /> : him ? <YouPicture className="yc-pic" career={p.career} ground={stageOfPlace(p)} painted={<GroundPicture p={p} wide={wide} full />} /> : <YouPicture className="yc-pic" career={null} ground={stageOfPlace(p)} />}
+      <i className="kst-shade" />
+    </div>
+  );
+}
+
+/** Him at his ground across the top of a message about one career (SaveMessage `art`). */
+export const YouArt = ({ career }: { career: CareerState }) => <GroundPicture p={careerPlace(0, career)} wide />;
 
 function PaintedPicture({ p, wide, full }: { p: Place; wide: boolean; full?: boolean }) {
   const [box, ready] = usePainted(async (block) => {

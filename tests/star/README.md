@@ -1793,3 +1793,19 @@ after the smaller window and the power cap (real volleys score far less often
 than headers). The goals there come from placement, not timing. Tune once Harry
 has picked one, on real thumbs. Ground shots, same bot: one-on-one 45, tight
 angle 23, long range 23.5.
+
+## Known failure: gaitWidth.mts is RED on body h6 (30 Dec 2026)
+
+Its thigh measure and its limit are unchanged, on purpose. It was hidden before because the test dressed a retired head.
+How deep one thigh reads inside the other, body h6, widest over the stride (cm):
+
+    build    walk   relaxed walk   formal walk
+    c1       1.5    1.9            2.2
+    c2       1.0    1.9            2.1
+    c3       1.6    2.0            2.3
+
+Build c2 before the gait was changed: 3.0, 3.2 and 3.1. This is not a pass and must not be reported as one.
+
+`thighsCross.mts` runs beside it and must stay at 0. It covers the SKIN of the thighs only. The two sides of the shorts
+do go through each other high between the legs (down to about 24 cm under the hip joint, 28 on h19), in the cloth kit and
+in the kit painted on the body, and no test holds that.

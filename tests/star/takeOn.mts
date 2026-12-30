@@ -1,7 +1,7 @@
 /** TAKE HIM ON (lib/star/takeOn.ts, RUL-3D-033): the right flick in time always beats him, the wrong one never does. */
 import { mulberry32 } from "../../lib/star/season";
 import { applyStick } from "../../lib/star/firstPersonDribble";
-import { answerTo, fightChance, newTakeOn, REASONS, TAKE_ON, takeOnChance, tellLen, type TakeOnFlick, type TakeOnReason, type TellKind } from "../../lib/star/takeOn";
+import { answerTo, fightChance, newTakeOn, REASONS, TAKE_ON, runsOn, takeOnChance, tellLen, type TakeOnFlick, type TakeOnReason, type TellKind } from "../../lib/star/takeOn";
 import { play } from "../../scripts/take-on-measure.mts";
 
 let fails = 0;
@@ -74,6 +74,13 @@ ok(fightChance(90, 0.6) > fightChance(40, 0.6), "a better dribbler wins more of 
   const w = past(40, 50), m = past(65, 65), g = past(90, 85);
   ok(w < m && m <= g && w > 0.3, `weak, middle and strong get past: ${[w, m, g].map((v) => Math.round(v * 100) + "%").join(", ")}`);
   ok(past(65, 65, "guesses") < 0.3 && past(65, 65, "nothing") === 0, "flicking without looking does not work, and nor does running at him");
+}
+{
+  // the match's own run, won: he does not stop dead on the line, and he does not run into the goal
+  const s = newTakeOn({ technique: 60, pace: 80, opp: 60, rng: mulberry32(3) }), v = { x: 0.5, y: -6.5 }; s.y = 12;
+  let was = s.y, most = 0; for (let i = 0; i < 75; i++) { runsOn(s, v, DT); most = Math.max(most, was - s.y); was = s.y; }
+  ok(12 - s.y > 1.2 && 12 - s.y < 3 && most < 0.12, `won, he eases off over ${(12 - s.y).toFixed(1)} m`);
+  s.y = 4; runsOn(s, { x: 0, y: -6 }, DT); ok(s.y === 4, "never closer to the goal than he should be");
 }
 if (fails) { console.error(`\n${fails} failed`); process.exit(1); }
 console.log("\nall good");

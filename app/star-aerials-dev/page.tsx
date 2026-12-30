@@ -44,6 +44,7 @@ const SUITS: Record<Pick, string> = {
   preaim: "headers: easiest, but you have no say in WHEN",
   swipe: "volleys: feels like a leg swing, least accurate",
   beat: "headers (in the game): jump, hang, nod (volleys work too)",
+  eyes: "on its own test page (/star-mss-dev?ball=cross)",
   procam: "headers, then volleys: a showcase for big moments",
 };
 

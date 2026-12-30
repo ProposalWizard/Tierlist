@@ -24,6 +24,7 @@ import { useEffect, useRef } from "react";
 import type * as THREE from "three";
 
 import type { Live3D } from "@/lib/star/starPassRewards";
+import { gentleRenderer } from "@/lib/star/three3d/gentleContext";
 import { TIER_PROFILES, quality3dTier } from "@/lib/star/three3d/quality";
 import { withMeshopt } from "@/lib/star/three3d/meshopt";
 import { loadModel3d } from "@/lib/star/three3d/ktx2";
@@ -52,7 +53,7 @@ export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: bool
       // Settings → Look → "3D quality": High exactly as before (2x, antialias, shadow)
       const tier = quality3dTier();
       const prof = TIER_PROFILES[tier];
-      const renderer = new THREE.WebGLRenderer({ antialias: prof.antialias, alpha: true });
+      const renderer = gentleRenderer(THREE, { antialias: prof.antialias, alpha: true });
       renderer.setPixelRatio(Math.min(tier === "high" ? 2 : prof.maxPixelRatio, window.devicePixelRatio || 1));
       renderer.setSize(w, h);
       renderer.toneMapping = THREE.AgXToneMapping;

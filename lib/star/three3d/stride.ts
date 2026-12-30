@@ -33,6 +33,16 @@ export const STRIDE_SHARE: Record<string, number> = {
   walk: 0.96, slump_walk: 0.96, Walk_Loop: 0.96,
   jog: 0.68, run: 0.66, sprint: 0.64, dribble_run: 0.66, Jog_Fwd_Loop: 0.68,
 };
+/**
+ * ROOM FOR FULLER THIGHS (30 Dec 2026): these heads' files have a body with fuller thighs than the Curls', and on it
+ * the inner thighs went through each other as one leg passed the other (2 to 3 pictures in 24 of a walk, 3 of a jog:
+ * scripts/walk3d/lib.mts crossings). The leg in the air carries its knee this much further out (degrees round the line
+ * from hip to ankle, most in the middle of its swing). Where the boots go, planted or not, and the body, are untouched.
+ */
+export const FULL_THIGHS: ReadonlySet<string> = new Set(["h2", "h6", "h10", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h21", "h22", "h23"]);
+export const KNEE_OUT: Record<string, number> = { walk: 18, walk_relaxed: 18, walk_formal: 18, slump_walk: 18, jog: 18, jog_easy: 18, run: 18, sprint: 25, dribble_run: 18 };
+/** The same bodies' boots also brushed walking and trudging (the Bun's, Fringe's and Locs' only trudging): each foot this much further out (m). */
+const boots = (head: string, clip: string) => (FULL_THIGHS.has(head) ? { walk: 0.008, jog: 0.01, slump_walk: 0.02, sprint: 0.02 }[clip] ?? 0 : clip === "slump_walk" && head !== "h1" && head !== "h11" ? 0.015 : 0);
 /** The loops whose ground speed is measured (everything that walks or runs). */
 export const LOCO_CLIPS = new Set(["walk", "walk_relaxed", "walk_formal", "slump_walk", "jog", "jog_easy", "run", "sprint", "dribble_run", "Walk_Loop", "Jog_Fwd_Loop"]);
 
@@ -62,7 +72,7 @@ export function fitStride(T: Three, inner: THREE.Object3D, bones: Record<string,
   const ck = `${key}|${clip.name}|${clip.duration.toFixed(4)}|${strideOn() ? 1 : 0}`;
   let fit = CACHE.get(ck);
   if (fit === undefined) {
-    fit = measureAndFit(T, inner, bones, clip, strideOn() ? STRIDE_SHARE[clip.name] ?? 0 : 0);
+    fit = measureAndFit(T, inner, bones, clip, strideOn() ? STRIDE_SHARE[clip.name] ?? 0 : 0, strideOn() ? boots(key.split("|")[1], clip.name) : 0, !strideOn() ? 0 : FULL_THIGHS.has(key.split("|")[1]) ? KNEE_OUT[clip.name] ?? 0 : clip.name === "jog" ? 12 : 0);
     // a light walk's carriage (upright back, head up, arms that swing): read off the clip's own curves, before any track is replaced
     if (fit && strideOn() && carriageOn() && CARRIAGE[clip.name]) { const c = fitCarriage(T, inner, bones, clip, CARRIAGE[clip.name]); if (c) { fit.tracks.push(...c.tracks); fit.carriage = c.report; } }
     CACHE.set(ck, fit);
@@ -77,7 +87,7 @@ export function fitStride(T: Three, inner: THREE.Object3D, bones: Record<string,
   return fit;
 }
 
-function measureAndFit(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, clip: THREE.AnimationClip, share: number): StrideFit | null {
+function measureAndFit(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, clip: THREE.AnimationClip, share: number, room = 0, kneeOut = 0): StrideFit | null {
   const SIDES = [["Left", 1], ["Right", -1]] as const;
   const leg = SIDES.map(([S]) => ({ t: bones[`${S}UpLeg`], k: bones[`${S}Leg`], f: bones[`${S}Foot`] }));
   if (leg.some((l) => !l.t || !l.k || !l.f) || !bones.Hips) return null;
@@ -123,9 +133,15 @@ function measureAndFit(T: Three, inner: THREE.Object3D, bones: Record<string, TH
   // each foot on its own: a capture that plants one foot across the middle (the jog's right) moves that one more.
   // (Moving a run's feet out only while they are down was tried: the thighs then passed 2.2 cm into each other
   // mid-swing, against 0 when the whole stride moves.)
-  const outs = [Math.max(0, (share * hipW) / 2 - (meanX(0) - mid)), Math.max(0, (share * hipW) / 2 - (mid - meanX(1)))];
+  const outs = [room + Math.max(0, (share * hipW) / 2 - (meanX(0) - mid)), room + Math.max(0, (share * hipW) / 2 - (mid - meanX(1)))];
   const fit: StrideFit = { tracks: [], before, after: before, hip: hipW, speed };
-  if (outs[0] < 0.002 && outs[1] < 0.002) { restore(saved, inner); return fit; }
+  if (outs[0] < 0.002 && outs[1] < 0.002 && !kneeOut) { restore(saved, inner); return fit; }
+  // how far through the air each foot is: 0 on the grass, 1 in the middle of its swing, no corner either side (its longest time off the grass in the loop)
+  const air = stance.map((st) => {
+    let from = 0, len = 0;
+    for (let i = 0; i < N; i++) if (st[i] && !st[(i + 1) % N]) { let k = 1; while (k < N && !st[(i + 1 + k) % N]) k++; if (k > len) { len = k; from = i + 1; } }
+    return Array.from({ length: N + 1 }, (_, i) => { const a = (((i % N) - from + N * 2) % N) + 0.5; return a < len ? Math.sin((Math.PI * a) / len) ** 2 : 0; });
+  });
   // 2. each ankle out by `out`, every frame: two-bone IK, the knee in its own bend plane, the foot's turn kept
   const vals = leg.map(() => ({ t: new Float32Array((N + 1) * 4), k: new Float32Array((N + 1) * 4), f: new Float32Array((N + 1) * 4) }));
   const fwd = new T.Vector3(0, 0, 1);
@@ -145,6 +161,7 @@ function measureAndFit(T: Three, inner: THREE.Object3D, bones: Record<string, TH
       const pole = K.clone().sub(H); pole.sub(a0.clone().multiplyScalar(pole.dot(a0)));
       if (pole.lengthSq() < 1e-8) pole.copy(fwd);
       pole.sub(n.clone().multiplyScalar(pole.dot(n))).normalize();
+      if (kneeOut) pole.applyAxisAngle(n, (-sg * kneeOut * air[s][i] * Math.PI) / 180); // the knee out, the boot where it was (n points down)
       const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
       const K2 = H.clone().add(n.clone().multiplyScalar(along)).add(pole.multiplyScalar(Math.sqrt(Math.max(0, l1 * l1 - along * along))));
       const rT = new T.Quaternion().setFromUnitVectors(K.clone().sub(H).normalize(), K2.clone().sub(H).normalize());

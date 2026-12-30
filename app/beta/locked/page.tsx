@@ -15,7 +15,7 @@ import { pickLockLook } from "@/components/home/lock/looks";
  * says coming soon, closed beta". So it IS the home page, in the locked mode's
  * words: the game, the app links, the queue, the other games.
  * ?mode=coming_soon | closed_beta picks the words (the middleware sets it).
- * ?look=1..4 shows one of the four pages of card A1 (components/home/lock/looks.ts).
+ * ?look=1, 3 or 4 shows one of the pages of card A1 (components/home/lock/looks.ts).
  * Without it: the page picked on Admin → Launch, or today's when none is.
  */
 export const metadata: Metadata = {
