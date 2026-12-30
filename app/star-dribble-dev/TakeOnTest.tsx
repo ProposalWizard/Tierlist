@@ -81,11 +81,6 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
         )}
       </div>)}
       <div className="space-y-3 px-3 pt-3">
-        <ul className="space-y-1 text-sm text-white/80">
-          <li><b className="text-white">Run:</b> hold a thumb on the grass and push. Leave it alone and he runs at goal.</li>
-          <li><b className="text-white">Beat a man:</b> snap your thumb the way you want to go.</li>
-          <li><b className="text-white">Shoot, cross or pass:</b> touch the ball, pull back, let go. Any time.</li>
-        </ul>
         <div className="flex gap-2">{WHO.map(([n], i) => pick(who === i, n, () => setWho(i)))}</div>
         <div className="flex gap-2">{MEN.map(([n], i) => pick(men === i, n, () => setMen(i)))}</div>
         <div className="flex gap-2">{pick(three, "3D", () => setThree(true))}{pick(!three, "2D", () => setThree(false))}</div>

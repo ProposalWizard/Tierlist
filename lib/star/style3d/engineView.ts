@@ -88,7 +88,7 @@ import { bcPose } from "./broadcastCam";
 import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
+import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
@@ -2168,27 +2168,36 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let topBar = 0;
   let crowdSeen: import("three").Object3D | null = null;
   /**
-   * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera (gameCam.ts RUN_CAM, which decides where it
-   * hangs and how it moves), further back and higher, and round to the side the ball is on: you, the ball, the goal, the men
-   * near you. It comes on and goes off softly, so the build-up before it and the shot after it join up.
+   * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera (gameCam.ts RUN_CAM, which decides how it follows),
+   * far enough back to see everybody (Harry, 30 Dec 2026: "think the dribbling camera is still too zoomed in"), and round to the side the
+   * ball is on. ONE distance for the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of
+   * the picture. His own camera distance (camZoom.ts) moves it in or out from here. On and off softly, so the build-up before and the shot after join up.
    */
-  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.15, elevDeg: 26, fr: 0.7, sideDeg: 9, goalDeg: 9, inS: 0.7, turnS: 0.6 };
-  const carryIn = { w: 0, yaw: 0, t: -1 };
+  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.13, elev: [27, 43], sideDeg: 7, goalDeg: 9, inS: 0.7, turnS: 0.7, lens: 3, fast: 6.6 };
+  const carryIn = { w: 0, yaw: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, t: -1 };
   const carryCam = (f: EngineFrame, s: CamSpec, W: number, H: number): CamSpec => {
     const C = CARRY_CAM, on = !!f.run?.carry, dt = carryIn.t < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - carryIn.t));
     carryIn.t = f.t;
     if (camCut && !on) carryIn.w = 0;
     const fresh = carryIn.w === 0;
     carryIn.w = Math.max(0, Math.min(1, carryIn.w + (on ? dt : -dt) / C.inS));
+    const z = camZoom() - ZOOM_HOME, share = C.share * (z < 0 ? 1 - z * C.closer : 1 / (1 + z * C.wider));
+    const spec = (elevDeg: number): CamSpec => ({ ...s, yaw: carryIn.yaw, share, elevDeg, fr: C.fr, fov: s.fov + carryIn.lens });
     if (on && f.ball) {
-      const you = f.figures.find((g) => g.sid === "you") ?? f.ball, back = 12, side = f.ball.x < you.x ? 1 : -1;
+      const you = f.figures.find((g) => g.sid === "you") ?? f.ball, back = 12, side = f.ball.x < you.x ? 1 : -1, rate = f.run!.rate ?? 1, ease = (to: number, from: number, S: number) => (fresh ? to : from + (to - from) * (1 - Math.exp(-dt * rate / S)));
       const goal = Math.atan2(CX - you.x, you.y + back) / RAD, half = Math.min(C.goalDeg, (Math.atan(Math.tan(s.fov * RAD / 2) * W / H) / RAD) * 0.6);
-      const want = Math.max(goal - half, Math.min(goal + half, side * C.sideDeg)) * RAD;
-      carryIn.yaw = fresh ? want : carryIn.yaw + (want - carryIn.yaw) * (1 - Math.exp(-dt * (f.run!.rate ?? 1) / C.turnS));
+      carryIn.yaw = ease(Math.max(goal - half, Math.min(goal + half, side * C.sideDeg)) * RAD, carryIn.yaw, C.turnS);
+      if (dt > 0 && !fresh) carryIn.v = ease(Math.min(12, Math.hypot(you.x - carryIn.x, you.y - carryIn.y) / dt / Math.max(0.2, rate)), carryIn.v, 0.25);
+      carryIn.x = you.x; carryIn.y = you.y;
+      carryIn.lens = ease(f.phase === "tdDribble" ? C.lens * Math.max(0, Math.min(1, (carryIn.v - C.fast) / 1.4)) : 0, carryIn.lens, 0.4);
+      // the steeper it looks, the higher in the picture the goal is
+      let lo = C.elev[0], hi = C.elev[1];
+      for (let n = 0; n < 9; n++) { const m = (lo + hi) / 2, g = toGlass(camFromSpec(spec(m), W, H), W, H, { x: CX, y: 0, z: 2.44 }); if (g.Y / H > C.goalFr) lo = m; else hi = m; }
+      carryIn.elev = ease((lo + hi) / 2, carryIn.elev, 0.5);
     }
     if (carryIn.w <= 0) return s;
-    const w = carryIn.w * carryIn.w * (3 - 2 * carryIn.w), m = (a: number, b: number) => a + (b - a) * w;
-    return { ...s, yaw: m(s.yaw, carryIn.yaw), share: m(s.share, C.share), elevDeg: m(s.elevDeg, C.elevDeg), fr: m(s.fr, C.fr) };
+    const w = carryIn.w * carryIn.w * (3 - 2 * carryIn.w), m = (a: number, b: number) => a + (b - a) * w, q = spec(carryIn.elev);
+    return { ...s, yaw: m(s.yaw, q.yaw), share: m(s.share, q.share), elevDeg: m(s.elevDeg, q.elevDeg), fr: m(s.fr, q.fr), fov: m(s.fov, q.fov) };
   };
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
@@ -2538,6 +2547,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const onMove = (e: PointerEvent) => {
     if (e.pointerId !== touch.id) return;
     touch.last = performance.now();
+    // a thumb that was already down in the build-up steers him from here, once the ball is his (it was held back as a turn of the camera)
+    if (lastFrame?.run?.carry && lastFrame.phase === "tdDribble" && (touch.pend || touch.orbit || touch.tilt)) {
+      touch.pend = touch.dbl = touch.orbit = touch.tilt = false; orbit.drag = false; orbit.tiltDrag = false;
+      touch.start3 = { x: e.clientX, y: e.clientY };
+      handOver(e);
+    }
     const dx = e.clientX - touch.start3.x, dy = e.clientY - touch.start3.y;
     if (touch.pend) {
       if (Math.hypot(dx, dy) < ORBIT.startPx) return;
@@ -3104,7 +3119,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (b0?.init && wasPhase === "tdDribble" && f.phase === "result" && !f.run?.through && Math.hypot(b0.vx, b0.vy) > 2) {
             let man: { x: number; y: number } | null = null, near = 6, sid = "";
             for (const q of f.figures) if (q.team === "them") { const d = Math.hypot(q.x - b0.x, q.y - b0.y); if (d < near) { near = d; man = { x: q.x, y: q.y }; sid = q.sid; } }
-            if (man) { lost = { sid, man, t: 0, x: b0.x, y: b0.y, ...lostStep(b0.vx, b0.vy, b0, man) }; b0.trip = 0; }
+            if (man && f.run?.carry) b0.trip = 0; // (running with it in the chance: he pulls up and goes after the man there himself)
+            else if (man) { lost = { sid, man, t: 0, x: b0.x, y: b0.y, ...lostStep(b0.vx, b0.vy, b0, man) }; b0.trip = 0; }
           }
           wasPhase = f.phase;
           if (lost && b0) {

@@ -5961,7 +5961,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const liveAt = !ball && !leadRef.current ? liveBallNow(sc) ?? (past ? airBallAt(past.path, past.t + (performance.now() - past.at) / 1000) : null) : null;
     const ballAt0 = headerBallAt ?? (ball ? { x: ball.pos.x, y: ball.pos.y, z: ball.z }
       : liveAt ? { x: liveAt.x, y: liveAt.y, z: liveAt.z }
-      : onTheSpot ? (crossAt ?? { x: sc.ball.x, y: sc.ball.y, z: leadRef.current?.z ?? airZ }) : null);
+      : onTheSpot || (carryNow() && phaseRef.current === "result") ? (crossAt ?? { x: sc.ball.x, y: sc.ball.y, z: leadRef.current?.z ?? airZ }) : null);
     const ballAt = keeperDeadBall(sc, ball, ballAt0);
     shownBallRef.current = ball && ballAt ? { x: ballAt.x, y: ballAt.y, z: ballAt.z } : null;
     // The old flow (?airmoves=old): the last pitch frame before its ball screen

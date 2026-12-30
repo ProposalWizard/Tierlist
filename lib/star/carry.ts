@@ -35,7 +35,11 @@ export const CARRY = {
   /** The ball is his from this near (m), at technique 0 and 100: the better you are the closer you keep it; a man who only stands there needs it there this long (s). */
   wins: [1.25, 0.32] as const, stands: 0.5, standsS: 0.14,
   lungeS: 0.4, lungeV: 7.6, downS: 0.75,
-  body: 0.78,
+  body: 0.9,
+  /** The first moments: he turns onto it and is away (m/s each second, s). */
+  offAcc: 34, offS: 0.4,
+  /** It is taken off him: how fast he pulls up, how long before he turns after the man, how fast he goes after him. */
+  pullUp: 4.5, turnS: 0.3, after: 4.2,
 } as const;
 
 /** How far each move turns him (degrees off straight on) and how long before he is out of it (s): off the clips themselves. */
@@ -61,7 +65,7 @@ export interface Carry {
   /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
   shown: CarryMove | null; did: string[];
   aiming: boolean; rate: number; t: number; pastT: number | null; beaten: number;
-  end: { by: number } | null;
+  end: { by: number } | null; lostT: number;
   rng: () => number;
 }
 
@@ -85,7 +89,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
       };
     }),
     mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
-    move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, rng,
+    move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, rng,
   };
 }
 
@@ -158,8 +162,8 @@ export function stepCarry(c: Carry, real: number): void {
     if (u >= 1) { c.move = null; c.burstT = C.burstS; c.coolT = C.again; c.head = { ...M.to }; }
   } else {
     c.burstT = Math.max(0, c.burstT - dt);
-    const push = c.stick ? clamp(len(c.stick), 0, 1) : 0.85, top = c.burstT > 0 ? (c.bar > 0.02 ? c.burst : c.run) : c.run * (push < 0.2 && c.stick ? 0 : 0.35 + 0.65 * push);
-    toward(c.v, { x: c.head.x * top, y: c.head.y * top }, (c.burstT > 0 ? C.burstAcc : C.acc) * dt);
+    const push = c.stick ? clamp(len(c.stick) * 1.25, 0, 1) : 1, top = c.burstT > 0 ? (c.bar > 0.02 ? c.burst : c.run) : c.run * (push < 0.2 && c.stick ? 0 : 0.35 + 0.65 * push);
+    toward(c.v, { x: c.head.x * top, y: c.head.y * top }, (c.t < C.offS ? C.offAcc : c.burstT > 0 ? C.burstAcc : C.acc) * dt);
   }
   c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
   c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
@@ -216,7 +220,7 @@ export function stepCarry(c: Carry, real: number): void {
   // the two nearest offer themselves either side of you, close enough to be seen and found
   const near = c.mates.map((m) => m).sort((a, b) => Math.hypot(a.o.x - c.p.x, a.o.y - c.p.y) - Math.hypot(b.o.x - c.p.x, b.o.y - c.p.y)).slice(0, 2).sort((a, b) => a.o.x - b.o.x);
   for (const m of c.mates) {
-    const o = near.indexOf(m), y = Math.max(on, c.p.y - (o < 0 ? m.ahead : 7.5 + o)), g = { x: (o < 0 ? m.lane : clamp(c.p.x + (o ? 5 : -5), 3, 65)) + Math.sin(c.t * 0.9 + m.ahead) * (o < 0 ? 2 : 0.6) - m.o.x, y: y - m.o.y }, l = len(g), k = Math.min(m.pace, l * 1.6) / Math.max(l, 1e-6);
+    const o = near.indexOf(m), y = Math.max(on, c.p.y - (o < 0 ? m.ahead : 8.5 + o)), g = { x: (o < 0 ? m.lane : clamp(c.p.x + (o ? 4 : -4), 3, 65)) + Math.sin(c.t * 0.9 + m.ahead) * (o < 0 ? 2 : 0.6) - m.o.x, y: y - m.o.y }, l = len(g), k = Math.min(m.pace, l * 1.6) / Math.max(l, 1e-6);
     toward(m.v, { x: g.x * k, y: g.y * k }, 7 * dt);
     m.o.x += m.v.x * dt; m.o.y += m.v.y * dt;
   }
@@ -230,8 +234,13 @@ export function stepCarry(c: Carry, real: number): void {
 
 /** It was taken off you: he goes away with it, up his own way and to the open side; you pull up and turn after him. */
 export function stepLost(c: Carry, dt: number): void {
-  const w = c.end && c.men[c.end.by], stop = Math.exp(-dt * 3.2);
-  c.v.x *= stop; c.v.y *= stop; c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
+  const w = c.end && c.men[c.end.by], stop = Math.exp(-dt * 3.2), C = CARRY;
+  c.lostT += dt;
+  // you: pull up, then after him
+  const run = w && c.lostT > C.turnS ? unit({ x: w.o.x - c.p.x, y: w.o.y - c.p.y }) : { x: 0, y: 0 }, far = w ? Math.hypot(w.o.x - c.p.x, w.o.y - c.p.y) : 0, sp = far > 1.8 ? C.after : 0;
+  if (c.lostT > C.turnS) toward(c.v, { x: run.x * sp, y: run.y * sp }, 11 * dt);
+  else { const k = Math.exp(-dt * C.pullUp); c.v.x *= k; c.v.y *= k; }
+  c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
   for (const m of c.men) if (m !== w) { m.v.x *= stop; m.v.y *= stop; m.o.x += m.v.x * dt; m.o.y += m.v.y * dt; }
   for (const m of c.mates) { m.v.x *= stop; m.v.y *= stop; m.o.x += m.v.x * dt; m.o.y += m.v.y * dt; }
   if (!w) return;
