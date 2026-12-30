@@ -52,12 +52,13 @@ function readyOr(d: Desk, p: T.PostView, done = "Saved"): string { const stop = 
 
 /* ---------------------------------------------------------------- change */
 export const changePost = tool({
-  name: "change_post", title: "Change a post", uses: ["post.move", "post.accounts", "post.words", "post.version", "post.note", "post.cancel", "post.retry"],
-  about: "Moves, changes or cancels a post that has not gone out: time, accounts, words, version. Every such change needs a new yes. Or sends the accounts that failed again (retry), on the yes it has.",
+  name: "change_post", title: "Change a post", uses: ["post.move", "post.accounts", "post.words", "post.version", "post.note", "post.cancel", "post.retry", "published.change"],
+  about: "Moves, changes or cancels a post not yet out: time, accounts, words, version. Needs a yes. Or sends the accounts that failed again (retry), on the yes it has. Live: said.",
   args: z.strictObject({
-    post: z.string().describe("s..., or the video if it has one open post"), day: zDay, time: zTime, only: zAccounts.describe("Move just these to that time (\"make tiktok 8pm\")"), accounts: zAccounts.describe("The whole new list. Or use add and drop"), add: zAccounts, drop: zAccounts, words: zWords("title, caption, hashtags (list), first_comment, link, tags (list). Only on one platform or account: for: {tiktok: {caption, settings}}"), version: z.string().optional(), note: z.string().optional(), retry: z.boolean().optional().describe("Send the failed ones again"), cancel: z.boolean().optional(),
+    post: z.string().describe("s..., or the video if it has one open post"), said: z.string().optional(), cover: z.boolean().optional(), undo: z.number().int().optional(), day: zDay, time: zTime, only: zAccounts.describe("Move just these to that time"), accounts: zAccounts.describe("The whole new list. Or use add and drop"), add: zAccounts, drop: zAccounts, words: zWords("title, caption, hashtags (list), first_comment, link, tags (list). Only on one platform or account: for: {tiktok: {caption, settings}}"), version: z.string().optional(), note: z.string().optional(), retry: z.boolean().optional().describe("Send the failed ones again"), cancel: z.boolean().optional(),
   }),
   run: (d, a) => {
+    if (a.said?.trim()) return changeOut(d, a.said, a);
     let p = thePost(d, a.post, a.cancel === true); const v = d.ask("video.find", { q: p.video.id }).video!, was = p.state, had = p, did: string[] = [], notes: string[] = [];
     if (a.cancel) { d.ask("post.cancel", { id: p.id }); const out = live(p).filter((t) => t.state === "done"); return parts(`Cancelled: ${postLine(d, p, { state: false })}.`, out.length ? `It is already out on ${places(out.map((t) => t.account))}, and stays there. A person can take it down in the app itself.` : "Nothing of it goes out. The video, its words and its versions are all still there.", theirYes(d, had, out.length > 0)); }
     let left: T.PostView | null = null; if (a.only?.length) { const x = split(d, a, p, v); p = x.p; left = x.left; const one = live(p).length === 1; if (left) did.push(`${places(live(p).map((t) => t.account))} ${one ? "goes" : "go"} out ${p.at ? d.when(p.at) : "as soon as somebody says yes"} now, as a post of ${one ? "its" : "their"} own`); }
@@ -215,5 +216,13 @@ function takeOut(d: Desk, a: { accounts?: string[]; title?: string }, id: string
   if (!all.length) throw oops("gone", v ? `The hub has no post of ${called(v)}${ids ? " there" : ""}, so there is nothing to take out.` : "Say which record to take out: post p..., or its video and account."); if (typed.length > 1) throw oops("bad", `Which one: ${either(typed.map((y) => `${y.id} (${at(y)}, ${d.mid(y.at)})`))}? Send it as post.`);
   const r = typed[0] ?? all[0]!, was = r.videoId ? d.ask("video.get", { id: r.videoId }).video : null; d.ask("published.remove", { id: r.id }); const now = was ? d.ask("video.get", { id: was.id }) : null;
   return parts(`Taken out: ${was ? called(was) : quote(r.title, 60)} on ${at(r)}, ${d.mid(r.at)}. It counts nowhere any more${r.views == null ? "" : `, and the ${views(r.views)} typed in for it went with it`}.`, now && (now.published.length ? part("Still out:", now.published.map((y) => outLine(d, y))) : `It is out nowhere now${now.video.stage !== was!.stage ? `, so it is back to ${STAGE_NAMES[now.video.stage]}` : ""}.`), was && d.url(`video/${was.id}?tab=post`));
+}
+/** A video already out on YouTube. The reply names what was there, so it can be put back. */
+function changeOut(d: Desk, said: string, a: { post: string; words?: { title?: string; caption?: string; tags?: string[] }; cover?: boolean; undo?: number }): string {
+  const v = theVideo(d, a.post), rows = d.ask("results.data", {}).rows.filter((r) => r.videoId === v.id && r.platform === "youtube");
+  if (rows.length !== 1) throw oops("bad", rows.length ? `${called(v)} is out on YouTube ${rows.length} times. Change it on the site.` : `${called(v)} is not out on YouTube.`);
+  const id = rows[0]!.id, was = d.ask("published.get", { id }).post.title, w = a.words ?? {};
+  const { n } = d.ask("published.change", { id, said, ...(w.title !== undefined ? { title: w.title } : {}), ...(w.caption !== undefined ? { description: w.caption } : {}), ...(w.tags ? { tags: w.tags } : {}), ...(a.cover ? { cover: true } : {}), ...(a.undo ? { undo: a.undo } : {}) });
+  return `Change ${n} to ${called(v)} is on its way to YouTube. The title before it: ${quote(was, 100)}. To put the old one back: undo: ${n}.`;
 }
 export const POSTING = [preparePost, changePost, approve, markPosted];

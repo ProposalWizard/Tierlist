@@ -7,6 +7,9 @@
  * the channel day by day, watch time and followers for 200 videos at once, where viewers came from and when they left for a few videos, and the
  * first weeks of older ones, so those can be compared at the same age. Each part makes 8 calls at most and says where the next one goes on.
  *
+ * Thumbnail views and click rate are not in Analytics. They come from the Reporting API: one file a day, which YouTube starts making once we ask
+ * for it (up to 48 hours later, and 30 days back). We ask at the first reading, and take in six files a step.
+ *
  * Analytics counts its days in California and is two to three days behind.
  */
 import { addDays, dayOf, momentOf, niceDay } from "../../../shared/time";
@@ -20,10 +23,12 @@ const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, LA = "America/Los_Angeles"
 /** Longest runs, so one channel can never keep the clock busy: 2,100 videos, 10 videos with their details and 64 with their first weeks, every day. */
 const PAGES = 3, MOST_PAGES = 42, DETAILS = 10, EARLY = 64;
 /** What is kept between readings: when the long parts were done, and what a person should know about them. */
-interface Memo { all?: number; stats?: number; note?: string | null }
+interface Memo { all?: number; stats?: number; note?: string | null; /** The daily reach file: our order for it, the files taken in, and what a person should know. */ job?: string; seen?: string[]; since?: string; reachNote?: string | null }
+const REPORTING = "https://youtubereporting.googleapis.com/v1/jobs", REACH = "channel_reach_basic_a1";
+type Job = { id: string; reportTypeId: string }; type Sheet = { id: string; startTime: string; createTime: string; downloadUrl: string };
 type Place =
   | { do: "pages"; list: string; token: string; n: number; left: string[]; sure: string | null; fans: number | null }
-  | { do: "left"; left: string[]; sure: string | null; fans: number | null } | { do: "stats"; fans: number | null } | { do: "details" | "early"; ids: string[]; then?: string[] };
+  | { do: "left"; left: string[]; sure: string | null; fans: number | null } | { do: "reach"; fans: number | null } | { do: "stats"; fans: number | null } | { do: "details" | "early"; ids: string[]; then?: string[] };
 type Post = { externalId: string } & Partial<Pick<T.Published, "link" | "kind" | "title" | "caption" | "thumb" | "seconds" | "at">> & { numbers?: Partial<T.Numbers>; history?: { at: number; views: number }[] };
 type Row = (string | number)[];
 const count = (s: string | undefined) => { const n = Number(s ?? NaN); return Number.isFinite(n) && n >= 0 ? n : null; }, some = <V>(l: V[], n: number) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
@@ -31,7 +36,7 @@ const count = (s: string | undefined) => { const n = Number(s ?? NaN); return Nu
 export async function numbers(s: Syncing): Promise<void | { place: Step }> {
   const r = new Reading(s), p = s.place as Place | null; if (!p) return r.newest(); if (p.do === "pages") return r.pages(p); if (p.do === "left") return r.left(p);
   // The views are in by now. When only the statistics fail, that is a note on the account and not the end of it.
-  try { return p.do === "stats" ? await r.stats(p.fans) : p.do === "details" ? await r.details(p.ids, p.then ?? []) : await r.early(p.ids); }
+  try { return p.do === "reach" ? await r.reach(p.fans) : p.do === "stats" ? await r.stats(p.fans) : p.do === "details" ? await r.details(p.ids, p.then ?? []) : await r.early(p.ids); }
   catch (x) { if (x instanceof Lost) throw x; r.keep({ stats: s.e.now - 18 * HOUR, note: x instanceof Trouble && !(x.retry && x.reason !== "accessNotConfigured") ? x.message : r.memo.note }); if (!(x instanceof Plain)) console.warn("statistics", forLog(x)); r.save({ done: true, note: r.note }); }
 }
 
@@ -42,7 +47,7 @@ class Reading {
   /** `done` also writes the note on the account, so only a whole reading says it. */
   save(o: Omit<Parameters<typeof this.e.do<"sync.save">>[1], "accountId">) { this.e.do("sync.save", { accountId: this.a.id, done: false, ...o }); }
   /** What people should know although everything works: a sign-in that ends by itself, or statistics that are turned off. */
-  get note(): string | null { const l = this.e.login<Login>(this.a) ?? this.login; return l.stops ? `This sign-in ends on ${niceDay(dayOf(l.stops, this.e.space.tz))}, because the hub's Google app is still set to Testing. Set it to In production in Google Cloud, then connect once more.` : (this.memo.note ?? null); }
+  get note(): string | null { const l = this.e.login<Login>(this.a) ?? this.login; return l.stops ? `This sign-in ends on ${niceDay(dayOf(l.stops, this.e.space.tz))}, because the hub's Google app is still set to Testing. Set it to In production in Google Cloud, then connect once more.` : (this.memo.note ?? this.memo.reachNote ?? null); }
   private get known() { return this.s.posts.map((p) => p.externalId).filter((x): x is string => !!x); }
 
   /* ---- 4 units, every time */
@@ -50,6 +55,7 @@ class Reading {
     const { e, a, yt } = this, ch = (await yt.call<{ items?: { id: string; snippet?: { customUrl?: string; thumbnails?: Record<string, { url?: string } | undefined> }; statistics?: { subscriberCount?: string; hiddenSubscriberCount?: boolean }; contentDetails?: { relatedPlaylists?: { uploads?: string } } }[] }>("GET", `${API}/channels`, { q: { part: "snippet,statistics,contentDetails", mine: "true" } })).items?.[0];
     if (!ch) throw new Plain("YouTube didn't say anything about this channel.", true); if (ch.id !== a.externalId) throw new Lost(`This sign-in belongs to another channel than ${a.name}. Connect ${a.name} again.`);
     const fans = ch.statistics?.hiddenSubscriberCount ? null : count(ch.statistics?.subscriberCount), list = ch.contentDetails?.relatedPlaylists?.uploads ?? "", page = await this.page(list), got = await this.videos(page.ids), comments = await this.comments(), pic = ch.snippet?.thumbnails?.medium?.url ?? ch.snippet?.thumbnails?.default?.url;
+    if (!this.memo.job) await this.order();
     this.save({ posts: this.rows(got), days: [{ day: dayOf(e.now, e.space.tz), followers: fans }], comments, profile: { ...(ch.snippet?.customUrl ? { handle: ch.snippet.customUrl } : {}), ...(pic ? { pictureUrl: pic } : {}) }, note: this.note, done: true });
     // Everything else once a day, or when a person asks for it.
     const since = e.now - (this.memo.all ?? 0); if (since < (this.s.asked ? HOUR : 20 * HOUR)) return;
@@ -92,7 +98,40 @@ class Reading {
   async left(p: Extract<Place, { do: "left" }>): Promise<{ place: Step }> {
     const now = p.left.slice(0, 7 * 49), rest = p.left.slice(7 * 49);
     for (const ids of some(now, 49)) { const got = await this.videos([...(p.sure ? [p.sure] : []), ...ids]), here = new Set(got.map((v) => v.id)); this.save({ posts: this.rows(got.filter((v) => v.id !== p.sure)), gone: p.sure && here.has(p.sure) ? ids.filter((id) => !here.has(id)) : [] }); }
-    if (rest.length) return { place: { ...p, left: rest } }; this.keep({ all: this.e.now }); return { place: { do: "stats", fans: p.fans } satisfies Place };
+    if (rest.length) return { place: { ...p, left: rest } }; this.keep({ all: this.e.now }); return { place: { do: "reach", fans: p.fans } satisfies Place };
+  }
+
+  /* ---- thumbnail views and click rate */
+  private async reporting<V>(method: string, url: string, o: Ask = {}): Promise<V> { const r = await this.yt.raw(method, url, o); if (r.ok) return (await r.json()) as V; throw await this.yt.trouble(r, REPORTING); }
+  /** Asks YouTube to start making the file, once. Never a reason to stop the other numbers. */
+  private async order(): Promise<string | null> {
+    try {
+      const have = ((await this.reporting<{ jobs?: Job[] }>("GET", REPORTING)).jobs ?? []).find((j) => j.reportTypeId === REACH), job = have ?? (await this.reporting<Job>("POST", REPORTING, { json: { reportTypeId: REACH, name: "reach" } }));
+      this.keep({ job: job.id, reachNote: null }); return job.id;
+    } catch (x) { this.quiet(x); return null; }
+  }
+  private quiet(x: unknown) { if (x instanceof Lost && !/Reporting/.test(x.message)) throw x; this.keep({ reachNote: x instanceof Plain || x instanceof Trouble || x instanceof Lost ? x.message : "The click rates could not be read. The hub will try again." }); if (!(x instanceof Plain)) console.warn("reach", forLog(x)); }
+  async reach(fans: number | null): Promise<{ place: Step }> {
+    const on = { place: { do: "stats", fans } satisfies Place };
+    try {
+      const job = this.memo.job ?? (await this.order()); if (!job) return on;
+      const all: Sheet[] = []; let token: string | undefined;
+      for (let i = 0; i < 2; i++) { const r: { reports?: Sheet[]; nextPageToken?: string } = await this.reporting("GET", `${REPORTING}/${job}/reports`, { q: { pageToken: token } }); all.push(...(r.reports ?? [])); token = r.nextPageToken; if (!token) break; }
+      const seen = new Set(this.memo.seen ?? []), left = all.filter((f) => !seen.has(f.id)).sort((a, b) => a.startTime.localeCompare(b.startTime) || a.createTime.localeCompare(b.createTime)), now = left.slice(0, 6);
+      if (!now.length) return on;
+      const since = [this.memo.since, ...all.map((f) => dayOf(Date.parse(f.startTime), LA))].filter((d): d is string => !!d).sort()[0]!, known = new Set(this.known), by = new Map<string, Record<string, [number, number]>>();
+      for (const f of now) {
+        const r = await this.yt.raw("GET", f.downloadUrl); if (!r.ok) throw await this.yt.trouble(r, REPORTING);
+        const [head = "", ...lines] = (await r.text()).trim().split(/\r?\n/), cols = head.split(","), at = (n: string) => cols.indexOf(n), v = at("video_id"), n = at("video_thumbnail_impressions"), c = at("video_thumbnail_impressions_ctr"), rows = lines.map((l) => l.split(",")), day = dayOf(Date.parse(f.startTime), LA);
+        if (v < 0 || n < 0 || c < 0) throw new Plain("YouTube's click rate file doesn't look as expected.", true);
+        // A share (0.045) or a percentage (4.5): Google doesn't say which, so the file itself does.
+        const per = rows.some((x) => Number(x[c]) > 1) ? 100 : 1;
+        for (const x of rows) { const id = x[v]!, seenBy = Number(x[n]), rate = Number(x[c]) / per; if (!known.has(id) || !Number.isFinite(seenBy) || !Number.isFinite(rate)) continue; const days = by.get(id) ?? {}; days[day] = [seenBy, rate]; by.set(id, days); }
+      }
+      for (const part of some([...by], 300)) this.save({ details: part.map(([externalId, days]) => ({ externalId, kind: "reach" as const, data: { since, days } })) });
+      this.keep({ seen: [...seen, ...now.map((f) => f.id)].slice(-400), since, reachNote: null });
+      return left.length > now.length ? { place: { do: "reach", fans } satisfies Place } : on;
+    } catch (x) { this.quiet(x); return on; }
   }
 
   /* ---- once a day: YouTube Analytics */
@@ -112,14 +151,14 @@ class Reading {
     this.save({ days: out, posts }); this.keep({ stats: e.now, note: null });
     /* Which videos are next? Where viewers came from settles in about three days, and is read again after ten days and after a month. */
     const ids = (sql: string, ...x: number[]) => e.db.all<{ id: string }>(`SELECT p.externalId id FROM published p ${sql}`, a.id, ...x).map((r) => r.id), due = `CASE WHEN ${e.now}-p.at>=${31 * DAY} THEN ${31 * DAY} WHEN ${e.now}-p.at>=${10 * DAY} THEN ${10 * DAY} ELSE ${3 * DAY} END`;
-    const more = ids(`LEFT JOIN details d ON d.publishedId=p.id AND d.kind='traffic' WHERE p.accountId=? AND p.goneAt IS NULL AND p.externalId IS NOT NULL AND p.at<? AND coalesce(p.views,0)>=50 AND coalesce(d.at,0)<p.at+${due} ORDER BY p.at DESC LIMIT ${DETAILS}`, e.now - 3 * DAY);
+    const more = ids(`LEFT JOIN details d ON d.publishedId=p.id AND d.kind='traffic' WHERE p.accountId=? AND p.goneAt IS NULL AND p.externalId IS NOT NULL AND p.at<CASE p.kind WHEN 'long' THEN ? ELSE ? END AND coalesce(p.views,0)>=50 AND coalesce(d.at,0)<p.at+${due} ORDER BY p.at DESC LIMIT ${DETAILS}`, e.now - DAY, e.now - 3 * DAY);
     // A reading of nothing at the very moment it went out says that its first weeks were asked for.
     const early = ids(`WHERE p.accountId=? AND p.goneAt IS NULL AND p.externalId IS NOT NULL AND p.at<? AND coalesce(p.views,0)>0 AND (p.v1 IS NULL OR p.v3 IS NULL OR (p.v7 IS NULL AND p.at<?) OR (p.v28 IS NULL AND p.at<?)) AND NOT EXISTS (SELECT 1 FROM snaps s WHERE s.publishedId=p.id AND s.at=p.at) ORDER BY p.at DESC LIMIT ${EARLY}`, e.now - 6 * DAY, e.now - 10 * DAY, e.now - 31 * DAY);
     if (more.length) return { place: { do: "details", ids: more, then: early } satisfies Place }; if (early.length) return { place: { do: "early", ids: early } satisfies Place };
   }
   /** 4 calls for one video: where it lost people, where they came from, where they live and who they are. */
   async details(ids: string[], then: string[]): Promise<void | { place: Step }> {
-    const e = this.e, endDate = dayOf(e.now, LA), of = new Map(this.s.posts.map((p) => [p.externalId, p])), out: { externalId: string; kind: T.Detail["kind"]; data: Row[] }[] = [];
+    const e = this.e, endDate = dayOf(e.now, LA), of = new Map(this.s.posts.map((p) => [p.externalId, p])), out: { externalId: string; kind: Exclude<T.Detail["kind"], "changes">; data: Row[] }[] = [];
     for (const id of ids.slice(0, 2)) {
       const p = of.get(id); if (!p) continue; const q = { filters: `video==${id}`, startDate: dayOf(p.at, LA), endDate }, rows = async (o: NonNullable<Ask["q"]>) => (await this.report({ ...q, ...o })).map((r) => r.row);
       out.push({ externalId: id, kind: "retention", data: await rows({ dimensions: "elapsedVideoTimeRatio", metrics: "audienceWatchRatio" }) }, { externalId: id, kind: "traffic", data: await rows({ dimensions: "insightTrafficSourceType", metrics: "views", sort: "-views" }) },

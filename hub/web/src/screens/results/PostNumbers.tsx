@@ -48,6 +48,7 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
         <div className={css.told}><h3>{title}</h3><p className={css.meta}><AccountName a={a} /><span>{when.at(p.at)}</span><span>{kind}</span></p></div>
         <div className={css.judged}><p className={css.verdict}><Times of={score} kind={p.kind} big /><span><b>{p.views == null ? "No numbers yet" : score?.times == null ? "Too early to say" : cap(timesWord(score.times))}</b><small>{p.views == null ? (a.how === "hand" ? "On this account they are typed in by hand." : a.state === "ok" ? "They are read a few times a day." : "This account isn't connected.") : score && scoreSays(score, p.kind)}{earlier(score, p.views) && ` This one has ${full(p.views)} now, but fewer than ${ENOUGH} others were read that late.`}</small></span></p>{bar}</div></div>
       {p.goneAt && <Notice tone="warn">This post was taken down. These are its last numbers.</Notice>}
+      {a.platform === "youtube" && !p.goneAt && <Changes d={d} />}
       {children}
       {mine.length > 0 && <section className={css.part}><div className={css.h}><h3>{full(p.views)} views{p.numbersAt ? <small className={css.aside1}>{a.how === "hand" ? "typed in" : "read"} {when.ago(p.numbersAt)}</small> : null}</h3>{early && long && <Seg label="Days to show" value={whole ? "all" : "28"} onValue={(v) => setWhole(v === "all")} options={[{ value: "28", label: "First 28 days" }, { value: "all", label: "All" }]} />}</div>
         <Climb mine={mine} usual={usual} to={to} /><Key of={[[css.kmine, "This post"], usual.length > 0 && [css.kusual, `The usual ${ONE[p.kind]} here`], usual.length > 0 && [css.kband, "Half of them land in here"]]} /><Ages d={d} young={age < 1} /></section>}
@@ -56,6 +57,24 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
   );
 }
 
+/** The title or the cover of a video that is out, changed on YouTube from here, with what was there kept so it can go back. */
+function Changes({ d }: { d: One }) {
+  const { may } = useSpace(), when = useWhen(), change = useAct("published.change", { says: "On its way to YouTube" }), [open, setOpen] = useState(false), [title, setTitle] = useState(d.post.title), [cover, setCover] = useState(false);
+  const list = ((d.details as Record<string, unknown>).changes ?? []) as { n: number; at: number; state: "waiting" | "done" | "failed"; why?: string; want: { title?: string }; before?: { title: string } }[], waiting = list.some((x) => x.state === "waiting");
+  if (!may.approve && !list.length) return null;
+  const go = async () => { const t = title.trim(), r = await change.run({ id: d.post.id, ...(t && t !== d.post.title ? { title: t } : {}), ...(cover ? { cover: true } : {}) }); if (r) { setOpen(false); setCover(false); } };
+  return (
+    <section className={css.part}>
+      <div className={css.h}><h3>Title and cover</h3>{may.approve && !open && <Button small disabled={waiting} onClick={() => { setTitle(d.post.title); setOpen(true); }}>{waiting ? "On its way" : "Change"}</Button>}</div>
+      {open && <div className="stack">
+        <input aria-label="New title" value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} />
+        {d.video?.coverId ? <label className="row"><input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> Use the video's cover picture in the hub</label> : <p className="dim s">To change the picture, put a cover on the video first.</p>}
+        <div className="row"><Button go busy={change.busy} disabled={!cover && title.trim() === d.post.title} onClick={() => void go()}>Change it on YouTube</Button><Button onClick={() => setOpen(false)}>Cancel</Button></div>
+      </div>}
+      {list.slice().reverse().map((x) => <p key={x.n} className="s">{when.at(x.at)} · {x.state === "waiting" ? "on its way" : x.state === "failed" ? `did not work: ${x.why ?? ""}` : "changed"}{x.state === "done" && x.before && x.want.title !== undefined ? `. Before: "${x.before.title}"` : ""}{x.state === "done" && may.approve && !waiting && <> · <Button text small onClick={() => void change.run({ id: d.post.id, undo: x.n })}>Put the old one back</Button></>}</p>)}
+    </section>
+  );
+}
 /** The fair comparison, written out: this post and the usual one at each age this one was read. */
 function Ages({ d: { ages, score }, young }: { d: One; young: boolean }) {
   const narrow = useNarrow(), most = narrow ? 4 : 6, big = (n: number) => (narrow && n >= 1e5 ? short(n) : full(n)); if (!ages.length) return young ? <p className="dim s">The first fair comparison comes 24 hours after it went out.</p> : null;
