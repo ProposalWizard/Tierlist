@@ -408,7 +408,7 @@ def graft(h, al, v, name, sink=.0035, k=1., light=(.25, .95), edge=.012, seed=31
 LOOKS = dict(m2=m2, h12=h12, h14=h14, h15=h15, h10=fade, h11=h11, h13=fit('braids'), h16=fit('highTop', .02, .06, fray=.012), h17=slick, h18=fit('manBun', -.01, .03, sink=.0055), h19=fit('locsBun', .02, .06),
     h21=fit('receding', .0, .04, only=True, edge=.016), h22=bald(False), h23=fit('curlyTop', .02, .06))
 BASE = dict(m2='m2', h10='h6', h11='h1', h12='h6', h13='h2', h14='h2', h15='h6', h16='h6', h17='h2', h18='h6', h19='h4', h21='h2', h22='h6', h23='h6')
-SWINGS = dict(h12=.03, h13=.04, h15=.016)   # (toon/hairMove.ts MOVING_HAIR: how far a tip may move)
+SWINGS = dict(h12=.052, h13=.05, h15=.016)   # (toon/hairMove.ts MOVING_HAIR: how far a tip may move)
 LM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'landmarks.json')))
 # (matchBody.ts STAND of each first head: how tall he stands, his head joint, from there to the crown)
 STAND = dict(h1=(1.9329, 1.6424, .2385, 1.83), h4=(1.9024, 1.6391, .2192, None), h2=(1.9094, 1.6338, .221, None), h5=(1.9199, 1.6531, .2171, None), h6=(1.901, 1.6467, .2062, None))

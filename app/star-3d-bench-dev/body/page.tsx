@@ -107,6 +107,7 @@ export default function BenchBodyPage() {
       const pc = (q.get("pcam") ?? "").split(",").filter(Boolean).map(Number);
       const pcam = pc.length >= 7 ? new T.PerspectiveCamera(pc[6], W / H, 0.05, 60) : null;
       if (pcam) { pcam.position.set(pc[0], pc[1], pc[2]); pcam.lookAt(pc[3], pc[4], pc[5]); }
+      const runV = Number(q.get("run") ?? 0);
       // ?clip=name&ct=seconds: hold any clip at a moment; ?ry=degrees turns him
       const clipQ = q.get("clip"), ct = Number(q.get("ct") ?? 0.5), ry = (Number(q.get("ry") ?? 0) * Math.PI) / 180;
       // the guide: drawn in the plane through him, facing the camera, on top of everything
@@ -158,6 +159,8 @@ export default function BenchBodyPage() {
           const hp = new T.Vector3(); p.bones.Hips.getWorldPosition(hp);
           p.root.position.x -= hp.x; p.root.position.z -= hp.z; p.root.updateMatrixWorld(true);
         }
+        // ?run=6: he really travels, metres a second, and the camera with him (his hair feels the air: toon/hairMove.ts)
+        if (runV && pcam) { const z = ((performance.now() / 1000) % 1000) * runV; p.root.position.z += z; p.root.updateMatrixWorld(true); pcam.position.z = pc[2] + z; pcam.updateMatrixWorld(); floor.position.z = z; }
         face?.set({ face: toonFaceFor({}), blink: blinkAt(t, 3) });
         renderer.render(scene, pcam ?? cam);
       };

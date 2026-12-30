@@ -127,7 +127,8 @@ export function hairSpring(T: Three, p: Person3D, sw: SwingUniforms | null, shou
       // streams back only a little and it is each step, turn and stop that throws it
       const D = Math.min(dt, 0.1), n = Math.ceil(D * 120), h = D / n;
       tv.subVectors(target, was).divideScalar(dt);
-      for (let i = 1; i <= n; i++) {
+      for (let i = 0; i < n; i++) {
+        // (from where the head was when this small step began: a step ahead, the hair led the run by 5 cm at 6 m/s)
         at.lerpVectors(was, target, i / n);
         vel.x += (S.stiffness * (at.x - q.x) - S.damping * (vel.x - S.follow * tv.x)) * h;
         vel.y += (S.stiffness * (at.y - q.y) - S.damping * (vel.y - tv.y)) * h;
@@ -159,9 +160,9 @@ export function hairSpring(T: Three, p: Person3D, sw: SwingUniforms | null, shou
 
 
 /** The men's own hair: quick and small. It settles in under half a second (tests/star/hairMove.mts); `max` by head below. */
-export const MEN_HAIR_SWING: SwingDials = { stiffness: 210, damping: 17, amount: 0.8, max: 0.03, length: 0.16, lift: 0.012, follow: 0.9, flare: 0.8 };
+export const MEN_HAIR_SWING: SwingDials = { stiffness: 210, damping: 17, amount: 1.3, max: 0.03, length: 0.16, lift: 0.012, follow: 0.96, flare: 1 };
 /** The heads with loose hair, and the most a tip may move on each (metres). */
-export const MOVING_HAIR: Partial<Record<string, number>> = { h12: 0.03, h13: 0.04, h15: 0.016 };
+export const MOVING_HAIR: Partial<Record<string, number>> = { h12: 0.052, h13: 0.05, h15: 0.016 };
 /** A man drawn smaller than this (screen pixels, his whole height) has still hair; full movement from `full`. */
 export const FAR_PX = { none: 110, full: 170 };
 
