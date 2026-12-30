@@ -2067,7 +2067,8 @@ export function advanceSeason(
     contract: {
       ...contractForClubMove(career.contract,
         justTransferred || career.placement ? null : seasonClubMove(career.player.club, divisionOf(career), ladder)),
-      seasonsRemaining: career.contract.seasonsRemaining - 1,
+      // A deal signed this season starts to count next season (Q12): sign for three, play three.
+      seasonsRemaining: career.contract.seasonsRemaining - (career.contract.countsAfter === career.season ? 0 : 1),
     },
     ballonDorWins: career.ballonDorWins + (userWonBallonDor ? 1 : 0),
     // `squad` (season tallies reset, a year older) is set with the squads above.

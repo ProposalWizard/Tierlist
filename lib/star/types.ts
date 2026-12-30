@@ -206,6 +206,8 @@ export interface Contract {
   releaseClause?: number;
   /** The season you last signed a new deal here: your club talks money once a season (lib/star/renewal.ts). */
   signedSeason?: number;
+  /** Signed during (or at the end of) this season: its years are counted from the season after (Q12). */
+  countsAfter?: number;
 }
 
 export interface SeasonStats {

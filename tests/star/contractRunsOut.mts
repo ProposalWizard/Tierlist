@@ -55,7 +55,8 @@ for (let s = 1; s <= 20; s++) {
   // …and the season after is a real one there, with a deal still running.
   const next = advanceSeason(acceptOffer(c, offers[0]), false, true).career;
   check(next.player.club === offers[0].club && next.fixtures.length > 0, `season ${s}: he plays on at the new club`);
-  check(next.contract.seasonsRemaining >= 1, `season ${s}: with a deal still running there`);
+  check(next.contract.seasonsRemaining === offers[0].seasons, `season ${s}: signed for ${offers[0].seasons}, starts with ${next.contract.seasonsRemaining}`);
+  check(advanceSeason(next, false).career.contract.seasonsRemaining === offers[0].seasons - 1, `season ${s}: then one goes a season`);
 }
 check(empty > 0, "the case is real: some summers no club wants him");
 

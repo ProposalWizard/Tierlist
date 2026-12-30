@@ -355,6 +355,9 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
       ...terms,
       seasonsRemaining: 3,
       signedSeason: career.season,
+      // Signed with a season still to finish: the three years start after it. A deal that ran out is signed in
+      // the first week of the new season, so that season is year one (Q12).
+      ...(runOut ? {} : { countsAfter: career.season }),
       ...clauses,
     };
     // Signed: straight on to the next screen (Harry, 14 Oct 2026: "If I click
