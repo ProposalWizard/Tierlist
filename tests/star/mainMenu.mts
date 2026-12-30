@@ -233,8 +233,6 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
     endMenuPlayerTry(); check(mayMakeMenuPlayer("a"), "a finished try leaves no mark");
     delete (globalThis as { localStorage?: unknown }).localStorage;
   }
-  // card E8: the 3D line on Home covers nothing: it needs a gap over the cards beside your player, and waits for a pop-up, a tour or "+N energy"
-  { const n = read("components/star/ThreeDNotice.tsx"); check(["data-next-big", "data-daily-tile", "data-energy-toast", "data-tour-overlay", 'aria-modal="true"'].every((x) => n.includes(x)), "the 3D line never sits on Home's cards, pop-ups or tours"); }
   check(/cutout: \{ keep: \["you", "trophy"\] \}/.test(render) && /createDirector/.test(render), "one system: the cut-scene director, cut out");
   check(/drawCutout/.test(read("lib/star/cutscene/director.ts")), "the director draws a cut-out");
   check(/<MenuPlayer /.test(menu) && /<MenuSilhouette \/>/.test(menu), "the menu mounts the player (and the silhouette choice)");

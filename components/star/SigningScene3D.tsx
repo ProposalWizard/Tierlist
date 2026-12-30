@@ -12,6 +12,7 @@
  * three.js is only fetched when this mounts (signing3dScene.ts imports it).
  */
 import { useEffect, useRef, useState } from "react";
+import { webglAvailable } from "@/lib/star/three3d/webglProbe";
 import type { SigningContract, SigningManager, SigningSceneEdit, SigningSceneHandle, SigningYou } from "@/lib/star/signing3dScene";
 import type { SigningLine } from "@/lib/star/signing3d";
 import { SIGNATURE_D } from "./TrialReward";
@@ -22,15 +23,7 @@ const INK = "#f8fafc";
 /** Why the 3D can't run here, or null if it can. three.js (r163 on) needs
  *  WebGL 2; an old phone, a locked-down browser or a lost GPU has none. */
 export function signing3dBlocker(): string | null {
-  try {
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2");
-    if (!gl) return "this browser has no WebGL 2 (three.js needs it)";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return null;
-  } catch (e) {
-    return `WebGL 2 check threw: ${(e as Error)?.message ?? e}`;
-  }
+  return webglAvailable() ? null : "this browser has no WebGL 2 (three.js needs it)";
 }
 
 /** Say out loud why the 3D signing fell back to the drawn one. */

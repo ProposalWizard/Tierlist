@@ -97,6 +97,8 @@
  *                                                    to be shorter on phones that have KHR_parallel_shader_compile)
  */
 import type * as THREE from "three";
+import { gentleRenderer } from "./gentleContext";
+import { noteWebgl } from "./webglProbe";
 import { installFrameMeter } from "./frameMeter";
 import { installAssetVersions, versionedUrl } from "./assetUrl";
 import { safeCompileAsync } from "./safeCompile";
@@ -123,7 +125,7 @@ export function gpuName(gl: WebGLRenderingContext | WebGL2RenderingContext): str
 
 /** After a scene makes its renderer: save the GPU's name, so Auto knows it from the next visit. */
 export function rememberGpu(renderer: THREE.WebGLRenderer) {
-  try { noteGpu3d(gpuName(renderer.getContext())); } catch { /* fine */ }
+  try { const n = gpuName(renderer.getContext()); noteGpu3d(n); noteWebgl(n); } catch { /* fine */ }
 }
 
 /** Map a benchmark frame (ms for BENCH workload) to a tier. Thresholds reasoned, see benchmarkGpu. */
@@ -275,7 +277,7 @@ export function acquireRenderer(T: Three, container: HTMLElement, prof: Pick<Tie
   installFrameMeter();
   if (shared && (shared.antialias !== prof.antialias || shared.renderer.getContext().isContextLost())) dropSharedRenderer();
   if (!shared) {
-    const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+    const renderer = gentleRenderer(T, { antialias: prof.antialias, powerPreference: "high-performance" });
     skipSameSize(renderer);
     rememberGpu(renderer);
     applyPixelCap(renderer);
