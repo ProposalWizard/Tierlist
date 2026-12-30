@@ -255,7 +255,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     P.out += dt;
     const w = Math.max(0, 1 - P.out / S.fadeOut), at = me ?? you, most = (k.chase ?? SOLD_PLAY.chase) * run!.rate;
     let head = P.yaw + P.turned, to = at ? Math.atan2(at.x - P.x, at.y - P.y) : Math.PI, sp = most;
-    if (at && lens && !run!.bare) {
+    if (at && lens) {
       // out of it: he drops off, out to his own side, and jogs after you behind (keepApart.ts)
       const size = b.p.root.scale.x || 1, s = seenFrom(lens, at, P);
       if (!P.side) { P.side = Math.abs(s.out) > 0.2 ? (s.out > 0 ? 1 : -1) : k.dir; P.nth = Array.from(plays.values()).filter((o) => o !== P && o.side === P!.side).length; }
