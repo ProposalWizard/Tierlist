@@ -73,6 +73,7 @@ import { withSeasonHistory } from "./world/history";
 import { seedPlayOffs, settlePlayOffFixture, leagueSeasonComplete } from "./playoffs";
 import { resetLeagueSquads, syncLeagueStrengthFromSquads, growWonderkids, moveSquadsWithLadder } from "./leagueSquads";
 import { ageLeagueSquads, ageOwnSquad, clubLevelOf, worldSeedFor, AWAKE_DIVISIONS } from "./worldAgeing";
+import { holdTheTop } from "./worldTop";
 import { notableRetirements } from "./retirementNews";
 import { advanceIncumbencyWeek } from "./incumbency";
 import {
@@ -2029,6 +2030,9 @@ export function advanceSeason(
       const agedLeague = ageSome(grownLeague, career.clubLevels ?? {});
       const agedExternal = ageSome(grownExternal, agedLeague.clubLevels);
       const levels = agedExternal.clubLevels;
+      // Only so much room at the top, so a 90 means the same in season 15 as in season 1 (R2).
+      const [topLeague, topExternal] = worldAwake
+        ? holdTheTop([resetLeague, moved.externalSquads], [agedLeague.squads, agedExternal.squads]) : [agedLeague.squads, agedExternal.squads];
       const ownCopy = (career.leagueSquads ?? []).find(s => s.club === own)
         ?? (career.externalSquads ?? []).find(s => s.club === own);
       const ownLevel = levels[own] ?? (ownCopy ? clubLevelOf(levels, ownCopy) : undefined)
@@ -2046,8 +2050,8 @@ export function advanceSeason(
         own,
       );
       return {
-        leagueSquads: agedLeague.squads,
-        externalSquads: agedExternal.squads,
+        leagueSquads: topLeague,
+        externalSquads: topExternal,
         squad,
         lastRetirements,
         clubLevels: levels,
