@@ -186,6 +186,20 @@
  ],
  "made": [
   {
+   "title": "Matchweek 19 score predictions, ten games at once (example scores)",
+   "len": "51 s",
+   "video": "clips/b-mwsim19.mp4",
+   "thumb": "img/b-mwsim19.jpg",
+   "tag": "Matchweek simulator"
+  },
+  {
+   "title": "Premier League matchweek 18: fixtures, results and the new table (29-30 December 2026)",
+   "len": "26 s",
+   "video": "clips/b-plweek18.mp4",
+   "thumb": "img/b-plweek18.jpg",
+   "tag": "Matchweek: results to new table"
+  },
+  {
    "title": "Tottenham v Brighton squad value, Christmas version (Mikey's values)",
    "len": "14 s",
    "video": "clips/b-squad-tottenham-brighton-xmas.mp4",
@@ -2805,13 +2819,14 @@
     {
      "name": "Premier League",
      "built": [
+      "2026/27 matchweek 19, predicted scores",
       "2026/27 matchweek 18, example scores"
      ],
      "todo": [
-      "Matchweek 18 with Mikey's own scores",
-      "Matchweek 19"
+      "Matchweek 20"
      ],
      "videos": [
+      "clips/b-mwsim19.mp4",
       "clips/b-mwsim18.mp4"
      ],
      "handoffs": [
@@ -2832,13 +2847,15 @@
     {
      "name": "Premier League",
      "built": [
+      "2026/27 matchweek 18",
       "2026/27 matchweek 17"
      ],
      "todo": [
-      "Matchweek 18, after 30 December",
+      "Matchweek 19, after the games",
       "Other leagues"
      ],
      "videos": [
+      "clips/b-plweek18.mp4",
       "clips/b-plweek17.mp4"
      ],
      "handoffs": [

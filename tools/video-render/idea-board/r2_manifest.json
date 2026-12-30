@@ -5086,5 +5086,29 @@
   "bytes": 8011772,
   "sha256": "70b73467c7f814b2",
   "ok": true
+ },
+ "board/b-mwsim19.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-mwsim19-622452.mp4",
+  "bytes": 13366628,
+  "sha256": "3a253957391b0f7f",
+  "ok": true
+ },
+ "board/b-plweek18.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plweek18-457366.mp4",
+  "bytes": 6169957,
+  "sha256": "044a99ffa2468b95",
+  "ok": true
+ },
+ "thumbnails/board/b-mwsim19.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-mwsim19-eab00a.jpg",
+  "bytes": 325461,
+  "sha256": "61e30a6d82adfc2c",
+  "ok": true
+ },
+ "thumbnails/board/b-plweek18.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plweek18-28d664.jpg",
+  "bytes": 414846,
+  "sha256": "cbdb9b951bf2f3f0",
+  "ok": true
  }
 }
