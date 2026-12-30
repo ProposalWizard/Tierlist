@@ -71,6 +71,7 @@ uniform sampler2D uName;
 uniform float uNameOn;
 uniform vec4 uNameBox;    // the name on the back: centre x, centre y, width, height
 uniform vec4 uFrontNum;   // the small number on his right chest: x, y, size, on
+uniform vec2 uNeckY;      // the shirt's edge round the neck: the collar line's height and how far above it the edge is at the back (clothes/outfits.ts), 0 = not measured
 uniform vec4 uPattern;    // kind (0 plain, 1 stripes, 2 hoops, 3 halves, 4 sleeves), stripe width, -, -
 uniform vec3 uPat2;       // the pattern's second colour
 uniform vec4 uCloth;      // weave strength, seam darkness, skin shade (long sleeves over skin), cloth form (0 = off, as it was; the people-options test)
@@ -298,7 +299,9 @@ const TOON_FACE = `
 
 /** After map_fragment: the kit, skin, hair, suit, number and badge. Then the
  *  accessories (people3d.ts's own, appended by patchToonBody). */
+/** Where the painted sleeve ends along the upper arm: the length measured on the file (kit.sleeveT) is the middle of its soft edge. */
 const TOON_BODY = `
+#define TN_CUFF (uKit2.z + 0.02)
 {
   vec3 r = vRest;
   vec3 c = diffuseColor.rgb;
@@ -358,6 +361,37 @@ const TOON_BODY = `
   // nothing above the chin is cloth: seen small, the shirt's part of the mask bled over the seams of the picture in thin pale lines on a shaved head
   float up0 = kit * smoothstep(uFaceF.x + 0.01, uFaceF.x + 0.025, r.y);
   kit -= up0; skin += up0;
+  // THE SHIRT'S EDGES ARE LINES (30 Dec 2026; Harry's hair clip: the white cuff smeared down the bare arm, ragged, and white specks on the shirt).
+  // The mask is a small picture: at the cuff it fades from cloth to skin over some centimetres, in steps, and what was still half cloth took the
+  // white trim. On the arm the sleeve ends at its own measured length, straight round the arm; everywhere else the mask's half-way line is the edge.
+  float tnMade = 0.0, tnNeckF = -1.0, tnSlv = 0.0;
+  if (uSuit < 0.5 && r.y < uFaceF.x - 0.02 + (0.06 * step(r.z, uNeck.z + 0.03) + 0.022 * step(uNeck.z + 0.03, r.z) * step(r.z, uNeck.z + 0.07)) * step(0.001, uNeckY.x)) {
+    vec3 eS = r.x > 0.0 ? uShL : uShR, eE = r.x > 0.0 ? uElL : uElR;
+    float eT = p3SegT(r, eS, eE), eD = p3SegD(r, eS, eE, 0.0, 1.0), was = kit;
+    // (a loose sleeve stands further from the bone than his side does at the armpit: what faces away from the arm's own middle is sleeve, what faces it is his side)
+    float eOut = step(0.0, dot(vRestN, r - mix(eS, eE, clamp(eT, 0.0, 1.0))));
+    float eArm = step(0.12, abs(r.x)) * step(eD, mix(0.075, 0.15, eOut)) * step(0.05, eT);
+    tnSlv = eArm;
+    float eW = clamp(fwidth(kit), 0.02, 0.5), sharp = smoothstep(0.5 - eW, 0.5 + eW, kit);
+    float eA = clamp(fwidth(eT), 0.002, 0.03);
+    kit = mix(sharp, 1.0 - smoothstep(TN_CUFF - eA, TN_CUFF + eA, eT), eArm);
+    // (no bare skin on the body between the collar and the hem: a hole in the mask there is a white fleck)
+    kit = max(kit, (1.0 - eArm) * step(abs(r.x), 0.2) * step(uLines.x + 0.004, r.y) * step(r.y, uKit2.x - 0.035));
+    // the neck: the edge as measured round each file's own picture (4.5 cm under the collar line at the throat on every body, rising to the back with the angle), as one clean line
+    if (uNeckY.x > 0.0 && r.y > uNeckY.x - 0.09 && abs(r.x) < 0.16) {
+      vec2 nd = vec2(r.x - uNeck.x, r.z - uNeck.z - 0.012);
+      float na = clamp((1.0 - nd.y / max(length(nd), 1e-3)) / 1.15, 0.0, 1.0);
+      tnNeckF = (r.y - uNeckY.x - mix(-0.045, uNeckY.y, na)) / max(length(vRestN.xz), 0.55);   // (measured along the cloth: the band is as wide on a flat shoulder as on the nape)
+      float nw = clamp(length(fwidth(r)), 0.0008, 0.01);
+      kit = 1.0 - smoothstep(-nw, nw, tnNeckF);
+      was *= 1.0 - smoothstep(-0.03, -0.02, tnNeckF) * step(tnNeckF, nw);   // (the collar is plain cloth, not the shade painted inside the file's)
+    }
+    { float hr = eArm > 0.5 ? 0.0 : hairM / max(skin + hairM, 1e-3); hairM = (1.0 - kit) * hr; skin = (1.0 - kit) * (1.0 - hr); } tnMade = kit - was;
+    // what was painted the other thing in the file's own picture: plain cloth, or his plain skin (and the first centimetres below the cuff, where the file's shirt bled into the arm)
+    c = mix(c, vec3(0.456), clamp(tnMade, 0.0, 1.0));
+    if (tnNeckF > 0.0 && tnNeckF < 0.006) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
+    c = mix(c, uSkinAvg, skin * max(clamp(-tnMade * 3.0, 0.0, 1.0), eArm * (1.0 - smoothstep(TN_CUFF + 0.04, TN_CUFF + 0.16, eT))));
+  }
   float lum = max(c.r, max(c.g, c.b));
   float shade = clamp(pow(max(c.g, 1e-4), 1.0 / 2.2) / 0.7, 0.25, 1.4);
   float head = smoothstep(uFaceF.x - 0.045, uFaceF.x - 0.025, r.y);
@@ -614,9 +648,9 @@ ${TOON_FACE}
     }
     // trims: a ring collar round the neck, cuffs (a band and a thin line above it), shorts hem, sock tops
     float nr = length(r.xz - uNeck.xz);
-    float trim = shirtW * (1.0 - onArm) * step(uKit2.x - 0.02, r.y) * step(nr, 0.12);
-    trim = max(trim, shirtW * onArm * step(uKit2.z - 0.055, tTu));
-    trim = max(trim, shirtW * onArm * step(uKit2.z - 0.105, tTu) * step(tTu, uKit2.z - 0.085));
+    float trim = shirtW * (1.0 - onArm) * (uNeckY.x > 0.0 ? step(-0.017, tnNeckF) : step(uKit2.x - 0.02, r.y) * step(nr, 0.12));
+    trim = max(trim, shirtW * tnSlv * step(TN_CUFF - 0.07, tTu));
+    trim = max(trim, shirtW * tnSlv * step(TN_CUFF - 0.12, tTu) * step(tTu, TN_CUFF - 0.1));
     trim = max(trim, shortsW * step(r.y, uKit2.y + 0.022));
     trim = max(trim, socksW * step(uLines.y - 0.03, r.y));
     // the shorts' side stripe: down the outside of each leg
@@ -867,7 +901,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uBoot2: { value: new T.Color("#141416") }, uBoot3: { value: new T.Color("#141416") }, uBoot4: { value: new T.Color("#141416") },
     uBootK: { value: new T.Vector4(0, 0, 0, 0) },
     uKit2: { value: new T.Vector4(kit.collarY ?? neckY - 0.03, kit.shortsLoY ?? 0.65, kit.sleeveT ?? 0.75, 0) },
-    uHairCut: { value: new T.Vector4(0, 0, 0, 0) },
+    uHairCut: { value: new T.Vector4(0, 0, 0, 0) }, uNeckY: { value: new T.Vector2(0, 0) },
     uSoftHair: { value: 0 }, uShaven: { value: 0 }, uIrisBrown: { value: 0 },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },
     uShade: { value: new T.Vector4(0, 0.35, 0, 0) },
