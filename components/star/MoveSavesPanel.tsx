@@ -72,7 +72,7 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
     try {
       if (!navigator.clipboard?.writeText) { fallback(); return; }
       navigator.clipboard.writeText(code.text).then(
-        () => setCopyMsg("Copied. Now open the game where you want it, then Settings → Saves → Paste code."),
+        () => setCopyMsg("Copied. Now open the game where you want it, then Settings → Account and saves → Paste code."),
         fallback,
       );
     } catch { fallback(); }

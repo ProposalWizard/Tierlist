@@ -143,7 +143,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-retirement-dev", "Retirement screens", "Every end-of-career screen, with made-up or real saves", "rbd", "career", "Leo", "live", "own", "team"),
   P("/star-guest-dev", "Guest accounts", "Play without signing in: the ad landing pages and the save-your-career prompt", "rbd", "career", "Harry", "live", "own", "team"),
   P("/star-careers-dev", "Your careers", "The page that holds your careers, with made-up ones, and every message about a save", "rbd", "career", "Harry", "live", "none", "team"),
-  P("/star-settings-dev", "Settings choices", "One new Settings in three looks, with account and saves first", "rbd", "career", "Harry", "live", "none", "team"),
+  P("/star-settings-dev", "Settings", "The game's Settings with a made-up career: every page, signed in or not, and over a match", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-hall-dev", "Hall of Fame choices", "Three looks for the Hall of Fame: a museum, a shirt wall and gold cards", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
