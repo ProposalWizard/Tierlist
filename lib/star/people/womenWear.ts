@@ -34,7 +34,7 @@ const CACHE = new Map<string, Built>();
 /** Her own clothes as they lie under a tabard (style3d/toon/clothes/layers.ts), by the clothes they were. */
 const UNDER = new WeakMap<THREE.BufferGeometry, ReturnType<typeof wearUnder>>();
 
-function specs(p: Person3D, whole: THREE.BufferGeometry): GarmentSpec[] {
+function specs(p: Person3D): GarmentSpec[] {
   const j = (n: string) => (p.meta.joints[n] ?? [0, 0, 0]) as V3;
   const neck = j("neck"), hips = j("Hips");
   const mk = p.meta.kit as Person3D["meta"]["kit"] & { collarY?: number };
@@ -48,24 +48,10 @@ function specs(p: Person3D, whole: THREE.BufferGeometry): GarmentSpec[] {
     // (the ring counts at the neckline only: under her bust the cloth comes back inside it, and the edging was painted there, a jagged patch)
     return Math.max(Math.min((1 - e) * 0.07, pt.y - (collarY - 0.025 - 0.105 * front)), pt.y - Math.min(collarY - 0.01, vY + 0.07 * (1 - front)), (pt.y - vY) * 0.7);
   };
-  // the armhole: one plane from the top of the shoulder to her own armpit (cut by the arm's bones, the edge wandered from triangle to
-  // triangle and the strap was torn); under the armpit, where her side can be wider than that, whatever is arm
-  const sh = j("LeftArm"), el = j("LeftForeArm"), R = whole.getAttribute("aRest") ?? whole.getAttribute("position"), SI = whole.getAttribute("skinIndex"), SW = whole.getAttribute("skinWeight"), isArm = p.body.skeleton.bones.map((b) => /Arm|Hand/.test(b.name));
-  const crease: { x: number; y: number }[] = [];
-  for (let i = 0; i < R.count; i++) { let a = 0; for (let q = 0; q < 4; q++) if (isArm[SI.getComponent(i, q)]) a += SW.getComponent(i, q); if (a > 0.2 && a < 0.4 && R.getY(i) < sh[1] - 0.05) crease.push({ x: Math.abs(R.getX(i)), y: R.getY(i) }); }
-  crease.sort((a, b) => a.y - b.y); const low = crease.slice(0, Math.max(3, Math.ceil(crease.length * 0.2)));
-  const px = low.length ? low.reduce((t, q) => t + q.x, 0) / low.length : Math.abs(sh[0]), py = low.length ? low.reduce((t, q) => t + q.y, 0) / low.length : sh[1] - 0.1;
-  const tx = Math.abs(sh[0]) - 0.012, ty = sh[1] + 0.04, len = Math.hypot(px - tx, ty - py) || 1;
-  const armhole = (pt: THREE.Vector3, arm: number) => {
-    const plane = ((Math.abs(pt.x) - tx) * (ty - py) - (ty - pt.y) * (px - tx)) / len, k = Math.max(0, Math.min(1, (pt.y - py + 0.015) / 0.02));
-    // (a wide bust goes past that plane, and is part arm by its bones: in front, only what lies round the arm itself is cut)
-    const d = [0, 1, 2].map((q) => el[q] - sh[q]), v = [Math.abs(pt.x) - Math.abs(sh[0]), pt.y - sh[1], pt.z - sh[2]], ax = [Math.abs(el[0]) - Math.abs(sh[0]), d[1], d[2]];
-    const t = Math.max(0, Math.min(1, (v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2]) / (ax[0] ** 2 + ax[1] ** 2 + ax[2] ** 2))), round = 0.115 - Math.hypot(v[0] - ax[0] * t, v[1] - ax[1] * t, v[2] - ax[2] * t);
-    return Math.min((arm - 0.3) * 0.1 * (1 - k) + plane * k, round + Math.max(0, sh[2] + 0.05 - pt.z) * 3 + Math.max(0, Math.abs(pt.x) - tx - 0.045) * 3);   // (by its place, never by its bones: they wander, and the front edge was torn)
-  };
   return [{
     name: "tabard", edge: 30, offset: 0.016, lip: 0.005, relax: [3, 10],
     // it follows her own figure (31 Dec 2026: swept as a tube 5 to 17 cm wider than her clothes it had no waist, and she read as a block); what is under it is laid inside it
+    shape: { torso: { knots: [[0, 1, 1], [1, 1, 1]], hang: true } },
     fields: (pt, arm) => ({ neck: ring(pt), sleeve: (arm - 0.3) * 0.1, hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
   }];
 }
@@ -120,8 +106,9 @@ function scarfOn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buff
     return z;
   };
   // the two ends, out from under the loop at the throat: flat, laid on her front, falling straight past what is under them
+  // (the one on the badge side hangs by the middle: the badge starts 4.8 cm out, and the scarf covered a third of it)
   const y0 = Y[0] - 0.004 * k, front = Math.max(...[0, 1, NB - 1].map((b) => mid[b][2]));
-  for (const [side, len, out, up] of [[-1, 0.27, 0.05, 0], [1, 0.235, 0.036, 0.007]] as const) {
+  for (const [side, len, out, up] of [[-1, 0.27, 0.06, 0], [1, 0.235, 0.005, 0.007]] as const) {
     const Q = 22, W = 0.034 * k, C7 = [-1, -0.94, -0.5, 0, 0.5, 0.94, 1], grid: { p: number[]; skin: [number, number][] }[][] = [];
     for (let q = 0; q <= Q; q++) { const f = q / Q, cx = C[0] + side * (0.014 + (out - 0.014) * Math.min(1, f * 1.5)) * k; grid.push(C7.map((c, e) => {
       const x = cx + c * W * (0.8 + 0.2 * Math.min(1, f * 4)), y = y0 - len * k * f, z = Math.max(...[-0.01, 0, 0.01].map((dx) => outer(x + dx, y))), at = on([x, y, z > -1 ? z : front], 0);
@@ -168,7 +155,7 @@ function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot)
     const src = { geometry: whole, skeleton: p.body.skeleton } as unknown as THREE.SkinnedMesh;
     // (her neck and shoulders in smaller triangles first, so the V and the armholes are lines)
     const nk = p.meta.joints.neck ?? [0, 1.4, 0]; src.geometry = finer(T, whole, (x, y) => y > nk[1] - 0.2 && y < nk[1] + 0.06 && Math.abs(x) < 0.3);
-    built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p, whole));
+    built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p));
     CACHE.set(key, built as Built);
   }
   if (kind === "tabard") {

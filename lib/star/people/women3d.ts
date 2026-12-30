@@ -35,6 +35,7 @@ import { KIDS_FACE_LANDMARKS } from "./kidsLandmarks";
 import { allowedOwnHair } from "./allowedLooks";
 import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type NewWomanBody, type WomanLookResult } from "./women";
 import { NEW_WOMEN } from "./newWomenFaces";
+import { heavierFigure } from "./womenFigure";
 import { joinBody } from "./womenJoin";
 import { growHair, hairLength } from "../style3d/toon/hairGrow";
 import { markOwnHair, markOwnHairAgain, wearOwnHair, womanHairWeeks } from "./womenHair";
@@ -91,6 +92,7 @@ export function loadWoman3d(loader: Loader, body: OwnBody): Promise<GLTF> {
     const base = NEW_WOMEN[body]?.body;
     // (a new woman: her head and hair, joined to the body they were made for)
     g = base ? Promise.all([loadGltfCached<GLTF>(loader, url), loadGltfCached<GLTF>(loader, WOMAN_FILES[base]), import("three")]).then(([h, b, T]) => joinBody(T, h, b)) : loadGltfCached<GLTF>(loader, url);
+    if ((base ?? body) === "w2") g = Promise.all([g, import("three")]).then(([one, T]) => heavierFigure(T, one));   // (w2, w12, w13, w17: womenFigure.ts)
     g.catch(() => files.delete(url));
     files.set(url, g);
   }

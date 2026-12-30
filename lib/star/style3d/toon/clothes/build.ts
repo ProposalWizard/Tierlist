@@ -76,7 +76,7 @@ export interface GarmentSpec {
     shoe?: boolean | "flat";
     /** torso: the body's smoothed size times k at each height t (0 = hem line, 1 = armpits): [t, across, front-back];
      *  boxy 0..1 = held at the chest's size below it; pad = a structured shoulder (metres out and up) */
-    torso?: { knots: [number, number, number][]; boxy?: number; pad?: number; hem?: number; hold?: boolean };
+    torso?: { knots: [number, number, number][]; boxy?: number; pad?: number; hem?: number; hold?: boolean; /** it hangs: follows her down to her widest, then falls nearly straight to the hem (a tabard), never in between the legs */ hang?: boolean };
   };
 }
 
@@ -350,6 +350,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     }
     o.skin = { P, idx };
     o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs, gm.edge);
+    if (gm.name === "trousers") o.ankles();   // (once more: pushed off the skin along its own slope, the edge was uneven again)
     if (gm.tie) o.addTie(gm.tie);
     const geo = o.geometry(T, false);
     stats[`${gm.name}Tris`] = geo.index!.count / 3;
@@ -440,6 +441,9 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
     const a = Math.max(lerpBin(ea, y), box * ea[cb]) * kx, f = Math.max(lerpBin(ef, y), box * ef[cb]) * kz, bk = Math.max(lerpBin(eb, y), box * eb[cb]) * kz;
     return { a, f, bk, cz: lerpBin(czS, y) };
   };
+  // (a piece that hangs: its widest slice each way below the armpits, and how far down it is)
+  const wide = (arr: Float64Array, s = 0) => { let y = hemLine, m = 0; for (let b = 0; b < chestBin - 2; b++) { const at = S.y0 + ((b + 0.5) / BIN) * (S.y1 - S.y0); if (at > hemLine && at < S.armpit - 0.1 && arr[b] + s * czS[b] > m) { m = arr[b] + s * czS[b]; y = at; } } return { y, m }; };
+  const hang = sh.torso?.hang ? [wide(ea), wide(ef, 1), wide(eb, -1)] : null;
   for (let i = 0; i < o.n; i++) {
     p.x = o.rest[i * 3]; p.y = o.rest[i * 3 + 1]; p.z = o.rest[i * 3 + 2];
     let aL = 0, aR = 0, lL = 0, lR = 0;
@@ -458,6 +462,10 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
       // an outer garment never goes inside the body's own surface (what is under it must stay under it)
       if (sh.torso.hold && kk < 1) torsoT = base;
       wt = 1 - ss(S.armpit - 0.02, S.armpit + 0.07, p.y);
+      if (hang) {
+        const fall = (k: number, own: number) => Math.max(own, p.y < hang[k].y ? hang[k].m * (1 - 0.45 * (hang[k].y - p.y)) - [0, 1, -1][k] * sl.cz : own), A = fall(0, sl.a), Z = dz > 0 ? fall(1, sl.f) : fall(2, sl.bk), q = 1 / (Math.hypot(dx / A, dz / Z) || 1), from = Math.max(hang[0].y, hang[dz > 0 ? 1 : 2].y);
+        torsoT = q > 1 ? [dx * q, base[1], sl.cz + dz * q] : base; wt = 1 - ss(from - 0.05, from + 0.01, p.y);
+      }
     }
     if (legLine && Math.max(lL, lR) > 0.5) {
       const A = lL >= lR ? legL : legR, ki = A === legL ? 0 : 1;
@@ -634,6 +642,44 @@ class Out {
       }
     }
   }
+  /** A trouser leg's end is one level ring (it was cut across her file's own triangles and came out in steps of up to 12 mm); the cloth just above it goes with it. */
+  ankles(ring?: [number, number][]) {
+    for (const side of [1, -1]) {
+      const at = new Set<number>(), all = ring ? ring.flat() : Array.from({ length: this.n }, (_, i) => i); for (const v of all) if (Math.abs(this.band[v * 4 + 3]) < (ring ? 0.025 : 0.004) && this.pos[v * 3 + 1] < 0.3 && this.pos[v * 3 + 1] > 0.04 && Math.sign(this.pos[v * 3]) === side) at.add(v);
+      if (at.size < 8) continue;
+      let y = 0; at.forEach((v) => { y += this.pos[v * 3 + 1] / at.size; });
+      const R = Array.from(at, (v) => [this.pos[v * 3], this.pos[v * 3 + 1], this.pos[v * 3 + 2]]);
+      for (let i = 0; i < this.n; i++) {
+        if (Math.sign(this.pos[i * 3]) !== side || this.pos[i * 3 + 1] > y + 0.08) continue;
+        if (at.has(i)) { this.pos[i * 3 + 1] = y; if (ring) this.band[i * 4 + 3] = 0; continue; }
+        let d = 9, by = y; for (const q of R) { const e = Math.hypot(q[0] - this.pos[i * 3], q[2] - this.pos[i * 3 + 2]); if (e < d) { d = e; by = q[1]; } }
+        this.pos[i * 3 + 1] = Math.max(y + 0.001, this.pos[i * 3 + 1] + (y - by) * (1 - ss(0.01, 0.06, Math.abs(this.pos[i * 3 + 1] - by))));
+      }
+      if (!ring) continue;
+      // (and it is round: the leg's last 8 cm run from its own soft outline up there to one at the hem; a spur stood out on her inner ankle)
+      const line = (from: number, to: number) => {
+        const Q: number[][] = []; for (let i = 0; i < this.n; i++) if (Math.sign(this.pos[i * 3]) === side && this.pos[i * 3 + 1] >= from && this.pos[i * 3 + 1] <= to) Q.push([this.pos[i * 3], this.pos[i * 3 + 2]]);
+        if (Q.length < 8) return null; const lo = [0, 1].map((k) => Math.min(...Q.map((q) => q[k]))), hi = [0, 1].map((k) => Math.max(...Q.map((q) => q[k]))), c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], N = 24, r = new Array<number>(N).fill(0), m = new Array<number>(N).fill(0);
+        for (const q of Q) { const b = Math.floor(((Math.atan2(q[0] - c[0], q[1] - c[1]) + Math.PI) / (2 * Math.PI)) * N) % N; r[b] += Math.hypot(q[0] - c[0], q[1] - c[1]); m[b]++; }
+        const known = r.map((v, b) => (m[b] ? v / m[b] : 0)), some = known.filter((v) => v), mean = some.reduce((t, v) => t + v, 0) / some.length, co = [1, 2].map((h) => { let A = 0, B = 0; known.forEach((v, b) => { const t = ((b + 0.5) / N) * 2 * Math.PI, d = (v || mean) - mean; A += d * Math.cos(h * t); B += d * Math.sin(h * t); }); return [(A * 2) / N, (B * 2) / N]; });
+        return { c, r: (x: number, z: number) => { const t = Math.atan2(x - c[0], z - c[1]) + Math.PI; return mean + co.reduce((v, [A, B], h) => v + A * Math.cos((h + 1) * t) + B * Math.sin((h + 1) * t), 0); } };
+      };
+      // (and it hangs from the shin: part of the hem moved with the foot, and was pulled out in a spur as she stood)
+      const m = new Map<number, number>(); for (let i = 0; i < this.n; i++) if (Math.sign(this.pos[i * 3]) === side && this.pos[i * 3 + 1] > y + 0.08 && this.pos[i * 3 + 1] < y + 0.16) for (let q = 0; q < 4; q++) m.set(this.si[i * 4 + q], (m.get(this.si[i * 4 + q]) ?? 0) + this.sw[i * 4 + q]);
+      const shin = Array.from(m).sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (shin !== undefined) for (let i = 0; i < this.n; i++) {
+        const k = 1 - ss(0.07, 0.13, this.pos[i * 3 + 1] - y); if (Math.sign(this.pos[i * 3]) !== side || k <= 0) continue;
+        const w = new Map<number, number>([[shin, k]]); for (let q = 0; q < 4; q++) { const v = this.sw[i * 4 + q] * (1 - k); if (v) w.set(this.si[i * 4 + q], (w.get(this.si[i * 4 + q]) ?? 0) + v); }
+        const best = Array.from(w).sort((a, b) => b[1] - a[1]).slice(0, 4), S = best.reduce((t, [, v]) => t + v, 0) || 1; for (let q = 0; q < 4; q++) { this.si[i * 4 + q] = best[q]?.[0] ?? 0; this.sw[i * 4 + q] = (best[q]?.[1] ?? 0) / S; }
+      }
+      const low = line(y - 0.001, y + 0.012), high = line(y + 0.07, y + 0.11); if (!low || !high) continue;
+      for (let i = 0; i < this.n; i++) {
+        const u = (this.pos[i * 3 + 1] - y) / 0.09; if (Math.sign(this.pos[i * 3]) !== side || u < -0.01 || u > 1) continue;
+        const x = this.pos[i * 3], z = this.pos[i * 3 + 2], c = [0, 1].map((k) => low.c[k] + (high.c[k] - low.c[k]) * u), a = [x - c[0], z - c[1]], own = Math.hypot(a[0], a[1]) || 1, want = low.r(low.c[0] + a[0], low.c[1] + a[1]) * (1 - u) + high.r(high.c[0] + a[0], high.c[1] + a[1]) * u, k = 1 - ss(0.45, 1, u);
+        for (const q of [0, 1]) this.pos[i * 3 + q * 2] += (a[q] / own) * (want - own) * k;
+      }
+    }
+  }
   smoothNormals() {
     const acc = new Map<string, number[]>();
     for (let i = 0; i < this.n; i++) { const a = acc.get(this.wid[i]) ?? [0, 0, 0]; a[0] += this.nor[i * 3]; a[1] += this.nor[i * 3 + 1]; a[2] += this.nor[i * 3 + 2]; acc.set(this.wid[i], a); }
@@ -667,7 +713,7 @@ class Out {
       const was = new Map(Array.from(at, ([k, v]) => [k, v.slice()]));
       for (let it = 0; it < smooth; it++) { const nx = new Map<string, number[]>(); at.forEach((p0, k) => { const nb = Array.from(ad.get(k)!); if (nb.length !== 2) { nx.set(k, smooth > 10 && nb.length > 2 ? p0.map((v, q) => v * 0.5 + nb.reduce((t, n) => t + at.get(n)![q], 0) * (0.5 / nb.length)) : p0); return; } const A = at.get(nb[0])!, B = at.get(nb[1])!; nx.set(k, p0.map((v, q) => v * 0.5 + (A[q] + B[q]) * 0.25)); }); nx.forEach((v, k) => at.set(k, v)); }
       for (let i = 0; i < n0; i++) { const q = at.get(this.wid[i]); if (!q) continue; const w = was.get(this.wid[i])!; if (Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) < (smooth > 10 ? 0.05 : 0.02)) for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += q[k] - w[k]; } }
-    this.cuffs(ring);
+    this.cuffs(ring); this.ankles(ring);
     const neckEdge = ring.filter(([a, b]) => Math.abs(this.band[a * 4]) < 0.004 && Math.abs(this.band[b * 4]) < 0.004);
     // A TRIM IS AS WIDE AS IT SAYS (30 Dec 2026): how far each point is from the finished edge, measured, not taken from the formula the edge
     // was cut with (the edge has been smoothed since, and the formula runs unevenly over a shoulder or a bust: ragged white bands)
