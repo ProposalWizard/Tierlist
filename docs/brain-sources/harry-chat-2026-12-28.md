@@ -26,3 +26,8 @@ Page answers unless marked. His words are in quotes.
 - 30 Dec, E2: "come back to main menu look once weve changed some things about the game with the story mode as well. bits at the bottom shouldnt take up 2 lines. mock up some new designs". E3: "Keep it".
 - 30 Dec, E4: "Update to new settings that we did in C".
 - 30 Dec, E5: "This dead 2d golden ball has to go, the whole hall of fame could look way better - need options".
+- 30 Dec, E6: "make it look better, more like the actual game looks." E7: "Keep it".
+- 30 Dec, E8: "there has to be a fix on our side and the game can't look trash as soon as 3d is off. it's a good warning but it will put people off playing."
+- 30 Dec, F1: "give me all 211 flags and i can confirm which ones need to be kept flagged".
+- 30 Dec, F2: "i'd prefer a screen where you can actually see your model with changes as you".
+- 30 Dec, chat: "the whole of F needs completely revamping to match the flow and look of the opening we picked, right now this dead ai slop green fest is horrible, give us options (the picture tile screens was good.)"

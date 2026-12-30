@@ -45,6 +45,7 @@ import {
 import { people3dLook } from "./look3d";
 import { managerLook3d } from "./managerFace";
 import { wearMould } from "./style3d/toon/mould";
+import { gentleRenderer } from "./three3d/gentleContext";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "./three3d/quality";
 import { rememberGpu } from "./three3d/perf";
 import { withMeshopt } from "./three3d/meshopt";
@@ -288,7 +289,7 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
   const pixelCap = tier === "high" && !FAST ? 2 : prof.maxPixelRatio;
 
   // ── Renderer ──
-  const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+  const renderer = gentleRenderer(T, { antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
   renderer.setPixelRatio(Math.min(pixelCap, window.devicePixelRatio || 1));
   renderer.outputColorSpace = T.SRGBColorSpace;
