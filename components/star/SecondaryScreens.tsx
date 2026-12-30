@@ -262,7 +262,7 @@ export function ReputationScreen({ career, onBack }: { career: CareerState; onBa
 // ---------- CONTRACT RENEWAL (higher-or-lower) ----------
 export function ContractRenewal({ career, offerReason, onComplete }: {
   career: CareerState;
-  offerReason?: "form" | "star";
+  offerReason?: "form" | "star" | "league";
   onComplete: (newContract: CareerState["contract"] | null) => void;
 }) {
   const [phase, setPhase] = useState<"intro" | "playing">("intro");
@@ -395,7 +395,7 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
         {phase === "intro" && willing && (
           <div className="kit-card p-4" data-renewal-offer={first}>
             {(offerReason || runOut) && (
-              <div className="mb-3 text-center text-[15px] font-black text-emerald-300">{offerReason === "form" ? "You're flying" : offerReason === "star" ? "You've got better" : "Your contract has run out"}</div>
+              <div className="mb-3 text-center text-[15px] font-black text-emerald-300">{offerReason === "form" ? "You're flying" : offerReason === "star" ? "You've got better" : offerReason === "league" ? "Your pay is behind this league" : "Your contract has run out"}</div>
             )}
             <div className="kit-row grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl px-2 py-4 text-center">
               <div>

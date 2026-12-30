@@ -773,7 +773,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [matchLeft, setMatchLeft] = useState<boolean | null>(null);
   const pushNews = useCallback((...n: News[]) => { if (n.length) setNewsQueue(q => [...q, ...n]); }, []);
   const [currentDilemma, setCurrentDilemma] = useState<Dilemma | null>(null);
-  const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | null>(null);
+  const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | "league" | null>(null);
   /** Set right before jumping to "investments" from the Ownership hub, so a
    *  club card can open straight into that club's boardroom instead of
    *  making the player re-navigate through tabs they just came from. Reset
