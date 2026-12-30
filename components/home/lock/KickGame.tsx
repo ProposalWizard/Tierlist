@@ -17,7 +17,9 @@ import "@/components/star/ui/flat.css";
  * ONE PENALTY ON THE REAL MATCH, for the closed beta page (Kick.tsx). The one
  * engine, mounted the approved way (EnginePlay) at the real match's own size;
  * nothing about the ball, the keeper or the result is decided here, and nothing
- * is saved. The match itself serves the next one after a miss; the card over it
+ * is saved. Always the 3D match, at night (Harry, 29 Dec 2026: "one kick has to be
+ * up to date though"), whatever the phone's own setting; 2D if it cannot draw 3D.
+ * The match itself serves the next one after a miss; the card over it
  * says what happened and waits for "Go again". A goal goes back to the page.
  */
 const SETTINGS: PlaySettings = { ...DEFAULT_PLAY_SETTINGS, power: 80, technique: 85, weather: "clear", realKeeper: false, keeperStrength: 35, pressure: "off" };
@@ -53,7 +55,7 @@ export default function KickGame({ onEnd }: { onEnd: (goal: boolean, tries: numb
   return createPortal(
     <div className={`kk-game star-root ${pitchFont.variable}`} role="dialog" aria-modal aria-label="Take one kick">
       <ModeFrame activity="one-kick" place="ground" title={goal ? "Goal!" : tries ? "Go again" : "One kick"} sub="Score, then join the queue" canStop onStop={() => onEnd(false, tries)} engine>
-        <Match3DLayer><EnginePlay bare inGame seed={seed} settings={SETTINGS} openOn={openOn} onChanceResolved={onResolved} /></Match3DLayer>
+        <Match3DLayer always wide tod="night"><EnginePlay bare inGame seed={seed} settings={SETTINGS} openOn={openOn} onChanceResolved={onResolved} /></Match3DLayer>
       </ModeFrame>
       {miss && (
         <div className="kk-miss" role="alertdialog" aria-labelledby="kk-miss">

@@ -95,12 +95,12 @@
 },
 "clip": null,
 "reply": {
-"state": "Set: The trailer and One kick",
-"text": "The trailer is now the Coming soon page, and One kick is the Closed beta page. The live site is still open to everyone, so nobody sees them yet. You can swap them any time on the Launch admin page.\nOne kick up to date: it runs the real match, not a copy, so it changes whenever the match changes.\nThe trailer: only real moments from the game, no words over faces.\nAll four were refined after you answered, so please look again."
+"state": "Being finished",
+"text": "One kick was opening in the old top-down 2D view, because a match starts in 2D unless a player turns 3D on. It now always opens in 3D. If a phone cannot draw 3D, it still shows the 2D match.\nOn a computer the kick now fills the window.\nThe trailer's four moments (walk out, score, lift the cup, win the award) were recorded again on 30 Dec. The trailer is a recording, so it needs filming again after a big change to the look. One kick does not: it is the real match.\nThe live site is still open to everyone, so players see neither page yet."
 },
-"again": "2026-12-29T20:15:00.000Z",
+"again": null,
 "choices": {
-"ask": "Which one should show in Coming soon, and which in Closed beta?",
+"ask": "The four pages. The trailer is set for Coming soon, One kick for Closed beta",
 "list": [
 {
 "name": "The tunnel",
@@ -139,20 +139,74 @@
 },
 {
 "name": "One kick",
-"line": "Take one real penalty in the real game. Score and the goal gets the whole screen; miss and you go again. Then join the queue.",
+"line": "Take one real penalty in the new 3D match. Score and the goal gets the whole screen; miss and you go again. Then join the queue.",
 "pics": [
 "choices/A1/kick-phone.jpg",
-"choices/A1/kick-goal.jpg",
-"choices/A1/kick-miss.jpg",
+"choices/A1/kick-run.jpg",
+"choices/A1/kick-strike.jpg",
 "choices/A1/kick-soon.jpg",
 "choices/A1/kick-in.jpg"
 ],
-"clip": "choices/A1/kick.mp4",
-"pc": "choices/A1/kick-pc.jpg"
+"clip": null,
+"pc": "choices/A1/kick-play-pc.jpg"
 }
 ],
-"note": "From your note: The trailer in Coming soon, One kick in Closed beta. You set each with one tap on the Launch admin page, and today's page stays until you do. Each page has its own link. Queue numbers in the pictures are examples."
+"note": "You can swap them with one tap on the Launch admin page. Queue numbers in the pictures are examples."
 },
+"rounds": [
+{
+"at": "2026-12-28T10:22:38Z",
+"from": "comment",
+"pick": "",
+"said": "yes for now golden ball is closed and in closed beta - as we will be starting our social media push and going back to a basic v1 of the game publicly (actually maybe the game will be public on older models - then get taken down and be re put up as closed beta coming soon, then closed beta, then open beta",
+"did": [
+{
+"ok": 1,
+"t": "Your launch order is written into this card's plan."
+},
+{
+"ok": 2,
+"t": "Which older version goes public first is still open. The live site has not been touched."
+}
+]
+},
+{
+"at": "2026-12-28T12:00:00Z",
+"from": "chat",
+"pick": "",
+"said": "hmmm all in A1 are good with some refining",
+"did": [
+{
+"ok": 1,
+"t": "All four pages were refined on 28 Dec: one title and button style, a full-screen gate, a stamped letter, a goal moment and a Go again on One kick."
+}
+]
+},
+{
+"at": "2026-12-29T20:06:34.108Z",
+"from": "note",
+"pick": "The trailer",
+"said": "the trailer and one kick have huge potential, one kick has to be up to date though",
+"did": [
+{
+"ok": 1,
+"t": "29 Dec: The trailer became the Coming soon page and One kick the Closed beta page."
+},
+{
+"ok": 1,
+"t": "30 Dec: The trailer was filmed again with today's players. The new film is below."
+},
+{
+"ok": 1,
+"t": "30 Dec: One kick was still showing the old 2D match. It is now the new 3D match, with the new strike screen. Pictures are below."
+},
+{
+"ok": 0,
+"t": "The new One kick film is still being made, so there are only pictures for now."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -187,6 +241,20 @@
 "text": "Road to the Golden Ball is the name."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T10:22:48.586Z",
+"from": "note",
+"pick": "Yes, close it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Closed. Road to the Golden Ball is the name."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -224,6 +292,20 @@
 "text": "Added to the later list: check it all again when it is an app."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T10:23:06.071Z",
+"from": "note",
+"pick": "Yes, check it in the app",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Added to the later list: check it all when it is an app."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -262,6 +344,32 @@
 "text": "The picture stays as it is. It now has its own sound."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T10:23:18Z",
+"from": "comment",
+"pick": "",
+"said": "make this a video",
+"did": [
+{
+"ok": 1,
+"t": "It is a video now, further down this card."
+}
+]
+},
+{
+"at": "2026-12-28T11:58:04.484Z",
+"from": "note",
+"pick": "Yes, keep it as it is",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "The picture stays. It also has its own sound now."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -311,6 +419,32 @@
 "text": "Both trophy openings are new, in the same style as the first one, with their own sound. Trophy lift: you raise the cup with your back to us. Trophy roar: you hold the Golden Ball up against the sunset."
 },
 "again": "2026-12-28T14:20:00.000Z",
+"rounds": [
+{
+"at": "2026-12-28T11:58:23Z",
+"from": "comment",
+"pick": "",
+"said": "needs massive improvements to match the quality of the first",
+"did": [
+{
+"ok": 1,
+"t": "Both trophy openings were made again from scratch, in the first one's style, with their own sound."
+}
+]
+},
+{
+"at": "2026-12-29T20:07:18.810Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -359,6 +493,32 @@
 "text": "The opening now has its own sound that follows the picture. On a first visit to the website, browsers block sound until the first tap, so it plays from the tap."
 },
 "again": "2026-12-28T14:20:00.000Z",
+"rounds": [
+{
+"at": "2026-12-28T11:58:43Z",
+"from": "comment",
+"pick": "",
+"said": "no sound in the opening",
+"did": [
+{
+"ok": 1,
+"t": "The opening has its own sound now. On a first visit to the website it plays from the first tap, because browsers block it before that."
+}
+]
+},
+{
+"at": "2026-12-29T20:07:37.759Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -399,6 +559,20 @@
 },
 "clip": "clips/B4.mp4",
 "clipNote": "On a computer it says Click to start, not Tap",
+"rounds": [
+{
+"at": "2026-12-28T11:58:57.194Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -440,6 +614,20 @@
 },
 "clip": "clips/B5.mp4",
 "clipNote": "Pick another save: menu stays, then the golden ball loads it",
+"rounds": [
+{
+"at": "2026-12-28T11:59:03.670Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p01"
 },
 {
@@ -486,6 +674,36 @@
 "text": "You pressed Change it, but when you did, this card still had the old film. The film below is new: Under the lights, in the real game.\nIf it is still wrong, write what in the note: a different tune, or this one but calmer, faster or bigger.\nMusic is off until a player turns it on in Settings. Should it be on for everybody?"
 },
 "again": "2026-12-29T20:15:00.000Z",
+"rounds": [
+{
+"at": "2026-12-28T11:59:26Z",
+"from": "comment",
+"pick": "",
+"said": "we need to work on more custom music",
+"did": [
+{
+"ok": 1,
+"t": "One new tune was written, Under the lights, and it is in the game."
+},
+{
+"ok": 0,
+"t": "More tunes after this one: not started."
+}
+]
+},
+{
+"at": "2026-12-29T20:08:08.351Z",
+"from": "note",
+"pick": "Change it",
+"said": "",
+"did": [
+{
+"ok": 2,
+"t": "Nothing changed yet. Tell me what is wrong: a different tune, or this one calmer, faster or bigger?"
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -532,6 +750,36 @@
 "text": "On the website, Play now is the big gold button and needs no account. Sign in with Google is the small button under it, for people who want it.\nAfter a first win, a first season or Today's goal, one card offers sign-in, at most once a session and always with Later.\nWhy sign in: the career is saved and works on any device, 2 energy cans, the Knowitball XP earned so far moves over, and 150 XP a day.\nYou said yes to the 150 XP a day. It starts for every signed-in player when this goes live.\nThe sign-in in the film is a pretend one."
 },
 "again": "2026-12-29T20:20:00.000Z",
+"rounds": [
+{
+"at": "2026-12-28T13:56:26Z",
+"from": "comment",
+"pick": "Play first",
+"said": "yeah that's okay we can give the option without forcing it - and give incentives once in game to sign in (daily login/ progress/saves on cloud/ knowitball xp for wider knowitball stuff etc)",
+"did": [
+{
+"ok": 1,
+"t": "Play now needs no account. Signing in is the small button under it."
+},
+{
+"ok": 1,
+"t": "Reasons to sign in: the career is saved on any device, 2 energy cans, your Knowitball XP moves over, and 150 XP a day."
+}
+]
+},
+{
+"at": "2026-12-29T20:08:47.713Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "so no play without signing in option on web?",
+"did": [
+{
+"ok": 1,
+"t": "Yes, there is. People can play on the website without signing in, and it is the big button."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -579,6 +827,20 @@
 "text": "The Save your career card is now gold like the sign-in screen, with one line and one button."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-29T20:08:58.164Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept. The card also matches the gold sign-in screen now."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -617,6 +879,20 @@
 "text": "Parked. Later: a lot of custom ones, and versions for the app too."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T10:25:23.322Z",
+"from": "note",
+"pick": "Yes, park them",
+"said": "park them and we will make a tonne of custom ones at some point - they also need to come in app form",
+"did": [
+{
+"ok": 1,
+"t": "Parked, with your custom ones and app versions on the later list."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -701,6 +977,40 @@
 ],
 "note": "My pick is Your ground: it matches the careers page you chose, so the two feel like one game. All three have the same buttons, and every setting is kept. Test switches move to a Team tools page only we see. Delete my account is drawn, not built. The game keeps today's Settings until you pick."
 },
+"rounds": [
+{
+"at": "2026-12-28T14:00:00Z",
+"from": "note",
+"pick": "Keep it",
+"said": "only thing is test career shouldn't even show for others",
+"did": [
+{
+"ok": 1,
+"t": "In the new Settings, test switches sit on a team page players never see."
+},
+{
+"ok": 0,
+"t": "Not in the game yet: it comes in with the look you pick."
+}
+]
+},
+{
+"at": "2026-12-29T20:09:57.575Z",
+"from": "note",
+"pick": "Change it",
+"said": "Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul anyway)",
+"did": [
+{
+"ok": 1,
+"t": "Made again: one screen with 9 things to tap instead of 37 rows, with Account and saves first."
+},
+{
+"ok": 2,
+"t": "It is on a test page only. Pick one of the three looks below and it goes in the game."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -790,6 +1100,40 @@
 ],
 "note": "I'd keep Choose your career: nobody has to guess what the screen is for."
 },
+"rounds": [
+{
+"at": "2026-12-28T14:06:00Z",
+"from": "chat",
+"pick": "",
+"said": "in general D is confusing and looks bad - think it needs a big revamp",
+"did": [
+{
+"ok": 1,
+"t": "One new saves screen replaced the old panel and its warning bars."
+}
+]
+},
+{
+"at": "2026-12-29T20:17:28.601Z",
+"from": "note",
+"pick": "Your grounds",
+"said": "your grounds but change the name and make it so it's your 3d character at that time in the save",
+"did": [
+{
+"ok": 1,
+"t": "Every save shows your own 3D player as he is in that save."
+},
+{
+"ok": 1,
+"t": "The name changed to Choose your career. Pick another below if you like."
+},
+{
+"ok": 0,
+"t": "Not tried on a real phone yet."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -837,6 +1181,20 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T14:06:34.382Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept. Players see the new screen on D1."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -883,6 +1241,20 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T14:06:58.993Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept. Players see the new screen on D1."
+}
+]
+}
+],
 "pack": "p02"
 },
 {
@@ -929,6 +1301,24 @@
 "text": "You said Keep it. When there are two versions of a career, the one you do not choose is kept as a backup. Today that is only on your device. Keeping it online too needs the new table on card D8."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T14:07:17.096Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept on the device."
+},
+{
+"ok": 2,
+"t": "Keeping it online too needs the table on D8."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -975,6 +1365,20 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-28T14:07:31.156Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept. Players see the new screen on D1."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1021,6 +1425,20 @@
 "text": "Your game is kept in two places: on this phone, and online if you are signed in. That is all saving is.\nThe problem was: you can have three careers. If you had played without signing in, that one career could show up in all three places, so an empty save looked taken.\nNow it only shows up once. You will never see any of this. On the new screen you just see your careers, each with a small line that says Saved.\nNothing to decide here: press Keep it."
 },
 "again": "2026-12-29T20:45:00.000Z",
+"rounds": [
+{
+"at": "2026-12-29T20:18:19.880Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "don't get this one or the whole saving issue in general",
+"did": [
+{
+"ok": 1,
+"t": "Explained in plain words below. There is nothing to decide."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1069,6 +1487,7 @@
 "text": "I could not find an answer from you here, so please press one again.\nIn plain words: if a career is broken and will not open, the game used to say Empty, and you could start a new one on top of it. Now it says the career will not open, and keeps a copy.\nPlayers will almost never see this. I suggest Keep it."
 },
 "again": "2026-12-29T20:50:00.000Z",
+"rounds": [],
 "pack": "p03"
 },
 {
@@ -1116,6 +1535,24 @@
 "text": "You said Keep it. A deleted career can be brought back, but today only on the phone or computer that deleted it.\nTo bring it back on any device, one new table has to be added to the live database. It keeps the last 5 copies of each save for 30 days. It does not change anyone's career, and it can be undone.\nCard D4 needs the same table."
 },
 "again": null,
+"rounds": [
+{
+"at": "2026-12-29T20:18:52.091Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+},
+{
+"ok": 2,
+"t": "Bringing a career back on any device needs one new table in the live database. Say yes in the note and I will add it."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1162,6 +1599,7 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
+"rounds": [],
 "pack": "p03"
 },
 {
@@ -1209,6 +1647,7 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
+"rounds": [],
 "pack": "p03"
 },
 {
@@ -1247,6 +1686,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p03"
 },
 {
@@ -1287,6 +1727,7 @@
 "seen": false
 },
 "clip": null,
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1378,6 +1819,24 @@
 ],
 "note": "I'd pick You: it is your shirt, your club and your skin tone and hair, so nobody else's menu looks like yours. The game still has today's menu; the one you pick goes in next. Pictures only so far, no sound. Try all three with your own save on the Main menu choices test page."
 },
+"rounds": [
+{
+"at": "2026-12-28T10:30:00Z",
+"from": "chat",
+"pick": "",
+"said": "the homescreen sucks rn - I like the idea of a changing homescreen per career but it has to look amazing",
+"did": [
+{
+"ok": 1,
+"t": "Three new menus that change with the career. Films below."
+},
+{
+"ok": 2,
+"t": "They are on a test page. Pick one and it goes in the game."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -1416,6 +1875,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1459,6 +1919,7 @@
 },
 "clip": "clips/E3.mp4",
 "clipNote": "Three saves full: tap Replace, then Sure?, and a new career starts",
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1506,6 +1967,7 @@
 "text": "Players no longer see the team's test switches in the new Settings. They move to a Team tools page that only we see. Pick the look on card C4."
 },
 "again": null,
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1547,6 +2009,7 @@
 },
 "clip": "clips/E5.mp4",
 "clipNote": "Hall of Fame with nobody in it yet: one golden display",
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1587,6 +2050,7 @@
 },
 "clip": "clips/E6.mp4",
 "clipNote": "How to play: one page, four cards, one Got it button",
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1626,6 +2090,7 @@
 },
 "clip": "clips/E7.mp4",
 "clipNote": "Credits: a line each, then See every credit opens the list",
+"rounds": [],
 "pack": "p04"
 },
 {
@@ -1667,6 +2132,7 @@
 },
 "clip": "clips/E8.mp4",
 "clipNote": "The 3D line: How to fix opens the steps, cross hides it",
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1707,6 +2173,7 @@
 },
 "clip": "clips/F1.mp4",
 "clipNote": "Type a hate name: red line, Continue goes grey. Real name: fine",
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1747,6 +2214,7 @@
 },
 "clip": "clips/F2.mp4",
 "clipNote": "Tap a head: six real 3D heads. What you tap you get",
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1788,6 +2256,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1828,6 +2297,7 @@
 },
 "clip": "clips/F4.mp4",
 "clipNote": "The counter reads Step 1 of 2, then Step 2 of 2",
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1868,6 +2338,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1908,6 +2379,7 @@
 },
 "clip": "clips/F6.mp4",
 "clipNote": "It says what comes next, then Start your trial opens drill one",
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -1979,6 +2451,7 @@
 ],
 "note": "I'd keep the real ones: all 15 match. Ten of these were missing and showed as broken pictures."
 },
+"rounds": [],
 "pack": "p05"
 },
 {
@@ -2021,6 +2494,7 @@
 },
 "clip": "clips/G1.mp4",
 "clipNote": "Main menu leaves the trial, Continue lands on the same drill",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2063,6 +2537,7 @@
 },
 "clip": "clips/G2.mp4",
 "clipNote": "Aim round the wall, strike the ball, goal",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2095,6 +2570,7 @@
 "built": null,
 "clip": "clips/G3.mp4",
 "clipNote": "Drill over, next drill's name, 3-2-1, straight on. No score",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2138,6 +2614,7 @@
 },
 "clip": "clips/G4.mp4",
 "clipNote": "Drill one is the cones: drag back, strike, through the gate",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2181,6 +2658,7 @@
 },
 "clip": "clips/G5.mp4",
 "clipNote": "The match's own dribble: flick the stick to knock it past him",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2223,6 +2701,7 @@
 },
 "clip": "clips/G6.mp4",
 "clipNote": "Tap the free man before the bar runs out: Right man",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2263,6 +2742,7 @@
 },
 "clip": "clips/G7.mp4",
 "clipNote": "Score the last penalty: the scout says He saw that winner",
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2302,6 +2782,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p06"
 },
 {
@@ -2343,6 +2824,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2385,6 +2867,7 @@
 "seen": false
 },
 "clip": null,
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2425,6 +2908,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2472,6 +2956,7 @@
 },
 "clip": "clips/G12.mp4",
 "clipNote": "Tap: he mentions the winning penalty, then your first touch",
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2501,6 +2986,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2543,6 +3029,7 @@
 },
 "clip": "clips/G14.mp4",
 "clipNote": "The same scout on both screens, then You have an offer from",
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2584,6 +3071,7 @@
 },
 "clip": "clips/H1.mp4",
 "clipNote": "His last lines, then the offer: £35, everyone starts on this",
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2626,6 +3114,7 @@
 },
 "clip": "clips/H2.mp4",
 "clipNote": "Clubs show mixed interest. Above £10,000 each press adds £500",
+"rounds": [],
 "pack": "p07"
 },
 {
@@ -2657,6 +3146,7 @@
 "built": null,
 "clip": "clips/H5.mp4",
 "clipNote": "Tap to sign: the pen writes, a handshake, Welcome to your club",
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2695,6 +3185,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2736,6 +3227,7 @@
 },
 "clip": "clips/I1.mp4",
 "clipNote": "Signed: Breaking News shows your own player, the Home one",
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2776,6 +3268,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2819,6 +3312,7 @@
 },
 "clip": "clips/I3.mp4",
 "clipNote": "The team-mate stands behind the card and offers his old boots",
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2853,6 +3347,7 @@
 "built": null,
 "clip": "clips/I4.mp4",
 "clipNote": "Boots, then two pointers: your energy, then only Play",
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2888,6 +3383,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2928,6 +3424,7 @@
 },
 "clip": "clips/I6.mp4",
 "clipNote": "League, tap ?: the top five reach the Champions League",
+"rounds": [],
 "pack": "p08"
 },
 {
@@ -2969,6 +3466,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3010,6 +3508,7 @@
 },
 "clip": "clips/J2.mp4",
 "clipNote": "Tap him: he celebrates. Tap again: a new one. Swipe: the Shop",
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3050,6 +3549,7 @@
 },
 "clip": "clips/J3.mp4",
 "clipNote": "In the Shop, swipe the big picture: the can changes both ways",
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3091,6 +3591,7 @@
 },
 "clip": "clips/J4.mp4",
 "clipNote": "Bottom bar: Training 2 and Phone 3 stay on every screen",
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3131,6 +3632,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3175,6 +3677,7 @@
 },
 "clip": "clips/J6.mp4",
 "clipNote": "One pop-up at a time: the sacking first, then your new star",
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3208,6 +3711,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3247,6 +3751,7 @@
 },
 "clip": "clips/K2.mp4",
 "clipNote": "The results only say Next: the draw. The draw shows who",
+"rounds": [],
 "pack": "p09"
 },
 {
@@ -3289,6 +3794,7 @@
 },
 "clip": "clips/K3.mp4",
 "clipNote": "End of Season: awards, then Golden Ball, then the transfer window",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3331,6 +3837,7 @@
 },
 "clip": "clips/K4.mp4",
 "clipNote": "Refresh in your farewell: back to the final whistle, not Home",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3363,6 +3870,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3405,6 +3913,7 @@
 },
 "clip": "clips/K6.mp4",
 "clipNote": "Flat phone: Shop and Sponsors open inside the phone, Back returns",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3448,6 +3957,7 @@
 },
 "clip": "clips/K7.mp4",
 "clipNote": "Season 1 over: your agent gives you the garden, free",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3489,6 +3999,7 @@
 },
 "clip": "clips/K8.mp4",
 "clipNote": "Shop, gear, Back: the same shelf and the same item",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3527,6 +4038,7 @@
 },
 "clip": "clips/K9.mp4",
 "clipNote": "Reputation, then Back: you are in Relationships again",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3567,6 +4079,7 @@
 },
 "clip": "clips/K10.mp4",
 "clipNote": "Leaving the trial goes through the game's own main menu",
+"rounds": [],
 "pack": "p10"
 },
 {
@@ -3596,6 +4109,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3636,6 +4150,7 @@
 },
 "clip": "clips/K15.mp4",
 "clipNote": "You are dropped: one clear card, then the youth team",
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3670,6 +4185,7 @@
 "built": null,
 "clip": "clips/K16.mp4",
 "clipNote": "Refresh in the Shop: the game opens again on Home",
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3713,6 +4229,7 @@
 },
 "clip": "clips/K17.mp4",
 "clipNote": "Refresh on Golden Ball night: you come back to the same night",
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3743,6 +4260,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3784,6 +4302,7 @@
 },
 "clip": "clips/K19.mp4",
 "clipNote": "Watch from the stands: result, cup scores, then the draw",
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3826,6 +4345,7 @@
 },
 "clip": "clips/K20.mp4",
 "clipNote": "In the talks: Settings, Back, and the same offer is there",
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3867,6 +4387,7 @@
 },
 "clip": "clips/K21.mp4",
 "clipNote": "Refresh on Season Awards: the game comes back to the awards",
+"rounds": [],
 "pack": "p11"
 },
 {
@@ -3907,6 +4428,7 @@
 },
 "clip": "clips/K22.mp4",
 "clipNote": "Back from Settings lands on the youth team, not on Home",
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -3945,6 +4467,7 @@
 },
 "clip": "clips/K23.mp4",
 "clipNote": "The top left bar says STAR PASS. Tap it: the pass opens",
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -3983,6 +4506,7 @@
 },
 "clip": "clips/K24.mp4",
 "clipNote": "Achievements wait their turn: one set, 3 of 4, then 4",
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -4016,6 +4540,7 @@
 "built": null,
 "clip": "clips/L1.mp4",
 "clipNote": "One press of Play: line-up for four seconds, then kick-off",
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -4059,6 +4584,7 @@
 },
 "clip": "clips/L2.mp4",
 "clipNote": "Team sheet: Play As is clear, Sim and Settings in the corner",
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -4101,6 +4627,7 @@
 },
 "clip": "clips/L3.mp4",
 "clipNote": "Watch from the stands: who scored, why you were out, way back",
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -4135,6 +4662,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -4176,6 +4704,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p12"
 },
 {
@@ -4218,6 +4747,7 @@
 },
 "clip": "clips/M1.mp4",
 "clipNote": "Line-up says windy, then heavy rain; the match shows it",
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4259,6 +4789,7 @@
 },
 "clip": "clips/M2.mp4",
 "clipNote": "First chance ever: one short line, and an arrow shows the pull",
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4302,6 +4833,7 @@
 },
 "clip": "clips/M3.mp4",
 "clipNote": "On a computer: match left, live map of the whole pitch right",
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4346,6 +4878,7 @@
 },
 "clip": "clips/M4.mp4",
 "clipNote": "More going on between your chances: shots and corners, both sides",
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4387,6 +4920,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4420,6 +4954,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4462,6 +4997,7 @@
 },
 "clip": "clips/M7.mp4",
 "clipNote": "Each energy button says what is left at 90 minutes",
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4505,6 +5041,7 @@
 },
 "clip": "clips/M8.mp4",
 "clipNote": "Half time: shots, the ball, your half, the manager speaks",
+"rounds": [],
 "pack": "p13"
 },
 {
@@ -4553,6 +5090,7 @@
 "text": "The tiredness warning now comes when energy drops under 25, for everybody. Before, substitutes only got it under 10. When you are taken off has not changed."
 },
 "again": null,
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4595,6 +5133,7 @@
 },
 "clip": "clips/M10.mp4",
 "clipNote": "A yellow card shows in the commentary, with the man's name",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4628,6 +5167,7 @@
 "built": null,
 "clip": "clips/M11.mp4",
 "clipNote": "Hold too long and he fouls you: a free kick or penalty",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4659,6 +5199,7 @@
 "built": null,
 "clip": "clips/M12.mp4",
 "clipNote": "Added time: the clock runs past 90, and so does the match",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4690,6 +5231,7 @@
 "built": null,
 "clip": "clips/M13.mp4",
 "clipNote": "Tap SCORES: every other match in the league, live",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4732,6 +5274,7 @@
 },
 "clip": "clips/M14.mp4",
 "clipNote": "The lines know the score and the time left. Read them",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4765,6 +5308,7 @@
 "built": null,
 "clip": "clips/M15.mp4",
 "clipNote": "One-on-one: aim near a post, not at the keeper",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4798,6 +5342,7 @@
 "built": null,
 "clip": "clips/M16.mp4",
 "clipNote": "A tight angle: little goal to aim at. This one is saved",
+"rounds": [],
 "pack": "p14"
 },
 {
@@ -4843,6 +5388,7 @@
 },
 "clip": "clips/M17.mp4",
 "clipNote": "First a weaker player is saved, then a top one scores",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -4888,6 +5434,7 @@
 },
 "clip": "clips/M18.mp4",
 "clipNote": "A new cutback: pull it back, he scores",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -4930,6 +5477,7 @@
 },
 "clip": "clips/M19.mp4",
 "clipNote": "A new cross: low into the box, he scores",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -4973,6 +5521,7 @@
 },
 "clip": "clips/M20.mp4",
 "clipNote": "A new through ball: roll it behind them, he scores",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -5006,6 +5555,7 @@
 "built": null,
 "clip": "clips/M21.mp4",
 "clipNote": "Make the pass, and it comes back to you for a volley",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -5049,6 +5599,7 @@
 },
 "clip": "clips/M22.mp4",
 "clipNote": "Your corner: swing it into the box, he scores",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -5083,6 +5634,7 @@
 "built": null,
 "clip": "clips/M23.mp4",
 "clipNote": "Free kick: over the wall, and the keeper saves it",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -5117,6 +5669,7 @@
 "built": null,
 "clip": "clips/M24.mp4",
 "clipNote": "Penalty: aim, run up, strike. Off the post, a team-mate scores",
+"rounds": [],
 "pack": "p15"
 },
 {
@@ -5162,6 +5715,7 @@
 },
 "clip": "clips/M25.mp4",
 "clipNote": "Hold to jump, slide to aim, let go on the green",
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5212,6 +5766,7 @@
 "text": "A defender could be drawn standing on top of you in a volley or header. Now he is always drawn beside you."
 },
 "again": null,
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5246,6 +5801,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5295,6 +5851,7 @@
 "text": "While filming we saw balls start behind the How it works card, and doing nothing still gave 2 stars. Now nothing starts until you close the card, and doing nothing scores nothing.\nThe result screen also showed a different Aerial number from Training. Now it is the same number.\nThe film is new: 58 goes up to 59 on the card, and Training says 59 too."
 },
 "again": null,
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5337,6 +5894,7 @@
 },
 "clip": "clips/M29.mp4",
 "clipNote": "Thumb stick runs, a quick flick goes past a man",
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5379,6 +5937,7 @@
 },
 "clip": "clips/M30.mp4",
 "clipNote": "After your pass the camera stays side-on and keeps you in view",
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5423,6 +5982,7 @@
 },
 "clip": "clips/M31.mp4",
 "clipNote": "Test only, off for players: strike the pass as it arrives",
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5465,6 +6025,7 @@
 },
 "clip": "clips/M34.mp4",
 "clipNote": "Your first chance as captain: one box says how; drag a team-mate",
+"rounds": [],
 "pack": "p16"
 },
 {
@@ -5514,6 +6075,7 @@
 "text": "The power shot screen now has the real match ball and plain words."
 },
 "again": null,
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5561,6 +6123,7 @@
 "text": "The keeper's New or Old choice moves to the Team tools page, so players cannot change how hard the keeper is. This comes in with the new Settings on card C4."
 },
 "again": null,
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5604,6 +6167,7 @@
 },
 "clip": "clips/M37.mp4",
 "clipNote": "The keeper dives full stretch, then gets up again",
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5636,6 +6200,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5670,6 +6235,7 @@
 "built": null,
 "clip": "clips/M41.mp4",
 "clipNote": "One orange arrow shows direction and power as you drag",
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5713,6 +6279,7 @@
 },
 "clip": "clips/M42.mp4",
 "clipNote": "The ball sits still on the strike screen, every time",
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5754,6 +6321,7 @@
 },
 "clip": "clips/M43.mp4",
 "clipNote": "He holds the ball, so the word is CAUGHT, not SAVED",
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5796,6 +6364,7 @@
 },
 "clip": "clips/M44.mp4",
 "clipNote": "Side-on from the kick until the ball is won",
+"rounds": [],
 "pack": "p17"
 },
 {
@@ -5840,6 +6409,7 @@
 },
 "clip": "clips/M45.mp4",
 "clipNote": "Tight angles are side-on now: nobody cut off, less empty grass",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -5882,6 +6452,7 @@
 },
 "clip": "clips/M46.mp4",
 "clipNote": "The passer and the receiver both stay in the picture",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -5912,6 +6483,7 @@
 "built": null,
 "clip": "clips/M49.mp4",
 "clipNote": "You are always there, a star over your head",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -5942,6 +6514,7 @@
 "built": null,
 "clip": "clips/M50.mp4",
 "clipNote": "The scoreboard drops in, the score rolls over, with the scorer",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -5983,6 +6556,7 @@
 },
 "clip": "clips/M51.mp4",
 "clipNote": "Sound on: slow motion and heartbeat; saved, then the rebound goes in",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -6025,6 +6599,7 @@
 },
 "clip": "clips/M52.mp4",
 "clipNote": "Sound on: Now, then New, for the hard kick and net",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -6054,6 +6629,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -6094,6 +6670,7 @@
 },
 "clip": "clips/M54.mp4",
 "clipNote": "Five to the same side: he dives there, then tells you why",
+"rounds": [],
 "pack": "p18"
 },
 {
@@ -6134,6 +6711,7 @@
 },
 "clip": "clips/M55.mp4",
 "clipNote": "The total over both legs, under the score, changes with the goal",
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6177,6 +6755,7 @@
 "text": "Pay is now in pounds everywhere.\nAn achievement pop-up can still cover Total Cash and Continue for about 2 seconds. I suggest it waits until you press Continue. Say in the note if you want something else."
 },
 "again": null,
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6215,6 +6794,7 @@
 },
 "clip": "clips/M57.mp4",
 "clipNote": "Sound on: your goal as recorded, then the replays",
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6257,6 +6837,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6298,6 +6879,7 @@
 },
 "clip": "clips/M59.mp4",
 "clipNote": "One paid go a week: stake and top prize shown. Then save",
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6342,6 +6924,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6380,6 +6963,7 @@
 "seen": false
 },
 "clip": null,
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6424,6 +7008,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p19"
 },
 {
@@ -6465,6 +7050,7 @@
 "seen": true
 },
 "clip": null,
+"rounds": [],
 "pack": "p20"
 },
 {
@@ -6506,6 +7092,7 @@
 },
 "clip": "clips/M64.mp4",
 "clipNote": "Defend, Balanced, Attack: one line says what each does",
+"rounds": [],
 "pack": "p20"
 },
 {
@@ -6539,6 +7126,7 @@
 "built": null,
 "clip": "clips/M65.mp4",
 "clipNote": "Tap the clock: the match runs up to 8 times as fast",
+"rounds": [],
 "pack": "p20"
 },
 {
@@ -6581,6 +7169,7 @@
 },
 "clip": "clips/M66.mp4",
 "clipNote": "Every hit is felt: a short freeze, a flash, a thud",
+"rounds": [],
 "pack": "p20"
 },
 {
@@ -6624,6 +7213,7 @@
 },
 "clip": "clips/M67.mp4",
 "clipNote": "This chance is copied from a real match, build-up included",
+"rounds": [],
 "pack": "p20"
 },
 {
@@ -6671,6 +7261,7 @@
 "text": "There are 121 daily goals. By our sums the old camera lost the ball at the line in 120 of them, and in about 74 the ball went in through the keeper. Both are now none. The film is new. Only 7 of the 121 have been watched by eye so far."
 },
 "again": null,
+"rounds": [],
 "pack": "p20"
 }
 ]
