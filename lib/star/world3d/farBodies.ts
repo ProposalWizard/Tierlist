@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { headBonesOf, thinIsUp, thinReady, thinTriangles } from "../three3d/thinBody";
+import { chestBonesOf, headBonesOf, thinIsUp, thinReady, thinTriangles } from "../three3d/thinBody";
 
 /**
  * FAR PEOPLE COST LESS (the compound, 28 Nov 2026: a body is ~15-21k triangles; seven of them on screen
@@ -63,9 +63,9 @@ export function farBodiesOff(): boolean {
 /** full: how much of the index is the whole body; far: how much is the lighter one, starting at `at`. */
 interface Ranges { full: number; far: number; at: number }
 /** How far the lighter body may stray from his own, in metres: his clothes and limbs, his head. */
-export interface FarFit { off: number; head: number }
+export interface FarFit { off: number; head: number; /** His collar and chest (left out: as the rest of him). */ chest?: number }
 /** By quality: what a man may lose at the distances the street and the compound use (9, 11 and 22 m). */
-export const FAR_FIT: Record<"low" | "medium" | "high", FarFit> = { low: { off: 0.012, head: 0.005 }, medium: { off: 0.01, head: 0.004 }, high: { off: 0.006, head: 0.003 } };
+export const FAR_FIT: Record<"low" | "medium" | "high", FarFit> = { low: { off: 0.012, head: 0.005, chest: 0.005 }, medium: { off: 0.01, head: 0.004, chest: 0.003 }, high: { off: 0.006, head: 0.003, chest: 0.002 } };
 /** The match: a man under SMALL_MEN.coarseUnderPx dots tall (fewer triangles than the 2.6 cm cubes it had, 30 Dec 2026). */
 export const MATCH_FIT: FarFit = { off: 0.006, head: 0.004 };
 const prepared = new WeakMap<any, Map<string, Ranges | null>>();
@@ -75,14 +75,14 @@ const asLoaded = new WeakMap<any, number>();
 /** Give a geometry its lighter list (once per geometry and fit, shared by every clone). */
 function prepare(T: any, m: any, fit: FarFit, tall: number): Ranges | null {
   const g = m.geometry, P = g.attributes.position; if (!thinIsUp() || !P || P.count < 300) return null;
-  const store = prepared.get(g) ?? new Map<string, Ranges | null>(), key = `${fit.off}|${fit.head}`; prepared.set(g, store);
+  const store = prepared.get(g) ?? new Map<string, Ranges | null>(), key = `${fit.off}|${fit.head}|${fit.chest}`; prepared.set(g, store);
   if (store.has(key)) return store.get(key)!;
   const full = asLoaded.get(g) ?? (g.index ? g.index.count : P.count); asLoaded.set(g, full);
   if (!g.boundingBox) g.computeBoundingBox();
   // (his own units: a body is `tall` metres high, whatever numbers the packed file holds; what hangs on him goes by its bind)
   const b = g.boundingBox, h = Math.max(b.max.y - b.min.y, b.max.x - b.min.x, b.max.z - b.min.z) || 1, bind = m.isSkinnedMesh ? m.bindMatrix.getMaxScaleOnAxis() || 1 : 1;
   const perMetre = h * bind > 0.2 && h * bind < 3 ? 1 / bind : h / tall;
-  const less = thinTriangles(g, { ...fit, perMetre, headBones: headBonesOf(m) }, 0, full);
+  const less = thinTriangles(g, { ...fit, perMetre, headBones: headBonesOf(m), chestBones: chestBonesOf(m) }, 0, full);
   let r: Ranges | null = null;
   if (less && less.length < full * 0.8) {
     const had = g.index ? (g.index.array as ArrayLike<number>) : null, at = had ? had.length : full, all = new Uint32Array(at + less.length);

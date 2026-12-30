@@ -78,8 +78,7 @@ export interface CrowdOptions {
   nearMenOnly?: boolean;
   /** Fans in plain club tops, some with a scarf (people.ts CrowdLookIn.plain): a stand the camera comes close to. */
   plainTops?: boolean;
-  /** The far real people's coarse body keeps a proper head (farBodies headCells): a stand the camera looks at
-   *  from 6 to 15 m. About 1,000 triangles more a man. */
+  /** (Not needed since 30 Dec 2026: every far person keeps a proper head, world3d/farBodies.ts. Kept for its callers.) */
   faces?: boolean;
   /** The moments (s, on update's clock) this crowd erupts: everyone leaps for a couple of seconds, most with both
    *  arms up (cast.ts erupt). Two more pictures per look. */
