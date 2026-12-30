@@ -24,7 +24,7 @@ import { yourHairLook3d, hairLookKey, withHairStarted, applyMirror } from "@/lib
 import { skinToneHex, hairColourHex } from "@/lib/star/playerIdentity";
 import type { CareerState, StarPhase, StarPlayer, MatchStats, Skills, Boot, OwnedItem, Horse, Fixture, GoalReplay, FarewellRecord } from "@/lib/star/types";
 import { careerPenaltyRunup, careerFreeKickRunup, type PenaltyRunupId, type FreeKickRunupId } from "@/lib/star/runupStyles";
-import { canPlaceCompetitionBet, type CompetitionBet } from "@/lib/star/competitionBetting";
+import { isOwnClub, canPlaceCompetitionBet, type CompetitionBet } from "@/lib/star/competitionBetting";
 import { addRecentGoal, saveReplayToSlot, deleteSavedReplay } from "@/lib/star/goalReplays";
 import { putClip, pruneClips } from "@/lib/star/goalClip/store";
 import { warmVideoMaker } from "@/lib/star/goalClip/makeVideo";
@@ -267,6 +267,7 @@ import { withOutfit } from "@/lib/star/home3d/outfits";
 import { bootLookOf } from "@/lib/star/wearables";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
 import { TEST_SLOT, setTestCareerOn, isTestCareer, everythingUnlocked, newTestCareer } from "@/lib/star/testCareer";
+import { casinoHere } from "@/lib/star/casinoDevice";
 import { useCasino3dLook, casino3dPossible } from "@/lib/star/casino3d/look";
 import type { RelationshipKind } from "@/components/star/RelationshipMinigame";
 import { type GameResult } from "@/components/star/relgames/RelationshipGame";
@@ -3501,7 +3502,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // settle against a real result at the next rollover (see advanceSeason's
   // settleBets call, careerFlow.ts).
   const handlePlaceBet = useCallback((bet: Omit<CompetitionBet, "id">) => {
-    if (!career || !canPlaceCompetitionBet(career)) return;
+    if (!career || !canPlaceCompetitionBet(career) || isOwnClub(career, bet.club)) return;
     const id = `bet-${career.season}-${(career.competitionBets ?? []).length}-${Math.round(Math.random() * 1e6)}`;
     setCareer({ ...career, competitionBets: [...(career.competitionBets ?? []), { ...bet, id }] });
   }, [career]);
@@ -5336,10 +5337,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // Not 18 yet, or no Casino app (card K7): any way in that is left (the drive's fork) stops here.
     return (
       <div className="min-h-screen bg-[#0b100e] text-white flex flex-col items-center justify-center gap-4 px-6 text-center" data-casino-shut>
-        <div className="text-5xl">🔒</div>
-        <div className="text-2xl font-black">The casino is shut to you</div>
-        <div className="text-base font-bold text-white">{casinoShut(career)}.</div>
-        <button className="mt-2 min-h-[44px] rounded-xl bg-emerald-600 px-6 py-3 font-black" onClick={() => { setActiveNav("home"); setPhase("dashboard"); }}>Back home</button>
+        <div className="text-5xl">{casinoHere() ? "🔒" : "💻"}</div>
+        <div className="text-2xl font-black">{casinoHere() ? "The casino is shut to you" : "The casino is on a computer only"}</div>
+        <div className="text-base font-bold text-white">{casinoHere() ? `${casinoShut(career)}.` : "It does not open on a phone."}</div>
+        <button className="mt-2 min-h-[44px] rounded-xl bg-emerald-600 px-6 py-3 font-black" onClick={() => { if (goBackRemembered()) return; setActiveNav("home"); setPhase("dashboard"); }}>Back</button>
       </div>
     );
   }
