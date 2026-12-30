@@ -3,12 +3,13 @@
  * pictures are all there and small, any player gets his own, and every place that stands in for the 3D man uses them.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { numFile, PARTS, partCode, partOf, patternFile, STILL_PATTERNS, STILL_POSES, stillFile } from "../../lib/star/still3d/format";
+import { numFile, PARTS, partCode, partOf, patternFile, STILL_PATTERNS, STILL_POSES, stillFile, STILL_FRAME } from "../../lib/star/still3d/format";
 import { aces, linearOf, skinGain, toScreen } from "../../lib/star/still3d/tone";
-import { BUST_CUT, stillHead, stillKey, stillOf, stillOfLook } from "../../lib/star/still3d/still";
+import { BUST_CUT, stillHead, stillKey, stillOf, stillOfLook, stillOnMenu } from "../../lib/star/still3d/still";
 import { KICK_STILL, kickStillFile, placeKickStill } from "../../lib/star/still3d/kick";
 import { TOON_ALL_HEADS, TOON_OLDER_HEADS, TOON_PLAYER_HEADS } from "../../lib/star/style3d/toon/bodies";
 import { PREMIER_LEAGUE_CLUBS } from "../../lib/star/clubs";
+import { youLook } from "../../lib/star/youPicture/look";
 import { headshotLookFor } from "../../lib/star/headshot3d/look";
 import { BUILT_IN_CATALOGUE } from "../../lib/star/rewardCatalogue";
 import { makeInitialCareer } from "../../lib/star/careerFlow";
@@ -47,6 +48,10 @@ PARTS.forEach((_, i) => { for (const off of [-3, 0, 3]) check(partOf(partCode(i)
   const c = { ...makeInitialCareer({ firstName: "Kai", lastName: "Mendes", nationality: "England", position: "ST", club: "Arsenal", age: 18, startYear: 2026 } as never, [...PREMIER_LEAGUE_CLUBS]), squadNumber: 11 } as never;
   const a = stillOf(c, "back");
   check(!!a && a.pose === "back" && /mendes/i.test(a.wear.name ?? "") && a.wear.number === 11, "from behind: his name and number");
+  // the main menu: the same man in the menu's own frame, in the light of where his career has reached
+  const m = stillOnMenu(youLook(c)!);
+  check(m.pose === "back" && m.place === youLook(c)!.ground && stillKey(m) !== stillKey(a!), "the menu's man stands in his place's light");
+  check(Math.abs(STILL_FRAME.back.w / STILL_FRAME.back.h - 900 / 1440) < 1e-6, "from behind he fills the menu's own frame (menu/career/box.ts)");
   check(!!a && a.wear.shirt !== a.wear.trim, "in his club's colours");
   check(stillKey(a!) !== stillKey({ ...a!, wear: { ...a!.wear, hair: "#d7b26a" } }), "new hair colour, new picture");
   const man = headshotLookFor({ id: "Leeds United|A Man", kit: { shirt: "#ffffff", trim: "#1d428a" } });
@@ -65,6 +70,7 @@ for (const [f, how] of [
   ["components/star/ToonHomePlayer.tsx", /if \(lightMode\(\)\) \{ setFailed\(true\); return; \}/],
   ["components/star/Headshot3D.tsx", /noShot \? <StillPlayer ask=\{stillOfLook\(look, frame\)\}/], // every card and chip
   ["components/star/YouPicture.tsx", /stillUrl\(stillOfYou\(look, "home", \{ cut: YOU_CUT \}\)\)/], // Load career, Settings
+  ["components/star/menu/career/YouStanding.tsx", /return readyMade\(\)[\s\S]*stillUrl\(stillOnMenu\(look\)\)/], // the main menu
   ["components/star/StoryPerson.tsx", /if \(lightMode\(\)\) \{ const ask = stillOfLook/],
   ...["Garden3D", "Street3D", "Shop3D", "Home3D", "Barber3D", "Gym3D"].map((f) => [`components/star/${f}.tsx`, /lightMode\(\)\) \{ set[\s\S]*<StillPlace id=/] as const), // the 3D places: a picture of the place with him in it
   ["components/star/Podium3D.tsx", /src=\{prizeStill\(cfg\)\}/],

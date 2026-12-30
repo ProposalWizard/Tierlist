@@ -4,7 +4,7 @@ Card E8 (Harry, 30 Dec 2026): *"the game can't look trash as soon as 3d is off."
 game shows ready-made pictures of the real 3D instead. Any player still gets his own head, skin, hair, kit, pattern, number and boots.
 
 - **Use it:** `<StillPlayer ask={stillOf(career, "home")} />` (`components/star/StillPlayer.tsx`), or `still()` / `stillUrl()` from
-  `lib/star/still3d/still.ts`. Poses: `home` (standing, three quarters on, with or without his ball), `back` (from behind, name and
+  `lib/star/still3d/still.ts`. Poses: `home` (standing, three quarters on, with or without his ball), `back` (from behind, hair to shins, in the main menu's own frame, name and
   number), `bust` (head to waist: cards and chips).
 - **A 3D place** (garden, street, shop, house, barber, gym): `components/star/StillPlace.tsx`, the loading screen's picture of it with him in it.
 - **What is stored:** `public/star/still3d/`, about 45 KB a head and pose. `lib/star/still3d/format.ts` says what each file is.

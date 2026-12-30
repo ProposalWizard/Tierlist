@@ -14,11 +14,12 @@
 import type { ToonHead } from "../style3d/toon/bodies";
 
 /** Bump when the pictures are drawn again: every phone then fetches the new ones. */
-export const STILL_VERSION = 1;
+export const STILL_VERSION = 2;
 export type StillPose = "home" | "back" | "bust";
 export const STILL_POSES: readonly StillPose[] = ["home", "back", "bust"];
-/** Each pose's picture: its size in dots and, in metres, the height it covers. */
-export const STILL_FRAME: Record<StillPose, { w: number; h: number }> = { home: { w: 520, h: 900 }, back: { w: 520, h: 900 }, bust: { w: 480, h: 480 } };
+/** Each pose's picture, in dots. Home: head to boots, by Home's own camera. Back: hair to shins, the main menu's man in its own frame
+ *  (menu/career/box.ts: the bottom nine tenths of the tall picture). Bust: head to waist. */
+export const STILL_FRAME: Record<StillPose, { w: number; h: number }> = { home: { w: 520, h: 900 }, back: { w: 720, h: 1152 }, bust: { w: 480, h: 480 } };
 /** The parts he is made of. The number in the picture is index × 20 + 10, so a browser that blurs a dot by one still reads it. */
 export const PARTS = ["none", "skin", "hair", "shirt", "trim", "shorts", "socks", "boot", "sole", "flash", "studs"] as const;
 export type Part = (typeof PARTS)[number];

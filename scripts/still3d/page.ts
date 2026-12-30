@@ -21,6 +21,8 @@ import { numberTexture } from "@/lib/star/style3d/gameplay";
 import { bootLookOf, bootWorn } from "@/lib/star/wearables";
 import { HEADSHOT_LIGHT } from "@/lib/star/headshot3d/look";
 import { BEARDED, DARK_ONLY, LIGHT_TOP, NUM_AREA, NUM_SMALL, OWN_TOP, PARTS, partCode, SHARES, STILL_FRAME, STILL_PATTERNS, type Part, type StillHair, type StillPose } from "@/lib/star/still3d/format";
+import { bodyMoves, CAM, headTurn, wearThePlace, type PlaceUniforms } from "@/lib/star/menu/career/you3d";
+import * as people from "@/lib/star/people3d";
 import { paintStill, type StillWear } from "@/lib/star/still3d/paint";
 
 const OVER = 2;
@@ -49,23 +51,24 @@ async function stage(head: ToonHead, pose: StillPose, skin: string, hair: string
   const scene = new THREE.Scene();
   const you = { head, body: "c1" as const, skin, hair, hairLook: { head, mesh: null, cut: cutOf(shaven) } as unknown as NonNullable<ToonPick["hairLook"]> };
   setToonYou({ ...you, name: "X" });
-  const p = makePerson3d(THREE, SK as never, await loadToonHead(loader, head), anims, { outline: pose === "bust" ? 0.004 : 0.006, toonHead: head, you: true });
+  const p = makePerson3d(THREE, SK as never, await loadToonHead(loader, head), anims, { outline: pose === "bust" ? 0.004 : pose === "back" ? 0 : 0.006, toonHead: head, you: true });
   // (dressed once: his drawn beard goes on after it, and a second dressing takes it off)
   dressPerson3d(THREE, p, wear ?? { skin, hair, hairCut: cutOf(shaven), kit: { shirt: "#808080", trim: "#808080", shorts: "#808080", socks: "#808080" }, number: numberTexture(THREE, 8), name: "X", accessories: [{ slot: "boots", color: "#222222", color2: "#222222", stripes: ["#222222", "#222222", "11"] }] });
   scene.add(p.root);
   if (pose !== "bust") applyToonFaceId(THREE, p, yourFaceId(you as never, head), { detail: 1, exact: true });
   const face = addToonFace(THREE, p);
+  if (pose === "back") return menuStage(scene, p, w, h);
   p.root.updateMatrixWorld(true);
   const bone = p.bones.Head!, bind = bone.getWorldQuaternion(new THREE.Quaternion()).invert();
   poseClips(p, [["idle", 0.6, 1]]);
   turnBoneInBody(THREE, p, "LeftUpLeg", [0, 0, 1], 3.2);
   turnBoneInBody(THREE, p, "RightUpLeg", [0, 0, 1], -3.2);
   relaxToonArms(THREE, p, 5, 9);
-  const yaw = pose === "home" ? 0.32 : pose === "back" ? Math.PI + 0.3 : 16 / 57.2958;
+  const yaw = pose === "home" ? 0.32 : 16 / 57.2958;
   p.root.rotation.y = yaw;
   p.root.updateMatrixWorld(true);
   // where his face points, off the lens (degrees): measured, the standing clip has its own turn of the head
-  const want = pose === "home" ? 9 : pose === "back" ? 180 - 12 : 4;
+  const want = pose === "home" ? 9 : 4;
   for (let i = 0; i < 4; i++) {
     const f = new THREE.Vector3(0, 0, 1).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).multiply(bind));
     let d = want - Math.atan2(f.x, f.z) * 57.2958; d = ((d + 540) % 360) - 180;
@@ -92,12 +95,32 @@ async function stage(head: ToonHead, pose: StillPose, skin: string, hair: string
     const tall = 1.83 * (p.root.children[0]?.scale.y ?? 1), fit = (tall * 1.08) / 2 / Math.tan((18 * Math.PI) / 360);
     cam.position.set(0, tall * 0.47, fit);
     cam.lookAt(0, tall * 0.535, 0);
-    scene.add(new THREE.HemisphereLight("#b9cdf0", "#4a5a2a", pose === "back" ? 1.35 : 1.1));
+    scene.add(new THREE.HemisphereLight("#b9cdf0", "#4a5a2a", 1.1));
     const sun = new THREE.DirectionalLight("#ffe0b0", 2.5); sun.position.set(3.4, 4, 2.2); scene.add(sun);
-    rim = { color: "#fff1dd", strength: pose === "back" ? 1 : 0.75, from: [-0.35, 0.55, -1] };
+    rim = { color: "#fff1dd", strength: 0.75, from: [-0.35, 0.55, -1] };
   }
   cam.updateMatrixWorld(true);
   return { scene, cam, p, rim, w, h };
+}
+
+/** From behind: the main menu's own man (menu/career/you3d.ts), its camera, cloth and stance, in a plain light the menu then tints for its place. */
+const PLAIN = { sky: "#c8cad2", ground: "#4a4a40", fill: 0.85, sun: "#ffffff", power: 0.95, from: [2.4, 3.8, 2.2] as [number, number, number], rim: "#ffffff", edge: 2.6, behind: [0.4, 0.65, -1] as [number, number, number], air: "#808080", haze: 0, dark: 0.6 };
+function menuStage(scene: THREE.Scene, p: Person3D, w: number, h: number): Set3 {
+  const L = PLAIN, air: PlaceUniforms = { uYT: { value: 0 }, uYWind: { value: 1 }, uYAir: { value: new THREE.Color() }, uYEdge: { value: new THREE.Color() }, uYBack: { value: new THREE.Vector3() }, uYMix: { value: new THREE.Vector4() } };
+  wearThePlace(THREE, p, L, air);
+  air.uYMix.value.z = 0; // (no grain: two drawings are taken from each other)
+  const sun = new THREE.DirectionalLight(L.sun, L.power); sun.position.set(...L.from);
+  scene.add(new THREE.HemisphereLight(L.sky, L.ground, L.fill), sun);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.5, 20), n = cam.near / CAM.back, wide = (CAM.tall * 9) / 16;
+  cam.projectionMatrix.makePerspective(-CAM.middle * wide * n, (1 - CAM.middle) * wide * n, (CAM.foot + CAM.tall * 0.9 - CAM.eye) * n, (CAM.foot - CAM.eye) * n, cam.near, cam.far);
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  cam.position.set(0, CAM.eye, CAM.back); cam.updateMatrixWorld(true);
+  poseClips(p, [["idle", 0, 1]]);
+  p.root.rotation.set(0, Math.PI, 0);
+  const move = bodyMoves(THREE, p, people);
+  move.stand(0); move.look(headTurn(0), 0);
+  p.root.updateMatrixWorld(true);
+  return { scene, cam, p, rim: { color: L.rim, strength: L.edge * 0.1, from: L.behind }, w, h };
 }
 
 type U = Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
