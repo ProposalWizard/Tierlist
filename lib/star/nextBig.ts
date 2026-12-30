@@ -49,6 +49,9 @@ function tableLine(career: CareerState): NextBig | null {
   const at = table.findIndex((t) => t.name === career.player.club);
   const me = table[at];
   if (!me || me.played < 6) return null;
+  // The league is over (the summer: play-offs, a World Cup): nothing left to hold on to or to win in it.
+  const left = 2 * (table.length - 1) - me.played;
+  if (left <= 0) return null;
   const gapTo = (place: number) => (table[place - 1]?.points ?? 0) - me.points;
   // The bottom first: it matters more than anything above.
   const safe = table.length - relegationPlaces(div);
@@ -56,7 +59,6 @@ function tableLine(career: CareerState): NextBig | null {
     const w = winsFor(gapTo(safe));
     return w <= 4 ? { id: "safety", text: `${plural(w, "win")} from safety`, steps: Math.max(1, w - 1) } : null;
   }
-  const left = 2 * (table.length - 1) - me.played;
   const up = UP[div];
   if (up) {
     if (at + 1 <= up) return left <= 12 ? { id: "promotion", text: `Going up: ${plural(left, "game")} to hold on`, steps: 2 } : null;

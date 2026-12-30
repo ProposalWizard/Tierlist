@@ -276,6 +276,8 @@ export interface TrophyWinner {
    *  by a match your own club played. Always false for the other five —
    *  those are always either a real match result or a real league table. */
   isGuess: boolean;
+  /** Won with your country: `club` is the nation. */
+  nation?: boolean;
 }
 
 /**
@@ -306,7 +308,10 @@ export function trophyWinners(career: CareerState, stats: SeasonAwardStats): Tro
   };
 
   const w = career.lastSeasonWinners;
+  // Won with your country (a World Cup was missing from this page: P12, 30 Dec 2026). First: it is the biggest one.
+  const nation = career.intl?.nation ?? career.player.nationality;
   return [
+    ...mine.filter(t => t.club === nation).map(t => ({ competition: t.competition, club: t.club, isYou: true, isGuess: false, nation: true })),
     winnerOf(stats.leagueName, w?.league),
     winnerOf("FA Cup", w?.faCup),
     winnerOf("League Cup", w?.leagueCup),

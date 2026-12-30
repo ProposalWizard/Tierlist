@@ -14,7 +14,7 @@ import { leadersFor } from "@/lib/star/intl/editionLeaders";
 import { intlCompetitions, intlCompView, intlCompScorers, fullRanking } from "@/lib/star/intl/compView";
 import { cupScorers } from "@/lib/star/world/cupScorers";
 import { ownEuroScorers } from "@/lib/star/world/ownEuroScorers";
-import { intlOf, worldOf as intlWorldOf } from "@/lib/star/intl/career";
+import { dutyNow, intlOf, worldOf as intlWorldOf } from "@/lib/star/intl/career";
 import { seasonQualifiers } from "@/lib/star/qualification";
 import type { CompKind } from "@/lib/star/intl/world";
 import { topOf, ownLeagueTop, type ScorerRow } from "@/lib/star/world/summary";
@@ -109,7 +109,10 @@ function NowPane({ career, final, onLast }: { career: CareerState; final: boolea
   const { glow } = useClubTheme(career);
   const world = useMemo<WorldState>(() => (final || !nextFixtureFor(career) ? finishWorld(career) : worldOf(career)), [career, final]);
   const yours = divisionOf(career);
-  const [key, setKey] = useState<string>(yours);
+  // Away with your country: it opens on the tournament, or on your nation in a break, your club's league is one Change away (P12, 30 Dec 2026).
+  const [key, setKey] = useState<string>(() => {
+    try { const d = final ? null : dutyNow(career); return !d ? yours : d.period.kind === "tournament" && d.period.comp ? `intl:${d.period.comp}` : "nation"; } catch { return yours; }
+  });
   const [choosing, setChoosing] = useState(false);
   const nation = useMemo(() => { try { return intlOf(career).nation; } catch { return null; } }, [career]);
   const intl = useMemo<Comp[]>(() => {
