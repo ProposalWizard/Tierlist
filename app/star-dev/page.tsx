@@ -5353,6 +5353,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <Casino3D
         career={career}
+        backLabel={backLabelFor(navBackFrom(navStack.current, "casino-3d").spot)}
         onBack={() => { if (career) setCareer(endCasinoVisit(career)); if (goBackRemembered()) return; setActiveNav("home"); setPhase("dashboard"); }}
         onDoor={() => { if (career) setCareer(endCasinoVisit(career)); setGardenArrive("casino"); setPhase("garden"); }}
         onBank={handleCasinoBank}
@@ -5391,7 +5392,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (phase === "gym-3d") {
-    // The 3D gym from the Training page (testing, 28 Nov 2026): its own numbers saved, no career effect.
+    // The 3D gym from the Training page its small slow gains are lib/star/gym/effect.ts.
     const backToTraining = () => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); };
     // from the house: its home gym (gym/homeGym.ts), back to the house; the minutes on the career clock
     if (career && gymHome) return <Gym3D career={career} home={gymHome} backLabel={gymBack("home").label} onBack={() => setPhase("home-3d")} onCareer={(c) => setCareer(c)} onTime={(mins) => setCareer((c) => (c ? passTime(c, mins) : c))} />;
@@ -5624,7 +5625,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onShop={() => { setGardenArrive("gate"); setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); }}
         onStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         // The packed phone app has no casino: its doors stay shut (Mikey, 5 Nov 2026).
-        onCasino={PACKED_APP || casinoShut(career) ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
+        onCasino={PACKED_APP || casinoShut(career) ? undefined : () => { setGardenArrive("casino"); pushFrom({ phase: "garden", nav: activeNav }, "casino-3d"); setPhase("casino-3d"); }}
         casinoNote={PACKED_APP ? null : casinoShut(career)}
         // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
         onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}

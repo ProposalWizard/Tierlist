@@ -1,4 +1,4 @@
-import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot, underSettings } from "../../lib/star/navReturn";
+import { openFrom, backFrom, backLabelFor, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot, underSettings } from "../../lib/star/navReturn";
 
 /** Back goes back (navigation round 1): a screen returns to where it was opened from. */
 const problems: string[] = [];
@@ -25,6 +25,13 @@ check(backFrom(b.rest, "ownership").spot?.phase === "media", "and Ownership stil
 b = backFrom(openFrom([], { ...PHONE, phoneApp: "relationships" }, "reputation"), "reputation");
 check(b.spot?.phoneApp === "relationships", "Relationships → Reputation → Back should land on Relationships");
 check(backFrom([], "reputation").spot === null, "Reputation from Home goes back Home");
+
+// Garden → casino → Back = the garden, and the button says so; from the Phone it says Phone (U4).
+s = openFrom(openFrom([], PHONE, "garden"), { phase: "garden", nav: "media" }, "casino-3d");
+b = backFrom(s, "casino-3d");
+check(b.spot?.phase === "garden" && backLabelFor(b.spot) === "Garden", "Garden → casino → Back should say and be the Garden");
+check(backFrom(b.rest, "garden").spot?.phase === "media" && backFrom(s, "garden").spot?.phase === "media", "and the garden still knows the Phone, by Back or by the casino's doors");
+check(backLabelFor(backFrom(openFrom([], PHONE, "casino-3d"), "casino-3d").spot) === "Phone", "Phone → casino → Back says Phone");
 
 // Phone → Shop → Store (the rail) → Back = Shop → Back = Phone.
 s = openFrom([], PHONE, "shop-kib");
