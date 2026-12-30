@@ -21,7 +21,7 @@ import type { Person3D } from "../../../people3d";
 import { people3dOutline } from "../../../people3d";
 import { bareFace, keepBeard } from "../beardShell";
 import { buildClothes, rigOf, type GarmentSpec, type Built } from "./build";
-import { OUTFITS, type ClothKind } from "./outfits";
+import { coatHem, OUTFITS, type ClothKind } from "./outfits";
 
 export type { ClothKind } from "./outfits";
 export { homeSetCloth, offPitchWear, type OffPitchWear } from "./casual";
@@ -281,7 +281,7 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
     out.push(placket(0, collarY - 0.02, collarY - 0.13, 3));
   } else if (kind === "suit") {
     // the coat's fronts: the closing line below the V, two buttons, two pocket flaps, a breast pocket
-    const top = collarY - 0.25, bot = hipsY - 0.13, h = top - bot;
+    const top = collarY - 0.25, bot = coatHem(meta, hipsY), h = top - bot;
     out.push({ tex: detail(T, `coat3-${dark(1)}-${h.toFixed(3)}`, 0.46, h, (x, X, Y, px) => {
       // (the join is a shadow line with the cloth's edge turned to the light beside it: a pale line alone read as a tear with the shirt behind it)
       x.strokeStyle = dark(1, 1.9); x.lineWidth = 0.005 * px;

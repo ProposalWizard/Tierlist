@@ -573,6 +573,8 @@ export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColour
     parts.push({ g: paint(T, tube(T, low, 0.022, true, 5), col.second, 0), rigid: true });
     // the pompom
     const pom = new T.IcosahedronGeometry(0.2, 2); pom.translate(0, 1.1, 0);
+    // (it sits ON the crown: its underside hung through it, into a tall head)
+    { const q = pom.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) if (q.getY(i) < 0.985) q.setY(i, 0.985); }
     parts.push({ g: paint(T, pom, col.detail, 0), rigid: true });
   }
   const merged = mergeParts(parts);
