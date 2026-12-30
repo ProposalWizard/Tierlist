@@ -21,17 +21,6 @@ import { minecart } from "./moments"; import { cinder, crystals, dark, geysers, 
 export interface WorldInfo { name: string; sub: string; first: number }
 export const WORLDS: WorldInfo[] = [{ name: "The Kitchen Garden", sub: "World 1", first: 16 }, { name: "Ember Mountain", sub: "World 2", first: 24 }, { name: "The Sunny Isles", sub: "World 3", first: 32 }, { name: "The Snow Peaks", sub: "World 4", first: 40 }, { name: "The Night Carnival", sub: "World 5", first: 48 }, { name: "The Steam Works", sub: "World 6", first: 56 }, { name: "Cake Mountain", sub: "World 7", first: 64 }, { name: "The Dragon's Back", sub: "World 8", first: 72 }];
 
-/* ── Pieces with more than one way through (27 Dec 2026) ── */
-export interface Extra { roof?: number; /** what waits on top */ pots?: string; foe?: "chick" | "burr" | "dozer" | "cinder" | "toad" | "goon"; /** steam in the tunnel: [where, when] */ burn?: [number, number][]; /** no lantern at the end */ dim?: boolean }
-/** A low tunnel, one tile high: crawl it for the drops, or climb over it for the pots and whatever walks there. */
-export function crawl(m: Make, n: number, o: Extra = {}) {
-  const h = m.top, a = m.land(n + 7, h); if (o.roof) m.roof(a, a + n + 7, o.roof); m.box(a + 4, h + 1, n, 4).row(a, h + 2, "==").row(a + 5, h, "d ".repeat(Math.floor(n / 2) - 1)); for (const [x, t] of o.burn ?? []) m.jet("burn", a + 4 + x, h, 1, 1, 2.8, 0.42, t);
-  if (o.pots) m.row(a + 4 + Math.floor((n - o.pots.length) / 2), h + 8, o.pots); if (o.foe) m.foe(o.foe, a + 5, a + 2 + n, h + 5); if (!o.dim) m.lamp(a + n + 5, h); return a;
-}
-/** Up between two walls, jumping from one to the other. The next ground is `up` higher. */
-export function shaft(m: Make, up: number, o: Extra = {}) {
-  const h = m.top, a = m.land(8, h); if (o.roof) m.roof(a, a + 16, o.roof); m.box(a + 3, h + 3, 2, up); for (let y = h + 4, k = 0; y < h + up; y += 3, k++) m.put(a + (k % 2 ? 7 : 5), y, "d"); const b = m.land(8, h + up); if (o.roof) m.roof(b, b + 8, o.roof); if (o.pots) m.row(b + 3, h + up + 3, o.pots); if (o.foe) m.foe(o.foe, b + 2, b + 5, h + up); if (!o.dim) m.lamp(b + 6, h + up); return b;
-}
 /*
  * Every place ends with a high bell. Anybody can ring it low by walking up to it. The top (BELL_TOP in sim.ts) is out of
  * reach of every jump from the ground beside it, so each place has its own way up, made of the idea of that place:

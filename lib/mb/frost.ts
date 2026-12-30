@@ -97,7 +97,7 @@ export function blizzard(): Level {
 export function frostpalace(): Level {
   const m = new Make(52); open(m, "pillar", "slant", { roof: 14 }); let a = 0, b = 0; const cap = (n: number, y: number) => m.roof(m.at - n, m.at, y);
   // Thin ice under falling ice.
-  a = m.land(8, 4); cap(8, 18); a = m.gap(26); cap(26, 20); m.row(a + 1, 5, "cccc").row(a + 8, 7, "cccc").row(a + 15, 8, "cccc").row(a + 22, 8, "===").stamp(a + 9, 8.1, 1, 5, 4, 6, 2).arc(a + 5, 9, 4, 1).arc(a + 12, 11, 4, 1).row(a + 15, 14, "===").seed(a + 16, 15).row(a + 21, 11, "=="); a = m.land(9, 8); cap(9, 22); m.lamp(a + 4).foe("burr", a + 6, a + 8, 8);
+  a = m.land(12, 4); cap(12, 18); a = m.gap(26); cap(26, 20); m.row(a + 1, 5, "cccc").row(a + 8, 7, "cccc").row(a + 15, 8, "cccc").row(a + 22, 8, "===").stamp(a + 9, 8.1, 1, 5, 4, 6, 2).arc(a + 5, 9, 4, 1).arc(a + 12, 11, 4, 1).row(a + 15, 14, "===").seed(a + 16, 15).row(a + 21, 11, "=="); a = m.land(9, 8); cap(9, 22); m.lamp(a + 4).foe("burr", a + 6, a + 8, 8);
   // The lever, and the great icicles.
   a = m.land(8, 8); cap(8, 30); const L = m.pull("lever", a + 4, 8, 2); a = m.gap(32); cap(32, 38); m.spikes(L, 20, [[a + 3, 9, 3], [a + 10, 12, 3], [a + 17, 15, 3], [a + 24, 18, 3]]).hang(a + 21, 34, 7, 3, 4, 0, 0.6).arc(a + 6, 14, 4, 1).arc(a + 13, 17, 4, 1).row(a + 10, 19, "===").seed(a + 11, 20).foe("moth", a + 6, a + 16, 22); a = m.land(9, 20); cap(9, 36); m.lamp(a + 4).row(a + 6, 23, "F");
   // Up through the palace in its own car, and then all the way down its great slide.

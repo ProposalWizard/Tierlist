@@ -19,4 +19,18 @@ const at = (w: World, x: number, y = 3) => { const p = w.p[0]; Object.assign(p, 
 { const lv = LEVELS[29], w = new World({ ...lv, foes: [] }, [0], 1), q = lv.pulls![lv.lit!]; assert.equal(w.lit(), 0); at(w, q.x + 1, q.y); go(w, 2); assert.equal(w.lit(), 1); }
 // Nobody is ever asked to wait long: every sea is out at least 3 seconds, every geyser and swing comes round within 9.
 for (const lv of LEVELS.slice(24, 32)) { for (const h of lv.hots ?? []) if (h.sea) assert.ok(h.sea.every * 0.46 > 3, lv.name); for (const l of lv.lifts) if (l.cap || l.hang) assert.ok(l.every <= 9, lv.name); }
+// ── The pieces of Worlds 3 to 8. ──
+const pull = (w: World, i = 0) => { w.mark(`n${i},3,${Math.round(w.t * 100)}`); go(w, 0.6); assert.ok(w.pulled(i), "the lever works"); };
+// A hold that fills: dry before the lever, deep enough to swim up after it, and never deeper than it says.
+{ const w = flat((m) => { const L = m.pull("lever", 50, 3, 2); m.flood(L, 30, 3, 15, 8, 4); }), p = at(w, 36); w.t = 50; go(w, 1); assert.ok(!p.swim, "dry"); pull(w); go(w, 6); assert.ok(w.wet(36, 9), "filled"); assert.ok(!w.wet(36, 12), "not over the top"); assert.ok(p.swim, "swims"); }
+// Winds and gusts with a lever: nothing before it, the full push after.
+{ const w = flat((m) => { const L = m.pull("lever", 50, 3, 2); m.gust(0, 0, 120, 30, 9, 5, 1, 0, L).wind(70, 3, 5, 12, { pull: L }); }), p = at(w, 60); w.t = 50; go(w, 1); assert.ok(Math.abs(p.x - 60) < 0.1, "still"); assert.equal(w.wind(72, 5), 0); pull(w); go(w, 1.5); assert.ok(p.x > 61, "pushed"); assert.equal(w.wind(72, 5), 1); }
+// Steps that hang until the lever: high up before, where they belong after, one after the other, and they hold you.
+{ const w = flat((m) => { const L = m.pull("lever", 50, 3, 2); m.spikes(L, 14, [[60, 6, 4], [68, 8, 4]]); }); w.t = 50; go(w, 0.1); const [a, b] = w.lv.lifts; assert.ok(liftAt(a, w.t).y > 13 && liftAt(b, w.t).y > 13, "hanging"); pull(w); go(w, 6); assert.ok(Math.abs(liftAt(a, w.t).y - 6) < 0.05 && Math.abs(liftAt(b, w.t).y - 8) < 0.05, "down"); const p = at(w, 62, 6.4); go(w, 2); assert.ok(Math.abs(p.y - 6) < 0.05, `stands on it: ${p.y}`); }
+// A bumper never hurts: a small hop by itself, a great one with jump held (as on a creature's head).
+for (const jump of [false, true]) { const w = flat((m) => m.bump([[60, 6]])), p = at(w, 60, 9); p.ground = false; let high = 0, low = 99; for (let i = 0; i < 180; i++) { go(w, 1 / 120, () => ({ jump })); low = Math.min(low, p.y); if (low < 7.7) high = Math.max(high, p.y); assert.ok(!p.out); } assert.ok(jump ? high > 12 : high > 8.3 && high < 9.5, `thrown to ${high}`); }
+// Every ride takes whoever sits on it to the far end, and comes back for the next.
+for (const look of ["car", "rocket", "tube", "cloud", "dragon"] as const) { const w = flat((m) => m.rideOn(look, [[40, 6], [55, 12], [70, 8]], 9, 4)), p = at(w, 41.5, 6.4); w.t = 50; go(w, 0.6); assert.ok(p.lift >= 0, `${look}: aboard`); let far = 0; go(w, 6, () => { if (p.lift >= 0) far = Math.max(far, p.x); return {}; }); assert.ok(far > 69, `${look}: carried to ${far}`); go(w, 14); assert.ok(Math.abs(liftAt(w.lv.lifts[0], w.t).x - 40) < 0.1, `${look}: back`); }
+// Worlds 2 to 8: the wait rule holds everywhere.
+for (const lv of LEVELS.slice(24)) { for (const h of lv.hots ?? []) if (h.sea) assert.ok(h.sea.every * 0.46 > 3, lv.name); for (const l of lv.lifts) if (l.cap || l.hang) assert.ok(l.every <= 9, lv.name); }
 console.log("mb round13: ok");
