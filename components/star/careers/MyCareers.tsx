@@ -26,6 +26,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import SaveMessage, { GoldButton } from "./SaveMessage";
 import { DotsMenu, EarlierPage, ProblemCard, TwoSides, type CareersLookProps, type Overlay } from "./parts";
 import { Careers } from "./looks";
+import { GroundBack, YouArt, useWide } from "./pictures";
 import "../menu/mainMenu.css";
 import "./careers.css";
 
@@ -191,11 +192,14 @@ export default function MyCareers(q: MyCareersProps) {
   const look: CareersLookProps = { cards, lines, backs, replace, onTap: play, onFix: fix, onDots: (p) => setOver({ kind: "menu", slot: p.slot }), onBringBack: (p) => {
     const b = backs.get(p.slot); if (b) void put(p.slot, b.id, null).then((ok) => say(ok === false ? NOT_CHANGED : `${b.playerName} is back`));
   } };
-  const now = ways.now();
+  const now = ways.now(), wide = useWide();
+  /** The career a message is about, across its top. */
+  const art = place?.career ? <YouArt career={place.career} /> : undefined;
 
   return (
-    <div className={`mm-root yc-root ${pitchFont.variable}`} data-yc-replace={replace ? "" : undefined}>
-      <header className="yc-head">
+    <div className={`mm-root yc-root ${pitchFont.variable}`} data-yc-load="" data-wide={wide ? "" : undefined} data-yc-replace={replace ? "" : undefined}>
+      <GroundBack p={cards.find((p) => p.playing && p.kind === "career") ?? cards.find((p) => p.kind === "career") ?? null} wide={wide} him={false} />
+      <header className="kst-bar">
         <button type="button" className="yc-back" onClick={q.onClose} aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 4.500L7.500 12l7.500 7.500" /></svg></button>
         <h1 className="mm-display">{replace ? <>All three are taken<small>Pick one to replace</small></> : CAREERS_TITLE}</h1>
       </header>
@@ -209,9 +213,9 @@ export default function MyCareers(q: MyCareersProps) {
           last={(() => { const t = place.career && !place.away ? ways.times(place.slot, place.career) : null; const at = Math.max(t?.online?.at ?? 0, t?.device ?? 0); return at > 0 ? `Last saved ${lower(whenWords(at, now))}` : null; })()}
           onEarlier={() => setOver({ kind: "earlier", slot: place.slot })} onProblem={() => setOver({ kind: "problem", slot: place.slot })} onDelete={() => setOver({ kind: "delete", slot: place.slot })} onClose={shut} />
       )}
-      {over && place && over.kind === "delete" && <SaveMessage m={askDelete(place.name)} note={note} onMain={() => remove(place)} onQuiet={shut} />}
+      {over && place && over.kind === "delete" && <SaveMessage art={art} m={askDelete(place.name)} note={note} onMain={() => remove(place)} onQuiet={shut} />}
       {over && place && over.kind === "replace" && (
-        <SaveMessage m={askReplace(place.name)} busy={busy} note={note} onQuiet={shut} onMain={() => {
+        <SaveMessage art={art} m={askReplace(place.name)} busy={busy} note={note} onQuiet={shut} onMain={() => {
           setBusy("One moment"); setNote(null);
           wanted.current = true;
           void q.onReplace(place.slot, () => wanted.current && live.current).catch(() => false).then((ok) => { if (!live.current) return; setBusy(null); if (!ok) setNote(NOT_CHANGED); });
@@ -221,10 +225,10 @@ export default function MyCareers(q: MyCareersProps) {
         <ProblemCard name={place.name} onClose={shut} email={TEAM_EMAIL} onSend={(words) => ways.report(problemReport(words, place.name, placeLine(place), place.slot))} />
       )}
       {over && over.kind === "earlier" && place && (
-        <EarlierPage name={place.name} rows={earlierRows(rowsOf(over.slot), ways.decode, now)} onClose={shut} onPick={(r) => setOver({ kind: "go-back", slot: over.slot, id: r.id, title: r.title })} />
+        <EarlierPage name={place.name} place={place} rows={earlierRows(rowsOf(over.slot), ways.decode, now)} onClose={shut} onPick={(r) => setOver({ kind: "go-back", slot: over.slot, id: r.id, title: r.title })} />
       )}
       {over && place && over.kind === "go-back" && (
-        <SaveMessage m={askGoBack(over.title)} busy={busy} note={note} onQuiet={() => { setNote(null); setOver({ kind: "earlier", slot: over.slot }); }} onMain={() => {
+        <SaveMessage art={art} m={askGoBack(over.title)} busy={busy} note={note} onQuiet={() => { setNote(null); setOver({ kind: "earlier", slot: over.slot }); }} onMain={() => {
           const was = fresh(place), slot = over.slot, id = over.id;
           setBusy("One moment"); setNote(null);
           void put(slot, id, was).then((kept) => {
@@ -271,9 +275,10 @@ export function Clash({ clash, device, now, note, onKeep, onLater }: { clash: Sa
 
 /** The same choice in place of the game, when a career that opens turns out to be two (app/star-dev/page.tsx). */
 export function ClashAtLoad({ scope, clash, onKeep, onLater }: { scope: string; clash: SaveClash; onKeep: (side: "local" | "cloud", other: "spare" | "backup") => void; onLater: () => void }) {
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null), wide = useWide();
   return (
-    <div className={`mm-root yc-root ${pitchFont.variable}`}>
+    <div className={`mm-root yc-root ${pitchFont.variable}`} data-yc-load="" data-wide={wide ? "" : undefined}>
+      <GroundBack p={careerPlace(clash.slot, clash.local.career)} wide={wide} him={false} />
       <Clash clash={clash} device={thisDeviceKind()} now={Date.now()} note={note} onLater={onLater}
         onKeep={(side, other) => { if (other === "backup" && !keepOther(scope, clash, side)) { setNote(NOT_CHANGED); return; } onKeep(side, other); }} />
     </div>

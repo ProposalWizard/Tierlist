@@ -3,7 +3,7 @@
 /**
  * AfterSignIn: what a guest sees on the main menu the moment they are signed in (card C1, lib/guest/bringIn.ts).
  *  - "Career saved": his name, and what came with it (cans, Knowitball XP). Carry on goes straight back in.
- *  - Every save full: "Pick a save to put away". The one picked is copied to Backups first; the career they were
+ *  - Every save full: "Pick a save to put away". The one picked is copied first, and can be brought back; the career they were
  *    playing takes its place. Not now leaves everything as it is: the main menu keeps a line to come back to it.
  */
 import { useEffect, useState } from "react";
@@ -13,21 +13,24 @@ import { fetchOnlineSlots, listSaveSlots, type SaveSlotSummary } from "@/lib/sta
 import { mergeSaveCards } from "@/lib/star/onlineSlots";
 import { bringInOver, guestCareersWaiting, type BroughtIn } from "@/lib/guest/bringIn";
 import { track } from "@/lib/guest/start";
+import { BackArrow } from "@/components/star/settings/kit";
 import { pitchFont } from "@/components/star/ui/pitchFont";
+import { GoldButton } from "@/components/star/careers/SaveMessage";
+import { GroundBack, useWide } from "@/components/star/careers/pictures";
+import { careerPlace } from "@/lib/star/myCareers/cards";
+import type { CareerState } from "@/lib/star/types";
 import { GoldenCard, Reward } from "./GuestSavePrompt";
 
 const ReplaceSaves = lazyScreen(() => import("@/components/star/menu/ReplaceSaves"));
 
-export function CareerSavedCard({ name, cans, xp, onCarryOn, onMenu }: { name: string; cans: number; xp: number; onCarryOn: () => void; onMenu: () => void }) {
+export function CareerSavedCard({ name, career, cans, xp, onCarryOn, onMenu }: { name: string; career?: CareerState | null; cans: number; xp: number; onCarryOn: () => void; onMenu: () => void }) {
   return (
-    <GoldenCard id="saved" small="Signed in" title="Career saved">
+    <GoldenCard id="saved" career={career} title="Career saved">
       <p className="gs-line">{name} is safe online. Play on any device.</p>
       {cans > 0 && <Reward kind="cans">+{cans} energy cans</Reward>}
       {xp > 0 && <Reward kind="xp">+{xp} Knowitball XP</Reward>}
-      <button type="button" className="mm-continue mm-solo" onClick={onCarryOn} data-carry-on>
-        <span className="mm-gold"><i className="mm-shine" aria-hidden /><span className="mm-play" aria-hidden>▶</span>Carry on</span>
-      </button>
-      <button type="button" className="gs-link" onClick={onMenu}>Main menu</button>
+      <GoldButton id="carry-on" onClick={onCarryOn}>Carry on</GoldButton>
+      <button type="button" className="kst-quiet" onClick={onMenu}>Main menu</button>
     </GoldenCard>
   );
 }
@@ -40,8 +43,9 @@ export function usedSaves(local: SaveSlotSummary[], online: Awaited<ReturnType<t
     }] : []));
 }
 
-export function SavesFull({ userId, activeSlot, before, onBrought, onLater }: {
+export function SavesFull({ userId, career, activeSlot, before, onBrought, onLater }: {
   userId: string;
+  career?: CareerState | null;
   activeSlot: number;
   /** The career on screen may be the one put away: its waiting upload is dropped first. */
   before: () => void;
@@ -49,6 +53,7 @@ export function SavesFull({ userId, activeSlot, before, onBrought, onLater }: {
   onLater: () => void;
 }) {
   const [saves, setSaves] = useState<SaveSlotSummary[]>(() => listSaveSlots(userId).filter((s) => !s.empty));
+  const wide = useWide();
   const [who] = useState(() => guestCareersWaiting(userId).first);
   useEffect(() => {
     let live = true;
@@ -57,36 +62,34 @@ export function SavesFull({ userId, activeSlot, before, onBrought, onLater }: {
   }, [userId]);
   if (!who) return null;
   return (
-    <div className={`mm-root gs-full ${pitchFont.variable}`} data-mm-in="">
-      <div className="mm-sheet-back" role="dialog" aria-modal aria-label="Your saves are full">
-        <div className="mm-sheet">
-          <div className="mm-sheet-head">
-            <div className="mm-display mm-sheet-title">Your saves are full</div>
-            <button type="button" className="mm-x" onClick={onLater} aria-label="Not now">✕</button>
-          </div>
-          <div className="mm-sheet-body">
-            <ReplaceSaves
-              saves={saves}
-              activeSlot={activeSlot}
-              note={<><b>{who.playerName}</b>{who.signed ? ` · ${who.club} · Season ${who.season}` : ""} needs a save. Pick one to put away.<br />It stays in Backups, so nothing is lost.</>}
-              button="Put away"
-              onReplace={async (slot) => {
-                before();
-                const r = await bringInOver(userId, slot);
-                if (r) onBrought(r);
-                return !!r;
-              }}
-            />
-            <button type="button" className="gs-link" onClick={onLater}>Not now</button>
-          </div>
-        </div>
-      </div>
+    <div className={`mm-root yc-root gs-full ${pitchFont.variable}`} data-wide={wide ? "" : undefined} role="dialog" aria-modal aria-label="Your saves are full">
+      <GroundBack p={career ? careerPlace(activeSlot, career) : null} wide={wide} />
+      <header className="kst-bar">
+        <button type="button" className="yc-back" onClick={onLater} aria-label="Not now"><BackArrow /></button>
+        <h1 className="mm-display">Your saves are full</h1>
+      </header>
+      <div className="yc-list"><div className="yc-rows">
+        <ReplaceSaves
+          saves={saves}
+          activeSlot={activeSlot}
+          note={<><b>{who.playerName}</b>{who.signed ? `, ${who.club}, season ${who.season},` : ""} needs a place. Pick a career to put away. You can bring it back for 30 days.</>}
+          button="Put away"
+          onReplace={async (slot) => {
+            before();
+            const r = await bringInOver(userId, slot);
+            if (r) onBrought(r);
+            return !!r;
+          }}
+        />
+      </div></div>
     </div>
   );
 }
 
-export default function AfterSignIn({ userId, result, activeSlot, asking, before, onCarryOn, onBrought, onClose }: {
+export default function AfterSignIn({ userId, career, result, activeSlot, asking, before, onCarryOn, onBrought, onClose }: {
   userId: string;
+  /** The career on the menu: who the cards show. */
+  career?: CareerState | null;
   result: BroughtIn | null;
   activeSlot: number;
   /** The menu's "is waiting" line was tapped. */
@@ -103,8 +106,8 @@ export default function AfterSignIn({ userId, result, activeSlot, asking, before
   if (!shown) return null;
   if (result && moved > 0 && !cardDone) {
     const next = () => (waiting ? setCardDone(true) : onClose());
-    return <CareerSavedCard name={result.name ?? "Your player"} cans={result.cans} xp={result.xp} onCarryOn={() => { if (waiting) setCardDone(true); else { onClose(); onCarryOn(); } }} onMenu={next} />;
+    return <CareerSavedCard name={result.name ?? "Your player"} career={career && `${career.player.firstName} ${career.player.lastName}` === result.name ? career : null} cans={result.cans} xp={result.xp} onCarryOn={() => { if (waiting) setCardDone(true); else { onClose(); onCarryOn(); } }} onMenu={next} />;
   }
-  if (asking || waiting > 0) return <SavesFull key={waiting} userId={userId} activeSlot={activeSlot} before={before} onBrought={onBrought} onLater={onClose} />;
+  if (asking || waiting > 0) return <SavesFull key={waiting} userId={userId} career={career} activeSlot={activeSlot} before={before} onBrought={onBrought} onLater={onClose} />;
   return null;
 }

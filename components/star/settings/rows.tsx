@@ -31,7 +31,7 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
   ) : c.account.kind === "phone" ? (
     <div className="kst-who" data-set="who"><i className="kst-disc"><Icon id="phone" /></i><span className="kst-words"><b>Saved on this phone</b><small>No signal needed</small></span><i className="kst-ok"><Tick /></i></div>
   ) : null),
-  signIn: (c) => (c.slots?.appAccount ? <div className="kst-old mm-saves">{c.slots.appAccount}</div> : c.account.kind !== "out" || !c.onSignIn ? null : (
+  signIn: (c) => (c.slots?.appAccount ? c.slots.appAccount : c.account.kind !== "out" || !c.onSignIn ? null : (
     <div className="kst-sign" data-set="signIn">
       <h2 className="mm-display">Save your careers</h2>
       <ul>

@@ -314,7 +314,7 @@ export const ADMIN_GUIDES = {
       { group: "Ready to switch on?", items: [
         ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
         ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
-        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Play now screen", "The game's signed-out screen. Play now makes a real guest account only while Guest accounts is ON."],
         ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
@@ -334,11 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Account and saves has a Sign in with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
       "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
-      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and can bring it back for 30 days.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [
@@ -2921,7 +2921,7 @@ export const ADMIN_GUIDES = {
   },
 
   "/star-careers-dev": {
-    title: "Your careers",
+    title: "Load career",
     what: "The page that holds your careers: each card is your own 3D player as he is in that career, his face, hair, age, kit and number, in front of the ground he has reached. Made-up careers here.",
     buttons: [
       {
@@ -2957,6 +2957,35 @@ export const ADMIN_GUIDES = {
     saving: ["The switches are remembered on this device. Nothing is sent, and no career is changed."],
     inGame: ["Settings on the main menu, Settings in a career, and the gear over a paused match."],
     dev: "components/star/settings/ · lib/star/settings/ (look.ts: which pages are Your ground; pages.ts: what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
+  },
+
+  "/star-hall-dev": {
+    title: "Hall of Fame choices",
+    what: "Three looks for the Hall of Fame, where finished careers are kept, to pick one from: The museum (you walk a 3D hall and each legend stands on his plinth), The shirt wall (giant framed shirts under their own lamps) and The gold cards (thick cards you can turn over). Today's Hall is beside them.",
+    buttons: [
+      {
+        items: [
+          ["Empty, playing now / Empty, no career / One legend / Six legends", "Who is in the Hall. All made-up players at real clubs. Playing now shows the career you are still in as the next place."],
+          ["My Hall here", "Shows the finished careers on this device, and the career you last played as the next place."],
+          ["Phone / Computer", "The size of the screens on this page."],
+          ["Full screen", "Opens that one Hall full screen on this device. Use the browser's back to return."],
+        ],
+      },
+      {
+        group: "Inside a Hall",
+        items: [
+          ["Swipe, or ‹ ›", "The museum and the cards: on to the next legend. The wall scrolls."],
+          ["Tap him", "The museum: he turns all the way round (when the 3D is on). The cards: the card turns over."],
+          ["See his career, or a frame", "His own page: goals, trophies, clubs, best moments."],
+          ["Share / Compare / Whole career", "On his page: the share picture, the compare screen and today's full career pages, all real."],
+          ["Take him out of the Hall", "On this page it only says what it would do. In the game it asks first."],
+          ["Leaderboard / Back", "On this page they only say what they would do."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved. My Hall here only reads what is on this device."],
+    inGame: ["Nowhere yet. The game keeps the Hall it has, with the new 3D Golden Ball in it, until one of these is picked."],
+    dev: "components/star/hall/{NewHall,Museum,Wall,Cards,parts}.tsx, hall.css · lib/star/hall/{look,legend,museum,museum3d,shirt,colours,sample}.ts · pictures public/star/hall/, made with tools/hall/ (Blender) · one switch: HALL_LOOK in lib/star/hall/look.ts (null = today's Hall). ?bare=1&look=museum|wall|cards|now&hall=empty|fresh|one|six|mine[&open=sample-1] for stills.",
   },
 
   "/star-menu-dev": {

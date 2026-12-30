@@ -21,14 +21,15 @@
  * start should stay"). app/star-dev/page.tsx's Boot runs the clock and
  * passes the stage.
  *
- * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (card B3): a five second
- * track per opening, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
+ * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (cards B3 and B1): a
+ * track per opening, gone when the menu comes, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
  */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
 import { OPENINGS, currentOpening, openingKit, openingScript } from "@/lib/star/loading/openings";
-import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash } from "@/lib/star/loading/introSound";
+import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash, stopIntroMusic } from "@/lib/star/loading/introSound";
+import { INTRO } from "@/lib/star/loading/intro";
 import { LiftMotion, RoarMotion, Title, wake } from "./TrophyMotion";
 import "./curtain.css";
 
@@ -136,7 +137,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
     introSoundHere(fresh);
     if (id !== "boot-icon-motion") wake(r.querySelector(`[data-v="${id}"]`));
   }, [show]);
-  useEffect(() => { if (stage === "finale") playIntroFlash(); }, [stage]);
+  useEffect(() => { if (stage === "finale") playIntroFlash(); else if (stage === "fading" || stage === "gone") stopIntroMusic(INTRO.fade); }, [stage]);
   return (
     <div ref={root} className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
       {!show && <script dangerouslySetInnerHTML={{ __html: openingScript + introSoundScript }} />}

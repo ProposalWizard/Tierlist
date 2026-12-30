@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — every save screen matches the new Settings (Harry)
+- **"All of D needs to match the new ui decided in C".** Load career, Earlier saves, which copy, a save that won't open,
+  the save warnings, the match left half way, the save code, "Save your career" and "Your saves are full" share Settings'
+  Your ground look: his ground behind, one dark gold bar, one card, one gold button, one bordered quiet button. Written
+  once (`components/star/careers/careers.css`, FACT-DAT-028); never a second style for a save.
+- (inferred) A message about one career shows him across its top; behind cards that already show him, only the ground.
+
 ### 30 Dec 2026 — the main menu: your own 3D player, and one line at the bottom (Harry)
 - **"You, but the animation has to match the opening screen or use your current players model (also has to match where
   you are in your career)."** Never a stranger with your number on: the save's own 3D player (head, hair, skin, kit, name,
