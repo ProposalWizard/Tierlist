@@ -7,6 +7,7 @@ import { WAGE_FLOOR, bootPriceForWage } from "./economy";
 import { mulberry32 } from "./season";
 import { starLevel } from "./starPoints";
 import { MONEY_SIGN } from "./money";
+import { baseIdOf } from "./wearables";
 
 /**
  * SPONSORS, REBUILT — brands come to you (Mikey, 30 Sep 2026).
@@ -131,6 +132,10 @@ export interface BrandCategory {
 const ownsWorking = (c: CareerState, category: "vehicle" | "property") =>
   (c.ownedItems ?? []).some(i => i.category === category && !isWornOut(i));
 
+/** Something from this list, yours and not worn out: what makes a kind of brand look at you (V14: drip and gadgets do something besides fame). */
+const hasThing = (c: CareerState, ids: readonly string[]) => (c.ownedItems ?? []).some(i => ids.includes(baseIdOf(i)) && !isWornOut(i));
+const DRIP = ["cap", "shades", "silver", "suit", "gold", "diamond", "rolex"], CONSOLES = ["console", "gaming-pc"];
+
 export const BRAND_CATEGORIES: BrandCategory[] = [
   { category: "Boots", icon: "👟", fame: 10, share: 0.16, clause: "exclusive",
     fits: c => c.seasonStats.goals + c.seasonStats.assists >= 3 || c.careerStats.goals + c.careerStats.assists >= 10,
@@ -155,12 +160,12 @@ export const BRAND_CATEGORIES: BrandCategory[] = [
     brands: [["Kinetic", "#34d399"], ["Arrow Athletic", "#f97316"]],
     targets: ["goals", "involvements", "rating"] },
   { category: "Casual Clothing", icon: "🧥", fame: 25, share: 0.14, clause: "behaviour",
-    fits: c => c.relationships.fans >= 55, wants: "55 with the fans",
+    fits: c => c.relationships.fans >= 55 || hasThing(c, DRIP), wants: "55 with the fans, or some drip from the Shop",
     brands: [["Northside", "#94a3b8"], ["Harbour & Co", "#fbbf24"]],
     targets: ["starMan", "potm", "appearances"] },
   { category: "Video Game", icon: "🎮", fame: 25, share: 0.15,
-    fits: c => c.seasonStats.starMan >= 2 || c.careerStats.starMan >= 5,
-    wants: "2 Star Man awards this season (or 5 in your career)",
+    fits: c => c.seasonStats.starMan >= 2 || c.careerStats.starMan >= 5 || hasThing(c, CONSOLES),
+    wants: "2 Star Man awards this season (or 5 in your career), or a Games Console",
     brands: [["Kickoff League", "#818cf8"], ["Pixel Pitch", "#2dd4bf"]],
     targets: ["starMan", "goals", "potm"] },
   { category: "Electronics", icon: "📱", fame: 40, share: 0.17,
