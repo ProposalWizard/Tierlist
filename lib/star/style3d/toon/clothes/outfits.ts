@@ -315,7 +315,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         isWoman(meta)
-          ? shortTop("polo", LM, neckRing, { off: 0.015, hem: LM.waist - 0.005, sleeve: LM.sleeveShort - 0.05, neck: [0.068, 0.06, 0.085, -0.022, 0.055, 0.03], collar: { kind: "polo", h: 0.015, out: 0.004, fold: 0.01 }, shape: undefined })
+          ? shortTop("polo", LM, neckRing, { off: 0.015, hem: LM.waist - 0.005, sleeve: LM.sleeveShort + 0.03, neck: [0.068, 0.06, 0.085, -0.022, 0.055, 0.03], collar: { kind: "polo", h: 0.015, out: 0.004, fold: 0.01 }, shape: undefined })
           : shortTop("polo", LM, neckRing, { off: 0.018, hem: LM.waist - 0.035, sleeve: LM.sleeveShort, collar: { kind: "polo", h: 0.02, out: 0.006, fold: 0.012 }, shape: undefined }),
         trousers(LM, womanLegs(meta, [1.04, 1.3]), false, isWoman(meta) ? 1.0 : 1.03), shoes(LM),
       ];
@@ -352,7 +352,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.0 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.11, -0.03] as [number, number, number, number] } : {}) }),
+        shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.03 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.125, -0.03, 0, 0.07, 0.05] as [number, number, number, number, number, number, number] } : {}) }),
         trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03, undefined, underTop(meta, LM)), shoes(LM),
       ];
     },

@@ -117,9 +117,9 @@ export function layUnder(under: THREE.BufferGeometry, over: THREE.BufferGeometry
 }
 
 /** The whole of it: laid inside, looked at again where the push landed it under another fold, and the last few strays drawn in to their neighbours. */
-export function tuck(under: THREE.BufferGeometry, over: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Array, gap = LAYER_GAP, fade = LAYER_FADE): void {
+export function tuck(under: THREE.BufferGeometry, over: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Array, gap = LAYER_GAP, fade = LAYER_FADE, only?: (i: number) => boolean): void {
   const moved = new Uint8Array(covered.length);
-  layUnder(under, over, O, gap, fade, undefined, covered, undefined, moved);
+  layUnder(under, over, O, gap, fade, only, covered, undefined, moved);
   for (let k = 0; k < 3; k++) layUnder(under, over, O, gap, fade, (i) => moved[i] > 0, covered, undefined, moved);
   dropStrays(under, O, covered);
 }
@@ -138,14 +138,14 @@ function dropStrays(under: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Ar
   under.setIndex(keep);
 }
 
-/** The clothes she has on already, laid inside a piece worn over them (a tabard over a tee and trousers). New geometry; the shared one is left alone. */
-export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry, ink: THREE.BufferGeometry, over: THREE.BufferGeometry, gap = LAYER_GAP, fade = LAYER_FADE): { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry } {
+/** The clothes she has on already, laid inside a piece worn over them (a tabard over a tee and trousers). New geometry; the shared one is left alone. `only`: which of its points may move. */
+export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry, ink: THREE.BufferGeometry, over: THREE.BufferGeometry, gap = LAYER_GAP, fade = LAYER_FADE, only?: (i: number) => boolean): { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry } {
   const g = new T.BufferGeometry();
   for (const [n, a] of Object.entries(cloth.attributes)) g.setAttribute(n, n === "position" || n === "skinIndex" || n === "skinWeight" ? (a as THREE.BufferAttribute).clone() : a);
   g.setIndex(cloth.index);
   const O = outerOf(over), covered: Uint8Array = new Uint8Array(cloth.getAttribute("position").count), i = new T.BufferGeometry();
   for (const [n, a] of Object.entries(g.attributes)) i.setAttribute(n, a);
-  tuck(g, over, O, covered, gap, fade);
+  tuck(g, over, O, covered, gap, fade, only);
   i.setIndex(inkWithout(ink.index!.array, covered));
   return { cloth: g, ink: i };
 }

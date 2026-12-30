@@ -34,6 +34,7 @@ export interface GarmentSpec {
   fields: (p: THREE.Vector3, arm: number, armS: number, leg: number, legS: number, side: number) => FieldsAt;
   offset: number;                 // metres off the skin
   lip: number;                    // thickness shown at an open edge
+  edge?: number;                  // how much the open edges are smoothed (default 10; more where the body's triangles were made smaller, finer())
   /** a collar piece built on the neck edge loop: crew (a ribbed band), shirt / polo (a stand that folds down, points at
    *  the front), lapel (a coat: a stand at the back, lapels lying open down the V) */
   collar?: { kind?: CollarKind; h: number; out: number; fold?: number; color?: string; /** a shirt under a coat: its fold lies flat at the back, inside the coat's own neck */ tuck?: boolean };
@@ -111,6 +112,30 @@ function along(p: THREE.Vector3, a: V3, b: V3, c: V3): number {
 }
 
 export interface Built { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry; body: THREE.BufferGeometry; stats: Record<string, number> }
+
+/** The same body with smaller triangles where `near` says (the long edges split in half, twice): a neckline cut through a
+ *  body's few big triangles there came out as a zigzag. */
+export function finer(T: Three, g: THREE.BufferGeometry, near: (x: number, y: number, z: number) => boolean, longest = 0.007): THREE.BufferGeometry {
+  let geo = g;
+  for (let pass = 0; pass < 2; pass++) {
+    const P = geo.getAttribute("position"), N = geo.getAttribute("normal"), UV = geo.getAttribute("uv"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight"), R = (geo.getAttribute("aRest") as THREE.BufferAttribute | undefined) ?? P;
+    const idx = geo.index!, o = new Out(T), mid = new Map<string, number>(), hit = new Uint8Array(P.count);
+    for (let i = 0; i < P.count; i++) { o.copy(P, N, UV, SI, SW, R, i, i); hit[i] = near(R.getX(i), R.getY(i), R.getZ(i)) ? 1 : 0; }
+    const half = (a: number, b: number) => {
+      if (!hit[a] && !hit[b] || Math.hypot(R.getX(a) - R.getX(b), R.getY(a) - R.getY(b), R.getZ(a) - R.getZ(b)) < longest) return -1;
+      const [x, y] = a < b ? [a, b] : [b, a], k = `${x}_${y}`; let m = mid.get(k); if (m === undefined) { m = o.lerp(P, N, UV, SI, SW, R, x, y, 0.5, k); mid.set(k, m); } return m;
+    };
+    for (let t = 0; t < idx.count; t += 3) {
+      const v = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)], m = [half(v[0], v[1]), half(v[1], v[2]), half(v[2], v[0])], n = m.filter((q) => q >= 0).length;
+      if (!n) { o.tri(v[0], v[1], v[2]); continue; }
+      if (n === 3) { o.tri(v[0], m[0], m[2]); o.tri(m[0], v[1], m[1]); o.tri(m[2], m[1], v[2]); o.tri(m[0], m[1], m[2]); continue; }
+      const poly: number[] = []; for (let e = 0; e < 3; e++) { poly.push(v[e]); if (m[e] >= 0) poly.push(m[e]); }
+      const at = poly.findIndex((q) => m.includes(q)); for (let k = 1; k + 1 < poly.length; k++) o.tri(poly[at], poly[(at + k) % poly.length], poly[(at + k + 1) % poly.length]);
+    }
+    geo = o.geometry(T, true);
+  }
+  return geo;
+}
 
 /**
  * Cut, shell and bind. `garments` are drawn outermost last; the body keeps only what no garment covers.
@@ -305,7 +330,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       }
     }
     o.skin = { P, idx };
-    o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs);
+    o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs, gm.edge);
     if (gm.tie) o.addTie(gm.tie);
     const geo = o.geometry(T, false);
     stats[`${gm.name}Tris`] = geo.index!.count / 3;
@@ -584,7 +609,7 @@ class Out {
     for (let i = 0; i < this.n; i++) { const a = acc.get(this.wid[i])!; const l = Math.hypot(a[0], a[1], a[2]) || 1; this.nor[i * 3] = a[0] / l; this.nor[i * 3 + 1] = a[1] / l; this.nor[i * 3 + 2] = a[2] / l; }
   }
   /** Push off the skin; a thickness lip down to the skin at every open edge; a collar piece on the neck edge loop. */
-  shell(off: number, lip: number, collar?: { kind?: CollarKind; h: number; out: number; fold?: number; tuck?: boolean; neck: V3 }, innerLegs?: { k: number; belowY: number }) {
+  shell(off: number, lip: number, collar?: { kind?: CollarKind; h: number; out: number; fold?: number; tuck?: boolean; neck: V3 }, innerLegs?: { k: number; belowY: number }, smooth = 10) {
     const n0 = this.n;
     this.n0 = n0;
     // (a leg's inner side, facing the other leg, closer to the skin: GarmentSpec.innerLegs)
@@ -609,8 +634,8 @@ class Out {
     { const ad = new Map<string, Set<string>>(), at = new Map<string, number[]>();
       for (const [a, b] of ring) { const ka = this.wid[a], kb = this.wid[b]; for (const [u, v, i] of [[ka, kb, a], [kb, ka, b]] as const) { if (!ad.has(u)) { ad.set(u, new Set()); at.set(u, [this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]]); } ad.get(u)!.add(v); } }
       const was = new Map(Array.from(at, ([k, v]) => [k, v.slice()]));
-      for (let it = 0; it < 10; it++) { const nx = new Map<string, number[]>(); at.forEach((p0, k) => { const nb = Array.from(ad.get(k)!); if (nb.length !== 2) { nx.set(k, p0); return; } const A = at.get(nb[0])!, B = at.get(nb[1])!; nx.set(k, p0.map((v, q) => v * 0.5 + (A[q] + B[q]) * 0.25)); }); nx.forEach((v, k) => at.set(k, v)); }
-      for (let i = 0; i < n0; i++) { const q = at.get(this.wid[i]); if (!q) continue; const w = was.get(this.wid[i])!; if (Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) < 0.02) for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += q[k] - w[k]; } }
+      for (let it = 0; it < smooth; it++) { const nx = new Map<string, number[]>(); at.forEach((p0, k) => { const nb = Array.from(ad.get(k)!); if (nb.length !== 2) { nx.set(k, smooth > 10 && nb.length > 2 ? p0.map((v, q) => v * 0.5 + nb.reduce((t, n) => t + at.get(n)![q], 0) * (0.5 / nb.length)) : p0); return; } const A = at.get(nb[0])!, B = at.get(nb[1])!; nx.set(k, p0.map((v, q) => v * 0.5 + (A[q] + B[q]) * 0.25)); }); nx.forEach((v, k) => at.set(k, v)); }
+      for (let i = 0; i < n0; i++) { const q = at.get(this.wid[i]); if (!q) continue; const w = was.get(this.wid[i])!; if (Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) < (smooth > 10 ? 0.05 : 0.02)) for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += q[k] - w[k]; } }
     this.cuffs(ring);
     const neckEdge = ring.filter(([a, b]) => Math.abs(this.band[a * 4]) < 0.004 && Math.abs(this.band[b * 4]) < 0.004);
     // A TRIM IS AS WIDE AS IT SAYS (30 Dec 2026): how far each point is from the finished edge, measured, not taken from the formula the edge
