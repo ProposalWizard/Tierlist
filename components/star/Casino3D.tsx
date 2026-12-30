@@ -26,6 +26,7 @@
  * casino's doors. If the phone can't run the 3D, the classic casino menu
  * shows instead, so nothing is lost.
  */
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import Reload3dPill from "./Reload3d";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -136,6 +137,7 @@ export default function Casino3D({ career, onBack, backLabel = "Home", onDoor, r
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    if (lightMode()) { setStatus("error"); return; } // (no 3D here: his picture in the place, at once)
     (async () => {
       try {
         const mod = await import("@/lib/star/casino3d/scene");

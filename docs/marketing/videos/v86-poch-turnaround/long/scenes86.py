@@ -133,6 +133,7 @@ def s_ten(u, c):
     t0 = c.w("dorgu") - .1; t1 = c.w("half") + .1; per = (t1 - t0) / 5; q = (u - t0) / per; n = int(np.clip((u - t0) / (t1 - t0) * 10 + 1, 0, 10)) if u > t0 else 0; a, b = np.array([-32.0, -14.0]), np.array([-24.0, -3.0]); fr = q % 1 if 0 < q < 5 else 0
     p = a + (b - a) * (min(1, fr / .5) if fr < .5 else 1 - (fr - .5) / .5); men = [(idle(*a, -50, u), "adorgu", "d"), (idle(*b, 140, u, 2), "abr", "b"), (idle(-20.0, -7.5, 150, u, 3), "ars", "x")]
     C = cm(u, c.D, ((-38, 6.2, 3.6), (-27.5, .4, -8.4), 1180), ((-37, 5.4, 2.8), (-27.5, .5, -8.4), 1220), cy=560, z=1.2); im = pic("dusk", C, men, balls=[((p[0], .11, p[1]), (0, 0, -30 * u))], t=u, ap=0.8, under=rings([a, b])); ln(im, C, curve(a + (b - a) * .12, a + (b - a) * .88), YEL, 7, 1); tag(im, C, "d", "DORGU"); tag(im, C, "b", "BRUNO")
+    _count(im, u, n)
     if n: big(im, str(n), W / 2, 270, 190, YEL, "n"); label(im, "PASSES, DORGU TO BRUNO", W / 2, 405, size=30, bg=(14, 17, 22), fg=WHITE, name="pl")
     at(im, u, c.w("no"), "MOST OF ANY PAIR", W / 2, 480, 42, KT.CREAM, name="mp"); src(im, "Opta, second half, 20 Dec 2026"); return im
 def s_nine(u, c):
@@ -143,6 +144,7 @@ def s_nine(u, c):
         if q <= 0: continue
         land += 1; a = (-20 - 4 * r.random(), .11, -9 + 2.2 * i); b = (.5, .4 + 1.6 * ((i * .37) % 1), -3.2 + .8 * i); balls.append((fly(a, b, min(1, q), .5), (0, 0, -20 * u)))
     C = cm(u, c.D, ((-25.5, 3.4, 0), (0, 1.5, 0), 1080), ((-23.5, 3.0, 0), (0, 1.5, 0), 1120), cy=600, z=1.05); im = pic("dusk", C, [(A.keeper(u, 9, 0), "kgreen", "k")], balls=balls, t=u, ap=0.0)
+    _count(im, u, land)
     if land: big(im, str(land), 380, 360, 240, YEL, "n9"); label(im, "UNITED SHOTS", 380, 520, size=36, bg=BLU, fg=WHITE, name="us")
     if u > c.w("arsenal") - .1: big(im, "2", 1540, 360, 240, WHITE, "n2"); label(im, "ARSENAL SHOTS", 1540, 520, size=36, bg=RED, fg=WHITE, name="as")
     kicker(im, "SECOND HALF ONLY", u); src(im, "Opta, 20 Dec 2026"); return im
@@ -234,11 +236,11 @@ def s_tonight(u, c):
     men = [(A.walk(u + .2 * i, -34 + .3 * (i % 2), -5 + 2.1 * i, 0, v=1.3), k, "w%d" % i) for i, k in enumerate(("u0", "br", "rash", "tiel", "mbeu"))]; C = cm(u, c.D, ((-19.5, 1.0, -1.0), (-34, 1.2, -.8), 1200), ((-19.0, 1.2, -1.0), (-34, 1.2, -.8), 1200), cy=690, z=1.1); im = pic(OT, C, men, t=u); kicker(im, "30 DECEMBER", u); at(im, u, c.w("sunderland") - .1, "SUNDERLAND AT HOME", W / 2, 240, 76, YEL, name="sh"); illus16(im); return im
 def s_mbeumo(u, c):
     """2': Mbeumo to Rashford, in."""
-    t1, t2 = c.w("mbeumo") + .05, c.w("rashford") + .35; E = np.array([-13.5, .11, -2.0]); P0 = np.array([-9.0, .11, 11.5]); G = (.7, .5, 2.7); a = A.TC + (u - t2); s = A.shotup(A.TC, 0, 0, 0)["toeR"]; J = A.shotup(min(max(.3, a), A.TC + .5), E[0] - s[0], E[2] - s[2]); Jm = A.stretch(.5 + (u - t1), P0[0] - 2.9, P0[2] - .2, 40) if False else idle(P0[0] + .5, P0[2] + .5, 200, u)
+    t1, t2 = c.w("finds") - .05, c.w("smashes") + .1; E = np.array([-13.5, .11, -2.0]); P0 = np.array([-9.0, .11, 11.5]); G = (.7, .5, 2.7); a = A.TC + (u - t2); s = A.shotup(A.TC, 0, 0, 0)["toeR"]; J = A.shotup(min(max(.3, a), A.TC + .5), E[0] - s[0], E[2] - s[2]); Jm = A.stretch(.5 + (u - t1), P0[0] - 2.9, P0[2] - .2, 40) if False else idle(P0[0] + .5, P0[2] + .5, 200, u)
     if u < t1: b = P0; tr = None; sp = None
     elif u < t2: b = fly(P0, E, (u - t1) / (t2 - t1)); tr = None; sp = (0, 0, -30 * u)
     else: (b, sp), tr = ball_kick(a, A.TC, E, G, .5, .1, .2)
-    C = cm(u, c.D, ((-29, 4.2, -6), (-10, .7, 2.6), 1130), ((-24, 2.8, -7), (-7, .8, .8), 1230), cy=540, z=1.08); im = pic(OT, C, [(J, "rash", "r"), (Jm, "mbeu", "m"), (idle(-8.5, 1.6, 180, u), "sund", "x"), (idle(-9.5, -4.6, 170, u, 2), "sund", "y")], balls=[(b, sp)], trail=tr, t=u, cheer=sstep(t2 + .4, t2 + .8, u), far=[(A.keeper(u, t2 + .1, -1.8), "kgreen")])
+    C = cm(u, c.D, ((-27, 3.4, -6), (-10, .7, 3.0), 1330), ((-24, 2.6, -7), (-8, .8, 1.0), 1480), cy=560, z=1.08); im = pic(OT, C, [(J, "rash", "r"), (Jm, "mbeu", "m"), (idle(-8.5, 1.6, 180, u), "sund", "x"), (idle(-9.5, -4.6, 170, u, 2), "sund", "y")], balls=[(b, sp)], trail=tr, t=u, cheer=sstep(t2 + .4, t2 + .8, u), far=[(A.keeper(u, t2 + .1, -1.8), "kgreen")])
     if u > t1 - .3: tag(im, C, "m", "MBEUMO")
     if u > c.w("rashford") - .2: tag(im, C, "r", "RASHFORD")
     score(im, u, "MAN UNITED", int(u > t2 + .5), "SUNDERLAND", 0, x=SAFE[0] + 20, y=176, big=1.4); at(im, u, .1, "2 MINUTES", 1590, 250, 54, YEL, name="m2"); illus16(im); return im
@@ -248,12 +250,14 @@ def s_climb(u, c):
     C = cm(u, c.D, ((-60, 3.4, 20), (-46, 4.0, -20), 1100), ((-56, 3.0, 16), (-46, 4.0, -20), 1130), cy=560, z=1); im = pic(OT, C, [], t=u, ap=0.0, cheer=.5); row(im, u, 20, 11, 280, hot=False); label(im, "CHRISTMAS DAY", W / 2, 222, size=34, bg=(14, 17, 22), fg=WHITE, name="cd"); row(im, u - .7, *NOW, 560); 
     if u > .7: label(im, NOWT, W / 2, 502, size=34, bg=RED, fg=WHITE, name="nw")
     return im
-NOW = (17, 17); NOWT = "TONIGHT"
+NOW = (17, 14); NOWT = "BEFORE KICK-OFF"
 def s_end(u, c):
     men = [(A.walk(u * .5 + .2 * i, -36 + .3 * (i % 2), -5 + 2.1 * i, 180, v=1.1), k, "w%d" % i) for i, k in enumerate(("u0", "br", "rash", "tiel", "mbeu"))]; C = cm(u, c.D, ((-24.5, 2.6, -1.0), (-38, 2.4, -1.0), 1000), ((-22.0, 3.4, -1.0), (-38, 2.9, -1.0), 1000), cy=640, z=1.0); im = pic(OT, C, men, t=u, cheer=.4); at(im, u, .1, "DO UNITED STAY UP?", W / 2, 230, 80, YEL, name="su"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 350, 56, GREEN, name="fk"); return im
 
 # ================= v2: every game, real photos, no subtitles (Harry, 30 Dec: "analysing all games and adding a sunderland bit ... more real images that are combined in")
 import os, functools
+_SHOT0 = F.shot
+def _count(im, u, n, *a, **k): return None                       # the sound track ticks when this number changes
 PH = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/v86-poch-turnaround/photos") + "/"
 @functools.lru_cache(16)
 def _ph(n):
@@ -263,6 +267,7 @@ def _shade(low):
     y = np.arange(H) / H; v = 1 - .62 * np.clip((.36 - y) / .36, 0, 1) - (.66 * np.clip((y - .62) / .25, 0, 1) if low else 0); return v[:, None, None].astype(np.float32)
 def photo(n, u, D, fx=.5, fy=.5, z0=1.0, z1=1.1, credit="", low=True):
     """A real picture, full frame, with a slow push."""
+    if F.shot is not _SHOT0: return Image.new("RGBA", (W, H))            # the sound cue scan only needs the words
     m = _ph(n); k = z0 + (z1 - z0) * min(1.0, u / max(.1, D)); w, h = 2208 / 1.15 / k, 1242 / 1.15 / k; x, y = (m.width - w) * fx, (m.height - h) * fy
     im = m.transform((W, H), Image.AFFINE, (w / W, 0, x, 0, h / H, y), Image.BICUBIC); im = Image.fromarray((np.asarray(im, np.float32) * _shade(low)).clip(0, 255).astype(np.uint8)).convert("RGBA")
     if credit: ImageDraw.Draw(im).text((SAFE[2] - 10, 170), "Photo: " + credit, font=PX(20), fill=(235, 235, 235), anchor="ra", stroke_width=2, stroke_fill=(14, 17, 22))
@@ -274,6 +279,7 @@ def goalclock(im, u, us, them, half2, hot=False, y=CY):
     d = ImageDraw.Draw(im); d.rectangle([CX0 + 6, y + 6, CX1 + 6, y + 22], fill=(14, 17, 22)); d.rectangle([CX0, y, CX1, y + 16], fill=KT.CREAM); reg("label:clock", (CX0, y - 70, CX1, y + 70))
     if hot: d.rectangle([cx(46.4), y - 6, cx(53.6), y + 22], fill=YEL)
     d.rectangle([cx(45) - 3, y - 22, cx(45) + 3, y + 38], fill=WHITE); d.text((cx(45), y + 60), "HT", font=PX(26), fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(14, 17, 22))
+    _count(im, u, sum(u >= (.25 + .12 * i if m <= 45.9 else half2 + .12 * i) for i, (m, _) in enumerate(sorted([(m, 1) for m in us] + [(m, 0) for m in them]))))
     n = 0; lv = {}; last = {0: -9, 1: -9}
     for m, mine in sorted([(m, 1) for m in us] + [(m, 0) for m in them]): lv[(m, mine)] = (lv[(last[mine], mine)] + 1) % 3 if m - last[mine] < 3.6 else 0; last[mine] = m
     for m, mine in sorted([(m, 1) for m in us] + [(m, 0) for m in them]):
@@ -314,7 +320,7 @@ def _cut(n, h):
     m = Image.open(PH + n).convert("RGBA"); m = m.crop(m.split()[3].point(lambda a: 255 if a > 40 else 0).getbbox()); return m.resize((int(m.width * h / m.height), h), Image.LANCZOS)
 def stand(im, n, u, x, h, t=0.0, side=1, drift=14):
     """A real cut-out, standing in the 3D ground: slides in, then drifts; a soft shadow behind him."""
-    if u < t: return
+    if u < t or F.shot is not _SHOT0: return
     from PIL import ImageFilter
     m = _cut(n, h); k = eout(min(1, (u - t) / .4)); X = int(x - m.width / 2 + side * (1 - k) * 700 - side * drift * min(1, (u - t) / 5)); sh = Image.new("L", (W // 4, H // 4), 0); a4 = m.split()[3].resize((m.width // 4, h // 4)); sh.paste(a4, ((X + 26) // 4, (H - h + 22) // 4)); sh = sh.filter(ImageFilter.GaussianBlur(7)).resize((W, H)).point(lambda v: int(v * .6)); im.paste((6, 8, 12, 255), (0, 0), sh); im.paste(m, (X, H - h + 6), m)
 def ground(place, u, D, e=((-58, 2.4, 14), (-40, 4.4, -20), 1000), g=((-55, 2.2, 12), (-40, 4.4, -20), 1040)): return pic(place, cm(u, D, e, g, cy=560, z=1), [], t=u, ap=.9)
@@ -356,12 +362,38 @@ def s_tieph(u, c):
     im = photo("r_tie0.jpg", u, c.D, .5, .2, credit="Getty Images", low=False, z0=1.02, z1=1.08); score(im, u + 1, "MAN UNITED", 1, "FOREST", 0, x=SAFE[0] + 20, y=200, big=1.15); at(im, u, .02, "TIELEMANS, 47'", 330, 340, 56, YEL, name="t47"); return im
 def s_rashph(u, c):
     im = photo("r_forN0.jpg", u, c.D, .5, .4, credit="Getty Images", low=False); at(im, u, c.w("first") - .1, "FIRST UNITED GOAL IN 2 YEARS", 560, 260, 60, YEL, name="f2"); return im
-SHOTS = [("H1", s_hook, None, 0, 0), ("H2", s_five, None, 0, .4), ("A1", g1, None, 0, .4), ("A2", g2, None, 0, .4), ("A2", s_spo3d, "then", -.1, 0), ("A2", g2b, "ends", -.35, 0), ("A3", g3, None, 0, .4), ("A4", g4, None, 0, .4), ("A5", g5, None, 0, .4), ("A6", g6, None, 0, .4), ("A7", g7, None, 0, .4), ("A8", g8, None, 0, .4), ("A9", g9, None, 0, .4),
+# ================= the Sunderland game so far (30 Dec, 64 minutes)
+SUNG = ("MAN UNITED", 1, "SUNDERLAND", 0)
+def s_rash0(u, c):
+    im = photo("t_rash.jpg", u, c.D, .5, 0, 1.0, 1.05, "Oli Scarff/AFP via Getty Images"); kicker(im, "30 DECEMBER · LEAGUE", u, y=620); score(im, u + .2, "MAN UNITED", int(u > c.w("puts") - .1), "SUNDERLAND", 0, x=SAFE[0] + 20, y=675, big=1.6); at(im, u, c.w("two") - .1, "2 MINUTES", 1420, 717, 60, YEL, name="m2"); return im
+def s_bottom(u, c):
+    im = ground("dusk", u, c.D); stand(im, "k_r_livA0.png", u, 1450, 880, 0); row(im, u, 20, 11, 330, hot=False, w=960, xc=640); label(im, "CHRISTMAS DAY", 330, 272, size=34, bg=(14, 17, 22), fg=WHITE, name="cd"); at(im, u, c.w("bottom") - .1, "BOTTOM", 400, 540, 110, RED, name="bt"); return im
+def _bpen(u, c, C, t0):
+    """Bruno's penalty; Roefs goes the right way and pushes it out."""
+    tk = c.w("takes") + .1; ts = tk + .5; x0 = -12.6; t = min(max(.2, A.TC + (u - tk) * .95), A.TC + .6); J = A.shotup(t, x0, 0, 0); P = ST + [x0, 0, 0]; G = np.array([-.5, 1.0, -1.9]); O = np.array([-5.5, .11, -8.5])
+    b = P if u < tk else fly(P, G, (u - tk) / .5) if u < ts else fly(G, O, min(1, (u - ts) / .9)); sp = None if u < tk else (0, 0, -20 * min(u, ts + .9))
+    im = pic(OT, C, [(J, "br", "b")], balls=[(b, sp)], t=u, far=[(A.keeper(u, tk + .12, -1.8), "kgreen")]); score(im, u + 1, *SUNG, x=SAFE[0] + 20, y=190, big=1.5); at(im, u + t0, .1, "25 MINUTES", 330, 370, 56, YEL, name="m25"); return im, ts
+def s_penw(u, c):
+    C = cm(u, c.D, ((-23, 3.4, 7.4), (-7, .8, .2), 1500), ((-21.5, 2.8, 6), (-7, .9, 0), 1600), cy=600); im, _ = _bpen(u, c, C, 0); at(im, u, c.w("penalty") - .1, "PENALTY", 330, 475, 76, RED, name="pn"); illus16(im); return im
+def s_pens(u, c):
+    C = cm(u, c.D, ((-20.5, 2.0, -3.4), (-6, .9, .9), 1650), ((-19, 1.8, -3.2), (-6, .9, .7), 1780), cy=600); im, ts = _bpen(u, c, C, 9)
+    if u < ts: tag(im, C, "b", "BRUNO")
+    at(im, u, ts + .05, "SAVED", 1560, 330, 110, RED, name="sv"); at(im, u, c.w("roefs") - .1, "ROBIN ROEFS", 1560, 455, 48, KT.CREAM, name="rr") if u > ts else None; illus16(im); return im
+def s_g10(u, c):
+    im = photo("t_rash.jpg", u, c.D, .6, .04, 1.06, 1.12, "Oli Scarff/AFP via Getty Images"); kicker(im, "GAME 10 · 30 DECEMBER · LEAGUE", u + .3, y=515); score(im, u + .4, *SUNG, x=SAFE[0] + 20, y=570, big=1.6); at(im, u + .4, .05, "HALF-TIME", 1330, 612, 56, KT.CREAM, name="st"); goalclock(im, u, [2], [], 99); return im
+def s_third(u, c):
+    im = ground(OT, u, c.D); at(im, u, .05, "AHEAD AT HALF-TIME", W / 2, 230, 70, YEL, name="ah")
+    for i, (o, n) in enumerate((("COVENTRY", 3), ("LEIPZIG", 1), ("SUNDERLAND", 1))): score(im, u - .25 - .35 * i, "MAN UNITED", n, o, 0, x=520, y=330 + 135 * i, big=1.6) if u > .25 + .35 * i else None
+    at(im, u, 1.4, "3 TIMES IN 10", W / 2, 775, 60, RED, name="t3"); return im
+def s_over(u, c):
+    tk = c.w("sunderland") + .15; t = min(max(.2, A.TC + (u - tk) * .95), A.TC + .7); x0, z0 = -17.5, 4.5; J = A.shotup(t, x0, z0); (b, sp), tr = ball_kick(t, A.TC, ST + [x0, 0, z0], (.8, 3.6, -.6), .7, 1.2, .3, end="over") if t >= A.TC else ((ST + [x0, 0, z0], None), None)
+    C = cm(u, c.D, ((-27, 2.4, 8.2), (-10, 1.3, 2.0), 1500), ((-25.5, 2.2, 7.8), (-8, 1.6, 1.2), 1560), cy=600); im = pic(OT, C, [(J, "sund", "s"), (idle(-10.5, 1.8, 180, u), "u0", "x")], balls=[(b, sp)], trail=tr, t=u, far=[(A.keeper(t, 99, 1.0), "lam")]); score(im, u + 1, *SUNG, x=SAFE[0] + 20, y=190, big=1.5); at(im, u, .1, "64 MINUTES", 330, 370, 60, YEL, name="m64"); at(im, u, c.w("over"), "OVER", 330, 485, 84, KT.CREAM, name="ov"); illus16(im); return im
+SHOTS = [("H1", s_rash0, None, 0, 0), ("H1", s_bottom, "on", -.1, .4), ("H3", s_hook, None, 0, .4), ("H2", s_five, None, 0, .4), ("A1", g1, None, 0, .4), ("A2", g2, None, 0, .4), ("A2", s_spo3d, "then", -.1, 0), ("A2", g2b, "ends", -.35, 0), ("A3", g3, None, 0, .4), ("A4", g4, None, 0, .4), ("A5", g5, None, 0, .4), ("A6", g6, None, 0, .4), ("A7", g7, None, 0, .4), ("A8", g8, None, 0, .4), ("A9", g9, None, 0, .4),
     ("P1", s_clock1, None, 0, 0), ("P2", s_clock2, None, 0, .3), ("P3", s_behind, None, 0, .4), ("P3", s_dress, "so", -.1, .4),
     ("B1", s_arsph, None, 0, 0), ("B2", s_pen, None, 0, .4), ("B3", s_change, None, 0, .4), ("B4", s_wide, None, 0, 0), ("B5", s_ten, None, 0, .4), ("B6", s_nine, None, 0, .4), ("B7", s_lost, None, 0, .4), ("B8", s_xmas, None, 0, .4),
     ("C1", s_binned, None, 0, 0), ("C2", s_nil, None, 0, .4), ("C3", s_c1, None, 0, .4), ("C3", s_tieph, "away", .25, 0), ("C4", s_c2, None, 0, .4), ("C5", s_rashph, None, 0, 0), ("C5", s_clean, "and", -.1, .4),
     ("D1", s_train, None, 0, 0), ("D1", s_gym, "even", -.1, .4), ("D2", s_press, None, 0, .4), ("D3", s_catch, None, 0, .4), ("D3", s_conc, "united", -.3, .4),
-    ("E1", s_tonight, None, 0, 0), ("E2", s_mbeumo, None, 0, .4), ("N10", s_poch, None, 0, .4), ("N10", s_climb, "but", -.1, .4), ("L42", s_end, None, 0, .4)]
+    ("E1", s_tonight, None, 0, 0), ("E2", s_mbeumo, None, 0, .4), ("E3", s_penw, None, 0, .4), ("E3", s_pens, "bruno", -.15, 0), ("E4", s_g10, None, 0, .4), ("E4", s_third, "ten", -.1, .4), ("E5", s_over, None, 0, .4), ("N10", s_poch, None, 0, .4), ("N10", s_climb, "but", -.1, .4), ("L42", s_end, None, 0, .4)]
 def build_list():
     out = []; B = S5.B
     for key, fn, wd, off, wh in SHOTS:

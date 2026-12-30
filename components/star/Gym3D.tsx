@@ -27,7 +27,8 @@ import type { WorldController, WorldOptions, WorldStatus } from "@/lib/star/worl
 import { GymHud, type GymHudHandle } from "./GymHud";
 import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import { Stick } from "./Shop3D";
-import Reload3dPill from "./Reload3d";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
+import StillPlace from "./StillPlace";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { kitsOf } from "@/lib/star/kits";
 import { gapOf, gymExercise } from "@/lib/star/gym/progress";
@@ -124,6 +125,7 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    if (lightMode()) { setState("failed"); return; } // (no 3D here: his picture in the place, at once)
     let gone = false;
     let wait = 0;
     setState("loading");
@@ -172,15 +174,8 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   useEffect(() => { if (!stickUp) ctrl.current?.setStick(0, 0); }, [stickUp]);
 
   if (state === "failed") {
-    return (
-      <div style={{ position: "fixed", inset: 0, zIndex: 80, background: BG, color: "#f8fafc", display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif" }} data-gym3d="failed">
-        <div style={{ textAlign: "center", padding: 24 }}>
-          <div style={{ fontSize: 18, fontWeight: 900 }}>The gym could not open its 3D on this phone</div>
-          <button onClick={onBack} style={{ ...PILL, marginTop: 16, cursor: "pointer" }}>&#8249; {backLabel}</button>
-        </div>
-        <Reload3dPill onReload={() => { heal.current = newHealState(); setBuild((n) => n + 1); }} />
-      </div>
-    );
+    return <StillPlace id="gym" career={career} picture="gym" title="Gym" onBack={onBack} backLabel={backLabel}
+      onReload={() => { heal.current = newHealState(); setBuild((n) => n + 1); }} />;
   }
 
   return (

@@ -43,7 +43,7 @@ export default function Cards({ room, start, ways, onOpen, note }: { room: HallR
               <div key={c.id} className="hc-card" data-at={d} data-flip={d === 0 && flipped ? "" : undefined} style={style({ "--d": d, "--far": Math.abs(d), "--turn": `${turn}deg`, "--tilt": `${tilt}deg`, "--shine": drag && d === 0 ? drag.x / 3 : 0, zIndex: 10 - Math.abs(d) })}
                 role={d === 0 ? "button" : undefined} tabIndex={d === 0 ? 0 : -1} aria-label={d === 0 ? `${c.l?.name ?? "Your first legend"}. ${flipped ? "Turn it back" : "Turn it over"}` : undefined}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped((v) => !v); } if (e.key === "ArrowRight") go(at + 1); if (e.key === "ArrowLeft") go(at - 1); }}>
-                <Card l={c.l} near={Math.abs(d) < 2} />
+                <Card l={c.l} near={Math.abs(d) < 3} />
               </div>
             );
           })}
