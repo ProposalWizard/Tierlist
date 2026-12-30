@@ -2,14 +2,10 @@
 id: FACT-UI-065
 type: fact
 client: ui
-tags: [ui, career]
+tags: [ui]
 status: live
 date: 2026-12-30
-source: "lib/star/gameMusic.ts:121-138"
-summary: "Game music is parked: MUSIC_IN_GAME = false in lib/star/gameMusic.ts, so no game track plays and no screen offers music (Settings, menus, sound question, season reel). Crowd, kicks, effects, cut-scene beds, story mode and the opening are not touched."
+source: "docs/brain-sources/harry-chat-2026-12-28.md:17"
+summary: Remove trial letter - have either trailer or One kick randomly pop up in Coming soon and Closed beta; the trailer more based on the 2D game and newer animations; the gate one could work with some changes.
 ---
-Harry, 30 Dec 2026, card B6: "leave the music out of the game for now. save this idea for now because we might come back to add it in later on but for now no music."
-
-- Every track, scene and each device's own on/off choice are kept. Set MUSIC_IN_GAME to true and all of it is back.
-- FACT-UI-061 (the main theme is Under the lights) still holds for that day.
-- tests/star/gameMusic.mts checks the silence, then switches the music on to test the rest.
+Harry, 30 Dec 2026, card A1: "the trailer and one kick are good , the gate one could work with some changes, remove trial letter - have either trailer or one kick randomly pop up (trailer needs to be more based on the 2d game + the newer animations)". `rollLockPage` and `LOCK_MIX` in `lib/beta/launchMode.ts`; the home rolls again about once a minute, the locked game page on every visit. Admin, Launch can still fix one page.
