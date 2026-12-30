@@ -126,7 +126,7 @@
 
 /* what is behind More */
 .cm-more { display: grid; gap: 8px; }
-.cm-more > * { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; text-decoration: none; font-size: 17px; font-weight: 800; color: #fff4da; background: linear-gradient(180deg, rgba(255,220,140,.14), rgba(255,220,140,.06)); box-shadow: inset 0 1px 0 rgba(255,236,190,.22), inset 0 0 0 1px rgba(255,214,120,.16), 0 2px 0 rgba(0,0,0,.6); }
+.cm-root .cm-more > * { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; text-decoration: none; font-size: 17px; font-weight: 800; color: #fff4da; background: linear-gradient(180deg, rgba(255,220,140,.14), rgba(255,220,140,.06)); box-shadow: inset 0 1px 0 rgba(255,236,190,.22), inset 0 0 0 1px rgba(255,214,120,.16), 0 2px 0 rgba(0,0,0,.6); }
 .cm-more > *:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(255,214,120,.16); }
 .cm-more svg { color: #ffd566; } .cm-more i { margin-left: auto; font-style: normal; font-size: 22px; color: #ffd566; }
 
@@ -144,6 +144,7 @@
 @media (min-height: 700px) {
   .cm-root[data-cm-wide] .cm-card-go .cm-gold { height: 68px; margin: 0 7px 7px; font-size: 32px; }
   .cm-root[data-cm-wide] .cm-card-top { padding: 0 16px; gap: 14px; }
+  .cm-root[data-cm-wide] .cm-card-first b { font-size: 34px; }
   .cm-root[data-cm-wide] .cm-card-who { gap: 7px; } .cm-root[data-cm-wide] .cm-card-who small { font-size: 15px; } .cm-root[data-cm-wide] .cm-card-who .cm-card-level { font-size: 17px; }
   .cm-root[data-cm-wide] .cm-story-words { padding: 0 16px 15px; } .cm-root[data-cm-wide] .cm-story-words b { font-size: 34px; }
   .cm-root[data-cm-wide] .cm-line { margin-top: 14px; }
@@ -159,6 +160,6 @@
 @media (max-width: 374px) { .cm-root:not([data-cm-wide]) .cm-menu { padding-left: 10px; padding-right: 10px; } .cm-root:not([data-cm-wide]) .cm-tile span, .cm-root:not([data-cm-wide]) .cm-tiny > * { font-size: 12px; } }
 @media (min-width: 1600px) and (min-height: 860px) { .cm-root[data-cm-wide] .cm-menu { zoom: 1.28; left: calc(clamp(28px, 5vw, 96px) / 1.28); } }
 @media (max-height: 700px) { .cm-title span { font-size: 28px; } .cm-title h1 { font-size: 14px; } .cm-root .cm-go { height: 56px; margin-top: 8px; } .cm-go .cm-gold { font-size: 24px; }
-  .cm-root:not([data-cm-wide]) .cm-cards { height: 132px; } .cm-root .cm-word { height: 44px; } .cm-root .cm-word[data-first] { height: 50px; } .cm-word[data-first] b { font-size: 30px; } .cm-word b { font-size: 24px; } }
-@media (max-height: 440px) { .cm-root .cm-go { height: 50px; } .cm-root .cm-word { height: 36px; } .cm-root[data-cm-wide] .cm-cards { height: 128px; } .cm-root[data-cm-wide] .cm-title { top: 14px; } }
+  .cm-root:not([data-cm-wide]) .cm-cards { height: 138px; } .cm-root:not([data-cm-wide]) .cm-card-go .cm-gold { height: 48px; } .cm-root:not([data-cm-wide]) .cm-card-who { gap: 1px; } .cm-root:not([data-cm-wide]) .cm-card-who .cm-card-level { height: 21px; } .cm-root .cm-word { height: 44px; } .cm-root .cm-word[data-first] { height: 50px; } .cm-word[data-first] b { font-size: 30px; } .cm-word b { font-size: 24px; } }
+@media (max-height: 440px) { .cm-root .cm-go { height: 50px; } .cm-root .cm-word { height: 36px; } .cm-root[data-cm-wide] .cm-cards { height: 132px; } .cm-root .cm-card-go .cm-gold { height: 44px; } .cm-root .cm-card-who { gap: 1px; } .cm-root .cm-card-who .cm-card-level { height: 21px; } .cm-root[data-cm-wide] .cm-title { top: 14px; } }
 @media (prefers-reduced-motion: reduce) { .cm-root *, .cm-root .cm-pic { animation: none !important; } .cm-air { display: none; } }
