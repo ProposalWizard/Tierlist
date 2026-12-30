@@ -65,6 +65,7 @@ import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/ba
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
 import { bootPace } from "@/lib/star/bootPace";
+import { gymSkillBonus, lateLegs } from "@/lib/star/gym/effect";
 import { afterPassStickOn } from "@/lib/star/afterPass";
 import { mechanicOpen, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
 import { dealDribble, dribbleLevelFor, newDribbleDeal, type DribbleDeal } from "@/lib/star/dribbleDeal";
@@ -9220,8 +9221,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       : { waveSizes: pickWaveSizes(rng, { minRounds: 3 }), seed: Math.floor(rng() * 1e9) }
   );
 
-  /** Your pace on your own legs: your skill and the boots you wear (lib/star/bootPace.ts). */
-  const legsPace = () => { const c = careerRef.current; return c ? Math.min(100, c.skills.pace + bootPace(c.currentBoot)) : undefined; };
+  /** Your pace on your own legs: your skill, the boots you wear (lib/star/bootPace.ts) and the gym. */
+  const legsPace = () => { const c = careerRef.current; return c ? Math.min(100, c.skills.pace + bootPace(c.currentBoot) + gymSkillBonus(c).pace + lateLegs(c, matchMinuteRef.current)) : undefined; };
   /**
    * Dribble style: Top-down. The same run the first-person duel plays (same
    * waves, same seed, same roster), built here and stepped by this component's
