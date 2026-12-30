@@ -19,7 +19,7 @@ import { hairShape, kitDesign, placePicture, pictureOf, stageOf, type CareerLook
 import { paintMenu, type Painted } from "@/lib/star/menu/career/paint";
 import { storyLine, storyProgress } from "@/lib/star/storyMode/progress";
 import { useIntroGate } from "@/lib/star/loading/introGate";
-import { setGameMusicOn, useGameMusicOn } from "@/lib/star/gameMusic";
+import { musicInGame, setGameMusicOn, useGameMusicOn } from "@/lib/star/gameMusic";
 import { resumeAudio } from "@/lib/star/audioOut";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme } from "@/components/star/ui";
@@ -141,7 +141,7 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
           {rest.map((it) => (
             <button key={it.id} type="button" className="cm-tile" onClick={() => go(it.id)} data-mm-item={it.id}><TileIcon id={it.id} /><span>{LABEL[it.id]}</span></button>
           ))}
-          <Music />
+          {musicInGame() && <Music />}
         </div>
         <nav className="cm-links cm-in" style={{ "--i": 3 } as CSSProperties}>
           {p.onStory && <button type="button" onClick={() => go("story")} data-mm-item="story" title={story}>Story mode</button>}

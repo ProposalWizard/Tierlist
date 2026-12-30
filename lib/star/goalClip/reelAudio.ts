@@ -16,7 +16,7 @@ import { commentarySet } from "./commentaryVoice";
 import type { Edit } from "./edit";
 import { EDIT_FPS } from "./edit";
 import type { GoalTrack } from "./track";
-import { CUES, cueUrl } from "../gameMusic";
+import { CUES, cueUrl, musicInGame } from "../gameMusic";
 import { musicLevels, reelMusicFor, type ClipTiming, type ReelPlan } from "./reel";
 
 /** The crowd's level on a card with no recording, and on the title/end. */
@@ -165,10 +165,12 @@ export async function mixReelAudio(
   } catch { return crowd; }
 
   const id = reelMusicFor(plan);
-  const bytes = only === "crowd" ? null : await fetchMusic(cueUrl(id));
+  // the game's own track: silent while music is out of the game; the crowd, the whooshes and the level stay as they were
+  const parked = !musicInGame();
+  const bytes = only === "crowd" || parked ? null : await fetchMusic(cueUrl(id));
   const music = bytes ? await decode(ctx, bytes) : null;
   if (!music && only === "music") return null;
-  if (!music && only !== "crowd") return crowd;
+  if (!music && only !== "crowd" && !parked) return crowd;
 
   // A gentle limiter, so a roar on top of the music never clips.
   const master = ctx.createDynamicsCompressor();
@@ -184,7 +186,10 @@ export async function mixReelAudio(
     src.connect(master);
     src.start(0);
   }
-  if (!music) return ctx.startRendering().catch(() => crowd);
+  if (!music) {
+    if (!only) for (const at of whooshTimes(plan)) whoosh(ctx, master, at);
+    return ctx.startRendering().catch(() => crowd);
+  }
   const m = ctx.createBufferSource();
   m.buffer = music;
   const meta = CUES[id];
