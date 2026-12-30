@@ -53,6 +53,7 @@ import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
 import { wearMould, facePull } from "./style3d/toon/mould";
+import { moveHair } from "./style3d/toon/hairMove";
 import { brownEyes, allowedCut, allowedHair, allowedHead, wholeLook, type WholeLook } from "./people/allowedLooks";
 import { yourSquadIds } from "./people/known";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
@@ -878,6 +879,7 @@ export function makePerson3d(
   }
   const person: Person3D = { ...(whole ? { whole } : {}), root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
   if (whole) wearMould(T, person, whole.face, facePull(whole.age));
+  if (toonHead) moveHair(T, person);   // (his own locs, braids or long back swing as he runs: hairMove.ts)
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);
