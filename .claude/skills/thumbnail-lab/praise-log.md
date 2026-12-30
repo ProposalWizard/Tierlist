@@ -9,6 +9,8 @@ Format: date · PRAISE / CRITICISM / RULE / RESULT · his exact words · which o
 **Status:** the research-first lab is proven only as a method (Harry praised the v42 Ronaldo depth). Click rates since Cunha are 2-3.7%. No lab-made thumbnail has beaten Cunha yet.
 
 ## Entries (newest first)
+- 30 Dec 2026 · CRITICISM · *"Nah dead poch thunbnail, update it"* · v86: THE POCH SWITCH / EXPLAINED (Cunha layout: near-black, small calm cut-out). The Cunha layout does not carry over to a news subject.
+- 30 Dec 2026 · PRAISE · *"I like the what did he say one"* · v86: plain white ground, one huge real face on the right, "What did he say?" in black serif with "say?" in a red box. A question the title ("Look At Half-Time") sets up. From the week's top 28 United thumbnails: huge face, 2 to 4 words; the two best breakdowns (355k, 291k) are white with one face. File `.recordings/thumbs/v86/what-did-he-say.png`.
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
