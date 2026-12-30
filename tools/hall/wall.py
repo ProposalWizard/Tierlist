@@ -70,7 +70,7 @@ def wall(name):
     W, H = bricks(cols, rows, ms, bumpy(mat("mortar", (.060, .046, .038), .95), 60, .6, .004))
     if fr: frame(*fr)
     light_all(); flat(W, H)
-    if name == "lit": area((.12 * W, -1.1, H * .62), (.12 * W, 0, H * .05), (.9, .3), 26, (1, .80, .56), spread=95)      # a pool of light for a man to stand in
+    if name == "lit": area((.12 * W, -1.1, H * .62), (.12 * W, 0, H * .05), (.9, .3), 12, (1, .80, .56), spread=95)      # a pool of light for a man to stand in
     shoot(f"{OUT}/wall-{name}.png")
 
 

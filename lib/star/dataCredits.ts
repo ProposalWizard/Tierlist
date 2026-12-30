@@ -177,11 +177,6 @@ export const DATA_CREDITS: readonly DataCredit[] = [
     licenceFile: "public/star/banners/LICENSE-LuckiestGuy.txt",
   },
   {
-    id: "font-permanent-marker", source: "Font Diner", licence: "Apache 2.0", use: "fonts",
-    line: "Permanent Marker by Font Diner, Apache License 2.0.",
-    licenceFile: "public/star/menu/LICENSE-PermanentMarker.txt",
-  },
-  {
     id: "font-archivo", source: "The Archivo Project Authors", licence: "SIL OFL 1.1", use: "fonts",
     line: "Archivo, © The Archivo Project Authors, SIL Open Font License 1.1.",
     licenceFile: "public/unsaveable/fonts/LICENSE.txt",

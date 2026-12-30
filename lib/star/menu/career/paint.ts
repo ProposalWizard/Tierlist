@@ -1,23 +1,24 @@
 /**
- * PAINTING THE CAREER MENU'S PICTURE: the white shirt, scarf, sheet or wall in the photograph becomes your club's, with
- * your name and number on it. Done once, when the menu opens, on a canvas (about a tenth of a second); after that only
+ * THE PAINTED MAN FROM BEHIND: the white shirt in the photograph becomes your club's, with your name and number on it. The
+ * main menu had him from 28 to 30 Dec 2026 and now has your own 3D player (you3d.ts); he is still the careers page's and
+ * Settings' stand-in for a phone that cannot run 3D. Done once, on a canvas (about a tenth of a second); after that only
  * the finished picture moves. Colours are worked in real light (linear), so the folds, the rain and the low sun in the
  * photograph stay: what lands on white cloth is the light, and light times your colour is your shirt.
  */
-import { NAME_BOX, contrast, frameOf, lum, pictureOf, readable, spot, type CareerLook, type HairShape, type KitDesign, type Stage } from "./look";
+import { frameOf, pictureOf, type HairShape, type KitDesign, type Stage } from "./look";
 
 export interface PaintIn {
-  look: CareerLook; stage: Stage; wide: boolean;
+  stage: Stage; wide: boolean;
   /** Your club's kit; null: no club yet (the white shirt as it is, no scarf). */
   kit: KitDesign | null;
   name: string; number: number; club: string;
   skin: string; hair: HairShape; hairHex: string;
-  /** Font families: the block capitals, and the hand-painted one. */
-  block: string; hand: string;
+  /** The font family of the block capitals. */
+  block: string;
 }
 export interface Painted {
   back: HTMLCanvasElement;
-  /** You, or the ball, cut out to move a little on its own; where it sits in the picture (0 to 1). */
+  /** You, cut out to move a little on its own; where it sits in the picture (0 to 1). */
   front: HTMLCanvasElement | null; box: [number, number, number, number] | null;
 }
 
@@ -36,11 +37,7 @@ export const ctxOf = (c: HTMLCanvasElement) => c.getContext("2d", { willReadFreq
 export const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
 
 /** How bright the photograph's white cloth is, step by step: darker scenes give coloured shirts a little more light. */
-const GAIN: Record<CareerLook, Record<Stage, number>> = {
-  you: { new: 1.4, non: 1.5, lea: 1.15, top: 1.4, leg: 1.2 },
-  ball: { new: 1, non: 1.15, lea: 1.15, top: 1.15, leg: 1.1 },
-  name: { new: 1, non: 1, lea: 1.25, top: 1.35, leg: 1 },
-};
+const GAIN: Record<Stage, number> = { new: 1.4, non: 1.5, lea: 1.15, top: 1.4, leg: 1.2 };
 
 /** Text at a size that fits a box: returns the font size. */
 export function fit(g: CanvasRenderingContext2D, text: string, family: string, w: number, h: number, space = 0): number {
@@ -66,32 +63,12 @@ export function line(g: CanvasRenderingContext2D, text: string, family: string, 
   g.restore();
 }
 
-/** The club's pattern over a flat box (a mural, a tifo). */
-function patternBox(g: CanvasRenderingContext2D, k: KitDesign, x: number, y: number, w: number, h: number) {
-  g.fillStyle = k.a; g.fillRect(x, y, w, h); g.fillStyle = k.b;
-  if (k.pattern === "stripes") for (let i = 1; i < 11; i += 2) g.fillRect(x + (w * i) / 11, y, w / 11, h);
-  if (k.pattern === "hoops") for (let i = 1; i < 7; i += 2) g.fillRect(x, y + (h * i) / 7, w, h / 7);
-  if (k.pattern === "halves") g.fillRect(x + w / 2, y, w / 2, h);
-  if (k.pattern === "quarters") { g.fillRect(x + w / 2, y, w / 2, h / 2); g.fillRect(x, y + h / 2, w / 2, h / 2); }
-  if (k.pattern === "sleeves") { g.fillRect(x, y, w * 0.09, h); g.fillRect(x + w * 0.91, y, w * 0.09, h); }
-  if (k.pattern === "band") g.fillRect(x, y + h * 0.3, w, h * 0.34);
-  if (k.pattern === "centre") g.fillRect(x + w * 0.4, y, w * 0.2, h);
-}
-
-/** Paint edges a brush or a roller leaves: tiny gaps, the same every time (no random: the picture must not change). */
-const grain = (x: number, y: number) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
-function rough(x: number, y: number, size: number) {
-  const gx = x / size, gy = y / size, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
-  const a = grain(ix, iy), b = grain(ix + 1, iy), c = grain(ix, iy + 1), d = grain(ix + 1, iy + 1);
-  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
-}
-
 export async function paintMenu(q: PaintIn): Promise<Painted> {
   const p = q.kit ? { ...q, kit: { ...q.kit, a: dye(q.kit.a), b: dye(q.kit.b), shorts: dye(q.kit.shorts), ink: dye(q.kit.ink), panel: q.kit.panel && dye(q.kit.panel) } } : q;
-  const f = frameOf(p.look, p.stage), dir = `/star/menu/${p.look}/${p.stage}`;
-  const hairy = p.look === "you" && p.hair !== "short";
+  const f = frameOf(p.stage), dir = `/star/menu/you/${p.stage}`;
+  const hairy = p.hair !== "short";
   const [pic, mask, hairPic, hairMask] = await Promise.all([
-    load(pictureOf(p.look, p.stage, p.wide)),
+    load(pictureOf(p.stage, p.wide)),
     f.rect ? load(`${dir}-m.webp`) : null,
     hairy ? load(`${dir}-${p.hair}.webp`) : null,
     hairy ? load(`${dir}-${p.hair}-m.webp`) : null,
@@ -103,11 +80,10 @@ export async function paintMenu(q: PaintIn): Promise<Painted> {
   const [ax, bx, ay, by] = p.wide ? f.toWide : [1, 0, 1, 0];
   const X = (u: number) => (ax * u + bx) * W, Y = (v: number) => (ay * v + by) * H;
   const kx = (ax * W) / 1080, ky = (ay * H) / 1920;
-  if (p.stage === "leg" && p.look === "name") return { back, front: null, box: null };   // your name is the lights in the air
 
   if (hairPic && f.hairRect) { const r = f.hairRect; g.drawImage(hairPic, X(r[0]), Y(r[1]), X(r[2]) - X(r[0]), Y(r[3]) - Y(r[1])); }
 
-  const rect = f.rect ?? [NAME_BOX[p.stage][0] - 0.03, NAME_BOX[p.stage][1] - 0.03, NAME_BOX[p.stage][2] + 0.03, NAME_BOX[p.stage][3] + 0.03];
+  const rect = f.rect!;
   const x0 = Math.max(0, Math.round(X(rect[0]))), y0 = Math.max(0, Math.round(Y(rect[1])));
   const x1 = Math.min(W, Math.round(X(rect[2]))), y1 = Math.min(H, Math.round(Y(rect[3])));
   const w = x1 - x0, h = y1 - y0;
@@ -125,7 +101,7 @@ export async function paintMenu(q: PaintIn): Promise<Painted> {
 
   let front: HTMLCanvasElement | null = null;
 
-  if (p.look === "you" && mask && f.rect) {
+  if (mask && f.rect) {
     const m1 = layer(mask, 0, 2, f.rect), m2 = layer(mask, 1, 2, f.rect);
     const hm = hairMask && f.hairRect ? layer(hairMask, 0, 1, f.hairRect) : null;
     const k = p.kit;
@@ -163,7 +139,7 @@ export async function paintMenu(q: PaintIn): Promise<Painted> {
     const soft = canvas(w, h), so = ctxOf(soft); so.imageSmoothingEnabled = true; so.imageSmoothingQuality = "high"; so.drawImage(small, 0, 0, w, h);
     const sd = so.getImageData(0, 0, w, h).data;
     const fold = (x: number, y: number) => sd[(Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4 + 1];
-    const gain = GAIN.you[p.stage], cb = k ? hexLin(k.b) : [1, 1, 1], cs = k ? hexLin(k.shorts) : null;
+    const gain = GAIN[p.stage], cb = k ? hexLin(k.b) : [1, 1, 1], cs = k ? hexLin(k.shorts) : null;
     const lift = (c: number[]) => 1 + (gain - 1) * (1 - 0.55 * Math.min(1, (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 0.8));
     // skin: the photograph's own tone moved to yours; hair: your colour in the light that falls on him
     const st = hexLin(p.skin), sb = hexLin("#cf9a6c"), skinK = st.map((v, i) => (v / sb[i]) ** 0.86);
@@ -228,114 +204,5 @@ export async function paintMenu(q: PaintIn): Promise<Painted> {
     g.putImageData(img, x0, y0); ctxOf(front).putImageData(fd, 0, 0);
   }
 
-  if (p.look === "ball" && mask && f.rect) {
-    const m = layer(mask, 0, 1, f.rect), k = p.stage === "new" ? null : p.kit, art = sheet();
-    if (k) {
-      const s = art.s, top = 0.644 * 1920, bot = 0.772 * 1920, hh = bot - top;
-      s.fillStyle = k.a; s.fillRect(0, top - 20, 1080, hh + 40);
-      s.fillStyle = k.b;
-      // bars at both ends, a thin line along each edge: a real bar scarf
-      for (const u of [0.0, 0.052]) { s.fillRect(u * 1080, top - 20, 0.027 * 1080, hh + 40); s.fillRect((1 - u - 0.027) * 1080, top - 20, 0.027 * 1080, hh + 40); }
-      s.fillRect(0, top + 0.13 * hh, 1080, 6); s.fillRect(0, bot - 0.16 * hh, 1080, 6);
-      const ink = readable(k.a, k.b, "#F2F4F7", "#15171b"); s.fillStyle = ink; s.lineWidth = 1;
-      const txt = p.name.toUpperCase(), num = String(p.number), y = top + 0.485 * hh;
-      const size = Math.min(150, fit(s, `${txt}   ${num}`, p.block, 0.68 * 1080, 0.56 * hh, 0.04));
-      s.font = `${size}px ${p.block}`;
-      const tw = s.measureText(txt).width + 0.04 * size * (txt.length - 1), nw = s.measureText(num).width, gap = size * 0.5, all = tw + gap + nw;
-      line(s, txt, p.block, size, 540 - all / 2 + tw / 2, y, 0.04);
-      line(s, num, p.block, size, 540 + all / 2 - nw / 2, y);
-    }
-    const A = k ? read(art.c) : null, G0 = GAIN.ball[p.stage];
-    front = canvas(w, h); const fd = ctxOf(front).createImageData(w, h);
-    for (let i = 0, q = 0; i < px.length; i += 4, q++) {
-      const a = m[i] / 255;
-      if (A && a > 0.004) {
-        const r = LIN[px[i]], gg = LIN[px[i + 1]], b = LIN[px[i + 2]], L = 0.3 * r + 0.6 * gg + 0.1 * b;
-        const knit = 0.004 + 0.02 * L, G = G0 / 0.8;
-        const nr = r * LIN[A[i]] * G + knit, ng = gg * LIN[A[i + 1]] * G + knit, nb = b * LIN[A[i + 2]] * G + knit;
-        px[i] = out(r + (nr - r) * a); px[i + 1] = out(gg + (ng - gg) * a); px[i + 2] = out(b + (nb - b) * a);
-      }
-      fd.data[i] = px[i]; fd.data[i + 1] = px[i + 1]; fd.data[i + 2] = px[i + 2];
-      fd.data[i + 3] = 255 * Math.min(1, Math.max(0, (m[i + 1] / 255 - 0.35) / 0.5));
-    }
-    g.putImageData(img, x0, y0); ctxOf(front).putImageData(fd, 0, 0);
-  }
-
-  if (p.look === "name") {
-    const m = mask && f.rect ? layer(mask, 0, 1, f.rect) : null, art = sheet(), s = art.s, k = p.kit;
-    const [l, t, r, b0] = NAME_BOX[p.stage], bx0 = l * 1080, by0 = t * 1920, bw = (r - l) * 1080, bh = (b0 - t) * 1920, cx = bx0 + bw / 2;
-    const nm = p.name.toUpperCase();
-    s.lineWidth = 1;
-    if (p.stage === "new") {
-      s.fillStyle = "#fff";
-      const size = Math.min(210, fit(s, nm, p.hand, bw, bh * 0.72)); line(s, nm, p.hand, size, cx, by0 + bh * 0.42);
-      s.lineWidth = 9; s.strokeStyle = "#fff"; s.lineCap = "round"; s.beginPath(); const u = s.measureText("M").width * 0;
-      s.moveTo(cx - bw * 0.36 + u, by0 + bh * 0.93); s.quadraticCurveTo(cx, by0 + bh * 0.86, cx + bw * 0.37, by0 + bh * 0.9); s.stroke();
-    } else if (p.stage === "non" && k) {
-      const ink = contrast(k.a, "#F2F4F7") > 2.2 ? k.a : contrast(k.b, "#F2F4F7") > 2.2 ? k.b : "#1d2433";
-      s.fillStyle = ink;
-      const size = Math.min(230, fit(s, nm, p.hand, bw * 0.94, bh * 0.6)); line(s, nm, p.hand, size, cx, by0 + bh * 0.4, 0, -4);
-      const sub = `OUR NUMBER ${p.number}`; s.fillStyle = contrast(k.b, "#F2F4F7") > 2.2 ? k.b : "#1d2433";
-      line(s, sub, p.hand, Math.min(62, fit(s, sub, p.hand, bw * 0.7, bh * 0.2)), cx, by0 + bh * 0.84, 0.03, -3);
-    } else if (k) {
-      patternBox(s, k, bx0 - 60, by0 - 60, bw + 120, bh + 120);
-      const big = p.stage === "top", ink = k.ink, on = k.panel ?? k.a;
-      if (k.panel) {
-        s.fillStyle = on;
-        if (big) { s.fillRect(bx0 - 60, by0 + bh * 0.045, bw + 120, bh * 0.555); s.fillRect(cx - bw * 0.15, by0 + bh * 0.5, bw * 0.3, bh * 0.6); }
-        else s.fillRect(bx0 + 26, by0 + 26, bw - 52, bh - 52);
-      }
-      s.fillStyle = ink;
-      if (big) {
-        const size = Math.min(330, fit(s, nm, p.block, bw * 0.92, bh * 0.44, 0.02)); line(s, nm, p.block, size, cx, by0 + bh * 0.33, 0.02);
-        const num = String(p.number), ns = fit(s, num, p.block, bw * 0.24, bh * 0.29); line(s, num, p.block, ns, cx, by0 + bh * 0.755);
-        if (!k.panel) { s.fillRect(bx0 + bw * 0.08, by0 + bh * 0.745, bw * 0.24, 10); s.fillRect(bx0 + bw * 0.68, by0 + bh * 0.745, bw * 0.24, 10); }
-      } else {
-        const size = Math.min(250, fit(s, nm, p.block, bw * 0.84, bh * 0.5, 0.02)); line(s, nm, p.block, size, cx, by0 + bh * 0.42, 0.02);
-        const sub = `${p.club.toUpperCase()}  ${p.number}`; line(s, sub, p.block, Math.min(56, fit(s, sub, p.block, bw * 0.8, bh * 0.15, 0.08)), cx, by0 + bh * 0.8, 0.08);
-      }
-    }
-    const A = read(art.c), G0 = GAIN.name[p.stage] / 0.82, a1 = k ? hexLin(k.a) : [1, 1, 1], b1 = k ? hexLin(k.b) : [1, 1, 1];
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
-      const R = LIN[px[i]], G = LIN[px[i + 1]], B = LIN[px[i + 2]], L = 0.3 * R + 0.6 * G + 0.1 * B;
-      let ta = A[i + 3] / 255;
-      if (p.stage === "new") {
-        if (ta < 0.01) continue;
-        // chalk: catches the faces of the bricks, skips the mortar, thin where the hand was quick
-        const worn = Math.min(1, Math.max(0.12, (L * 34 + 0.25) * (0.35 + 0.9 * rough(x, y, 3) * (0.55 + 0.9 * rough(x, y, 26)))));
-        ta *= Math.min(1, worn * 1.12);
-        const c = 0.38 + L * 5; px[i] = out(R + (Math.min(0.8, c * 0.92) - R) * ta); px[i + 1] = out(G + (Math.min(0.74, c * 0.8) - G) * ta); px[i + 2] = out(B + (Math.min(0.68, c * 0.68) - B) * ta);
-        continue;
-      }
-      if (!m) continue;
-      const cloth = m[i] / 255, red = m[i + 1] / 255, blu = m[i + 2] / 255;
-      if (cloth > 0.004) {
-        if (p.stage === "non") {
-          ta *= 0.86 + 0.14 * rough(x, y, 5); if (rough(x + 90, y, 9) < 0.1) ta *= 0.75;
-          const q = ta * cloth; px[i] = out(R + (R * (LIN[A[i]] * 1.12 + 0.012) - R) * q); px[i + 1] = out(G + (G * (LIN[A[i + 1]] * 1.12 + 0.012) - G) * q); px[i + 2] = out(B + (B * (LIN[A[i + 2]] * 1.12 + 0.012) - B) * q);
-        } else {
-          const old = p.stage === "lea" ? 0.93 + 0.12 * rough(x, y, 4) : 1, s2 = p.stage === "lea" ? 0.02 : 0.012;
-          px[i] = out(R + (R * (LIN[A[i]] * G0 * old + s2) - R) * cloth); px[i + 1] = out(G + (G * (LIN[A[i + 1]] * G0 * old + s2) - G) * cloth); px[i + 2] = out(B + (B * (LIN[A[i + 2]] * G0 * old + s2) - B) * cloth);
-        }
-      } else if (p.stage === "lea" && k && (red > 0.02 || blu > 0.02)) {
-        const c = red > blu ? a1 : b1, q = Math.max(red, blu);
-        px[i] = out(R + (R * (c[0] * 1.3 + 0.01) - R) * q); px[i + 1] = out(G + (G * (c[1] * 1.3 + 0.01) - G) * q); px[i + 2] = out(B + (B * (c[2] * 1.3 + 0.01) - B) * q);
-      }
-    }
-    g.putImageData(img, x0, y0);
-  }
   return { back, front, box: front ? [x0 / W, y0 / H, w / W, h / H] : null };
 }
-
-/** The dots of a word (or a number) for the lights over the ground: points from 0 to 1 across, in a box this shape. */
-export function lightsFor(text: string, family: string, count: number, ratio: number): [number, number][] {
-  const W = 480, H = Math.round(W / ratio), c = canvas(W, H), g = ctxOf(c);
-  g.fillStyle = "#fff"; g.lineWidth = 1;
-  line(g, text, family, Math.min(H * 1.1, fit(g, text, family, W * 0.98, H * 0.96, 0.06)), W / 2, H / 2, 0.06);
-  const d = g.getImageData(0, 0, W, H).data, on: [number, number][] = [];
-  let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) ink++;
-  const step = Math.max(2, Math.sqrt(ink / count));
-  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) if (d[((y | 0) * W + (x | 0)) * 4 + 3] > 128) on.push([x / W, y / H]);
-  return on;
-}
-export { lum, spot };
