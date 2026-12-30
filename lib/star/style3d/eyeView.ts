@@ -28,7 +28,7 @@ export const EYE = {
   /** The ball slows over this long before it gets to you (s), down to this share of its pace. */
   slowS: 1.7, slowTo: 0.05,
   /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it (`manFr` of the picture tall, between fovMin and fov0); then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
-  fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 96, room: 3,
+  fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 98, room: 3, /** Your head turns until both posts are in with this lens; only what is left over opens it further. */ fovTurn: 86,
   fov: 98, fovAt: 76, /** Until this share of the way a longer lens stays on the ball (Harry: "too much crowd", and the ball was a dot): this one, or as much wider as it takes to keep the ball within `keep` of the picture's half width. */ long: 52, /** …and longer still while the ball is far. */ long0: 34, longTo: 0.66, keep: 0.62, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
   /** Where the ball is in the picture as you hit it, share from the top: low on you, at your head. */
   lowFr: 0.47, highFr: 0.185, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.22,
@@ -72,11 +72,11 @@ function setUp(a: EyeBall, calm = false, aspect = 0.49): Set {
   if (had) return had;
   const base = { ...toGoal(a), side0: EYE.side0, rate: calm ? EYE.calmRate : EYE.rate };
   let best = base, cost = Infinity;
-  const half = Math.atan(Math.tan((EYE.fov / 2) * RAD) * Math.min(aspect, 1)) / RAD, goal = goalFrom(a, base);
-  for (const rate of calm ? [EYE.calmRate, EYE.rate] : [EYE.rate, 80, 100, EYE.rateMax]) {
+  const wide = (f: number) => Math.atan(Math.tan((f / 2) * RAD) * Math.min(aspect, 1)) / RAD, half = wide(EYE.fov), post = wide(EYE.fovTurn) * 0.95, goal = goalFrom(a, base);
+  for (const rate of calm ? [EYE.calmRate, EYE.rate, 80] : [EYE.rate, 80, 100, EYE.rateMax]) {
     for (const side0 of [-50, -35, -65, -20, -80, -5, 10, 25, 40, 55, 70, 85, 100]) {
       const s = { ...base, side0, rate }, q0 = eyeAt(a, s, -EYE.preS); if (q0.y < 1.5) continue;
-      const head = headTurn(a, s, rate); let c = 4 * Math.max(0, Math.abs(wrap(head(a.D) - goal.mid)) + goal.half - half * 0.95) + (rate - base.rate) * 0.1;
+      const head = headTurn(a, s, rate); let c = 4 * Math.max(0, Math.abs(wrap(head(a.D) - goal.mid)) + goal.half - Math.max(post, goal.half + 1)) + (rate - base.rate) * 0.1;
       for (let i = 0; i <= 24; i++) { const t = a.D * (i / 24), b = a.at(eyeBallT(t, a.D)), e = eyeAt(a, s, t), off = Math.abs(wrap((Math.atan2(b.x - e.x, e.y - b.y) - s.g0) / RAD - head(t))); c += Math.max(0, off - half * (i > 11 ? 0.92 : 1)) * (i > 11 ? 1 : 0.4); }
       if (c < cost - 0.5) { cost = c; best = s; }
       if (c <= 0.5 + (rate - base.rate) * 0.1) break;
@@ -92,9 +92,9 @@ function toGoal(a: EyeBall): { g0: number; sg: number } {
   return { g0, sg: Math.sign(Math.sin(f - g0)) || 1 };
 }
 /** From where you hit it: the goal's middle (degrees from `g0`) and half its width. */
-function goalFrom(a: EyeBall, s: Set): { mid: number; half: number } {
+function goalFrom(a: EyeBall, s: Set): { mid: number; half: number; posts: number[] } {
   const q = eyeAt(a, s, a.D), b = (x: number) => wrap((Math.atan2(x - q.x, q.y) - s.g0) / RAD), l = b(CX - 3.66), r = b(CX + 3.66);
-  return { mid: (l + r) / 2, half: Math.abs(r - l) / 2 };
+  return { mid: (l + r) / 2, half: Math.abs(r - l) / 2, posts: [l, r] };
 }
 function eyeAt(a: EyeBall, s: Set, t: number): P2 {
   const k = smooth((t + EYE.preS) / (a.D + EYE.preS)), b = EYE.back + EYE.run * (1 - k), A = s.g0 + s.sg * (EYE.side + (s.side0 - EYE.side) * (1 - k)) * RAD;
@@ -127,7 +127,7 @@ function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
 export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 }, aspect = 0.49): EyeCam {
   const s = setUp(a, calm, aspect), q = eyeAt(a, s, a.t), headAt = headTurn(a, s, s.rate), turn = headAt(a.t);
   const k = smooth((a.t - 0.45 * a.D) / (0.55 * a.D)), open = smooth((a.t + 0.1) / (EYE.openTo * a.D + 0.1));
-  const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan((goalFrom(a, s).half + EYE.end + EYE.room) * RAD) / aspect)) / RAD));
+  const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan(Math.max(...goalFrom(a, s).posts.map((g) => Math.abs(wrap(g - headAt(a.D))))) * RAD + EYE.room * RAD) / aspect)) / RAD));
   const far = Math.hypot(a.from.x - eyeAt(a, s, 0).x, a.from.y - eyeAt(a, s, 0).y), near = Math.max(EYE.fovMin, Math.min(EYE.fov0, (2 * Math.atan(1.8 / (2 * far * EYE.manFr))) / RAD));
   // how far off the middle the ball is, now and just ahead, says how long the lens can be
   const lens = (e: number) => { let lo = 0.2, hi = Math.tan((EYE.fov / 2) * RAD); const spans = (h: number) => Math.atan((1 - 2 * EYE.topFr) * h) - Math.atan((1 - 2 * EYE.skyFr) * h); if (spans(lo) >= e) return 0; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (spans(m) >= e) hi = m; else lo = m; } return (2 * Math.atan(hi)) / RAD; };
@@ -147,20 +147,32 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
 }
 
 /**
- * Nobody cut in half by the picture's edge as you hit it: how far each man near you is drawn to the side of where the
- * match has him (m), out of the picture. Only men within `EDGE.near` of your eyes, never far, and only the picture:
- * the match does not read it.
+ * Where a man near you is DRAWN while you wait for the ball (m off where the match has him; the match does not read it):
+ * never so close to your eyes that he is half a body going by as your head turns (`room`: he is whole, and small enough),
+ * and at the hit nobody is cut in half by the picture's edge. Two men are never drawn on one spot (`apart`).
  */
-export const EDGE = { near: 4.5, half: 0.78, most: 1.6 };
-export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49): (P2 | null)[] {
-  const v = eyeCam({ ...a, t: a.D }, ballR, false, { yaw: 0, pitch: 0 }, aspect), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect);
-  const k = smooth((a.t - 0.3 * a.D) / (0.6 * a.D));
-  return men.map((m) => {
-    const dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = dx * Math.cos(yaw) - dy * Math.sin(yaw), d = Math.hypot(fw, sd);
-    if (fw < 0.4 || d > EDGE.near) return null;
-    const lim = Math.tan(edge) * fw, over = Math.abs(sd) - lim; // (over 0: his middle is outside)
-    if (Math.abs(over) >= EDGE.half) return null;
-    const by = Math.min(EDGE.most, EDGE.half - over) * (sd < 0 ? -1 : 1) * k;
-    return { x: Math.cos(yaw) * by, y: Math.sin(yaw) * by };
+export const EDGE = { near: 4.5, half: 0.78, most: 1.6, room: 2.4, roomTo: 3.8, apart: 0.85 };
+export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49, calm = false): (P2 | null)[] {
+  const LK = { yaw: 0, pitch: 0 }, v = eyeCam({ ...a, t: a.D }, ballR, calm, LK, aspect), yawOf = (c: EyeCam) => Math.atan2(c.look[0] - c.pos[0], c.pos[2] - c.look[2]);
+  const yaw = yawOf(v), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect), k = smooth((a.t - 0.3 * a.D) / (0.6 * a.D));
+  // your own way to the ball: he stands clear of all of it from the start, so nobody slides about as you come past
+  const set = setUp(a, calm, aspect), way = Array.from({ length: 13 }, (_, i) => eyeAt(a, set, -EYE.preS + ((a.D + EYE.preS) * i) / 12));
+  const nearest = (m: P2): P2 => { let b = way[0], d = Infinity; for (let i = 1; i < way.length; i++) { const A = way[i - 1], ux = way[i].x - A.x, uy = way[i].y - A.y, h = Math.max(0, Math.min(1, ((m.x - A.x) * ux + (m.y - A.y) * uy) / (ux * ux + uy * uy || 1))), q = { x: A.x + ux * h, y: A.y + uy * h }, e = Math.hypot(m.x - q.x, m.y - q.y); if (e < d) { d = e; b = q; } } return b; };
+  const out = men.map((m) => {
+    let x = m.x, y = m.y;
+    for (let n = 0; n < 3; n++) { // (again where that puts him beside a later bit of your way)
+      const c = nearest({ x, y }), ex = x - c.x, ey = y - c.y, r = Math.hypot(ex, ey), to = n ? EDGE.room - 0.05 : EDGE.roomTo; if (r >= to) break;
+      const by = n ? to - r : EDGE.room + (r / to) * (to - EDGE.room) - r; x += (r > 0.02 ? ex / r : 1) * by; y += (r > 0.02 ? ey / r : 0) * by;
+    }
+    const dx = x - v.pos[0], dy = v.pos[2] - y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = dx * Math.cos(yaw) - dy * Math.sin(yaw), d = Math.hypot(fw, sd);
+    if (fw >= 0.4 && d <= EDGE.near) {
+      const over = Math.abs(sd) - Math.tan(edge) * fw; // (over 0: his middle is outside)
+      if (Math.abs(over) < EDGE.half) { const by = Math.min(EDGE.most, EDGE.half - over) * (sd < 0 ? -1 : 1) * k; x += Math.cos(yaw) * by; y += Math.sin(yaw) * by; }
+    }
+    return { x, y };
   });
+  // a moved man gives way to one who stands there already: further from you, never nearer
+  men.forEach((m, i) => { const q = out[i]; if (Math.hypot(q.x - m.x, q.y - m.y) < 0.01) return;
+    for (let n = 0; n < 3; n++) out.forEach((o, j) => { const real = Math.hypot(men[j].x - m.x, men[j].y - m.y), min = Math.min(EDGE.apart, real); if (j === i || Math.hypot(o.x - q.x, o.y - q.y) >= min) return; const c = nearest(q), ex = q.x - c.x, ey = q.y - c.y, r = Math.hypot(ex, ey) || 1, ux = ex / r, uy = ey / r, px = q.x - o.x, py = q.y - o.y, b = px * ux + py * uy, go = -b + Math.sqrt(Math.max(0, b * b - (px * px + py * py) + min * min)); q.x += ux * go; q.y += uy * go; }); });
+  return men.map((m, i) => (Math.hypot(out[i].x - m.x, out[i].y - m.y) < 1e-6 ? null : { x: out[i].x - m.x, y: out[i].y - m.y }));
 }

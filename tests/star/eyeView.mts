@@ -61,7 +61,8 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
   const spot = { x: 34, y: 10 }, p = ballPath(b, spot, side, 0), a = { t: p.durS, D: p.durS, spot, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
   for (let x = 24; x <= 44; x += 0.23) for (let y = 3; y < 14; y += 0.37) {
     const [q] = eyeClear([{ x, y }], a, 0.15, ASP), m = { x: x + (q?.x ?? 0), y: y + (q?.y ?? 0) }, dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = Math.abs(dx * Math.cos(yaw) - dy * Math.sin(yaw)), lim = Math.tan((v.fov / 2) * RAD) * ASP * fw;
-    if (q) ok(Math.hypot(q.x, q.y) <= EDGE.most + 1e-9, b.id + ": moved a little only");
+    if (q) ok(Math.hypot(q.x, q.y) <= Math.hypot(EDGE.most, EDGE.room) && Math.hypot(x - v.pos[0], y - v.pos[2]) < EDGE.near + EDGE.room, b.id + ": only a man near you is moved, and no further than out of your way");
+    if (fw > 0.4) ok(Math.hypot(m.x - v.pos[0], m.y - v.pos[2]) > EDGE.room - 0.05, b.id + ": nobody in front of you stands in your face");
     if (fw > 0.4 && Math.hypot(fw, sd) < EDGE.near) ok(Math.abs(sd - lim) >= EDGE.half - 1e-6, b.id + ": nobody cut by the edge");
   }
 }

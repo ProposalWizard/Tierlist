@@ -2846,7 +2846,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // your own eyes: nobody cut in half by the edge as you hit it (eyeView.ts eyeClear); back to his place once you have
       if (f.phase === "aim" && f.air?.eyes && f.air.at) {
         const e = f.air, br = BALL_R * SIZE3D.ball;
-        const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at! }, br, camera.aspect);
+        const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at! }, br, camera.aspect, calm);
         eyeSide.clear(); f.figures.forEach((g, i) => { const b = by[i]; if (b && g.sid !== "you") eyeSide.set(g.sid, b); });
       } else if (eyeSide.size) eyeSide.forEach((b, id) => { const q = f.phase === "aim" ? 0 : Math.exp(-dt / 0.2); b.x *= q; b.y *= q; if (Math.hypot(b.x, b.y) < 0.01) eyeSide.delete(id); });
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
