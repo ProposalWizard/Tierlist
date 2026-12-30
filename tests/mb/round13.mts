@@ -33,4 +33,6 @@ for (const jump of [false, true]) { const w = flat((m) => m.bump([[60, 6]])), p 
 for (const look of ["car", "rocket", "tube", "cloud", "dragon"] as const) { const w = flat((m) => m.rideOn(look, [[40, 6], [55, 12], [70, 8]], 9, 4)), p = at(w, 41.5, 6.4); w.t = 50; go(w, 0.6); assert.ok(p.lift >= 0, `${look}: aboard`); let far = 0; go(w, 6, () => { if (p.lift >= 0) far = Math.max(far, p.x); return {}; }); assert.ok(far > 69, `${look}: carried to ${far}`); go(w, 14); assert.ok(Math.abs(liftAt(w.lv.lifts[0], w.t).x - 40) < 0.1, `${look}: back`); }
 // Worlds 2 to 8: the wait rule holds everywhere.
 for (const lv of LEVELS.slice(24)) { for (const h of lv.hots ?? []) if (h.sea) assert.ok(h.sea.every * 0.46 > 3, lv.name); for (const l of lv.lifts) if (l.cap || l.hang) assert.ok(l.every <= 9, lv.name); }
+// Two phones, both step onto a ride within a moment: both end up with the earlier start, whichever word comes first.
+for (const order of [["j0@1@50.00", "j0@1@50.12"], ["j0@1@50.12", "j0@1@50.00"]]) { const w = flat((m) => m.rideOn("cloud", [[40, 6], [70, 8]], 9, 4)); w.t = 50.2; for (const o of order) w.mark(o, 1); go(w, 0.1); assert.equal(w.lv.lifts[0].t0, 50); }
 console.log("mb round13: ok");
