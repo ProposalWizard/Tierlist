@@ -4,8 +4,13 @@ import { createClient } from "@/lib/supabase/client";
 import FirstPersonDribble from "@/components/star/FirstPersonDribble";
 import FirstPersonRoam from "@/components/star/FirstPersonRoam";
 import PageGuide from "@/components/admin/PageGuide";
+import TakeOnTest from "./TakeOnTest";
+import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 
 /**
+ * TAKE HIM ON (28 Dec 2026, RUL-3D-033) is the first tab: the new dribble, one man, in the real match (TakeOnTest.tsx).
+ * It is only here until Harry has played it. The other two tabs are the older tries, kept to compare.
+ *
  * Standalone sandbox for the two first-person dribbling modes — admin-only,
  * not linked in nav, matching the `/star-match-dev` / `/star-scenario-dev`
  * pattern. Neither mode is wired into a real career or touches
@@ -21,6 +26,7 @@ export default function StarDribbleDevPage() {
   const [state, setState] = useState<"loading" | "ok" | "denied">("loading");
 
   useEffect(() => {
+    if (offlineDevPlayEnabled()) { setState("ok"); return; } // a developer's own machine, never the live site
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) { setState("denied"); return; }
@@ -34,7 +40,7 @@ export default function StarDribbleDevPage() {
     });
   }, []);
 
-  const [mode, setMode] = useState<"duel" | "roam">("duel");
+  const [mode, setMode] = useState<"take" | "duel" | "roam">("take");
 
   const [pace, setPace] = useState(60);
   const [oppStrength, setOppStrength] = useState(55);
@@ -70,6 +76,15 @@ export default function StarDribbleDevPage() {
     );
   }
 
+  if (mode === "take") {
+    return (
+      <div className="min-h-screen bg-gray-950 text-white">
+        <TakeOnTest onOlder={() => setMode("duel")} />
+        <PageGuide page="/star-dribble-dev" />
+      </div>
+    );
+  }
+
   // Remounts the active mode's component whenever a slider changes, so a
   // fresh run always reflects the current settings.
   const runKey = `${mode}-${pace}-${oppStrength}-${count}-${assist}-${useFixedSeed ? seed : "random"}-${chaseEye}-${chasePitchDeg}-${chaseOffset}-${cameraFollowRate}-${ballTouchReach}`;
@@ -81,6 +96,7 @@ export default function StarDribbleDevPage() {
             its content, a 177 px pitch on a 390 px phone. */}
         <div className="flex-1 flex flex-col items-center gap-3 [&>*:last-child]:w-full">
           <div className="flex rounded-lg bg-white/10 p-1">
+            <button onClick={() => setMode("take")} className="min-h-[40px] px-4 py-1.5 rounded-md text-sm font-bold text-white/70">Take him on</button>
             <button
               onClick={() => setMode("duel")}
               className={`min-h-[40px] px-4 py-1.5 rounded-md text-sm font-bold ${mode === "duel" ? "bg-emerald-500 text-emerald-950" : "text-white/70"}`}
