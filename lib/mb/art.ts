@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { carved, soon } from "./sculpt";
 import { C, SWAY, U, rnd } from "./clay";
-import type { Level } from "./levels"; import { BY_NAME, SCENES, seen } from "./scenes"; import { STRIPS } from "./strips";
+import type { Level } from "./levels"; import { BY_NAME, CLEAN, SCENES, seen } from "./scenes"; import { STRIPS } from "./strips"; import { FEET } from "./looks";
 import type { Look } from "./view"; import { SLOPE } from "./sim";
 
 type Strip = { f: string; z: number; w: number; h: number; y: number; /** what carries on below it, and above it */ under?: string; over?: string; /** hung again the other way round, so its ends always meet */ flip?: boolean };
@@ -44,12 +44,12 @@ export const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, nu
 export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", pond: "plot", cave: "roots" };
 /** One of the 64 places (scenes.ts): its three layers, as tall as they were painted, over the colour their feet have (strips.ts). */
 const own: Record<string, { back: Strip[]; plants: [string, number][]; clouds: number; tint?: string; shade?: [string, string, string] }> = {};
-for (const s of Object.values(BY_NAME)) { const [dark, a, b, c] = STRIPS[s.name] ?? [s.sky[0], s.fog, s.fog, s.fog]; own[s.name] = { clouds: s.cloud ? 3 : 0, tint: s.cloud, plants: s.plants, back: s.room ? inside(dark, b, c).map((q, i) => (i ? q : { ...q, under: a })) : outside(34, 18, a, b, c, 7.5) }; }
+for (const s of Object.values(BY_NAME)) { const [dark, a, b, c, roof]: string[] = FEET[s.name] ?? STRIPS[s.name] ?? [s.sky[0], s.fog, s.fog, s.fog]; own[s.name] = { clouds: s.cloud ? 3 : 0, tint: s.cloud, plants: s.plants, back: s.room ? inside(dark, b, c).map((q, i) => (i ? (i === 1 && roof ? { ...q, w: 58, h: 31.4, y: -9.95, over: roof } : q) : { ...q, under: a })) : outside(34, 18, a, b, c, 7.5) }; }
 const place = (theme: string) => own[theme] ?? PLACES[SEEN_AS[theme] ?? theme];
 export const pictured = (theme: string) => !!place(theme);
 
 /** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 8;
-const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap", "shelf"], file = (theme: string, f: string): string => f.includes(":") ? file(...(f.split(":") as [string, string])) : own[theme] && f.startsWith("cloud") ? `/mb/art/clouds${theme.endsWith("_c") ? "_c" : ""}/${["far", "mid", "near"][Number(f[5])]}.webp?v=${MADE}` : `/mb/art/${SAME.has(f) && !(own[theme] && f === "shelf") ? "plot" : (own[theme] ? theme : SEEN_AS[theme] ?? theme)}/${f}.webp?v=${MADE}`;
+const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap", "shelf"], file = (theme: string, f: string): string => f.includes(":") ? file(...(f.split(":") as [string, string])) : own[theme] && f.startsWith("cloud") ? `/mb/art/clouds${theme.endsWith("_c") ? "_c" : ""}/${["far", "mid", "near"][Number(f[5])]}.webp?v=${MADE}` : `/mb/art/${SAME.has(f) && !(own[theme] && f === "shelf") ? (CLEAN && /^(crate|block|jar)$/.test(f) ? "set_c" : "plot") : (own[theme] ? theme : SEEN_AS[theme] ?? theme)}/${f}.webp?v=${MADE}`;
 const stocked = new Set<string>(); let was: unknown, list: string[] = [], busy = false;
 /** Brings in the pictures of the next levels (`next` is a level id; without one, the first of the world), quietly, one at a time, so walking into a place never waits for the line. */
 export function stock(low: boolean, world = 0, next = -1) {
@@ -96,7 +96,7 @@ export function dressGround(world: THREE.Group, theme: string, chains: [number, 
   const color = new THREE.Color(dim, dim, dim); lawn.hang(world, { map: pic(theme, "lawn", true), color, side: THREE.DoubleSide }); side.hang(world, { map: pic(theme, "side", true), color, ...cut, side: THREE.DoubleSide }, 1); turf.hang(world, { map: pic(theme, "trim", true), color, ...cut }, 2); caps.hang(world, { map: pic(theme, "cap"), color, ...cut, side: THREE.DoubleSide }, 3);
 }
 
-const GROWS = new Set(["set_c:daisies", "set_c:tulips", "set_c:embers", "sunflower", "daisies", "fern", "crop", "palm", "hibiscus", "weed", "coral", "snowdrops", "tulips", "balloons", "flowers", "emberflowers", "copperfern", "set:daisies", "set:poppies", "set:bluebells", "set:grass", "set:wheat", "set:sunflower", "set:fern", "set:cattails", "set:palm", "set:hibiscus", "set:kelp", "set:snowdrops", "set:balloons"]);
+const GROWS = new Set([...["daisies", "poppies", "bluebells", "tulips", "embers", "grass", "fern", "wheat", "sunflower", "cattails", "palm", "hibiscus", "kelp", "snowdrops", "balloons"].map((f) => `set_c:${f}`), "sunflower", "daisies", "fern", "crop", "palm", "hibiscus", "weed", "coral", "snowdrops", "tulips", "balloons", "flowers", "emberflowers", "copperfern", "set:daisies", "set:poppies", "set:bluebells", "set:grass", "set:wheat", "set:sunflower", "set:fern", "set:cattails", "set:palm", "set:hibiscus", "set:kelp", "set:snowdrops", "set:balloons"]);
 /** A cut-out that stands in the garden and moves with the wind, the music and whoever runs past. */
 function standing(map: THREE.Texture, color: THREE.Color, sway: number) {
   const m = flat({ map, color, ...cut, side: THREE.DoubleSide, alphaTest: 0.02 }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, { uSway: { value: sway } }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform float uSway;\n${SWAY}`).replace("#include <project_vertex>", "vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec4 wpS = modelMatrix * mvPosition; wpS.xyz += swayBy(wpS.xyz, max(0.0, position.y) * uSway); mvPosition = viewMatrix * wpS; gl_Position = projectionMatrix * mvPosition;"); }; m.customProgramCacheKey = () => "standing"; return m;
@@ -153,4 +153,4 @@ export function vaults(world: THREE.Group, theme: string, lv: Level, dim: number
   const color = new THREE.Color(dim, dim, dim), map = pic(theme, "soil", true); s.hang(world, { map, color, side: THREE.DoubleSide }); lip.hang(world, { map, color, side: THREE.DoubleSide });
 }
 /** How dark the day is: pictures carry their own light, so they are turned down by hand. */
-export const dimmed = (lv: Level, L: Look) => (void L, lv.dark ? (own[seen(lv)] ? 0.5 : 0.3) : lv.storm ? (own[seen(lv)] ? 0.9 : 0.62) : 1);
+export const dimmed = (lv: Level, L: Look) => (void L, CLEAN ? (lv.dark ? 0.74 : 1) : lv.dark ? (own[seen(lv)] ? 0.5 : 0.3) : lv.storm ? (own[seen(lv)] ? 0.9 : 0.62) : 1);

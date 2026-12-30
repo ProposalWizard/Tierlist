@@ -4,7 +4,7 @@ Rules: one family of colour in the ground, a narrow range from light to dark, no
 from the upper left; what is far is paler and softer. Everything is worked out as smooth shapes, so there is no noise to clean up."""
 import os, sys, math, numpy as np
 from PIL import Image; from scipy.ndimage import gaussian_filter; from scipy.spatial import cKDTree
-OUT = sys.argv[1]; SS = 2
+OUT = sys.argv[1]; SS = 1
 rgb = lambda h: np.array([int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 def ramp(cs, t):
@@ -16,7 +16,7 @@ class Sheet:
     def dx(s, x): d = s.X - x; return (d + s.W / 2) % s.W - s.W / 2 if s.wrap else d
     def lay(s, d, col, soft=0, k=1.0):
         """d: how far outside the shape; col: colour, or a picture of them."""
-        m = np.clip(.5 - d / max(soft, s.u * 1.2), 0, 1) * k; col = np.broadcast_to(rgb(col) if isinstance(col, str) else col, s.c.shape); a = m + s.a * (1 - m); s.c = (col * m[..., None] + s.c * (s.a * (1 - m))[..., None]) / np.maximum(a, 1e-6)[..., None]; s.a = a
+        m = np.clip(.5 - d / max(soft, s.u * 1.2), 0, 1) * k; col = ramp(col, .6) if isinstance(col, (tuple, list)) else col; col = np.broadcast_to(rgb(col) if isinstance(col, str) else col, s.c.shape); a = m + s.a * (1 - m); s.c = (col * m[..., None] + s.c * (s.a * (1 - m))[..., None]) / np.maximum(a, 1e-6)[..., None]; s.a = a
     def save(s, name, small=False):
         c, a = s.c.copy(), s.a; w = (a > .02) * 1.0; m_ = ("nearest", "wrap" if s.wrap else "nearest")
         for r in (3, 14, 50): b = gaussian_filter(w, r, mode=m_) + 1e-6; g = np.stack([gaussian_filter(c[..., i] * w, r, mode=m_) / b for i in range(3)], -1); m = (w < .5) & (b > 1e-3); c[m] = g[m]; w[m] = 1
@@ -26,10 +26,10 @@ ell = lambda s, x, y, rx, ry: (lambda dx, dy: (np.hypot(dx / rx, dy / ry) - 1) *
 def lump(s, x, y, rx, ry, cs, p=2.0, edge=.10):
     """A round thing, lit from the upper left, with a soft darker rim low on the right."""
     dx, dy = s.dx(x) / rx, (s.Y - y) / ry; r = (np.abs(dx) ** p + np.abs(dy) ** p) ** (1 / p); s.lay((r - 1) * min(rx, ry), ramp(cs, .5 + .42 * (dy * .8 - dx * .45) - .16 * sm(.6, 1, r)))
-def dome(s, x, base, rx, h, cs, p=2.4, ribs=0, dark=.12):
+def dome(s, x, base, rx, h, cs, p=2.4, ribs=0, dark=.12, floor=False):
     dx = s.dx(x) / rx; dy = np.maximum(s.Y - base, 0) / h; r = (np.abs(dx) ** p + dy ** p) ** (1 / p); t = .25 + .62 * dy - .22 * dx - .12 * sm(.7, 1, r)
     if ribs: q = np.clip(dx / np.maximum(np.sqrt(np.clip(1 - dy ** 2, .02, 1)), .15), -1, 1); a = np.arcsin(q) * ribs / math.pi; f = np.abs(a - np.round(a)) * 2; t = t + .16 * (sm(0, .55, 1 - f) - .5)
-    s.lay((r - 1) * min(rx, h), ramp(cs, t))
+    d = (r - 1) * min(rx, h); s.lay(np.maximum(d, base - s.Y) if floor else d, ramp(cs, t))
 def hills(s, base, amps, cs, h, fade=None):
     y = base + sum(a * np.sin(s.X / s.W * 2 * math.pi * k + f) for a, k, f in amps); d = s.Y - y; s.lay(d, ramp(cs, 1 + d / h))
 def bush(s, x, base, r, cs, seed=0):

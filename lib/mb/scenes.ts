@@ -5,7 +5,7 @@
  * The rules, creatures, sound and music still go by the level's `theme`; only the look goes by its scene.
  * The pictures come from tools/mb/art (world1.py to world8.py and grounds.py).
  */
-import { GRAINY } from "./clay";
+import { CLEAN } from "./clean"; import { GRAINY } from "./clay"; import { LOOKS } from "./looks";
 export type Scene = { name: string; room: boolean; /** top, middle, horizon */ sky: [string, string, string]; fog: string; sun: string; /** the colour of its clouds, or none */ cloud: string; /** place:picture, how often */ plants: [string, number][] };
 const S = (name: string, room: 0 | 1, a: string, b: string, c: string, fog: string, sun: string, cloud: string, plants: string): Scene => ({ name, room: !!room, sky: [a, b, c], fog, sun, cloud, plants: plants.split(",").map((p) => { const [f, n] = p.split(" "); return [f, Number(n)]; }) });
 /** By level id. */
@@ -75,9 +75,9 @@ export const SCENES: Record<number, Scene> = {
   78: S("nightclimb", 0, "#0c1230", "#26305c", "#6470a0", "#34406c", "#c8d4ff", "#4a5684", "set:torch 2,set:greyrocks 2,set:urn 1"),
   79: S("throne", 1, "#120a10", "#1e1018", "#2c1a24", "#2c1a24", "#ffd8a0", "", "set:knight 2,set:urn 1,set:torch 2"),
 };
-/** A try-out, 30 Dec 2026: `?clean` in the address shows two places in the clean look (tools/mb/art/smooth.py). Off for everybody else. */
-export const CLEAN = typeof location !== "undefined" && new URLSearchParams(location.search).has("clean");
-if (CLEAN) { GRAINY.value = 0; SCENES[16] = S("pods_c", 0, "#4db4ff", "#86d0ff", "#d4f2ff", "#c4ecff", "#fff6dc", "#ffffff", "set_c:daisies 3,set_c:tulips 2,set_c:bush 2"); SCENES[24] = S("shore_c", 0, "#4a3c8c", "#a8508c", "#ffa468", "#dc7078", "#ffd0a0", "#d880a8", "set_c:embers 2,set_c:rocks 2"); }
+/** The clean look (30 Dec 2026; tools/mb/art/places_c.py): `?clean` in the address shows it. Off for everybody else until Mikey says so. */
+export { CLEAN } from "./clean";
+if (CLEAN) { GRAINY.value = 0; Object.assign(SCENES, LOOKS); }
 export const BY_NAME: Record<string, Scene> = Object.fromEntries(Object.values(SCENES).map((s) => [s.name, s]));
 /** What a level's pictures go by: its own place, or its theme if it is one of the old levels. */
 export const seen = (lv: { id: number; theme: string }) => SCENES[lv.id]?.name ?? lv.theme;
