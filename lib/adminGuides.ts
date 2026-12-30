@@ -2971,6 +2971,7 @@ export const ADMIN_GUIDES = {
           ["His own club / His own head / His own skin tone / His own hair colour", "Changes the made-up player, to see any kit and any head from behind."],
           ["Phone / Computer", "Shows the menu at a phone's size or a computer's."],
           ["Full screen", "Opens that menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+          ["With the opening", "The same, but the game's opening plays first and waits for Tap to start, to see the step from one to the other."],
         ],
       },
     ],

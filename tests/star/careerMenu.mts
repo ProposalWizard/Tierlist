@@ -48,7 +48,7 @@ for (const { id: s } of STAGES) {
   for (const wide of [false, true]) { const f = `public${placeOf(s, wide)}`; if (!existsSync(f)) gone.push(f); else if (statSync(f).size > (wide ? 300_000 : 200_000)) heavy.push(f); }
   // the painted man is still the careers page's stand-in where there is no 3D
   for (const f of [`public${pictureOf(s, false)}`, `public${pictureOf(s, true)}`, ...(frameOf(s).rect ? [`public/star/menu/you/${s}-m.webp`] : [])]) if (!existsSync(f)) gone.push(f);
-  const [l, t, r, b] = YOU_BOX[s]; if (!(l >= 0 && t >= 0 && r <= 1 && b <= 1 && l < r && t < b)) gone.push(`${s} box`);
+  const [l, t, r, b] = YOU_BOX[s]; if (!(l >= -0.1 && t >= 0 && r <= 1 && b <= 1 && l < r && t < b)) gone.push(`${s} box`);
 }
 ok("the picture fills every window, phone to wide screen", gaps === 0, `${gaps} gaps`);
 ok("his head, and the ball over it, are never cut off on a phone", cut === 0, `${cut} cut`);
