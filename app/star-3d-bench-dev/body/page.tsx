@@ -8,7 +8,7 @@
  * (lib/star/bodyMeasure.ts). Frame-stepped (window.__frameStep) for clips.
  *
  *   ?kind=toon|human     the Style A body (default) or the MakeHuman body
- *   ?head=h1..h6|m1|m2   which Style A head      ?file=/star/…glb  another Style A body file
+ *   ?head=h1..h23|m1  ?skin= ?hair=   which Style A head      ?file=/star/…glb  another Style A body file
  *   ?view=front|side|34  ?pose=rest|idle|walk    ?t=seconds (hold)   ?follow=1  the camera walks with him
  *   ?guide=0             no guide                ?nums=0  no numbers
  *   ?prop=b|c            (lib/star/style3d/toon/proportions.ts)
@@ -17,7 +17,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { SKIN_TONES, HAIR_COLOURS } from "@/lib/star/playerIdentity";
-import { setToonYou, TOON_HEADS, type ToonHead } from "@/lib/star/style3d/toon/bodies";
+import { setToonYou, TOON_ALL_HEADS, type ToonHead } from "@/lib/star/style3d/toon/bodies";
 import { guideFront, guideSide, guideMarks, guideMeasure, type BodyMeasure } from "@/lib/star/bodyGuide";
 
 const VIEW_H = 2.12; // metres of height in view
@@ -35,7 +35,7 @@ export default function BenchBodyPage() {
     (async () => {
       const q = new URLSearchParams(window.location.search);
       const kind = q.get("kind") === "human" ? "human" : "toon";
-      const head = ((TOON_HEADS as readonly string[]).includes(q.get("head") ?? "") ? q.get("head") : "h1") as ToonHead;
+      const head = ((TOON_ALL_HEADS as readonly string[]).includes(q.get("head") ?? "") ? q.get("head") : "h1") as ToonHead;
       const file = q.get("file");
       const view = q.get("view") === "side" ? "side" : q.get("view") === "34" ? "34" : "front";
       const pose = q.get("pose") === "idle" ? "idle" : q.get("pose") === "walk" ? "walk" : "rest";
@@ -43,8 +43,8 @@ export default function BenchBodyPage() {
       const hold = q.get("t") !== null ? Number(q.get("t")) : null;
       const guide = q.get("guide") !== "0", nums = q.get("nums") !== "0";
       setOpt({ guide, nums, view, label: q.get("label") ?? (kind === "human" ? "MakeHuman body" : file ? file.split("/").pop()! : `Style A ${head}`) });
-      const skin = SKIN_TONES.find((s) => s.id === q.get("skin")) ?? SKIN_TONES[3];
-      setToonYou({ head, skin: skin.hex, hair: HAIR_COLOURS[1].hex });
+      const skin = SKIN_TONES.find((s) => s.id === q.get("skin")) ?? SKIN_TONES[3], hair = HAIR_COLOURS.find((h) => h.id === q.get("hair")) ?? HAIR_COLOURS[1];
+      setToonYou({ head, skin: skin.hex, hair: hair.hex });
       const T = await import("three");
       const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
       const SkU = await import("three/examples/jsm/utils/SkeletonUtils.js");
@@ -79,7 +79,7 @@ export default function BenchBodyPage() {
         const toonLook = { ...dial("hs", "head"), ...dial("ns", "neck"), ...dial("ks", "hands") };
         p = P3.makePerson3d(T, SK, gl, anims, { outline: q.get("ol") !== null ? Number(q.get("ol")) : 0.006, toonHead: head, toonBody: (q.get("body") as never) ?? "c1", who: "bench", toonLook });
       }
-      P3.dressPerson3d(T, p, { skin: skin.hex, hair: HAIR_COLOURS[1].hex, kit: { shirt: "#d61f26", trim: "#ffffff" }, number: numberTexture(T, 9) });
+      P3.dressPerson3d(T, p, { skin: skin.hex, hair: hair.hex, kit: { shirt: "#d61f26", trim: "#ffffff" }, number: numberTexture(T, 9) });
       if (fb) addClips(T, p, fb);
       const face = kind === "toon" ? addToonFace(T, p) : null;
 
