@@ -13,7 +13,7 @@ export function sugar(): Level {
   m.rise(9); a = m.land(8); m.foe("chick", a + 2, a + 6, 9); b = m.hill(3); m.trail(b, m.at); a = m.land(10); m.put(a + 5, 3, "S").row(a + 5, 7, "d").row(a + 5, 9, "d"); a = m.land(9, 9); m.lamp(a + 4);
   // Harder: jelly on top of cakes, further and further apart. Seed 1 over the longest jump.
   a = m.gap(40); for (const [x, h] of [[4, 8], [13, 9], [23, 8], [33, 10]] as const) m.box(a + x, 0, 3, h).put(a + x + 1, h, "S").arc(a + x + 3, h + 7, 5, 1); m.seed(a + 18, 18).foe("moth", a + 8, a + 14, 18).foe("wasp", a + 28, a + 30, 18, { amp: 1.6 }); a = m.land(9, 12); m.lamp(a + 4).foe("burr", a + 6, a + 8, 12);
-  m.top = 12; pals(m);
+  m.top = 12; pals(m, 5);
   // The surprise: that is not a cloud. It is candyfloss, and it is leaving.
   a = m.land(7, 12); m.lamp(a + 2); a = m.gap(70); m.rideOn("cloud", from(a, 12, [[0, 0], [12, 6], [24, 4], [36, 16], [50, 18], [66, 28]]), 8, 4).arc(a + 8, 21, 6, 1).arc(a + 26, 21, 6, 1).arc(a + 42, 34, 7, 0).foe("moth", a + 14, a + 22, 25).foe("wasp", a + 32, a + 36, 30, { amp: 1.4 }).foe("moth", a + 48, a + 56, 38).seed(a + 30, 28); a = m.land(12, 41); m.lamp(a + 4).row(a + 6, 44, "%F%");
   // Finish: from the top of the mountain to the bottom, down the icing and off the jelly. Seed 3 over the last.
@@ -28,7 +28,7 @@ export function wafers(): Level {
   a = m.gap(16); m.row(a + 1, 5, "cccccc").row(a + 9, 5, "cccccc").arc(a + 3, 7, 10, 1); a = m.land(11, 6); m.lamp(a + 3).foe("chick", a + 6, a + 10, 6);
   // Harder: the good ones and the bad ones look the same from below. Seed 1 is on the bad ones.
   a = m.gap(38); m.row(a + 1, 7, "cccc").row(a + 7, 9, "===").row(a + 12, 11, "ccc").row(a + 17, 12, "ccc").row(a + 22, 11, "===").row(a + 27, 10, "cccc").row(a + 33, 11, "ccc").row(a + 10, 15, "cc").row(a + 14, 17, "ccc").seed(a + 15, 19).foe("moth", a + 16, a + 26, 16).foe("wasp", a + 30, a + 32, 15, { amp: 1.4 }); a = m.land(9, 12); m.lamp(a + 4).foe("burr", a + 6, a + 8, 12);
-  m.top = 12; pals(m);
+  m.top = 12; pals(m, 1);
   // The surprise: a whole tower of them. Every shelf you stand on is the one you just had.
   a = m.land(24, 12); m.box(a + 22, 12, 2, 31); for (let i = 0; i < 9; i++) { const y = 15 + i * 3, l = i % 2 ? 12 : 3; m.row(a + l, y, "ccccccc").row(a + l + 2, y + 1, "ddd"); } m.row(a + 14, 42, "========").row(a, 28, "===").seed(a + 1, 29).foe("wasp", a + 9, a + 11, 25, { amp: 3 }).foe("moth", a + 4, a + 16, 36).foe("chick", a + 8, a + 16, 12); a = m.land(9, 43); m.lamp(a + 4).row(a + 6, 46, "%F%");
   // Finish: one long run, all the way down the cake, and all of it is falling. Seed 3 for a held jump half way.
@@ -42,7 +42,7 @@ export function truffles(): Level {
   a = m.land(22, 9); cap(22, 22); m.box(a + 3, 4, 19, 4, " ").box(a + 3, 8, 16, 1).row(a + 7, 8, "xxx").row(a + 8, 4, "ddd").row(a + 13, 4, "dd").foe("chick", a + 14, a + 18, 4); m.box(a + 19, 8, 3, 14); a = m.land(12, 4); cap(12, 18); m.lamp(a + 4).foe("toad", a + 9, a + 9, 4);
   // Harder: layers. The way is down and back and down again. Seed 1 is in the one with no way out but up.
   m.rise(20); cap(m.at - a - 12, 34); a = m.land(9, 20); cap(9, 34); m.lamp(a + 4); a = m.land(30, 20); cap(30, 34); m.box(a + 2, 1, 26, 18, " ").row(a + 22, 19, "xxx").box(a + 2, 13, 20, 1).box(a + 22, 13, 6, 1).row(a + 4, 13, "xxx").box(a + 2, 7, 26, 1).row(a + 22, 7, "xxx").foe("burr", a + 8, a + 18, 14).foe("chick", a + 9, a + 18, 8).foe("mole", a + 14, a + 14, 1).row(a + 8, 14, "d d d d d").row(a + 8, 8, "d d d d d").row(a + 10, 13, "ooo").box(a + 27, 13, 1, 6).seed(a + 25, 14).put(a + 27, 1, " "); m.box(a + 28, 1, 2, 5, " "); a = m.land(12, 1); cap(12, 12); m.lamp(a + 5).row(a + 8, 4, "F");
-  m.rise(8); cap(m.at - a - 12, 24); m.top = 8; a = m.at; pals(m); m.roof(a, m.at, 28);
+  m.rise(8); cap(m.at - a - 12, 24); m.top = 8; a = m.at; pals(m, 6); m.roof(a, m.at, 28);
   // The surprise: it was the bowl. And somebody has just turned on the chocolate.
   a = m.land(28, 8); cap(28, 44); m.box(a + 26, 8, 2, 22).row(a + 2, 11, "=======").row(a + 12, 13, "======").row(a + 19, 16, "=====").row(a + 9, 18, "ccccccc").row(a + 2, 20, "=====").put(a + 3, 21, "S").row(a + 9, 27, "=====").row(a + 17, 29, "=========").row(a, 32, "===").seed(a + 1, 33).foe("moth", a + 8, a + 18, 23).foe("spider", a + 14, a + 14, 40, { amp: 6 }).tide(a, 8, 26, 21, 21, { x: a + 5, y: 11, w: 18, h: 5 }); a = m.land(9, 30); cap(9, 44); m.lamp(a + 4).foe("burr", a + 6, a + 8, 30);
   // Finish: five floors, one slam. Aim. Seed 3 is in the wall of the fourth.
@@ -56,7 +56,7 @@ export function choc(): Level {
   a = milk(24, 5, 2, 7); m.float(a + 2, 4, 5.6).float(a + 10, 4, 5.6).float(a + 18, 4, 5.6).arc(a + 6, 11, 4, 1).arc(a + 14, 11, 4, 1); a = m.land(11, 9); m.lamp(a + 3).foe("chick", a + 6, a + 10, 9);
   // Harder: it swells. What was too high a moment ago is right in front of you. Seed 1 for the top of the wave.
   a = milk(44, 4, 8, 8); m.float(a + 2, 4, 4.6).box(a + 10, 0, 3, 13).float(a + 16, 4, 4.6).float(a + 24, 3, 4.6).box(a + 31, 0, 3, 14).float(a + 37, 4, 4.6).row(a + 16, 17, "===").seed(a + 17, 18).foe("moth", a + 18, a + 28, 20).arc(a + 6, 15, 4, 0).arc(a + 20, 15, 4, 0).foe("wasp", a + 35, a + 36, 18, { amp: 1.4 }); a = m.land(9, 12); m.lamp(a + 4).foe("burr", a + 6, a + 8, 12);
-  m.top = 12; pals(m);
+  m.top = 12; pals(m, 2);
   // The surprise: a wave as high as a house. Be on a biscuit when it comes.
   a = milk(46, 3, 23, 13); m.box(a + 14, 0, 3, 10).float(a + 2, 5, 3.6).float(a + 19, 5, 3.6).row(a + 10, 25, "===").row(a + 27, 22, "=======").row(a + 39, 22, "====").arc(a + 6, 28, 8, 1).arc(a + 22, 27, 8, 1).foe("moth", a + 8, a + 18, 32).row(a + 28, 26, "===").seed(a + 29, 27.4); a = m.land(12, 23); m.lamp(a + 4).row(a + 6, 26, "%K%");
   // Finish: over the falls, biscuit by biscuit, with the jelly to send you on. Seed 3 over the last bowl.
@@ -70,7 +70,7 @@ export function geysers(): Level {
   a = m.land(12, 3); m.jet("lift", a + 6, 3, 3, 9, 4, 0.75).row(a + 7, 8, "d").row(a + 7, 10, "d"); a = m.land(18, 10); m.bump([[a + 8, 11.6]]).row(a + 8, 16, "d").foe("chick", a + 12, a + 16, 10).lamp(a + 3);
   // Harder: with nothing under them. Seed 1 straight above the second gumdrop.
   a = m.gap(46); m.jet("lift", a + 2, 2, 3, 13, 4, 0.7).bump([[a + 10, 11]], 1.4).row(a + 14, 13, "===").jet("lift", a + 20, 4, 3, 14, 4, 0.7, 0.4).bump([[a + 28, 14]], 1.4).row(a + 32, 16, "===").jet("lift", a + 38, 7, 3, 14, 4, 0.7).seed(a + 28, 21).foe("moth", a + 12, a + 18, 19).foe("wasp", a + 34, a + 35, 22, { amp: 1.4 }).arc(a + 11, 16, 3, 1).arc(a + 29, 19, 3, 1); a = m.land(9, 18); m.lamp(a + 4).foe("burr", a + 6, a + 8, 18);
-  m.top = 18; pals(m);
+  m.top = 18; pals(m, 3);
   // The surprise: put a biscuit on top of it, and it lifts the whole table.
   a = m.gap(40); m.cap(a + 1, 17, 11, 7, 0.52, 0, 8).cap(a + 14, 21, 11, 7, 0.52, 0.5, 8).cap(a + 27, 27, 10, 7, 0.52, 0, 8).row(a + 2, 30, "ddddd").row(a + 15, 34, "ddddd").row(a + 28, 40, "ddddd").row(a + 10, 34, "===").seed(a + 11, 35).foe("moth", a + 12, a + 26, 39).foe("wasp", a + 24, a + 25, 35, { amp: 1.6 }); a = m.land(12, 37); m.lamp(a + 4).row(a + 6, 40, "%F%");
   // Finish: down through the garden, off every gumdrop there is. Seed 3 past the biggest.
@@ -84,7 +84,7 @@ export function candles(): Level {
   a = m.land(20, 3); m.box(a + 5, 3, 3, 3).jet("burn", a + 6, 6, 1, 4, 3.4, 0.38).box(a + 13, 3, 3, 4).jet("burn", a + 14, 7, 1, 4, 3.4, 0.38, 0.5).row(a + 9, 3, "ddd").foe("chick", a + 9, a + 11, 3); m.rise(8); a = m.land(9); m.lamp(a + 4);
   // Harder: candles with nothing between them. Seed 1 over the tallest.
   a = m.gap(40); candle(a + 4, 9, 3.4); candle(a + 12, 12, 3.4, 0.35); candle(a + 20, 15, 3.4, 0.7); candle(a + 28, 12, 3.4); candle(a + 35, 13, 3.4, 0.5); m.row(a + 16, 20, "===").seed(a + 17, 21).foe("moth", a + 8, a + 18, 24).foe("wasp", a + 25, a + 26, 19, { amp: 1.4 }); a = m.land(9, 14); m.lamp(a + 4).foe("burr", a + 6, a + 8, 14);
-  m.top = 14; pals(m);
+  m.top = 14; pals(m, 7);
   // The surprise: the wax is melting. Up, from ledge to ledge, before it reaches you.
   a = m.land(26, 14); m.box(a + 24, 14, 2, 26).row(a + 2, 17, "======").row(a + 11, 19, "=====").row(a + 18, 22, "======").row(a + 9, 24, "cccccc").row(a + 2, 26, "=====").jet("lift", a + 3, 27, 2, 8, 3.4, 0.7).row(a + 8, 33, "======").row(a + 16, 36, "ccc").row(a + 19, 39, "=====").row(a, 36, "===").seed(a + 1, 37).foe("moth", a + 8, a + 18, 29).foe("wasp", a + 14, a + 15, 38, { amp: 1.6 }).tide(a, 14, 24, 23, 23, { x: a + 5, y: 17, w: 15, h: 5 }); a = m.land(9, 40); m.lamp(a + 4).row(a + 6, 43, "%F%");
   // Finish: right to the top of the cake, on whatever is still standing. Make a wish.
