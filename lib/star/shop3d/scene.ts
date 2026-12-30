@@ -782,6 +782,7 @@ async function buildShop(
           if (hEnh && !HF_MODEL.test(url)) showroomFinish(o, /\/car-/.test(url));
           else if (HF_MODEL.test(url) && m) {
             m.envMap = envTex; m.envMapIntensity = 1.0;
+            if (m.name === "car_glass") { o.castShadow = false; return; } // the window glass (tools/cars/glass.mjs) is not paint
             if (isVehicleH(url)) showroomPaint(o);
             // the yellow, orange and white paints sat in the spotlight above the turntable and the
             // H look's bloom blew them into a glare: a touch darker, so they read as paint (9 Oct 2026)

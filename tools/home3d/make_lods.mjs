@@ -4,6 +4,7 @@
 // reads each shop file (already meshopt-packed), simplifies it to a few
 // thousand triangles with 512 px textures, and writes it unpacked to
 // public/star/home3d/; then scripts/perf3d/shrink-models.mjs packs it.
+// The cars then need their window glass: tools/cars/glass.mjs (car-suv, sports, classic, super).
 // No new models were generated: these are the shop's own (see its LICENSE.txt).
 //
 //   GLTOOLS=<dir with tools/models3d's node_modules> node tools/home3d/make_lods.mjs
@@ -26,7 +27,7 @@ const JOBS = [
   ...["starter", "speed", "control", "elite", "classic", "maestro"].map((b) => [`boot-${b}-hf.glb`, `boot-${b}-lod.glb`, 2500]),
   ["boot-hf.glb", "boot-power-lod.glb", 2500],
   // the garage's motorbike and the jet out on the estate's lawn (Oct 2026)
-  ["bike-hf.glb", "bike-lod.glb", 4000],
+  ["bike-hf.glb", "bike-lod.glb", 7500], // 4000 left eight-sided wheels (look check, 30 Dec 2026)
   ["jet-hf.glb", "jet-lod.glb", 4000],
 ];
 // ONLY=bike-lod,jet-lod remakes just those

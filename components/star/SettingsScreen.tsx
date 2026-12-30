@@ -277,7 +277,7 @@ function TodaysSettings({
         kickerColor={tint(glow, 0.55)}
         onBack={onBack}
         right={onExitToTitle && (
-          <PressButton variant="secondary" size="sm" onClick={onExitToTitle} className="normal-case tracking-normal">
+          <PressButton variant="secondary" size="sm" data-reach onClick={onExitToTitle} className="normal-case tracking-normal">
             ⌂ Main menu
           </PressButton>
         )}
@@ -301,7 +301,7 @@ function TodaysSettings({
         </PressButton>
         </RiseIn>
         <RiseIn index={next()}>
-          <SettingsTop glow={glow} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
+          <SettingsTop glow={glow} report={{ career, slot: activeSlot }} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
         </RiseIn>
         <RiseIn index={next()}>
           <SettingsGroups

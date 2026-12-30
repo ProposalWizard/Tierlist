@@ -173,6 +173,7 @@ function ActBtn({ tone, label, onClick, disabled, dot, children }: { tone: strin
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      data-reach="round"
       className="kib-press relative grid h-[36px] w-[36px] shrink-0 place-items-center text-[15px] font-black leading-none text-gray-950 disabled:opacity-35"
       style={{ borderRadius: 2, background: `linear-gradient(180deg, ${rgba(tone, 0.95)}, ${rgba(tone, 0.7)})`, boxShadow: "inset 0 1px 0 rgba(255,255,255,.5)" }}
     >

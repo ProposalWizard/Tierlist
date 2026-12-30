@@ -1191,11 +1191,11 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p11.glb",
-        "bytes": 160440
+        "bytes": 160168
       },
       {
         "path": "/star/people3d/toon-p12.glb",
-        "bytes": 168232
+        "bytes": 167960
       },
       {
         "path": "/star/people3d/toon-p13.glb",
@@ -1203,15 +1203,15 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p14.glb",
-        "bytes": 173456
+        "bytes": 172872
       },
       {
         "path": "/star/people3d/toon-p15.glb",
-        "bytes": 167180
+        "bytes": 167012
       },
       {
         "path": "/star/people3d/toon-p16.glb",
-        "bytes": 158596
+        "bytes": 158572
       },
       {
         "path": "/star/people3d/toon-p17.glb",

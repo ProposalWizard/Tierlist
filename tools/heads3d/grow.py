@@ -10,7 +10,7 @@ def sm(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return
 
 class Grow:
     def __init__(g, h, seed=1):
-        g.h = h; g.rng = np.random.default_rng(seed); g.P, g.UV, g.I = [], [], []; g.n = 0; g.n0 = len(h.P)
+        g.h = h; g.rng = np.random.default_rng(seed); g.P, g.UV, g.I = [], [], []; g.balls = []; g.n = 0; g.n0 = len(h.P)
         used = texmap(h.D, h.S, ymin=-9)[2] >= 0; k = PATCH + 6; c = np.pad(used.astype(int), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
         free = np.argwhere(c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k] == 0); assert len(free), 'no empty corner in the picture'
         r, q = free[len(free) // 2] // 2 * 2 + 4; g.box = (q, r); h.patch = [round((q + 2) / h.S, 6), round((r + 2) / h.S, 6), round((PATCH - 4) / h.S, 6)]; h.patchpx = (q, r)
@@ -28,18 +28,19 @@ class Grow:
         IN = c0 + (g.surf[s] - c0) * .93; b = g.rng.random(len(V)) - .5; n = O - c0; n /= np.linalg.norm(n, axis=1)[:, None]
         P = IN + (O + n * (b * 2 * rough)[:, None] - IN) * q[:, None]; hid = q < .04; F = F[~hid[F].all(1)]
         g.add(P, g.uv(np.zeros(len(V)), light[0] + (light[1] - light[0]) * (b + .5)), F)
-    def tube(g, path, rad, sides=5, flat=1., light=.6, sway=None, rib=0., up=None):
+    def tube(g, path, rad, sides=5, flat=1., light=.6, sway=None, rib=0., up=None, ball=0., grain=.28):
         """a solid tapering piece along a path: closed at the tip, its root inside the head. flat < 1: a ribbon-like clump. rib: a plait's bumps"""
         path = np.asarray(path, float); n = len(path); T = np.gradient(path, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9
         a = np.array([0, 0, 1.]) if up is None else up; A = np.cross(T, a); A /= np.linalg.norm(A, axis=1)[:, None] + 1e-9; B = np.cross(T, A)
         ang = np.arange(sides) / sides * 2 * np.pi + g.rng.random() * 6; P, L, S = [], [], []; sway = np.zeros(n) if sway is None else sway; jit = g.rng.random((n, sides)) - .5
         for i in range(n - 1):
-            r = rad[i] * (1 + (rib if i % 2 else -rib)); P.append(path[i] + r * (np.cos(ang)[:, None] * A[i] + flat * np.sin(ang)[:, None] * B[i])); L.append(light + .28 * jit[i] + (.22 if i % 2 else -.22) * (rib > 0) - .35 * (i == 0)); S.append(np.full(sides, sway[i]))
+            r = rad[i] * (1 + (rib if i % 2 else -rib)); P.append(path[i] + r * (np.cos(ang)[:, None] * A[i] + flat * np.sin(ang)[:, None] * B[i])); L.append(light + grain * jit[i] + (.22 if i % 2 else -.22) * (rib > 0) - .35 * (i == 0)); S.append(np.full(sides, sway[i]))
         P.append(path[-1:]); L.append(np.array([light + .15])); S.append(sway[-1:]); F = []
         for i in range(n - 2):
             for k in range(sides): a0, a1 = i * sides + k, i * sides + (k + 1) % sides; F += [(a0, a1, a0 + sides), (a1, a1 + sides, a0 + sides)]
         t = (n - 1) * sides
         for k in range(sides): F.append((t - sides + k, t - sides + (k + 1) % sides, t))
+        if ball: V = np.vstack(P); D = V - V.mean(0); g.balls.append((g.n, D / (np.linalg.norm(D, axis=1)[:, None] + 1e-9), ball))   # (lit as one round thing, not facet by facet)
         g.add(np.vstack(P), g.uv(np.concatenate(S), np.concatenate(L)), np.array(F))   # (as listed they face OUT: turned round here until 30 Dec 2026, and every loc, curl and lock was seen from its inside)
     def roots(g, ok, gap, front=None):
         """places on the scalp, evenly spread (no two nearer than gap), the front ones first"""
@@ -72,7 +73,7 @@ class Grow:
     def done(g):
         h = g.h; q, r = h.patchpx; n0 = len(h.P); P = np.vstack(g.P); I = np.vstack(g.I) + n0; print('hair', len(I), 'triangles')
         hj = h.D['meta']['joints'].index('Head'); J = np.zeros((len(P), 4), h.J.dtype); J[:, 0] = hj; W = np.zeros((len(P), 4), h.W.dtype); W[:, 0] = 1
-        h.P = np.vstack([h.P, P]); h.N = np.vstack([h.N, np.zeros_like(P) + [0, 1, 0]]); h.UV = np.vstack([h.UV, np.vstack(g.UV)]); h.J = np.vstack([h.J, J]); h.W = np.vstack([h.W, W]); h.I = np.vstack([h.I, I]); h.grown = n0
+        h.P = np.vstack([h.P, P]); h.N = np.vstack([h.N, np.zeros_like(P) + [0, 1, 0]]); h.UV = np.vstack([h.UV, np.vstack(g.UV)]); h.J = np.vstack([h.J, J]); h.W = np.vstack([h.W, W]); h.I = np.vstack([h.I, I]); h.grown = n0; h.balls = [(n0 + a, D, k) for a, D, k in g.balls]
 
 def plug(h, al, w):
     """pinholes: a few tiny triangles of the old hair had a speck of picture of their own, too small to be painted. They take the patch's colour."""

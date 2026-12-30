@@ -32,7 +32,7 @@ import { drawPlayerCardPng, FACE_MASK_CSS } from "./playerCardImage";
 /** Each tier's paint: the card's gradient, its edge, its ink. */
 const LOOK: Record<CardTier, { stops: [string, string, string]; edge: string; ink: string; soft: string; line: string }> = {
   bronze: { stops: ["#e0a878", "#b5794a", "#7c4a26"], edge: "#5a3417", ink: "#2e1a0b", soft: "rgba(46,26,11,.7)", line: "rgba(46,26,11,.28)" },
-  silver: { stops: ["#f4f7fa", "#c3cbd3", "#8b959f"], edge: "#5f6973", ink: "#1b232b", soft: "rgba(27,35,43,.68)", line: "rgba(27,35,43,.24)" },
+  silver: { stops: ["#f4f7fa", "#c3cbd3", "#8b959f"], edge: "#5f6973", ink: "#1b232b", soft: "rgba(27,35,43,.88)", line: "rgba(27,35,43,.24)" },
   gold: { stops: ["#fff1b0", "#f2c94c", "#b7861a"], edge: "#7a5608", ink: "#2f2200", soft: "rgba(47,34,0,.7)", line: "rgba(47,34,0,.26)" },
   special: { stops: ["#3b1d8f", "#1a0f45", "#0b4e6b"], edge: "#f5c84c", ink: "#fde68a", soft: "rgba(253,230,138,.78)", line: "rgba(253,230,138,.35)" },
 };

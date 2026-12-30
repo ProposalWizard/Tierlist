@@ -127,6 +127,22 @@ check(STEP3_SOUTH_CLUBS.join() === "Enfield Town,Welling United,Lewes,Uxbridge",
     "knocked out: the bracket is finished without you");
 }
 
+// ── The National League plays off 2nd to 7th too (P18) ──────────────────────
+{
+  const names = [...NATIONAL_LEAGUE_CLUBS];
+  const at = (place: number) => withStandings(makeInitialCareer(playerAt(names[place - 1]), names, "national_league"), names);
+  for (const place of [1, 8, 12]) check(seedPlayOffs(at(place)) === null, `National League ${place}th: no play-offs`);
+  for (const place of [2, 3, 4, 5, 6, 7]) check(seedPlayOffs(at(place))?.state.format === "six", `National League ${place}th: in the six-club play-offs`);
+  const up = new Set<string>();
+  for (let i = 0; i < 60; i++) {
+    const out = resolveLadder(at(12), mulberry32(i + 1));
+    check(out.promotedToLeagueTwo.length === 2 && out.promotedToLeagueTwo[0] === names[0], "the champion and one more go up");
+    up.add(out.promotedToLeagueTwo[1]);
+  }
+  check([...up].every(c => { const i = names.indexOf(c) + 1; return i >= 2 && i <= 7; }) && (up.has(names[5]) || up.has(names[6])),
+    `the winner is one of 2nd to 7th (${[...up].map(c => names.indexOf(c) + 1).sort().join(",")})`);
+}
+
 // ── Club sheets and the tracker ─────────────────────────────────────────────
 {
   const regional = [...north, ...NATIONAL_LEAGUE_SOUTH_CLUBS, ...STEP3_NORTH_CLUBS, ...STEP3_SOUTH_CLUBS];

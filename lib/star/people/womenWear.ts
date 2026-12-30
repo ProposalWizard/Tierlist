@@ -46,13 +46,14 @@ function specs(p: Person3D, kind: "tabard" | "scarf"): GarmentSpec[] {
       const e = Math.hypot(dx / 0.088, dz / (dz > 0 ? 0.11 : 0.075));
       const front = Math.max(0, Math.min(1, (pt.z - neck[2]) / 0.05));
       const vY = collarY - 0.11 * front * Math.max(0, 1 - Math.abs(dx) / 0.075);
-      return Math.max((1 - e) * 0.07, pt.y - Math.min(collarY - 0.01, vY + 0.07 * (1 - front)), (pt.y - vY) * 0.7);
+      // (the ring counts at the neckline only: under her bust the cloth comes back inside it, and the edging was painted there, a jagged patch)
+      return Math.max(Math.min((1 - e) * 0.07, pt.y - (collarY - 0.025 - 0.105 * front)), pt.y - Math.min(collarY - 0.01, vY + 0.07 * (1 - front)), (pt.y - vY) * 0.7);
     };
     return [{
       name: "tabard", offset: 0.024, lip: 0.005, relax: [3, 10],
       // its own swept shape, bigger than the tee and the trousers' seat under it at every height (nothing pokes through)
       shape: { torso: { knots: [[0, 1.14, 1.14], [0.45, 1.08, 1.08], [1, 1.05, 1.05]], hold: true } },
-      fields: (pt, arm) => ({ neck: ring(pt), sleeve: arm > 0.3 ? 1 : NONE, hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
+      fields: (pt, arm) => ({ neck: ring(pt), sleeve: (arm - 0.3) * 0.1, hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
     }];
   }
   return [{

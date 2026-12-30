@@ -245,3 +245,22 @@ export function amount(def: HallRecordDef, value: number): string {
   if (def.unit === "m") return `${value} m`;
   return `${value} ${value === 1 ? def.unitOne : def.unit}`;
 }
+
+export interface CareerTarget { value: number; label: string }
+/**
+ * "BEAT YOUR LAST CAREER" on the new career screen (Everything Left R9, 30 Dec 2026): the numbers of the career you
+ * retired last. A number that was nothing is left out, and with no retired career there is nothing to show.
+ */
+export function lastCareerTargets(entries: HallEntry[]): { name: string; targets: CareerTarget[] } | null {
+  const last = [...entries].sort((a, b) => b.addedAt - a.addedAt)[0];
+  if (!last) return null;
+  const season = HALL_RECORDS.find(r => r.id === "goals-season")?.best(last.career)?.value ?? 0;
+  const targets = [
+    { value: last.card.goals, label: "goals" },
+    { value: season, label: "in one season" },
+    { value: last.card.trophies, label: last.card.trophies === 1 ? "trophy" : "trophies" },
+    { value: last.card.ballonDors, label: "Ballon d'Or" },
+    { value: last.card.assists, label: "assists" },
+  ].filter(t => t.value > 0).slice(0, 3);
+  return targets.length ? { name: last.card.name, targets } : null;
+}

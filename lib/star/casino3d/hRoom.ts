@@ -201,7 +201,8 @@ export async function dressCasinoH(T: any, scene: any, renderer: any, p: CasinoH
     add(w);
   };
   for (const z of [-2, 2]) { sconce(-room.x + 0.07, z, Math.PI / 2); sconce(room.x - 0.07, z, -Math.PI / 2); }
-  for (const x of [-3.2, 1.9]) sconce(x, -room.z + 0.07, 0);
+  // none at x -3.2 any more: it stood behind the racing screen and poked through the race (O39)
+  for (const x of [1.9]) sconce(x, -room.z + 0.07, 0);
   if (p.tier !== "low") {
     for (const [x, z] of [[-4.5, 3.5], [4.5, -4.5]]) { const l = new T.PointLight("#ffbe85", 6, 8, 1.6); l.position.set(x, room.h - 0.6, z); add(l); }
   }

@@ -11,29 +11,29 @@
  * on the Star Pass says the same line as the one the shop sells.
  */
 import type { OwnedItem } from "./types";
-import { homeRest, homeRestOf } from "./energy";
+import { homeRest, homeRestOf, jetRestOf } from "./energy";
 import { isWornOut, itemLifeSeasons } from "./fame";
 import { levelName } from "./lifestyleLevels";
 import { baseIdOf } from "./shopDefaults";
 
 const WHAT_IT_DOES: Record<string, string> = {
   // Drip: on you, everywhere but the pitch
-  cap: "You wear it off the pitch.",
-  shades: "You wear them off the pitch.",
-  silver: "You wear it off the pitch.",
-  suit: "An outfit in your wardrobe at home.",
-  gold: "You wear it off the pitch.",
-  diamond: "You wear it off the pitch.",
-  rolex: "You wear it off the pitch.",
+  cap: "You wear it off the pitch. Clothing brands call.",
+  shades: "You wear them off the pitch. Clothing brands call.",
+  silver: "You wear it off the pitch. Clothing brands call.",
+  suit: "An outfit in your wardrobe. Clothing brands call.",
+  gold: "You wear it off the pitch. Clothing brands call.",
+  diamond: "You wear it off the pitch. Clothing brands call.",
+  rolex: "You wear it off the pitch. Clothing brands call.",
   // Gadgets: on you, or on show at home
   phone: "Messages, social media and the App Store.",
   headphones: "You wear them round your neck, off the pitch.",
   smartwatch: "You wear it off the pitch.",
   music: "They stand by the TV at home.",
-  console: "It sits under the TV at home.",
+  console: "It sits under the TV at home. Game brands call.",
   tablet: "It lies on your coffee table, tactics open.",
   tv: "A much bigger screen at home.",
-  "gaming-pc": "It glows next to the TV at home.",
+  "gaming-pc": "It glows next to the TV. Game brands call.",
   // Cars: outside your home; a watch brand wants a player with one
   bike: "Parked in your garage once you have a house.",
   "car-2": "Parked at your home. With a car, watch brands call.",
@@ -52,8 +52,8 @@ const WHAT_IT_DOES: Record<string, string> = {
   "house-2": "You live here: a pool, a gym, a games room and a big garden.",
   estate: "You live here: everything, and a cinema.",
   island: "You live here: everything, and nobody else.",
-  stable: "It stands in your garden.",
-  jet: "It waits on your lawn, once you have a house.",
+  stable: "Room for racehorses of your own. It stands in your garden.",
+  jet: "It flies you home sooner, so you rest more.",
   // Won on the Star Pass, never sold (lib/star/passThings.ts)
   "steel-watch": "You wear it off the pitch.",
   aviators: "You wear them off the pitch.",
@@ -88,7 +88,8 @@ export function giveCells(item: OwnedItem, fame: string, { mine, owned = [] }: {
   if (life === null) out.push({ big: "For good", small: "it never wears out" });
   else if (left !== undefined) out.push({ big: String(left), small: left === 1 ? "season left" : "seasons left" });
   else out.push({ big: String(life), small: life === 1 ? "season" : "seasons" });
-  const has = homeRest(owned), rest = mine ? (homeRestOf(item) >= has ? homeRestOf(item) : 0) : homeRestOf(item) - has;
+  const has = Math.max(0, ...owned.filter((o) => o.seasonsLeft !== 0).map(homeRestOf));
+  const rest = jetRestOf(item) || (mine ? (homeRestOf(item) >= has ? homeRestOf(item) : 0) : homeRestOf(item) - has);
   if (rest > 0) out.push({ big: `+${rest}`, small: "energy a rest day" });
   return out;
 }

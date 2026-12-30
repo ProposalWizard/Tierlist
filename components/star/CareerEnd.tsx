@@ -17,7 +17,7 @@
  */
 import { useMemo } from "react";
 import type { CareerState } from "@/lib/star/types";
-import { testimonialFor, CAREER_SEASONS } from "@/lib/star/retirement";
+import { testimonialFor, retiringNow, CAREER_SEASONS } from "@/lib/star/retirement";
 import { careerOverview } from "@/lib/star/careerOverview";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsOf } from "@/lib/star/kits";
@@ -35,7 +35,8 @@ const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|A
  * for; the last one white. A career's length, at a glance.
  */
 function SeasonTrack({ career, played, endLabel }: { career: CareerState; played: number; endLabel?: string }) {
-  const cap = CAREER_SEASONS ?? Math.max(played + 1, 1);
+  // Retired early: the track ends where the career does.
+  const cap = retiringNow(career) ? career.season : CAREER_SEASONS ?? Math.max(played + 1, 1);
   const calYears = useLeoUpdate("bugFixes"); // Leo's 24 Oct update: calendar season years
   const o = useMemo(() => careerOverview(career, { calendarYears: calYears }), [career, calYears]);
   const firstAge = o.seasons[0]?.age ?? career.player.age - (career.season - 1);
@@ -146,7 +147,7 @@ export function FinalWhistle({ career, onRetire }: { career: CareerState; onReti
         <p className="mt-4 text-[20px] font-bold leading-snug text-white">That was your last season.</p>
         {/* The verdict and the score wait for the front page, one tap on. */}
         <p className="mt-1 text-[14.5px] font-semibold leading-snug text-white/85">
-          {s.appearances.toLocaleString("en-GB")} games, {s.goals.toLocaleString("en-GB")} goals and {n} troph{n === 1 ? "y" : "ies"} in {CAREER_SEASONS ?? career.season} seasons.
+          {s.appearances.toLocaleString("en-GB")} games, {s.goals.toLocaleString("en-GB")} goals and {n} troph{n === 1 ? "y" : "ies"} in {career.season} seasons.
         </p>
         <div className="mt-5"><SeasonTrack career={career} played={career.season} endLabel={`Age ${career.player.age}`} /></div>
         {t && (

@@ -35,7 +35,8 @@ def curls(s, h):
     s.sheet(half(s.part(-.012, .126, -.045)), m=66, n=18, inner=4, thick=.034, lift=lambda a, t: .30 + .70 * sm(0, .3, t), hem=lambda a: -np.interp(np.abs(a), [1.05, 1.5, 2.0, 3.2], [.125, .165, .175, .165]), open=1.2, groove=.011, clumps=17, pic='curl', rep=6, wide=.030, turnIn=.010, rough=.004, knob=.0085, skirt=1.6, wave=lambda a, T, f, D: D * (.0065 * np.sin(T * 105 + 17 * a * .5 * np.pi) * sm(.05, .12, T))[:, None])
 def ponytail(s, h):
     """combed back tight, tied high at the crown, a full tail to her shoulder blades"""
-    t = np.array([0, .098, -.075]); s.sheet(pole(*t), m=96, n=10, thick=.0072, lift=lambda a, t: 1 - (.62 - .42 * sm(1.6, 2.2, abs(a))) * sm(.35, .95, t), groove=.0012, comb=.0016, clumps=13, inner=1, edge=.016, tuck=.0012, grow=.15); s.wisps(((1.02, .105, .010), (1.22, .070, .006), (-1.04, .115, .011), (-1.26, .065, .006)), r=.0052)
+    t = np.array([0, .098, -.075]); s.kw = dict(s.kw, off=.005)   # (the combed-back hair starts behind her hairline; the line itself is short hair, soft, on the skin)
+    s.sheet(pole(*t), m=96, n=10, thick=.0072, lift=lambda a, t: 1 - (.62 - .42 * sm(1.6, 2.2, abs(a))) * sm(.35, .95, t), groove=.0012, comb=.0016, clumps=13, inner=1, edge=.016, tuck=.0012, grow=.15); s.wisps(((1.02, .105, .010), (1.22, .070, .006), (-1.04, .115, .011), (-1.26, .065, .006)), r=.0052)
     c = s.on(t[None], .004)[0]; o = nz(np.array([0, .55, -1.])); P = [c - o * .006, c + o * .018, c + o * .040 + [0, .004, 0]]; v = nz(np.array([0, .15, -1.])); p = P[-1]
     for i in range(9): v = nz(v * .52 + np.array([0, -1., -.02]) * .48); p = s.clear(p + v * .034, .030); P.append(p)
     P = np.array(P); k0 = np.linspace(0, 1, len(P))
@@ -68,7 +69,8 @@ def plaits(s, h):
     for side in (-1, 1):
         root = s.on(np.array([[side * .062, -.055, -.062]]), .004)[0]; P = [root, root + [side * .012, -.016, .000]]; p = P[-1]
         for i in range(11): p = s.clear(p + np.array([side * (.005 if i < 3 else -.003), -.026, .013 if i < 5 else .003]), .034); P.append(p)
-        P = np.array(P); k0 = np.linspace(0, 1, len(P)); k = np.linspace(0, 1, 22); P = np.stack([np.interp(k, k0, P[:, c]) for c in range(3)], 1); s.tube(P, .0205 * np.interp(k, [0, .1, .8, .88, .92, 1], [.75, 1, .78, .5, .7, .25]) * (.86 + .22 * np.abs(np.sin(np.arange(22) * np.pi / 3 + .5))), 7, 'braid', loose=sm(.1, 1, k), flat=.85)
+        o = nz(root - h.c0); P = np.array([root - o * .022, root - o * .006] + P[1:])   # (its top is inside the gathered hair, not a blunt end under it)
+        k0 = np.linspace(0, 1, len(P)); k = np.linspace(0, 1, 22); P = np.stack([np.interp(k, k0, P[:, c]) for c in range(3)], 1); s.tube(P, .0205 * np.interp(k, [0, .1, .8, .88, .92, 1], [.75, 1, .78, .5, .7, .25]) * (.86 + .22 * np.abs(np.sin(np.arange(22) * np.pi / 3 + .5))), 7, 'braid', loose=sm(.1, 1, k), flat=.85)
 
 def crop(s, h):
     """short, swept up and across from the front, soft at the sides, close at the nape"""
@@ -90,7 +92,7 @@ LOOKS = {
     'w4': dict(face='h1', body='w1', size=1.06, seed=4, ears=.074, hair=box_braids, on=dict(res=.9), shape=dict(slim=.10, wide=-.004, chin=-.003, nose=.0015, noseLen=-.003, lips=.002, lipH=1.05, eyeH=.95, eyeW=1.04, brow=-.002, cheek=.002, tilt=.0016, smile=.0012, forehead=.003), paint=dict(brow=(.0028, .007, .0), lipK=.4, lip=(.92, .66, .68))),
     'w5': dict(face='h5', body='w1', size=1.03, seed=5, ears=.074, on=dict(px=.010, cover=1, low=.03), hair=long_loose, shape=dict(slim=.07, wide=-.002, nose=-.0015, noseLen=-.002, lips=.002, lipH=1.3, mouthW=.92, eyeW=1.05, eyeH=.98, brow=-.002, tilt=.0022, bridge=-.003, cheekFat=.003), paint=dict(brow=(.0024, .0045, .0005), lipK=.45)),
     'w6': dict(face='w1', body='w1', size=1.06, seed=6, hair=puff, on=dict(cover=1), shape=dict(wide=.003, nose=.0030, noseLen=-.003, lips=.003, lipH=1.25, eyeH=1.12, eyeW=1.08, cheekFat=.004, chin=-.003, jawUp=.002, forehead=.004), paint=dict(brow=(.0030, .006, .001), lipK=.45, lip=(.95, .68, .70))),
-    'w7': dict(face='h2', body='w1', size=1.03, seed=7, line=dict(burn=0), hair=ponytail, on=dict(cover=1), shape=dict(slim=.12, wide=-.005, chin=.001, nose=-.003, noseLen=-.004, lips=.0015, lipH=1.25, eyeH=1.02, eyeW=1.03, brow=-.003, tilt=.0014, bridge=.001), paint=dict(brow=(.0023, .006, .001), lipK=.45, freckles=.8)),
+    'w7': dict(face='h2', body='w1', size=1.03, seed=7, line=dict(swept=1), hair=ponytail, on=dict(cover=1), shape=dict(slim=.12, wide=-.005, chin=.001, nose=-.003, noseLen=-.004, lips=.0015, lipH=1.25, eyeH=1.02, eyeW=1.03, brow=-.003, tilt=.0014, bridge=.001), paint=dict(brow=(.0023, .006, .001), lipK=.45, freckles=.8)),
     'w8': dict(face='h4', body='w1', size=1.05, seed=8, ears=.074, on=dict(px=-.012, cover=1, low=.03), hair=curls, shape=dict(slim=.10, wide=-.002, chin=-.004, nose=.001, noseLen=-.003, lips=.003, lipH=1.4, eyeH=1.15, eyeW=1.08, brow=-.003, cheek=.003, tilt=.0010), paint=dict(brow=(.0031, .006, .0015), lipK=.5, lip=(1., .72, .74))),
     'w9': dict(face='h6', body='w1', size=1.02, seed=9, line=dict(burn=0), hair=plaits, on=dict(res=.9), shape=dict(slim=.15, wide=-.002, chin=-.006, nose=-.0015, noseLen=-.004, lips=.002, lipH=1.35, eyeH=1.10, eyeW=1.08, brow=-.003, cheek=.002, cheekFat=.004, tilt=.0012), paint=dict(brow=(.0028, .005, .0005), lipK=.45)),
     # managers and coaches

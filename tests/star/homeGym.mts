@@ -5,7 +5,7 @@
  *    to walk; a mirror on the villa and the estate only; the sauna door on the estate only;
  *  - the save: an exercise at home is the club gym's own numbers (career.gym): a machine done at the club
  *    is done at home too (and the other way), the visit's ring of three is shared, the gap's cap is shared;
- *  - the effect flag: OFF, exactly as the club gym (no energy, Power, Pace, week action);
+ *  - the effect flag: on, exactly as the club gym;
  *  - the clock: a home exercise costs its minutes (life/houseActs.ts GYM_MINS), never past time to leave;
  *    the club gym's exercise costs none;
  *  - back routes: Training → Training, the house → the house, the compound → the compound.
@@ -74,7 +74,7 @@ check(HOME_TIERS.filter((t) => HOME_GYMS[t].sauna).join() === "estate", "a sauna
 // ── the save: the club gym's own numbers ──
 const player = { firstName: "Test", lastName: "Player", age: 24, skinTone: "medium", club: "Arsenal", clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as unknown as CareerState["player"] as StarPlayer;
 const base: CareerState = { ...makeInitialCareer(player, [...PREMIER_LEAGUE_CLUBS], "premier"), energy: 60 };
-check(GYM_CAREER_EFFECT === "off", "the gym effect is off (as the club gym)");
+check(GYM_CAREER_EFFECT === "mix", "the gym effect is on (as the club gym)");
 {
   // the same machine at the club then at home: done for this gap
   const club = gymExercise(base, { kind: "pushup", quality: 1 });
@@ -94,9 +94,9 @@ check(GYM_CAREER_EFFECT === "off", "the gym effect is off (as the club gym)");
   check(d.out.gained === 0 && !!d.out.why, `a fourth exercise after the ring: nothing (${d.out.why})`);
   // the home gym saves to career.gym, the same field
   check(gymOf(c.career).ring?.done && Object.keys(gymOf(c.career).ring!.done).length === 3, "the ring's three are in career.gym");
-  // the effect off: nothing else moves
-  check(c.career.energy === base.energy && c.career.weekActions === base.weekActions && c.career.skills?.power === base.skills?.power && c.career.skills?.pace === base.skills?.pace,
-    "effect off: no energy, no week action, no Power or Pace from the home gym");
+  // the visit is one thing of the week; no energy and no trained skill moves (the gain is read at match time)
+  check(c.career.energy === base.energy && (base.weekActions ?? 3) - (c.career.weekActions ?? 3) === 1 && c.career.skills?.power === base.skills?.power && c.career.skills?.pace === base.skills?.pace,
+    "one of the week's things, no energy, no change to the trained skills");
 }
 
 // ── the clock ──
@@ -158,4 +158,4 @@ if (problems.length) {
   console.error(`homeGym: ${problems.length} problem(s)\n - ${problems.join("\n - ")}`);
   process.exit(1);
 }
-console.log("homeGym: 3/3/5/7/9/13 exercises by house level, the ring closable at every level, every machine inside its room, the club gym's own numbers and limits, the effect off, home minutes on the clock, back routes — all OK");
+console.log("homeGym: 3/3/5/7/9/13 exercises by house level, the ring closable at every level, every machine inside its room, the club gym's own numbers and limits, the effect as the club, home minutes on the clock, back routes — all OK");
