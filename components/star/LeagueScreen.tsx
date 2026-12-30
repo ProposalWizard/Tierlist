@@ -99,7 +99,7 @@ const LADDER: Record<Exclude<CareerDivision, "premier">, { auto: number; down: n
   championship: { auto: 2, down: 3 },
   league_one: { auto: 2, down: 4 },
   league_two: { auto: 3, down: 2, po: [4, 7] },
-  national_league: { auto: 1, down: 4 },
+  national_league: { auto: 1, down: 4, po: [2, 7] },
   // 2026/27 (Mikey, 2 Oct 2026): champion up, 2nd-7th play off for the
   // other place, 21st-24th down to Step 3.
   national_league_north: { auto: 1, down: 4, po: [2, 7] },

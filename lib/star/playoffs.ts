@@ -1,6 +1,6 @@
 import type { CareerState, Fixture, LeagueTeam } from "./types";
 import { sortLeague, simulateFixtureScore, mulberry32 } from "./season";
-import { divisionOf, matchweeksFor, PLAY_OFF_SLOTS, isRegionalDivision } from "./calendar";
+import { divisionOf, matchweeksFor, PLAY_OFF_SLOTS, sixClubPlayOffs } from "./calendar";
 import { singleMatchTie } from "./promotion";
 
 /**
@@ -32,7 +32,7 @@ export interface PlayOffTieState {
 }
 
 export interface PlayOffState {
-  /** Third to sixth, in that order (North/South: 2nd to 7th). */
+  /** Third to sixth, in that order (National League, North, South: 2nd to 7th). */
   contenders: string[];
   /**
    * North/South (2026/27 rules): six clubs, one match per tie. Qualifying
@@ -94,18 +94,12 @@ function legFixtures(you: string, opponent: string, youAreHigherSeed: boolean): 
  * already-seeded run.
  */
 export function seedPlayOffs(career: CareerState): { state: PlayOffState; fixtures: Fixture[] } | null {
-  // League Two now plays off 4th-7th, as in real life (autoPromotionPlaces
-  // below); the others keep 3rd-6th.
-  // Every division except the Premier League ends in real play-offs —
-  // 3rd-to-6th, the exact same shape the Championship always had. League
-  // One/Two and the National League have their own real play-off brackets
-  // (League One 3rd-6th, League Two 4th-7th, National League 2nd-7th with
-  // byes) but this reuses the Championship's own fidelity rather than
-  // building three more distinct brackets — a deliberate simplification,
-  // matched to how deep the existing Championship simulation itself goes.
+  // Every division except the Premier League ends in real play-offs: the
+  // Championship and League One 3rd-6th, League Two 4th-7th (two legs), the
+  // National League, North and South 2nd-7th (six clubs, one match a tie, P18).
   if (divisionOf(career) === "premier") return null;
   if (career.playOffState) return null;
-  if (isRegionalDivision(divisionOf(career))) return seedSixClubPlayOffs(career);
+  if (sixClubPlayOffs(divisionOf(career))) return seedSixClubPlayOffs(career);
 
   const table = sortLeague(career.league);
   const first = autoPromotionPlaces(divisionOf(career));
@@ -170,7 +164,7 @@ function tieState(t: ReturnType<typeof singleMatchTie>): PlayOffTieState {
   return { home: t.home, away: t.away, legs: t.legs, winner: t.winner };
 }
 
-/** Your club finished 2nd to 7th in North or South. Whatever doesn't involve
+/** Your club finished 2nd to 7th in the National League, North or South. Whatever doesn't involve
  *  you is played out now, so each round has its opponent waiting. */
 function seedSixClubPlayOffs(career: CareerState): { state: PlayOffState; fixtures: Fixture[] } | null {
   const table = sortLeague(career.league).map(t => t.name);

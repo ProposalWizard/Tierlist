@@ -276,6 +276,11 @@ export const ALL_DIVISIONS: CareerDivision[] =
 /** The two regional divisions at the foot of the ladder. */
 export const REGIONAL_DIVISIONS: readonly CareerDivision[] = ["national_league_north", "national_league_south"];
 
+/** Six clubs play off for the last place up, 2nd to 7th, one match a tie: the National League and its two regions (P18). */
+export function sixClubPlayOffs(division: CareerDivision): boolean {
+  return division === "national_league" || isRegionalDivision(division);
+}
+
 export function isRegionalDivision(division: CareerDivision): boolean {
   return division === "national_league_north" || division === "national_league_south";
 }
