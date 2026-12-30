@@ -44,13 +44,15 @@ export interface CrowdBudget {
   newHeads: number;
   women: readonly WomanBody[];
   kids: readonly ("k1")[];
-  /** Real people further than this from the camera draw their coarse triangles (world3d/farBodies.ts). */
+  /** Real people further than this from the camera draw their lighter triangles (world3d/farBodies.ts). */
   coarseM: number;
+  /** ...which stay this close to their own shape, in metres (their clothes, their heads). */
+  fit: { off: number; head: number };
 }
 export const CROWD_BUDGET: Record<Quality3d, CrowdBudget> = {
-  low: { near: 10, variants: 4, cell: 48, newHeads: 0, women: ["w1"], kids: [], coarseM: 3 },
-  medium: { near: 18, variants: 6, cell: 56, newHeads: 1, women: ["w1"], kids: ["k1"], coarseM: 5 },
-  high: { near: 28, variants: 8, cell: 64, newHeads: 2, women: ["w1", "w2"], kids: ["k1"], coarseM: 7 },
+  low: { near: 10, variants: 4, cell: 48, newHeads: 0, women: ["w1"], kids: [], coarseM: 3, fit: { off: 0.016, head: 0.005 } },
+  medium: { near: 18, variants: 6, cell: 56, newHeads: 1, women: ["w1"], kids: ["k1"], coarseM: 5, fit: { off: 0.01, head: 0.004 } },
+  high: { near: 28, variants: 8, cell: 64, newHeads: 2, women: ["w1", "w2"], kids: ["k1"], coarseM: 7, fit: { off: 0.008, head: 0.003 } },
 };
 
 export interface CrowdMember {
