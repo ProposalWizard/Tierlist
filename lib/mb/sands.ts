@@ -94,7 +94,7 @@ export function lighthouse(): Level {
   // The surprise: the lever. All at once there is an island under you.
   m.row(T - 1, 53, "=======").box(T + 6, 53, 14, 1); const L = m.pull("lever", T + 3, 54, 2); m.box(T + 7, 54, 1, 7).door(L, T + 7, 54, 1, 7).lamp(T + 1, 54); m.row(T + 10, 57, "%F%").foe("chick", T + 10, T + 14, 54);
   // Finish: down the bright side in great steps, barrels and all.
-  a = m.land(8, 46); m.lamp(a + 4, 46); let b = m.rise(34); m.trail(b, m.at); m.spud(b, m.at - 1, 1, 2, 6); a = m.land(8, 34); m.gap(6); m.arc(a + 8, 37, 6, 1); m.land(4, 32); b = m.rise(20); m.trail(b, m.at); m.spud(b, m.at - 1, 1, 2, 6.5); a = m.land(8, 20); m.lamp(a + 4, 20); m.gap(7); m.row(a + 9, 26, "===").seed(a + 10, 27).arc(a + 8, 23, 7, 1); m.land(4, 18); b = m.rise(8); m.trail(b, m.at); m.spud(b, m.at - 1, 1, 2, 7); a = m.land(28, 8); m.row(a + 2, 11, "===").row(a + 6, 14, "==").bell(a + 11); m.extra = { storm: true, dark: true, lit: L, air: "storm" }; return m.done(38, "Storm Lighthouse", "sands");
+  a = m.land(8, 46); m.lamp(a + 4, 46); let b = m.rise(34); m.trail(b, m.at); m.spud(b, m.at - 1, 1, 2, 6); a = m.land(8, 34); m.gap(6); m.arc(a + 8, 37, 6, 1); m.land(4, 32); b = m.rise(20); m.trail(b, m.at); m.spud(b, m.at - 1, 1, 2, 6.5); a = m.land(8, 20); m.lamp(a + 4, 20); m.gap(7); m.row(a + 9, 26, "===").seed(a + 10, 25.6).arc(a + 8, 23, 7, 1); m.land(4, 18); b = m.rise(8); m.trail(b, m.at); m.spud(b, m.at - 1, 1, 2, 7); a = m.land(28, 8); m.row(a + 2, 11, "===").row(a + 6, 14, "==").bell(a + 11); m.extra = { storm: true, dark: true, lit: L, air: "storm" }; return m.done(38, "Storm Lighthouse", "sands");
 }
 
 /** 8 — the Shell Castle: everything the islands have taught you, then Old Gulp. */
