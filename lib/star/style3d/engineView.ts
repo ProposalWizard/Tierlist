@@ -57,6 +57,7 @@ import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonBodyFor, toonHeadFor, toonHairFo
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
+import { APART, stepAside, type Stands } from "./keepApart";
 import { MIRROR, mirrorClip } from "./skillClips";
 import { faceFromUrl } from "../three3d/faceFromUrl";
 import { motionLook } from "../motionLook";
@@ -205,6 +206,8 @@ type Body = {
   x: number; y: number; vx: number; vy: number; yaw: number;
   state: string; onceLeft: number; lastAct: number; kicking: boolean;
   seen: number; init: boolean;
+  /** Out of another man's way: off his 2D spot by this much, and this frame's step (m, keepApart.ts). */
+  off2?: { x: number; y: number }; aside?: { x: number; y: number };
   /** Where the 2D put him this frame (pitch m): measuring only (__ev3dDiag.trace). */
   tx?: number; ty?: number;
   /** Keeper: the side of the dive being played, and whether it has reached full stretch. */
@@ -1696,6 +1699,22 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   /** kick_r at the ball: the ball's middle from his root (to his left, in front), a ball of the old size. */
   const CROSS_BALL: [number, number] = [-0.41, 0.23];
+  /** On your dribble run: whoever is free to steps out of the others' way, from where they were all drawn a frame ago (keepApart.ts). */
+  const standClear = (f: EngineFrame, dt: number) => {
+    if (!f.run || !homeMen) { for (const b of list) { b.off2 = undefined; b.aside = undefined; } return; }
+    const men: Body[] = [], st: Stands[] = [], size = figNow();
+    for (const g of [...f.figures, ...(f.keeper ? [{ sid: "keeper" } as EngineFrameFigure] : [])]) {
+      const b = bodies.get(g.sid);
+      if (!b?.init || !b.p.root.visible) continue;
+      const busy = b.sid === "you" || b.sid === "keeper" || !!g.tell || !!g.kick || !!g.celeb || /^(once|wind|skill|shot1|celeb):/.test(b.state);
+      men.push(b); st.push({ x: b.x, y: b.y, size, holds: busy, you: b.sid === "you" });
+    }
+    stepAside(st, dt).forEach((o, i) => {
+      const b = men[i], k = Math.exp(-APART.back * dt), was = b.off2;
+      b.aside = o;
+      if (was || o.x || o.y) b.off2 = { x: (was?.x ?? 0) * k + o.x, y: (was?.y ?? 0) * k + o.y };
+    });
+  };
   /** One outfield man for this frame. */
   const placeFigure = (fig: EngineFrameFigure, f: EngineFrame, dt: number, frameNo: number, at: { x: number; y: number }) => {
     // Faces: off. Photos fitted for a head seen face-on read as a pale mask from
@@ -2957,8 +2976,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       skills.frame(f);
       const you = f.figures.find((g) => g.sid === "you");
       whoNext(f); whoCrosses(f);
+      standClear(f, dt);
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
+        const as = g === you ? undefined : bodies.get(g.sid)?.off2;
+        if (as) at = { x: at.x + as.x, y: at.y + as.y }; // out of another man's way (keepApart.ts)
         // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
         // put back on the 2D's own spot for those frames (a 1-2 m slide in the backswing pose, 17 Dec 2026)
         // a cross to you: you wait at the spot you meet it, you do not run about under the flying ball
