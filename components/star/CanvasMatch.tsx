@@ -6939,7 +6939,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const at = (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : L!.path.at(u));
     const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, D - AIR.lateS));
     const move = airInRef.current?.sc === sc ? airInRef.current.move : null;
-    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z }, z: at(D).z, move, eyes: airModeNow(sc) === "eyes", at: (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : airBallAt(L!.path, u)) };
+    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z }, z: at(D).z, move, eyes: airModeNow(sc) === "eyes", feel: ballOf(sc)?.eye, at: (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : airBallAt(L!.path, u)) };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {
