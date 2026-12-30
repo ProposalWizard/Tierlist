@@ -1,4 +1,5 @@
 "use client";
+import { casinoHere, COMPUTER_ONLY } from "@/lib/star/casinoDevice";
 import { PACKED_APP } from "@/lib/app/packed";
 
 /**
@@ -88,7 +89,7 @@ export default function ShopPage({ career, onOpen, sponsorsLock }: { career: Car
         <div className="grid grid-cols-2 gap-2.5">
           <SmallHero onClick={() => onOpen("store")} icon="🛒" title="Store" sub={`${(career.coins ?? 0).toLocaleString("en-GB")} Coins · specials`} colors={["#fbbf24", "#7c3aed"]} />
           {/* Not in the packed phone app: no casino there (Mikey, 5 Nov 2026). */}
-          {!PACKED_APP && <SmallHero onClick={() => onOpen("casino-menu")} icon="🎰" title="Casino" sub="Slots, cards, racing" colors={["#facc15", "#dc2626"]} />}
+          {!PACKED_APP && <SmallHero onClick={() => onOpen("casino-menu")} icon="🎰" title="Casino" sub={casinoHere() ? "Slots, cards, racing" : COMPUTER_ONLY} colors={["#facc15", "#dc2626"]} />}
         </div>
       </RiseIn>
       {/* Walk the 3D shop (beta) — Harry, 2 Oct 2026: "Don't replace the

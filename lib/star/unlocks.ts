@@ -1,3 +1,4 @@
+import { casinoHere, COMPUTER_ONLY } from "./casinoDevice";
 import { PACKED_APP } from "../app/packed";
 /**
  * THE UNLOCK CHAIN — a new career opens one thing at a time.
@@ -533,6 +534,7 @@ export function appLock(c: Rules, id: string): string | null {
   if (!c.unlocks || appInstalled(c, id)) return null;
   // from season 2 it can be taken here too, before the agent's message has had its turn on Home
   if (id === "garden") return gardenGiftDue(c) ? null : "Free after season 1";
+  if (id === "casino-menu" && !casinoHere()) return COMPUTER_ONLY;
   if (id === "casino-menu" && c.player.age < CASINO_AGE) return `From age ${CASINO_AGE}`;
   return null;
 }
@@ -555,6 +557,7 @@ export function giveGarden(c: CareerState): CareerState {
  * was paid for before, which keeps its way in from 18.
  */
 export function casinoShut(c: Rules): string | null {
+  if (!casinoHere()) return COMPUTER_ONLY; // a phone or a tablet, whoever you are (casinoDevice.ts)
   if (!c.unlocks || appInstalled(c, "casino-menu")) return null;
   if (c.player.age < CASINO_AGE) return `Open to you at ${CASINO_AGE}`;
   if (c.unlocks.apps.includes("garden") && !c.unlocks.seen.includes("garden-gift")) return null;

@@ -79,7 +79,7 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
 
   // ── help ──
   howToPlay: (c) => <GoRow id="howToPlay" label="How to play" onClick={() => c.ask("how")} />,
-  problem: (c) => <GoRow id="problem" label="Send us a problem" onClick={() => c.ask("problem")} />,
+  problem: (c) => <GoRow id="problem" label="Report a problem" onClick={() => c.ask("problem")} />,
   discord: () => (DISCORD_INVITE ? <GoRow id="discord" label="Join our Discord" note="Talk to us, see updates first" href={DISCORD_INVITE} onClick={() => track("discord_click", { from: "game-settings" })} /> : null),
   credits: (c) => <GoRow id="credits" label="Thank you" note="Whose data, music and models we use" onClick={() => c.open("credits")} />,
 

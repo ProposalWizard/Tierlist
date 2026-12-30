@@ -440,9 +440,9 @@ check(homeStuffOf({ ownedItems: [] } as unknown as CareerState).cans === 0, "not
   check(houseBack(fromGarden).label === "Home" && houseBack(fromGarden).to === "home", "after the phone's HOME, the house's Back says Home again");
   for (const ph of ["dashboard", "skills", "match", "shop-3d", "casino-3d", "training-3d"]) check(!keepsHouseFromGarden(ph), `${ph}: forgets the garden`);
   const page = (await import("node:fs")).readFileSync(new URL("../../app/star-dev/page.tsx", import.meta.url), "utf8");
-  check(page.includes("onPutAway={() => setPhase(\"home-3d\")}"), "putting the phone away no longer forgets the garden");
+  check(page.includes("onPutAway={() => setPhase(phoneFromGarden ? \"garden\" : \"home-3d\")}"), "the phone goes away where you took it out: the garden or the house (U10, 30 Dec 2026)");
   check(page.includes("if (!keepsHouseFromGarden(phase)) setHomeFromGarden(false)"), "every other exit forgets it");
-  check(page.includes('setHomeFromGarden(true); phoneFrom3d();'), "the phone picked up in the garden: the house behind it leads back to the garden");
+  check(page.includes('setGardenArrive("gate"); setPhoneFromGarden(true); } phoneFrom3d();'), "the phone picked up in the garden puts you back at its gate");
   // P7: "See it in the shop" from the 3D shop: the 2D shop's Back walks back into the 3D shop
   const { openFrom, backFrom } = await import("../../lib/star/navReturn");
   const st = openFrom([], { phase: "shop-3d", nav: "home" }, "shop-boots");

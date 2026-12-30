@@ -26,7 +26,7 @@ import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import type { AccessoryLook } from "../../wearables";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { bindJoint, blendShares, bodyFit, sharesToSkin } from "../fit/attach";
+import { bodySourceOf, bindJoint, blendShares, bodyFit, sharesToSkin } from "../fit/attach";
 import { keepBeard } from "./beardShell";
 import { BEARD_FIT } from "./beardFit";
 import { coverHead, uncoverHead, type Press } from "../fit/cover";
@@ -97,7 +97,21 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
     } else if (look.slot === "eyes") {
       if (!fit) continue;
       const b = buildGlasses(T, fit.head, eyeY, { frame: look.main, lens: look.second, arm: look.detail, shine: look.shine }, p.toonHead ? BEARD_FIT[p.toonHead]?.ear : undefined);
-      if (b) got = [{ g: b.geo, w: faceW, rigid: b.rigid }];
+      if (b) {
+        // the front moves with the face; each arm's end moves with what it rests on (the ear and the hair over it), or it slides into big hair as the head turns
+        const src = bodySourceOf(p), P0 = b.geo.getAttribute("position"), cx = fit.head.c[0] / 1000, zF = b.rigid.o[2] - 0.02;
+        const ends = [-1, 1].map((sd) => { let e = -1; for (let i = 0; i < P0.count; i++) if ((P0.getX(i) - cx) * sd > 0 && (e < 0 || P0.getZ(i) < P0.getZ(e))) e = i; return e; });
+        const own = ends.map((e) => {
+          const m = new Map<string, number>(); let W = 0;
+          for (let i = 0; i < src.pos.length / 3; i++) {
+            const d = Math.hypot(src.pos[i * 3] - P0.getX(e), src.pos[i * 3 + 1] - P0.getY(e), src.pos[i * 3 + 2] - P0.getZ(e)); if (d > 0.018) continue;
+            W++; for (let k = 0; k < 4; k++) if (src.sw[i * 4 + k]) { const n = src.bones[src.si[i * 4 + k]]; m.set(n, (m.get(n) ?? 0) + src.sw[i * 4 + k]); }
+          }
+          return W ? Array.from(m).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([n, w]) => [n, w / W] as [string, number]) : fit.head.fw;
+        });
+        const zE = ends.map((e) => P0.getZ(e));
+        got = [{ g: b.geo, rigid: b.rigid, w: (_i: number, pos: V): Skin => { const q = pos.x > cx ? 1 : 0, k = Math.max(0, Math.min(1, (zF - pos.z) / Math.max(0.01, zF - zE[q] - 0.02))); return k > 0 ? sharesToSkin(p, blendShares(fit.head.fw, own[q], k)) : faceW; } }];
+      }
     } else if (look.slot === "wrist") {
       const wr = fit ? sharesToSkin(p, fit.wristL.w) : null;
       got = watch(T, cloud, W, look, !!opts.low, wr, p.body.skeleton.bones.map((b) => b.name));

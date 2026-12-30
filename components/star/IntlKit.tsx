@@ -309,21 +309,25 @@ export function NationalLeague({ career, duty, onClub }: { career: CareerState; 
 export function NationDropdown({ career, duty, onOpen }: { career: CareerState; duty: DutyView; onOpen?: () => void }) {
   const fixesOn = useLeoUpdate("bugFixes"); // Leo's 24 Oct update; off = the old look
   const [open, setOpen] = useState(false);
-  const m = duty.period.matches.find((x) => x.group);
+  // Through the groups: the round you are in ("World Cup · Final"), no longer the finished group.
+  const next = duty.period.matches[duty.played];
+  const m = next && !next.group && duty.period.kind === "tournament" ? undefined : duty.period.matches.find((x) => x.group);
   const g = m ? groupOf(career, m) : null;
+  const title = g ? g.title : next && duty.period.kind === "tournament" ? `${next.comp} · ${next.stage}` : duty.period.label;
   const pos = g ? g.rows.findIndex((r) => r.name === duty.nation) + 1 : 0;
   const glow = nationGlow(duty.nation);
   return (
     <div className="relative z-20" data-home-duty>
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => (g ? setOpen((o) => !o) : onOpen?.())}
         className="kib-press flex w-full items-center justify-between gap-2 px-3 text-left"
         style={{ height: 24, background: `linear-gradient(90deg, ${rgba(glow, 0.45)}, rgba(0,0,0,.2))`, textShadow: "0 1px 3px rgba(0,0,0,.85)" }}
       >
         <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-black uppercase leading-none tracking-[0.12em] text-white">
           <NationFlag nation={duty.nation} width={16} rounded={2} />
-          <span className="truncate">On duty · {g ? g.title : duty.period.label}</span>
+          <span className="truncate">On duty · {title}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5 leading-none">
           {pos > 0 && <span className="text-[13px] font-black tabular-nums text-yellow-200">{pos}<span className="text-[9px]">{pos === 1 ? "st" : pos === 2 ? "nd" : pos === 3 ? "rd" : "th"}</span></span>}
@@ -333,7 +337,7 @@ export function NationDropdown({ career, duty, onOpen }: { career: CareerState; 
       {open && g && (
         <div className="absolute inset-x-0 top-full px-2 pt-1" style={{ background: fixesOn ? "rgb(4,10,16)" : "rgba(4,10,16,.9)", boxShadow: "0 8px 18px rgba(0,0,0,.5)" }}>
           <NationTable group={g} nation={duty.nation} glow={glow} />
-          {onOpen && <button onClick={onOpen} className="kib-press my-1 w-full rounded-lg bg-white/10 py-1 text-[10.5px] font-black uppercase text-white">Full {duty.nation} page ›</button>}
+          {onOpen && <button onClick={onOpen} className="kib-press my-1 w-full rounded-lg bg-white/10 py-1 text-[10.5px] font-black uppercase text-white">Full {duty.period.kind === "tournament" && duty.period.comp ? duty.period.comp : duty.nation} page ›</button>}
         </div>
       )}
     </div>

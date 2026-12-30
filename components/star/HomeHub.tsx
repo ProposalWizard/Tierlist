@@ -213,7 +213,7 @@ export default function HomeHub(p: Props) {
         <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
         {/* The four numbers in a row at the top (Mikey, 23 Oct 2026: no switch, top only). */}
         <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3">{homeHides(career).stats ? <FirstGameCard /> : <StatTiles career={career} />}</RiseIn>
-        <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
+        <div data-home-league className="relative z-20 mt-1 has-[[aria-expanded=true]]:z-40">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
         <NeedsRow needs={urgentOnly(p.needs)} windowLine={p.windowLine} />
         <HeroNew {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
       </div>
@@ -227,7 +227,7 @@ export default function HomeHub(p: Props) {
     <div ref={ref} className="relative -mx-3 flex min-h-full flex-col overflow-hidden">
       <HomeScene sky={homeSkyFor(career, p.nextFixture)} />
       <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
-      <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
+      <div data-home-league className="relative z-20 mt-1 has-[[aria-expanded=true]]:z-40">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
       <NeedsRow needs={urgentOnly(p.needs)} />
       <Hero {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
     </div>
@@ -272,7 +272,7 @@ function NeedsChip({ need, more, onClick }: NonNullable<Props["needs"]>) {
           onClick={onClick}
           data-needs-chip={need.id}
           aria-label={`Needs you: ${need.label}${need.count ? ` (${need.count})` : ""}`}
-          className={`kib-press flex h-[30px] items-center gap-1.5 rounded-[4px] pl-1.5 pr-2.5 text-[12px] font-black leading-none ${urgent ? "bg-amber-400 text-gray-950" : "bg-gray-950/80 text-white"}`}
+          className={`kib-press ${need.id === "season-end" ? "kib-gold-pulse" : ""} flex h-[30px] items-center gap-1.5 rounded-[4px] pl-1.5 pr-2.5 text-[12px] font-black leading-none ${urgent ? "bg-amber-400 text-gray-950" : "bg-gray-950/80 text-white"}`}
           style={{ boxShadow: urgent ? "inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px -4px rgba(0,0,0,.8)" : "inset 0 0 0 1px rgba(251,191,36,.6), 0 4px 12px -4px rgba(0,0,0,.8)" }}
         >
           <span className="text-[14px] leading-none">{need.icon}</span>
@@ -319,7 +319,7 @@ function NextMatch({ career, nextFixture, nextMatchDate, myTeam, glow }: Props &
   return (
     // Faint, so the sky shows through (Harry, 1 Oct 2026: "make the next match
     // super low opacity"); the text keeps a shadow to stay readable.
-    <FlatPanel fade="top" className="relative px-3" style={{ height: NEXT_H, ["--sk-flat-alpha" as string]: 0.14, textShadow: "0 1px 3px rgba(0,0,0,.85)" } as React.CSSProperties}>
+    <FlatPanel fade="top" data-inked className="relative px-3" style={{ height: NEXT_H, ["--sk-flat-alpha" as string]: 0.14, textShadow: "0 1px 3px rgba(0,0,0,.85)" } as React.CSSProperties}>
       {/* the two clubs, each lighting its own side */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(60% 130% at 0% 55%, ${rgba(hg, 0.16)}, transparent 70%), radial-gradient(60% 130% at 100% 55%, ${rgba(ag, 0.16)}, transparent 70%)` }} />
       <div className="relative flex h-[15px] items-center justify-between pt-1">
@@ -776,11 +776,11 @@ export function CanTile({ can: c, career, e, onUse, onBuy, compact = false, mini
         </div>
       </div>
       <div className="mt-1.5 grid grid-cols-2 gap-1">
-        <PressButton variant="accent" accent={accent} size="none" disabled={!canUse} onClick={use} data-tour={`can-use-${c.id}`}
+        <PressButton variant="accent" accent={accent} size="none" data-reach disabled={!canUse} onClick={use} data-tour={`can-use-${c.id}`}
           className="rounded-md py-1 text-[10.5px] font-black uppercase">
           {ready ? "✓" : full ? "Full" : "Use"}
         </PressButton>
-        <PressButton size="none" disabled={!canBuy} onClick={() => onBuy(c)} aria-label={`Buy a ${c.name} for ${formatMoney(price)}`}
+        <PressButton size="none" data-reach disabled={!canBuy} onClick={() => onBuy(c)} aria-label={`Buy a ${c.name} for ${formatMoney(price)}`}
           className="rounded-md bg-black/35 py-1 text-[10px] font-black text-yellow-200 ring-1 ring-yellow-300/30 disabled:opacity-40">
           {MONEY_SIGN}{formatMoney(price)}
         </PressButton>

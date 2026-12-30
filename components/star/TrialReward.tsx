@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import dynamic from "next/dynamic";
+import { Screen } from "./ui/Screen";
 import SigningScene from "./SigningScene";
 import { useSigning3d } from "@/lib/star/signing3d";
 import { MONEY_SIGN } from "@/lib/star/money";
@@ -75,8 +76,7 @@ export default function TrialReward({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-950 to-gray-950 text-white flex flex-col items-center justify-center px-4 py-8">
-      <div className="w-full max-w-sm text-center">
+    <Screen glow="#34d399" center className="max-w-sm px-4 py-8 text-center">
         <CongratulationsBanner />
 
         <SignaturePad name={playerName} club={club} signing={signing} onFinished={onDone} terms={terms} />
@@ -88,8 +88,7 @@ export default function TrialReward({
         >
           {signing ? "Signing…" : "Sign it"}
         </button>
-      </div>
-    </div>
+    </Screen>
   );
 }
 

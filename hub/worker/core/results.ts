@@ -85,6 +85,9 @@ function addReach(c: Ctx, p: T.Published, got: Reach) {
   const rows = Object.values(all.days), impressions = rows.reduce((s, [n]) => s + n, 0), clicks = rows.reduce((s, [n, r]) => s + n * r, 0);
   saveNumbers(c, p, { impressions, clickRate: impressions ? clicks / impressions : null });
 }
+export type Change = { n: number; at: number; by: string; said: string | null; state: "waiting" | "done" | "failed"; why?: string; want: { title?: string; description?: string; tags?: string[]; coverId?: string; oldCover?: string | null }; before?: { title: string; description: string; tags: string[]; cover: string | null } };
+export const changesOf = (c: Ctx, id: string): Change[] => { const r = c.db.all<{ data: string }>("SELECT data FROM details WHERE publishedId=? AND kind='changes'", id)[0]; return r ? (JSON.parse(r.data) as Change[]) : []; };
+const keepChanges = (c: Ctx, id: string, list: Change[]) => c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,'changes',?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", id, c.now, JSON.stringify(list.slice(-20)));
 function saveNumbers(c: Ctx, p: T.Published, n: Partial<T.Numbers>, said: Partial<T.Published> = {}) {
   const set = Object.fromEntries(Object.entries(n).filter(([, v]) => v != null).map(([k, v]) => [k, ["avgPct", "avgSeconds", "minutes", "clickRate", "skipRate"].includes(k) ? v : Math.round(v as number)])) as Partial<T.Numbers>;
   const news = Object.keys(set).length > 0 && !(calm(c, p) && Object.entries(set).every(([k, v]) => p[k as keyof T.Numbers] === v));
@@ -156,6 +159,27 @@ export const resultRules = {
     const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)), [x, y] = sidesOf(g.rows, a.rows, a.cols);
     // Asked for one thing only: by itself it says more than against the time of day.
     return { text: summary(g, sc, r, [x, a.rows && !a.cols && y === "time" ? "hook" : y], a.say) };
+  }),
+  /** A new title, description, tags or cover for a video that is already out on YouTube. It takes a yes: a person on the site, or their own words from a chat that may pass them on.
+   *  The hub writes down what was there, so it can go back, and when it changed, so the click rate before and after can be compared. */
+  "published.change": action(z.object({ id: zId, title: z.string().max(100).optional(), description: z.string().max(5000).optional(), tags: z.array(z.string().max(100)).max(40).optional(), /** Use the cover picture the video has now. */ cover: z.boolean().optional(), /** Put back what was there before this change. */ undo: z.number().int().min(1).optional(), said: z.string().max(500).optional() }).strict(), { may: "approve" }, (c, a) => {
+    const p = c.t.published.get(a.id); if (!p || p.goneAt) throw oops("gone", "That post is gone."); const acc = c.t.accounts.get(p.accountId)!;
+    if (acc.platform !== "youtube" || !p.externalId) throw oops("bad", "Only a video that is out on YouTube can be changed from here."); if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
+    const list = changesOf(c, p.id); if (list.some((x) => x.state === "waiting")) throw oops("clash", "A change to this video is on its way already. Wait a moment.");
+    const title = a.title?.trim(); if (title !== undefined && (!title || /[<>]/.test(title))) throw oops("bad", "YouTube wants a title, without < or >."); if (a.description && /[<>]/.test(a.description)) throw oops("bad", "YouTube takes no < or > in a description.");
+    let coverId: string | undefined; if (a.cover) { const v = p.videoId ? c.t.videos.get(p.videoId) : null; if (!v?.coverId) throw oops("bad", "This video has no cover picture in the hub. Put one on it first."); coverId = v.coverId; }
+    const want: Change["want"] = { ...(title !== undefined ? { title } : {}), ...(a.description !== undefined ? { description: a.description } : {}), ...(a.tags !== undefined ? { tags: a.tags } : {}), ...(coverId ? { coverId } : {}) };
+    if (a.undo !== undefined) { const old = list.find((x) => x.n === a.undo && x.state === "done"); if (!old?.before) throw oops("gone", "There is nothing to put back for that one."); const b = old.before;
+      Object.assign(want, old.want.title !== undefined ? { title: b.title } : {}, old.want.description !== undefined ? { description: b.description } : {}, old.want.tags !== undefined ? { tags: b.tags } : {}, old.want.coverId || old.want.oldCover ? { oldCover: b.cover } : {}); }
+    if (!Object.keys(want).length) throw oops("bad", "Say what to change: the title, the description, the tags or the cover.");
+    const n = (list.at(-1)?.n ?? 0) + 1; keepChanges(c, p.id, [...list, { n, at: c.now, by: c.who.personId ?? "", said: a.said?.trim() || null, want, state: "waiting" }]);
+    c.job("yt.change", p.id); c.touch("results"); return { n };
+  }),
+  "published.changed": action(z.object({ id: zId, n: z.number().int(), before: z.object({ title: z.string(), description: z.string(), tags: z.array(z.string()), cover: z.string().nullable() }).optional(), state: z.enum(["done", "failed"]).optional(), why: z.string().max(500).optional() }).strict(), { hub: true }, (c, a) => {
+    const p = c.t.published.get(a.id); if (!p) return { ok: true }; const list = changesOf(c, p.id), x = list.find((i) => i.n === a.n); if (!x) return { ok: true };
+    Object.assign(x, a.before ? { before: a.before } : {}, a.state ? { state: a.state, at: c.now } : {}, a.why ? { why: a.why } : {}); keepChanges(c, p.id, list);
+    if (a.state === "done" && x.want.title !== undefined) c.t.published.patch(p.id, { title: x.want.title }); if (a.state === "done" && x.want.description !== undefined) c.t.published.patch(p.id, { caption: x.want.description });
+    c.touch("results"); return { ok: true };
   }),
   "published.get": query(["results", "numbers", "comments", "accounts", "videos"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];

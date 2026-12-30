@@ -44,6 +44,7 @@ import type { DrillDef, DrillSession, DrillTrain } from "@/lib/star/play3d/drill
 import { applyLevelResult, highestUnlocked, starsOf } from "@/lib/star/trainingLevels";
 import type { Person3 } from "@/lib/star/play3d/freeRoam";
 import type { Play3DController, Play3DPerson } from "@/lib/star/play3d/scene";
+import { withTraining } from "@/lib/star/drillSkill";
 import { ResultPanel, unpaid, type GameResult } from "./relgames/Shell";
 import BackPill3D from "./BackPill3D";
 import DrillViewButton, { useDrillView } from "./DrillViewButton";
@@ -272,7 +273,7 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
               const sw = session.world;
               setStam(sw.newFeel && sw.rules.stamina && (sw.stamina.v < 0.995 || sw.stamina.tired) ? { v: sw.stamina.v, tired: sw.stamina.tired } : null);
             }
-            if (session.done()) setResult((r) => { if (r) return r; const res = { ...session.result(team, Math.random()), drill: drill.id }; return pays ? res : unpaid(res); });
+            if (session.done()) setResult((r) => { if (r) return r; const res = withTraining(career, drill.id, { ...session.result(team, Math.random()), drill: drill.id }, pays); return pays ? res : unpaid(res); });
           },
         });
         if (dead) { c.dispose(); return; }

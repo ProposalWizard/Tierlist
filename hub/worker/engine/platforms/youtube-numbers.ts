@@ -158,7 +158,7 @@ class Reading {
   }
   /** 4 calls for one video: where it lost people, where they came from, where they live and who they are. */
   async details(ids: string[], then: string[]): Promise<void | { place: Step }> {
-    const e = this.e, endDate = dayOf(e.now, LA), of = new Map(this.s.posts.map((p) => [p.externalId, p])), out: { externalId: string; kind: T.Detail["kind"]; data: Row[] }[] = [];
+    const e = this.e, endDate = dayOf(e.now, LA), of = new Map(this.s.posts.map((p) => [p.externalId, p])), out: { externalId: string; kind: Exclude<T.Detail["kind"], "changes">; data: Row[] }[] = [];
     for (const id of ids.slice(0, 2)) {
       const p = of.get(id); if (!p) continue; const q = { filters: `video==${id}`, startDate: dayOf(p.at, LA), endDate }, rows = async (o: NonNullable<Ask["q"]>) => (await this.report({ ...q, ...o })).map((r) => r.row);
       out.push({ externalId: id, kind: "retention", data: await rows({ dimensions: "elapsedVideoTimeRatio", metrics: "audienceWatchRatio" }) }, { externalId: id, kind: "traffic", data: await rows({ dimensions: "insightTrafficSourceType", metrics: "views", sort: "-views" }) },

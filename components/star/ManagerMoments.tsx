@@ -80,7 +80,8 @@ function useOffice(): [boolean, () => void] {
 }
 
 /** ContractRenewal's own reason lines (SecondaryScreens.tsx), said by him. */
-export function contractOfferLine(reason: "form" | "star", club: string): string {
+export function contractOfferLine(reason: "form" | "star" | "league", club: string): string {
+  if (reason === "league") return "You're still on your old money. I told upstairs that isn't right at this level. There's a new deal for you.";
   return reason === "form"
     ? `They've stopped me in the corridor about you. ${club} want to give you a new deal, early. Before anybody else rings.`
     : "Upstairs think you've got better. I said, have you only just noticed? Anyway. There's a new deal for you.";
@@ -88,7 +89,7 @@ export function contractOfferLine(reason: "form" | "star", club: string): string
 
 /** Contract talks. A club offer is said in his office first; then the talks as before. */
 export function ContractInOffice({ career, offerReason, onComplete }: {
-  career: CareerState; offerReason?: "form" | "star"; onComplete: (c: CareerState["contract"] | null) => void;
+  career: CareerState; offerReason?: "form" | "star" | "league"; onComplete: (c: CareerState["contract"] | null) => void;
 }) {
   const [office, fail] = useOffice();
   const [heard, setHeard] = useState(false);

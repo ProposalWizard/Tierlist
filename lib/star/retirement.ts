@@ -35,9 +35,19 @@ import { closeFinalSeason } from "./careerFlow";
  */
 export const CAREER_SEASONS: number | null = 20;
 
+/**
+ * From this age you may choose to stop when the season ends (Everything Left R6, 30 Dec 2026). It is a button on your
+ * contract, never a question at the end of every season, which is what Leo took out. Season 20 stays the limit.
+ */
+export const EARLY_RETIREMENT_AGE = 33;
+export function canChooseToRetire(career: Pick<CareerState, "season" | "player" | "retired">, cap: number | null = CAREER_SEASONS): boolean {
+  return !career.retired && career.player.age >= EARLY_RETIREMENT_AGE && (cap === null || career.season < cap);
+}
+/** You have said this season is your last. */
+export const retiringNow = (career: Pick<CareerState, "season" | "retireAfter">): boolean => career.retireAfter === career.season;
+
 export interface RetirementCheck {
-  /** The career ends now. Same as `mustRetire` since 5 Oct 2026 — there is
-   *  no early retirement — kept because the Old UI page still reads it. */
+  /** The career ends now. Same as `mustRetire`; kept because the Old UI page still reads it. */
   canRetire: boolean;
   /** The season just finished was the last one. */
   mustRetire: boolean;
@@ -49,11 +59,13 @@ export interface RetirementCheck {
 /**
  * Asked when a season ends (after the Ballon d'Or night).
  *
+ *   the season you chose (R6)     mustRetire
  *   season 1 … CAREER_SEASONS-2   nothing
  *   season CAREER_SEASONS-1       finalSeasonNext: "your next season is the last"
  *   season CAREER_SEASONS (or later, an older save)   mustRetire
  */
-export function retirementCheck(career: Pick<CareerState, "season">, cap: number | null = CAREER_SEASONS): RetirementCheck {
+export function retirementCheck(career: Pick<CareerState, "season" | "retireAfter">, cap: number | null = CAREER_SEASONS): RetirementCheck {
+  if (retiringNow(career)) return { canRetire: true, mustRetire: true, finalSeasonNext: false, reason: "You chose to stop here." };
   if (cap !== null && career.season >= cap) {
     return { canRetire: true, mustRetire: true, finalSeasonNext: false, reason: `${cap} seasons. Time to hang them up.` };
   }

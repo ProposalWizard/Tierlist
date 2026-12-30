@@ -39,7 +39,7 @@
  * ── The casino ──
  *
  * The casino lets a player stake the whole bank, again and again, at up to
- * 35× (roulette), 20× (slots) or ~3,500× (a 1-in-4,000 horse). So no money
+ * 35× (roulette), 30× (slots) or ~3,500× (a 1-in-4,000 horse). So no money
  * limit can be exact. Money above what play could have earned is treated as
  * LUCK, measured in powers of ten (×10 = 1, ×1,000 = 3), and spent from a
  * luck allowance that holds ×2,000 and refills over a week. A real lucky
@@ -123,7 +123,7 @@ export const STAKE_GROWTH = 6;
 /** The longest odds a competition bet can be placed at (tuning.ts's slider
  *  maximum for betting.maxOdds). */
 export const MAX_BET_ODDS = 10_000;
-/** The smallest casino chip (Casino.tsx BET_STEPS). */
+/** A bank smaller than this counts as this much when luck is measured (small sums are not worth a flag). */
 export const MIN_STAKE = 2_000;
 
 /** Luck allowance, in powers of ten: ×2,000 at most (two all-in roulette

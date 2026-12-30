@@ -146,9 +146,14 @@ export const HOME_REST_STEPS: Record<string, number> = {
 export function homeRestOf(item: { id: string; baseId?: string; category: string }): number {
   return item.category === "property" ? (HOME_REST_STEPS[item.baseId ?? item.id] ?? 1) * PROPERTY_DAY_ENERGY : 0;
 }
-/** Extra energy a rest day from the best working home you own. */
+/** A working Private Jet flies you home sooner: one more step of rest a day, on top of your home's (V14). */
+const isJet = (i: { id: string; baseId?: string }) => /^jet(-|$)/.test(i.baseId ?? i.id);
+export const JET_REST = PROPERTY_DAY_ENERGY;
+export function jetRestOf(item: { id: string; baseId?: string }): number { return isJet(item) ? JET_REST : 0; }
+/** Extra energy a rest day from the best working home you own, and from your jet. */
 export function homeRest(owned: readonly { id: string; baseId?: string; category: string; seasonsLeft?: number }[] | undefined): number {
-  return Math.max(0, ...(owned ?? []).filter((i) => i.seasonsLeft !== 0).map(homeRestOf));
+  const works = (owned ?? []).filter((i) => i.seasonsLeft !== 0);
+  return Math.max(0, ...works.map(homeRestOf)) + (works.some(isJet) ? JET_REST : 0);
 }
 
 /** Energy per rest day, with everything that adds to it. `home`: what your home gives (homeRest), or just "has one". */

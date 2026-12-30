@@ -115,6 +115,14 @@ check(applyLevelResult(maxed30, "vision", 31, 3).career.skills.vision === 100, "
   check(top.skills.freeKick === 99 && highestUnlocked(starsOf(top, "freeKick")) === 90, `every level at ★★★ is 99 (${top.skills.freeKick})`);
 }
 
+{ // the end card works a result out again from what it is handed: without the kept points an older save saw no gain (X48, 30 Dec 2026)
+  let kept = before30, bare = { ...before30, skillKeep: undefined } as CareerState;
+  for (let n = 14; n <= 16; n++) { kept = applyLevelResult(kept, "technique", n, 3).career; bare = applyLevelResult(bare, "technique", n, 3).career; }
+  check(kept.skills.technique > bare.skills.technique, `three kept points show in the gain (${kept.skills.technique} with, ${bare.skills.technique} without)`);
+  const { readFileSync } = await import("node:fs");
+  check(/skillKeep=\{career\.skillKeep\}/.test(readFileSync("app/star-dev/page.tsx", "utf8")) && /skillKeep \} as unknown as CareerState/.test(readFileSync("components/star/TrainingMinigame.tsx", "utf8")), "the drill's end card is given the kept points");
+}
+
 // Matches no longer give skill points: that lives in careerFlow, checked by the suite's own match tests.
 
 if (problems.length) {

@@ -344,7 +344,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
     ...Object.entries(opts.crests ?? {}).map(([r, url]) => loadCrest(Number(r), url)),
   ]).then(() => Promise.all([
     loadPeople3d(loader, "anims"),
-    loadPeople3d(loader, "manager", BODY),
+    loadPeople3d(loader, "manager", BODY, toonHeadsFor([{ who: "bdor-host", suit: true }])),
     ...models.map((m) => loadPeople3d(loader, m, BODY, heads)),
   ]));
   const bodyOf = (m: PlayerModel): GLTF => bodies[models.indexOf(m)];

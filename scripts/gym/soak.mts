@@ -27,7 +27,7 @@ const ROUTINE: GymGameKind[][] = [["pullup", "treadmill", "nordic"], ["squat", "
 interface Tally { matches: number; played: number; goals: number; assists: number; rating: number; kickoff: number; whistle: number; injuries: number; power: number; pace: number; resil: number; problems: number }
 
 function run(mode: "off" | "mix"): Tally {
-  setGymEffectForTest(mode === "off" ? null : "mix");
+  setGymEffectForTest(mode);
   const t: Tally = { matches: 0, played: 0, goals: 0, assists: 0, rating: 0, kickoff: 0, whistle: 0, injuries: 0, power: 0, pace: 0, resil: 0, problems: 0 };
   for (const div of DIVS) {
     for (const pick of [0, 7, 15]) {
