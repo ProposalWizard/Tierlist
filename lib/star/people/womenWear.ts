@@ -154,7 +154,7 @@ function armsIn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buffe
   const g0 = p.body.geometry, had = ARMS.get(g0); if (had) return had;
   const g = new T.BufferGeometry(), arm = p.body.skeleton.bones.map((b) => /Arm|Hand/.test(b.name));
   for (const [n, a] of Object.entries(g0.attributes)) g.setAttribute(n, n === "position" || n === "skinIndex" || n === "skinWeight" ? (a as THREE.BufferAttribute).clone() : a);
-  g.setIndex(g0.index); for (const q of g0.groups) g.addGroup(q.start, q.count, q.materialIndex); g.boundingBox = g0.boundingBox; g.boundingSphere = g0.boundingSphere; g.morphAttributes = g0.morphAttributes; g.userData = g0.userData;
+  g.setIndex(g0.index); for (const q of g0.groups) g.addGroup(q.start, q.count, q.materialIndex); g.boundingBox = g0.boundingBox; g.boundingSphere = g0.boundingSphere; g.morphAttributes = g0.morphAttributes; g.morphTargetsRelative = g0.morphTargetsRelative; g.userData = g0.userData;
   const SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"), onArm = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if (arm[SI.getComponent(i, q)]) a += SW.getComponent(i, q); return a > 0.6; };
   layUnder(g, cloth, outerOf(cloth, 0), 0.004, 0.03, onArm, undefined, 0.045);
   ARMS.set(g0, g); return g;
@@ -191,7 +191,8 @@ export function addWomanOverlays(T: Three, p: Person3D, look: Pick<WomanLookResu
   const meshes: THREE.Object3D[] = [];
   const C = (h: string) => new T.Color(h);
   if (look.tabard) meshes.push(...piece(T, p, "tabard", { color: C(look.tabard.color), trim: C(look.tabard.trim), fabric: "poly", bands: [0.012, 0, 0, 0] }));
-  if (look.scarf) meshes.push(...piece(T, p, "scarf", { color: C(look.scarf.color), trim: C(look.scarf.color2), fabric: "wool", bands: [0.022, 0, 0, 0],
+  // (a fan's scarf over the club's own shirt: a darker shade of it, or its bars vanished and only the white ones were seen)
+  if (look.scarf) meshes.push(...piece(T, p, "scarf", { color: look.cloth === "fan" || look.cloth === "kit" ? C(look.scarf.color).multiplyScalar(0.42) : C(look.scarf.color), trim: C(look.scarf.color2), fabric: "wool", bands: [0.022, 0, 0, 0],
     // (a fan's is knitted in bars of the club's two colours, along its length)
     pattern: look.cloth === "fan" || look.cloth === "kit" ? { kind: 2, color: C(look.scarf.color2), width: 0.026, centre: 0 } : undefined }));
   if (!meshes.length) return null;
