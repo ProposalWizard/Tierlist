@@ -213,7 +213,7 @@ export default function HomeHub(p: Props) {
         <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
         {/* The four numbers in a row at the top (Mikey, 23 Oct 2026: no switch, top only). */}
         <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3">{homeHides(career).stats ? <FirstGameCard /> : <StatTiles career={career} />}</RiseIn>
-        <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
+        <div data-home-league className="relative z-20 mt-1 has-[[aria-expanded=true]]:z-40">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
         <NeedsRow needs={urgentOnly(p.needs)} windowLine={p.windowLine} />
         <HeroNew {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
       </div>
@@ -227,7 +227,7 @@ export default function HomeHub(p: Props) {
     <div ref={ref} className="relative -mx-3 flex min-h-full flex-col overflow-hidden">
       <HomeScene sky={homeSkyFor(career, p.nextFixture)} />
       <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
-      <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
+      <div data-home-league className="relative z-20 mt-1 has-[[aria-expanded=true]]:z-40">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
       <NeedsRow needs={urgentOnly(p.needs)} />
       <Hero {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
     </div>
