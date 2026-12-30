@@ -729,7 +729,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const { farBodies, FAR_FIT } = await import("./farBodies"); await (await import("../three3d/thinBody")).thinReady;
     const { cullSkinned } = await import("../three3d/cullPeople");
     for (const n of people) cullSkinned(THREE, n.root);
-    farB = farBodies(THREE, npcs.map((n) => ({ root: n.root, where: () => n.bodyXZ() })), { far: FAR_M[tier], fit: FAR_FIT[tier] });
+    farB = farBodies(THREE, npcs.map((n) => ({ root: n.root, where: () => n.bodyXZ() })), { far: FAR_M[tier], fit: FAR_FIT });
   }
   const blobs = new Map<Npc, any>(people.map((n) => [n, blob(0.9, n === you ? 0.8 : 0.7)]));
   // the soft patch under each person's feet (three3d/contactShadows.ts, audit fix 1): the gym has it from its area,
