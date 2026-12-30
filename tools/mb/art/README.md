@@ -54,4 +54,4 @@ Every level has pictures of its own. `scenes.py` (with `pieces.py` and `world1.p
 `grounds.py` the ground and ledges (`ONLY=shelf` for ledges alone), `plants_set.py` the plants, `boxes.py` the blocks, and `finish.py` copies
 them to `public/mb/art/<place>` and writes `lib/mb/strips.ts`. A layer that is there is skipped: empty its folder to draw it again.
 Which level wears which place: `lib/mb/scenes.ts`. Raise `MADE` in `lib/mb/art.ts` afterwards. The 17 older themes stay for the old levels.
-- The clean look (30 Dec 2026, `?clean`): `places_c.py <public/mb/art> [names] [looks]` paints the 64 places from `places_list.py` (shapes in `shapes.py`); run any of the shape scripts with `NEAT=1` and a name ending in `_c` for the clean shapes (`NEAT=1 python foes.py <art>/foes_c`); `heroes_c.py` is the four heroes.
+- The clean look (30 Dec 2026; `?old` shows the one before): `places_c.py <public/mb/art> [names] [looks]` paints the 64 places from `places_list.py` (shapes in `shapes.py`); run any of the shape scripts with `NEAT=1` and a name ending in `_c` for the clean shapes (`NEAT=1 python foes.py <art>/foes_c`); `heroes_c.py` is the four heroes.

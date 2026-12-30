@@ -3,7 +3,7 @@ import { CLEAN } from "@/lib/mb/clean";
 import type { Hero } from "@/lib/mb/who";
 /** Small flat drawings for the menus, in the same shapes as the 3D characters. */
 /** Their faces, photographed from the game (tools/mb/icons.mjs). */
-export const Face = ({ who, className = "f" }: { who: Hero; className?: string }) => { const [neat, set] = useState(false); useEffect(() => set(CLEAN), []); /* the server cannot see the address, so the new face comes in on the first tick */ return <img className={className} src={`/mb/items/${["mo", "ba", "pi", "di"][who]}${neat ? "_c" : ""}.webp`} alt="" draggable={false} style={{ objectFit: "contain" }} />; }; // eslint-disable-line @next/next/no-img-element
+export const Face = ({ who, className = "f" }: { who: Hero; className?: string }) => { const [neat, set] = useState(true); useEffect(() => set(CLEAN), []); /* the server cannot see the address (`?old`) */ return <img className={className} src={`/mb/items/${["mo", "ba", "pi", "di"][who]}${neat ? "_c" : ""}.webp`} alt="" draggable={false} style={{ objectFit: "contain" }} />; }; // eslint-disable-line @next/next/no-img-element
 export const Seed = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="13" r="9.4" fill={on ? "#fff0b0" : "#e2d6b6"} stroke={on ? "#d18f00" : "#8f856c"} strokeWidth="2" strokeDasharray={on ? undefined : "3 3"} />{on && <><ellipse cx="12" cy="14" rx="4" ry="5.6" fill="#ffc93f" /><path d="M12 9Q12 3 17 2 18 7 12 9" fill="#4f9e55" /></>}</svg>;
 export const Heart = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" aria-hidden><path d="M12 21C3 14 2 10 3 7 5 2 10 3 12 7 14 3 19 2 21 7 22 10 21 14 12 21Z" fill={on ? "#e23560" : "#dccfae"} /></svg>;
 /** One continue used: a little torn flag. */

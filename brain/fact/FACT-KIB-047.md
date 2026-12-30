@@ -125,7 +125,7 @@ Round 24 (30 Dec 2026, Mikey: "playtest it all … repeat the process one more t
 - The friends' corner (`pals` in `kitchen.ts`) has eight kinds; never the same one twice running in a world.
 - Findings, numbers and what is still weak: `tools/mb/PLAN10.md`.
 
-Round 25 (30 Dec 2026, Mikey: "Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like it's sort of messy", then "Do all of it"; only seen with `?clean` in the address until he says yes):
+Round 25 (30 Dec 2026, Mikey: "Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like it's sort of messy", then "Do all of it"; on for everybody since he said "Put it live"; `?old` in the address shows the look before it):
 - The clean look for all 64 levels: flat, bright, few colours, one simple pattern in the ground, one round edge of grass, a pale background of a few big shapes. Painted by `tools/mb/art/places_c.py` from one line per level in `places_list.py`; pictures in `public/mb/art/<place>_c`, colours in `lib/mb/looks.ts` (written by its `looks` step, never by hand).
 - One switch: `lib/mb/clean.ts` (`CLEAN`, `neat`). The old look stays whole beside it.
 - Creatures, bosses, machines and items are the same shapes built with `NEAT=1` (`body.py`): no mottling, crisp edges between colours. The four heroes are new people with a real body, legs, hair, a hat and a jacket each (`heroes_c.py`); small faces `public/mb/items/*_c.webp`.
