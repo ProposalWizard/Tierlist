@@ -109,7 +109,7 @@ for (const p of Object.keys(PAGE_TITLE) as (keyof typeof PAGE_TITLE)[]) {
   check(lookOf(p) === (saves ? "ground" : "pictures"), `the ${p} page has the ${lookOf(p)} look`);
 }
 check(home.includes('"data-look": lookOf(page)') && home.includes('lookOf(page) === "pictures" && <div className="kst-banner">'), "the page does not take its look from lookOf");
-check(/<Backdrop career/.test(home) && !/&& <Backdrop/.test(home), "the ground must be there before Account and saves opens, or it flashes");
+check(/<GroundBack p=/.test(home) && !/&& <GroundBack/.test(home), "the ground must be there before Account and saves opens, or it flashes");
 check(css.includes('[data-look="pictures"]') && css.includes('[data-look="ground"]') && !/colours/.test(css + home + rows), "a look he did not pick is still in the code");
 check(/<SettingsInGame place="career"/.test(inCareer) && /<SettingsInGame place="title"/.test(src("components/star/GlobalSettingsScreen.tsx")) && /<SettingsHome place="match"/.test(src("components/star/Match3DLayer.tsx")), "one of the three ways into Settings opens something else");
 check(home.includes('data-fs-toggle={id === "fullScreen"'), "the full screen switch must be left alone by the tap that brings full screen back (ImmersiveToggle)");

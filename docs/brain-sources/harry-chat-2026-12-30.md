@@ -1,0 +1,7 @@
+# Harry in chat, 30 December 2026 (his words)
+
+Dribbling, after playing the new dribble page: "meh dribbling looks mid, it's too slow, too predictable, the rest of the team dissapears, you don't instantly transition into shooting, etc etx. Same skill move over and over."
+
+Loading screens (keepie-uppies before every 3D place): "this loading screen with the kick ups has to go aswell"
+
+Dribble camera, after the first-look picture: "think the dribbling camera is still too zoomed in"

@@ -1,28 +1,83 @@
 [
 [
 "H1",
-"THE MESS",
-"Manchester United were bottom of the league at Christmas. They're not any more, and it all changed at half-time."
+"THE GAMES",
+"Inside two minutes against Sunderland, Marcus Rashford puts Manchester United in front. On Christmas Day, this team were bottom of the league."
+],
+[
+"H3",
+"THE GAMES",
+"So I studied every game Pochettino has had there, and there's something strange about half-time."
+],
+[
+"H2",
+"THE GAMES",
+"Five of his first twelve goals came in the same seven minutes."
 ],
 [
 "A1",
-"THE MESS",
-"This is how it started for Pochettino. Four-nil at Liverpool. Four-nil at home to Brentford. Two-one at Newcastle."
+"THE GAMES",
+"So here's all of it. Liverpool away, his first game. A red card after eight minutes, two-nil down at half-time, and they lose four-nil."
 ],
 [
 "A2",
-"THE MESS",
-"The last United manager to lose his first three league games was John Chapman, in 1921."
+"THE GAMES",
+"Sporting away, in the Champions League. Losing at half-time again. Then Bruno scores on 48, and he scores again on 50. It ends two-all."
 ],
 [
 "A3",
-"THE MESS",
-"One win in six, and for the first time since 1936, United were bottom on Christmas Day."
+"THE GAMES",
+"Brentford at home. Two-nil down at half-time, and four-nil by the end."
+],
+[
+"A4",
+"THE GAMES",
+"Newcastle away. Behind at the break, and they lose two-one."
+],
+[
+"A5",
+"THE GAMES",
+"Coventry's the odd one. Three-nil up inside half an hour, and that's his first win."
+],
+[
+"A6",
+"THE GAMES",
+"Leipzig at home. Ahead at half-time, but they can't hold it, and it finishes one-all."
+],
+[
+"A7",
+"THE GAMES",
+"Palace away. Behind at the break again, and beaten two-one."
+],
+[
+"A8",
+"THE GAMES",
+"Then Arsenal. Two-one down at half-time, and Bruno scores on 53."
+],
+[
+"A9",
+"THE GAMES",
+"And Forest at home. Nil-nil at half-time, then goals on 47 and 51."
+],
+[
+"P1",
+"THE CLOCK",
+"Now put every one of those United goals on one clock."
+],
+[
+"P2",
+"THE CLOCK",
+"Between the 47th minute and the 53rd, there are five of them, in three different games. In all the rest of the second half, there are two."
+],
+[
+"P3",
+"THE CLOCK",
+"And they've been behind at half-time in six of the nine. So he's been fixing it in the dressing room, and Arsenal is where you can see how."
 ],
 [
 "B1",
 "THE SWITCH",
-"But go back to the twentieth of December. Arsenal away, and Arsenal are top of the league."
+"It's the twentieth of December, and Arsenal are top of the league."
 ],
 [
 "B2",
@@ -55,6 +110,11 @@
 "They still lost three-two. But Bruno scored again eight minutes after the restart, and United were finally having a go."
 ],
 [
+"B8",
+"THE SWITCH",
+"It still left United bottom on Christmas Day, for the first time since 1936."
+],
+[
 "C1",
 "THE CORNERS",
 "So a week later, against Forest, you'd keep the back three, wouldn't you? He binned it. Back to a four."
@@ -80,11 +140,6 @@
 "That's his first United goal in two years, and United's first clean sheet of the whole league season."
 ],
 [
-"C6",
-"THE CORNERS",
-"So that's Tielemans on 47 minutes, Rashford on 51, and Bruno at Arsenal on 53. Three goals, all inside ten minutes of half-time."
-],
-[
 "D1",
 "THE WORK",
 "And it's not only the team talks. The keeper, Senne Lammens, says they're doing double sessions in training now, and even the gym work is done as a group."
@@ -101,22 +156,37 @@
 ],
 [
 "E1",
-"TONIGHT",
-"Which brings us to tonight, at home to Sunderland. And this time, they didn't need half-time."
+"SUNDERLAND",
+"Which brings us to Sunderland, at Old Trafford. And this time, they didn't need half-time."
 ],
 [
 "E2",
-"TONIGHT",
-"Two minutes in, Mbeumo finds Rashford, and United are in front."
+"SUNDERLAND",
+"Two minutes in, Mbeumo dummies his man, finds Rashford, and he smashes it into the roof of the net."
+],
+[
+"E3",
+"SUNDERLAND",
+"Then on twenty-five minutes, it should've been two. Maguire wins a penalty, Bruno takes it, and Roefs saves it."
+],
+[
+"E4",
+"SUNDERLAND",
+"But they still went in one-nil up. Ten games under Pochettino, and that's only the third time they've been ahead at half-time."
+],
+[
+"E5",
+"SUNDERLAND",
+"Then, on sixty-seven minutes, Rashford drives at them and finds Bruno. And this time he doesn't miss. Curled inside the post, two-nil."
 ],
 [
 "N10",
-"TONIGHT",
-"So has he fixed Man United? Not yet. But they were bottom at Christmas, and now they've won two in a row."
+"SUNDERLAND",
+"So has he fixed Man United? Not yet. But they were bottom at Christmas. Since then it's two games, two wins, four goals, and none let in."
 ],
 [
 "L42",
-"TONIGHT",
+"SUNDERLAND",
 "Do they stay up from here? Tell me in the comments, and follow Knowitball for more."
 ]
 ]

@@ -38,11 +38,13 @@ ok("hair: an old cut nobody may have now is his own hair", ["fade.c.0..", "twist
 let gaps = 0, cut = 0; const heavy: string[] = [], gone: string[] = [];
 for (const { id: s } of STAGES) {
   for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [430, 932], [768, 1024], [844, 390], [1280, 800], [1920, 1080], [2560, 1080]]) {
+    for (const tall of [280, 340]) { const q = framePicture(s, w, h, tall); if (!q.wide && w < 500 && s !== "leg" && q.y + 0.13 * q.h < -2) cut++; } // layout 3's menu is taller
     const p = framePicture(s, w, h, 230);
     if (p.x > 0.5 || p.y > 0.5 || p.x + p.w < w - 0.5) gaps++;
     if (p.wide && p.y + p.h < h - 0.5) gaps++;
     // the top of him (his hair, or the ball over his head: 2% down the picture) stays on the screen of a phone
     if (!p.wide && w < 500 && h >= 640 && p.y + (s === "leg" ? 0.02 : 0.13) * p.h < -2) cut++;
+    if (!p.wide && s === "leg" && p.x + 0.97 * p.w > w + 2) cut++; // …and the ball's right side
   }
   for (const wide of [false, true]) { const f = `public${placeOf(s, wide)}`; if (!existsSync(f)) gone.push(f); else if (statSync(f).size > (wide ? 300_000 : 200_000)) heavy.push(f); }
   // the painted man is still the careers page's stand-in where there is no 3D

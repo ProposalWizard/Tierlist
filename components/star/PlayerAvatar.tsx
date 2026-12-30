@@ -37,6 +37,8 @@ import { paintHeroBack } from "@/lib/star/heroBack";
 import { compositeLit, paintHeroFigure, paintHeroShadow, HERO_W, HERO_H, HERO_TOP, HERO_CREST, type AvatarStyle } from "@/lib/star/heroFigure";
 import { fitImage, getFittedHead } from "@/lib/star/faceFit";
 import ClubBadge from "./ClubBadge";
+import StillPlayer from "./StillPlayer";
+import { stillOf } from "@/lib/star/still3d/still";
 import { useScannedPortrait } from "./useScannedPortrait";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { yourDrawnHead } from "@/lib/star/yourDrawnHead";
@@ -88,7 +90,7 @@ function a1Geometry(width: number, height: number, ball: boolean) {
   return { groundY, r, x };
 }
 
-export default function PlayerAvatar({ career, width, height, ball = true, className, look = AVATAR_STYLE, celebrate = false, view = "front" }: {
+interface AvatarProps {
   career: CareerState; width: number; height: number; ball?: boolean; className?: string;
   look?: AvatarStyle;
   /** Arms up — the win celebration (HomeHub decides when). */
@@ -96,7 +98,24 @@ export default function PlayerAvatar({ career, width, height, ball = true, class
   /** "back": the same A2 man from behind — surname and number on the shirt,
    *  the back of his head (lib/star/heroBack.ts). Spin your player uses it. */
   view?: "front" | "back";
-}) {
+}
+
+/**
+ * Where the 3D player cannot be drawn: the ready-made picture of him, from the real 3D (E8, Harry, 30 Dec 2026: "the game
+ * can't look trash as soon as 3d is off"; lib/star/still3d). The painted figure below is only for when even those small
+ * pictures cannot be fetched.
+ */
+export default function PlayerAvatar(p: AvatarProps) {
+  const back = p.view === "back", ball = p.ball !== false && !back;
+  const ask = stillOf(p.career, back ? "back" : "home", { ground: true, ball });
+  return (
+    <div className={p.className} style={{ position: "relative", width: p.width, height: p.height }}>
+      <StillPlayer ask={ask} label={`${p.career.player.firstName} ${p.career.player.lastName} in the ${p.career.player.club} kit`} fallback={<PaintedAvatar {...p} className={undefined} />} />
+    </div>
+  );
+}
+
+function PaintedAvatar({ career, width, height, ball = true, className, look = AVATAR_STYLE, celebrate = false, view = "front" }: AvatarProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const cache = useRef(createFaceImageCache());
   const club = career.player.club;

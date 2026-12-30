@@ -21,7 +21,10 @@ export function warmKick2d(tod: import("./style3d/real/assets").TimeOfDay): () =
   const go = () => {
     void (async () => {
       const { quality3dTier } = await import("./three3d/quality");
-      if (off || !kick2dAllowed(quality3dTier(), thisLine())) return;
+      if (off) return;
+      // no 3D on this phone: the kick screen's picture instead (still3d/kick.ts)
+      void import("./still3d/kick").then((k) => k.warmKickStill(tod === "night"));
+      if (!kick2dAllowed(quality3dTier(), thisLine())) return;
       const [three, look, people] = await Promise.all([import("three"), import("./style3d/real/look"), import("./people3d"), import("./style3d/engineView")]);
       if (off) return;
       look.preloadRealLook(three, tod, { play: true });

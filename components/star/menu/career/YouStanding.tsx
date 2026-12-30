@@ -6,7 +6,7 @@
  *   2. once the opening holds or the menu is up, never before: the man in 3D (you3d.ts), made from the save;
  *   3. he takes over from the still in the very same pose, and only then starts to breathe, so nothing jumps.
  * Low 3D quality, reduced motion or a slow (software) browser: his still, made once if there is none, and no more. No 3D
- * at all: the empty place. Never a painted stranger.
+ * at all, or not on this try: the ready-made picture of the real 3D man, his own head, hair, kit and number (still3d, E8).
  *
  * Thirty pictures a second at most; stopped while the page is hidden; freed when the menu goes. A phone that cannot keep
  * up draws him smaller, and if that is not enough he stands still where he is.
@@ -17,6 +17,7 @@ import type { YouLook } from "@/lib/star/youPicture/look";
 import { getYouPicture, putYouPicture, youPictureFromMemory } from "@/lib/star/youPicture/store";
 import { endMenuPlayerTry, mayMakeMenuPlayer, startMenuPlayerTry } from "@/lib/star/menu/menuPlayerTry";
 import { FIRST_STILL, lastStill, noteStill, stillKey } from "@/lib/star/menu/career/youStill";
+import { stillOnMenu, stillUrl } from "@/lib/star/still3d/still";
 import { quality3dTier } from "@/lib/star/three3d/quality";
 import { softwareDrawing, webglAvailable } from "@/lib/star/three3d/webglProbe";
 import type { YouBack } from "@/lib/star/menu/career/you3d";
@@ -68,7 +69,13 @@ function YouStanding({ look, first, go, box, w, h }: {
     const calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || /[?&]you=still\b/.test(window.location.search);
     const live = /[?&]you=live\b/.test(window.location.search), low = !live && quality3dTier() === "low", still_ = calm || low || (softwareDrawing() && !live);
     if (have && still_) return;
-    if (!webglAvailable() || !mayMakeMenuPlayer(key)) { youStandingStats.from ||= "none"; return; }
+    if (!webglAvailable() || (softwareDrawing() && !live && !have) || !mayMakeMenuPlayer(key)) { youStandingStats.from ||= "none"; return readyMade(); }
+    // (in place of an old one of him in last season's kit too)
+    function readyMade() {
+      let here = true;
+      if (!have) void stillUrl(stillOnMenu(look)).then((u) => { if (here && u) setStill(u); });
+      return () => { here = false; };
+    }
     let on = true, raf = 0, you: YouBack | null = null, timer = 0;
     const stop = () => { on = false; cancelAnimationFrame(raf); clearTimeout(timer); document.removeEventListener("visibilitychange", wake); you?.canvas.remove(); you?.free(); you = null; };
     let last = 0, clock = 0, slow = 0, shrink = 1;
@@ -122,7 +129,7 @@ function YouStanding({ look, first, go, box, w, h }: {
         raf = requestAnimationFrame(frame);
       } catch (e) {
         console.warn("you on the main menu", e);
-        stop();
+        stop(); readyMade();
       } finally { endMenuPlayerTry(); }
     };
     // a moment after the menu (or the opening's last picture) is up, when the phone has nothing better to do

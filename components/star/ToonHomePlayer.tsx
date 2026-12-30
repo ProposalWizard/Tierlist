@@ -23,7 +23,7 @@
  * also draws nothing while his box is off screen.
  */
 import { gentleRenderer, spareContext } from "@/lib/star/three3d/gentleContext";
-import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
@@ -43,7 +43,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   // 3D that would not come back: tried again when you come back to the game, not only on the next visit to Home
   useEffect(() => {
     if (!failed) return;
-    const back = () => { if (document.hidden) return; healReset(heal); setFailed(false); setGen((n) => n + 1); };
+    const back = () => { if (document.hidden || lightMode()) return; healReset(heal); setFailed(false); setGen((n) => n + 1); };
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, [failed]);
@@ -61,8 +61,8 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    // Slow software drawing: the drawn player stays (the fallback).
-    if (softwareDrawing()) return;
+    // No 3D here, or it would be drawn without the graphics chip (seconds a picture): his ready-made picture at once (E8).
+    if (lightMode()) { setFailed(true); return; }
     // The phone took his 3D away (Android/iOS, short of graphics memory; Harry, 27 Nov 2026: "it just
     // shows like a frozen screen"): the kept canvas would stay frozen, or Chrome's grey sad-face box,
     // on every return to Home. He is thrown away and built again on a fresh context, silently

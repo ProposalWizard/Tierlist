@@ -118,6 +118,8 @@ export const pictureOf = (s: Stage, wide: boolean) => `/star/menu/you/${s}${wide
 
 /** Where the menu may start: the lowest thing that has to be seen, down the tall picture (0 to 1): under his number. */
 const LOW: Record<Stage, number> = { new: 0.635, non: 0.635, lea: 0.635, top: 0.635, leg: 0.6 };
+/** …but never so high that his head leaves the screen (a tall menu on a short phone). */
+const HEAD = -0.085;
 /** On a computer: how much bigger than the window, and the height of the picture's middle (0 to 1). */
 const WIDE: Record<Stage, [number, number]> = { new: [1.12, 0.46], non: [1.12, 0.46], lea: [1.12, 0.46], top: [1.12, 0.46], leg: [1, 0.36] };
 /** Where he stands across a computer's window (0 to 1). */
@@ -133,7 +135,8 @@ export function framePicture(s: Stage, vw: number, vh: number, menuH: number): P
     return { wide: true, w, h, x: ACROSS * vw - w / 2, y: Math.min(0, Math.max(vh - h, vh / 2 - mid * h)) };
   }
   const h = Math.max(vh, (vw * 16) / 9), w = (h * 9) / 16;
-  return { wide: false, w, h, x: (vw - w) / 2, y: Math.min(0, vh - menuH - LOW[s] * h) };
+  // with the ball up on his right, the picture moves over and down until all of the ball is on the screen
+  return { wide: false, w, h, x: s === "leg" ? vw - w : (vw - w) / 2, y: s === "leg" ? 0 : Math.min(0, Math.max(HEAD * h, vh - menuH - LOW[s] * h)) };
 }
 /** A point of the tall picture (0 to 1 each way) in the picture that is on show. */
 export function spot(s: Stage, wide: boolean, u: number, v: number): [number, number] {

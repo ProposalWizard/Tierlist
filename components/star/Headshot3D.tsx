@@ -15,6 +15,9 @@
  */
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import DrawnHeadChip from "./DrawnHeadChip";
+import StillPlayer from "./StillPlayer";
+import { stillOfLook } from "@/lib/star/still3d/still";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import type { CareerState } from "@/lib/star/types";
 import { playerOf } from "@/lib/star/potm";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
@@ -80,7 +83,7 @@ export default function Headshot3D({ id, you, position, skin, kit, size, height,
   const cur = shot.key === key ? shot : { key, url: headshotFromMemory(key), state: (headshotFromMemory(key) ? "ready" : "waiting") as HeadshotState };
 
   useEffect(() => {
-    if (cur.state === "ready") return;
+    if (cur.state === "ready" || lightMode()) return;
     const el = box.current;
     if (!el) return;
     let dead = false;
@@ -110,6 +113,8 @@ export default function Headshot3D({ id, you, position, skin, kit, size, height,
   }, [key]);
 
   const view = headshotView(cur.state, cur.url);
+  // no 3D here, or it failed: him from the ready-made pictures of the same 3D man (E8, 30 Dec 2026)
+  const [light] = useState(lightMode), noShot = light || cur.state === "failed";
   // the drawn head was up: the picture fades in over it (a face already made shows at once)
   const wasDrawn = useRef(false);
   if (view === "drawn") wasDrawn.current = true;
@@ -123,7 +128,7 @@ export default function Headshot3D({ id, you, position, skin, kit, size, height,
           style={{ objectFit: "cover", transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: ZOOM_ORIGIN }} />
       ) : (
         <div className="absolute inset-0" style={{ transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: ZOOM_ORIGIN }}>
-          {fallback ?? <DrawnHeadChip id={id} shirt={kit.shirt} shorts={kit.shorts ?? kit.trim} trim={kit.trim} size={size} />}
+          {noShot ? <StillPlayer ask={stillOfLook(look, frame)} fit="cover" fallback={fallback ?? <DrawnHeadChip id={id} shirt={kit.shirt} shorts={kit.shorts ?? kit.trim} trim={kit.trim} size={size} />} /> : fallback ?? <DrawnHeadChip id={id} shirt={kit.shirt} shorts={kit.shorts ?? kit.trim} trim={kit.trim} size={size} />}
         </div>
       )}
     </div>

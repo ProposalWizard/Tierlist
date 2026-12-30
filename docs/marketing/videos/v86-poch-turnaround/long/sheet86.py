@@ -3,7 +3,7 @@ import os, sys, runpy
 from multiprocessing import Pool
 want = sys.argv[1].split(",") if len(sys.argv) > 1 and sys.argv[1] != "-" else None; at = float(sys.argv[2]) if len(sys.argv) > 2 else .8; sys.argv = ["x", "none"]
 exec(open(os.path.dirname(os.path.abspath(__file__)) + "/build86.py").read().split("if sys.argv[1:2] == [\"mix\"]")[0].replace("if sys.argv[1:2] == [\"time\"]:", "if False:"))
-sys.path.insert(0, V); import build55 as B; from PIL import Image
+sys.path.insert(0, V); import build55 as B; B.caption = lambda *a, **k: None; from PIL import Image
 def one(i):
     s = B.SCENES[i]; t = s["start"] + (B.scene_end(i) - s["start"]) * at; o = []; im = B.frame(min(t, B.TOTAL - .05), o); return s["name"], t, im.resize((640, 360), Image.LANCZOS), o[0][2]
 if __name__ == "__main__":

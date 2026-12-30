@@ -6,6 +6,9 @@
 export const PITCH = 2.9;
 export const PLINTH_TOP = 0.72, CASE = { y: -1.02, top: 0.336, wide: 1.30, front: -1.27 };
 
+/** The strip of light round his arch (museum.py glowstrip): half its width, where the curve starts, how far back it is. */
+export const ARCH = { half: 0.74 * 0.955, spring: 2.42, back: 1.300 };
+
 export interface View { eye: [number, number, number]; at: [number, number, number]; fov: number; pic: string; picAspect: number }
 /** Blender's way up: x across, y away from us, z up. */
 export const TALL: View = { eye: [0, -6.6, 1.72], at: [0, 0, 1.06], fov: 33, pic: "tall", picAspect: 1240 / 1950 };

@@ -186,6 +186,19 @@ console.log("the wiring");
   for (const s of SAMPLE_SETS) { const x = sampleCareers(s.id); check(x.saves().length === 3 && !!x.ways, `test page: ${s.label}`); }
 }
 
+console.log("one look, Your ground, on every save screen (Harry, 30 Dec 2026: match Settings)");
+{
+  const read = (f: string) => fs.readFileSync(f, "utf8"), S = "components/star/";
+  const screens = ["careers/MyCareers.tsx", "careers/parts.tsx", "careers/looks.tsx", "careers/SaveMessage.tsx", "careers/SaveMessages.tsx", "MatchNotFinished.tsx", "MoveSavesPanel.tsx", "BackupCard.tsx", "menu/ReplaceSaves.tsx"].map((f) => S + f)
+    .concat("components/guest/GuestSavePrompt.tsx", "components/guest/AfterSignIn.tsx", "components/app/AppBackupCard.tsx");
+  for (const f of screens) check(!/yc-gold|yc-quiet|yc-head|PressButton|settingsKit|askConfirm|kib-press|mm-continue|mm-sheet|gs-link|(?:bg|text)-(?:gray|emerald|blue|amber)-/.test(read(f)), `${f}: only the shared bar, cards and buttons`);
+  const css = read(S + "careers/careers.css"), set = read(S + "settings/settings.css");
+  for (const part of [".kst-bar {", ".kst-gold {", ".kst-quiet {", ".kst-shade {"]) check(css.includes(part) && !set.split("\n").some((l) => l.startsWith(part) || l.startsWith(`.kst-root ${part}`)), `${part.slice(0, -2)} is written once, for Settings and the saves`);
+  const pics = [...(css + set + read("components/guest/guestSave.css")).matchAll(/url\("?(\/star\/[^)"]+)/g)].map((m) => m[1]);
+  check(pics.length > 2 && pics.every((f) => fs.existsSync(`public${f}`)), `every picture these screens use is there (${pics.length})`);
+  check(/<GroundBack\b/.test(read(S + "settings/SettingsHome.tsx")) && (read(S + "careers/MyCareers.tsx").match(/<GroundBack\b/g) ?? []).length === 2 && /<GroundBack\b/.test(read(S + "careers/parts.tsx")), "Settings, Load career, which copy and Earlier saves stand on the same ground");
+}
+
 if (bad) { console.error(`myCareers: ${bad} bad`); process.exit(1); }
 console.log("myCareers: ok");
 process.exit(0);

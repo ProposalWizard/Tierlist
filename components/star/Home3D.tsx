@@ -18,6 +18,8 @@
  * Used twice: in a career (app/star-dev/page.tsx, phase "home-3d": from the
  * garden's house door, or Home's "Your house") and on /star-home3d-dev.
  */
+import { lightMode } from "@/lib/star/three3d/webglProbe";
+import StillPlace from "./StillPlace";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { HomeController, HomeData, HomeSpot } from "@/lib/star/home3d/scene";
@@ -171,10 +173,10 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
   const ctrlRef = useRef<HomeController | null>(null);
   const doorRef = useRef(onDoor);
   doorRef.current = onDoor;
+  const [slept, setSlept] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   // the clock waits while the house loads (a loading screen is a menu: no time passes)
   live.clock.paused = !!clockPaused || !chrome || status !== "ready";
-  const [errText, setErrText] = useState("");
   const [near, setNear] = useState<HomeSpot | null>(null);
   const [dismissed, setDismissed] = useState<HomeSpot | null>(null);
   const [choice, setChoice] = useState<OutfitChoice>(() => outfitOf(career));
@@ -246,6 +248,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    if (lightMode()) { setStatus("error"); return; } // (no 3D here: his picture in the place, at once)
     // the phone took the 3D away: rebuilt silently AUTO_REBUILDS times a minute (Low after the first), then the card
     (async () => {
       try {
@@ -264,7 +267,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
             console.error("3D home: the phone took the 3D away");
             ctrlRef.current?.dispose();
             ctrlRef.current = null;
-            if (afterLoss(heal.current, Date.now()) === "give-up") { setErrText("The phone stopped the 3D (out of memory?)"); setStatus("error"); return; }
+            if (afterLoss(heal.current, Date.now()) === "give-up") { setStatus("error"); return; }
             setStatus("loading");
             setRestarts((n) => n + 1);
           },
@@ -314,7 +317,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
         console.error("3D home failed to load", e);
         // tried again by itself on a fresh renderer (three3d/autoHeal.ts) before the card and its tap
         if (afterLoss(heal.current, Date.now()) === "rebuild") { const m = await import("@/lib/star/three3d/perf"); if (dead) return; m.dropSharedRenderer(); el.replaceChildren(); setRestarts((n) => n + 1); return; }
-        if (!dead) { setErrText(e instanceof Error ? `${e.name}: ${e.message}` : String(e)); setStatus("error"); }
+        if (!dead) {  setStatus("error"); }
       }
     })();
     return () => {
@@ -418,23 +421,12 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
         </div>
       </div>}
 
-      {status !== "ready" && (
-        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 24, textAlign: "center", background: "#1a1612" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }}>
-          {status === "loading" ? (
-            null
-          ) : (
-            <div style={{ maxWidth: 300 }}>
-              <div style={{ fontWeight: 900, fontSize: 17, marginBottom: 6 }}>Your house didn&apos;t load</div>
-              <div style={{ fontWeight: 600, color: MUTED, fontSize: 14, lineHeight: 1.5 }}>This phone or browser may not run 3D.</div>
-              {errText && <div style={{ fontWeight: 600, color: MUTED, fontSize: 10.5, marginTop: 10, opacity: 0.7, wordBreak: "break-word" }}>{errText.slice(0, 200)}</div>}
-              <button onClick={() => { void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); healReset(heal.current); setErrText(""); setStatus("loading"); setRestarts(0); setRetry((n) => n + 1); }); }} style={{ ...ctaStyle, marginTop: 14 }} data-reload-3d>Tap to reload 3D</button>
-              <button onClick={onBack} style={{ ...ctaStyle, marginTop: 10, background: "transparent", color: INK, border: "1px solid rgba(255,255,255,.3)" }}>Back to {backLabel}</button>
-            </div>
-          )}
-        </div>
-      )}
+      {status === "loading" && <div style={{ position: "absolute", inset: 0, background: "#1a1612" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />}
+      {status === "error" && <StillPlace id="house" career={career} picture="house" title="Your house" onBack={onBack} backLabel={backLabel ?? "Back"} embedded
+        doors={[...(onSleep ? [{ id: "sleep", label: slept ? "Morning. Slept well" : "Go to bed", go: slept ? undefined : () => { onSleep(); setSlept(true); } }] : []), ...(onDoor ? [{ id: "garden", label: "Garden", go: onDoor }] : [])]}
+        onReload={() => { void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); healReset(heal.current);  setStatus("loading"); setRestarts(0); setRetry((n) => n + 1); }); }} />}
 
-      {/* the loading screen: keepie-uppies at home (components/star/loading). Not while the
+      {/* the loading screen: a still of home (components/star/loading). Not while the
           phone is up over the house (chrome off): the phone is what you are looking at. */}
       <LoadingCurtain section="house" loading={status === "loading" && chrome} box={embedded} />
 

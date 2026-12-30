@@ -5,13 +5,12 @@
  * character at that time in the save"). Each is your own player as he is in that save, in front of the ground that career
  * has reached. All three on one screen: under each other on a phone, side by side on a computer.
  */
-import { useEffect, useState } from "react";
 import ClubBadge from "@/components/star/ClubBadge";
 import { clubTheme } from "@/components/star/ui";
 import { menuClubName } from "@/lib/star/menu/mainMenu";
 import { firstNameOf, type Place } from "@/lib/star/myCareers/cards";
 import { Cups, Dots, State, type CareersLookProps } from "./parts";
-import { GroundPicture } from "./pictures";
+import { GroundPicture, useWide } from "./pictures";
 
 const Badge = ({ p, size }: { p: Place; size: number }) => {
   if (!p.club) return null;
@@ -61,16 +60,6 @@ function Card({ p, q, children }: { p: Place; q: CareersLookProps; children: Rea
       {p.kind === "career" && !q.replace && <Dots p={p} onDots={q.onDots} />}
     </section>
   );
-}
-
-/** A computer (or a tablet on its side): the three stand side by side. */
-export function useWide(): boolean {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)"), set = () => setWide(m.matches);
-    set(); m.addEventListener("change", set); return () => m.removeEventListener("change", set);
-  }, []);
-  return wide;
 }
 
 export function Careers(q: CareersLookProps) {
