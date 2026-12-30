@@ -3,7 +3,8 @@ id: FACT-UI-037
 type: fact
 client: ui
 tags: [three-d, ui]
-status: live
+status: superseded
+superseded_by: FACT-UI-070
 date: 2026-12-28
 source: "components/star/ThreeDNotice.tsx"
 summary: The 3D notice is one small line under the main menu title (or in the gap on Home), with How to fix and a cross; steps are worded for iPhone, Android or computer. It checks 2.5 s after the game opens and every 2 minutes; on other screens it waits.

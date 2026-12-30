@@ -6,7 +6,7 @@
  * has, at every step of a career, in any club's colours and for any head, or for your own save on this device (read, never
  * written), in its three layouts. The game shows MENU_DESIGN (lib/star/menu/career/line.ts) until Harry picks.
  *   ?bare=1&design=1|2|3&menu=none|trial|nonleague|championship|premier|legend|mine[&club=][&head=h12][&skin=][&hair=][&hairColour=][&first=][&name=][&number=]
- *   [&story=0][&hall=0][&play=1][&guest=1][&wont=1][&waiting=1]: that one menu full screen (stills, filming).
+ *   [&story=0][&hall=0][&play=1][&guest=1][&wont=1][&waiting=1][&opening=1 (the opening first)]: that one menu full screen (stills, filming).
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -19,6 +19,9 @@ import { HAIR_COLOURS, SKIN_TONES } from "@/lib/star/playerIdentity";
 import { ANON_SCOPE, loadActiveSlot, peekSlotCareer } from "@/lib/star/storage";
 import { createClient } from "@/lib/supabase/client";
 import { TOON_HEAD_LABEL, TOON_PLAYER_HEADS } from "@/lib/star/style3d/toon/bodies";
+import BootScreen from "@/components/star/loading/BootScreen";
+import { introStage, nextIntroChange, type IntroClock } from "@/lib/star/loading/intro";
+import { introHolds, openIntroGate } from "@/lib/star/loading/introGate";
 import type { CareerState } from "@/lib/star/types";
 
 type Step = SampleMenuCareer | "trial" | "mine";
@@ -54,7 +57,7 @@ function MenuDev() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
           <Pill on={!wide} onClick={() => setWide(false)}>Phone</Pill><Pill on={wide} onClick={() => setWide(true)}>Computer</Pill>
-          <Btn onClick={() => window.open(url, "_self")} title="This menu full screen, on this device">Full screen</Btn><span style={{ fontSize: 14 }}>{now.line}</span>
+          <Btn onClick={() => window.open(url, "_self")} title="This menu full screen, on this device">Full screen</Btn><Btn onClick={() => window.open(`${url}&opening=1`, "_self")} title="The opening first, then the menu, as in the game">With the opening</Btn><span style={{ fontSize: 14 }}>{now.line}</span>
         </div>
         <div style={{ width: w * k, maxWidth: "100%", height: h * k, overflow: "hidden", borderRadius: wide ? 12 : 26, background: "#000" }}>
           <iframe key={url} src={url} title={now.label} style={{ width: w, height: h, border: 0, transform: `scale(${k})`, transformOrigin: "0 0" }} />
@@ -97,7 +100,7 @@ function Bare({ q }: { q: { get: (k: string) => string | null } }) {
   return (
     <>
       <CareerMenu
-        design={design} career={career} saves={saves} activeSlot={1} forceIn
+        design={design} career={career} saves={saves} activeSlot={1} forceIn={q.get("opening") !== "1"}
         onContinue={say("Continue: into the game")}
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
         onCareers={(m) => say(m === "play" ? "Load: your careers" : "All three are taken: pick one to replace")()}
@@ -105,7 +108,22 @@ function Bare({ q }: { q: { get: (k: string) => string | null } }) {
         onHallOfFame={off("hall") ? undefined : say("Hall of Fame")} hallCount={step === "legend" ? 1 : 0} showPlayArea={q.get("play") === "1"}
         onSignIn={q.get("guest") === "1" ? say("Sign in") : undefined} waitingCareer={q.get("waiting") === "1" ? { name: "Danny Ashworth", onOpen: say("Pick a save") } : null}
       />
+      {q.get("opening") === "1" && <Opening />}
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
     </>
   );
+}
+
+/** The game's opening over the menu, on its own clock (as app/star-dev/page.tsx Boot runs it), to watch the step between the two. */
+function Opening() {
+  const [clock, setClock] = useState<IntroClock>(() => ({ readyAt: performance.now(), skippedAt: null, holdForTap: true }));
+  const stage = introStage(clock, performance.now());
+  useEffect(() => { if (stage === "tap") introHolds(); if (stage === "fading" || stage === "gone") openIntroGate(); }, [stage]);
+  useEffect(() => {
+    const now = performance.now(), nx = nextIntroChange(clock, now);
+    if (nx === null) return;
+    const id = window.setTimeout(() => setClock((c) => ({ ...c })), Math.max(0, nx - now) + 4);
+    return () => clearTimeout(id);
+  }, [clock]);
+  return stage === "gone" ? null : <BootScreen stage={stage} onTap={() => { if (stage === "tap") setClock((c) => ({ ...c, startedAt: performance.now() })); }} />;
 }

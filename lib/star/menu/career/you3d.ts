@@ -175,7 +175,7 @@ export function liftAt(t: number): number {
 
 type People = typeof import("../../people3d");
 /** What he does on top of the everyday standing clip. Every angle is small and slow; his feet never leave their spot. */
-function bodyMoves(T: Three, p: Person3D, people: People) {
+export function bodyMoves(T: Three, p: Person3D, people: People) {
   const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z), at = (b: THREE.Object3D) => b.getWorldPosition(v(0, 0, 0));
   const set = (b: THREE.Object3D, world: THREE.Quaternion) => { b.quaternion.copy(b.parent!.getWorldQuaternion(new T.Quaternion()).invert().multiply(world)); b.updateMatrixWorld(true); };
   /** Turn a bone so what hangs off it points this way (the shortest turn from where the clip has it). */
