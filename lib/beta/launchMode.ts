@@ -110,7 +110,9 @@ export function placesLine(mode: LaunchMode, size: number): string {
 /**
  * WHICH PAGE THE HOME SHOWS while the game is locked (card A1, 28 Dec 2026:
  * "all in A1 are good"). One row in site_settings for Coming soon and one for
- * Closed beta, set on Admin → Launch. No row = today's page ("0").
+ * Closed beta, set on Admin → Launch. No row = Harry's picks (29 Dec 2026: "the
+ * trailer and one kick have huge potential"): The trailer, then One kick.
+ * "0" = the plain home page.
  * `slug` is the page's own address (/beta/tunnel, for one TikTok each) and
  * `source` is what a join from it is filed under in beta_queue.
  */
@@ -125,7 +127,7 @@ export type LockedMode = "coming_soon" | "closed_beta";
 export const LOCKED_MODES: LockedMode[] = ["coming_soon", "closed_beta"];
 export const LOCK_PAGE_KEYS: Record<LockedMode, string> = { coming_soon: "home_page_coming_soon", closed_beta: "home_page_closed_beta" };
 export type LockPageChoice = Record<LockedMode, LockPageId | null>;
-export const TODAYS_PAGES: LockPageChoice = { coming_soon: null, closed_beta: null };
+export const PICKED_PAGES: LockPageChoice = { coming_soon: "3", closed_beta: "4" };
 /** Anything → a page, or null for today's. */
 export function cleanLockPage(v: unknown): LockPageId | null {
   return LOCK_PAGES.find((p) => p.id === v)?.id ?? null;

@@ -41,7 +41,10 @@ export function lazyScreen<C extends ComponentType<any>>(
   const Waiting = lazy(async () => { await preload(); return { default: mod as C }; });
   function Screen(props: ComponentProps<C>) {
     const direct = useRef<boolean | null>(null);
-    if (direct.current === null) direct.current = mod !== null;
+    // The server always draws the waiting kind. It keeps its files between visitors, so after the first one it would
+    // draw the direct kind while the browser draws the waiting kind: React then throws the page away and draws it
+    // again, and the opening starts twice (seen 29 Dec 2026).
+    if (direct.current === null) direct.current = mod !== null && typeof window !== "undefined";
     if (direct.current && mod) return createElement(mod, props);
     return createElement(Suspense, { fallback: opts?.fallback ? opts.fallback() : null }, createElement(Waiting, props));
   }

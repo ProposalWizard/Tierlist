@@ -75,3 +75,4 @@ RUL-TEAM-036 | Harry's Everything Left walkthrough: every task that changes a sc
 RUL-TEAM-037 | A change asked for in a live share goes live with the quick checks: the guards, the type check and the tests that use a changed file; every test runs once when the share is over. | team
 RUL-TEAM-038 | Finished work goes onto Harry the same hour and unfinished work is copied to GitHub every 15 minutes; make builders' folders only with save-work.mjs new. | team
 RUL-TEAM-039 | Nothing goes live while one is red: run every automatic check (npm run test:star) before every go-live, and fix the game or the out-of-date check, never skip one. | rule,team
+RUL-UI-020 | "Between levels story mode shows a level map in the Mini Soccer Star / Candy Crush style: one winding road, numbered matches with up to three stars, one big Play. No rest screen, no energy bar, no menu of what to do with your days." | team

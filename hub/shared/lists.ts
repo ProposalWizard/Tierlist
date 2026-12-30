@@ -3,6 +3,8 @@
 export const KINDS = ["short", "long", "static"] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_NAMES: Record<Kind, string> = { short: "Short", long: "Long", static: "Static" };
+/** The three as groups on a page, YouTube films first. */
+export const FORMATS = [{ kind: "long", name: "YouTube" }, { kind: "short", name: "Short form" }, { kind: "static", name: "Statics" }] as const satisfies readonly { kind: Kind; name: string }[];
 /** "2 shorts", "1 long video", "3 statics" */
 export const kindCount = (k: Kind, n: number) => `${n} ${k === "long" ? `long video${n === 1 ? "" : "s"}` : `${k}${n === 1 ? "" : "s"}`}`;
 

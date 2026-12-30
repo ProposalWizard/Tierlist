@@ -16,7 +16,7 @@ import css from "./plan.module.css";
 export { useNarrow } from "../../lib/narrow";
 
 /* ------------------------------------------------ changing videos */
-export type Change = Partial<Pick<VideoCard, "title" | "kind" | "stage" | "who" | "hook" | "series" | "audience" | "planDate" | "planTime">>;
+export type Change = Partial<Pick<VideoCard, "title" | "kind" | "stage" | "who" | "hook" | "series" | "audience" | "planDate" | "planTime" | "partOf">>;
 type Named = Pick<VideoCard, "id" | "code" | "title">;
 export interface Edits {
   /** Changes one video. It shows at once, and goes back if the hub says no. */

@@ -81,3 +81,15 @@ describe("a code or a token somebody else got to see", () => {
   });
   it("rests only as a fingerprint", async () => { const c = await allow(), t = await spend(c), all = JSON.stringify(["codes", "tokens", "chats", "clients", "sessions", "people"].map((n) => b.db.all(`SELECT * FROM ${n}`))); for (const s of [c, t.access_token!, t.refresh_token!, H, PW]) expect(all).not.toContain(s); });
 });
+
+describe("ChatGPT", () => {
+  it("and its desktop app, Codex, on any port of this computer only", async () => {
+    const id = "https://chatgpt.com/oauth/codex/client.json"; const ok = await see(ask({ client_id: id, redirect_uri: "http://127.0.0.1:50123/callback" })); expect(ok.status).toBe(200); expect(await ok.text()).toContain("Codex");
+    expect((await see(ask({ client_id: id, redirect_uri: "https://evil.example/callback" }))).status).toBe(400);
+  });
+  const GPT = "https://chatgpt.com/oauth/client.json", WAY = "https://chatgpt.com/connector_platform_oauth_redirect";
+  it("is known by name, and is sent back only to its own address", async () => {
+    const ok = await see(ask({ client_id: GPT, redirect_uri: WAY })); expect(ok.status).toBe(200); expect(await ok.text()).toContain("ChatGPT");
+    for (const to of ["https://chatgpt.com/other", "https://evil.example/x", BACK]) expect((await see(ask({ client_id: GPT, redirect_uri: to }))).status).toBe(400);
+  });
+});

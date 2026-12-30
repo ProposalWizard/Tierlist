@@ -65,7 +65,7 @@ const KNOWN: Record<string, number> = { harry: 0, mikey: 1, leo: 2 };
 export const Crest = ({ name, colour }: { name: string; colour: string }) => <svg viewBox="0 0 16 18" aria-hidden><path d="M8 .5 15 2.300V9c0 4.300-3 7-7 8.500C4 16 1 13.300 1 9V2.300z" fill={colour} />{CREST[KNOWN[name.toLowerCase()] ?? hash(name) % CREST.length]}</svg>;
 /** A person: crest and name. `label` is the chat or bot that did it for them ("Mikey's Claude"). */
 export function Who({ id, label, none = "Nobody yet", bare }: { id: string | null | undefined; label?: string | null; none?: string; /** Only the crest, with the name on hover. */ bare?: boolean }) {
-  const p = usePeople().get(id); if (!p) return <span className="dim">{id === "hub" ? "The hub" : id ? "Someone" : none}</span>;
+  const p = usePeople().get(id); if (id === "guest") return <span className={css.who}>{label || "A viewer"}</span>; if (!p) return <span className="dim">{id === "hub" ? "The hub" : id ? "Someone" : none}</span>;
   const says = label || p.name; return <span className={css.who} title={bare || label ? says : undefined}><Crest name={p.name} colour={p.colour} />{bare ? <span className="sr">{says}</span> : <span className="cut">{says}</span>}</span>;
 }
 

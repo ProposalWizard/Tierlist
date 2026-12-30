@@ -24,9 +24,9 @@ export const RoomProvider = RoomC.Provider;
 export function useRoom(): Room { const r = useContext(RoomC); if (!r) throw new Error("used outside the review screen"); return r; }
 
 /* ------------------------------------------------ the note being written: kept while you look at other tabs, or by accident reload */
-export interface Draft { text: string; /** About all of it, not one moment. */ whole: boolean; x: number | null; y: number | null; shapes: Shape[] }
+export interface Draft { text: string; /** About all of it, not one moment. */ whole: boolean; x: number | null; y: number | null; shapes: Shape[]; /** The note being changed, and the moment it has. */ of?: string; at?: number | null; /** What was half written before, given back afterwards. */ was?: Draft }
 export const NOTHING: Draft = { text: "", whole: false, x: null, y: null, shapes: [] };
 const drafts = new Map<string, Draft>(), ears = new Set<() => void>(), key = (id: string) => `hub:note:${id}`;
 export function draftOf(id: string): Draft { let d = drafts.get(id); if (!d) { try { d = { ...NOTHING, ...(JSON.parse(sessionStorage.getItem(key(id)) ?? "{}") as Partial<Draft>) }; } catch { d = NOTHING; } drafts.set(id, d); } return d; }
-export function setDraft(id: string, p: Partial<Draft>) { const d = { ...draftOf(id), ...p }; drafts.set(id, d); try { if (d.text || d.shapes.length || d.x !== null) sessionStorage.setItem(key(id), JSON.stringify(d)); else sessionStorage.removeItem(key(id)); } catch { /* private window */ } ears.forEach((f) => f()); }
+export function setDraft(id: string, p: Partial<Draft>) { const d = { ...draftOf(id), ...p }; drafts.set(id, d); try { if (d.text || d.shapes.length || d.x !== null || d.of) sessionStorage.setItem(key(id), JSON.stringify(d)); else sessionStorage.removeItem(key(id)); } catch { /* private window */ } ears.forEach((f) => f()); }
 export const useDraft = (id: string): Draft => useSyncExternalStore((f) => (ears.add(f), () => ears.delete(f)), () => draftOf(id));

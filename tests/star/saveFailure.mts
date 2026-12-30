@@ -4,7 +4,7 @@ import type { StarPlayer } from "../../lib/star/types";
 /**
  * "Couldn't save on this device" — lib/star/storage.ts's saveCareer used to
  * catch every localStorage error and say nothing. It now reports it (for
- * components/star/SaveFailedBanner.tsx to show) and clears the report the
+ * components/star/careers/SaveMessages.tsx to show) and clears the report the
  * moment a save works again. Checked against a fake localStorage whose
  * setItem can be made to throw exactly the way a full browser store does.
  */

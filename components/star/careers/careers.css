@@ -56,48 +56,15 @@
 .yc-plus { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #2c1700; background: linear-gradient(180deg, #fff1b8, #ffd24a 42%, #eca51c 78%, #c27a0c); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 #7c4e0d, 0 10px 20px -8px #000; }
 .mm-root .yc-bring { pointer-events: auto; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; font-size: 14px; font-weight: 800; color: #ffe2a0; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ── YOUR GROUNDS ── */
+/* ── the three cards: you at your ground (YouPicture.tsx places him by these) ── */
+.yc-grounds .yc-card { --you-tall: 150%; --you-top: -3%; --you-x: 74%; }
 .yc-grounds { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(170px, 1fr)); gap: 11px; padding: 2px 14px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
 .yc-grounds .yc-shade { background: linear-gradient(90deg, rgba(8,4,1,.86) 0, rgba(8,4,1,.62) 34%, rgba(8,4,1,.12) 62%, transparent 78%), linear-gradient(0deg, rgba(8,4,1,.5), transparent 40%); }
 .yc-grounds .yc-words { left: 16px; top: 0; bottom: 0; justify-content: center; max-width: 62%; }
 .yc-grounds .yc-card:not([data-kind="career"]) { background: radial-gradient(70% 90% at 50% 40%, rgba(255,190,70,.14), transparent), #150d06; }
 
 /* a new career: the park at dawn, nobody on it yet (the main menu's own picture, its empty right side) */
-.yc-root .yc-park { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,4,1,.72), rgba(8,4,1,.3) 55%, rgba(8,4,1,.18)), url(/star/menu/you/new-wide.webp) 100% 32% / 232% auto; }
-
-/* ── DRESSING ROOM ── */
-.yc-pegs { flex: 1; min-height: 0; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px calc((100vw - min(82vw, 360px)) / 2) 4px; scrollbar-width: none; }
-.yc-pegs::-webkit-scrollbar { display: none; }
-.yc-pegs .yc-card { flex: none; width: min(82vw, 360px); scroll-snap-align: center; container-type: size; }
-/* the picture, 9 to 16, filling the card and standing a little high so the shirt clears the words */
-.yc-room { position: absolute; left: 50%; top: -4%; width: max(100cqw, 63cqh); aspect-ratio: 9 / 16; transform: translateX(-50%); }
-.yc-shelf { position: absolute; z-index: 2; left: 14%; right: 14%; bottom: calc((1 - var(--shelf)) * 100% - 2px); display: flex; justify-content: center; }
-.yc-shelf .yc-cups { margin: 0; gap: 9px; }
-.yc-pegs .yc-shade { background: linear-gradient(180deg, transparent 52%, rgba(8,4,1,.72) 72%, rgba(8,4,1,.95) 88%, #080401 100%); }
-.yc-pegs .yc-words { left: 18px; right: 18px; bottom: 18px; } .yc-pegs .yc-name { font-size: 38px; }
-.yc-pegs .yc-empty { justify-content: flex-end; padding-bottom: 30px; } .yc-pegs .yc-empty b { font-size: 34px; }
-.yc-spots { flex: none; display: flex; justify-content: center; gap: 8px; padding: 10px 0 calc(16px + env(safe-area-inset-bottom)); }
-.yc-spots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,226,160,.3); } .yc-spots i[data-on] { background: #ffd24a; }
-
-/* ── CLUB COLOURS ── */
-.yc-posters { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1.45fr) minmax(0, 1fr) / 1fr 1fr; gap: 11px; padding: 2px 14px calc(16px + env(safe-area-inset-bottom)); }
-.yc-lead { grid-column: 1 / -1; }
-.yc-colours { position: absolute; inset: 0; container-type: size; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.16), transparent 45%, rgba(0,0,0,.35)), var(--a); }
-.yc-colours::before { content: ""; position: absolute; inset: 0; opacity: .9; }
-.yc-colours[data-pattern="stripes"]::before { background: repeating-linear-gradient(90deg, transparent 0 11%, var(--b) 11% 22%); }
-.yc-colours[data-pattern="hoops"]::before { background: repeating-linear-gradient(180deg, transparent 0 12%, var(--b) 12% 24%); }
-.yc-colours[data-pattern="halves"]::before { background: linear-gradient(90deg, transparent 50%, var(--b) 50%); }
-.yc-colours[data-pattern="quarters"]::before { background: conic-gradient(var(--b) 25%, transparent 0 50%, var(--b) 0 75%, transparent 0); }
-.yc-colours:is([data-pattern="plain"], [data-pattern="sleeves"], [data-pattern="band"], [data-pattern="centre"])::before { background: linear-gradient(112deg, transparent 56%, var(--b) 56% 72%, transparent 72% 77%, var(--b) 77% 81%, transparent 81%); }
-.yc-colours::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 70% at 66% 40%, rgba(255,250,235,.3), transparent 70%); }
-.yc-colours > b { position: absolute; z-index: 1; left: 5cqw; top: -4cqh; font-size: min(74cqh, 60cqw); line-height: 1.2; color: rgba(255,255,255,.17); }
-.yc-cut { position: absolute; z-index: 1; left: 50%; top: -2cqh; height: 112cqh; transform: translateX(-50%); opacity: 0; transition: opacity 200ms linear; filter: drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
-.yc-cut[data-ready] { opacity: 1; } .yc-cut > canvas { display: block; height: 100%; width: auto; }
-.yc-posters .yc-shade { background: linear-gradient(0deg, #0a0502 0, rgba(10,5,2,.94) 26%, rgba(10,5,2,.72) 38%, rgba(10,5,2,.1) 54%, transparent 62%); }
-.yc-posters .yc-words { left: 14px; right: 12px; bottom: 13px; } .yc-posters .yc-name { font-size: 24px; } .yc-posters .yc-lead .yc-name { font-size: 42px; }
-.yc-posters .yc-card:not(.yc-lead) .yc-state { flex-wrap: wrap; gap: 4px 8px; }
-.yc-posters .yc-card:not(.yc-lead) .yc-cut { top: -3cqh; height: 96cqh; }
-.yc-posters .yc-card:not([data-kind="career"]) { background: radial-gradient(70% 80% at 50% 40%, rgba(255,190,70,.16), transparent), #150d06; }
+.yc-root .yc-park { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,4,1,.72), rgba(8,4,1,.3) 55%, rgba(8,4,1,.18)), url(/star/grounds/new.webp) 50% 40% / cover; }
 
 /* ── the messages ── */
 .yc-over { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px 18px; overflow-y: auto; background: rgba(6,3,1,.82); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -125,7 +92,7 @@
 /* two versions, side by side */
 .yc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .yc-side { display: flex; flex-direction: column; min-width: 0; padding: 0 0 6px; border-radius: 16px; background: #1a1007; box-shadow: inset 0 0 0 1px rgba(255,214,120,.3); overflow: hidden; }
-.yc-side-pic { position: relative; height: 124px; } .yc-side-pic .yc-cut { top: -8cqh; height: 190cqh; }
+.yc-side-pic { position: relative; height: 124px; } .yc-side-pic { --you-tall: 176%; --you-top: -8%; }
 .yc-side-where { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 6px 4px; border-radius: 0; font: 800 13px/1.2 system-ui, sans-serif; color: #fff; background: rgba(8,4,1,.8); }
 .yc-side-name { padding: 9px 6px 0; font: 800 15px/1.2 system-ui, sans-serif; } .yc-side small { padding: 3px 4px 0; font: 700 14px/1.3 system-ui, sans-serif; color: #f0e3c8; } .yc-side .yc-side-when { padding-bottom: 9px; color: #ffe2a0; }
 .yc-msg .yc-side .yc-gold { width: calc(100% - 12px); margin: auto 6px 4px; }
@@ -145,16 +112,13 @@
 /* ── a computer: the three side by side ── */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .yc-head { width: 100%; max-width: 1240px; margin: 0 auto; padding: 16px 20px 12px; } .yc-head h1 { font-size: 42px; }
-  .yc-grounds, .yc-pegs, .yc-posters { width: 100%; max-width: 1240px; margin: 0 auto; padding: 4px 24px 30px; gap: 18px; overflow: visible; }
+  .yc-grounds { width: 100%; max-width: 1240px; margin: 0 auto; padding: 4px 24px 30px; gap: 18px; overflow: visible; }
   .yc-grounds { grid-template: 1fr / repeat(3, 1fr); }
+  .yc-grounds .yc-card { --you-tall: 93%; --you-top: 2%; --you-x: 50%; }
   .yc-grounds .yc-shade { background: linear-gradient(180deg, rgba(8,4,1,.25), transparent 20%, transparent 46%, rgba(8,4,1,.72) 70%, rgba(8,4,1,.95) 90%); }
   .yc-grounds .yc-words { left: 22px; right: 22px; bottom: 22px; top: auto; max-width: none; } .yc-words .yc-name { font-size: 40px !important; } .yc-club { font-size: 19px; } .yc-when { font-size: 16px; } .yc-state { font-size: 15px; }
-  .yc-grounds .yc-park { background-size: auto, auto 100%; background-position: 0 0, 100% 0; }
   .yc-grounds .yc-pic > canvas { object-position: 50% 22%; }
-  .yc-pegs .yc-card { width: auto; flex: 1; } .yc-spots { display: none; }
-  .yc-posters { grid-template: 1fr 1fr / 1.5fr 1fr; } .yc-posters .yc-lead { grid-column: 1; grid-row: 1 / -1; } .yc-posters .yc-lead .yc-name { font-size: 62px !important; } .yc-posters .yc-card:not(.yc-lead) .yc-name { font-size: 32px !important; }
-  .yc-posters .yc-card:not(.yc-lead) .yc-cut { left: 70%; top: -14cqh; height: 170cqh; }
   .yc-card:has(.yc-tap:hover) { box-shadow: inset 0 0 0 2px rgba(255,214,120,.8), 0 18px 40px -16px #000; }
   .yc-msg { width: 400px; } .yc-msg[data-wide] { width: 520px; padding: 24px 20px 12px; } .yc-side-pic { height: 160px; }
 }
-@media (prefers-reduced-motion: reduce) { .yc-pic, .yc-cut { transition: none; } .yc-spin { animation-duration: 2.4s; } }
+@media (prefers-reduced-motion: reduce) { .yc-pic { transition: none; } .yc-spin { animation-duration: 2.4s; } }

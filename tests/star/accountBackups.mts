@@ -73,12 +73,18 @@ let asks = 0, sends = 0;
   asks++;
   return answer(await H.listAccountBackups(fakeDb as never, "u"));
 };
-const settle = () => new Promise((r) => setTimeout(r, 60));
+/** Let the upload finish. `until`: wait for that to be true (up to 10 s), not a fixed time: packing a career takes longer
+ *  than 60 ms on a busy computer, which is what failed this test once on 28 Dec 2026. The checks still say what must hold. */
+const settle = async (until: () => boolean = () => true) => {
+  await new Promise((r) => setTimeout(r, 60));
+  for (const end = Date.now() + 10_000; !until() && Date.now() < end;) await new Promise((r) => setTimeout(r, 20));
+};
+const kept = (n: number) => () => db.star_career_history.length >= n;
 const mk = (name: string, season = 1): CareerState => ({ ...makeInitialCareer({ firstName: name, lastName: "B", age: 18, position: "ST", club: "Arsenal", nationality: "England", startYear: 2026, skinTone: "light", clubBadge: null } as never, [...PREMIER_LEAGUE_CLUBS]), season });
 const rowsOn = async (cur: CareerState | null = null) => allBackupRows(S.listCareerBackups("u"), (await A.fetchAccountBackups()).backups, 1, (b) => S.careerFromBackup(b as never), cur);
 
 // 1. no table
-S.backupCareer("u", 1, mk("Al"), "deleted"); await settle();
+S.backupCareer("u", 1, mk("Al"), "deleted"); await settle(() => asks >= 1);
 S.backupCareer("u", 1, mk("Al", 2), "deleted"); await settle();
 check(sends === 0 && asks === 1 && S.listCareerBackups("u").length === 2, "no table yet: asked once, nothing sent, both copies on the device");
 
@@ -93,9 +99,9 @@ db.star_careers.length = 0;
 
 // 2 + 3. the table is there
 table = true; await A.fetchAccountBackups(); store = devices.phone;
-S.backupCareer("u", 1, mk("Bo", 3), "kept the online copy"); await settle();
+S.backupCareer("u", 1, mk("Bo", 3), "kept the online copy"); await settle(kept(1));
 check(sends === 1 && db.star_career_history.length === 1, "the table is there: a kept copy goes to the account too");
-S.backupCareer("u", 1, mk("Bo", 3), "kept the online copy"); await settle();
+S.backupCareer("u", 1, mk("Bo", 3), "kept the online copy"); await settle(() => sends >= 2);
 check(db.star_career_history.length === 1, "the same copy again is kept once");
 rows = await rowsOn();
 check(rows.filter((r) => r.playerName === "Bo B").length === 1 && rows[0].whereWords === "On this device and your account", "on both: one row, says so");
@@ -105,7 +111,7 @@ rows = await rowsOn(onPc);
 const up = rows.find((r) => r.where === "account");
 check(up?.playerName === "Bo B" && up.club === "Arsenal" && /A different career/.test(up.change), "the computer lists the phone's copy with its headline");
 const meta = (await A.fetchAccountBackups()).backups[0];
-const r2 = await S.restoreAccountBackup("u", meta, onPc); await settle();
+const r2 = await S.restoreAccountBackup("u", meta, onPc); await settle(kept(2));
 check(r2.ok && S.loadCareer("u")?.player.firstName === "Bo" && r2.ok && !!r2.kept, "…restores it, and the save there before is kept first");
 check(db.star_career_history.length === 2, "…and that one goes to the account as well");
 const r3 = await S.restoreAccountBackup("u", { ...meta, id: "h-999" }, onPc);
@@ -116,7 +122,7 @@ check(await H.readAccountBackup(fakeDb as never, "u", "h-1;drop") === null, "a m
 // 5. deleting on a full phone
 full = true; let deleted = 0; const asked: string[] = []; let say = false;
 setConfirmListener((a) => { if (a) { asked.push(a.text); a.resolve(say); } });
-keepCopyThen("u", 1, mk("Cy"), () => deleted++); await settle();
+keepCopyThen("u", 1, mk("Cy"), () => deleted++); await settle(() => deleted === 1 || asked.length > 0);
 check(deleted === 1 && !asked.length && db.star_career_history.some((r) => (r.career as CareerState).player.firstName === "Cy"), "full phone: the account keeps the copy, then it is deleted");
 keepCopyThen(S.ANON_SCOPE, 1, mk("Di"), () => deleted++); await settle();
 check(deleted === 1 && asked.length === 1 && /gone for good/.test(asked[0]), "full phone, signed out: asked first, and No deletes nothing");

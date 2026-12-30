@@ -39,11 +39,11 @@ Is Bellingham diving, or going for the ball? Tell us in the comments 👇
 
 Chapters
 0:00 The charge
-0:29 The case against
-1:06 The case for
-2:04 The doubters
-2:20 The penalty
-3:00 The verdict
+0:27 The case against
+1:05 The case for
+2:03 The doubters
+2:19 The penalty
+3:01 The verdict
 
 Sources
 • Nandi et al., Football Studies (2026): players going down hurt at Euro 2016 (we read the abstract) https://doi.org/10.1016/j.footst.2026.100121
