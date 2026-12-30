@@ -77,6 +77,10 @@ export async function openMuseum(canvas: HTMLCanvasElement, bays: MuseumBay[], o
     return { b, g, card: null as THREE.Mesh | null, asked: false };
   });
 
+  // the hall goes on past the first arch and the last, unlit: a computer sees that far
+  const night = keep(new T.MeshBasicMaterial({ map: paint, toneMapped: false })); night.color.setScalar(0.3);
+  for (const i of [-1, bays.length]) { const o = new T.Mesh(room, night); o.applyMatrix4(place); o.position.x += i * PITCH; scene.add(o); }
+
   /** A picture standing in the hall. */
   const stand = async (g: THREE.Group, url: string, tall: number, at: [number, number, number], bright = 1): Promise<THREE.Mesh | null> => {
     const t = await pic(url); if (dead) { t.dispose(); return null; }

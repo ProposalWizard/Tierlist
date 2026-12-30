@@ -24,6 +24,7 @@ export function Gold({ children, onClick, small }: { children: ReactNode; onClic
 
 const ICONS: Record<string, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />, board: <path d="M4 20v-6h5v6M9.500 20V9h5v11M15 20v-8h5v8M12 3.200v2.600" />, compare: <path d="M12 4v16M7 20h10M5 7.500h14M5 7.500l-2.600 6h5.200zM19 7.500l-2.600 6h5.200z" />,
+  more: <path d="M9.500 5.500L16 12l-6.500 6.500" />,
   share: <path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12" />, book: <path d="M5 4.500h9.500a4 4 0 014 4V20H8.500A3.500 3.500 0 015 16.500zM8.500 9h6M8.500 12.500h6" />, play: <path d="M8 5.500v13l11-6.500z" fill="currentColor" />,
 };
 export const Icon = ({ name }: { name: keyof typeof ICONS | string }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[name]}</svg>;
@@ -36,7 +37,7 @@ export const hallBar = (w: HallWays) => <Bar items={[{ icon: "back", label: w.ba
 export const legendBar = (w: LegendWays, back = "The Hall") => <Bar items={[{ icon: "back", label: back, onClick: w.onBack }, { icon: "share", label: "Share", onClick: w.onShare }, { icon: "compare", label: "Compare", onClick: w.onCompare }, { icon: "book", label: "Whole career", onClick: w.onWhole }]} />;
 
 /** The words that fit: a very long name gets smaller letters, never a second screen. */
-export const nameSize = (n: string) => (n.length > 17 ? 0.56 : n.length > 13 ? 0.7 : n.length > 10 ? 0.84 : 1);
+export const nameSize = (n: string) => (n.length > 17 ? 0.5 : n.length > 13 ? 0.62 : n.length > 10 ? 0.84 : 1);
 
 /** A device with no 3D: his own shirt stands where he would, never a flat drawing of him. */
 const InHisPlace = ({ l, className }: { l: Legend; className: string }) => <Shirt kit={l.kit} name={l.last} number={l.number} className={`hf-instead ${className}`} />;
@@ -95,7 +96,7 @@ export function Moments({ l, onGoal }: { l: Legend; onGoal: LegendWays["onGoal"]
   if (!l.moments.length) return null;
   return (
     <ul className="hf-moments">{l.moments.map((m) => {
-      const inside = <><b>{m.big}</b><span>{m.line}</span>{m.goal && <i><Icon name="play" /></i>}</>;
+      const inside = <><b>{m.big}</b><span>{m.line.replace(/(\d)-(\d)/g, "$1\u2011$2")}</span>{m.goal && <i><Icon name={m.goal.clipId ? "play" : "more"} /></i>}</>;
       return <li key={m.id}>{m.goal ? <button type="button" onClick={() => onGoal(m)} aria-label={`${m.big}, ${m.line}`}>{inside}</button> : <div>{inside}</div>}</li>;
     })}</ul>
   );
