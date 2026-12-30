@@ -9,11 +9,15 @@ def lock(root, tip, rs, bend=0.0, k=1.0, c=(0, 0, 0), w=(0.05, 0.075, 0.05, 0.00
     return path(P, w, 3)
 def leafy(name, L, W, lo, hi, rib="#e6f7b0", **o):
     P, c = kit.leaf(L, W, 0.35, o.pop("curl", 0.35), 0.03, 4, o.pop("seed", 1), lo, hi, rib, 13, 17, o.pop("shape", 0.8)); G = np.stack([P[..., 0] * 0, P[..., 2], -P[..., 0]], -1); G[..., 0] = -P[..., 1]; grid(name, G, c)
-def face(n, iris, skin_, skin2, brow, er, mouth_=1.0):
+def face(n, iris, skin_, skin2, brow, er, mouth_=1.0, grin=False):
     eye(f"{n}.eye", (0, 0, 0), er, iris, look=(0.0, -0.04), size=0.66)
     rx, ry, rz = er; sculpt(f"{n}.lid", cut(egg((0, 0, 0), (rx + 0.012, ry + 0.012, rz + 0.012)), box((-0.55, 0, 0), (0.55, 1, 1), 0.001)), (-0.03, -ry - 0.05, -rz - 0.05), (rx + 0.05, ry + 0.05, rz + 0.05), lambda p, q: np.where((p[:, 1] < -ry * 0.72)[:, None], rgb(brow), mix(skin_, skin2, smooth(-ry, ry, p[:, 1]))), 500, 48, 0)
     sculpt(f"{n}.brow", path([(0, -0.012, -0.095), (0.012, 0.014, -0.04), (0.012, 0.016, 0.03), (0, -0.008, 0.095)], (0.014, 0.027, 0.03, 0.012)), (-0.06, -0.07, -0.14), (0.07, 0.08, 0.14), brow, 360, 48, 0)
     m = mouth_; sculpt(f"{n}.smile", join(path([(-0.012, 0.03 * m, -0.09 * m), (0.008, -0.012 * m, -0.055 * m), (0.014, -0.028 * m, 0), (0.008, -0.012 * m, 0.055 * m), (-0.012, 0.03 * m, 0.09 * m)], (0.011, 0.014, 0.015, 0.014, 0.011)), egg((-0.012, 0.034 * m, 0.094 * m), 0.018), egg((-0.012, 0.034 * m, -0.094 * m), 0.018), k=0.02), (-0.05, -0.07, -0.14), (0.06, 0.09, 0.14), "#3a1630", 500, 60, 0)
+    if grin: # half a circle, flat side up, so it is a laugh from any side and never a frown under a big nose
+        half = lambda r: cut(egg((-0.012, 0.03, 0), r), box((0, 0.26, 0), (0.3, 0.23, 0.3), 0.004), 0.008); M_ = half((0.032, 0.115, 0.112)); g = lambda p: 0.12 * p[:, 2] ** 2 / 0.0125
+        lift = lambda f: (lambda p: f(p - np.stack([p[:, 0] * 0, g(p) * 0.3, p[:, 0] * 0], 1))); lo, hi = (-0.06, -0.13, -0.14), (0.06, 0.13, 0.14)
+        sculpt(f"{n}.open", lift(M_), lo, hi, "#4a0f2c", 320, 48, 0); sculpt(f"{n}.open", lift(cut(egg((0.0, -0.075, 0), (0.026, 0.05, 0.06)), box((0, -0.2, 0), (0.2, 0.09, 0.2), 0.001))), lo, hi, shade("#e8506e", "#ff93a4", -0.1, -0.02), 260, 40, 0); return sculpt(f"{n}.open", lift(box((0.006, 0.014, 0), (0.016, 0.016, 0.082), 0.01)), lo, hi, "#ffffff", 220, 44, 0)
     # The open mouth: a dark hollow with a lip, a tongue and one row of teeth.
     sculpt(f"{n}.open", egg((-0.012, -0.01, 0), (0.03, 0.095, 0.1)), (-0.06, -0.13, -0.13), (0.06, 0.12, 0.13), "#4a0f2c", 260, 40, 0); sculpt(f"{n}.open", cut(egg((0.0, -0.062, 0), (0.026, 0.05, 0.066)), box((0, -0.2, 0), (0.2, 0.09, 0.2), 0.001)), (-0.05, -0.13, -0.1), (0.05, 0.02, 0.1), shade("#e8506e", "#ff93a4", -0.1, -0.02), 260, 40, 0); sculpt(f"{n}.open", box((0.006, 0.062, 0), (0.014, 0.016, 0.062), 0.011), (-0.04, 0.02, -0.1), (0.05, 0.1, 0.1), "#ffffff", 200, 40, 0)
 def boot(n, hip, tr, c1, c2, sole, cuff, K=1.2):
