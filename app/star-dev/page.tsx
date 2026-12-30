@@ -39,7 +39,7 @@ import {
   peekSlotCareer, collectRetiredIntoHall, onSaveCorrected, accountSavesHere,
 } from "@/lib/star/storage";
 import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/lib/star/hallOfFame";
-import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
+import { hallRecordBook, freshHallRecords, hallChaseLine, lastCareerTargets, amount as hallAmount } from "@/lib/star/hallRecords";
 import { createClient } from "@/lib/supabase/client";
 import { PACKED_APP } from "@/lib/app/packed";
 import { APP_SIGN_IN } from "@/lib/app/signInState";
@@ -4549,7 +4549,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "loan-brief") { setPhase("dashboard"); return null; }
 
   if (phase === "profile-setup" || !career) {
-    return <ProfileSetup onComplete={handleProfileComplete} onMainMenu={() => setTitleOpen(true)} />;
+    return <ProfileSetup onComplete={handleProfileComplete} onMainMenu={() => setTitleOpen(true)} lastCareer={lastCareerTargets(hallEntries)} />;
   }
 
   if (phase === "season-awards" && career?.lastSeasonAwardStats) {

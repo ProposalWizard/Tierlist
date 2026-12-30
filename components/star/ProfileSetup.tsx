@@ -1,4 +1,5 @@
 "use client";
+import type { lastCareerTargets } from "@/lib/star/hallRecords";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { STAR_FIFA_YEAR } from "@/lib/star/edition";
 import type { StarPlayer } from "@/lib/star/types";
@@ -17,6 +18,8 @@ import PortraitPicker from "./PortraitPicker";
 import HeadPicker from "./HeadPicker";
 
 interface Props {
+  /** Your last retired career's numbers to beat (hallRecords.ts lastCareerTargets); null shows nothing. */
+  lastCareer?: ReturnType<typeof lastCareerTargets>;
   onComplete: (player: StarPlayer, clubs: string[], division: CareerDivision) => void;
   /** Back to the main menu (Mikey, 28 Sep 2026: "there's no back button on
    *  here… can't go back without refreshing the page"). */
@@ -117,7 +120,7 @@ function NameRefused() {
   return <div role="alert" data-name-refused className="mt-2 rounded-lg bg-red-950/70 px-3 py-2 text-center text-[13px] font-bold text-red-100">{NAME_REFUSED}</div>;
 }
 
-export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
+export default function ProfileSetup({ onComplete, onMainMenu, lastCareer }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
   const [pane, setPane] = useState<SetupPane>("who");
   const [firstName, setFirstName] = useState("");
@@ -394,6 +397,20 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                   </button>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {step === 1 && pane === "who" && lastCareer && (
+          <div className="mt-2 rounded-2xl border border-yellow-300/50 bg-black/25 px-4 py-2.5" data-beat-last-career>
+            <div className="truncate text-center text-[13px] font-black text-yellow-200">Beat {lastCareer.name}</div>
+            <div className="mt-1 flex justify-around">
+              {lastCareer.targets.map((t) => (
+                <div key={t.label} className="text-center">
+                  <div className="text-[24px] font-black leading-none tabular-nums text-white">{t.value.toLocaleString("en-GB")}</div>
+                  <div className="mt-0.5 text-[11px] font-bold text-white/80">{t.label}</div>
+                </div>
+              ))}
             </div>
           </div>
         )}
