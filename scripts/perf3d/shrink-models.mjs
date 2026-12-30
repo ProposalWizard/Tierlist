@@ -179,6 +179,7 @@ for (const f of ["boot-hf", "boot-classic-hf", "boot-speed-hf"]) POLICY[`star/sh
 // Round 3 (9 Oct 2026, look H): the other five cars (simplified to ~23k triangles, textures 1024 first;
 // fitted at load by fitCar, nothing reads their vertices).
 for (const f of ["car-hatch-hf", "car-suv-hf", "car-sports-hf", "car-classic-hf", "car-super-hf"]) POLICY[`star/shop3d/items/${f}.glb`] = { q: /.*/, webp: true };
+for (const c of ["suv", "sports", "classic", "super"]) POLICY[`star/shop3d/items/car-${c}-mid.glb`] = { q: /.*/, webp: true }; // the garage's middle copies
 // Round 3: the counter's watches and jewellery (~3-4.5k triangles: small on the wall) and four more boots (~21k), same steps.
 for (const f of ["watch-smart-hf", "watch-gold-hf", "watch-luxury-hf", "jewel-silver-hf", "jewel-diamond-hf"]) POLICY[`star/shop3d/items/${f}.glb`] = { q: /.*/, webp: true };
 for (const f of ["boot-starter-hf", "boot-control-hf", "boot-elite-hf", "boot-maestro-hf"]) POLICY[`star/shop3d/items/${f}.glb`] = { q: /.*/, webp: true };
