@@ -21,8 +21,7 @@ import { TEAM_EMAIL } from "@/lib/star/tellUs";
 import { useMediaWide } from "@/lib/star/settings/wide";
 import { pitchFont } from "../ui/pitchFont";
 import { lazyScreen } from "@/lib/star/lazyScreen";
-import { GroundPicture } from "../careers/pictures";
-import YouPicture from "../YouPicture";
+import { GroundBack, GroundPicture } from "../careers/pictures";
 import { PegPicture } from "./PegPicture";
 import { ProblemCard } from "../careers/parts";
 import SaveMessage from "../careers/SaveMessage";
@@ -120,7 +119,7 @@ export default function SettingsHome(q: SettingsProps) {
   return (
     <div {...root}>
       {/* always there, under the solid tiles: Account and saves has its picture painted on the tap's own frame */}
-      <Backdrop career={career} wide={wide} />
+      <GroundBack p={career ? careerPlace(0, career) : null} wide={wide} />
       {/* the tiles stay behind an open page, so Back shows them on the same frame with their pictures painted */}
       <div className="kst-home" hidden={!first}>
         <Bar title="Settings" onBack={q.onBack} />
@@ -196,17 +195,6 @@ const QuickButton = ({ id, on, onFlip }: { id: keyof typeof QUICK_WORDS; on: boo
   <button type="button" role="switch" aria-checked={on} data-set={id} data-fs-toggle={id === "fullScreen" ? "" : undefined} onClick={onFlip}><Icon id={id} /><b>{QUICK_WORDS[id]}</b><Switch on={on} /></button>
 );
 
-/** What fills the screen behind the account and saves pages: you at your ground. */
-function Backdrop({ career, wide }: { career: CareerState | null; wide: boolean }) {
-  const p = career ? careerPlace(0, career) : null;
-  return (
-    <div className="kst-back" aria-hidden>
-      {!p ? <span className="kst-park" /> : <YouPicture className="yc-pic" career={career} painted={<GroundPicture p={p} wide={wide} full />} />}
-      <i className="kst-shade" />
-    </div>
-  );
-}
-
 /** The photograph on a tile and at the top of its page. */
 function GroupPicture({ g, career }: { g: PageId; career: CareerState | null }) {
   const p = career ? careerPlace(0, career) : null;
@@ -222,7 +210,7 @@ function Page({ page, c, onBack }: { page: PageId; c: RowCtx; onBack: () => void
   if (page === "packs") return <Packs />;
   if (page === "openings") return <div className="kst-old mm-saves"><OpeningPicker /></div>;
   if (page === "credits") return <div className="kst-old mm-saves"><DataCredits /></div>;
-  if (page === "code") return <div className="kst-old mm-saves">{c.slots?.code}</div>;
+  if (page === "code") return c.slots?.code;
   if (page === "team") return <div className="kst-team mm-saves">{c.slots?.team}</div>;
   if (page === "delete") return <DeleteAccount careers={c.career ? careerPlace(0, c.career).name : null} onKeep={onBack} />;
   return null;

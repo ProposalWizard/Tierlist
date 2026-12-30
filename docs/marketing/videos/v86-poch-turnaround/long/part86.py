@@ -2,7 +2,7 @@
 import os, subprocess, sys
 a = sys.argv[1:]; sys.argv = ["x", "none"]
 exec(open(os.path.dirname(os.path.abspath(__file__)) + "/build86.py").read().split("if sys.argv[1:2] == [\"mix\"]")[0].replace("if sys.argv[1:2] == [\"time\"]:", "if False:"))
-sys.path.insert(0, V); import build55 as B; from multiprocessing import Pool
+sys.path.insert(0, V); import build55 as B; B.caption = lambda *a, **k: None; from multiprocessing import Pool
 def at(x):
     if x == "end": return B.TOTAL
     if x == "tonight": return B.wt("D3", "carrick", end=True) + .55 if False else next(B.scene_end(i) for i, s in enumerate(B.SCENES) if s["name"] == "conc")

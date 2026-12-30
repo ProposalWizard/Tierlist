@@ -5,7 +5,7 @@ H = os.path.dirname(os.path.abspath(__file__)); V = os.path.abspath(H + "/../../
 sys.path[:0] = [H, V, V + "/../../v32-raphinha-explainer/long"]
 def load(n, f): s = importlib.util.spec_from_file_location(n, f); m = importlib.util.module_from_spec(s); sys.modules[n] = m; s.loader.exec_module(m); return m
 if sys.argv[1:2] == ["time"]:
-    import timings55 as T; T.build(R + "/run", R + "/run", {"H1": .2, "A1": .1, "C3": .5, "C4": .7, "C6": .3, "B7": .2, "E2": .8, "N10": .3}); sys.exit()
+    import timings55 as T; T.build(R + "/run", R + "/run", {"H2": .3, "A1": .25, "A2": .25, "A3": .25, "A4": .25, "A5": .25, "A6": .25, "A7": .25, "A8": .25, "A9": .3, "P2": .4, "B7": .2, "C3": 1.3, "C4": .7, "E2": .8, "N10": .3}); sys.exit()
 load("scenes6_real", V + "/scenes6.py"); load("scenes6", H + "/scenes86.py")
 if sys.argv[1:2] == ["mix"]: sys.argv[1:] = sys.argv[2:]; runpy.run_path(V + "/mix55.py", run_name="__main__")
 else: sys.argv[0] = V + "/build55.py"; runpy.run_path(V + "/build55.py", run_name="__main__")

@@ -175,7 +175,7 @@ check(!/-hf\.glb|higgsfield/i.test(scene.replace(/\/\*[\s\S]*?\*\//g, "")), "no 
 check(scene.includes("wornAt") || screen.includes('wornAt(career, "shop")'), "you wear your wardrobe outfit");
 
 // ── 8. the loading screen ──
-check((LOAD_VARIANTS.street ?? []).length >= 2 && LOAD_VARIANTS.street.every((v) => v.kind === "keepie" && v.still === "street"), "two keepie-uppie screens over the street's still");
+check((LOAD_VARIANTS.street ?? []).length >= 2 && LOAD_VARIANTS.street.every((v) => v.kind === "place" && v.still === "street"), "two screens over the street's still");
 check(fs.existsSync(new URL("../../public/star/loading/street.webp", import.meta.url)), "the street's still is in public/star/loading");
 void NORTH;
 
