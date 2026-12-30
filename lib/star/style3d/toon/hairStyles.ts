@@ -59,7 +59,7 @@ export const COILY_HAIRS: readonly ToonHair[] = TOON_HAIRS.filter((h) => TOON_HA
  * "m2" Fade & beard); a re-shaped head keeps that skull, so it wears the same set. Heads with their
  * own modelled haircut (Curls, Quiff, Bun …) wear none.
  */
-export const TOON_HAIR_BASE: Partial<Record<ToonHead, "h3" | "m2">> = { h3: "h3", h7: "h3", h8: "h3", h9: "h3", m2: "m2", m3: "m2" };
+export const TOON_HAIR_BASE: Partial<Record<ToonHead, "h3" | "m2">> = { h3: "h3", h7: "h3", h8: "h3", h9: "h3" };
 /** A re-shaped head whose skull sits higher than its base's (metres up): the hair moves with it. */
 export const TOON_HAIR_LIFT: Partial<Record<ToonHead, number>> = { h8: 0.022 };
 export const toonHairFits = (head: ToonHead) => !!TOON_HAIR_BASE[head];

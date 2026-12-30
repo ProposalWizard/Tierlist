@@ -64,8 +64,6 @@ function scaleShape(s, { w = 1, thick = 1, len = 1, wide = 1 }) {
 const BODIES = {
   ...Object.fromEntries(["toon-p1", "toon-p2", "toon-p3", "toon-p4", "toon-p5", "toon-p6", "toon-p7", "toon-p8", "toon-p9"].map((n) => [`star/people3d/${n}.glb`, { shape: "man", cut: 0.0 }])),
   "star/people3d/toon-mgr.glb": { shape: "man", cut: -0.08, cuff: true },
-  "star/people3d/toon-mgr2.glb": { shape: "man", cut: -0.08, cuff: true },
-  "star/people3d/toon-mgr3.glb": { shape: "man", cut: -0.08, cuff: true },
   "star/women3d/toon-w1.glb": { shape: "woman", cut: 0.0 },
   "star/women3d/toon-w2.glb": { shape: "broad", cut: -0.2 }, // (her old thumb grew out of the wrist itself)
   "star/women3d/toon-w3.glb": { shape: "woman", cut: 0.0 },

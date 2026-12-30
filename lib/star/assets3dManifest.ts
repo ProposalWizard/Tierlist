@@ -1143,7 +1143,7 @@ export const ASSETS_3D: Asset3dFolder[] = [
     "title": "Style A heads: six players, two in suits (every 3D person, Player style: New)",
     "kind": "model",
     "made": "scripts/people3d/build_toon_bodies.py (Higgsfield-generated bodies, rigged to the MakeHuman skeleton)",
-    "note": "Eight stylised people at 1.83 m (toon-p1..p6 in a kit, toon-mgr/mgr2 in suits), ~14.5k triangles each, weighted fingers, a grey-kit colour texture and a kit/skin/hair mask, recoloured live in the Style A shader (lib/star/style3d/toon). Builds (Slim/Strong/Tall) are a scale, not a file. Packed by scripts/perf3d/shrink-models.mjs. Clips: star/people3d/anims.glb.",
+    "note": "Eight stylised people at 1.83 m (toon-p1.. in a kit, toon-mgr in a suit), ~14.5k triangles each, weighted fingers, a grey-kit colour texture and a kit/skin/hair mask, recoloured live in the Style A shader (lib/star/style3d/toon). Builds (Slim/Strong/Tall) are a scale, not a file. Packed by scripts/perf3d/shrink-models.mjs. Clips: star/people3d/anims.glb.",
     "files": [
       {
         "path": "/star/people3d/toon-d1-h3.glb",
@@ -1182,28 +1182,20 @@ export const ASSETS_3D: Asset3dFolder[] = [
         "bytes": 187600
       },
       {
-        "path": "/star/people3d/toon-mgr2.glb",
-        "bytes": 171840
-      },
-      {
-        "path": "/star/people3d/toon-mgr3.glb",
-        "bytes": 171356
-      },
-      {
         "path": "/star/people3d/toon-p1.glb",
         "bytes": 187476
       },
       {
         "path": "/star/people3d/toon-p10.glb",
-        "bytes": 162012
+        "bytes": 153088
       },
       {
         "path": "/star/people3d/toon-p11.glb",
-        "bytes": 160120
+        "bytes": 160440
       },
       {
         "path": "/star/people3d/toon-p12.glb",
-        "bytes": 168296
+        "bytes": 168232
       },
       {
         "path": "/star/people3d/toon-p13.glb",
@@ -1211,23 +1203,23 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p14.glb",
-        "bytes": 173540
+        "bytes": 173456
       },
       {
         "path": "/star/people3d/toon-p15.glb",
-        "bytes": 168120
+        "bytes": 167180
       },
       {
         "path": "/star/people3d/toon-p16.glb",
-        "bytes": 158756
+        "bytes": 158596
       },
       {
         "path": "/star/people3d/toon-p17.glb",
-        "bytes": 166688
+        "bytes": 158732
       },
       {
         "path": "/star/people3d/toon-p18.glb",
-        "bytes": 161060
+        "bytes": 159584
       },
       {
         "path": "/star/people3d/toon-p19.glb",
@@ -1239,15 +1231,15 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p21.glb",
-        "bytes": 162052
+        "bytes": 162880
       },
       {
         "path": "/star/people3d/toon-p22.glb",
-        "bytes": 150644
+        "bytes": 149796
       },
       {
         "path": "/star/people3d/toon-p23.glb",
-        "bytes": 173496
+        "bytes": 172152
       },
       {
         "path": "/star/people3d/toon-p3.glb",

@@ -10,8 +10,13 @@ const known = new Map<string, KnownPerson>();
 /** A list that only has a name and a club (the awards, the Ballon d'Or): those words → his squad id. */
 const named = new Map<string, string>();
 
+/** The squad handed in last: the game page and EnginePlay both give yours after the league's. */
+let mine: string[] = [];
+export const yourSquadIds = (): readonly string[] => mine;
+
 /** The people of a squad (yours or a league club's). Facts that are missing stay missing: they are never guessed here. */
 export function knowPeople(list: readonly { id: string; name?: string; position?: string; nationality?: string; nation?: string; age?: number }[] | null | undefined, club?: string): void {
+  if (list?.length) mine = list.map((p) => p?.id).filter(Boolean);
   for (const p of list ?? []) if (p?.id) {
     known.set(p.id, { nation: p.nationality ?? p.nation, age: p.age, position: p.position });
     if (club && p.name) { named.set(`${p.name}|${club}`, p.id); named.set(`${club}|${p.name}`, p.id); }
@@ -21,4 +26,4 @@ export function knowPeople(list: readonly { id: string; name?: string; position?
 export const oneId = (id: string): string => (known.has(id) ? id : named.get(id) ?? id);
 export const knownPerson = (id: string): KnownPerson | undefined => known.get(id);
 /** Tests only. */
-export const forgetPeople = (): void => { known.clear(); named.clear(); };
+export const forgetPeople = (): void => { known.clear(); named.clear(); mine = []; };

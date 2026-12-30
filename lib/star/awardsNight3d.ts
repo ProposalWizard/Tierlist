@@ -410,7 +410,7 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
   }));
   const [anims, hostGltf, ...bodies] = await Promise.all([
     loadPeople3d(loader, "anims"),
-    loadPeople3d(loader, "manager", BODY),
+    loadPeople3d(loader, "manager", BODY, toonHeadsFor([{ who: "awards-host", suit: true }])),
     ...models.map((m) => loadPeople3d(loader, m, BODY, heads)),
   ]);
   const bodyOf = (m: PlayerModel): GLTF => bodies[models.indexOf(m)];
