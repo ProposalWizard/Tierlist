@@ -679,7 +679,7 @@ class Out {
             if (!near) continue;
             for (let a = 0; a <= 6; a++) for (let b = 0; a + b <= 6; b++) {
               const p = [0, 1, 2].map((q) => (v[0][q] * a + v[1][q] * b + v[2][q] * (6 - a - b)) / 6), k = Math.min(NB - 1, Math.floor(((Math.atan2(p[0], p[2]) + Math.PI) / (2 * Math.PI)) * NB)), up = (p[1] - Y2[k]) / c.h;
-              if (up > 0.1 && up < 1.1) need[k] = Math.max(need[k], Math.hypot(p[0], p[2]) + 0.0025 + c.out * 0.5 * up - R2[k]);
+              if (up > -0.5 && up < 1.1) need[k] = Math.max(need[k], Math.hypot(p[0], p[2]) + 0.0025 + c.out * 0.5 * Math.max(0, up) - R2[k]);
             }
           }
           const wide = need.map((_, k) => { let m = 0; for (let q = -4; q <= 4; q++) m = Math.max(m, need[(k + q + NB) % NB]); return Math.min(0.012, m); });
