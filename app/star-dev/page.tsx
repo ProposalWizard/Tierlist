@@ -83,7 +83,8 @@ import { driveToTrainingOn } from "@/lib/star/drive3d/careerFlag";
 import { getPostMatchReactionsEnabled } from "@/lib/star/postMatchPrefs";
 import { selectionFor } from "@/lib/star/selection";
 import { setPieceDuties } from "@/lib/star/setPieces";
-import { devInfoOn } from "@/lib/star/matchDayPrefs";
+import { devInfoOn, setRivalTicks } from "@/lib/star/matchDayPrefs";
+import { nearestRivals } from "@/lib/star/liveScores";
 import { simulateOwnMatch } from "@/lib/star/simMatch";
 import { gymSkillBonus } from "@/lib/star/gym/effect";
 import { gymBack } from "@/lib/star/gym/homeGym";
@@ -578,6 +579,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => { setActiveFoot(careerFoot); }, [careerFoot]);
   // Every tap is felt on finger-down: press-in look + light haptic (lib/star/tapFeel.ts).
   useEffect(() => { installTapFeel(); }, []);
+  // Goal pop-ups from other games: your nearest rivals, until you tick clubs yourself (Y11).
+  useEffect(() => { setRivalTicks(career?.league?.length ? nearestRivals(career) : []); }, [career]);
   const [phase, setPhase] = useState<StarPhase>("profile-setup");
   const [activeNav, setActiveNav] = useState<NavTab | null>(null);
   const [trainingTab, setTrainingTab] = useState<"training" | "life">("training");

@@ -20,6 +20,26 @@ const store = new Map<string, string>();
 const P = await import("../../lib/star/matchDayPrefs");
 const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|");
 
+// Never touched: your nearest rivals are ticked for you (Y11), and one tap makes the list your own.
+{
+  const { nearestRivals } = await import("../../lib/star/liveScores");
+  const C = await import("../../lib/star/clubs");
+  const table = (clubs: readonly string[], you: string) => ({ player: { club: you }, league: clubs.map((name, i) => ({ name, points: 90 - i, played: 40, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, strength: 60 })) }) as never;
+  const pl = nearestRivals(table(C.PREMIER_LEAGUE_CLUBS, "Arsenal"));
+  check(pl.includes("Tottenham Hotspur"), `Arsenal: Spurs are ticked (${pl})`);
+  for (const [clubs, what] of [[C.PREMIER_LEAGUE_CLUBS, "Premier League"], [C.LEAGUE_ONE_CLUBS, "League One"], [C.NATIONAL_LEAGUE_NORTH_CLUBS, "National League North"]] as const) for (const club of clubs) {
+    const r = nearestRivals(table(clubs, club));
+    check(r.length >= 1 && r.length <= 4 && !r.includes(club) && new Set(r).size === r.length, `${what} ${club}: one to four other clubs (${r})`);
+  }
+  P.setRivalTicks(["Everton", "Fulham"]);
+  check(same(P.followedTeams(), ["Everton", "Fulham"]), "never touched: the rivals pop up");
+  P.toggleFollowedClub("Everton");
+  P.setRivalTicks(["Leeds United"]);
+  check(same(P.followedClubs(), ["Fulham"]), "touched once: the list is yours, and the rivals stop changing it");
+  P.toggleFollowedClub("Fulham");
+  check(P.followedTeams().length === 0, "everything unticked stays unticked");
+}
+
 // A club ticked in Settings.
 P.toggleFollowedClub("Arsenal");
 check(same(P.followedClubs(), ["Arsenal"]), "a Settings tick is a club tick");
