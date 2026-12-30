@@ -83,20 +83,23 @@ interface Ranges { full: number; far: number; at: number; /** How fine the coars
 const prepared = new WeakMap<any, Ranges | null>();
 /** The same, for people who keep a proper head (farBodies headCells). */
 const preparedHead = new WeakMap<any, Ranges | null>();
+/** The same, for clothes whose layers are kept apart (farBodies layers). */
+const preparedLayers = new WeakMap<any, Ranges | null>();
 /** A geometry as it came: its own vertices and index, before any coarse range was put on the end. */
 const asLoaded = new WeakMap<any, { verts: number; index: number }>();
 
 /** Give a geometry its coarse range (once per geometry, shared by every clone). `head`: which bones are the
  *  head's, and its own finer cube (the body's height / cells). */
-function prepare(T: any, g: any, cellOfHeight: number, head?: { bones: ReadonlySet<number>; cells: number }): Ranges | null {
-  const store = head ? preparedHead : prepared;
+function prepare(T: any, g: any, cellOfHeight: number, head?: { bones: ReadonlySet<number>; cells: number }, layers = false): Ranges | null {
+  layers = layers && !!g.attributes.aGarment;
+  const store = layers ? preparedLayers : head ? preparedHead : prepared;
   if (store.has(g)) return store.get(g)!;
-  const r = makeRange(T, g, cellOfHeight, head);
+  const r = makeRange(T, g, cellOfHeight, head, layers);
   store.set(g, r);
   return r;
 }
 
-function makeRange(T: any, g: any, cellOfHeight: number, head?: { bones: ReadonlySet<number>; cells: number }): Ranges | null {
+function makeRange(T: any, g: any, cellOfHeight: number, head?: { bones: ReadonlySet<number>; cells: number }, layers = false): Ranges | null {
   const whole = g.attributes.position;
   if (!whole || whole.count < 300) return null;
   const own = asLoaded.get(g) ?? { verts: whole.count, index: g.index ? g.index.count : whole.count };
@@ -114,9 +117,11 @@ function makeRange(T: any, g: any, cellOfHeight: number, head?: { bones: Readonl
   // picture) smeared: green and dark blotches on far shirts (28 Nov). Island seams still never merge (uv key).
   const orig: number[] = [];
   const cell = h / cellOfHeight;
-  const bone = mainBone(g);
+  const main = mainBone(g), worn = layers ? g.attributes.aGarment : null;
+  // (a shirt and the jacket over it never share a corner: they did, and white shirt came out through the jacket's shoulders, 30 Dec)
+  const bone = worn ? (i: number) => (main?.(i) ?? 0) + 1000 * (1 + worn.getX(i)) : main;
   const fine = h / (head?.cells ?? cellOfHeight);
-  const cellAt = head && bone ? (i: number) => (head.bones.has(bone(i)) ? fine : cell) : undefined;
+  const cellAt = head && bone ? (i: number) => (head.bones.has(main!(i)) ? fine : cell) : undefined;
   // no texture key any more (each corner keeps its own texture point); the bone key keeps limbs apart
   const far = clusterTriangles(pos, idx, cell, bone, undefined, 20, orig, cellAt);
   if (far.length > fullCount * 0.7) return null; // not worth a second range
@@ -137,13 +142,13 @@ function makeRange(T: any, g: any, cellOfHeight: number, head?: { bones: Readonl
     out.name = a.name;
     return out;
   };
-  for (const k of names) g.setAttribute(k, grow(g.attributes[k], k.startsWith("uv")));
+  for (const k of names) g.setAttribute(k, grow(g.attributes[k], k.startsWith("uv") || (!!worn && /^a(Rest|Band|Lip)$/.test(k))));
   // every corner in one little cube stands at the cube's MEAN point, whichever bone it hangs off: two stand-ins in
   // one cube (a shoulder's arm side and its chest side) meet exactly, so the coarse body has no cracks (the cracks
   // showed the grass and the inside of the body through the shirt: "green and dark blotches", 28 Nov)
   {
     const sum = new Map<string, [number, number, number, number]>();
-    const key = (i: number) => { const c = cellAt?.(i) ?? cell; return `${Math.floor(pos.getX(i) / c)},${Math.floor(pos.getY(i) / c)},${Math.floor(pos.getZ(i) / c)}${c !== cell ? "f" : ""}`; };
+    const key = (i: number) => { const c = cellAt?.(i) ?? cell; return `${Math.floor(pos.getX(i) / c)},${Math.floor(pos.getY(i) / c)},${Math.floor(pos.getZ(i) / c)}${c !== cell ? "f" : ""}${worn ? `,${worn.getX(i)}` : ""}`; };
     for (let i = 0; i < pos.count; i++) { const k = key(i); const e = sum.get(k) ?? [0, 0, 0, 0]; e[0] += pos.getX(i); e[1] += pos.getY(i); e[2] += pos.getZ(i); e[3]++; sum.set(k, e); }
     const P = g.attributes.position;
     for (let j = 0; j < m; j++) { const e = sum.get(key(far[j]))!; P.setXYZ(n0 + j, e[0] / e[3], e[1] / e[3], e[2] / e[3]); }
@@ -196,15 +201,16 @@ export function smallBodies(T: any, root: any, o: { under: number; cellOfHeight:
  * beyond which a person draws the coarse range. `cellOfHeight`: the cube is the mesh's height / this.
  * `headCells`: the head has its own finer cube (the mesh's height / this), so a far man still has a face
  * (a football crowd a camera comes close to: +1,000 triangles a man instead of +13,000).
+ * `layers`: each garment is made coarse by itself, so a shirt stays inside its jacket (a crowd's front rows).
  */
-export function farBodies(T: any, roots: { root: any; where: () => [number, number] }[], o: { far: number; cellOfHeight?: number; headCells?: number }): FarBodies {
+export function farBodies(T: any, roots: { root: any; where: () => [number, number] }[], o: { far: number; cellOfHeight?: number; headCells?: number; layers?: boolean }): FarBodies {
   const people = roots.map((r) => ({ ...r, isFar: false, meshes: [] as { m: any; r: Ranges }[] }));
   let full = 0, farT = 0, meshes = 0;
   if (!farBodiesOff()) for (const p of people) {
     p.root.traverse((m: any) => {
       if (!m.isMesh || !m.geometry?.attributes?.position) return;
       const bones = o.headCells ? headBones(m) : null;
-      const r = prepare(T, m.geometry, o.cellOfHeight ?? 46, bones?.size ? { bones, cells: o.headCells! } : undefined);
+      const r = prepare(T, m.geometry, o.cellOfHeight ?? 46, bones?.size ? { bones, cells: o.headCells! } : undefined, o.layers);
       if (!r) return;
       p.meshes.push({ m, r });
       meshes++; full += r.full / 3; farT += r.far / 3;
