@@ -10,7 +10,7 @@ Proposed to Harry, waiting for a pick. The exact words are in the hub on long 00
 |---|---|---|
 | 1, the pick | Is Bellingham A Diver, Or Just That Good? | `1_who-me.png` |
 | 2 | Why Is Bellingham Always On The Floor? | `2_red-card.png` |
-| 3 | Why Does Bellingham Keep Falling Over? (It's Not Cheating) | `3_again.png` |
+| 3 | Why Does Bellingham Keep Falling Over? | `3_again.png` |
 
 Why: YouTube suggests "bellingham dive", "dive or not", "dive red card", "dive alaves" (30 Dec). It suggests nothing for "always on the floor". "Bellingham cheating" brings up his private life, so never in the main title or tags.
 
