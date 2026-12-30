@@ -652,6 +652,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [drillsFromDrive, setDrillsFromDrive] = useState(false);
   /** Your 3D house was opened from the garden's door (its Back and front door lead back there). */
   const [homeFromGarden, setHomeFromGarden] = useState(false);
+  // the phone was taken out in the garden: putting it away puts you back there (U10), until you go somewhere else
+  const [phoneFromGarden, setPhoneFromGarden] = useState(false);
+  useEffect(() => { if (["dashboard", "skills", "garden", "home-3d", "pre-match"].includes(phase)) setPhoneFromGarden(false); }, [phase]);
   // the gym opened from your house (its home gym of that level, gym/homeGym.ts); null = the club gym from Training
   const [gymHome, setGymHome] = useState<import("@/lib/star/home3d/homes").HomeTier | null>(null);
   // forgotten the moment you go anywhere else (the phone's HOME, the bar, a match; 3D places audit P4)
@@ -5410,7 +5413,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (phase === "gym-3d") {
-    // The 3D gym from the Training page (testing, 28 Nov 2026): its own numbers saved, no career effect.
+    // The 3D gym from the Training page its small slow gains are lib/star/gym/effect.ts.
     const backToTraining = () => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); };
     // from the house: its home gym (gym/homeGym.ts), back to the house; the minutes on the career clock
     if (career && gymHome) return <Gym3D career={career} home={gymHome} backLabel={gymBack("home").label} onBack={() => setPhase("home-3d")} onCareer={(c) => setCareer(c)} onTime={(mins) => setCareer((c) => (c ? passTime(c, mins) : c))} />;
@@ -5621,7 +5624,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         ? <PointerTour forced={!!career.unlocks.story} key="phone-relations" steps={[{ target: "phone-relations", text: HELP_TOURS.relations[0].text }]} onDone={() => setCareer(c => (c ? markSeen(c, "help-relations") : c))} />
         : undefined}
       hallChase={hallChaseLine(career, hallRecords)?.text ?? null}
-      onClose={() => handleNavigate("home")}
+      onClose={() => (phoneFromGarden ? setPhase("garden") : handleNavigate("home"))}
       installed={career.unlocks ? (id) => appInstalled(career, id) : undefined}
       onInstall={(id) => setCareer(c => (c ? installApp(c, id) : c))}
       isNew={(id) => appIsNew(career, id)}
@@ -5653,7 +5656,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
         onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setDriveFromGarden(true); setPhase("drive-3d"); } else setPhase("training-3d"); }}
         onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setWalkClip(transitionsOn() ? "front-door" : null); setPhase("home-3d"); } : undefined}
-        onPhone={phoneFrom3d && (() => { setGardenArrive("gate"); setHomeFromGarden(true); phoneFrom3d(); })}
+        onPhone={phoneFrom3d && (() => { if (isOpen(career, "phone") && !phoneBroken) { setGardenArrive("gate"); setPhoneFromGarden(true); } phoneFrom3d(); })}
         {...clockLink}
         // garden levels (only while their setting is on): a ride's horse energy, laps and best times
         onRide={(r) => setCareer((c) => (c ? applyRide(c, r) : c))}
@@ -5688,7 +5691,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           ...clockLink,
         }}
         onHome={() => handleNavigate("home")}
-        onPutAway={() => setPhase("home-3d")}
+        outside={phoneFromGarden}
+        onPutAway={() => setPhase(phoneFromGarden ? "garden" : "home-3d")}
         onPhone={phoneFrom3d}
         notice={lockNote ?? sponsorNote}
       />

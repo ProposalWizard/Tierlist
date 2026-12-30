@@ -7,8 +7,8 @@
  * Back to the garden, the eye button, and a small card at each door:
  *
  *   KNOWITBALL   → the 3D shop (its own front doors bring you back out here)
- *   KIB MOTORS   → the shop's Cars aisle
- *   THE DRIP     → the shop's Drip aisle
+ *   KIB MOTORS   → the menu shop at Cars (the button says so, U18)
+ *   THE DRIP     → the menu shop at Drip (the button says so, U18)
  *   BARBER       → the barber's shop (components/star/Barber3D.tsx): the chair, a style, a cut
  *
  * Walking through an open door goes in (as the garden's doors do); the card's button does the same.
@@ -39,8 +39,8 @@ const BG = "#0d1420";
 /** The card at each door: an icon and what the button says. */
 export const DOOR_CARD: Record<StreetDoor, { icon: string; label: string }> = {
   shop: { icon: "🛍️", label: "Shop" },
-  cars: { icon: "🚗", label: "Cars" },
-  drip: { icon: "🧥", label: "Drip" },
+  cars: { icon: "🚗", label: "Car shop menu" },
+  drip: { icon: "🧥", label: "Drip shop menu" },
   barber: { icon: "💈", label: "Barber" },
 };
 
