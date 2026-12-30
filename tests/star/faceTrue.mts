@@ -16,6 +16,8 @@ import { TOON_FACE_FILE_LANDMARKS } from "../../lib/star/style3d/toon/faceFileLa
 import { TOON_ALL_HEADS, TOON_SHAPE_HEADS, type ToonHead } from "../../lib/star/style3d/toon/bodies";
 import { personLook } from "../../lib/star/people/presets";
 import { womanLook } from "../../lib/star/people/women";
+import { WOMAN_WHO } from "../../lib/star/people/womenWho";
+import type { NewWomanBody } from "../../lib/star/people/women";
 import { registerWomenFaces } from "../../lib/star/people/women3d";
 import { CAST_IDS, castMember } from "../../lib/star/storyMode/cast";
 import { wearMould } from "../../lib/star/style3d/toon/mould";
@@ -128,7 +130,7 @@ for (const l of looks) {
   if (STRAP_HEADS.includes(l.head)) { const b = coveredBeard(l.head, l.faceId, l.faceId.young); ok(b.beardCheek >= 0.7 && b.beardChin >= 0.7 && (b.beardLen > 0.1 || b.beardDensity >= 0.4), `${l.id} (${l.head}): nothing over the strap painted on his jaw`); }
   if (["h1", "h2", "h5"].includes(l.head) && l.kit) ok(l.age <= 31, `${l.id}: a boy's face (${l.head}) at ${l.age}`);
 }
-for (let i = 0; i < 200; i++) { const l = womanLook(`w-${i}`, "partner", {}); ok(l.woman === "w1", `woman ${i}: ${l.woman} at ${l.age}`); }
+for (let i = 0; i < 200; i++) { const l = womanLook(`w-${i}`, "partner", {}); const who = WOMAN_WHO[l.woman as NewWomanBody]; ok(who ? who.stages.includes(l.age < 20 ? 0 : l.age < 58 ? 1 : 2) : l.woman === "w1", `woman ${i}: ${l.woman} at ${l.age}`); }
 
 const say = (m: Partial<Face>) => Object.entries(m).map(([k, v]) => `${k} ${((v as number) * 100).toFixed(1)}%`).join(", ");
 console.log(`  at rest, the most any of ${faces} faces is off his own face: ${say(most)}\n  the most his own face is off the head file's: ${say(mostOwn)}\n  in ${Object.keys(TOON_EXPRESSIONS).length} expressions: ${say(mostMove)}`);

@@ -6,6 +6,7 @@
  */
 import type { ActorLook, CastMember, Role } from "../cutscene/types";
 import { presetLook, type PeoplePreset, type PersonLookResult } from "../people/presets";
+import { allowedOwnHair } from "../people/allowedLooks";
 import { WOMAN_HAIR_INFO, womanLook, type WomanHair, type WomanLookOptions, type WomanRole } from "../people/women";
 import type { FaceName } from "../life/talkFeel";
 import type { FaceId } from "../style3d/toon/faceId";
@@ -27,6 +28,8 @@ export type ClubId = keyof typeof CLUB;
 
 export interface Wear { cloth: ClothKind; colours?: ClothColours; kit?: { club: ClubId; number?: number }; on?: Extra[] }
 interface Man { man: Partial<PeoplePreset> & Pick<PeoplePreset, "heritage" | "texture" | "head" | "build" | "skin" | "hair" | "age">; face?: Partial<Omit<FaceId, "shape">> & { shape?: Partial<FaceId["shape"]> } }
+/** Mum and Cass keep the face they have had from the start, not a new woman's (30 Dec 2026, until Harry picks). */
+const OLD_FACE = ["w1"] as const;
 interface Woman { woman: WomanRole; opts: WomanLookOptions; hair: WomanHair; colour: string; face?: Man["face"] }
 type Who = (Man | Woman) & { role: Role; wear: (s: WearScene) => Wear };
 /** What the clothes depend on. */
@@ -77,11 +80,11 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ ...suit("#2b3341", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#2b3341", shirt: "#7d8794", long: 0.45 }] }),
   },
   mum: {
-    role: "family", woman: "mum", opts: { age: 46, heritage: "white", outfit: "tabard" }, hair: "manBun", colour: "#2b1b12",
+    role: "family", woman: "mum", opts: { age: 46, heritage: "white", outfit: "tabard", only: OLD_FACE }, hair: "manBun", colour: "#2b1b12",
     wear: () => ({ cloth: "tee", colours: { top: "#1b1c20", trousers: "#1b1c20", shoes: "#e9e7e1" } }),
   },
   cass: {
-    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
+    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie", only: OLD_FACE }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
     wear: () => ({ cloth: "hoodie", colours: { top: "#4f5c3c", trousers: "#22314f", shoes: "#2a2c31" }, on: [{ kind: "coat", color: "#4f5c3c", hood: true, zipped: true, trim: "#c2a57a", long: 0.2 }, { kind: "lanyard", color: "#3f7fb0" }] }),
   },
   len: {
@@ -167,7 +170,8 @@ function personOf(id: string): PersonLookResult {
   let L: PersonLookResult;
   if ("woman" in p) {
     const W = womanLook(`story-${id}`, p.woman, p.opts);
-    L = { ...W, womanHair: p.hair, hairStyle: WOMAN_HAIR_INFO[p.hair].word, hairColour: p.colour, faceId: mended({ ...W.faceId, brow: p.colour }, p.face), dress: { ...W.dress, hair: p.colour } } as PersonLookResult;
+    const hair = allowedOwnHair(W.woman, p.hair);   // (a new woman's hair is part of her head: her own)
+    L = { ...W, womanHair: hair, hairStyle: WOMAN_HAIR_INFO[hair].word, hairColour: p.colour, faceId: mended({ ...W.faceId, brow: p.colour }, p.face), dress: { ...W.dress, hair: p.colour } } as PersonLookResult;
   } else {
     const full: PeoplePreset = { id: `story-${id}`, name: id, outfit: "casual", roles: ["staff"], grey: 0, cut: "as", coat: "navy", shirt: "white", tie: "open", ...p.man };
     const M = presetLook(full, `story-${id}`, "staff", { exact: true });

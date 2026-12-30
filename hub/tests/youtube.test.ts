@@ -347,6 +347,12 @@ describe("the numbers", () => {
     for (const p of posts()) { const whole = new Date(p.at - 8 * HOUR).toISOString().slice(0, 10) >= since; if (whole && sheets.some((x) => x.publishedId === p.id)) { expect(p.impressions).toBeGreaterThan(300); expect(p.clickRate).toBeGreaterThan(0.01); expect(p.clickRate).toBeLessThan(0.1); } else expect(p.impressions).toBeNull(); }
     expect(posts().some((p) => p.impressions != null)).toBe(true); expect(account().syncNote).toBe(null);
   });
+  it("the title of a video that is out changes on YouTube only for a yes, and goes back", async () => {
+    await begin(); await s.to(s.w.clock.now + 5 * MIN, true); const p = posts().find((x) => x.externalId === "oldvideo003")!, was = s.google.videos.oldvideo003.snippet.title as string, tags = s.google.videos.oldvideo003.snippet.tags;
+    expect(() => s.w.as({ ...harry, canApprove: false }, "published.change", { id: p.id, title: "No" })).toThrow();
+    s.w.as(harry, "published.change", { id: p.id, title: "ChatGPT v Claude (INSANE MATCH)" }); await s.to(s.w.clock.now + MIN, true); expect(s.google.videos.oldvideo003.snippet).toMatchObject({ title: "ChatGPT v Claude (INSANE MATCH)", tags }); expect(posts().find((x) => x.id === p.id)!.title).toBe("ChatGPT v Claude (INSANE MATCH)");
+    s.w.as(harry, "published.change", { id: p.id, undo: 1 }); await s.to(s.w.clock.now + MIN, true); expect(s.google.videos.oldvideo003.snippet.title).toBe(was); expect(said).toEqual([]);
+  });
   it("statistics that aren't turned on: the views still come in, and the account says what to do", async () => {
     await begin(); s.how.google = { off: ["youtubeanalytics"] }; await s.to(s.w.clock.now + 5 * MIN, true); expect(posts().length).toBe(6); expect(account()).toMatchObject({ state: "ok", syncNote: expect.stringMatching(/"YouTube Analytics API" turned on\. Turn it on in Google Cloud/) }); await s.to(s.w.clock.now + 6 * HOUR + MIN, true); expect(account().syncNote).toMatch(/Analytics/);
     s.how.google = {}; await s.to(s.w.clock.now + DAY, true); expect(account().syncNote).toBe(null); expect(posts()[5]!.minutes).toBeGreaterThan(0);
