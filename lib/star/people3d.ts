@@ -756,7 +756,7 @@ export function makePerson3d(
     const mask = mat.aoMap as THREE.Texture;
     mat.aoMap = null;
     Object.assign(u, toonUniforms(T, mask, meta.kit, meta.joints.neck?.[1] ?? 1.5));
-    u.uNeckY.value.set(collarLine(String(meta.file ?? "")) ?? 0, collarBack(String(meta.file ?? "")));
+    (u as unknown as { uNeckY: { value: THREE.Vector2 } }).uNeckY.value.set(collarLine(String(meta.file ?? "")) ?? 0, collarBack(String(meta.file ?? "")));
     // the lettering placed from this head's own shoulders and collar (the old body's spot sat at the waist)
     const tk = meta.kit as PersonMeta["kit"] & { collarY?: number };
     const lay = toonShirtLayout({ shoulderY: meta.joints.LeftArm?.[1] ?? 1.4, collarY: tk.collarY ?? (meta.joints.neck?.[1] ?? 1.5) - 0.03 });
