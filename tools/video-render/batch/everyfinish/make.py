@@ -16,9 +16,13 @@ im=Image.open(src).convert('RGBA')
 s=256;plate=Image.new('RGBA',(s,s),(0,0,0,0));ImageDraw.Draw(plate).ellipse((0,0,s-1,s-1),fill=(255,255,255,255))
 c=im.resize((int(s*.86),int(s*.86)),Image.LANCZOS);plate.alpha_composite(c,((s-c.width)//2,(s-c.height)//2));plate.save(W+'/crest.png')
 a=np.array(im.resize((1500,1500),Image.LANCZOS));a[...,:3]=255
-# round / filled badges (more than 55% of the square opaque) would show as a plain white disc: let the badge's light parts drop out so its dark parts draw the mark
-if (a[...,3]>200).mean()>.55:
-    lum=np.array(im.resize((1500,1500),Image.LANCZOS).convert('RGB')).astype(float).mean(2)/255;a[...,3]=(a[...,3]*(1-lum)**.7).astype('uint8')
+# every badge keeps its inner detail (light parts drop out, dark parts draw the mark), Mikey 30 Dec 2026: a flat shape is wrong.
+# Only a badge that is already readable as one plain colour (Liverpool, Tottenham, Forest, Juventus, Schalke) sets "flatMark": true in its config
+# "markFrom": "r" / "g" / "b" draws the mark from one colour of the badge when its parts are equally light (Aston Villa's yellow lion on pale blue: "b")
+if not C.get('flatMark'):
+    px=np.array(im.resize((1500,1500),Image.LANCZOS).convert('RGB')).astype(float)/255;lum=px[...,'rgb'.index(C['markFrom'])] if C.get('markFrom') else px.mean(2);solid=a[...,3]>200
+    if solid.mean()<=.55:lo,hi=np.percentile(lum[solid],[3,97]);lum=np.clip((lum-lo)/max(.25,hi-lo),0,1)   # smaller badges: full contrast
+    a[...,3]=(a[...,3]*(1-lum)**.7).astype('uint8')
 Image.fromarray(a).save(W+'/crest_big.png')
 # ---- timing (perfected on Liverpool, Mikey 15 Dec 2026): bar starts 0.1 s in, 2.0975 s per row, ends 2 s after the winner row
 rows=[dict(y=y,p=p) if isinstance(p,int) else dict(y=y,p=p[1],div=p[0]) for y,p in sorted(POS.items())]
@@ -54,4 +58,8 @@ for i,r in enumerate(rows):
 for f in(392,523,659,784):add(D['t0']+len(rows)*D['per']+.1,tone(f,2.6,.14,1.2))
 y=y/np.max(np.abs(y))*.8;w=wave.open(W+'/a.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close()
 os.makedirs(REPO+'/.recordings/everyfinish',exist_ok=True);out=f'{REPO}/.recordings/everyfinish/{slug}.mp4'
-subprocess.run(f'cd {T} && HTML=rows_finish.html node render2.mjs {W}/data.json {W}/v.mp4 && ffmpeg -v error -y -i {W}/v.mp4 -i {W}/a.wav -c:v copy -c:a aac -b:a 160k -shortest {out}',shell=True,check=True);print(out)
+n=int(np.ceil(dur*30));P=3;ps=[subprocess.Popen(['node','render2.mjs',W+'/data.json',f'{W}/v{k}.mp4'],cwd=T,env=dict(os.environ,HTML='rows_finish.html',FROM=str(n*k//P),TO=str(n*(k+1)//P))) for k in range(P)]   # three parts at once
+assert not any([p.wait() for p in ps]);open(W+'/parts.txt','w').write(''.join(f"file '{W}/v{k}.mp4'\n" for k in range(P)))
+subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-f','concat','-safe','0','-i',W+'/parts.txt','-i',W+'/a.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True)
+for k in range(P):os.remove(f'{W}/v{k}.mp4')
+print(out)

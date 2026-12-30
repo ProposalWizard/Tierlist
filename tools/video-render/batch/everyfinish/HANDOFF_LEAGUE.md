@@ -44,7 +44,7 @@ Liverpool through this generator was checked against the perfected video: every 
 
 ## Known limits (honest)
 - The colour change is a hue turn of the red design. Seen for Chelsea (blue): good. Not yet seen for green, purple, yellow or white clubs.
-- A club whose crest is round and filled (Chelsea's) gets a watermark made from the dark parts of the crest; Liverpool's is a plain silhouette. This is decided by the crest, not by hand.
+- Every crest watermark keeps its inner detail (dark parts of the crest draw it). Never a flat blank shape (Mikey, 30 Dec 2026). Five badges that already read as one colour are plain silhouettes: "flatMark": true in the config of Liverpool, Tottenham, Forest, Juventus, Schalke. Look at the crest in a still before rendering.
 - The thumbnail (batch/liverpool/thumb.py) is still Liverpool-only and red. Not part of this generator yet.
 
 ## Lower divisions, promotion and relegation (Mikey, 22 Dec 2026, checked on Burnley)
