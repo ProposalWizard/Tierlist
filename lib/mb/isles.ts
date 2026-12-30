@@ -4,62 +4,9 @@
  * round. The landmark beside each stop on the map (tools/mb/art/mapbits.py) shows the same idea.
  */
 import { turtle, avalanche } from "./moments"; import { Make, type Level } from "./make"; import { open } from "./openers";
-import { crawl, shaft } from "./worlds";
+import { crawl, shaft } from "./worlds"; import { beach, cliffs, coral, lighthouse, mill, shell, ship } from "./sands";
 
-/* ── World 3: the Sunny Isles ── */
-/** 1 — springs: over the dunes, then over the sea. */
-function beach() {
-  const m = new Make(28); open(m, "dip", "slant"); let a = 0; m.rise(8); a = m.land(8); m.foe("dozer", a + 2, a + 6, 8).row(a + 2, 11, "o%o"); m.rise(3); a = m.land(14); m.put(a + 6, 3, "S").row(a + 5, 9, "d").row(a + 7, 10, "d").row(a + 9, 11, "===").row(a + 9, 12, "ddd").seed(a + 10, 14).foe("chick", a + 9, a + 13, 3);
-  m.gap(4); a = m.land(5, 3); m.put(a + 3, 3, "S"); m.gap(9); m.arc(a + 5, 9, 9, 1); a = m.land(9, 6); m.lamp(a + 3).foe("burr", a + 5, a + 8, 6);
-  a = m.gap(27); m.row(a + 3, 3, "===").put(a + 4, 4, "S").arc(a + 5, 11, 5, 1).row(a + 10, 5, "===").put(a + 11, 6, "S").row(a + 10, 14, "===").seed(a + 11, 16).arc(a + 12, 13, 5, 1).row(a + 17, 6, "===").put(a + 18, 7, "S").arc(a + 19, 14, 5, 1).foe("moth", a + 13, a + 17, 9); a = m.land(6, 6); m.rise(10); a = m.land(8); m.row(a + 2, 13, "%F%").foe("chick", a + 3, a + 7, 10); m.rise(4); a = m.land(10); m.foe("dozer", a + 2, a + 7, 4).lamp(a + 8);
-  // Seed 3: slam the crates; a spring waits below to throw you back out.
-  a = m.land(13, 9); m.box(a + 2, 4, 9, 4, " ").row(a + 3, 8, "xx").seed(a + 9, 4).put(a + 5, 4, "S").row(a + 5, 8, "xx").foe("dozer", a + 8, a + 11, 9); m.gap(6); a = m.land(4, 6); m.put(a + 1, 6, "S"); m.gap(6); a = m.land(7, 14); m.foe("chick", a + 2, a + 5, 14).row(a + 2, 17, "ooo"); m.rise(8); m.land(4); m.gap(5); a = m.land(26, 5); m.foe("dozer", a + 2, a + 6, 5).put(a + 9, 5, "S").row(a + 11, 12, "==").bell(a + 15); return m.done(32, "Golden Beach", "sands");
-}
-/** 3 — the reef: a maze of blue rock under the water. */
-function coral() {
-  const m = new Make(30); open(m, "posts", "row", { h: 10, roof: 21 }); let a = 0; a = m.pool(30, 1, 10); m.roof(a, a + 30, 18).box(a + 6, 5, 3, 13).box(a + 13, 1, 3, 6).box(a + 20, 5, 3, 13).row(a + 2, 3, "ddd").row(a + 9, 6, "ddd").row(a + 16, 9, "ddd").row(a + 23, 4, "ddd").foe("jelly", a + 11, a + 11, 2.6, { amp: 3 }).foe("fin", a + 17, a + 19, 4).seed(a + 14, 8).foe("jelly", a + 26, a + 26, 2, { amp: 3 });
-  a = m.land(9, 10); m.roof(a, a + 9, 19).lamp(a + 3).row(a + 6, 13, "F"); a = m.pool(40, 1, 10); m.roof(a, a + 40, 19).box(a + 5, 4, 14, 2).box(a + 5, 6, 2, 13).box(a + 17, 6, 2, 2).box(a + 23, 1, 2, 6).box(a + 30, 4, 2, 15).box(a + 25, 5, 3, 2).jet("lift", a + 21, 1, 2, 9, 4, 0.6).foe("fin", a + 7, a + 17, 2).foe("jelly", a + 12, a + 12, 7, { amp: 1.4 }).seed(a + 8, 7).row(a + 10, 7, "ddd").row(a + 26, 2, "ddd").foe("fin", a + 25, a + 29, 3).foe("jelly", a + 35, a + 35, 2, { amp: 3.5 }).row(a + 33, 5, "d d");
-  a = m.land(10, 10); m.roof(a, a + 10, 20).lamp(a + 3).foe("toad", a + 8, a + 8, 10); // Seed 3: down the deep well, past the fish.
-  a = m.pool(24, 1, 10); m.roof(a, a + 24, 24).box(a + 4, 7, 16, 3).box(a + 9, 3, 2, 4).box(a + 14, 1, 2, 4).row(a + 6, 10, "^^").row(a + 13, 10, "^^").foe("fin", a + 5, a + 13, 2).seed(a + 12, 5).jet("lift", a + 21, 1, 2, 12, 4, 0.6).row(a + 8, 13, "d d d"); a = m.land(8, 14); m.roof(a, a + 8, 24).foe("burr", a + 2, a + 6, 14); a = m.pool(12, 4, 14); m.roof(a, a + 12, 26).foe("jelly", a + 3, a + 3, 5, { amp: 3 }).jet("lift", a + 8, 4, 2, 18, 4, 0.55); a = m.land(18, 14); m.roof(a, a + 18, 28).bell(a + 4); m.extra = { air: "cave" }; return m.done(34, "Coral Cave", "reef");
-}
-/** 4 — the cliffs: the wind carries you up, across and nearly away. */
-function cliffs() {
-  const m = new Make(38); open(m, "cliff", "chime"); let a = 0; a = m.land(10, 3); m.wind(a + 3, 3, 3, 9).row(a + 4, 6, "d").row(a + 4, 8, "d").row(a + 4, 10, "d"); a = m.land(9, 10); m.foe("chick", a + 3, a + 7, 10); a = m.gap(14); m.wind(a + 2, 4, 3, 12).wind(a + 8, 4, 3, 14).arc(a + 3, 14, 7, 1).row(a + 12, 19, "===").seed(a + 13, 21); a = m.land(8, 13); m.lamp(a + 2).row(a + 5, 16, "%C%"); m.rise(8); a = m.land(9); m.foe("dozer", a + 2, a + 7, 8);
-  a = m.gap(24); m.wind(a + 2, 1, 3, 13).row(a + 6, 12, "===").foe("wasp", a + 5, a + 10, 16, { amp: 3 }).wind(a + 11, 3, 3, 15).row(a + 15, 15, "===").foe("burr", a + 15, a + 17, 16).wind(a + 19, 6, 3, 15).row(a + 7, 6, "===").seed(a + 8, 7).put(a + 9, 7, "S"); a = m.land(10, 18); m.lamp(a + 3).row(a + 6, 21, "o%o").foe("chick", a + 5, a + 9, 18);
-  // Between the pillars, on nothing but wind.
-  a = m.gap(26); m.wind(a + 2, 8, 4, 14).box(a + 8, 8, 3, 14).wind(a + 11, 8, 3, 18).box(a + 15, 22, 3, 14).box(a + 16, 8, 3, 6).wind(a + 19, 10, 4, 12).foe("moth", a + 11, a + 15, 18).arc(a + 5, 24, 8, 1).row(a + 8, 28, "===").seed(a + 9, 29); a = m.land(8, 16); m.foe("dozer", a + 2, a + 6, 16); m.rise(10); a = m.land(4); m.gap(6); m.top = 10; shaft(m, 6, { pots: "o%", foe: "burr" }); m.gap(4); a = m.land(24, 10); m.wind(a + 5, 10, 3, 9).row(a + 9, 17, "cc").bell(a + 13); m.extra = { air: "high" }; return m.done(35, "Windy Cliffs", "sands");
-}
-/** 5 — the wreck: anchors that slam down, and rooms full of water. */
-function ship() {
-  const m = new Make(30); open(m, "crates", "split"); let a = 0; a = m.land(12, 3); m.stamp(a + 5, 3, 1, 5, 3.6, 7).row(a + 1, 3, "dd").row(a + 9, 3, "dd"); m.hill(6); a = m.land(26, 6); m.stamp(a + 3, 6, 3, 7, 3.6, 7).row(a + 7, 6, "ddd").row(a + 14, 6, "ddd").row(a + 6, 14, "====").seed(a + 7, 15).foe("chick", a + 21, a + 25, 6); a = m.land(7, 6); m.lamp(a + 2).row(a + 4, 9, "F");
-  // Down through a hole in the deck, and out the other side.
-  a = m.pool(28, -0 + 1, 6); m.box(a + 6, 4, 16, 6).box(a + 12, 2, 2, 2).foe("fin", a + 7, a + 18, 1.6).foe("jelly", a + 24, a + 24, 2, { amp: 2 }).row(a + 8, 2, "ddd").row(a + 16, 2, "ddd").row(a + 9, 10, "%o%").stamp(a + 14, 10, 1, 5, 3.4, 7).seed(a + 14, 4 - 3); a = m.land(9, 7); m.lamp(a + 3).foe("burr", a + 5, a + 8, 7);
-  a = m.gap(24); m.row(a + 1, 7, "=====").stamp(a + 2, 8, 1, 5, 3, 6).row(a + 9, 9, "=====").stamp(a + 10, 10, 1, 5, 3, 6).row(a + 17, 11, "=====").stamp(a + 18, 12, 1, 5, 3, 6).row(a + 14, 18, "===").seed(a + 15, 19).arc(a + 6, 12, 3, 0); m.foe("moth", a + 7, a + 15, 14); a = m.land(8, 11); m.foe("dozer", a + 2, a + 6, 11); m.rise(5); m.land(3); crawl(m, 10, { pots: "BoF", foe: "burr" }); a = m.land(30, 5); m.stamp(a + 3, 5, 2, 5, 3.4, 6).row(a + 13, 8, "==").row(a + 16, 11, "==").bell(a + 20); m.extra = { air: "open" }; return m.done(36, "The Sunken Ship", "sands");
-}
-/** 6 — the water mill: up and over its great wheels. */
-function mill() {
-  const m = new Make(36); open(m, "pillar", "double", { h: 4 }); let a = 0; a = m.gap(15); m.wheel(a + 7, 6, 4, 4, 3, 15).arc(a + 5, 12, 6, 1); a = m.land(9, 6); m.foe("chick", a + 2, a + 7, 6).row(a + 3, 9, "%o%"); a = m.gap(16); m.wheel(a + 8, 8, 5.4, 6, 3, 18).row(a + 7, 17, "===").seed(a + 8, 18); a = m.land(8, 10); m.lamp(a + 2).row(a + 5, 13, "K");
-  // The mill race: swim under the first, ride the second.
-  a = m.pool(22, 3, 10); m.wheel(a + 11, 10, 5, 4, 3, 16).foe("fin", a + 3, a + 18, 5).row(a + 6, 4, "ddd").row(a + 14, 4, "ddd").seed(a + 11, 3.4).foe("jelly", a + 17, a + 17, 4, { amp: 2 }); a = m.land(7, 10); m.foe("toad", a + 5, a + 5, 10); shaft(m, 7, { pots: "oo", foe: "chick" });
-  a = m.gap(28); m.wheel(a + 6, 17, 4.4, 4, 3, 13).wheel(a + 15, 20, 4.4, 4, 3, -13).wheel(a + 23, 17, 4, 4, 2, 11).row(a + 14, 27, "===").seed(a + 15, 28).foe("moth", a + 9, a + 19, 27).arc(a + 8, 24, 6, 1); a = m.land(9, 16); m.lamp(a + 3).foe("burr", a + 5, a + 8, 16); m.rise(10); a = m.land(6); m.foe("dozer", a + 1, a + 5, 10); m.gap(5); a = m.land(28, 8); m.wheel(a + 9, 13, 3.6, 4, 2, 11).bell(a + 16); return m.done(37, "The Water Mill", "sands");
-}
-/** 7 — the storm at the lighthouse: barrels, swinging cargo and wind. */
-function lighthouse() {
-  const m = new Make(40); open(m, "spring", "single"); let a = 0; let b = m.rise(8); a = m.land(8); m.spud(b + 1, a + 4, -1, 1, 5).lamp(a + 6); a = m.gap(12); m.row(a + 2, 8, "===").swing(a + 5, 17, 7, 3).row(a + 7, 9, "===").arc(a + 3, 12, 6, 1); a = m.land(6, 10); b = m.rise(4); a = m.land(9); m.spud(b, a + 6, 1, 2, 6).row(a + 3, 7, "%o%").foe("chick", a + 4, a + 7, 4);
-  a = m.gap(16); m.wind(a + 2, 1, 3, 11).row(a + 6, 9, "===").swing(a + 8, 19, 7.4, 3).wind(a + 11, 1, 3, 13).row(a + 1, 14, "===").seed(a + 2, 15); a = m.land(7, 10); m.lamp(a + 2).row(a + 4, 13, "F"); b = m.rise(16); a = m.land(8); m.spud(b + 1, a + 5, -1, 3, 6).row(b + 6, 17, "===").row(b + 1, 14, "===").put(b + 1, 15, "d");
-  // Up the outside of the lighthouse.
-  a = m.land(20, 16); m.box(a + 7, 16, 6, 14).row(a + 2, 19, "===").row(a + 4, 22, "===").row(a, 25, "===").wind(a + 4, 25, 2, 6).seed(a + 1, 27).swing(a + 3, 36, 6, 3).foe("moth", a + 8, a + 14, 33).row(a + 14, 26, "cc").row(a + 17, 23, "cc").foe("dozer", a + 14, a + 18, 16); a = m.gap(8); m.swing(a + 4, 27, 7.4, 2.8).row(a + 3, 17, "=="); a = m.land(8, 16); m.lamp(a + 3); b = m.rise(9); a = m.land(8); m.spud(b, a + 5, 1, 2, 6.5);
-  m.gap(4); m.land(4, 9); a = m.gap(10); m.row(a + 1, 10, "ccc").row(a + 6, 11, "ccc").foe("moth", a + 2, a + 8, 15); a = m.land(26, 8); m.box(a + 3, 5, 6, 2, " ").seed(a + 4, 5).row(a + 7, 7, "xx").wind(a + 11, 8, 3, 9).row(a + 15, 15, "=").bell(a + 19); m.extra = { storm: true, air: "storm" }; return m.done(38, "Storm Lighthouse", "sands");
-}
-/** 8 — the Shell Castle: every trick of the islands, then Old Gulp. */
-function shell() {
-  const m = new Make(40); open(m, "tunnel", "heap", { roof: 18 }); let a = 0; a = m.gap(14); m.roof(a, a + 14, 18).row(a + 2, 3, "==").put(a + 2, 4, "S").row(a + 8, 5, "==").put(a + 8, 6, "S").arc(a + 4, 12, 3, 1); a = m.land(9, 8); m.roof(a, a + 9, 18).foe("burr", a + 3, a + 7, 8); a = m.pool(24, 1, 8); m.roof(a, a + 24, 18).box(a + 5, 4, 4, 14).box(a + 13, 1, 4, 5).foe("jelly", a + 11, a + 11, 2, { amp: 2.5 }).foe("fin", a + 17, a + 22, 3).row(a + 6, 2, "ddd").seed(a + 14, 6); a = m.land(8, 8); m.roof(a, a + 8, 18).lamp(a + 3).row(a + 5, 11, "F");
-  // The tower fills with water: climb.
-  a = m.land(20, 4); m.roof(a, a + 20, 36).box(a + 18, 4, 2, 18).row(a + 2, 7, "=====").row(a + 9, 10, "=====").row(a + 3, 13, "=====").row(a + 9, 16, "=====").row(a + 2, 19, "=====").row(a + 11, 21, "=======").put(a + 13, 22, "S").row(a + 6, 29, "====").seed(a + 7, 30).foe("moth", a + 4, a + 14, 24).tide(a, 4, 18, 16, 19, { x: a + 4, y: 7, w: 14, h: 5 }); a = m.land(9, 22); m.roof(a, a + 9, 34).lamp(a + 4);
-  a = m.gap(24); m.roof(a, a + 24, 36).wind(a + 2, 12, 3, 13).row(a + 6, 23, "===").wheel(a + 14, 21, 4.4, 4, 3, 13).row(a + 13, 29, "===").seed(a + 14, 30).stamp(a + 20, 21, 1, 5, 3.2, 7).row(a + 19, 20, "====="); a = m.land(9, 18); m.roof(a, a + 9, 30).lamp(a + 3).row(a + 6, 21, "%W%"); a = m.land(2, 18); m.roof(a, a + 2, 24).box(a, 18, 2, 6, "E");
-  a = m.land(8, 12); m.pool(14, 6, 12); m.land(8, 12); m.roof(a, a + 30, 28).row(a + 10, 14, "===").row(a + 17, 14, "==="); m.boss = { shut: true, a, b: a + 30, y: 12, hops: false, kind: "carp", hp: 5, name: "Old Gulp" }; const g = m.land(2, 12); m.roof(g, g + 2, 26).box(g, 12, 2, 14, "G"); a = m.land(26, 12); m.roof(a, a + 26, 32).put(a + 6, 12, "S").row(a + 8, 19, "==").bell(a + 12); m.extra = { air: "cave" }; return m.done(39, "Shell Castle", "reef");
-}
-
+/* ── World 3: the Sunny Isles ── (sands.ts, and its turtle in moments.ts) */
 /* ── World 4: the Snow Peaks ── */
 /** 1 — long slides, with snowballs rolling down them. */
 function snowfall() {

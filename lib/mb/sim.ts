@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Now } from "./thumbs"; import type { Chase, Gust, Hot, Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { fell, settle, BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
+import type { Now } from "./thumbs"; import type { Chase, Gust, Hot, Level, Foe, Jet, Lift, Roller, Stamp, Swing, Wind } from "./make"; import { fell, settle, BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit): tall with a power; a suit picked up when small takes you straight there (Mikey, 28 Dec 2026). Each hit takes you down one stage.
@@ -86,7 +86,7 @@ export const jetSoon = (j: Jet, t: number) => j.pull !== undefined ? t - (j.t0 ?
 export const SEA = [0.46, 0.63, 0.8] as const, seaOf = (h: Hot, t: number) => (h.sea ? part(t / h.sea.every + h.sea.phase) : 0);
 export function hotAt(h: Hot, t: number) { if (!h.sea) return h.y; const u = seaOf(h, t), e = (k: number) => k * k * (3 - 2 * k); return h.y + h.sea.up * (u < SEA[0] ? 0 : u < SEA[1] ? e((u - SEA[0]) / (SEA[1] - SEA[0])) : u < SEA[2] ? 1 : 1 - e((u - SEA[2]) / (1 - SEA[2]))); }
 /** How hard a gust blows now, 0 to 1. */
-export const gustOn = (g: Gust, t: number) => { if (g.on >= 1) return 1; const h = part(t / g.every + g.phase); return h < g.on ? Math.min(1, h / 0.1, (g.on - h) / 0.1) : 0; };
+export const gustOn = (g: { on?: number; every?: number; phase?: number }, t: number) => { const on = g.on ?? 1; if (on >= 1) return 1; const h = part(t / g.every! + (g.phase ?? 0)); return h < on ? Math.min(1, h / 0.1, (on - h) / 0.1) : 0; };
 export function swingAt(s: Swing, t: number) { const a = s.arc * Math.sin((t / s.every + s.phase) * 6.283185); return { x: s.x + Math.sin(a) * s.len, y: s.y - Math.cos(a) * s.len, a }; }
 /** The slamming pots: where the bottom of one is, whether it is about to fall, and how it is moving. */
 export function stampAt(s: Stamp, t: number): { y: number; soon: boolean; fall: boolean; hit: boolean } { if (s.pull !== undefined) { if (!(t > (s.t0 ?? 1e9))) return { y: s.y + s.up, soon: false, fall: false, hit: false }; t -= s.t0!; } const h = part(t / s.every + s.phase), a = 0.55, b = a + 0.17 / s.every; if (h < a) return { y: s.y + s.up, soon: h > a - 0.65 / s.every, fall: false, hit: false }; if (h < b) { const u = (h - a) / (b - a); return { y: s.y + s.up * (1 - u * u), soon: false, fall: true, hit: false }; } if (h < b + 0.2) return { y: s.y, soon: false, fall: false, hit: h < b + 0.03 }; return { y: s.y + s.up * soft((h - b - 0.2) / (1 - b - 0.2)), soon: false, fall: false, hit: false }; }
@@ -220,7 +220,7 @@ export class World {
   }
   /** Where a creature is now. One left dry by a pulled plug flops about on the floor; one that has seen somebody comes after them. */
   foe(i: number, t = this.t) {
-    const f = this.lv.foes[i], o = foeAt(f, t); if (f.kind === "fin" || f.kind === "jelly") { const v = this.lv.waters.find((q) => q.drain && this.pulled(q.drain.pull) && f.a >= q.x && f.a <= q.x + q.w); if (v && o.y > v.y + v.h - 0.7) return { ...o, y: Math.max(v.y + Math.max(0, v.h - 0.8), v.y) + Math.abs(Math.sin(t * 7 + i)) * 0.5, dry: v.h < 1.2, up: 0 }; return o; }
+    const f = this.lv.foes[i], o = foeAt(f, t); if (f.kind === "fin" || f.kind === "jelly") { const v = this.lv.waters.find((q) => q.drain && (this.pulled(q.drain.pull) || q.drain.to > q.h) && f.a >= q.x && f.a <= q.x + q.w); if (v && o.y > v.y + v.h - 0.7) return { ...o, y: Math.max(v.y + Math.max(0, v.h - 0.8), v.y) + Math.abs(Math.sin(t * 7 + i)) * 0.5, dry: v.h < 1.2, up: 0 }; return o; }
     const s = this.spots.get(i); if (!s) return o; const e = chaseOf(f, s, t); return e ? { ...o, ...e } : o;
   }
   /** creatures that have seen somebody: when, where they were, and which way they run */ spots = new Map<number, Spot>();
@@ -330,7 +330,8 @@ export class World {
   gust(x: number, y: number) { let v = 0; for (const g of this.lv.gusts ?? []) if (x > g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h && (g.pull === undefined || this.pulled(g.pull))) v += g.push * gustOn(g, this.t); return v; }
   /** A dark place, until somebody lights it. 0 dark, 1 lit. */
   lit() { const k = this.lv.lit; return !this.lv.dark ? 1 : k === undefined || !this.pulled(k) ? 0 : Math.min(1, Math.max(0, (this.t - this.pullAt[k]) / 0.9)); }
-  wind(x: number, y: number) { return this.lv.winds.some((v) => x > v.x && x < v.x + v.w && y >= v.y - 0.1 && y < v.y + v.h) ? 1 : 0; }
+  /** How strong one of the warm winds is now, 0 to 1. */ windOn(v: Wind) { return v.pull !== undefined && !this.pulled(v.pull) ? 0 : gustOn(v, this.t); }
+  wind(x: number, y: number) { return this.lv.winds.some((v) => (v.on === undefined && v.pull === undefined || this.windOn(v) > 0.4) && x > v.x && x < v.x + v.w && y >= v.y - 0.1 && y < v.y + v.h) ? 1 : 0; }
   private bankDrops(n: number) { const was = Math.floor((this.bank + this.drops) / DROPS_A_LIFE); this.drops += n; if (!this.replay && Math.floor((this.bank + this.drops) / DROPS_A_LIFE) > was) for (const i of this.mine) { const p = this.p[i]; this.life(p); } }
   /* ── one to another ── What one does to another is a word too: x<number>,<who>,<what>,<x>,<y>,<way>,<to whom, -1 = everybody near>. The one it happens to decides what it does to him, so all phones agree. */
   private tell(from: number, what: "slam" | "pop" | "grab" | "toss" | "drop" | "head", to = -1, x = 0, y = 0, way = 0) { this.mark(`x${++this.seq},${from},${["slam", "pop", "grab", "toss", "drop", "head"].indexOf(what)},${Math.round(x * 100)},${Math.round(y * 100)},${Math.round(way * 100)},${to}`); }
