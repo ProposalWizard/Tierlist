@@ -16,7 +16,7 @@ import { sampleMenuSaves } from "@/lib/star/menu/sampleCareers";
 import MyCareers from "@/components/star/careers/MyCareers";
 import SaveMessage from "@/components/star/careers/SaveMessage";
 import { TwoSides } from "@/components/star/careers/parts";
-import { GroundPicture } from "@/components/star/careers/pictures";
+import { GroundPicture, YouArt } from "@/components/star/careers/pictures";
 import type { CareerState } from "@/lib/star/types";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { askDelete, matchLeft, notSaving, otherDevice, putBack, twoVersions, wontOpen } from "@/lib/star/myCareers/messages";
@@ -36,14 +36,14 @@ function CareersDev() {
   const url = `/star-careers-dev?${new URLSearchParams({ bare: "1", set, ...(replace && { mode: "replace" }) })}`;
   return (
     <>
-      <BroadcastPage title="Your careers" sub="The page that holds your careers: your own 3D player as he is in each one." width={1400}>
+      <BroadcastPage title="Load career" sub="The page that holds your careers: your own 3D player as he is in each one." width={1400}>
         <Label>What is saved</Label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 18px" }}>
           {SAMPLE_SETS.map((s) => <Pill key={s.id} on={set === s.id} onClick={() => setSet(s.id)}>{s.label}</Pill>)}
           <Pill on={replace} onClick={() => setReplace(!replace)}>New career, all taken</Pill>
         </div>
         <div style={{ width: 312, height: 675, overflow: "hidden", borderRadius: 26, background: "#000" }}>
-          <iframe key={url} src={url} title="Your careers" style={{ width: 390, height: 844, border: 0, transform: "scale(.8)", transformOrigin: "0 0" }} />
+          <iframe key={url} src={url} title="Load career" style={{ width: 390, height: 844, border: 0, transform: "scale(.8)", transformOrigin: "0 0" }} />
         </div>
         <div style={{ margin: "18px 0 8px", display: "flex", gap: 10, flexWrap: "wrap" }}><Btn onClick={() => window.open(url, "_self")} title="The page full screen, on this device">Full screen</Btn><Btn onClick={() => window.open("/star-careers-dev?bare=messages", "_self")} title="Every message about a save, side by side">See every message</Btn></div>
         <Note>Made-up careers here. In the game the same page opens from Load on the main menu and from Settings, with your own.</Note>
@@ -92,7 +92,7 @@ function Messages() {
       <div style={{ display: "flex", gap: 26, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "center" }}>
         <TwoSides bare m={twoVersions("Theo Brennan", true, false)} a={version(1, far, "This phone", now - 2 * 3600_000, now)} b={version(1, near, "Your computer", now - 26 * 3600_000, now)} onKeep={no} onLater={no} />
         <div style={{ flex: "1 1 360px", maxWidth: 1252, display: "flex", flexWrap: "wrap", gap: 26, justifyContent: "center" }}>
-          {list.map((m) => <SaveMessage key={m.id} bare m={m} onMain={no} onQuiet={no} />)}
+          {list.map((m) => <SaveMessage key={m.id} bare m={m} art={["match", "delete"].some((x) => m.id.startsWith(x)) ? <YouArt career={theo} /> : undefined} onMain={no} onQuiet={no} />)}
         </div>
       </div>
     </div>

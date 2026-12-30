@@ -1,15 +1,11 @@
 /* SETTINGS (card C4). The main menu's black, gold and Anton capitals, and Load career's parts (yc-*). Picture tiles, and
    Your ground on the account and saves pages: [data-look="pictures" | "ground"]. Nothing slides or fades in when a page opens. */
-.kst-root { z-index: 82; display: flex; background: #080502; color: #fff; --line: rgba(255,214,120,.26); --panel: linear-gradient(180deg, #2a1a0c, #1a1007); --bar: linear-gradient(180deg, #2f1d0c, #1a1007); }
+.kst-root { z-index: 82; display: flex; background: #080502; color: #fff; }
 .kst-root button, .kst-root a { -webkit-tap-highlight-color: transparent; }
 .kst-root :is(button, a):focus-visible { outline: 2px solid #ffe39a; outline-offset: 2px; }
 .kst-home, .kst-page { position: relative; z-index: 1; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .kst-home[hidden] { display: none; }
 .kst-root[data-place="match"] { flex-direction: column; }
-/* the bar never lets the page show through */
-.kst-bar { position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 6px; min-height: 60px; padding: calc(7px + env(safe-area-inset-top)) 14px 7px 8px; background: var(--bar); box-shadow: inset 0 -1px 0 var(--line), 0 8px 18px -10px #000; }
-.kst-bar h1 { flex: 1; min-width: 0; margin: 0; font-size: 30px; line-height: 1.05; color: #ffd24a; }
-.kst-bar h1 small { display: block; font: 700 14px/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f0e3c8; }
 .kst-root[data-place="match"] .kst-bar { padding-left: 18px; }
 .kst-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .kst-in { max-width: 620px; margin: 0 auto; padding: 14px 14px calc(26px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
@@ -24,14 +20,6 @@
 .kst-sw i { position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(180deg, #d8cdb8, #998c74); box-shadow: 0 2px 4px rgba(0,0,0,.6); transition: transform 70ms linear; }
 .kst-sw[data-on] { background: linear-gradient(180deg, #e39a16, #ffcf3f 60%, #ffe07a); box-shadow: inset 0 1px 3px rgba(110,56,0,.7), inset 0 0 0 1.5px #ffeeb0; }
 .kst-sw[data-on] i { transform: translateX(22px); background: linear-gradient(180deg, #fff, #f3e7cb); }
-/* the one gold button, and the one quiet one */
-.kst-root .kst-gold { flex: none; display: block; width: 100%; height: 58px; padding: 2px; border: 0; border-radius: 16px; cursor: pointer; background: linear-gradient(180deg, #fff6d0, #e9b23c 22%, #8d5a10 55%, #e8b443 80%, #9a630f); box-shadow: 0 3px 0 #8a5a12, 0 5px 0 #4a2e06, 0 14px 26px -8px rgba(0,0,0,.9); }
-.kst-gold > span { display: flex; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 0 14px; border-radius: 14px; font-family: var(--font-pitch), Impact, sans-serif; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; color: #2c1700; background: linear-gradient(180deg, #fff6cf, #ffe07a 15%, #ffcf3f 42%, #eea21b 76%, #c47a0b); box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -4px 0 rgba(130,66,0,.42); }
-.kst-root .kst-gold:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5a12, 0 2px 0 #4a2e06; }
-.kst-root .kst-gold-s { position: relative; z-index: 3; width: auto; height: 46px; border-radius: 13px; } .kst-gold-s > span { border-radius: 11px; font-size: 17px; }
-.kst-root .kst-quiet { display: block; width: 100%; min-height: 50px; border: 0; border-radius: 14px; cursor: pointer; font-size: 16px; font-weight: 800; color: #ffe2a0; background: rgba(20,12,5,.72); box-shadow: inset 0 0 0 1px var(--line); }
-.kst-root .kst-quiet:active { background: rgba(255,214,120,.16); } .kst-root .kst-quiet-bad { color: #ffb4a2; background: none; box-shadow: none; }
-
 /* ── rows ── */
 .kst-panel { border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line), 0 14px 30px -18px #000; overflow: hidden; }
 .kst-panel:empty { display: none; }
@@ -57,7 +45,7 @@
 .kst-root[data-look="pictures"]:not([data-place="match"])::after { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(120% 46% at 50% 0, #2b1a09 0, transparent 70%), #080502; }
 .kst-root[data-place="match"] { background: radial-gradient(120% 46% at 50% 0, #2b1a09 0, transparent 70%), #080502; }
 .kst-first { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px calc(6px + env(safe-area-inset-bottom)); }
-.kst-lead { position: relative; flex: 1.25; display: flex; align-items: flex-end; gap: 12px; min-height: 150px; padding: 12px 12px 14px 14px; border-radius: 18px; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #46301a, #2c1c0d); box-shadow: inset 0 0 0 2px #e8b443, inset 0 1px 0 2px rgba(255,246,208,.4), 0 14px 30px -16px #000, 0 0 34px -14px rgba(255,190,70,.8); }
+.kst-lead { position: relative; flex: 1.25; display: flex; align-items: flex-end; gap: 12px; min-height: 150px; padding: 12px 12px 14px 14px; border-radius: 18px; overflow: hidden; isolation: isolate; background: var(--lead); box-shadow: var(--rim); }
 .kst-lead > :is(.yc-pic, .kst-park) { position: absolute; inset: 0; z-index: -2; }
 .kst-lead::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8,4,1,.9) 0, rgba(8,4,1,.62) 40%, rgba(8,4,1,.08) 68%, transparent); }
 .kst-lead::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px #e8b443; pointer-events: none; }
@@ -86,17 +74,26 @@
 /* ── account and saves ── */
 .kst-who { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 16px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
 .kst-who b { overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .kst-ok { flex: none; color: #7ee08a; }
-.kst-sign { padding: 20px 18px 24px; border-radius: 20px; background: radial-gradient(90% 60% at 50% 0, rgba(255,196,80,.24), transparent), linear-gradient(180deg, #2f1d0b, #140b04); box-shadow: inset 0 0 0 1.5px #e2ad42, 0 0 50px -18px rgba(255,180,60,.6); }
+.kst-sign { padding: 20px 18px 24px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1.5px #e2ad42, 0 0 50px -18px rgba(255,180,60,.6); }
 .kst-sign h2, .kst-delete h2 { margin: 0; font-size: 28px; line-height: 1.05; font-weight: 400; color: #fff; }
 .kst-sign ul, .kst-delete ul { list-style: none; margin: 14px 0 18px; padding: 0; display: grid; gap: 10px; } .kst-sign li { display: flex; align-items: center; gap: 13px; min-height: 42px; font-size: 17px; font-weight: 800; color: #fff; }
 .kst-can { display: grid; place-items: center; width: 42px; } .kst-xp { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-style: normal; font-size: 14px; font-weight: 900; color: #3a2000; background: radial-gradient(circle at 35% 28%, #fff6cf, #ffd24a 45%, #c8830f); box-shadow: inset 0 0 0 2px rgba(120,66,0,.35); }
 /* the gold card, as on Load career: he is behind it already, so it carries no picture of its own */
-.kst-mine { position: relative; display: flex; align-items: center; min-height: 118px; padding: 16px 12px 16px 18px; border-radius: 18px; background: linear-gradient(180deg, #46301a, #2c1c0d); box-shadow: inset 0 0 0 2px #e8b443, inset 0 1px 0 2px rgba(255,246,208,.4), 0 14px 30px -16px #000, 0 0 34px -14px rgba(255,190,70,.8); } .kst-mine:has(.kst-tap:active) { transform: scale(.985); }
+.kst-mine { position: relative; display: flex; align-items: center; min-height: 118px; padding: 16px 12px 16px 18px; border-radius: 18px; background: var(--lead); box-shadow: var(--rim); } .kst-mine:has(.kst-tap:active) { transform: scale(.985); }
 .kst-mine-w { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; } .kst-mine-w > b { font-size: 27px; font-weight: 400; line-height: 1.05; color: #ffd24a; } .kst-mine-w > span:not(.yc-state) { margin-top: 7px; font-size: 18px; font-weight: 800; } .kst-mine-w > small { margin-top: 3px; font-size: 14px; font-weight: 700; color: #f3e8d2; }
 .kst-mine-w .yc-state { position: relative; z-index: 3; font-size: 15px; } .kst-mine-w button { pointer-events: auto; }
 [data-kst-page="account"] .kst-row { border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line) !important; }
 .kst-note { margin: 0; padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; color: #ffe2a0; background: rgba(255,190,60,.1); }
 .kst-quiet + .kst-quiet { margin-top: -4px !important; }
+/* the save code: a page of its own (MoveSavesPanel.tsx), and the phone app's backup card (BackupCard.tsx) */
+.kst-code { padding: 20px 18px 20px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1.5px #e2ad42, 0 0 50px -18px rgba(255,180,60,.6); }
+.kst-code h2 { margin: 0; font-size: 28px; line-height: 1.05; font-weight: 400; } .kst-code p, .kst-backup p { margin: 8px 0 16px; font-size: 16px; font-weight: 700; line-height: 1.35; color: #f6e9d0; }
+.kst-code .kst-pick button { flex: 1; } .kst-code-part { margin-top: 14px; } .kst-code-part b { font-size: 17px; font-weight: 800; } .kst-code-part p { margin: 12px 0 0; }
+.kst-code-two { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; margin-top: 12px; } .kst-root .kst-code-two > button { width: 100%; height: 50px; margin: 0; }
+.kst-code textarea { display: block; width: 100%; margin: 12px 0 0; padding: 12px; border: 0; border-radius: 14px; resize: none; font: 600 16px/1.35 system-ui, sans-serif; color: #fff; background: #0c0703; box-shadow: inset 0 0 0 1px rgba(255,214,120,.4); user-select: text; -webkit-user-select: text; } .kst-code textarea::placeholder { color: #c0ae90; }
+.kst-code [data-move-preview] { margin-top: 18px; } .kst-code ul { list-style: none; margin: 10px 0 16px; padding: 0; display: grid; gap: 8px; } .kst-code li { display: flex; flex-direction: column; gap: 2px; padding: 11px 14px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.kst-code li b { font-size: 16px; } .kst-code li span { font-size: 15px; font-weight: 700; } .kst-code li small { font-size: 14px; font-weight: 800; color: #ffd566; }
+.kst-root .kst-code-ok { color: #a8ecb0; } .kst-root .kst-code-bad { color: #ffb4a2; } .kst-backup .kst-gold + .kst-gold { margin-top: 14px; } .kst-backup .kst-gold:disabled { filter: saturate(.55) brightness(.8); } .kst-backup .kst-code-bad { margin: 14px 0 0; }
 .kst-delete { padding: 22px 20px 16px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); } .kst-delete[data-delete="done"] { text-align: center; }
 .kst-delete li { position: relative; padding-left: 26px; font-size: 17px; font-weight: 700; line-height: 1.3; } .kst-delete li::before { content: "✕"; position: absolute; left: 0; color: #ff9c86; font-weight: 900; }
 .kst-delete p { margin: 12px 0 18px; font-size: 16px; font-weight: 700; line-height: 1.4; color: #f6e9d0; } .kst-delete .kst-quiet { margin-top: 14px; }
@@ -117,18 +114,12 @@
 .kst-team { padding-bottom: 60px; }
 
 /* ══ YOUR GROUND: the account and saves pages. You at your ground fill the screen, the cards lie over it ══ */
-.kst-back { position: absolute; inset: 0; z-index: 0; overflow: hidden; } .kst-back .yc-pic { position: absolute; inset: 24px 0 auto; height: auto; aspect-ratio: 9 / 16; }
-/* your own 3D player (YouPicture.tsx): how tall he is and where he stands, in each place he is shown */
-.kst-back .you-pic { inset: 0; height: 100%; aspect-ratio: auto; --you-tall: 78%; --you-top: 7%; --you-x: 50%; } .kst-back .you-ground { height: 78%; }
 .kst-lead { --you-tall: 160%; --you-top: -4%; --you-x: 76%; }
-.kst-park { position: absolute; inset: 0; background: url(/star/menu/you/new-wide.webp) 100% 32% / 232% auto #150d06; } .kst-back .kst-park { inset: 0; background: url(/star/menu/ball/new.webp) 50% 20% / cover; }
-.kst-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 26%, rgba(6,3,1,.66) 46%, #080502 66%); }
 /* a phone: his face at the top, the cards from the bottom up; more cards than fit start under the title and scroll */
 .kst-root[data-look="ground"]:not([data-wide]) .kst-in { min-height: 100%; } .kst-root[data-look="ground"]:not([data-wide]) .kst-in > :first-child { margin-top: auto; }
 
 /* ── a computer: the tiles fill it, a group's page has its photograph beside it, and Account and saves has you beside it ── */
 .kst-root[data-wide] :is(.kst-home, .kst-page) { width: 100%; max-width: 1240px; margin: 0 auto; }
-.kst-root[data-wide] .kst-bar { background: none; box-shadow: none; min-height: 76px; padding: 18px 20px 8px; } .kst-root[data-wide] .kst-bar h1 { font-size: 42px; }
 .kst-root[data-wide] .kst-lead { --you-tall: 96%; --you-top: 3%; --you-x: 50%; }
 .kst-root[data-wide] .kst-first { display: grid; grid-template: minmax(0, 1fr) auto auto / 1.05fr 1.6fr; gap: 16px; padding: 6px 24px 14px; }
 .kst-root[data-wide] .kst-lead { grid-row: 1; padding: 0 16px 20px 20px; } .kst-root[data-wide] :is(.kst-lead, .kst-group) b { font-size: 34px; }
@@ -142,9 +133,6 @@
 .kst-root[data-wide] .kst-body:has(.kst-banner) { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; padding: 6px 24px 26px; overflow: hidden; } .kst-root[data-wide] .kst-banner { height: 100%; border-radius: 24px; } .kst-root[data-wide] .kst-body:has(.kst-banner) > .kst-in { width: 100%; max-width: none; margin: 0; padding: 0 2px 10px; overflow-y: auto; }
 /* the cards take the left, where the tile was; he stands on the right, nothing over him */
 .kst-root[data-wide][data-look="ground"] .kst-in { width: min(560px, 46%); margin: 0; padding: 6px 0 26px 24px; }
-.kst-root[data-wide] .kst-back { left: 14%; } .kst-root[data-wide] .kst-back .yc-pic { inset: 0; height: 100%; aspect-ratio: auto; } .kst-root[data-wide] .kst-back .yc-pic > canvas { object-position: 50% 20%; }
-.kst-root[data-wide] .kst-back .you-pic { --you-tall: 104%; --you-top: 5%; --you-x: 58%; } .kst-root[data-wide] .kst-back .you-ground { height: 100%; }
-.kst-root[data-wide] .kst-shade { background: linear-gradient(90deg, #080502 0, rgba(8,5,2,.82) 22%, rgba(8,5,2,.1) 48%, transparent), linear-gradient(0deg, rgba(8,5,2,.7), transparent 30%); }
 @media (hover: hover) and (pointer: fine) { .kst-root .kst-group:hover, .kst-lead:has(.kst-tap:hover), .kst-mine:has(.kst-tap:hover), .kst-root .kst-quick button:hover { filter: brightness(1.12); } .kst-root .kst-row:is(button, a):hover { background: rgba(255,214,120,.07); } .kst-root .kst-foot button:hover { color: #fff; } }
 /* a small phone, and a phone on its side */
 @media (max-width: 379px) { .kst-quick button b { font-size: 12.5px; } }

@@ -27,7 +27,7 @@ export default function SoundAsk({ careers }: { careers: number }) {
         <h2 className="mm-display">Play with sound?</h2>
         <p>{musicInGame() ? "The crowd, the ball and the music." : "The crowd and the ball."} Change it any time in Settings.</p>
         <GoldButton id="sound-on" onClick={() => pick(true)}>Sound on</GoldButton>
-        <button type="button" className="yc-quiet" data-yc-do="sound-off" onClick={() => pick(false)}>Play quietly</button>
+        <button type="button" className="kst-quiet" data-yc-do="sound-off" onClick={() => pick(false)}>Play quietly</button>
       </div>
     </div>
   );
