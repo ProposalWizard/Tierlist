@@ -32,6 +32,9 @@ const bodyOf = (file?: string) => { const k = /toon-(mgr\d?|p\d+)/.exec(String(f
 const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
 /** The height a collar sits at on this file (undefined: not measured). */
 export const collarLine = (file?: string): number | undefined => NECK_BASE[bodyOf(file)];
+/** The painted match shirt's edge at the back of the neck, above that line (measured in each file's own picture, 30 Dec 2026). */
+const NECK_BACK: Record<string, number> = { p1: 0.012, p2: 0.018, p4: 0.018, p5: 0.018, p6: 0.006 };
+export const collarBack = (file?: string): number => NECK_BACK[bodyOf(file)] ?? 0.012;
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;
