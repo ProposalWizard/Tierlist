@@ -20,7 +20,7 @@ export default function OpeningUnlocked({ id, onUse, onClose }: { id: OpeningId;
         <p className="mt-3 text-[15px] font-bold leading-snug">{o.won} This can play when you open the game.</p>
         <PressButton variant="primary" size="none" pulse onClick={onUse} className="mt-3 min-h-[48px] w-full rounded-2xl text-[15px] font-black uppercase">Use it</PressButton>
         <button type="button" onClick={onClose} className="kib-press mt-1 min-h-[44px] w-full text-[14px] font-bold text-white underline underline-offset-4">Not now</button>
-        <p className="text-[12px] font-semibold text-white">Change it any time in Settings, under Opening.</p>
+        <p className="text-[12px] font-semibold text-white">Change it any time in Settings, under Graphics.</p>
       </div>
     </div>
   );

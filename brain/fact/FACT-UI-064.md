@@ -3,7 +3,8 @@ id: FACT-UI-064
 type: fact
 client: ui
 tags: [ui, team]
-status: live
+status: superseded
+superseded_by: FACT-UI-067
 date: 2026-12-29
 source: "lib/star/settings/look.ts:1-30"
 summary: The new Settings (account and saves first, four one-tap switches, four groups, Team tools for the team only) is built in three looks and OFF until Harry picks; one line in lib/star/settings/look.ts puts it in the game. Every setting keeps its saved value.
