@@ -3222,13 +3222,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     async prepare(still, ...fs) {
       // the slow part of a man's first time, his head's clean picture, a little at a time before he is made
       const { cleanBeardAhead } = await import("./toon/faceClean");
-      for (const g of fs.flatMap((f) => f.figures)) {
-        if (!homeMen || bodies.has(g.sid) && !g.who) continue;
-        const l = g.sid === "you" ? toonYou() : manLook(g.sid, g.who), shell = bin(l.head)[0];
-        if (shell && l.head) await cleanBeardAhead(THREE, shell, allowedCut(l.head, "hairCut" in l ? l.hairCut : toonYou().hairLook?.cut).beard);
-      }
-      const keeperHead = fs.some((f) => f.keeper?.drawn) && homeMen ? manLook("keeper", fs[0].keeper?.who ?? "keeper") : null, kp = keeperHead ? bin(keeperHead.head)[0] : undefined;
-      if (keeperHead && kp) await cleanBeardAhead(THREE, kp, allowedCut(keeperHead.head, keeperHead.hairCut).beard);
+      const turn = () => new Promise((r) => setTimeout(r, 0));
+      const ahead = async (sid: string, who?: string) => {
+        if (!homeMen) return;
+        const l = sid === "you" ? toonYou() : manLook(sid, who ?? sid), head = l.head;
+        if (!head) return;
+        if (!bin(head).length && built < SPARE_TARGET + 6) { spares.push(buildShell(head)); await turn(); if (gone) return; }
+        const shell = bin(head)[0];
+        if (shell) await cleanBeardAhead(THREE, shell, allowedCut(head, "hairCut" in l ? l.hairCut : toonYou().hairLook?.cut).beard);
+        await turn();
+      };
+      if (fs[0].keeper && !bodies.has("keeper")) await ahead("keeper", fs[0].keeper.who);
+      for (const g of fs[0].figures) await ahead(g.sid, g.who);
       if (gone || visible || !still()) return -1;
       const t0 = performance.now(), cut3d = mssKickBall.ball3d;
       const w = window as unknown as { __view3dSkipDraw?: boolean }, was = w.__view3dSkipDraw, wasOn = visible;

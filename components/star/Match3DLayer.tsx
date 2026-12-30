@@ -249,7 +249,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     const unseen = <R,>(what: string, f: () => R): R => {
       const was = mssKickBall.ball3d, t1 = performance.now();
       holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
-      try { return f(); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; const ms = performance.now() - t1; kick2d.log.push({ what: `${what} ${n + 1}`, at: "commentary", ms }); k.next = performance.now() + Math.max(60, ms); }
+      try { return f(); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; const ms = performance.now() - t1; kick2d.log.push({ what: `${what} ${n + 1}`, at: "commentary", ms }); k.next = performance.now() + Math.max(16, Math.min(60, ms)); }
     };
     const at = { ...f, phase: "contact" as const, t: f.t + 1 };
     if (k.built !== n) {
@@ -258,7 +258,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
         if (k.preparing !== v) return;
         if (ms < 0) k.built = -1; // (a chance began: again in the next commentary)
         else kick2d.log.push({ what: `make ${n + 1}`, at: "commentary", ms });
-        k.next = performance.now() + 60;
+        k.next = 0;
       });
       return;
     }
