@@ -158,7 +158,7 @@ export default function Street3D({ career, arrive = "gate", onBack, backLabel = 
   if (state === "failed") {
     const door = (id: StreetDoor, label: string) => ({ id, label, go: () => doorRef.current(id) });
     return <StillPlace id="street" career={career} picture="street" title="High Street" onBack={onBack} backLabel={backLabel} embedded={embedded}
-      doors={[door("shop", "Shop"), door("cars", "Cars"), door("drip", "Clothes"), door("barber", "Barber")]}
+      doors={[door("shop", "Shop"), door("cars", "Cars"), door("drip", "Clothes"), /* (his haircuts are cut in 3D) */ { id: "barber", label: "Barber: needs full 3D" }]}
       onReload={() => { healReset(heal.current); setState("loading"); setBuild((n) => n + 1); }} />;
   }
 
