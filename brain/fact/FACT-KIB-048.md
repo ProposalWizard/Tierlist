@@ -150,4 +150,4 @@ Round 28 (30 Dec 2026, Mikey sent three pictures of Mo made for the game: "hes m
 Round 29 (30 Dec 2026, Mikey: "Mo is good, do Barry"):
 - Barry is one body on a skeleton too, in the same script (`heroes_d.py`: `MO` and `BA` hold colours, shoulders and `FAT`; `ba_head` is his own). Built from his old look, no drawing of him: raspberry hat, tight black hair, beard along the jaw and no moustache, raspberry jacket, teal scarf, plum trousers; broader than Mo.
 - Measured: 32,679 triangles in 12 parts (was 28,316 in 23 to 25). Pip and Dilly are still in `heroes_c.py`.
-- Known: `tests/mb/round9.mts` fails now and then ("Cream Geysers", a jump a little too high, about 1 run in 12). It was so before any of this; the rules were not touched.
+- Known: `tests/mb/round9.mts` fails now and then ("Cream Geysers", a jump a little too high, about 1 run in 7: 5 of 36). The rules and levels were not touched by the new heroes.
