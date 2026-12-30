@@ -37,9 +37,9 @@ export const TOON_BUILD_SCALE: Record<ToonBody, [number, number, number]> = {
  * haircut, not a skin tone. Players wear the kit; the suit heads are for
  * managers, staff and presenters.
  */
-export type ToonHead = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "m1" | "h7" | "h8" | "h9" | "h10" | "h11" | "h12" | "h13" | "h14" | "h15" | "h16" | "h17" | "h18" | "h19" | "h21" | "h22" | "h23";
+export type ToonHead = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "m1" | "h7" | "h8" | "h9" | "h10" | "h11" | "h12" | "h13" | "h14" | "h15" | "h16" | "h17" | "h18" | "h19" | "h21" | "h22" | "h23" | "h24" | "h25";
 /** The heads anyone may have (people/allowedLooks.ts, RUL-3D-026): Buzz & beard (h3) and Grey & stubble (m1) are out. */
-export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6", "h10", "h11", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h19", "h22", "h23"];
+export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6", "h10", "h11", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h19", "h22", "h23", "h24", "h25"];
 /** Only from 39: managers, staff, fans (never on your own player). */
 export const TOON_OLDER_HEADS: readonly ToonHead[] = ["h21"];
 /**
@@ -58,7 +58,7 @@ export const TOON_HEADS: readonly ToonHead[] = ["h1", "h2", "h3", "h4", "h5", "h
  */
 export const TOON_SHAPE_HEADS: readonly ToonHead[] = ["h7", "h8", "h9"];
 /** Heads sculpted from another one's model (tools/heads3d, 28 Dec 2026): new hair, and a face of their own. */
-export const TOON_NEW_HEADS: readonly ToonHead[] = ["h10", "h11", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h19", "h21", "h22", "h23"];
+export const TOON_NEW_HEADS: readonly ToonHead[] = ["h10", "h11", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h19", "h21", "h22", "h23", "h24", "h25"];
 /** Every head file there is (the game's first ones first: makePerson3d's list of loaded heads is in this order). */
 export const TOON_ALL_HEADS: readonly ToonHead[] = [...TOON_HEADS, ...TOON_SHAPE_HEADS, ...TOON_NEW_HEADS];
 /** A head modelled in a suit (managers, staff, presenters). */
@@ -67,7 +67,7 @@ export const TOON_HEAD_LABEL: Record<ToonHead, string> = {
   h1: "Curls", h2: "Quiff", h3: "Buzz & beard", h4: "Bun", h5: "Fringe", h6: "Crop & beard", m1: "Grey & stubble",
   h7: "Broad jaw", h8: "Long face", h9: "Round face",
   h10: "Short fade", h11: "Short afro", h12: "Short locs", h13: "Braids", h14: "Curly top", h15: "Swept back",
-  h16: "High top", h17: "Slick back", h18: "Man bun", h19: "Locs tied up", h21: "Receding", h22: "Shaved & beard", h23: "Curls & beard",
+  h16: "High top", h17: "Slick back", h18: "Man bun", h19: "Locs tied up", h21: "Receding", h22: "Shaved & beard", h23: "Curls & beard", h24: "Short twists", h25: "Mullet",
 };
 export const TOON_FILES: Record<ToonHead, string> = {
   h1: "/star/people3d/toon-p1.glb",
@@ -93,6 +93,8 @@ export const TOON_FILES: Record<ToonHead, string> = {
   h21: "/star/people3d/toon-p21.glb",
   h22: "/star/people3d/toon-p22.glb",
   h23: "/star/people3d/toon-p23.glb",
+  h24: "/star/people3d/toon-p24.glb",
+  h25: "/star/people3d/toon-p25.glb",
 };
 /**
  * BODIES BEING JUDGED (B5b, 20 Oct 2026; Harry rejected bone-scaled proportions:

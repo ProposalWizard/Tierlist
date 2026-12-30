@@ -43,7 +43,7 @@ const BROW_LINE: Partial<Record<string, { line: [number, number, number, number]
 };
 
 /** New heads (tools/heads3d) that wear a beard: their files are clean-shaven, it is drawn and grown on (beardGrow.ts). */
-const NEW_BEARDED: readonly string[] = ["h15", "h18", "h22", "h23"];
+const NEW_BEARDED: readonly string[] = ["h6", "h15", "h18", "h22", "h23"];
 
 /** The heads whose own picture has a beard painted in (it is painted out up close; his own is put on). */
 export { TOON_PAINTED_BEARD };   // (h3, h7, h8, h9: out of the files themselves since 28 Dec 2026, tools/faces3d/bake.py)
