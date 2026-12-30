@@ -341,3 +341,28 @@ Object.assign(window, { __still: still, __stillTrue: stillTrue, __stillPainted: 
   await wait(9000);
   return prizeStill(cfg).split("/").pop()!;
 };
+
+/** The 3D signing office (signing3dScene.ts) with nobody in it, seen from across the desk: what SigningStill.tsx puts the two men in. */
+(window as unknown as { __office: () => Promise<string> }).__office = async () => {
+  const scenes = new Set<THREE.Object3D>(), add = THREE.Object3D.prototype.add;
+  THREE.Scene.prototype.add = function (this: THREE.Scene, ...a: THREE.Object3D[]) { scenes.add(this); return add.apply(this, a) as THREE.Scene; };
+  document.body.style.margin = "0";
+  document.body.innerHTML = '<div id="office" style="position:absolute;left:0;top:0;width:480px;height:1000px"></div>';
+  const { createSigningScene } = await import("@/lib/star/signing3dScene");
+  const h = await createSigningScene(document.getElementById("office")!, {
+    you: { skin: "#b9805a", face: null, accessories: [], aviators: false, kit: { shirt: "#333333", trim: "#ffffff" }, number: null, hairStyle: "short", hair: "#222222" } as never,
+    manager: { skin: "#b9805a", hairColour: "#222222", grey: 0, beard: false, bald: false, buzz: false },
+    contract: { club: "", playerName: "", managerName: "", shirt: "#6b4a2a", trim: "#d8b46a", rows: [] }, signaturePath: "M0 0", quality: "high",
+  } as never);
+  for (const s of Array.from(scenes)) s.traverse((o) => {
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh) { o.visible = false; o.layers.disableAll(); }
+    const near = o.position, g = (o as THREE.Mesh).geometry as unknown as { parameters?: { width?: number; height?: number } } | undefined;
+    if (o.type === "Group" && Math.abs(Math.abs(near.z) - 0.42) < 0.01) o.traverse((m) => m.layers.disableAll()); // both chairs: they stand up to sign
+    if (g?.parameters?.width === 0.26 || (Math.abs(near.x - 0.2) < 0.01 && Math.abs(near.z - 0.2) < 0.06)) o.traverse((m) => m.layers.disableAll()); // the contract and the pen: the screen lays its own
+  });
+  h.debugCamera([0, 1.75, 0.95], [0, 0.95, -0.6], 68);
+  await wait(4000);
+  const c = document.querySelector("#office canvas") as HTMLCanvasElement;
+  c.style.width = "480px"; c.style.height = "1000px";
+  return `${c.width}x${c.height}`;
+};
