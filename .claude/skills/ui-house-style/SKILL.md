@@ -41,6 +41,15 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — Mo and Barry: clean, bright and the same everywhere (Mikey)
+- **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like
+  it's sort of messy."** No grain, no mottling, no photographed surface on anything: smooth colour, one simple pattern
+  in the ground, crisp edges between colours, the same finish on heroes, enemies and ground.
+- **"Even when their game is dark, it still feels like vibrant and light."** A night or a cave is a deep blue or purple,
+  never black or grey, and the heroes keep their own colours in it. (measured: 28 to 44 of 100 over 8 levels)
+- **"The characters … that sort of level of detail."** A hero has a real body: legs, hands, hair, a hat, a jacket with
+  buttons, a nose. Not a face on a ball.
+
 ### 29 Dec 2026 — Mo and Barry: Mikey's own pictures are the target look (Mikey)
 - **Mikey supplied four pictures of a finished level, a garden background and a ladybird, and said "I want you to do it all".**
   The bar: few, big, round, glossy shapes; smooth orange earth in waves; one round grass edge; a deep blue sky; giant
