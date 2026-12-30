@@ -640,7 +640,9 @@ class Out {
       const c = [0, 0, 0], nn = [0, 0, 0]; at.forEach((v) => { for (let k = 0; k < 3; k++) c[k] += this.pos[v * 3 + k] / at.size; });
       for (const [a, b] of ring) if (at.has(a) && at.has(b)) { const A = [0, 1, 2].map((k) => this.pos[a * 3 + k] - c[k]), B = [0, 1, 2].map((k) => this.pos[b * 3 + k] - c[k]); for (let k = 0; k < 3; k++) nn[k] += A[(k + 1) % 3] * B[(k + 2) % 3] - A[(k + 2) % 3] * B[(k + 1) % 3]; }
       const nl = Math.hypot(nn[0], nn[1], nn[2]);
-      if (nl > 1e-6) at.forEach((v) => { let d = 0; for (let k = 0; k < 3; k++) d += (this.pos[v * 3 + k] - c[k]) * nn[k] / nl; d = Math.max(-0.012, Math.min(0.012, d)); for (let k = 0; k < 3; k++) this.pos[v * 3 + k] -= nn[k] / nl * d; });
+      // (an armhole is no ring to flatten: pulled part of the way, a tabard's came out in nicks)
+      let off = 0; at.forEach((v) => { let d = 0; for (let k = 0; k < 3; k++) d += (this.pos[v * 3 + k] - c[k]) * nn[k] / (nl || 1); off = Math.max(off, Math.abs(d)); });
+      if (nl > 1e-6 && off < 0.012) at.forEach((v) => { let d = 0; for (let k = 0; k < 3; k++) d += (this.pos[v * 3 + k] - c[k]) * nn[k] / nl; d = Math.max(-0.012, Math.min(0.012, d)); for (let k = 0; k < 3; k++) this.pos[v * 3 + k] -= nn[k] / nl * d; });
       const m = new Map<number, number>(); at.forEach((v) => { for (let q = 0; q < 4; q++) { const w = this.sw[v * 4 + q]; if (w) m.set(this.si[v * 4 + q], (m.get(this.si[v * 4 + q]) ?? 0) + w); } });
       const top = Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 2), t = top.reduce((a, [, w]) => a + w, 0) || 1, P = Array.from(at, (v) => [this.pos[v * 3], this.pos[v * 3 + 1], this.pos[v * 3 + 2]]);
       for (let i = 0; i < this.n0; i++) {
@@ -935,8 +937,24 @@ class Out {
       hoods.push(hoods[0]);
     }
     const coat = kind === "lapel" ? this.layer((i) => Math.abs(this.pos[i * 3] - C[0]) < 0.26 && this.pos[i * 3 + 1] > C[1] - 0.36 && this.pos[i * 3 + 1] < C[1] + 0.12) : null;
-    for (const s of S) {
-      const [x, y, z] = s.p;
+    // A SHIRT COLLAR'S FLAP LIES ON THE SHIRT (30 Dec 2026: hung point by point off the body's triangles its lower edge was torn and went into
+    // the chest): its foot and its middle are laid on the cloth, then evened along the neck, each side of the throat by itself
+    const shirtOn = kind === "shirt" && c.fold !== 0 ? this.layer((i) => Math.abs(this.pos[i * 3] - C[0]) < 0.2 && this.pos[i * 3 + 1] > C[1] - 0.2 && this.pos[i * 3 + 1] < C[1] + 0.06) : null;
+    const flaps: { mid: number[]; low: number[] }[] = [];
+    if (shirtOn) {
+      for (const s of S) {
+        const [x, y, z] = s.p, hl = Math.hypot(C[0] - x, C[2] - z) || 1, ix = (C[0] - x) / hl, iz = (C[2] - z) / hl, front = Math.max(0, Math.min(1, (z - C[2]) / 0.06)), tk = c.tuck ? Math.min(1, front * 1.7) : 1;
+        // (at the shoulders long enough to cover the shirt's own cut edge: a scrap of it hung out there)
+        const w = Math.max(c.tuck ? 0.006 : 0.02, (c.fold ?? 0.012) + (c.tuck ? 0 : 0.011) + (c.tuck ? 0.018 : 0.008) * front * front - (pushed[s.k ?? -1] ?? 0) * (c.tuck ? 1.7 : 0.6)), tip = 0.05 * Math.exp(-(((Math.abs(x - C[0]) - 0.026) / 0.014) ** 2)) * front, drop = 0.02 * front * front + tip;
+        const raw = [x - ix * w * 0.6 * tk, y - 0.004 + (1 - tk) * 0.006 - drop * 0.3, z - iz * w * 0.6 * tk + 0.003 * front], on = shirtOn(raw, 0.0055).p, low = raw.map((v, q) => v + (on[q] - v) * tk);
+        const top = [x + ix * (c.out * 0.46 - 0.0046), y + c.h * 0.92, z + iz * (c.out * 0.46 - 0.0046)], m0 = top.map((v, q) => (v + low[q]) / 2), m1 = shirtOn(m0, 0.0065).p, R = (p: number[]) => Math.hypot(p[0] - C[0], p[2] - C[2]);
+        flaps.push({ mid: R(m1) > R(m0) ? m0.map((v, q) => v + (m1[q] - v) * tk) : m0, low });
+      }
+      const n = flaps.length, by = (k: number, d: number) => { const q = closed ? (k + d + n - 1) % (n - 1) : Math.max(0, Math.min(n - 1, k + d)); return S[k].p[2] > C[2] && (S[q].p[0] - C[0]) * (S[k].p[0] - C[0]) < 0 ? k : q; };
+      for (let it = 0; it < 4; it++) { const was = flaps.map((f) => ({ mid: f.mid.slice(), low: f.low.slice() })); flaps.forEach((f, k) => { const a = was[by(k, -1)], b = was[by(k, 1)]; for (let q = 0; q < 3; q++) { f.mid[q] = was[k].mid[q] * 0.5 + (a.mid[q] + b.mid[q]) * 0.25; f.low[q] = was[k].low[q] * 0.5 + (a.low[q] + b.low[q]) * 0.25; } }); }
+    }
+    for (let si = 0; si < S.length; si++) {
+      const s = S[si], [x, y, z] = s.p;
       let ix = C[0] - x, iz = C[2] - z; const hl = Math.hypot(ix, iz) || 1; ix /= hl; iz /= hl;
       const front = Math.max(0, Math.min(1, (z - C[2]) / 0.06));
       const n = [this.nor[s.src * 3], this.nor[s.src * 3 + 1], this.nor[s.src * 3 + 2]];
@@ -976,7 +994,8 @@ class Out {
           // collar's height down it went into the shirt's sloping front and the shoulders and came out as a ruff
           const lift = 0.006;
           pts.length = 0; pts.push(at_(0.15, -0.0015), at_(0.9, -0.001), at_(1, th * 0.5), at_(0.92, th * 1.3));
-          pts.push([x - ix * w * 0.6 * tk + n[0] * lift * tk, y - 0.004 + (1 - tk) * 0.006 - drop * 0.3 + Math.max(0, n[1]) * lift * tk, z - iz * w * 0.6 * tk + n[2] * lift * tk + 0.003 * front]);
+          if (flaps.length) pts.push(flaps[si].mid, flaps[si].low);
+          else pts.push([x - ix * w * 0.6 * tk + n[0] * lift * tk, y - 0.004 + (1 - tk) * 0.006 - drop * 0.3 + Math.max(0, n[1]) * lift * tk, z - iz * w * 0.6 * tk + n[2] * lift * tk + 0.003 * front]);
         }
       }
       const row: number[] = [];
