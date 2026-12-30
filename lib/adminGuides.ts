@@ -314,7 +314,7 @@ export const ADMIN_GUIDES = {
       { group: "Ready to switch on?", items: [
         ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
         ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
-        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Play now screen", "The game's signed-out screen. Play now makes a real guest account only while Guest accounts is ON."],
         ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
@@ -334,11 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Account and saves has a Sign in with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
       "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
-      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and can bring it back for 30 days.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [
@@ -2921,7 +2921,7 @@ export const ADMIN_GUIDES = {
   },
 
   "/star-careers-dev": {
-    title: "Your careers",
+    title: "Load career",
     what: "The page that holds your careers: each card is your own 3D player as he is in that career, his face, hair, age, kit and number, in front of the ground he has reached. Made-up careers here.",
     buttons: [
       {
