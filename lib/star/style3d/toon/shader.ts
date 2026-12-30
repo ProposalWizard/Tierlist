@@ -417,14 +417,15 @@ ${FI_CANVAS}
   tnBOff0 = max(tnBOff0, step(1.5, uFiBeard3.w));
 #endif
   float tnHad = hairM;
+  float tnDeep = max(tnSoft, uSoftHair * head * smoothstep(uFaceF.y + 0.03, uFaceF.y + 0.045, r.y));   // (sculpted hair above the brows is as dark as it is painted: read as the old file's near-black paint, a crevice came out light grey)
   if (uSoftHair > 0.5) hairM *= 1.0 - tnBOff0 * tnSoft * (1.0 - smoothstep(uFaceF.y - 0.03, uFaceF.y + 0.012, r.y)) * step(uNeck.z - 0.01, r.z);   // (his beard off)
   { float gone = clamp((tnHad - hairM) / max(tnHad, 1e-3), 0.0, 1.0) * head * uSoftHair * smoothstep(0.0, 0.05, tnHad); col = mix(col, tnSkinOf(c), gone); skin = max(skin, gone); tnSkin = max(tnSkin, gone); tnHairRaw = hairM; }
   hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head * (1.0 - tnSoft));
   // (what the crisp edge gives up is skin, in the picked tone: left as the file's own light paint it was a pale
   // line round the hair, the brows and the beard of anyone whose hair is not near black)
   col = mix(col, tnSkinOf(c), clamp(max(tnHairRaw - hairM, 0.0) / max(1.0 - skin, 0.05), 0.0, 1.0) * head * (1.0 - kit));
-  col = mix(col, min(uHairK * min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, tnHairLift), vec3(1.0)), hairM * (1.0 - tnSoft));
-  col = mix(col, min(uHairK * dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4), vec3(1.0)), hairM * tnSoft);
+  col = mix(col, min(uHairK * min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, tnHairLift), vec3(1.0)), hairM * (1.0 - tnDeep));
+  col = mix(col, min(uHairK * dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4), vec3(1.0)), hairM * tnDeep);
   if (uShade.w > 0.0) {
     // a greying or bald man's brows (people presets): the brows take the hair's colour, and grey brows on
     // light skin left the face with no features (it read bleached); they keep some of their darkness
@@ -443,6 +444,9 @@ ${FI_CANVAS}
     // stylised hair: one flat colour (the sculpted strands smoothed away) and a painted sheen band
     float sheen = smoothstep(0.25, 0.4, vRestN.y) * (1.0 - smoothstep(0.62, 0.78, vRestN.y));
     vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, vRestN.y));
+    // (sculpted hair: the scalp between the strands is painted darker, and neither the flat colour nor the shine may cover it: that was a grey plate at the front of the hairline)
+    float tnRoot = mix(1.0, mix(0.48, 1.0, smoothstep(0.3, 0.8, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4))), tnDeep);
+    flat_ *= tnRoot; sheen *= tnRoot * tnRoot;
     col = mix(col, min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0)), hairM);
   }
 #endif
@@ -677,7 +681,7 @@ ${INK_BODY}
   tnTone = max(tnSkin, tfEyesK);
   // the head's hair, and how light its paint is here; on a sculpted head its soft edge is toned with the skin (switched
   // half way across, the skin under a beard's edge went through the other tone curve: a red line round it on dark skin)
-  tnHair = hairM * head * (1.0 - kit); tnHairCol = col; tnHairPaint = min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, 2.0 - 1.45 * smoothstep(0.35, 0.65, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));   // (over what the file painted as skin there is no strand to shine: it was a flat grey patch at a dark hairline)
+  tnHair = hairM * head * (1.0 - kit); tnHairCol = col; tnHairPaint = min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / mix(uHairL, max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4), tnDeep * (1.0 - tnSoft)), 2.0 - 1.45 * smoothstep(0.35, 0.65, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));   // (over what the file painted as skin there is no strand to shine: it was a flat grey patch at a dark hairline)
 #ifdef TOON_OWN_HAIR
   tnHairPaint = dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
 #endif
