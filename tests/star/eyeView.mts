@@ -14,7 +14,7 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const leve
     const p = ballPath(b, { x, y }, side, level), id = `${b.id} ${side} level ${level} (${x},${y})`;
     ok(Math.hypot(p.at(p.durS).x - x, p.at(p.durS).y - y) < 1e-6, id + ": reaches you");
     for (const calm of [false, true]) {
-      let last: number | null = null, out = 0;
+      let last: number | null = null, out = 0, fast = 0;
       for (let t = -EYE.preS; t <= p.durS + 0.08; t += DT) {
         const a: EyeBall = { t, D: p.durS, spot: { x, y }, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, calm, undefined, ASP), q = eyeBall(a);
         ok(Number.isFinite(v.pos[0] + v.pos[2] + v.look[1] + v.fov), id + ": real numbers");
@@ -29,19 +29,32 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const leve
         }
         ok(Math.hypot(v.pos[0] - q.x, v.pos[2] - q.y) > 1.2, id + ": the ball never goes through you");
         const yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]) / RAD;
-        if (last !== null) ok(Math.abs(wrap(yaw - last)) / DT <= (calm ? EYE.calmRate : EYE.rate) + 0.6, id + ": head turns no faster than it may");
+        if (last !== null) { const w = Math.abs(wrap(yaw - last)) / DT; fast = Math.max(fast, w); ok(w <= (calm ? EYE.rate : EYE.rateMax) + 0.6, id + ": head turns no faster than it may"); }
         last = yaw;
         if (calm) continue;
         const across = (X: number, Y: number) => { const d = wrap(Math.atan2(X - v.pos[0], v.pos[2] - Y) / RAD - yaw); return Math.abs(d) > 85 ? 9 : Math.abs(Math.tan(d * RAD)) / (Math.tan((v.fov / 2) * RAD) * ASP); };
         const w = across(q.x, q.y);
         if (w > 1) { out += DT; ok(t < p.durS - 0.35, id + `: in the picture for the last 0.35 s (${(t - p.durS).toFixed(2)})`); }
         if (t > p.durS / 2) { half = Math.max(half, w); if (level === 0) ok(w <= 0.7, id + `: in the middle 70% from half way (${w.toFixed(2)})`); }
-        if (Math.abs(t - p.durS) < DT / 2) { const g = Math.max(across(30.34, 0), across(37.66, 0)); goal = Math.max(goal, g); if (level === 0) ok(g < 0.99, id + `: both posts in as you hit it (${g.toFixed(2)})`); }
+        if (Math.abs(t - p.durS) < DT / 2) { const g = Math.max(across(30.34, 0), across(37.66, 0)); goal = Math.max(goal, g); if (fast > EYE.rate + 0.6) ok(Math.min(across(30.34, 0), across(37.66, 0)) < 1 && g < 1.35, id + `: a faster head only to have the goal in (${g.toFixed(2)})`); if (level === 0) ok(g < 0.99, id + `: both posts in as you hit it (${g.toFixed(2)})`); }
       }
       if (!calm) { gone = Math.max(gone, out); deep = Math.max(deep, p.durS); }
     }
   }
   lines.push(`${b.name}, ${side > 0 ? "right" : "left"}, ${level ? "top" : "bottom"}: ${ballPath(b, { x: 34, y: 10 }, side, level).durS.toFixed(2)} s, out of the picture ${gone.toFixed(2)} s at most, from half way within ${(half * 100).toFixed(0)}%, posts ${(goal * 100).toFixed(0)}%`);
+}
+// the match's own crosses (30 Dec 2026: 112 of 400 headers had no goal in the picture at the hit): from behind you, close in, any side
+for (const flip of [false, true]) for (const [x, y, fx, fy] of [[40, 4, 66, 3], [40, 6, 65, 16], [41, 6, 66, 16], [28, 6, 64, 17], [27, 8, 58, 17], [29, 12, 58, 17], [27, 11, 57, 17], [42, 7, 56, 7]]) {
+  const X = (v: number) => (flip ? 68 - v : v), from = { x: X(fx), y: fy }, spot = { x: X(x), y }, D = Math.hypot(fx - x, fy - y) / 17, at = (u: number) => { const k = Math.max(0, Math.min(1, u / D)); return { x: from.x + (spot.x - from.x) * k, y: fy + (y - fy) * k, z: 0.3 + 1.6 * k + 6 * k * (1 - k) }; };
+  let out = 0;
+  for (let t = -EYE.preS; t <= D + 1e-6; t += DT) {
+    const a: EyeBall = { t, D, spot, from, at }, v = eyeCam(a, 0.15, false, undefined, ASP), q = eyeBall(a), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]) / RAD;
+    const across = (px: number, py: number) => { const d = wrap(Math.atan2(px - v.pos[0], v.pos[2] - py) / RAD - yaw); return Math.abs(d) > 85 ? 9 : Math.abs(Math.tan(d * RAD)) / (Math.tan((v.fov / 2) * RAD) * ASP); }, id = `served (${spot.x},${y}) from (${from.x},${fy})`;
+    if (t > D / 2 && across(q.x, q.y) > 1) { out += DT; ok(t < D - 0.35, id + ": the ball is in for the last 0.35 s"); }
+    if (t > D - DT) ok(Math.min(across(30.34, 0), across(37.66, 0)) < 1, id + ": the goal is in the picture as you hit it");
+    ok(v.pos[2] > 0.5, id + ": your eyes are on the pitch");
+  }
+  ok(out <= 0.32, `served (${spot.x},${y}): out of the picture ${out.toFixed(2)} s`);
 }
 // nobody near you is cut in half by the picture's edge as you hit it, and nobody else is moved
 for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
