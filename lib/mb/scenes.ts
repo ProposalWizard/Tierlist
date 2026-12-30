@@ -5,6 +5,7 @@
  * The rules, creatures, sound and music still go by the level's `theme`; only the look goes by its scene.
  * The pictures come from tools/mb/art (world1.py to world8.py and grounds.py).
  */
+import { CLEAN } from "./clean"; import { GRAINY } from "./clay"; import { LOOKS } from "./looks";
 export type Scene = { name: string; room: boolean; /** top, middle, horizon */ sky: [string, string, string]; fog: string; sun: string; /** the colour of its clouds, or none */ cloud: string; /** place:picture, how often */ plants: [string, number][] };
 const S = (name: string, room: 0 | 1, a: string, b: string, c: string, fog: string, sun: string, cloud: string, plants: string): Scene => ({ name, room: !!room, sky: [a, b, c], fog, sun, cloud, plants: plants.split(",").map((p) => { const [f, n] = p.split(" "); return [f, Number(n)]; }) });
 /** By level id. */
@@ -74,6 +75,9 @@ export const SCENES: Record<number, Scene> = {
   78: S("nightclimb", 0, "#0c1230", "#26305c", "#6470a0", "#34406c", "#c8d4ff", "#4a5684", "set:torch 2,set:greyrocks 2,set:urn 1"),
   79: S("throne", 1, "#120a10", "#1e1018", "#2c1a24", "#2c1a24", "#ffd8a0", "", "set:knight 2,set:urn 1,set:torch 2"),
 };
+/** The clean look (30 Dec 2026; tools/mb/art/places_c.py): `?clean` in the address shows it. Off for everybody else until Mikey says so. */
+export { CLEAN } from "./clean";
+if (CLEAN) { GRAINY.value = 0; Object.assign(SCENES, LOOKS); }
 export const BY_NAME: Record<string, Scene> = Object.fromEntries(Object.values(SCENES).map((s) => [s.name, s]));
 /** What a level's pictures go by: its own place, or its theme if it is one of the old levels. */
 export const seen = (lv: { id: number; theme: string }) => SCENES[lv.id]?.name ?? lv.theme;

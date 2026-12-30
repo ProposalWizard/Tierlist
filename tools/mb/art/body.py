@@ -4,7 +4,7 @@ A body is one smooth lump of clay, not balls stuck together: shapes flow into ea
 grooved, then the skin is wrapped in a mesh, thinned, painted, and given the soft shade where things meet.
 Here the axes are the game's: x forward, y up, z to the side. `save` writes every part into one small file for the game.
 """
-import json, math, struct, numpy as np
+import json, math, os, struct, numpy as np
 from skimage.measure import marching_cubes
 import fast_simplification as fs
 import kit
@@ -84,7 +84,24 @@ def cut(a, b, k=0.02):
 def bump(a, g):
     return lambda p: a(p) - g(p)
 def mirror(f): return lambda p: f(np.stack([p[:, 0], p[:, 1], np.abs(p[:, 2])], 1))
-def fuzz(p, f=6, o=3, seed=0): return kit.fbm(p, f, o, seed).astype(F)
+NEAT = os.environ.get("NEAT") == "1"  # the clean look (30 Dec 2026): no mottling, no bumps, crisp edges between colours, lighter shade in the corners
+def rough(p, f=6, o=3, seed=0): return kit.fbm(p, f, 1 if NEAT else o, seed).astype(F)
+def fuzz(p, f=6, o=3, seed=0): return np.zeros(len(p), F) if NEAT else rough(p, f, o, seed)
+def crisp(f, v, t, col, h, rounds=2, far=0.13, most=1.6):
+    """Cuts the triangles smaller where two colours meet, so a spot has an edge and not a blur. Never more than `most` times the triangles: the sharpest changes come first."""
+    n0 = len(t)
+    for _ in range(rounds):
+        nr = grad(f, v, h * 0.6); nr /= np.linalg.norm(nr, axis=1)[:, None] + 1e-9; c = np.clip(np.asarray(col(v, nr)), 0, 1) ** (1 / 2.2); e = np.sort(np.stack([t, np.roll(t, -1, 1)], 2), 2); L = np.linalg.norm(v[e[..., 0]] - v[e[..., 1]], axis=2); D = np.abs(c[e[..., 0]] - c[e[..., 1]]).max(2); cutit = (D > far) & (L > h * 0.55)
+        if not cutit.any(): break
+        room = int((most * n0 - len(t)) * 0.5)
+        if room <= 0: break
+        if cutit.sum() / 2 > room / 1.5: q = np.sort((D / L)[cutit])[::-1]; cutit &= D / L >= q[min(int(room * 1.33), len(q) - 1)]
+        k, inv = np.unique(e[cutit], axis=0, return_inverse=True); mid = (v[k[:, 0]] + v[k[:, 1]]) / 2; g = grad(f, mid, h * 0.6); g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9; mid = mid - g * np.clip(f(mid), -h, h)[:, None]; m = np.full(t.shape, -1); m[cutit] = len(v) + inv.ravel(); v = np.concatenate([v, mid.astype(F)]); T = [t[(m < 0).all(1)]]
+        for i in range(3):
+            a, b, c_ = t[:, i], t[:, (i + 1) % 3], t[:, (i + 2) % 3]; x, y, z = m[:, i], m[:, (i + 1) % 3], m[:, (i + 2) % 3]
+            q = (x >= 0) & (y < 0) & (z < 0); T += [np.stack([a, x, c_], 1)[q], np.stack([x, b, c_], 1)[q]]; q = (x >= 0) & (y >= 0) & (z < 0); T += [np.stack([x, b, y], 1)[q], np.stack([a, x, y], 1)[q], np.stack([a, y, c_], 1)[q]]
+        q = (m >= 0).all(1); a, b, c_ = t[q].T; x, y, z = m[q].T; T += [np.stack(k3, 1) for k3 in ((a, x, z), (x, b, y), (z, y, c_), (x, y, z))]; t = np.concatenate(T)
+    return v, t
 
 PARTS = {}; FINE = [1.0]
 def grad(f, v, e): return np.stack([f(v + A(*(e if i == j else 0 for j in range(3)))) - f(v - A(*(e if i == j else 0 for j in range(3)))) for i in range(3)], 1)
@@ -94,8 +111,10 @@ def skin(f, lo, hi, n=96):
 def sculpt(name, f, lo, hi, col, tris=1500, n=96, ao=1.0, reach=0.1, around=None, tint="#3a2050"):
     """Make one part. col(p, n) gives its colour. around = something else that throws shade on it."""
     v, t, h = skin(f, lo, hi, n); assert len(v), name + ": nothing there"
-    tris = int(tris * FINE[0])
+    tris = int(tris * FINE[0] * (1.6 if NEAT and name.startswith(("cinder.cold", "cinder.hot")) else 1)) # those two lie on each other, so they keep the same triangles
     if len(t) > tris: v, t = fs.simplify(v, t.astype(np.int32), target_count=tris, agg=4); v = v.astype(F)
+    if NEAT: ao *= 0.6; reach *= 1.2
+    if NEAT and callable(col) and not name.startswith(("cinder.cold", "cinder.hot")): v, t = crisp(f, v, t, col, h)
     nr = grad(f, v, h * 0.6); nr /= np.linalg.norm(nr, axis=1)[:, None] + 1e-9; w = f if around is None else (lambda p: np.minimum(f(p), around(p)))
     if np.einsum("ij,ij->i", np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), nr[t].mean(1)).sum() < 0: t = t[:, ::-1]
     s = np.zeros(len(v))
