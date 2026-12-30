@@ -348,16 +348,13 @@
 
 /* ── THE OPENING INTRO (Harry, 28 Nov 2026, 11:55; clock: lib/star/loading/intro.ts) ──
    On every opening: from black the picture opens up (0-0.5 s), the crest drops in and the ball rolls into it
-   (0.3-1.2 s), the title rises with a gold sweep across it (0.8-1.9 s), "Tap to skip" from 1 s. Then it holds,
+   (0.3-1.2 s), the title rises with a gold sweep across it (0.8-1.9 s). Then it holds,
    still moving, until the game is ready. The last beat (.lc-intro-finale, 0.6 s): a gold flash from the crest,
    the title steps up. Then .lc-intro-fade: one clean fade into the game. */
 /* the picture opens up from the screen's own dark (no separate black layer: one drew as a black box in a corner before the page had its size) */
 .lc-root[data-intro] .lc-boot-v { animation: lc-intro-open 650ms ease-out 80ms both; }
 @keyframes lc-intro-open { from { opacity: 0; } to { opacity: 1; } }
-.lc-intro-skip { position: absolute; left: 0; right: 0; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 32; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.62);
-  opacity: 0; animation: lc-in 400ms ease-out 1000ms both; }
 .lc-root.lc-intro-finale .lc-bt-word, .lc-root.lc-intro-fade .lc-bt-word { transform: scale(1.06); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
-.lc-root.lc-intro-finale .lc-intro-skip, .lc-root.lc-intro-fade .lc-intro-skip { visibility: hidden; }
 .lc-root.lc-intro-fade { opacity: 0; transition: opacity 450ms ease-in-out; pointer-events: none; }
 
 /* camera flashes and confetti, shared by every opening (the two you win: trophies.css) */
@@ -466,14 +463,12 @@
 .lc-root.lc-intro-fade .lc-im-burst { animation: lc-im-burst 600ms ease-out both; }
 @keyframes lc-im-burst { 0% { opacity: 0; transform: scale(.15); } 35% { opacity: .95; transform: scale(.7); } 100% { opacity: 0; transform: scale(1); } }
 .lc-root.lc-intro-finale .lc-im-word, .lc-root.lc-intro-fade .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
-/* the skip hint under the title */
-.lc-root[data-intro] .lc-intro-skip { bottom: calc(46px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
 
 /* ── TAP TO START (28 Nov 2026, 14:05: "then click to get into the main menu"): after the last beat the final
    frame holds (everything in it keeps moving), the title stays at its last-beat size, and "Tap to start" breathes
-   under it. The loading words and the skip hint go. A tap, Enter or Space: the fade onto the main menu. */
+   under it. The loading words go. A tap, Enter or Space: the fade onto the main menu. */
 .lc-root.lc-intro-tap { cursor: pointer; }
-.lc-root.lc-intro-tap .lc-where, .lc-root.lc-intro-fade .lc-where, .lc-root.lc-intro-tap .lc-intro-skip, .lc-root.lc-intro-tap .lc-bt-slow { visibility: hidden; }
+.lc-root.lc-intro-tap .lc-where, .lc-root.lc-intro-fade .lc-where, .lc-root.lc-intro-tap .lc-bt-slow { visibility: hidden; }
 .lc-root.lc-intro-tap .lc-bt-word, .lc-root.lc-intro-tap .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 .lc-intro-start { position: absolute; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 33; transform: translateX(-50%);
   appearance: none; border: 0; background: none; padding: 12px 22px; cursor: pointer; white-space: nowrap;
@@ -488,7 +483,7 @@
 @keyframes lc-start-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .lc-intro-start { animation: lc-start-in 1ms both; } }
 
-/* TAP OR CLICK (card B4): a mouse as the main way to point reads "Click to start" / "Click to skip"; a finger "Tap". */
+/* TAP OR CLICK (card B4): a mouse as the main way to point reads "Click to start"; a finger "Tap to start". */
 .lc-word-click { display: none; }
 @media (hover: hover) and (pointer: fine) { .lc-word-click { display: inline; } .lc-word-tap { display: none; } }
 

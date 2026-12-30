@@ -14,6 +14,7 @@ import type { Stage } from "../menu/career/look";
 import { endMenuPlayerTry, mayMakeMenuPlayer, startMenuPlayerTry } from "../menu/menuPlayerTry";
 import { safeCompileAsync } from "../three3d/safeCompile";
 import { quality3dTier } from "../three3d/quality";
+import { gentleContext, spareContext } from "../three3d/gentleContext";
 import { softwareDrawing, webglAvailable } from "../three3d/webglProbe";
 import type { YouLook } from "./look";
 import { getYouPicture, putYouPicture, youPictureFromMemory } from "./store";
@@ -48,12 +49,18 @@ interface Rig {
   hemi: THREE.HemisphereLight; sun: THREE.DirectionalLight; loader: { loadAsync(url: string): Promise<unknown> };
   SK: { clone(o: THREE.Object3D): THREE.Object3D }; anims: GLTF; lost: boolean;
 }
-let rig: Promise<Rig> | null = null, fails = 0, idle: ReturnType<typeof setTimeout> | null = null, busy = false;
+let rig: Promise<Rig> | null = null, built: Rig | null = null, failedAt: number[] = [], idle: ReturnType<typeof setTimeout> | null = null, busy = false;
 const queue: { look: YouLook; done: (url: string | null) => void }[] = [];
 const making = new Map<string, Promise<string | null>>();
 
+/** Two failures and it rests a minute, then may try again (it was for the rest of the visit). */
+const REST_MS = 60_000;
+const resting = () => (failedAt = failedAt.filter((t) => Date.now() - t < REST_MS)).length >= 2;
+// given back the moment another 3D place is refused one (three3d/gentleContext.ts)
+spareContext(() => { if (busy || !built) return false; const r = built.renderer; drop(); r.forceContextLoss(); return true; });
+
 /** Can this device make one at all? */
-export const canMakeYou = (): boolean => typeof document !== "undefined" && fails < 2 && webglAvailable() && !softwareDrawing();
+export const canMakeYou = (): boolean => typeof document !== "undefined" && !resting() && webglAvailable() && !softwareDrawing();
 
 /** His picture: the kept one, or made now, behind any others being made. Null: leave the painted player there. */
 export function youPicture(look: YouLook): Promise<string | null> {
@@ -90,7 +97,7 @@ async function pump() {
       if (blob) url = await putYouPicture(look.key, blob);
     } catch (e) {
       console.warn("your player's picture", e);
-      fails++;
+      failedAt.push(Date.now());
       drop();
     }
     endMenuPlayerTry();
@@ -104,7 +111,7 @@ async function pump() {
 
 function drop() {
   const was = rig;
-  rig = null;
+  rig = built = null;
   void was?.then((r) => { r.renderer.dispose(); r.renderer.forceContextLoss(); }).catch(() => {});
 }
 
@@ -114,7 +121,7 @@ async function build(): Promise<Rig> {
     import("three"), import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/utils/SkeletonUtils.js"), import("../three3d/meshopt"), import("../people3d"),
   ]);
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
+  const context = gentleContext(canvas, { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   if (!context) throw new Error("no 3D here");
   const renderer = new T.WebGLRenderer({ canvas, context: context as unknown as WebGLRenderingContext, antialias: false, alpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
   const h = quality3dTier() === "low" ? YOU_FRAME.low : YOU_FRAME.high;
@@ -128,6 +135,7 @@ async function build(): Promise<Rig> {
   const anims = await people.loadPeople3d(loader, "anims", "new");
   const r: Rig = { T, people, renderer, canvas, scene, cam: new T.PerspectiveCamera(15, YOU_FRAME.wide / YOU_FRAME.tall, 0.1, 40), hemi, sun, loader, SK: ((SkU as unknown as { default?: unknown }).default ?? SkU) as Rig["SK"], anims, lost: false };
   canvas.addEventListener("webglcontextlost", () => { r.lost = true; });
+  built = r;
   youPictureStats.setupMs.push(Math.round(performance.now() - t0));
   return r;
 }

@@ -21,8 +21,8 @@ import { summariseSave } from "../saveClash";
 
 // ── the three places ───────────────────────────────────────────────────────
 
-/** What the page is called, everywhere a player reads it (Harry, 29 Dec 2026: "change the name"). */
-export const CAREERS_TITLE = "Choose your career";
+/** What the page is called, everywhere a player reads it (Harry picked it on card D1, 30 Dec 2026). */
+export const CAREERS_TITLE = "Load career";
 
 export type PlaceKind =
   /** A career: one tap plays it. */

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PublicHome from "@/components/home/PublicHome";
 import { HOME_METADATA } from "@/components/home/meta";
 import LockPage from "@/components/home/lock/LockPage";
+import { rollLockPage } from "@/lib/beta/launchMode";
 import { getSiteSettings } from "@/lib/beta/launchModeServer";
 
 /**
@@ -18,7 +19,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const { mode, links, waveSize, pages } = await getSiteSettings();
   // Locked, with a page picked on Admin → Launch (card A1): that page is the home.
-  const pick = mode === "coming_soon" || mode === "closed_beta" ? pages[mode] : null;
+  const pick = mode === "coming_soon" || mode === "closed_beta" ? rollLockPage(pages[mode]) : null;
   if (pick) return <LockPage look={pick} mode={mode} links={links} waveSize={waveSize} />;
   return <PublicHome look="d" v="2" mode={mode} links={links} waveSize={waveSize} />;
 }

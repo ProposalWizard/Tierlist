@@ -34,6 +34,7 @@ import { DEVICE } from "@/lib/star/settings/device";
 import { BackArrow, Chevron, Icon, Panel, Switch, Tick, useDevice, type IconId } from "./kit";
 import { Rows, quickHere, youHere, type RowCtx } from "./rows";
 import DeleteAccount from "./DeleteAccount";
+import { LightModeLine } from "../ThreeDNotice";
 import "../menu/mainMenu.css";
 import "../menu/signIn.css";
 import "../careers/careers.css";
@@ -149,7 +150,7 @@ export default function SettingsHome(q: SettingsProps) {
           <Bar title={PAGE_TITLE[page]} onBack={back} />
           <div className="kst-body" ref={body}>
             {look === "pictures" && stack.length === 1 && page !== "team" && <div className="kst-banner"><GroupPicture g={page} look={look} career={career} tall={wide} /></div>}
-            <div className="kst-in"><Page page={page} c={c} onBack={back} /></div>
+            <div className="kst-in">{page === "graphics" && <LightModeLine />}<Page page={page} c={c} onBack={back} /></div>
           </div>
         </div>
       )}

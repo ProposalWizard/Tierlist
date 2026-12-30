@@ -5,7 +5,7 @@ import { LOCK_PAGES, LOCKED_MODES } from "@/lib/beta/launchMode";
 import { getSiteSettings } from "@/lib/beta/launchModeServer";
 
 /**
- * Each closed beta page at its own address (/beta/tunnel, /beta/letter,
+ * Each closed beta page at its own address (/beta/tunnel,
  * /beta/trailer, /beta/kick), so one TikTok can point at one page. The words
  * follow the launch switch; once the game is open to everyone the address goes
  * to the home page, so an old video never says "closed".

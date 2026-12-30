@@ -95,12 +95,13 @@
 },
 "clip": null,
 "reply": {
-"state": "Being finished",
-"text": "One kick was opening in the old top-down 2D view, because a match starts in 2D unless a player turns 3D on. It now always opens in 3D. If a phone cannot draw 3D, it still shows the 2D match.\nOn a computer the kick now fills the window.\nThe trailer's four moments (walk out, score, lift the cup, win the award) were recorded again on 30 Dec. The trailer is a recording, so it needs filming again after a big change to the look. One kick does not: it is the real match.\nThe live site is still open to everyone, so players see neither page yet."
+"state": "One question: the gate",
+"text": "The trailer or One kick now comes up at random. The trial letter is gone.\nYou said the gate could work with some changes, but not which. My suggestion: show the golden ball glowing behind the bars, put fans queuing outside, and let people push the gate with a finger.\nWrite yes to that in the note, or say what you want.\nThe live site is still open to everyone, so players see none of these pages yet.",
+"open": 1
 },
-"again": null,
+"again": "2026-12-30T18:45:00.000Z",
 "choices": {
-"ask": "The four pages. The trailer is set for Coming soon, One kick for Closed beta",
+"ask": "The trailer or One kick comes up at random. What should change on the gate?",
 "list": [
 {
 "name": "The tunnel",
@@ -112,17 +113,6 @@
 ],
 "clip": "choices/A1/tunnel.mp4",
 "pc": "choices/A1/tunnel-pc.jpg"
-},
-{
-"name": "The trial letter",
-"line": "A letter from the Trials Office on the kitchen table, dated and signed. The places are ringed in pen. Join and it is stamped.",
-"pics": [
-"choices/A1/letter-phone.jpg",
-"choices/A1/letter-soon.jpg",
-"choices/A1/letter-in.jpg"
-],
-"clip": "choices/A1/letter.mp4",
-"pc": "choices/A1/letter-pc.jpg"
 },
 {
 "name": "The trailer",
@@ -144,14 +134,15 @@
 "choices/A1/kick-phone.jpg",
 "choices/A1/kick-run.jpg",
 "choices/A1/kick-strike.jpg",
+"choices/A1/kick-goal.jpg",
 "choices/A1/kick-soon.jpg",
 "choices/A1/kick-in.jpg"
 ],
-"clip": null,
+"clip": "choices/A1/kick.mp4",
 "pc": "choices/A1/kick-play-pc.jpg"
 }
 ],
-"note": "You can swap them with one tap on the Launch admin page. Queue numbers in the pictures are examples."
+"note": "You can change what comes up with one tap on the Launch admin page. Queue numbers in the pictures are examples."
 },
 "rounds": [
 {
@@ -201,8 +192,36 @@
 "t": "30 Dec: One kick was still showing the old 2D match. It is now the new 3D match, with the new strike screen. Pictures are below."
 },
 {
+"ok": 1,
+"t": "30 Dec: The new One kick film is below too."
+}
+]
+},
+{
+"at": "2026-12-30T17:52:25.169Z",
+"from": "note",
+"pick": "One kick",
+"said": "the trailer and one kick are good , the gate one could work with some changes, remove trial letter - have either trailer or one kick randomly pop up (trailer needs to be more based on the 2d game + the newer animations)",
+"did": [
+{
+"ok": 1,
+"t": "The trial letter is gone."
+},
+{
+"ok": 1,
+"t": "The trailer or One kick now comes up at random, about half each, on both Coming soon and Closed beta."
+},
+{
+"ok": 1,
+"t": "One kick: a miss used to leave you waiting 6 seconds. Now it says so in about 1."
+},
+{
 "ok": 0,
-"t": "The new One kick film is still being made, so there are only pictures for now."
+"t": "The trailer is being made again, from the 2D match and the newest animations."
+},
+{
+"ok": 2,
+"t": "The gate: tell me what to change, or say yes to my idea below."
 }
 ]
 }
@@ -340,8 +359,9 @@
 "clip": "clips/B1.mp4",
 "clipNote": "Sound on: a low swell, the crowd rises, a hit as the title lands, a cheer on the tap",
 "reply": {
-"state": "Kept",
-"text": "The picture stays as it is. It now has its own sound."
+"state": "New music being made",
+"text": "You want different music for the opening. You also said no music in the game (B6), so I am reading that as: the opening keeps music, but new music, and everything after it has none. Tell me if you want the opening silent too.",
+"open": 1
 },
 "again": null,
 "rounds": [
@@ -366,6 +386,18 @@
 {
 "ok": 1,
 "t": "The picture stays. It also has its own sound now."
+}
+]
+},
+{
+"at": "2026-12-30T17:54:35.723Z",
+"from": "note",
+"pick": "Yes, keep it as it is",
+"said": "music needs changing for the opening",
+"did": [
+{
+"ok": 0,
+"t": "Three new pieces of music for the opening are being made. You will be able to hear all three here."
 }
 ]
 }
@@ -559,6 +591,11 @@
 },
 "clip": "clips/B4.mp4",
 "clipNote": "On a computer it says Click to start, not Tap",
+"reply": {
+"state": "Done",
+"text": "The opening shows only Tap to start, or Click to start on a computer."
+},
+"again": null,
 "rounds": [
 {
 "at": "2026-12-28T11:58:57.194Z",
@@ -569,6 +606,18 @@
 {
 "ok": 1,
 "t": "Kept."
+}
+]
+},
+{
+"at": "2026-12-30T17:57:24.578Z",
+"from": "note",
+"pick": "Keep it",
+"said": "doesnt need click to skip as well as click to start. only one is necesarry click to start should stay",
+"did": [
+{
+"ok": 1,
+"t": "The skip words are gone from every opening. Only Tap to start stays, or Click to start on a computer."
 }
 ]
 }
@@ -670,10 +719,10 @@
 "clip": "clips/B6.mp4",
 "clipNote": "Sound on. Your pick, Under the lights: opening to menu, signing, team sheets, a trophy, Golden Ball night. Real game, but the music is turned up here",
 "reply": {
-"state": "What should change?",
-"text": "You pressed Change it, but when you did, this card still had the old film. The film below is new: Under the lights, in the real game.\nIf it is still wrong, write what in the note: a different tune, or this one but calmer, faster or bigger.\nMusic is off until a player turns it on in Settings. Should it be on for everybody?"
+"state": "Done",
+"text": "No music in the game for now. Crowd, kicks and other sounds stay. The opening keeps music, but new music (card B1)."
 },
-"again": "2026-12-29T20:15:00.000Z",
+"again": null,
 "rounds": [
 {
 "at": "2026-12-28T11:59:26Z",
@@ -700,6 +749,22 @@
 {
 "ok": 2,
 "t": "Nothing changed yet. Tell me what is wrong: a different tune, or this one calmer, faster or bigger?"
+}
+]
+},
+{
+"at": "2026-12-30T18:00:47.000Z",
+"from": "note",
+"pick": "Change it",
+"said": "leave the music out of the game for now. save this idea for now because we might come back to add it in later on but for now no music.",
+"did": [
+{
+"ok": 1,
+"t": "No music plays in the game, and every music button and row is hidden."
+},
+{
+"ok": 1,
+"t": "All the tunes are kept, so it can come back with one change."
 }
 ]
 }
@@ -776,6 +841,18 @@
 {
 "ok": 1,
 "t": "Yes, there is. People can play on the website without signing in, and it is the big button."
+}
+]
+},
+{
+"at": "2026-12-30T18:02:00.838Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
 }
 ]
 }
@@ -937,10 +1014,10 @@
 },
 "clip": null,
 "reply": {
-"state": "Pick a look for the new Settings",
-"text": "Settings was one long page with 37 rows. Now it is one screen with 9 things to tap.\nAccount and saves comes first, in its own section. Sound, music, vibration and full screen are one tap. Everything else is in four groups: Match, Graphics, Your player, Help.\nTest switches move to a Team tools page that players never see.\nDelete my account is drawn, not built. The game keeps today's Settings until you pick."
+"state": "Being put in the game",
+"text": "You picked picture tiles, with Your ground for account and saves. It is going in the game now, on the main menu, in a career and over a paused match.\nThe pictures below are the looks you chose from."
 },
-"again": "2026-12-29T21:45:00.000Z",
+"again": null,
 "choices": {
 "ask": "Which Settings?",
 "list": [
@@ -1009,6 +1086,18 @@
 "t": "It is on a test page only. Pick one of the three looks below and it goes in the game."
 }
 ]
+},
+{
+"at": "2026-12-30T18:10:13.445Z",
+"from": "note",
+"pick": "",
+"said": "use picture tiles but for the account and saves screen use 'your ground' version",
+"did": [
+{
+"ok": 0,
+"t": "Being put in the game now: picture tiles everywhere, Your ground for account and saves."
+}
+]
 }
 ],
 "pack": "p02"
@@ -1054,8 +1143,8 @@
 "clip": "clips/D1.mp4",
 "clipNote": "Load on the main menu: three careers, each with his own player. Tap one and it plays",
 "reply": {
-"state": "Done: it is in the game",
-"text": "You picked this look, with your real 3D character and a new name. Tap Load and every save shows your own player as he is in that save: his face, hair, kit, number and age. One tap plays. The old saves panel is gone. Watch the film, then pick the name: it now says \"Choose your career\". Not tried yet: a real phone, and a real signed-in account."
+"state": "Being matched to the new Settings",
+"text": "It is called Load career now. Every save shows your own player as he is in that save, and one tap plays.\nThe look of this screen, and of every other saves screen in D, is being changed to match the Settings you picked on C4. The film below is the look before that."
 },
 "again": null,
 "choices": {
@@ -1130,6 +1219,30 @@
 {
 "ok": 0,
 "t": "Not tried on a real phone yet."
+}
+]
+},
+{
+"at": "2026-12-30T18:11:28.524Z",
+"from": "note",
+"pick": "Load career",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "The screen is called Load career now."
+}
+]
+},
+{
+"at": "2026-12-30T18:35:00Z",
+"from": "chat",
+"pick": "",
+"said": "All of D needs to match the new ui decided in C",
+"did": [
+{
+"ok": 0,
+"t": "Being done now: every saves screen in D gets the same look as the new Settings."
 }
 ]
 }
@@ -1317,6 +1430,18 @@
 "t": "Keeping it online too needs the table on D8."
 }
 ]
+},
+{
+"at": "2026-12-30T18:18:26.293Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
 }
 ],
 "pack": "p03"
@@ -1437,6 +1562,18 @@
 "t": "Explained in plain words below. There is nothing to decide."
 }
 ]
+},
+{
+"at": "2026-12-30T18:20:35.960Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
 }
 ],
 "pack": "p03"
@@ -1483,11 +1620,25 @@
 "clip": "clips/D7.mp4",
 "clipNote": "Broken save: Move to Backups, tap again, the slot is free",
 "reply": {
-"state": "Your answer did not save",
-"text": "I could not find an answer from you here, so please press one again.\nIn plain words: if a career is broken and will not open, the game used to say Empty, and you could start a new one on top of it. Now it says the career will not open, and keeps a copy.\nPlayers will almost never see this. I suggest Keep it."
+"state": "Your question, answered",
+"text": "A broken save is a career the game cannot read any more. It can happen when a phone runs out of space or dies while the game is saving, when a career is very old, or when one of our updates has a mistake in it.\nThe copy is there because a broken career can often be mended. If our update caused it, the next update can bring the career back. With no copy, starting a new career in that place would wipe the old one for good.\nIt should be rare, but we have not counted how many players have one. I suggest Keep it.",
+"open": 1
 },
-"again": "2026-12-29T20:50:00.000Z",
-"rounds": [],
+"again": "2026-12-30T18:45:00.000Z",
+"rounds": [
+{
+"at": "2026-12-30T18:21:54.670Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "what is a broken save? in what case would you need to have a broken save have the save copied?",
+"did": [
+{
+"ok": 1,
+"t": "Answered in plain words below."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1551,6 +1702,22 @@
 "t": "Bringing a career back on any device needs one new table in the live database. Say yes in the note and I will add it."
 }
 ]
+},
+{
+"at": "2026-12-30T18:23:41.311Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+},
+{
+"ok": 2,
+"t": "Bringing a career back on any device still needs your yes to one new table in the live database."
+}
+]
 }
 ],
 "pack": "p03"
@@ -1599,7 +1766,20 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:24:29.157Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1647,7 +1827,20 @@
 "text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:24:51.743Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1686,7 +1879,20 @@
 "seen": true
 },
 "clip": null,
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:25:04.502Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p03"
 },
 {
@@ -1727,7 +1933,20 @@
 "seen": false
 },
 "clip": null,
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:25:27.903Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -1770,8 +1989,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Three new menus to pick from",
-"text": "You said the home screen is poor and you like it changing with each career. All three change with your club, your name, your number and how far you have got. Play the videos to see the whole journey. They are on a test page, so the game still has the old menu."
+"state": "You picked You. Being built",
+"text": "It is being made again with your real 3D player instead of the painted man. The videos below are the version you picked from."
 },
 "again": null,
 "choices": {
@@ -1835,6 +2054,18 @@
 "t": "They are on a test page. Pick one and it goes in the game."
 }
 ]
+},
+{
+"at": "2026-12-30T18:27:48.317Z",
+"from": "note",
+"pick": "You",
+"said": "You , but the animation has to match the opening screen or use your current players model (also has to match where you are in your career.)",
+"did": [
+{
+"ok": 0,
+"t": "Being built: your own 3D player from behind, moving, in the place that fits your career, following on from the opening."
+}
+]
 }
 ],
 "pack": "p04"
@@ -1875,7 +2106,29 @@
 "seen": true
 },
 "clip": null,
-"rounds": [],
+"reply": {
+"state": "New designs being made",
+"text": "Three designs are coming to this card. The full menu look waits until after the story mode changes, as you said."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:29:42.922Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "come back to main menu look once weve changed some things about the game with the story mode as well. bits at the bottom shouldnt take up 2 lines. mock up some new designs",
+"did": [
+{
+"ok": 0,
+"t": "Being made: three new menu designs, each with one line at the bottom."
+},
+{
+"ok": 1,
+"t": "Written down: come back to the menu look after the story mode changes."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -1919,7 +2172,20 @@
 },
 "clip": "clips/E3.mp4",
 "clipNote": "Three saves full: tap Replace, then Sure?, and a new career starts",
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:30:09.102Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -1963,11 +2229,24 @@
 "clip": "clips/E4.mp4",
 "clipNote": "Match now holds After you pass; the test switches are gone",
 "reply": {
-"state": "Part of the new Settings",
-"text": "Players no longer see the team's test switches in the new Settings. They move to a Team tools page that only we see. Pick the look on card C4."
+"state": "Being changed",
+"text": "The main menu's Settings becomes the new one you picked on C4."
 },
 "again": null,
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:30:52.470Z",
+"from": "note",
+"pick": "Not sure, talk about it",
+"said": "Update to new settings that we did in C",
+"did": [
+{
+"ok": 0,
+"t": "Being done: Settings on the main menu becomes the new Settings from C4."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2009,7 +2288,25 @@
 },
 "clip": "clips/E5.mp4",
 "clipNote": "Hall of Fame with nobody in it yet: one golden display",
-"rounds": [],
+"reply": {
+"state": "Options being made",
+"text": "Three new Halls of Fame are coming to this card."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:31:35.546Z",
+"from": "note",
+"pick": "Change it",
+"said": "This dead 2d golden ball has to go, the whole hall of fame could look way better - need options",
+"did": [
+{
+"ok": 0,
+"t": "Being made: three new Halls of Fame to choose from, with no flat 2D ball."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2050,7 +2347,29 @@
 },
 "clip": "clips/E6.mp4",
 "clipNote": "How to play: one page, four cards, one Got it button",
-"rounds": [],
+"reply": {
+"state": "New page being finished",
+"text": "The new page is made. Two films are missing."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:32:57.064Z",
+"from": "note",
+"pick": "Change it",
+"said": "make it look better, more like the actual game looks.",
+"did": [
+{
+"ok": 1,
+"t": "New page made: four big steps, each a film of the real game instead of an icon."
+},
+{
+"ok": 0,
+"t": "Two of the four films are still being made, so it is not in the game yet."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2090,7 +2409,20 @@
 },
 "clip": "clips/E7.mp4",
 "clipNote": "Credits: a line each, then See every credit opens the list",
-"rounds": [],
+"rounds": [
+{
+"at": "2026-12-30T18:33:59.502Z",
+"from": "note",
+"pick": "Keep it",
+"said": "",
+"did": [
+{
+"ok": 1,
+"t": "Kept."
+}
+]
+}
+],
 "pack": "p04"
 },
 {
@@ -2132,7 +2464,33 @@
 },
 "clip": "clips/E8.mp4",
 "clipNote": "The 3D line: How to fix opens the steps, cross hides it",
-"rounds": [],
+"reply": {
+"state": "Being fixed",
+"text": "First our side: 3D should stay on for more people. Then the game must look good without it."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:34:48.355Z",
+"from": "note",
+"pick": "Change it",
+"said": "there has to be a fix on our side and the game can't look trash as soon as 3d is off. it's a good warning but it will put people off playing.",
+"did": [
+{
+"ok": 0,
+"t": "Being done: finding every reason 3D switches off, and fixing what we can."
+},
+{
+"ok": 0,
+"t": "Being done: without 3D, screens show ready-made pictures of your real 3D player, not the flat man."
+},
+{
+"ok": 0,
+"t": "The warning becomes one friendly line that does not sound broken."
+}
+]
+}
+],
 "pack": "p05"
 },
 {
@@ -2173,7 +2531,42 @@
 },
 "clip": "clips/F1.mp4",
 "clipNote": "Type a hate name: red line, Continue goes grey. Real name: fine",
-"rounds": [],
+"reply": {
+"state": "Two lists to check",
+"text": "The 56 blocked words (these are slurs, so they are not nice to read):\nnigger, niggers, nigga, niggas, niggaz, nignog, sandnigger, coon, coons, darkie, darky, jigaboo, golliwog, paki, pakis, wog, wogs, raghead, towelhead, chink, chinks, chinky, gook, gooks, spic, spics, wetback, kike, kikes, pikey, pikeys, gypo, gyppo, faggot, faggots, fag, fags, tranny, trannies, retard, retards, retarded, spastic, spaz, mongoloid, nazi, nazis, neonazi, hitler, adolfhitler, siegheil, heilhitler, kkk, kukluxklan, whitepower, 1488.\nHate phrases are blocked too, such as kill all and a group of people.\nRude but harmless names stay allowed. A few real names are blocked because they are also slurs, such as the Spanish nickname Kike."
+},
+"again": "2026-12-30T18:50:00.000Z",
+"choices": {
+"ask": "Any country here you do not want in the game?",
+"list": [
+{
+"name": "Keep all 211 countries",
+"line": "Every flag a player can pick when making a player.",
+"pics": [],
+"clip": null,
+"pc": "choices/F1/flags.jpg"
+}
+],
+"note": "The blocked names are a separate list, under More detail above."
+},
+"rounds": [
+{
+"at": "2026-12-30T18:36:19.745Z",
+"from": "note",
+"pick": "",
+"said": "give me all 211 flags and i can confirm which ones need to be kept flagged",
+"did": [
+{
+"ok": 1,
+"t": "All 211 flags are below. They are the countries you can pick, not blocked names."
+},
+{
+"ok": 2,
+"t": "Blocked names are a different list, 56 words. They are under More detail. Tell me any to allow."
+}
+]
+}
+],
 "pack": "p05"
 },
 {
@@ -2214,7 +2607,37 @@
 },
 "clip": "clips/F2.mp4",
 "clipNote": "Tap a head: six real 3D heads. What you tap you get",
-"rounds": [],
+"reply": {
+"state": "Three new versions being made",
+"text": "The whole set-up is being made again, in three versions to choose from. Your 3D player will be on the screen the whole time."
+},
+"again": null,
+"rounds": [
+{
+"at": "2026-12-30T18:37:11.075Z",
+"from": "note",
+"pick": "",
+"said": "i'd prefer a screen where you can actually see your model with changes as you",
+"did": [
+{
+"ok": 0,
+"t": "Being built: your 3D player is on the screen and changes as you choose."
+}
+]
+},
+{
+"at": "2026-12-30T18:39:00Z",
+"from": "chat",
+"pick": "",
+"said": "the whole of F needs completely revamping to match the flow and look of the opening we picked, right now this dead ai slop green fest is horrible, give us options (the picture tile screens was good.)",
+"did": [
+{
+"ok": 0,
+"t": "Being made: three new versions of the whole set-up, following on from the opening. No green pages."
+}
+]
+}
+],
 "pack": "p05"
 },
 {
@@ -2256,6 +2679,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2297,6 +2725,11 @@
 },
 "clip": "clips/F4.mp4",
 "clipNote": "The counter reads Step 1 of 2, then Step 2 of 2",
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2338,6 +2771,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2379,6 +2817,11 @@
 },
 "clip": "clips/F6.mp4",
 "clipNote": "It says what comes next, then Start your trial opens drill one",
+"reply": {
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
+},
+"again": null,
 "rounds": [],
 "pack": "p05"
 },
@@ -2423,34 +2866,10 @@
 "clip": "clips/F7.mp4",
 "clipNote": "New cut: straight into the chair, then back with the new hair",
 "reply": {
-"state": "Fixed: missing haircut pictures",
-"text": "Ten of the 15 haircuts showed a broken picture in Settings. All 15 have one now."
+"state": "Part of the new set-up (card F2)",
+"text": "You asked for the whole of F to be made again. Three versions are coming to card F2, so you can skip this card for now."
 },
 "again": null,
-"choices": {
-"ask": "Which pictures for the haircuts?",
-"list": [
-{
-"name": "All 15 from the real 3D heads",
-"line": "In the game now. Plainer, but each one is the head you actually get.",
-"pics": [
-"choices/F7/real.jpg"
-],
-"clip": null,
-"pc": null
-},
-{
-"name": "The old painted five",
-"line": "Prettier, but not what you get (there is no ginger hair in the game), and the other ten would not match.",
-"pics": [
-"choices/F7/painted.jpg"
-],
-"clip": null,
-"pc": null
-}
-],
-"note": "I'd keep the real ones: all 15 match. Ten of these were missing and showed as broken pictures."
-},
 "rounds": [],
 "pack": "p05"
 },

@@ -29,7 +29,7 @@
  * no reduced motion); everywhere else the flat phone opens, as before.
  * Test page for the look: /star-phone3d-dev.
  */
-import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
+import { softwareDrawing, webglAvailable } from "@/lib/star/three3d/webglProbe";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { HomeController } from "@/lib/star/home3d/scene";
@@ -52,7 +52,6 @@ const HOUSE_AFTER = 2500;
 /** Kickabout: the glass flat, in the middle of the picture. */
 const FLAT = `translate(${(STAGE.w - SCREEN.w) / 2}px, ${(STAGE.h - SCREEN.h) / 2}px)`;
 
-let webgl: boolean | undefined;
 let handDecoded = false;
 /** When the phone was last up and left for another screen (Sponsors, Settings…): coming back puts it straight in your hand. */
 let leftUpAt = 0;
@@ -82,14 +81,7 @@ function phone3dNow(): boolean {
     if (autoLowOnce) return false;
   }
   if (softwareDrawing()) return false; // slow software drawing: the flat phone (1 Dec 2026)
-  if (webgl === undefined) {
-    try {
-      const g = document.createElement("canvas").getContext("webgl2");
-      webgl = !!g;
-      g?.getExtension("WEBGL_lose_context")?.loseContext();
-    } catch { webgl = false; }
-  }
-  return webgl;
+  return webglAvailable();
 }
 
 /** In idle time on Home or in the house: the hand picture, the room picture and the WebGL check, so the first tap is instant. */

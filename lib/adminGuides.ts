@@ -1708,7 +1708,7 @@ export const ADMIN_GUIDES = {
         ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
       { group: "The page people land on", items: [
-        ["Coming soon row / Closed beta row", "Which page the home shows in that position: today's page, The tunnel, The trial letter, The trailer or One kick. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
+        ["Coming soon row / Closed beta row", "Which page the home shows in that position: The trailer or One kick at random (a new roll about once a minute), The tunnel, The trailer, One kick, or today's page. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
         ["Look at one", "Opens a page in a new tab at any time, whatever the switch says. At the bottom of it you can change to another page or to the Coming soon words."],
       ] },
       { group: "App links", items: [
@@ -1745,7 +1745,7 @@ export const ADMIN_GUIDES = {
     ],
     inGame: [
       "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
-      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
+      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
       "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
@@ -3005,7 +3005,7 @@ export const ADMIN_GUIDES = {
           ["Signed out, play first / iPhone app / Android app", "The same screen with guest play on, and as each phone app's first screen (Play now first, sign-in only backs up). The apps show it only once their sign-in is switched on. Sign in with Apple is off until there is an Apple developer account."],
           ["Switching saves (3 s)", "The main menu where a save takes 3 seconds to come: press Load, then a save. The menu stays, then the golden ball says Loading your career."],
           ["Openings to unlock", "The Opening picker from Settings, with two buttons that pretend you won a trophy or the Golden Ball. It changes the real choice on this phone."],
-          ["The music button (top right, on each menu)", "Turns the game's music on or off on this phone. The same switch as Settings, Game music."],
+          ["The music button (top right, on each menu)", "Not shown while music is out of the game (Harry, 30 Dec 2026). It turned the game's music on or off on this phone."],
           ["?bare=1&menu=legend (in the address)", "That menu on its own, for stills. menu is one of none, nonleague, championship, premier, legend."],
           ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
           ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
