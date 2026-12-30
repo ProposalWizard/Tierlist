@@ -1,0 +1,275 @@
+/**
+ * RUNNING WITH THE BALL, IN THE CHANCE ITSELF (30 Dec 2026; Harry on the take-on before it: "too slow, too predictable, the
+ * rest of the team disappears, you don't instantly transition into shooting, same skill move over and over").
+ *
+ * No scene of its own: the build-up ends, the ball is at your feet and you are already running. The chance's own men are all
+ * there: this moves you, the ball, their defence and your team-mates about its pitch, and nothing else. A pull on the ball is
+ * the match's ordinary aim and kick, at any moment, through the real strike (CanvasMatch). Nobody rolls a die on whether you get past: a man
+ * has a pace, a weight and eyes a little behind you, and either he gets to the ball or he does not.
+ *
+ * Only the test page turns it on (setCarryTest, /star-dribble-dev). Pure. Test: tests/star/carry.mts.
+ */
+import type { Scenario, Vec2 } from "./canvasEngine";
+import { skillMove } from "./skillMoves";
+
+export interface CarryTest { technique: number; pace: number; opp: number }
+let test: CarryTest | null = null;
+export const setCarryTest = (o: CarryTest | null) => { test = o; };
+export const carryTest = () => test;
+
+const CX = 34;
+export const CARRY = {
+  /** With the ball, and just after a touch past a man (m/s), at pace 0 and 100. The run after a pass has its own (legs.ts). */
+  run: [5.8, 7.6] as const, burst: [7.2, 8.8] as const,
+  /** How hard he picks up pace, and in a burst (m/s each second); how fast he can turn it. */
+  acc: 13, burstAcc: 26,
+  burstS: 0.95, burstCost: 0.2, refill: 0.06,
+  /** In a move he slows to this first (m/s): slow into him, away fast. */
+  into: 4.4, again: 0.3,
+  /** While you aim the clock runs at this. */
+  aimRate: 0.22,
+  /** A man near enough, and in front enough (degrees), for a move and not only a touch. */
+  near: 4.6, front: 80,
+  /** The ball is his from this near (m), at technique 0 and 100: the better you are the closer you keep it; a man who only stands there needs it there this long (s). */
+  wins: [1.25, 0.32] as const, stands: 0.5, standsS: 0.14,
+  lungeS: 0.4, lungeV: 7.6, downS: 0.75,
+  body: 0.78,
+} as const;
+
+/** How far each move turns him (degrees off straight on) and how long before he is out of it (s): off the clips themselves. */
+const TURNS: Record<string, readonly [number, number]> = {
+  roulette: [0, 0.64], croqueta: [20, 0.48], ballroll: [24, 0.49], stepburst: [32, 0.48], stepover: [34, 0.46], bodyfeint: [40, 0.43], fakeflick: [44, 0.42],
+  elastico: [48, 0.48], fakeshot: [60, 0.46], chop: [80, 0.33], dragback: [88, 0.51], heelchop: [98, 0.41], cruyff: [148, 0.4],
+};
+/** The ones that show him one way first: he goes with it. */
+const SELLS = new Set(["bodyfeint", "stepover", "stepburst", "elastico", "fakeshot", "fakeflick", "cruyff"]);
+
+export interface CarryMan {
+  o: Vec2; home: Vec2; v: Vec2;
+  /** What sort he is: from how far he comes, his pace, how far off he stands, how far behind you his eyes are (s), from how near he goes in, how long he waits to. */
+  close: number; pace: number; gap: number; react: number; reach: number; wait: number;
+  eyes: Vec2; phase: "shape" | "holds" | "lunge" | "down" | "chase"; t: number; to: Vec2; at: number; near: boolean; past: boolean; touch: number;
+}
+export interface CarryMove { id: string; dir: 1 | -1; n: number }
+export interface Carry {
+  p: Vec2; v: Vec2; ball: Vec2; head: Vec2; stick: Vec2 | null; bar: number;
+  run: number; burst: number; tech: number;
+  men: CarryMan[]; mates: { o: Vec2; v: Vec2; lane: number; pace: number; ahead: number }[]; keeper: Vec2;
+  move: { id: string; t: number; len: number; from: Vec2; to: Vec2 } | null; burstT: number; coolT: number; knock: number;
+  /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
+  shown: CarryMove | null; did: string[];
+  aiming: boolean; rate: number; t: number; pastT: number | null; beaten: number;
+  end: { by: number } | null;
+  rng: () => number;
+}
+
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const len = (v: Vec2) => Math.hypot(v.x, v.y);
+const unit = (v: Vec2): Vec2 => { const l = len(v); return l > 1e-6 ? { x: v.x / l, y: v.y / l } : { x: 0, y: -1 }; };
+const toward = (v: Vec2, want: Vec2, a: number) => { const x = want.x - v.x, y = want.y - v.y, l = Math.hypot(x, y), k = l > a ? a / l : 1; v.x += x * k; v.y += y * k; };
+const angle = (a: Vec2, b: Vec2) => (Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y) * 180) / Math.PI;
+
+export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mates: Vec2[]; keeper: Vec2; test: CarryTest; rng: () => number }): Carry {
+  const { rng, test: T } = o, p = clamp(T.pace, 0, 100) / 100, q = clamp(T.opp, 0, 100) / 100;
+  const v = o.v && len(o.v) > 1 ? { ...o.v } : { x: 0, y: -3.5 };
+  return {
+    p: o.you, v, ball: o.ball, head: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), stick: null, bar: 1,
+    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100),
+    men: o.men.map((m) => {
+      const bold = rng();                                       // 0 holds you up .. 1 dives in
+      return {
+        o: m, home: { ...m }, v: { x: 0, y: 0 }, close: 7 + rng() * 9, pace: 5.9 + q * 1.5 + (rng() - 0.5) * 0.9, gap: 3.1 - bold * 1.5, react: 0.36 - 0.17 * q + (rng() - 0.5) * 0.08,
+        reach: 1.5 + bold * 1.3, wait: (1 - bold) * (0.5 + rng() * 0.6), eyes: { ...o.you }, phase: "shape" as const, t: 0, to: { ...m }, at: -9, near: false, past: false, touch: 0,
+      };
+    }),
+    mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
+    move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, rng,
+  };
+}
+
+/** Everybody on your side in this chance but you. */
+export function carryMates(sc: Pick<Scenario, "teammates" | "runner" | "secondaryRunners" | "follower">): Vec2[] {
+  const on = (p: Vec2) => p.x > -1 && p.x < 69 && p.y > -1 && p.y < 100;
+  return [...sc.teammates, ...(sc.runner ? [sc.runner.pos] : []), ...sc.secondaryRunners.map((r) => r.pos), sc.follower].filter(on);
+}
+
+/** The man you are about to take on: the nearest in front of you. */
+export function manAhead(c: Carry): CarryMan | null {
+  let best: CarryMan | null = null, d = CARRY.near as number;
+  for (const m of c.men) {
+    const r = { x: m.o.x - c.p.x, y: m.o.y - c.p.y }, l = len(r);
+    if (l < d && m.phase !== "down" && Math.abs(angle(c.head, r)) < CARRY.front) { d = l; best = m; }
+  }
+  return best;
+}
+
+/** The move for this flick: what turns him that far, is quick enough for his pace and has not just been done; his own come up more. */
+export function pickMove(c: Carry, turn: number, close: number): string {
+  const last = c.did[c.did.length - 1], fast = len(c.v) > 6;
+  let best = "knock", low = turn < 75 ? 0.75 + c.rng() * 0.9 + (last === "knock" ? 1.2 : 0) : 9;
+  for (const id of Object.keys(TURNS)) {
+    if (id === last) continue;
+    const [deg, s] = TURNS[id], ago = c.did.lastIndexOf(id), own = c.tech >= skillMove(id)!.technique;
+    const cost = Math.abs(deg - turn) / 38 + (fast && s > 0.47 ? 0.3 : 0) + (close < 2 && s > 0.47 ? 0.3 : 0) + (own ? 0 : 0.6) + (ago >= 0 && c.did.length - ago < 5 ? 0.9 : 0) + c.rng() * 1.1;
+    if (cost < low) { low = cost; best = id; }
+  }
+  return best;
+}
+
+/** A flick, in pitch directions. True: he went for it. */
+export function flickCarry(c: Carry, d: Vec2): boolean {
+  if (c.end || c.move || c.coolT > 0 || c.aiming || len(d) < 0.01) return false;
+  const to = unit(d), man = manAhead(c), a = angle(c.head, to), turn = Math.abs(a), r = man && { x: man.o.x - c.p.x, y: man.o.y - c.p.y };
+  const id = man ? pickMove(c, turn, len(r!)) : turn > 110 ? (c.did[c.did.length - 1] === "dragback" ? "cruyff" : "dragback") : "knock";
+  c.did.push(id);
+  // straight on: past him on the side he is not
+  if (r && turn < 25) { const off = angle(c.head, r), s = (off >= 0 ? -1 : 1) * 0.42, x = to.x * Math.cos(s) - to.y * Math.sin(s), y = to.x * Math.sin(s) + to.y * Math.cos(s); to.x = x; to.y = y; }
+  if (id === "knock") { c.burstT = CARRY.burstS; c.knock = 1; c.head = to; c.coolT = CARRY.again + 0.2; }
+  else {
+    const dir = (to.x - c.head.x * 0.2 >= 0 ? 1 : -1) as 1 | -1;
+    c.move = { id, t: 0, len: TURNS[id][1], from: { ...c.head }, to };
+    c.shown = { id, dir, n: (c.shown?.n ?? 0) + 1 };
+    // the better you are the further they go with it, and a move that shows him nothing still leaves him a step late
+    const k = (SELLS.has(id) ? 0.2 : 0) + (SELLS.has(id) ? 2.6 : 1.7) * (c.tech / 100) ** 1.5;
+    for (const m of c.men) if (Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 5) { m.eyes.x -= to.x * k; m.eyes.y -= to.y * k * 0.3; m.wait = Math.max(m.wait, 0.35 * (c.tech / 100)); }
+  }
+  c.bar = Math.max(0, c.bar - CARRY.burstCost);
+  return true;
+}
+
+export function stepCarry(c: Carry, real: number): void {
+  if (c.end) return;
+  const C = CARRY;
+  c.rate += ((c.aiming ? C.aimRate : 1) - c.rate) * Math.min(1, real / 0.05);
+  const dt = real * c.rate;
+  c.t += dt; c.coolT = Math.max(0, c.coolT - dt); c.knock = Math.max(0, c.knock - dt / 0.8); c.bar = Math.min(1, c.bar + C.refill * dt);
+
+  // ── you ──
+  if (c.stick && len(c.stick) > 0.15 && !c.move) { const w = unit(c.stick), k = 1 - Math.exp(-dt * (c.burstT > C.burstS - 0.25 ? 3 : 11)); c.head = unit({ x: c.head.x + (w.x - c.head.x) * k, y: c.head.y + (w.y - c.head.y) * k + (Math.abs(w.y - c.head.y) > 1.9 ? 0.02 : 0) }); }
+  const M = c.move;
+  if (M) {
+    M.t += dt;
+    const u = clamp(M.t / M.len, 0, 1), k = clamp((u - 0.3) / 0.45, 0, 1), s = k * k * (3 - 2 * k);
+    c.head = unit({ x: M.from.x + (M.to.x - M.from.x) * s, y: M.from.y + (M.to.y - M.from.y) * s + 1e-4 });
+    const w = c.head, sp = Math.min(len(c.v), C.into) + (u > 0.6 ? 2 : 0);
+    toward(c.v, { x: w.x * sp, y: w.y * sp }, C.burstAcc * dt);
+    if (u >= 1) { c.move = null; c.burstT = C.burstS; c.coolT = C.again; c.head = { ...M.to }; }
+  } else {
+    c.burstT = Math.max(0, c.burstT - dt);
+    const push = c.stick ? clamp(len(c.stick), 0, 1) : 0.85, top = c.burstT > 0 ? (c.bar > 0.02 ? c.burst : c.run) : c.run * (push < 0.2 && c.stick ? 0 : 0.35 + 0.65 * push);
+    toward(c.v, { x: c.head.x * top, y: c.head.y * top }, (c.burstT > 0 ? C.burstAcc : C.acc) * dt);
+  }
+  c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
+  c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
+  const lead = 0.62 + 0.05 * len(c.v) + 1.1 * Math.sin(Math.PI * clamp(c.knock, 0, 1)) , f = 1 - Math.exp(-dt / 0.06);
+  c.ball.x += c.v.x * dt * (1 - f) + (c.p.x + c.head.x * lead - c.ball.x) * f; c.ball.y += c.v.y * dt * (1 - f) + (c.p.y + c.head.y * lead - c.ball.y) * f;
+  c.ball.x = clamp(c.ball.x, 0.4, 67.6); c.ball.y = Math.max(0.5, c.ball.y);
+
+  // ── them ──
+  const wins = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100);
+  const goal = unit({ x: CX - c.p.x, y: -c.p.y - 0.5 });
+  const line = c.men.map((m, i) => ({ i, d: Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) + (m.o.y > c.p.y + 0.5 ? 5 : 0) })).filter((m) => c.men[m.i].phase !== "down").sort((a, b) => a.d - b.d);
+  const first = line[0]?.i, second = line[1]?.i;
+  c.men.forEach((m, i) => {
+    m.t += dt;
+    const e = 1 - Math.exp(-dt / m.react);
+    m.eyes.x += (c.p.x + c.v.x * 0.12 - m.eyes.x) * e; m.eyes.y += (c.p.y + c.v.y * 0.12 - m.eyes.y) * e;
+    const r = { x: m.o.x - c.p.x, y: m.o.y - c.p.y }, d = len(r), db = Math.hypot(m.o.x - c.ball.x, m.o.y - c.ball.y), front = m.o.y < c.p.y - 0.3;
+    if (front && d < 4.5) m.near = true;
+    if (m.near && !m.past && m.o.y > c.p.y + 0.6) { m.past = true; c.beaten++; c.pastT ??= c.t; }
+    if (m.phase === "lunge") {
+      toward(m.v, (() => { const u = unit({ x: m.to.x - m.o.x, y: m.to.y - m.o.y }); return { x: u.x * C.lungeV, y: u.y * C.lungeV }; })(), 40 * dt);
+      if (db < wins) { c.end = { by: i }; return; }
+      if (m.t > C.lungeS) { m.phase = "down"; m.t = 0; }
+    } else if (m.phase === "down") {
+      toward(m.v, { x: 0, y: 0 }, 14 * dt);
+      if (m.t > C.downS) { m.phase = "chase"; m.t = 0; m.wait = 0.4; }
+    } else {
+      let to: Vec2, sp = m.pace;
+      if (!front) { to = { x: c.p.x + goal.x * 2 + (i % 2 ? 1.4 : -1.4), y: c.p.y + goal.y * 2 }; m.phase = "chase"; }                                         // beaten or behind: back at you
+      else if (i === first && d < m.close) {
+        m.phase = "holds";
+        const off = d > m.gap + 2.6 ? Math.min(d * 0.45, 4.5) : m.gap;
+        to = { x: m.eyes.x + goal.x * off, y: m.eyes.y + goal.y * off };
+        if (d < m.gap + 1.5) sp *= 0.72;                                          // going back on his heels, he is slower than you
+      } else if (i === second && d < 14) { m.phase = "holds"; to = { x: m.eyes.x + goal.x * 5.5, y: m.eyes.y + goal.y * 5.5 }; }                                 // the cover
+      else { m.phase = "shape"; to = { x: m.home.x + (c.p.x - m.home.x) * 0.22, y: Math.max(3, Math.min(m.home.y, c.p.y - 5)) }; sp *= 0.8; }
+      const g = { x: to.x - m.o.x, y: to.y - m.o.y }, l = len(g), k = Math.min(sp, l * 4) / Math.max(l, 1e-6);
+      toward(m.v, { x: g.x * k, y: g.y * k }, 9.5 * dt);
+      m.wait -= db < m.reach + 1.2 ? dt : 0;
+      if (db < m.reach && m.wait <= 0) { m.phase = "lunge"; m.t = 0; m.at = c.t; m.to = { x: c.ball.x + (m.eyes.x - c.p.x) * 0.9 + c.v.x * 0.2, y: c.ball.y + (m.eyes.y - c.p.y) * 0.9 + c.v.y * 0.2 }; m.wait = 0.8; }
+      m.touch = db < C.stands ? m.touch + dt : 0;
+      if (m.touch > C.standsS) { c.end = { by: i }; return; }                     // run into him
+    }
+    m.o.x += m.v.x * dt; m.o.y = Math.max(0.6, m.o.y + m.v.y * dt);
+    const x = m.o.x - c.p.x, y = m.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3;
+    if (n < C.body) { m.o.x = c.p.x + (x / n) * C.body; m.o.y = c.p.y + (y / n) * C.body; const into = (c.v.x * x + c.v.y * y) / n; if (into > 0) { c.v.x -= (x / n) * into * 0.5; c.v.y -= (y / n) * into * 0.5; } }
+  });
+  if (!c.end && Math.hypot(c.keeper.x - c.ball.x, c.keeper.y - c.ball.y) < 0.95) c.end = { by: -1 };
+
+  // ── your team-mates: up with you, each in his lane, never offside ──
+  const ys = c.men.map((m) => m.o.y).concat(c.keeper.y).sort((a, b) => a - b), on = Math.min(ys[1] ?? 0, c.ball.y) + 0.5;
+  for (const m of c.mates) {
+    const y = Math.max(on, c.p.y - m.ahead), g = { x: m.lane + Math.sin(c.t * 0.9 + m.ahead) * 2 - m.o.x, y: y - m.o.y }, l = len(g), k = Math.min(m.pace, l * 1.6) / Math.max(l, 1e-6);
+    toward(m.v, { x: g.x * k, y: g.y * k }, 7 * dt);
+    m.o.x += m.v.x * dt; m.o.y += m.v.y * dt;
+  }
+  // nobody inside anybody
+  const all = [...c.men, ...c.mates];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const x = all[j].o.x - all[i].o.x, y = all[j].o.y - all[i].o.y, n = Math.hypot(x, y) || 1e-3;
+    if (n < C.body) { const k = (C.body - n) / 2 / n; all[i].o.x -= x * k; all[i].o.y -= y * k; all[j].o.x += x * k; all[j].o.y += y * k; }
+  }
+}
+
+/** It was taken off you: he goes away with it, up his own way and to the open side; you pull up and turn after him. */
+export function stepLost(c: Carry, dt: number): void {
+  const w = c.end && c.men[c.end.by], stop = Math.exp(-dt * 3.2);
+  c.v.x *= stop; c.v.y *= stop; c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
+  for (const m of c.men) if (m !== w) { m.v.x *= stop; m.v.y *= stop; m.o.x += m.v.x * dt; m.o.y += m.v.y * dt; }
+  for (const m of c.mates) { m.v.x *= stop; m.v.y *= stop; m.o.x += m.v.x * dt; m.o.y += m.v.y * dt; }
+  if (!w) return;
+  const side = w.o.x >= c.p.x ? 1 : -1, near = Math.hypot(w.o.x - c.p.x, w.o.y - c.p.y) < 1.6;
+  const to = unit({ x: side * (near ? 1.4 : 0.5), y: 1 });
+  toward(w.v, { x: to.x * 5.6, y: to.y * 5.6 }, 13 * dt);
+  w.o.x = clamp(w.o.x + w.v.x * dt, 1, 67); w.o.y += w.v.y * dt;
+  const x = w.o.x - c.p.x, y = w.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3;
+  if (n < CARRY.body) { w.o.x = c.p.x + (x / n) * CARRY.body; w.o.y = c.p.y + (y / n) * CARRY.body; }
+  const f = 1 - Math.exp(-dt / 0.09), h = unit(w.v);
+  c.ball.x += w.v.x * dt * (1 - f) + (w.o.x + h.x * 0.8 - c.ball.x) * f; c.ball.y += w.v.y * dt * (1 - f) + (w.o.y + h.y * 0.8 - c.ball.y) * f;
+}
+
+/** A bend in your pull is a bend in the kick: how far it bowed (px), against how long it was. -1 .. 1, + to the right of the glass. */
+export function bowOf(path: readonly Vec2[]): number {
+  if (path.length < 4) return 0;
+  const a = path[0], b = path[path.length - 1], l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (l < 30) return 0;
+  let far = 0;
+  for (const p of path) { const d = ((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / l; if (Math.abs(d) > Math.abs(far)) far = d; }
+  const k = far / l;
+  return Math.abs(k) < 0.07 ? 0 : clamp((k - Math.sign(k) * 0.07) * 4, -1, 1);
+}
+
+/**
+ * A chance is drawn with the few men it is about; a run needs everybody. The rest of both sides (ten and ten, you among
+ * yours) stand where their job is, off the ball, never on top of anybody. Added to the picture before its build-up, so nobody appears.
+ * Returns how many the chance had of its own.
+ */
+export function fillTeams(sc: Pick<Scenario, "ball" | "player" | "defenders" | "teammates" | "runner" | "secondaryRunners" | "follower">, rng: () => number): { defenders: number; mates: number } {
+  const mates = carryMates(sc), had = { defenders: sc.defenders.length, mates: sc.secondaryRunners.length }, all: Vec2[] = [sc.player, sc.ball, ...sc.defenders, ...mates];
+  const put = (add: (at: Vec2) => void, n: number, y0: number, y1: number, x0: number) => {
+    for (let i = 0; i < n; i++) {
+      let best: Vec2 = { x: x0, y: y1 }, far = -1;
+      for (let k = 0; k < 14; k++) {
+        const q = { x: 5 + rng() * 58, y: Math.max(5, y0 + rng() * (y1 - y0)) }, d = Math.min(...all.map((p) => Math.hypot(p.x - q.x, p.y - q.y))) - Math.abs(q.x - CX) * 0.12;
+        if (d > far) { far = d; best = q; }
+      }
+      add(best); all.push(best);
+    }
+  };
+  const back = Math.min(...sc.defenders.map((d) => d.y), sc.ball.y - 6);
+  put((p) => sc.defenders.push({ ...p, homeX: p.x, homeY: p.y, containT: 0, speed: 1, role: "cover", baseRole: "cover" }), 10 - had.defenders, Math.max(6, back), sc.ball.y + 10, CX);
+  // (as men who can be passed to: the chance's own support is made of these)
+  put((p) => sc.secondaryRunners.push({ pos: { ...p }, to: { ...p }, speed: 6, moving: false, role: "support" }), 9 - mates.length, Math.max(8, back + 1), sc.ball.y + 16, CX);
+  return had;
+}

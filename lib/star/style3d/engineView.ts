@@ -2403,6 +2403,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a touch silent for a second, starts afresh. (The bug behind "stuck on
     // round 2", 9 Oct 2026: the 2D canvas took the first touch's capture, its
     // "up" never came back here, and every later press was ignored.)
+    // (running with the ball: a new finger takes over from the one that was steering, so you can shoot with the other thumb)
+    if (touch.id !== -1 && touch.id !== e.pointerId && lastFrame?.run?.carry && touch.ev0 && !touch.shot) { send("pointerup", touch.ev0, touch.start2); touch.id = -1; }
     if (touch.id !== -1 && touch.id !== e.pointerId && performance.now() - touch.last < 1000) return;
     const g = groundAt(e.clientX, e.clientY);
     const at = g && to2dClient(g);
@@ -2417,7 +2419,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const r = container.getBoundingClientRect(), v = tmpV.set(f.grabAt.x - CX, 0, f.grabAt.y).project(camera);
       return Math.hypot(e.clientX - (r.left + (v.x + 1) / 2 * r.width), e.clientY - (r.top + (1 - v.y) / 2 * r.height)) <= BALL_GRAB.px;
     })();
-    const mate = (f?.phase === "aim" || f?.phase === "tdDribble") && !onLiveSpot ? mateOnGlass(e.clientX, e.clientY) : null;
+    const mate = (f?.phase === "aim" || (f?.phase === "tdDribble" && !f.run?.carry)) && !onLiveSpot ? mateOnGlass(e.clientX, e.clientY) : null;
     const m2 = mate && to2dClient(mate);
     touch.mate = !!m2;
     if (m2 && mate) {
@@ -2439,7 +2441,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const b2d = f?.ball ? to2dClient(f.ball) : null;
     const in2dGrab = !!b2d && !!f && Math.hypot(at.x - b2d.x, at.y - b2d.y) <= 0.2 * f.cam.H;
     const glass = b3 ? Math.hypot(e.clientX - b3.x, e.clientY - b3.y) : Infinity;
-    touch.shot = !!f?.ball && f.phase === "aim" && grabsBall(glass, in2dGrab || false, Math.hypot(g.x - f.ball.x, g.y - f.ball.y));
+    touch.shot = !!f?.ball && (f.phase === "aim" || (f.phase === "tdDribble" && !!f.run?.carry)) && grabsBall(glass, in2dGrab || false, Math.hypot(g.x - f.ball.x, g.y - f.ball.y));
     if (touch.shot && f?.ball) {
       const b2 = to2dClient(f.ball);
       if (b2) { touch.start2 = b2; touch.g0 = { x: f.ball.x, y: f.ball.y }; }
@@ -2483,8 +2485,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (dl < 1e-6) return touch.start2;
     return { x: touch.start2.x + (dx / dl) * len, y: touch.start2.y + (dy / dl) * len };
   };
+  /** Pulling the ball back while you run with it: the grass the finger's travel covers from where the ball is NOW, laid off as the 2D reads it. */
+  const carryPull = (e: PointerEvent) => {
+    const b = lastFrame?.ball; if (!b) return null;
+    const r = container.getBoundingClientRect(), v = tmpV.set(b.x - CX, 0, b.y).project(camera);
+    const X = r.left + (v.x + 1) / 2 * r.width, Y = r.top + (1 - v.y) / 2 * r.height, dx = e.clientX - touch.start3.x, dy = e.clientY - touch.start3.y;
+    const g = grassToward((x, y) => groundAt(x, y), { X, Y }, X + dx, Y + dy), p = to2dClient(b), q = g && to2dClient(g);
+    if (!p || !q) return null;
+    const l = Math.hypot(q.x - p.x, q.y - p.y), k = Math.hypot(dx, dy);
+    return l < 1e-6 ? touch.start2 : { x: touch.start2.x + ((q.x - p.x) / l) * k, y: touch.start2.y + ((q.y - p.y) / l) * k };
+  };
   /** A dribble run takes the thumb's own travel, as the 2D glass does: a flick is the same flick from any camera. */
-  const thumbTarget = (e: PointerEvent) => (lastFrame?.phase === "tdDribble"
+  const thumbTarget = (e: PointerEvent) => (lastFrame?.phase === "tdDribble" && touch.shot ? carryPull(e) : lastFrame?.phase === "tdDribble"
     ? { x: touch.start2.x + e.clientX - touch.start3.x, y: touch.start2.y + e.clientY - touch.start3.y } : moveTarget(e));
   /**
    * A held-back press on the grass handed to the 2D game late (it was neither a turn nor a tilt).
@@ -2546,10 +2558,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // drag, which the 2D game ignores (no kick; a team-mate pressed first gets his tap, an order).
   const pinch = { pts: new Map<number, { x: number; y: number }>(), d0: 0, z0: 0, on: false };
   // dev/test: what the touch handling holds right now (scripts/star-sandbox/switch3d.mjs)
-  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null });
+  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
   const pinchDist = () => { const a = Array.from(pinch.pts.values()); return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   const onPinchDown = (e: PointerEvent) => {
-    if (!visible || e.pointerType !== "touch") return;
+    if (!visible || e.pointerType !== "touch" || lastFrame?.run?.carry) return;
     pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch.pts.size < 2) return;
     if (!pinch.on && touch.id !== -1 && (touch.pend || touch.orbit || touch.tilt)) { touch.pend = false; touch.orbit = false; touch.tilt = false; orbit.drag = false; orbit.tiltDrag = false; touch.id = -1; }
