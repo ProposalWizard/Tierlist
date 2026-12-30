@@ -26,3 +26,4 @@ RUL-3D-017 | Faces are the original painted heads (the home screen's and the ori
 RUL-3D-034 | Make 48 new people (8 times the first six) - 24 players, 10 managers and staff, 14 women - with the original black hairstyles as the standard, and hair (and beards) that grow week by week on every one of them. | three-d
 RUL-3D-038 | Dribbling is fast, happens inside the live match with every player there, lets you shoot or pass at any moment, and never repeats a move or has one right answer. | rule,style,three-d
 RUL-3D-039 | The next big build after the dribble is the cities, streets, driving and side missions, built as one job; what was there on 30 Dec 2026 is "pretty mid". | three-d
+RUL-3D-040 | The city build starts small with the driving and slowly grows to huge, amazing cities, GTA 6 style. | three-d

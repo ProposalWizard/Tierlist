@@ -7,3 +7,5 @@ Loading screens (keepie-uppies before every 3D place): "this loading screen with
 Dribble camera, after the first-look picture: "think the dribbling camera is still too zoomed in"
 
 (22:00) "the next big build should be the whole cities/street/driving and sude missions build, feel like rn it's pretty mid"
+
+(22:05) "yes start small with the driving and slowly build out to amazing huge coties gta 6 style"
