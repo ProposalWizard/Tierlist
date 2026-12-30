@@ -52,7 +52,7 @@ import { lazyScreen } from "@/lib/star/lazyScreen";
 import { quality3dTier } from "@/lib/star/three3d/quality";
 import { kick2d, mssFlags, mssKickBall, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
-import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
+import { afterLoss, healReset, healSoon, newHealState } from "@/lib/star/three3d/autoHeal";
 import LoadingCurtain from "./loading/LoadingCurtain";
 
 /** The TV camera's angle, degrees from straight down (the Style Testing page's default). */
@@ -301,10 +301,9 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     if (!on || (status !== "lost" && status !== "off")) { setHealing(false); return; }
     if (afterLoss(heal.current, Date.now()) !== "rebuild") { setHealing(false); return; }
     setHealing(true);
-    const t = window.setTimeout(() => {
+    return healSoon(() => {
       void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); autoLeft.current = AUTO_RETRIES; rebuildRef.current?.(); });
-    }, HEAL_DELAY_MS);
-    return () => clearTimeout(t);
+    });
   }, [on, status]);
 
   // M3: the whole-pitch map beside the match on a computer reads the same frames.
