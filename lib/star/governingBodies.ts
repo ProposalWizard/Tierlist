@@ -26,7 +26,8 @@ export const GOVERNING_BODIES: GoverningBody[] = ["FA", "UEFA", "FIFA", "CONMEBO
  */
 export const GOVERNING_BODY_COMPETITIONS: Record<GoverningBody, string[]> = {
   FA: ["Premier League", "Championship", "FA Cup", "League Cup"],
-  UEFA: ["Champions League", "Europa League", "Conference League"],
+  // No third European cup: nobody can ever enter it (P7, 30 Dec 2026).
+  UEFA: ["Champions League", "Europa League"],
   FIFA: ["World Cup"],
   CONMEBOL: ["Copa América"],
 };
