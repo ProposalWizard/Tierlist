@@ -7,7 +7,7 @@ import type { BackupRow } from "@/lib/star/saveBackups";
 import { FIX_WORDS, type Earlier, type Place, type StateLine, type Version } from "@/lib/star/myCareers/cards";
 import type { Message } from "@/lib/star/myCareers/messages";
 import SaveMessage, { GoldButton } from "./SaveMessage";
-import { GroundPicture } from "./pictures";
+import { GroundBack, GroundPicture, useWide } from "./pictures";
 
 export type Overlay =
   | { kind: "menu" | "delete" | "replace" | "problem" | "earlier" | "wont-open" | "two"; slot: number }
@@ -68,27 +68,29 @@ export function DotsMenu({ name, line, last, earlier, onEarlier, onProblem, onDe
         {earlier && <button type="button" className="yc-row" data-yc-do="earlier" onClick={onEarlier}>Go back to an earlier save</button>}
         <button type="button" className="yc-row" data-yc-do="problem" onClick={onProblem}>Report a problem</button>
         <button type="button" className="yc-row yc-row-bad" data-yc-do="delete" onClick={onDelete}>Delete career</button>
-        <button type="button" className="yc-quiet" onClick={onClose}>Close</button>
+        <button type="button" className="kst-quiet" onClick={onClose}>Close</button>
       </div>
     </div>
   );
 }
 
-export function EarlierPage({ name, rows, onPick, onClose }: { name: string; rows: Earlier[]; onPick: (r: Earlier) => void; onClose: () => void }) {
+export function EarlierPage({ name, place, rows, onPick, onClose }: { name: string; place: Place; rows: Earlier[]; onPick: (r: Earlier) => void; onClose: () => void }) {
+  const wide = useWide();
   return (
-    <div className="yc-page" role="dialog" aria-modal="true" aria-label="Earlier saves" data-yc-earlier>
-      <header className="yc-head">
+    <div className="yc-page" role="dialog" aria-modal="true" aria-label="Earlier saves" data-yc-earlier data-wide={wide ? "" : undefined}>
+      <GroundBack p={place} wide={wide} />
+      <header className="kst-bar">
         <button type="button" className="yc-back" onClick={onClose} aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" {...S} strokeWidth={2.6}><path d="M15 4.500L7.500 12l7.500 7.500" /></svg></button>
         <h1 className="mm-display">Earlier saves<small>{name}. Tap one to go back to it</small></h1>
       </header>
-      <div className="yc-list">
+      <div className="yc-list"><div className="yc-rows">
         {rows.map((r) => (
           <button key={r.id} type="button" className="yc-earlier" disabled={!r.readable} onClick={() => onPick(r)}>
             <span><b>{r.title}</b><small>{r.who}</small><small>{r.when}</small></span>
             <svg width="20" height="20" viewBox="0 0 24 24" {...S} strokeWidth={2.6}><path d="M9 4.500l7.500 7.500L9 19.500" /></svg>
           </button>
         ))}
-      </div>
+      </div></div>
     </div>
   );
 }
@@ -104,7 +106,7 @@ export function ProblemCard({ name, onSend, onClose, email, max = 340, line }: {
         {at !== "sent" && <textarea value={words} onChange={(e) => setWords(e.target.value)} maxLength={max} rows={4} aria-label="What went wrong" placeholder="My last match is missing" />}
         {at === "failed" && <p className="yc-msg-note" role="alert">Couldn&apos;t send. Email {email} instead.</p>}
         <GoldButton id="send" onClick={at === "sent" ? onClose : send} disabled={at === "sending" || (at !== "sent" && !words.trim())}>{at === "sent" ? "OK" : at === "sending" ? "Sending" : "Send"}</GoldButton>
-        {at !== "sent" && <button type="button" className="yc-quiet" onClick={onClose}>Not now</button>}
+        {at !== "sent" && <button type="button" className="kst-quiet" onClick={onClose}>Not now</button>}
       </div>
     </div>
   );
@@ -129,7 +131,7 @@ export function TwoSides({ m, a, b, onKeep, onBoth, onLater, note, bare }: {
     <SaveMessage m={{ ...m, quiet: "Not now" }} onMain={() => {}} onQuiet={onLater} note={note} wide bare={bare}>
       <div className="yc-two">{side(a, "local")}{side(b, "cloud")}</div>
       <p className="yc-two-foot">The other goes to earlier saves.</p>
-      {onBoth && <button type="button" className="yc-quiet" data-yc-do="both" onClick={onBoth}>Keep both</button>}
+      {onBoth && <button type="button" className="kst-quiet" data-yc-do="both" onClick={onBoth}>Keep both</button>}
     </SaveMessage>
   );
 }

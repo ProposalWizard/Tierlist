@@ -5,10 +5,9 @@ import {
   type CheckedPack,
 } from "@/lib/star/saveTransfer";
 import { listSaveSlots, type SaveSlotSummary } from "@/lib/star/storage";
-import { askConfirm } from "@/lib/star/askConfirm";
+import { askCode } from "@/lib/star/myCareers/messages";
 import { moveSavesWords } from "@/lib/star/moveSavesShown";
-import { PressButton } from "./ui";
-import { SetCard, SetHead, SetNote } from "./settingsKit";
+import SaveMessage, { GoldButton } from "./careers/SaveMessage";
 
 /**
  * THE SAVE CODE, once called "Move my saves" (Harry, 3 Oct 2026).
@@ -19,7 +18,7 @@ import { SetCard, SetHead, SetNote } from "./settingsKit";
  * card D9). Copy a code here, paste it there. The packing and every check on
  * a pasted code are in lib/star/saveTransfer.ts.
  *
- * Shared by the title screen's Settings and the in-career Settings.
+ * Its own page behind Settings → Account and saves, in that page's look (careers/careers.css YOUR GROUND, .kst-code).
  */
 
 interface Props {
@@ -27,7 +26,6 @@ interface Props {
   scope: string;
   /** Saves were written; open this slot. */
   onImported: (openSlot: number) => void;
-  glow?: string;
 }
 
 type Mode = "closed" | "copy" | "paste";
@@ -40,7 +38,7 @@ function slotLine(s: SaveSlotSummary): string {
     : `${who} · No club yet · ★${s.starRating}`;
 }
 
-export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: Props) {
+export default function MoveSavesPanel({ scope, onImported }: Props) {
   const [mode, setMode] = useState<Mode>("closed");
   const words = moveSavesWords();
 
@@ -151,15 +149,15 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
   const here = useMemo(() => (checked ? listSaveSlots(scope) : []), [checked, scope]);
   const replacing = checked ? checked.slots.filter(s => here.some(h => h.slot === s.slot && !h.empty)) : [];
 
-  const putSaves = async () => {
+  /** "Replace?" is on screen: some of the code's saves would go over one that is here. */
+  const [asking, setAsking] = useState(false);
+  const nums = replacing.map(s => s.slot), many = nums.length > 1;
+  const which = many ? `Saves ${nums.slice(0, -1).join(", ")} and ${nums[nums.length - 1]}` : `Save ${nums[0]}`;
+
+  const putSaves = () => {
     if (!checked) return;
-    if (replacing.length) {
-      const nums = replacing.map(s => s.slot);
-      const which = nums.length === 1 ? `Save ${nums[0]}`
-        : `Saves ${nums.slice(0, -1).join(", ")} and ${nums[nums.length - 1]}`;
-      const ok = await askConfirm(`${which} on this device will be replaced by the one${nums.length > 1 ? "s" : ""} in the code. Replace?`, "Replace");
-      if (!ok) return;
-    }
+    if (replacing.length && !asking) { setAsking(true); return; }
+    setAsking(false);
     const out = applySaves(scope, checked);
     if (out.failed.length && !out.written.length) {
       setPasteMsg({ ok: false, text: "This device is out of space, so nothing was moved." });
@@ -176,119 +174,97 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
   };
 
   const tab = (m: Mode, label: string) => (
-    <PressButton
-      variant={mode === m ? "primary" : "secondary"}
-      size="none"
-      onClick={() => setMode(mode === m ? "closed" : m)}
-      className="min-h-[44px] flex-1 rounded-lg px-2.5 py-2 text-[12px] font-black"
-    >
-      {label}
-    </PressButton>
+    <button type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(mode === m ? "closed" : m)}>{label}</button>
   );
 
   const big = !!code && code.text.length > BIG_CODE_CHARS;
+  /** The button most people should press is the gold one: Copy, or Save as file for a big code. */
+  const two = (gold: boolean, label: string, onClick: () => void, name?: string) => gold
+    ? <GoldButton small id={name} onClick={onClick}>{label}</GoldButton>
+    : <button type="button" className="kst-quiet" data-yc-do={name} onClick={onClick}>{label}</button>;
 
   return (
-    <SetCard tone={glow} data-move-saves>
-      <SetHead>{words.title}</SetHead>
-      <SetNote>{words.note}</SetNote>
-
-      <div className="mt-2 flex gap-2">
+    <section className="kst-code" data-move-saves>
+      <h2 className="mm-display">{words.title}</h2>
+      <p>{words.note}</p>
+      <span className="kst-pick" role="radiogroup" aria-label={words.title}>
         {tab("copy", "Copy code")}
         {tab("paste", "Paste code")}
-      </div>
+      </span>
 
       {mode === "copy" && (
-        <div className="mt-2 rounded-lg bg-black/30 p-2.5" data-move-copy>
-          {!code && !copyMsg && <SetNote className="mt-0">Packing your saves…</SetNote>}
-          {code && code.slots === 0 && <SetNote className="mt-0">No saves on this device yet.</SetNote>}
+        <div className="kst-code-part" data-move-copy>
+          {!code && !copyMsg && <p>Packing your saves…</p>}
+          {code && code.slots === 0 && <p>No saves on this device yet.</p>}
           {code && code.slots > 0 && (
             <>
-              <div className="text-[12px] font-black text-white">
-                {code.slots} save{code.slots > 1 ? "s" : ""} · {codeSizeLabel(code.text.length)}
+              <b>{code.slots} save{code.slots > 1 ? "s" : ""} · {codeSizeLabel(code.text.length)}</b>
+              <div className="kst-code-two">
+                {two(!big, "Copy", copyCode, "copy-code")}
+                {two(big, "Save as file", () => void saveFile(), "save-file")}
               </div>
-              <div className="mt-2 flex gap-2">
-                <PressButton variant={big ? "secondary" : "primary"} size="none" onClick={copyCode} className="flex-1 rounded-lg py-2 text-[12px] font-black" data-move-copy-btn>
-                  Copy
-                </PressButton>
-                <PressButton variant={big ? "primary" : "secondary"} size="none" onClick={() => void saveFile()} className="flex-1 rounded-lg py-2 text-[12px] font-black">
-                  Save as file
-                </PressButton>
-              </div>
-              {big && <SetNote>This code is big. A file is safer than the clipboard.</SetNote>}
+              {big && <p>This code is big. A file is safer than the clipboard.</p>}
             </>
           )}
-          {copyMsg && <p className="mt-2 text-[12px] font-bold leading-snug text-emerald-200" data-move-copy-msg>{copyMsg}</p>}
+          {copyMsg && <p className="kst-code-ok" role="status" data-move-copy-msg>{copyMsg}</p>}
           {showCodeBox && code && (
-            <textarea
-              ref={codeBoxRef}
-              readOnly
-              value={code.text}
-              onFocus={e => e.currentTarget.select()}
-              className="mt-2 h-20 w-full resize-none rounded-md bg-black/50 p-2 font-mono text-[10px] text-white"
-            />
+            <textarea ref={codeBoxRef} readOnly rows={3} aria-label="Your save code" value={code.text} onFocus={e => e.currentTarget.select()} />
           )}
         </div>
       )}
 
       {mode === "paste" && (
-        <div className="mt-2 rounded-lg bg-black/30 p-2.5" data-move-paste>
+        <div className="kst-code-part" data-move-paste>
           <textarea
             value={text}
             onChange={e => { setText(e.target.value); void runCheck(e.target.value); }}
+            rows={3}
+            aria-label="Save code"
             placeholder="Paste the save code here"
-            className="h-16 w-full resize-none rounded-md bg-black/50 p-2 font-mono text-[11px] text-white placeholder:text-white/70"
             data-move-paste-box
           />
-          <div className="mt-2 flex gap-2">
-            <PressButton variant="secondary" size="none" onClick={() => void pasteFromClipboard()} className="flex-1 rounded-lg py-2 text-[12px] font-black">
-              Paste
-            </PressButton>
-            <PressButton variant="secondary" size="none" onClick={() => fileRef.current?.click()} className="flex-1 rounded-lg py-2 text-[12px] font-black">
-              Load from file
-            </PressButton>
+          <div className="kst-code-two">
+            {two(!checked, "Paste", () => void pasteFromClipboard(), "paste-code")}
+            {two(false, "Load from file", () => fileRef.current?.click(), "load-file")}
             <input
               ref={fileRef}
               type="file"
               accept=".txt,.json,text/plain,application/json"
-              className="hidden"
+              hidden
               onChange={e => { void loadFile(e.target.files?.[0]); e.target.value = ""; }}
             />
           </div>
 
-          {checking && <SetNote>Checking the code…</SetNote>}
+          {checking && <p>Checking the code…</p>}
 
           {checked && (
-            <div className="mt-2" data-move-preview>
-              <div className="text-[12px] font-black text-white">In this code:</div>
-              <ul className="mt-1 space-y-1">
-                {checked.slots.map(s => {
-                  const willReplace = replacing.some(r => r.slot === s.slot);
-                  return (
-                    <li key={s.slot} className="rounded-md bg-white/5 px-2 py-1.5 text-[11.5px] font-bold leading-snug text-white">
-                      <span className="font-black">Save {s.slot}</span> · {slotLine(s.summary)}
-                      {willReplace && (
-                        <div className="text-[10.5px] font-black text-amber-200">
-                          Replaces: {slotLine(here.find(h => h.slot === s.slot) ?? { slot: s.slot, empty: true })}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
+            <div data-move-preview>
+              <b>In this code</b>
+              <ul>
+                {checked.slots.map(s => (
+                  <li key={s.slot}>
+                    <b>Save {s.slot}</b><span>{slotLine(s.summary)}</span>
+                    {replacing.some(r => r.slot === s.slot) && (
+                      <small>Replaces {slotLine(here.find(h => h.slot === s.slot) ?? { slot: s.slot, empty: true })}</small>
+                    )}
+                  </li>
+                ))}
               </ul>
-              <PressButton variant="primary" size="none" onClick={() => void putSaves()} className="mt-2 w-full rounded-lg py-2.5 text-[13px] font-black" data-move-apply>
-                Put {checked.slots.length > 1 ? "these saves" : "this save"} on this device
-              </PressButton>
+              <button type="button" className="kst-gold" onClick={putSaves} data-move-apply><span>Put {checked.slots.length > 1 ? "them" : "it"} on this device</span></button>
             </div>
           )}
 
-          {pasteMsg && (
-            <p className={`mt-2 text-[12px] font-bold leading-snug ${pasteMsg.ok ? "text-emerald-200" : "text-red-200"}`} data-move-paste-msg>
-              {pasteMsg.text}
-            </p>
-          )}
+          {pasteMsg && <p className={pasteMsg.ok ? "kst-code-ok" : "kst-code-bad"} role="status" data-move-paste-msg>{pasteMsg.text}</p>}
         </div>
       )}
-    </SetCard>
+
+      {asking && (
+        <SaveMessage
+          m={askCode(which.toLowerCase(), many)}
+          onMain={putSaves}
+          onQuiet={() => setAsking(false)}
+        />
+      )}
+    </section>
   );
 }

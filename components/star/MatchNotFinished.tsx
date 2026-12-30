@@ -6,6 +6,7 @@ import { matchLeft } from "@/lib/star/myCareers/messages";
 import { menuClubName } from "@/lib/star/menu/mainMenu";
 import { lazyScreen } from "@/lib/star/lazyScreen";
 
+const YouArt = lazyScreen(() => import("./careers/pictures").then((m) => ({ default: m.YouArt })));
 const SaveMessage = lazyScreen(() => import("./careers/SaveMessage"));
 
 /**
@@ -30,5 +31,5 @@ export default function MatchNotFinished({ scope, career, next, onKickOff, show 
   useEffect(() => { const m = leftMatchOf(scope, career, next); setLeft(m); onWaiting?.(!!m); }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!left || !show) return null;
   const shut = () => { clearLeftMatch(scope); setLeft(null); onWaiting?.(false); };
-  return <SaveMessage m={matchLeft(left.minute, menuClubName(left.opponent))} onMain={() => { shut(); onKickOff(); }} onQuiet={shut} />;
+  return <SaveMessage art={<YouArt career={career} />} m={matchLeft(left.minute, menuClubName(left.opponent))} onMain={() => { shut(); onKickOff(); }} onQuiet={shut} />;
 }

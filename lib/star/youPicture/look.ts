@@ -29,7 +29,12 @@ export interface YouLook {
   kit: { shirt: string; trim: string; shorts?: string; socks?: string };
   number: number | null;
   boots: BootLook;
+  /** All of him, boots too (the Hall of Fame's plinths): make.ts YOU_WHOLE instead of the picture cut at the shins. */
+  whole?: true;
 }
+
+/** The same man, all of him. */
+export const wholeYou = (l: YouLook | null): YouLook | null => l && { ...l, whole: true, key: `${l.key}|whole` };
 
 /** Null when the save cannot say who he is (a very old or broken one): the painted player stands there instead. */
 export function youLook(c: CareerState | null | undefined, ground?: Stage): YouLook | null {

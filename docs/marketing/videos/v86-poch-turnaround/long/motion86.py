@@ -2,7 +2,7 @@
 import os, sys
 want = sys.argv[1].split(","); sys.argv = ["x", "none"]
 exec(open(os.path.dirname(os.path.abspath(__file__)) + "/build86.py").read().split("if sys.argv[1:2] == [\"mix\"]")[0].replace("if sys.argv[1:2] == [\"time\"]:", "if False:"))
-sys.path.insert(0, V); import build55 as B; from PIL import Image; from multiprocessing import Pool
+sys.path.insert(0, V); import build55 as B; B.caption = lambda *a, **k: None; from PIL import Image; from multiprocessing import Pool
 def one(t): return B.frame(t).resize((480, 270))
 if __name__ == "__main__":
     for n in want:
