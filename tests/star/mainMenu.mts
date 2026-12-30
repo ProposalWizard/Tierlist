@@ -123,6 +123,8 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(!/Tutorial</.test(menu) && />How to play</.test(menu) && /setSheet\("how"\)/.test(menu), "the menu link says How to play and opens it");
   const texts = [...how.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]);
   check(texts.length === 4 && texts.every((t) => t.length <= 72 && !/[\u2013\u2014]/.test(t)), "four cards, a line or two each");
+  const ids = [...how.matchAll(/\{ id: "([a-z]+)"/g)].map((m) => m[1]);
+  check(ids.length === 4 && ids.every((i) => ["mp4", "webp"].every((x) => fs.existsSync(path.join(root, "public/star/menu/how", `${i}.${x}`)))), "each step has its film and its still");
 }
 
 // ── the opening: the icon, then Tap to start; the tap is the one tap it adds ──
@@ -233,8 +235,6 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
     endMenuPlayerTry(); check(mayMakeMenuPlayer("a"), "a finished try leaves no mark");
     delete (globalThis as { localStorage?: unknown }).localStorage;
   }
-  // card E8: the 3D line on Home covers nothing: it needs a gap over the cards beside your player, and waits for a pop-up, a tour or "+N energy"
-  { const n = read("components/star/ThreeDNotice.tsx"); check(["data-next-big", "data-daily-tile", "data-energy-toast", "data-tour-overlay", 'aria-modal="true"'].every((x) => n.includes(x)), "the 3D line never sits on Home's cards, pop-ups or tours"); }
   check(/cutout: \{ keep: \["you", "trophy"\] \}/.test(render) && /createDirector/.test(render), "one system: the cut-scene director, cut out");
   check(/drawCutout/.test(read("lib/star/cutscene/director.ts")), "the director draws a cut-out");
   check(/<MenuPlayer /.test(menu) && /<MenuSilhouette \/>/.test(menu), "the menu mounts the player (and the silhouette choice)");

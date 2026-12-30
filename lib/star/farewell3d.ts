@@ -25,6 +25,7 @@ import {
 } from "./people3d";
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "./signing3dRig";
+import { gentleRenderer } from "./three3d/gentleContext";
 import { rememberGpu } from "./three3d/perf";
 import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot } from "./crowd3d";
 import { startArea3d } from "./houseLook/startArea3d";
@@ -82,7 +83,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   const prof = TIER_PROFILES[tier];
 
   // ── Renderer ──
-  const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+  const renderer = gentleRenderer(T, { antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
   const canvas = renderer.domElement;
   canvas.style.display = "block";

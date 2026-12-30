@@ -20,6 +20,7 @@
  * switches it on for that test with the test's own session id, perfHook hears every action and screen
  * change, perfWhere says where the player is, and perfPost sends the test's own rows the same way.
  */
+import { webglRendererName } from "./three3d/webglProbe";
 import {
   ActionLog, PerfSampler, buildSample, parseAgent, perfRecordingWanted, posthogProps, safeLabel,
   PERF_EVENT, PERF_TABLE, type DeviceFacts, type FrameFacts, type PerfAction, type PerfRow, type RecordReason, type SceneNow,
@@ -153,15 +154,7 @@ export function gpuNow(): string | null {
     const g = raw ? String(JSON.parse(raw)?.gpu ?? "") : "";
     if (g) return g;
   } catch { /* nothing kept */ }
-  try { // once per page: a throwaway context, released at once
-    const c = document.createElement("canvas");
-    const gl = (c.getContext("webgl") ?? c.getContext("experimental-webgl")) as WebGLRenderingContext | null;
-    if (!gl) return null;
-    const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return typeof name === "string" ? name : null;
-  } catch { return null; }
+  return webglRendererName() || null;
 }
 
 function deviceNow(model: string | null): DeviceFacts {
