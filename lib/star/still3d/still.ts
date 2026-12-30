@@ -57,6 +57,10 @@ export function stillOfLook(l: HeadshotLook, frame: HeadshotFrame = "head"): Sti
   return { head: stillHead(l.head, "bust"), body: l.body, pose: "bust", cut: BUST_CUT[frame], wear: { skin: l.skin, hair: l.hair, shaven: Number(l.cut?.split(",")[1] ?? 0) >= 0.5, shirt: l.shirt, trim: l.trim, shorts: l.shorts } };
 }
 
+/** Any player on his feet, in this kit (the front three-quarter picture). */
+export function stillStanding(l: HeadshotLook, number: number | null = null): StillAsk {
+  return { head: stillHead(l.head, "home"), body: l.body, pose: "home", wear: { skin: l.skin, hair: l.hair, shaven: Number(l.cut?.split(",")[1] ?? 0) >= 0.5, shirt: l.shirt, trim: l.trim, shorts: l.shorts, socks: l.shirt, number } };
+}
 export const stillKey = (a: StillAsk): string => [a.head, a.body, a.pose, a.cut ? `${a.cut.x},${a.cut.y},${a.cut.w}` : "", a.ground ? "g" : "", a.place ?? "", a.ball ? "b" : "", ...[a.wear.skin, a.wear.hair, a.wear.shirt, a.wear.trim, a.wear.shorts, a.wear.socks, a.wear.number, a.wear.name, a.wear.shaven ? 1 : 0], a.wear.boots ? `${a.wear.boots.upper}${a.wear.boots.sole}${a.wear.boots.accent}${a.wear.boots.studs}` : ""].join("|");
 
 /** How many painted men are kept (a page of cards is about twenty). */
