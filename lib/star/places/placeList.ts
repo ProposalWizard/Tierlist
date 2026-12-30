@@ -17,6 +17,7 @@
  * An old save with no `unlocks` has everything open, so it preloads all four, exactly as before.
  * A place opened some other way (a test link) just loads cold.
  */
+import { casinoHere } from "../casinoDevice";
 import type { CareerState } from "../types";
 import { appInstalled, isOpen, gamesPlayed, phonePrice, casinoShut, CASINO_AGE, APP_STORE, SHOP_AFTER_GAMES } from "../unlocks";
 import { PACKED_APP } from "../../app/packed";
@@ -48,7 +49,7 @@ const games = (c: PlaceCareer) => gamesPlayed({ careerStats: c.careerStats as Ca
 export const PLACES: readonly PlaceEntry[] = [
   { id: "shop", opens: "The Shop opens (after 3 games)", canEnter: (c) => isOpen(c, "shop"), soon: (c) => games(c) >= SHOP_AFTER_GAMES - 1, exists: true },
   { id: "home", opens: "The new phone brings Your house", canEnter: (c) => appInstalled(c, "home-3d"), soon: (c) => isOpen(c, "shop") && saved(c, phonePrice()), exists: HOME3D_IN_CAREER },
-  { id: "casino", opens: "Casino app (★3,500), from age 18", canEnter: (c) => (c.player ? !casinoShut({ ...c, season: c.season ?? 1, player: c.player }) : appInstalled(c, "casino-menu")), soon: (c) => saved(c, appPrice("casino-menu")) && (c.player?.age ?? CASINO_AGE) >= CASINO_AGE, exists: !PACKED_APP },
+  { id: "casino", opens: "Casino app (★3,500), from age 18", canEnter: (c) => (c.player ? !casinoShut({ ...c, season: c.season ?? 1, player: c.player }) : appInstalled(c, "casino-menu")), soon: (c) => saved(c, appPrice("casino-menu")) && (c.player?.age ?? CASINO_AGE) >= CASINO_AGE, exists: !PACKED_APP && casinoHere() },
   { id: "garden", opens: "Free from your agent after season 1", canEnter: (c) => appInstalled(c, "garden"), soon: (c) => (c.season ?? 1) >= 2, exists: true },
 ];
 

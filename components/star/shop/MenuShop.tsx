@@ -42,6 +42,7 @@
  *
  * Test page: /star-shop-dev. Not in the career yet (Harry approves it there first).
  */
+import { bootPace } from "@/lib/star/bootPace";
 import "./menuShopLeague.css";
 import { useMemo, useRef, useState } from "react";
 import type React from "react";
@@ -249,10 +250,10 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         key, name: levels[0].name,
         levelText: wearing ? (live ? `Level ${mineLv} on · ${cur.matches} ${cur.matches === 1 ? "match" : "matches"} left` : `Your level ${mineLv} pair is worn out`) : `Level ${shown.level ?? 1} of ${levels.length}`,
         sheetLine: "",
-        cols: ["Power", "Technique", "Matches"],
+        cols: ["Power", "Technique", "Speed", "Matches"],
         extra: levels[0].curve ? "Swipe while your shot is in the air to bend, lift or dip it." : levels[0].extraTouch ? "After you hit it, run on and touch the ball again." : undefined,
         pic: (lv) => <BootPic key={key} base={key} level={lv} />,
-        rungs: levels.map((b) => ({ level: b.level ?? 1, price: priceOf(b.level ?? 1), cells: [`+${b.power}`, `+${b.technique}`, String(b.matches)] })),
+        rungs: levels.map((b) => ({ level: b.level ?? 1, price: priceOf(b.level ?? 1), cells: [`+${b.power}`, `+${b.technique}`, `+${bootPace(b)}`, String(b.matches)] })),
         ownedLv: live ? mineLv : 0, nextLv, owned: live, lockAt: null, banned: isBanned,
         sold: (lv) => soldOut.has(at(lv).id),
         // (the pair you just bought is on your feet: yours, not "sold out")
@@ -502,6 +503,7 @@ function ItemPanel({ v, cat, lv, price, canAfford, sold, career, glow, lawyers, 
     <div data-item-sheet>
       {v.one ? <OnePanel one={v.one} right={v.sheetLine} glow={glow} /> : (
         <ClubCard glow={glow} className="mt-2 overflow-hidden" data-ladder>
+          <div style={{ "--lgs-cols": v.cols?.length ?? 3 } as React.CSSProperties}>
           <div className="lgs-lr lgs-lr-head"><b>Level</b>{v.cols?.map((c) => <i key={c}>{c}</i>)}<em>Price</em></div>
           {v.rungs.map((r) => {
             const isOwned = r.level <= v.ownedLv && r.level !== lv;
@@ -515,6 +517,7 @@ function ItemPanel({ v, cat, lv, price, canAfford, sold, career, glow, lawyers, 
               </button>
             );
           })}
+          </div>
           {/* A banned pair says so here, above Buy (it used to sit under the button, where nobody could read it). */}
           {v.banned ? (
             <div className="lgs-ban" data-ban>

@@ -15,6 +15,7 @@
  * or the arrows, C camera, M map. The mini-map is top right (components/star/DriveMap.tsx): tap it for the
  * full map and pick where to go. Stop in a place's ring on the road and "Get out" opens that place.
  */
+import { casinoHere } from "@/lib/star/casinoDevice";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DriveController, DriveSceneOptions, DriveUi } from "@/lib/star/drive3d/scene";
 import type { CallMemory } from "@/lib/star/drive3d/calls";
@@ -480,7 +481,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
             <div data-drive-fork data-bubble-clear style={{ position: "absolute", left: 12, right: 12, bottom: 22, maxWidth: 420, margin: "0 auto", display: "flex", gap: 8 }}>
               {(["home", "casino", "shop"] as ForkChoice[]).map((f) => (
                 <button key={f} data-fork={f} onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.fork(f)} style={{ ...btn(f === "home"), flex: 1, height: 52, fontSize: 16 }}>
-                  {f === "home" ? "← Home" : f === "casino" ? "↑ Casino" : "Shop →"}
+                  {f === "home" ? "← Home" : f === "casino" ? <>↑ Casino{!casinoHere() && <small style={{ display: "block", fontSize: 11 }}>computer only</small>}</> : "Shop →"}
                 </button>
               ))}
             </div>

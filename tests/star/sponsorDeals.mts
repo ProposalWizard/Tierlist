@@ -6,7 +6,7 @@ import { applyGettingCaught } from "../../lib/star/corruption.ts";
 import {
   brandsOf, slotsFor, signOffer, declineOffer, walkAway, askLonger, askEasier, counterPoach, settleNegotiation,
   brandScandal, brandsAfterMatch, brandsAfterSeason, weeklySponsorTotal, sponsorPayFor, bootPrice, offerChance,
-  openCategories, fairWeekly, BRAND_CATEGORIES, HAPPY, WEEKS_PER_SEASON, SIGNING_ON_WEEKS, emptyBrands,
+  openCategories, fairWeekly, BRAND_CATEGORIES, HAPPY, WEEKS_PER_SEASON, SIGNING_ON_WEEKS, emptyBrands, topWeekly,
   type BrandOffer, type BrandDeal, type BrandsState,
 } from "../../lib/star/sponsorDeals.ts";
 import { mulberry32 } from "../../lib/star/season.ts";
@@ -211,6 +211,22 @@ const famous = (c: CareerState, fame: number): CareerState => ({ ...c, fame, own
     check(openCategories(c).every(x => !b.deals.some(d => d.category === x.category)), `${name}: a category with a deal never offers again`);
     console.log(`  ${name}: ${b.deals.length}/${slotsFor(c)} slots, ★${total} a week on a ★${wage} wage, ${seen} offers seen in 3 seasons`);
   }
+}
+
+// ── Happy renewals stop adding up (V11): twenty of them never pass the most a brand of that kind pays ──
+{
+  let c: CareerState = { ...famous(prem(), 90), week: 1 };
+  const top = topWeekly(c, "Boots");
+  let deal: BrandDeal = { id: "d1", brand: "STRYDE", category: "Boots", color: "#f59e0b", weekly: Math.round(top / 1.5), seasonsLeft: 1, seasonsTotal: 1, guaranteed: 1, happiness: 100, targets: [] };
+  const first = deal.weekly;
+  for (let i = 0; i < 20; i++) {
+    c = { ...c, brands: { ...emptyBrands(), seq: i * 7, deals: [{ ...deal, seasonsLeft: 1, happiness: 100 }] } };
+    const after = { ...c, brands: brandsAfterSeason(c, c, false).brands };
+    const o = brandsOf(after).offers.find(x => x.kind === "renewal")!;
+    check(!!o && o.weekly >= deal.weekly && o.weekly <= topWeekly(after, "Boots"), `renewal ${i + 1}: never cut, never past the top (${deal.weekly} to ${o?.weekly}, top ${topWeekly(after, "Boots")})`);
+    deal = { ...deal, weekly: o.weekly };
+  }
+  check(deal.weekly > first && deal.weekly <= top * 1.02, `twenty happy renewals: ${first} to ${deal.weekly} a week`);
 }
 
 console.log(fail ? "FAIL" : "PASS — sponsors: slots by fame, weekly fees with the wage, targets that only add, renewals by happiness, bidding wars, poaching, scandals");

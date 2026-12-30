@@ -84,22 +84,28 @@ export function wheelCanvas(): HTMLCanvasElement {
   return c;
 }
 
-/** Green felt with a text across it (the blackjack table's "PAYS 3 TO 2"). */
-export function feltCanvas(lines: string[], w = 512, h = 256, ground = true): HTMLCanvasElement {
-  const [c, g] = cv(w, h);
-  // ground = false: the lines only, on a clear picture (the New casino lays them over the house felt)
+/**
+ * The blackjack felt's printed lines, on the whole circle the half-moon is cut
+ * from (its middle is the picture's middle, the player's side is the bottom).
+ * They sit between the dealer's cards and yours (motion.ts cardSpot), small
+ * enough that no card and no table edge covers them. ground = false: the
+ * lines only, on a clear picture (laid over the house felt).
+ */
+export function blackjackFeltCanvas(ground = true): HTMLCanvasElement {
+  const n = 1024;
+  const [c, g] = cv(n, n);
   if (ground) {
-    const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.7);
+    const gr = g.createRadialGradient(n / 2, n / 2, 10, n / 2, n / 2, n * 0.7);
     gr.addColorStop(0, "#1b8a4c"); gr.addColorStop(1, "#0c5a30");
     g.fillStyle = gr;
-    g.fillRect(0, 0, w, h);
+    g.fillRect(0, 0, n, n);
   }
   g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = "rgba(255,236,170,0.85)";
-  lines.forEach((t, i) => {
-    g.font = `800 ${i === 0 ? 34 : 22}px ${FONT}`;
-    g.fillText(t, w / 2, h * 0.42 + i * 36);
-  });
+  g.fillStyle = "rgba(255,236,170,0.7)";
+  g.font = `800 36px ${FONT}`;
+  g.fillText("WINS PAY 1 TO 1", n / 2, 764);
+  g.font = `800 27px ${FONT}`;
+  g.fillText("DEALER STANDS ON 17", n / 2, 806);
   return c;
 }
 

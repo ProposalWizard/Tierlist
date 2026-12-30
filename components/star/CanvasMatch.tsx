@@ -64,6 +64,7 @@ import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callFo
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
+import { bootPace } from "@/lib/star/bootPace";
 import { afterPassStickOn } from "@/lib/star/afterPass";
 import { mechanicOpen, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
 import { dealDribble, dribbleLevelFor, newDribbleDeal, type DribbleDeal } from "@/lib/star/dribbleDeal";
@@ -9218,6 +9219,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       : { waveSizes: pickWaveSizes(rng, { minRounds: 3 }), seed: Math.floor(rng() * 1e9) }
   );
 
+  /** Your pace on your own legs: your skill and the boots you wear (lib/star/bootPace.ts). */
+  const legsPace = () => { const c = careerRef.current; return c ? Math.min(100, c.skills.pace + bootPace(c.currentBoot)) : undefined; };
   /**
    * Dribble style: Top-down. The same run the first-person duel plays (same
    * waves, same seed, same roster), built here and stepped by this component's
@@ -9238,7 +9241,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (dribbleControlRef.current === "stick" && !one) {
       // Your own legs and stamina bar, the run after a pass's (lib/star/legs.ts).
       const energy = liveEnergyAt(matchMinuteRef.current);
-      fpLegs(run, newLegs({ pace: car?.skills.pace, energy, bar: barRef.current }));
+      fpLegs(run, newLegs({ pace: legsPace(), energy, bar: barRef.current }));
       fpStick(run, 0, 0);
       setStamUi({ v: Math.min(barRef.current, barCap(energy)), cap: barCap(energy), sprint: false, auto: false });
     }
@@ -11492,7 +11495,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // same spot a shot is struck from.
         const car = careerRef.current;
         playOnRef.current = startPlayOnRun(sc, playOnRngRef.current, { x: bl.pos.x + bl.vel.x * 0.8, y: bl.pos.y + bl.vel.y * 0.8 }, {
-          stick, pace: car?.skills.pace, energy: liveEnergyAt(matchMinuteRef.current), bar: barRef.current,
+          stick, pace: legsPace(), energy: liveEnergyAt(matchMinuteRef.current), bar: barRef.current,
         });
         poStickUiRef.current = null;
         keysSteeringRef.current = false;

@@ -22,7 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { CasinoController } from "@/lib/star/casino3d/scene";
 import type { InRoomGame } from "@/lib/star/casino3d/plan";
-import { type Card, type RouletteChoice, isRed, handValue, SLOTS_SYMBOLS } from "@/lib/star/casinoRules";
+import { type Card, type RouletteChoice, isRed, handValue, SLOTS_SYMBOLS, SLOTS_PAYS_TEXT } from "@/lib/star/casinoRules";
 import { rouletteRound, slotsRound, blackjackDeal, blackjackHit, blackjackStand, horseBetRound } from "@/lib/star/casinoRounds";
 import { playOrLocal } from "@/lib/star/casinoClient";
 import { getTuning } from "@/lib/star/tuningStore";
@@ -51,11 +51,11 @@ export interface Casino3DTableProps {
 
 type Result = { text: string; tone: "win" | "lose" | "even" } | null;
 
-export default function Casino3DTable({ game, ctrl, bankStart, onBank, onLeave, onStable }: Casino3DTableProps) {
+export default function Casino3DTable({ game, ctrl, career, bankStart, onBank, onLeave, onStable }: Casino3DTableProps) {
   const [bank, setBankRaw] = useState(bankStart);
   const bankRef = useRef(bankStart);
   const setBank = (n: number) => { bankRef.current = n; setBankRaw(n); onBank(n); };
-  const [bet, changeBet] = useCasinoBet(bank, bankStart);
+  const [bet, changeBet, minBet] = useCasinoBet(bank, bankStart, career.contract.wage);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -250,8 +250,10 @@ export default function Casino3DTable({ game, ctrl, bankStart, onBank, onLeave, 
       <div data-casino3d-table={game} style={{
         position: "absolute", left: 0, right: 0, bottom: 0, padding: "10px 12px max(14px, env(safe-area-inset-bottom))",
         background: "linear-gradient(180deg, rgba(14,6,10,0) 0%, rgba(14,6,10,0.82) 22%, rgba(14,6,10,0.94) 100%)",
-        color: INK, display: "flex", flexDirection: "column", gap: 8,
+        color: INK,
       }}>
+      {/* on a computer the buttons stay together in the middle, not across the whole screen */}
+      <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 8 }}>
         {game === "blackjack" && phase !== "bet" && (
           <div style={{ display: "flex", justifyContent: "center", gap: 10, fontWeight: 900, fontSize: 13 }}>
             <span style={{ padding: "3px 10px", borderRadius: 999, background: "rgba(255,255,255,0.1)" }}>You {handValue(player)}</span>
@@ -283,7 +285,7 @@ export default function Casino3DTable({ game, ctrl, bankStart, onBank, onLeave, 
         )}
 
         {game === "slots" && (
-          <div style={{ fontSize: 10, textAlign: "center", fontWeight: 800, color: "#fde68a" }}>777 = 20x · ⭐⭐⭐ = 10x · any triple 5x · a pair = stake back</div>
+          <div style={{ fontSize: 10, textAlign: "center", fontWeight: 800, color: "#fde68a" }}>{SLOTS_PAYS_TEXT}</div>
         )}
 
         {game === "horses" && !raced && !busy && (
@@ -305,7 +307,7 @@ export default function Casino3DTable({ game, ctrl, bankStart, onBank, onLeave, 
         {!(game === "blackjack" && phase !== "bet") && !(game === "horses" && (raced || busy)) && (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontSize: 10, fontWeight: 900, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(253,230,138,0.85)" }}>Bet</span>
-            <button aria-label="Lower bet" disabled={busy} onClick={() => changeBet(-1)} style={{ ...btn("rgba(255,255,255,0.12)", "#fca5a5"), width: 40, height: 36, padding: 0 }}>▼</button>
+            <button aria-label="Lower bet" disabled={busy || bet <= minBet} onClick={() => changeBet(-1)} style={{ ...btn("rgba(255,255,255,0.12)", "#fca5a5"), width: 40, height: 36, padding: 0 }}>▼</button>
             <b style={{ minWidth: 76, textAlign: "center", color: "#fde047", fontSize: 17 }}>{MONEY_SIGN}{formatMoney(bet)}</b>
             <button aria-label="Raise bet" disabled={busy || bet >= bank} onClick={() => changeBet(1)} style={{ ...btn("rgba(255,255,255,0.12)", "#86efac"), width: 40, height: 36, padding: 0 }}>▲</button>
           </div>
@@ -353,6 +355,7 @@ export default function Casino3DTable({ game, ctrl, bankStart, onBank, onLeave, 
             Your stable — race or buy a horse ›
           </button>
         )}
+      </div>
       </div>
     </>
   );

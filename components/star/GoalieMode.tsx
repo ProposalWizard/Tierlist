@@ -589,8 +589,9 @@ export default function GoalieMode({ bank, wage, paidLeft, onPaidGo, onSetBank, 
 
   return (
     <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-sky-950 to-emerald-950 text-white flex flex-col items-center py-3 px-3">
-      <div className="w-full max-w-sm">
-        <div className="flex items-center gap-1 mb-2">
+      {/* on a computer: the goal as tall as the window on the left, the numbers and buttons on the right */}
+      <div className="w-full max-w-sm md:grid md:w-auto md:max-w-none md:grid-cols-[auto_340px] md:grid-rows-[auto_1fr] md:gap-x-6">
+        <div className="flex items-center gap-1 mb-2 md:col-start-2 md:row-start-1">
           <button onClick={onExit} className="px-2 py-2 bg-gray-700 rounded font-black text-xs">← {backLabel}</button>
           <div className="flex-1 grid grid-cols-3 gap-1">
             <div className="bg-gray-700 rounded px-2 py-1.5 flex flex-col items-center justify-center border border-gray-600">
@@ -608,7 +609,7 @@ export default function GoalieMode({ bank, wage, paidLeft, onPaidGo, onSetBank, 
           </div>
         </div>
 
-        <div ref={wrapRef} className="relative w-full rounded-2xl overflow-hidden border-2 border-gray-700" style={{ aspectRatio: "1 / 1.15" }}>
+        <div ref={wrapRef} className="md:col-start-1 md:row-span-2 md:row-start-1 md:w-[min(60vw,calc((100dvh-24px)/1.15))] relative w-full rounded-2xl overflow-hidden border-2 border-gray-700" style={{ aspectRatio: "1 / 1.15" }}>
           <canvas
             ref={canvasRef}
             className="absolute inset-0 w-full h-full touch-none"
@@ -629,7 +630,7 @@ export default function GoalieMode({ bank, wage, paidLeft, onPaidGo, onSetBank, 
           )}
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 md:col-start-2 md:row-start-2">
           {phase === "stake" && (
             <div className="space-y-2">
               <div data-goalie-stake className="bg-gray-800 rounded-xl px-3 py-3 flex items-center justify-between gap-2 border border-gray-700">
