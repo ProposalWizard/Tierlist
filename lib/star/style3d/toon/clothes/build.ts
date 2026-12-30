@@ -54,6 +54,8 @@ export interface GarmentSpec {
   relax?: [number, number];
   /** extra smoothing passes on the sleeves only (a jacket or shirt sleeve: no biceps showing through) */
   armSmooth?: number;
+  /** How far up from its hem a top is smoothed over what is modelled into the body there (his shirt's hem and the seat of his shorts showed on a hoodie's back as a line and a slit), metres. */
+  hemSmooth?: number;
   /** a long sleeve is one even taper from the upper arm to the cuff, whatever is modelled under it (a kit's short sleeve left a step) */
   taper?: boolean;
   /**
@@ -301,6 +303,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
+    if (gm.hemSmooth) { const torso = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a < 0.2; }; let low = 9; for (let i = 0; i < o.n; i++) if (torso(i)) low = Math.min(low, o.pos[i * 3 + 1]); o.faceNormals(); o.relax(30, 0.6, 10, (i) => o.pos[i * 3 + 1] < low + gm.hemSmooth! && torso(i)); }
     // (between the legs the two tubes met in a crumple: a dark smudge at the top of the trousers)
     if (gm.shape?.legs) { const cy = L("LeftUpLeg")[1] - 0.05; o.faceNormals(); o.relax(14, 0.55, 10, (i) => Math.abs(o.pos[i * 3]) < 0.075 && Math.abs(o.pos[i * 3 + 1] - cy) < 0.1); }
     if (gm.tube) {
@@ -344,6 +347,10 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
   if (coatAt > 0) lay(garments.findIndex((q) => q.name === "shirt"), coatAt);
   garments.forEach((up, i) => { if (upper(up)) garments.forEach((lo, j) => { if (lower(lo)) { if (up.over) lay(j, i); else if (coatAt < 0) lay(i, j); } }); });
   { const so = garments.findIndex((q) => q.name === "socks"), sh = garments.findIndex((q) => q.name === "shorts"); if (so >= 0 && sh >= 0) lay(so, sh); }
+  // (and the sock over a shoe goes up inside the trouser leg: at the heel it came out through the hem)
+  { const sh = garments.findIndex((q) => q.name === "shoes"), tr = garments.findIndex((q) => q.name === "trousers"); if (sh >= 0 && tr >= 0) tuck(geos[sh], geos[tr], outs[tr](), covers[sh], 0.004, 0.012); }
+  // (the arm goes on slimmer for a finger's breadth past the cuff: the wrist came out through the sleeve's end in teeth)
+  { const bi = trimmedBody.getAttribute("skinIndex"), bw = trimmedBody.getAttribute("skinWeight"), onArm = (i: number) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[bi.getComponent(i, q)] ?? "").startsWith("arm")) a += bw.getComponent(i, q); return a > 0.6; }; geos.forEach((q, k) => { if (upper(garments[k]) || garments[k].name === "sleeves") layUnder(trimmedBody, q, outs[k](), 0.004, 0.016, onArm, undefined, 0.02); }); }
   geos.forEach((q, k) => { if (garments[k].name !== "socks" && garments[k].name !== "shoes") layUnder(trimmedBody, q, outs[k](), 0.003, 0, undefined, undefined, 0.015); });
   const covered = new Uint8Array(covers.reduce((s, q) => s + q.length, 0)); { let at = 0; for (const q of covers) { covered.set(q, at); at += q.length; } }
   const cloth = mergeGarments(T, geos);
@@ -930,7 +937,7 @@ class Out {
         }
       }
       const row: number[] = [];
-      for (const q of pts) { const d = this.dup(s.src); this.pos[d * 3] = q[0]; this.pos[d * 3 + 1] = q[1]; this.pos[d * 3 + 2] = q[2]; this.band[d * 4] = 0.5; this.lip[d] = 0; const own = pouchSkin.get(q); if (own) own.forEach(([b, w], j) => { this.si[d * 4 + j] = b; this.sw[d * 4 + j] = w; }); else if (s.k !== undefined) skinAs(d, s.k); row.push(d); }
+      for (const q of pts) { const d = this.dup(s.src); this.pos[d * 3] = q[0]; this.pos[d * 3 + 1] = q[1]; this.pos[d * 3 + 2] = q[2]; this.band[d * 4] = 0.5; this.lip[d] = 0; if (kind === "hood") for (let v = 0; v < 3; v++) this.rest[d * 3 + v] = q[v]; /* (its own place: every point down the hood had the neckline's, and a cloth drawn by place, the garden's knit, came out as stripes) */ const own = pouchSkin.get(q); if (own) own.forEach(([b, w], j) => { this.si[d * 4 + j] = b; this.sw[d * 4 + j] = w; }); else if (s.k !== undefined) skinAs(d, s.k); row.push(d); }
       row.push(front);
       rows.push(row);
     }
@@ -953,6 +960,8 @@ class Out {
       const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(n[0], n[1], n[2]) || 1;
       for (const v of [a, b, c2]) { const q = acc.get(v) ?? [0, 0, 0]; q[0] += n[0] / l; q[1] += n[1] / l; q[2] += n[2] / l; acc.set(v, q); }
     }
+    // (its first row is its last one again: one soft piece, no line down it where the two were lit apart)
+    if (kind === "hood" && rows.length > 2) rows[0].slice(0, -1).forEach((v, c1) => { const w = rows[rows.length - 1][c1], a = acc.get(v), b = acc.get(w); if (a && b) { const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; acc.set(v, m); acc.set(w, m.slice()); } });
     // (a closed collar has an outside and an inside: all its faces wind one way, so one sign, from its outside, does for all)
     let face = 0; if (rows.length) { for (const rw of rows) { const v = rw[kind === "hood" ? 7 : kind === "crew" || c.fold === 0 ? 1 : Math.max(0, rw.length - 2)], q = acc.get(v); if (q) face += q[0] * (this.pos[v * 3] - C[0]) + q[2] * (this.pos[v * 3 + 2] - C[2]); } } face = face < 0 ? -1 : 1;
     // (and the faces are wound to agree: wound the other way, the light took the outside of a white collar for its shaded inside, a dirty grey)
