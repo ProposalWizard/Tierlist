@@ -5,7 +5,7 @@ game shows ready-made pictures of the real 3D instead. Any player still gets his
 
 - **Use it:** `<StillPlayer ask={stillOf(career, "home")} />` (`components/star/StillPlayer.tsx`), or `still()` / `stillUrl()` from
   `lib/star/still3d/still.ts`. Poses: `home` (standing, three quarters on, with or without his ball), `back` (from behind, hair to shins, in the main menu's own frame, name and
-  number), `bust` (head to waist: cards and chips).
+  number), `bust` (head to waist: cards and chips), `suit` (the same in a suit: the boss, the chairman, your agent; four heads, `SUIT_HEADS`).
 - **A 3D place** (garden, street, shop, house, barber, gym): `components/star/StillPlace.tsx`, the loading screen's picture of it with him in it.
 - **What is stored:** `public/star/still3d/`, about 45 KB a head and pose. `lib/star/still3d/format.ts` says what each file is.
 - **How it is put together:** `lib/star/still3d/paint.ts`, a plain canvas, no WebGL.

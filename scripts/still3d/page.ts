@@ -20,7 +20,7 @@ import { makeRealBall } from "@/lib/star/three3d/realBall";
 import { numberTexture } from "@/lib/star/style3d/gameplay";
 import { bootLookOf, bootWorn } from "@/lib/star/wearables";
 import { HEADSHOT_LIGHT } from "@/lib/star/headshot3d/look";
-import { BEARDED, DARK_ONLY, LIGHT_TOP, NUM_AREA, NUM_SMALL, OWN_TOP, PARTS, partCode, SHARES, STILL_FRAME, STILL_PATTERNS, type Part, type StillHair, type StillPose } from "@/lib/star/still3d/format";
+import { BEARDED, DARK_ONLY, LIGHT_TOP, NUM_AREA, NUM_SMALL, OWN_TOP, PARTS, partCode, SHARES, STILL_FRAME, STILL_PATTERNS, SUIT_HEADS, waistUp, type Part, type StillHair, type StillPose } from "@/lib/star/still3d/format";
 import { bodyMoves, CAM, headTurn, wearThePlace, type PlaceUniforms } from "@/lib/star/menu/career/you3d";
 import * as people from "@/lib/star/people3d";
 import { paintStill, type StillWear } from "@/lib/star/still3d/paint";
@@ -51,11 +51,11 @@ async function stage(head: ToonHead, pose: StillPose, skin: string, hair: string
   const scene = new THREE.Scene();
   const you = { head, body: "c1" as const, skin, hair, hairLook: { head, mesh: null, cut: cutOf(shaven) } as unknown as NonNullable<ToonPick["hairLook"]> };
   setToonYou({ ...you, name: "X" });
-  const p = makePerson3d(THREE, SK as never, await loadToonHead(loader, head), anims, { outline: pose === "bust" ? 0.004 : pose === "back" ? 0 : 0.006, toonHead: head, you: true });
+  const p = makePerson3d(THREE, SK as never, await loadToonHead(loader, head), anims, { outline: waistUp(pose) ? 0.004 : pose === "back" ? 0 : 0.006, toonHead: head, you: true });
   // (dressed once: his drawn beard goes on after it, and a second dressing takes it off)
-  dressPerson3d(THREE, p, wear ?? { skin, hair, hairCut: cutOf(shaven), kit: { shirt: "#808080", trim: "#808080", shorts: "#808080", socks: "#808080" }, number: numberTexture(THREE, 8), name: "X", accessories: [{ slot: "boots", color: "#222222", color2: "#222222", stripes: ["#222222", "#222222", "11"] }] });
+  dressPerson3d(THREE, p, wear ?? { skin, hair, hairCut: cutOf(shaven), kit: { shirt: "#808080", trim: "#808080", shorts: "#808080", socks: "#808080" }, number: numberTexture(THREE, 8), name: "X", accessories: [{ slot: "boots", color: "#222222", color2: "#222222", stripes: ["#222222", "#222222", "11"] }], ...(pose === "suit" ? { suit: { coat: "#808080", trousers: "#808080", shirt: "#808080", tie: "#808080" } } : {}) });
   scene.add(p.root);
-  if (pose !== "bust") applyToonFaceId(THREE, p, yourFaceId(you as never, head), { detail: 1, exact: true });
+  if (!waistUp(pose)) applyToonFaceId(THREE, p, yourFaceId(you as never, head), { detail: 1, exact: true });
   const face = addToonFace(THREE, p);
   if (pose === "back") return menuStage(scene, p, w, h);
   p.root.updateMatrixWorld(true);
@@ -76,13 +76,13 @@ async function stage(head: ToonHead, pose: StillPose, skin: string, hair: string
     turnBoneInBody(THREE, p, "Head", [0, 1, 0], d * 0.6);
     p.root.updateMatrixWorld(true);
   }
-  face?.set({ face: toonFaceFor(pose === "bust" ? { smile: 0.3 } : { smile: 0.42, proud: 0.2 }), blink: 0, gaze: [0, 0.02], talk: 0 });
+  face?.set({ face: toonFaceFor(waistUp(pose) ? { smile: 0.3 } : { smile: 0.42, proud: 0.2 }), blink: 0, gaze: [0, 0.02], talk: 0 });
   // (standing: Home's own camera, with a strip more under his boots so his ball is whole)
-  const homeH = Math.round(h / 1.07), cam = new THREE.PerspectiveCamera(pose === "bust" ? 20 : 18, w / (pose === "bust" ? h : homeH), 0.1, 40);
-  if (pose !== "bust") cam.setViewOffset(w, homeH, 0, 0, w, h);
+  const homeH = Math.round(h / 1.07), cam = new THREE.PerspectiveCamera(waistUp(pose) ? 20 : 18, w / (waistUp(pose) ? h : homeH), 0.1, 40);
+  if (!waistUp(pose)) cam.setViewOffset(w, homeH, 0, 0, w, h);
   const at = bone.getWorldPosition(new THREE.Vector3());
   let rim: Set3["rim"];
-  if (pose === "bust") {
+  if (waistUp(pose)) {
     // head to waist, as the cards take it (headshot3d/maker.ts), with room for the tallest hair
     const hips = p.bones.Hips!.getWorldPosition(new THREE.Vector3()), top = at.y + 0.33, bottom = hips.y - 0.02, mid = (top + bottom) / 2, mx = (at.x + hips.x) / 2, mz = (at.z + hips.z) / 2;
     cam.position.set(mx, mid + 0.08, mz + (top - bottom) / 2 / Math.tan((20 * Math.PI) / 360));
@@ -150,8 +150,9 @@ function shot(s: Set3): Float32Array {
  * own pictures, right at both its colours. `rest`: the shirt patterns and the number's place too (the same for both).
  */
 async function still(head: ToonHead, pose: StillPose, hair: StillHair, shaven: boolean, rest: boolean): Promise<Record<string, string>> {
-  const [st] = SHOWN[head] ?? ["tan", "black"], skin = skinHex(st), hairs = (hair === "dark" ? ["brown", "black"] : ["blond", "blond"]) as [HairColour, HairColour];
-  const s = await stage(head, pose, skin, hairHex(hairs[0]), shaven);
+  const [st] = pose === "suit" ? (["tan", "black"] as const) : SHOWN[head] ?? ["tan", "black"], skin = skinHex(st), hairs = (hair === "dark" ? ["brown", "black"] : ["blond", "blond"]) as [HairColour, HairColour];
+  const fairOf = (h: HairColour) => (pose === "suit" && hair === "fair" ? "#a8a49e" : hairHex(h)); // (a fair man in a suit is most often a grey one)
+  const s = await stage(head, pose, skin, fairOf(hairs[0]), shaven);
   const u = s.p.u as unknown as U, N = s.w * s.h;
   const blankTex = (a: (x: number, y: number) => number) => {
     const n = 256, d = new Uint8Array(n * n * 4);
@@ -162,10 +163,10 @@ async function still(head: ToonHead, pose: StillPose, hair: StillHair, shaven: b
   const nums = (n: THREE.Texture, m: THREE.Texture) => { u.uNum.value = n; u.uName.value = m; };
   nums(none, none);
   u.uNumOn.value = 1; u.uNameOn.value = 1; u.uBootK.value.set(1, 1, u.uBootK.value.z, 1);
-  const K = u.uSkinK.value.clone(), tone = u.uSkinTone.value.clone(), hairA = u.uHairK.value.clone(), hb = new THREE.Color(hairHex(hairs[1]));
+  const K = u.uSkinK.value.clone(), tone = u.uSkinTone.value.clone(), hairA = u.uHairK.value.clone(), hb = new THREE.Color(fairOf(hairs[1]));
   // (the second fair one is the first with less light: a lighter one is cut off at white here and there, and the difference lies)
   const hairB = hair === "dark" ? new THREE.Vector3(hb.r, hb.g, hb.b) : hairA.clone().multiplyScalar(0.6), brow = u.uFiBrowC?.value.clone();
-  const kitCols: [Part, string][] = [["shirt", "uShirt"], ["trim", "uTrim"], ["shorts", "uShorts"], ["socks", "uSocks"], ["boot", "uBoots"], ["sole", "uBoot2"], ["flash", "uBoot3"], ["studs", "uBoot4"]];
+  const kitCols: [Part, string][] = pose === "suit" ? [["shirt", "uSuitCoat"], ["trim", "uSuitShirt"], ["shorts", "uSuitTrousers"], ["socks", "uSuitTie"]] : [["shirt", "uShirt"], ["trim", "uTrim"], ["shorts", "uShorts"], ["socks", "uSocks"], ["boot", "uBoots"], ["sole", "uBoot2"], ["flash", "uBoot3"], ["studs", "uBoot4"]];
   /** His skin and one of the two hairs, everything he wears black. */
   const plain = (h = hairA, k = 1) => { u.uSkinK.value.copy(K).multiplyScalar(k); u.uSkinTone.value.copy(tone).multiplyScalar(k); u.uHairK.value.copy(h); if (brow) u.uFiBrowC.value.copy(brow).multiplyScalar((h.x + h.y + h.z) / (hairA.x + hairA.y + hairA.z)); for (const [, c] of kitCols) u[c].value.set(0, 0, 0); u.uPat2.value.set(0, 0, 0); u.uPattern.value.x = 0; };
   const HALF = 0.5;
@@ -196,6 +197,7 @@ async function still(head: ToonHead, pose: StillPose, hair: StillHair, shaven: b
       for (let i = 0; i < N; i++) { const t = all[i * 3 + k], f = t > 1e-3 ? Math.min(1, a[i * 3 + k] / t) : 0; for (let c = 0; c < 3; c++) o[i * 3 + c] = all[i * 3 + c] * f; }
     });
   }
+  for (let k = 1; k < PARTS.length; k++) light[k] ??= new Float32Array(N * 3); // (a man in a suit has no boots in the picture)
   // everything: how much of the light on each dot belongs to which part
   const T = new Float32Array(N * 3), P = new Uint8ClampedArray(N * 4);
   for (let i = 0; i < N; i++) {
@@ -225,7 +227,7 @@ async function still(head: ToonHead, pose: StillPose, hair: StillHair, shaven: b
     out[kind] = await lossless(s.w, s.h, m);
   }
   // where the number and the name land: a ramp put in their place says how far across and up each dot is
-  if (pose !== "bust") {
+  if (!waistUp(pose)) {
     const share = (n: THREE.Texture, m: THREE.Texture, front: boolean) => {
       const fw = u.uFrontNum.value.w; u.uFrontNum.value.w = front ? 1 : 0;
       nums(n, m); const a = one(() => u.uTrim.value.setScalar(HALF), [HALF, HALF, HALF]); nums(none, none);
@@ -294,7 +296,7 @@ function toWebp(w: number, h: number, d: Uint8ClampedArray, _q: number) { return
 
 /** The real 3D man in real colours, on clear: what the painted one must look like. */
 async function stillTrue(head: ToonHead, pose: StillPose, look: StillWear): Promise<string> {
-  const s = await stage(head, pose, look.skin, look.hair, !!look.shaven, { skin: look.skin, hair: look.hair, hairCut: cutOf(!!look.shaven), kit: { shirt: look.shirt, trim: look.trim, shorts: look.shorts, socks: look.socks }, number: pose === "bust" || look.number == null ? null : numberTexture(THREE, look.number), name: pose === "bust" ? null : look.name ?? null, accessories: [bootWorn(look.boots ?? bootLookOf(null))] } as PersonLook);
+  const s = await stage(head, pose, look.skin, look.hair, !!look.shaven, { skin: look.skin, hair: look.hair, hairCut: cutOf(!!look.shaven), kit: { shirt: look.shirt, trim: look.trim, shorts: look.shorts, socks: look.socks }, number: waistUp(pose) || look.number == null ? null : numberTexture(THREE, look.number), name: waistUp(pose) ? null : look.name ?? null, accessories: [bootWorn(look.boots ?? bootLookOf(null))], ...(pose === "suit" ? { suit: { coat: look.shirt, shirt: look.trim, trousers: look.shorts, tie: look.socks } } : {}) } as PersonLook);
   const W = s.w * OVER, H = s.h * OVER;
   renderer.setSize(W, H, false);
   const draw = () => withToonRim(THREE, s.rim, () => renderer.render(s.scene, s.cam));
@@ -325,7 +327,7 @@ async function stillBones(head: ToonHead) {
 }
 async function stillPainted(head: ToonHead, pose: StillPose, look: StillWear): Promise<string | null> { const c = await paintStill(head, pose, look); return c ? c.toDataURL("image/png") : null; }
 
-Object.assign(window, { __still: still, __stillTrue: stillTrue, __stillPainted: stillPainted, __stillBall: stillBall, __stillBones: stillBones, __darkOnly: DARK_ONLY, __bearded: BEARDED, __heads: [...TOON_PLAYER_HEADS, ...TOON_OLDER_HEADS] });
+Object.assign(window, { __still: still, __stillTrue: stillTrue, __stillPainted: stillPainted, __stillBall: stillBall, __stillBones: stillBones, __darkOnly: DARK_ONLY, __bearded: BEARDED, __suits: SUIT_HEADS, __heads: [...TOON_PLAYER_HEADS, ...TOON_OLDER_HEADS] });
 
 /** One Star Pass prize as components/star/Podium3D.tsx shows it, on clear: mounted on the page for bake.mjs to photograph. */
 (window as unknown as { __prize: (i: number) => Promise<string | null> }).__prize = async (i) => {

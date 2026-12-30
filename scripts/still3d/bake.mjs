@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 
-const poses = (flag("pose") ?? "home,back,bust").split(",");
+const poses = (flag("pose") ?? "home,back,bust,suit").split(",");
 const WEARS = JSON.parse(flag("wear") ?? "null") ?? { skin: "#6b3d1f", hair: "#17110d", shirt: "#d2122e", trim: "#ffffff", shorts: "#111111", socks: "#d2122e", number: 11, name: "Mendes" };
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let failed = 0;
@@ -91,18 +91,19 @@ try {
     for (const h of ["h11", "h1", "h16"]) console.log(h, JSON.stringify(await page.evaluate((x) => window.__stillBones(x), h)));
   } else for (const h of (await page.evaluate(() => window.__heads))) for (const pose of poses) {
     if (only.length && !only.includes(h)) continue;
+    if (pose === "suit" && !(await page.evaluate(() => window.__suits)).includes(h)) continue; // (the boss, the chairman, your agent)
     const t0 = Date.now();
     if (flag("check")) {
       fs.mkdirSync(flag("check"), { recursive: true });
       for (const kind of ["True", "Painted"]) { const u = await page.evaluate(([k, a, b, c]) => window[`__still${k}`](a, b, c), [kind, h, pose, WEARS]); if (u) fs.writeFileSync(path.join(flag("check"), `${h}-${pose}-${kind.toLowerCase()}.png`), bytes(u)); }
     } else {
-      if (h === "h21" && pose !== "bust") continue; // (older men: never your player)
+      if (h === "h21" && pose !== "bust" && pose !== "suit") continue; // (older men: never your player)
       for (const hair of ["dark", "fair"]) for (const shaven of [false, true]) {
         if (shaven && (pose === "back" || !(await page.evaluate(() => window.__bearded)).includes(h))) continue;
-        if (hair === "fair" && (h === "h21" || (await page.evaluate(() => window.__darkOnly)).includes(h))) continue;
+        if (hair === "fair" && ((h === "h21" && pose !== "suit") || (await page.evaluate(() => window.__darkOnly)).includes(h))) continue;
         const mid = (hair === "fair" ? "fair-" : "") + (shaven ? "shaven-" : ""), there = (k) => fs.existsSync(path.join(OUT, `${h}-${pose}-${k}.webp`));
         if (args.includes("--missing") && there(`${mid}l`)) continue;
-        const got = await page.evaluate(([a, b, c, d, e]) => window.__still(a, b, c, d, e), [h, pose, hair, shaven, hair === "dark" && !shaven && !(args.includes("--keep") && there("stripes"))]);
+        const got = await page.evaluate(([a, b, c, d, e]) => window.__still(a, b, c, d, e), [h, pose, hair, shaven, pose !== "suit" && hair === "dark" && !shaven && !(args.includes("--keep") && there("stripes"))]);
         const sizes = Object.entries(got).map(([k, u]) => `${k} ${(pack(bytes(u), path.join(OUT, `${h}-${pose}-${k.length === 1 && k !== "n" ? mid : ""}${k}.webp`), k === "l" ? "light" : k === "c" ? "clear" : "lossless") / 1024).toFixed(0)}`);
         console.log(`${h} ${pose} ${mid || "dark"}: ${sizes.join(", ")} KB`);
       }
