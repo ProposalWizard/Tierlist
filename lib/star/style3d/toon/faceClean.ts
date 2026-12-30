@@ -81,7 +81,7 @@ export function fillFrom(d: Uint8ClampedArray, w: number, h: number, known: Uint
 }
 
 /** The heads whose own picture has a beard in it. */
-export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h6", "m1", "m2", "m3"];
+export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h6", "m1"];
 /** Set on uHairCut.y once a head's beard has been taken off its picture: nothing left to paint out, and still clean-shaven. */
 const TAKEN_OFF = -1e-4;
 /**

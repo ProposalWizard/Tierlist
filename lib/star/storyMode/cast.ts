@@ -75,7 +75,7 @@ export const PEOPLE: Record<string, Who> = {
     },
   },
   dad: {
-    role: "family", man: { heritage: "white", texture: "wavy", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 48 },
+    role: "family", man: { heritage: "white", texture: "wavy", head: "h15", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 48 },
     face: { underEye: 0.6, beardStyle: "full", beardCheek: 1, beardChin: 1, beardMous: 1, beardDensity: 1, beardLen: 0.5, iris: "#6b4424", eyeUp: 0.0089, eyeLow: 0.0056, eyeW: 0.0176, hood: 0.5, socket: 0.45, shape: { skullW: 0.03, skullH: -0.01, faceW: -0.035, taper: 0, chinW: 0.05, full: -0.001 } },
     wear: () => ({ ...suit("#2b3341", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#2b3341", shirt: "#7d8794", long: 0.45 }] }),
   },
@@ -89,11 +89,11 @@ export const PEOPLE: Record<string, Who> = {
   },
   len: {
     role: "mentor", man: { heritage: "white", texture: "straight", head: "h6", build: "c1", skin: 1, hair: "fair", grey: 1, cut: "as", age: 71 },
-    face: { age: 1, underEye: 0.9, iris: "#8292a0", hood: 0.8 },
+    face: { age: 1, underEye: 0.9, iris: "#8292a0", brow: "#8d8e90", hood: 0.8, beardStyle: "full", beardMous: 1, beardCheek: 1, beardChin: 1, beardDensity: 1, beardLen: 0.5 },
     wear: () => ({ ...suit("#b7a078", "#e4dcc8", "#6d4a3a", "#5a4c3c", "#3a2a1e"), on: [{ kind: "coat", color: "#b7a078", shirt: "#e4dcc8", belt: "#a68f66", long: 0.48 }, { kind: "flat-cap", color: "#7a6a52" }, { kind: "glasses" }] }),
   },
   vic: {
-    role: "manager", man: { heritage: "black", texture: "coily", head: "m2", build: "c2", skin: 6, hair: "black", grey: 0.1, cut: "as", age: 55 },
+    role: "manager", man: { heritage: "black", texture: "coily", head: "h22", build: "c2", skin: 6, hair: "black", grey: 0.1, cut: "as", age: 55 },
     face: { age: 0.7, iris: "#2a170c" },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#1c1e23", trim: CLUB.city.shirt, trousers: "#1c1e23", shoes: BLACK }, kit: { club: "city" }, on: [{ kind: "coat", color: "#1c1e23", zipped: true, trim: CLUB.city.shirt, long: 0.24 }] }),
   },
@@ -108,17 +108,17 @@ export const PEOPLE: Record<string, Who> = {
     wear: (s) => ({ ...(onPitch(s) ? kit("city", NUMBER.garrity) : CITY_TOP), on: [{ kind: "strap", color: "#23262c" }] }),
   },
   nicky: {
-    role: "agent", man: { heritage: "white", texture: "straight", head: "h4", build: "c1", skin: 2, hair: "black", cut: "as", age: 41 },
+    role: "agent", man: { heritage: "white", texture: "straight", head: "h17", build: "c1", skin: 2, hair: "black", cut: "as", age: 41 },
     face: { eyeShape: "narrow", age: 0.2 },
     wear: () => ({ ...suit("#2c5fb8", "#f3f0ec", "#f3f0ec", "#2c5fb8", "#6b3f22"), on: [{ kind: "collar", color: "#2c5fb8", shirt: "#f3f0ec" }, { kind: "sunglasses-up" }] }),
   },
   clive: {
-    role: "chairman", man: { heritage: "white", texture: "straight", head: "h6", build: "c3", skin: 0, hair: "fair", grey: 0.95, cut: "clean", age: 66 },
+    role: "chairman", man: { heritage: "white", texture: "straight", head: "h21", build: "c3", skin: 0, hair: "fair", grey: 0.95, cut: "clean", age: 66 },
     face: { brow: "#6f7074" },
     wear: () => ({ ...suit("#b58a58", "#eef0f2", CLUB.city.shirt, "#2a2c33"), on: [{ kind: "coat", color: "#b58a58", shirt: "#eef0f2", tie: CLUB.city.shirt }] }),
   },
   tull: {
-    role: "manager", man: { heritage: "white", texture: "straight", head: "m2", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 57 },
+    role: "manager", man: { heritage: "white", texture: "straight", head: "h6", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 57 },
     face: { beardStyle: "full", beardMous: 1, beardCheek: 1, beardChin: 1, beardDensity: 1, beardLen: 0.7, age: 0.7 },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#131417", trim: "#131417", trousers: "#1b1c20", shoes: BLACK }, on: [{ kind: "coat", color: "#131417", zipped: true, padded: true, long: 0.5 }] }),
   },

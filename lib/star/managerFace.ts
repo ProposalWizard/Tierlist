@@ -14,6 +14,9 @@
  * more: no likeness. Anyone else is hashed to a believable gaffer.
  */
 
+import { faceForId } from "./people/faces";
+import { mixHex } from "./people/allowedLooks";
+
 export type ManagerHair = "bald" | "buzz" | "short" | "swept" | "receding" | "curly" | "ring";
 export type ManagerBeard = "none" | "stubble" | "short" | "full";
 
@@ -113,6 +116,22 @@ function hash(key: string): number {
 /** A 0-1 number from the key and a salt: a different one per trait. */
 const roll = (key: string, salt: string) => hash(`${key}#${salt}`) / 4294967296;
 const pick = <T,>(key: string, salt: string, list: T[]): T => list[Math.floor(roll(key, salt) * list.length) % list.length];
+
+/**
+ * YOUR MANAGER IN 3D, the same man in the signing, the office and on his cards: a crop (its own beard on or off), or shaved when he is
+ * bald or dark skinned (a crop is straight hair: RUL-3D-010). Never the chairman's or the agent's head (storyPeople.ts). His face's
+ * shape comes from his name; his grey is mixed into the colour.
+ */
+export function managerLook3d(m: Pick<ManagerLook, "skin" | "hairColour" | "grey"> & { bald: boolean; beard: boolean }, name: string) {
+  const skin = m.skin.toLowerCase(), dark = [SKIN.deep, SKIN.dark].includes(skin);
+  const from = dark ? "black" : skin === SKIN.brown ? "southAsian" : skin === SKIN.olive ? "mena" : skin === SKIN.tan ? "latin" : "white";
+  return {
+    head: (m.bald || dark ? "h22" : "h6") as "h6" | "h22",
+    hair: mixHex(m.hairColour, "#c3c7cd", m.grey ** 1.7),
+    hairCut: { scalp: 0, beard: m.beard ? 0 : 1, stubble: 0, pattern: 0 },
+    face: faceForId(slug(name) || "manager", from, 52),
+  };
+}
 
 /** His look: the one we know, or one made from his name. Same name, same face. */
 export function managerLook(name: string): ManagerLook {

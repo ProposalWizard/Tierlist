@@ -62,6 +62,7 @@ uniform vec3 uBoot2, uBoot3, uBoot4; // the boot's sole, accent (heel + flash), 
 uniform vec4 uBootK;      // heel on, flash on, the ankle joint's rest z, on (0: one colour, as every boot before 28 Nov 2026)
 uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, no stripe down the shorts (0/1)
 uniform vec4 uHairCut;    // people presets (lib/star/people/presets.ts): scalp hair → skin, beard → skin, stubble, scalp pattern (1 waves, 2 cornrows); 0 = as modelled
+uniform float uShaven;    // 1 = a shaved head: no hair above his brows
 uniform float uSoftHair;  // 1 = a head sculpted by tools/heads3d: clean skin under a soft hair mask, mixed as it is (no crisp edge)
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
@@ -346,7 +347,17 @@ const TOON_BODY = `
     kit = max(kit, tnCoat); skin *= 1.0 - tnCoat;
     float cl = max(tnCollar, tnKnot);
     kit = max(kit, cl); skin *= 1.0 - cl;
+  } else if (uSuit > 0.5) {
+    // a kit head in a painted suit: the shirt's collar stands to a clean curved line round the front of the neck. The painted jersey's own
+    // torn neckline showed there as white scraps.
+    float ce = step(r.y, uKit2.x - 0.02 + 8.0 * r.x * r.x) * step(uKit2.x - 0.06, r.y) * step(abs(r.x), 0.1) * step(uNeck.z, r.z);
+    kit = max(kit, ce); skin *= 1.0 - ce; hairM *= 1.0 - ce;
   }
+  // a shaved head has no hair but its brows and beard: seen small, the picture's thin pieces ran together and left pale threads of hair colour on the scalp
+  if (uShaven > 0.5 && r.y > uFaceF.y - 0.005 && (r.y > uFaceF.y + 0.046 || abs(r.x) > 0.078 || r.z < uNeck.z + 0.05)) { skin = max(skin, 1.0 - kit); hairM = 0.0; }
+  // nothing above the chin is cloth: seen small, the shirt's part of the mask bled over the seams of the picture in thin pale lines on a shaved head
+  float up0 = kit * smoothstep(uFaceF.x + 0.01, uFaceF.x + 0.025, r.y);
+  kit -= up0; skin += up0;
   float lum = max(c.r, max(c.g, c.b));
   float shade = clamp(pow(max(c.g, 1e-4), 1.0 / 2.2) / 0.7, 0.25, 1.4);
   float head = smoothstep(uFaceF.x - 0.045, uFaceF.x - 0.025, r.y);
@@ -400,7 +411,14 @@ ${FI_CANVAS}
   float tnHairRaw = hairM;
   // (a soft-haired head keeps its soft edge everywhere but its painted brows)
   float tnSoft = uSoftHair * head * smoothstep(0.35, 0.5, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
-  if (uSoftHair > 0.5) hairM *= 1.0 - min(uHairCut.y, 1.0) * tnSoft * (1.0 - smoothstep(uFaceF.y - 0.03, uFaceF.y + 0.012, r.y)) * step(uNeck.z - 0.01, r.z);   // (his beard off)
+  // (the file's own beard taken off: asked for, or because he wears one of his own, faceIdApply.ts wearFaceBeard)
+  float tnBOff0 = min(uHairCut.y, 1.0);
+#ifdef TOON_FACEID
+  tnBOff0 = max(tnBOff0, step(1.5, uFiBeard3.w));
+#endif
+  float tnHad = hairM;
+  if (uSoftHair > 0.5) hairM *= 1.0 - tnBOff0 * tnSoft * (1.0 - smoothstep(uFaceF.y - 0.03, uFaceF.y + 0.012, r.y)) * step(uNeck.z - 0.01, r.z);   // (his beard off)
+  { float gone = clamp((tnHad - hairM) / max(tnHad, 1e-3), 0.0, 1.0) * head * uSoftHair * smoothstep(0.0, 0.05, tnHad); col = mix(col, tnSkinOf(c), gone); skin = max(skin, gone); tnSkin = max(tnSkin, gone); tnHairRaw = hairM; }
   hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head * (1.0 - tnSoft));
   // (what the crisp edge gives up is skin, in the picked tone: left as the file's own light paint it was a pale
   // line round the hair, the brows and the beard of anyone whose hair is not near black)
@@ -463,13 +481,13 @@ ${FI_CANVAS}
       col = mix(col, mix(braid, uSkinTone * 0.6, part), scalp);
     }
   }
-  if (uHairCut.x + uHairCut.y + uHairCut.z > 0.0) {
+  if (uHairCut.x + uHairCut.y + uHairCut.z + tnBOff0 > 0.0) {
     // a person preset's haircut on a head whose hair is modelled in: the scalp shaved or bald, the beard
     // shaved off, or stubble painted on (the hair under the eyes, front half = the beard; the rest = scalp)
     float lowFront = step(r.y, uFaceF.y - 0.03) * step(uNeck.z - 0.01, r.z);
     // beard off 2 (your barber's cut, lib/star/barber.ts): the sideburns fade out softly up to the temple, as a
     // barber blends them, instead of stopping in a hard-edged block by the ear
-    float tnBOff = min(uHairCut.y, 1.0);
+    float tnBOff = tnBOff0;
     if (uHairCut.y > 1.5) lowFront = max(lowFront, smoothstep(uFaceF.y + 0.02, uFaceF.y - 0.035, r.y) * smoothstep(uNeck.z - 0.04, uNeck.z + 0.005, r.z));
     float cut = smoothstep(0.02, 0.45, hairM) * mix(min(uHairCut.x, 1.0), tnBOff, lowFront);
     // never the brows: a bald or shaved head lost them with its scalp (they are hair in the mask), and a
@@ -509,7 +527,7 @@ ${TOON_FACE}
     if (mTot <= 0.05 && r.y < uKit2.x - 0.005 && head < 0.01) kit = 1.0;
     part = uSuitCoat * shirtW + uSuitTrousers * (shortsW + socksW) + uShoes * bootW;
     // the white shirt and tie in the coat's V, front only
-    float v = shirtW * step(0.0, r.z) * step(abs(r.x), (r.y - (uKit2.x - 0.24)) * 0.38) * step(r.y, uKit2.x + 0.02);
+    float v = shirtW * step(0.0, r.z) * step(abs(r.x), (r.y - (uKit2.x - 0.24)) * 0.38) * step(r.y, uKit2.x + (uSuit > 1.5 ? 0.02 : 0.05));
     vec3 sh = mix(uSuitShirt, uSuitTie, step(abs(r.x), 0.014) * step(r.y, uKit2.x - 0.03));
     part = mix(part, sh, v);
     // below the V the coat is closed: the file's own gap down its front let the shirt through in a torn white line. A join and two buttons
@@ -845,7 +863,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uBootK: { value: new T.Vector4(0, 0, 0, 0) },
     uKit2: { value: new T.Vector4(kit.collarY ?? neckY - 0.03, kit.shortsLoY ?? 0.65, kit.sleeveT ?? 0.75, 0) },
     uHairCut: { value: new T.Vector4(0, 0, 0, 0) },
-    uSoftHair: { value: 0 }, uIrisBrown: { value: 0 },
+    uSoftHair: { value: 0 }, uShaven: { value: 0 }, uIrisBrown: { value: 0 },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },
     uShade: { value: new T.Vector4(0, 0.35, 0, 0) },
     uName: { value: blank as THREE.Texture }, uNameOn: { value: 0 },
@@ -925,6 +943,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
   // a warm rim on the lit edge (golden hour)
   float tnF = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
   float tnRim = step(0.72, tnF) * step(0.05, tnLitEdge);
+  tnRim = mix(tnRim, 0.4 * smoothstep(0.55, 1.0, tnF) * step(0.05, tnLitEdge), clamp(max(tnTone, tnSkin), 0.0, 1.0));   // (on skin a soft glow: the hard band was an orange stripe in front of the ear and down the far cheek)
   // capped: a bright lamp close by (the shop's spots) made the rim burn white through the bloom
   outgoingLight += tnRim * 0.35 * tnSkinLight(vec3(1.0, 0.75, 0.45)) * diffuseColor.rgb * clamp(tnLitEdge, 0.5, 1.2);
   // TOON_RIM: a soft back light on the silhouette from a fixed spot behind him as the camera sees it

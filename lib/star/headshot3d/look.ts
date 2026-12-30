@@ -21,7 +21,7 @@ import type { ToonBody, ToonHead, ToonPick } from "../style3d/toon/bodies";
 import type { ToonHair } from "../style3d/toon/hairStyles";
 
 /** Bump this when the camera, light, pose or expression change: every kept picture is then made again. */
-export const HEADSHOT_VERSION = 3; // 3: only heads on people/allowedLooks.ts (28 Dec 2026); 2: the even skin paint (toon/shader.ts TOON_SKIN_PAINT, 23 Oct 2026)
+export const HEADSHOT_VERSION = 4; // 4: every man his own face, the suited men on ordinary heads (28 Dec 2026); 3: only heads on people/allowedLooks.ts (28 Dec 2026); 2: the even skin paint (toon/shader.ts TOON_SKIN_PAINT, 23 Oct 2026)
 
 /** The picture, in pixels (square). The biggest card shows it at 112 px wide (224 on a 2× phone). */
 export const HEADSHOT_PX = 256;
@@ -107,6 +107,10 @@ export interface HeadshotLook {
   mesh?: ToonHair;
   /** A man in a suit (the gaffer): how grey his hair is, 0..1. */
   grey?: number;
+  /** Dressed in a suit: its colours. */
+  suit?: { coat: string; trousers: string; shirt: string; tie: string };
+  /** His face's shape (people/faces.ts), as in the match. */
+  face?: string;
 }
 
 export interface HeadshotWho {
@@ -131,7 +135,7 @@ export function headshotLookFor(w: HeadshotWho, youPick?: ToonPick): HeadshotLoo
   }
   const l = playerLookFor({ id: w.id, position: w.position, skin: w.skin });
   const c = l.hairCut;
-  return { head: l.head, body: l.body, skin: hex(l.skin), hair: hex(l.hair), ...kit, cut: [c.scalp, c.beard, c.stubble, c.pattern ?? 0].join(","), browDark: l.browDark };
+  return { head: l.head, body: l.body, skin: hex(l.skin), hair: hex(l.hair), ...kit, cut: [c.scalp, c.beard, c.stubble, c.pattern ?? 0].join(","), browDark: l.browDark, face: l.face };
 }
 
 /** Your barber's cut and beard this week, so a new cut makes a new picture. Nothing for a head as it was modelled: that picture is as before. */
@@ -143,7 +147,7 @@ function yourCut(y: ToonPick): { cut?: string; mesh?: ToonHair } {
 
 /** The key his picture is kept under (memory and this device's database): version, his id and his look. */
 export function headshotKey(id: string, look: HeadshotLook, frame: HeadshotFrame = "head"): string {
-  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : []), ...(look.mesh ? [`m${look.mesh}`] : [])].join("|");
+  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : []), ...(look.mesh ? [`m${look.mesh}`] : []), ...(look.face ? [`f${look.face}`] : []), ...(look.suit ? [`s${Object.values(look.suit).join("")}`] : [])].join("|");
 }
 
 /** The id a card uses for a man it only knows by name and club (the PotM rule: `${club}|${name}`). */

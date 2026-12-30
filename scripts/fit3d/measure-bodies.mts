@@ -60,7 +60,7 @@ for (const f of files) {
 }
 
 // the scalps a hair set is built on (a hair file's extras.base) → the body file that is that scalp
-table.scalps = { h3: "toon-p3", m2: "toon-mgr2", w1: "toon-w1", w2: "toon-w2", w3: "toon-w3" };
+table.scalps = { h3: "toon-p3", w1: "toon-w1", w2: "toon-w2", w3: "toon-w3" };
 // every head against every scalp: the hair moved up by the crowns' difference, then over the top of the head
 // (elevation 10° and up) how far the scalp's surface is from this head's: outMm the hair would float off,
 // inMm this head would come out through it
