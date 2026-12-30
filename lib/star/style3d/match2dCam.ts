@@ -639,7 +639,18 @@ type TurnCam = Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov"> 
 export function turnedPose<T extends TurnCam>(c: T, ball: BcPoint, fit: TurnFit, W: number, H: number, spot: SpotOf = bowlSpot): T {
   const e0 = (c.elev * 180) / Math.PI;
   const placed = holdBall(withD(fit.rise > 0 ? withElev(c, e0 + fit.rise) : c, c.D * Math.exp(fit.lk)), ball, fit.nx, fit.fr, W, H);
-  return keepInBowl(placed, ball, 1, W, H, spot);
+  const up = keepInBowl(placed, ball, 1, W, H, spot);
+  // Lifted over a stand it can end up nearly top-down (28 Dec 2026: a byline cross turned a quarter turn, 63 to 66° down).
+  // Then it stays where it stands and looks up again, to the cap, only as far as the ball and the goal stay on the screen.
+  const deg = (up.elev * 180) / Math.PI, cap = Math.max(FRAME_TURNED.elevCap, e0);
+  if (deg <= cap) return up;
+  const h = up.D * Math.sin(up.elev), px = up.tx + up.ax * up.D * Math.cos(up.elev), pz = up.tz + up.az * up.D * Math.cos(up.elev), limit = 1 - dragRoomShare(W, H), goal = goalMouthOnScreen(up, W, H);
+  const look = (d: number): T => { const e = (d * Math.PI) / 180, D = h / Math.sin(e), ce = Math.cos(e); return { ...withElev(withD(up, D), d), tx: px - up.ax * D * ce, tz: pz - up.az * D * ce }; };
+  const good = (x: T) => { const b = bcProject(x, W, H, ball); return b.fr <= limit && Math.abs(b.nx) <= FRAME_TURNED.ballNx + 0.03 && (!goal || goalMouthOnScreen(x, W, H)); };
+  if (good(look(cap))) return look(cap);
+  let lo = cap, hi = deg;
+  for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (good(look(m))) hi = m; else lo = m; }
+  return look(hi);
 }
 /** The neutral framing (nothing moved): the ball in the middle, drag room kept. */
 export function centredFit(W: number, H: number, S = SET_PIECE_CAM): TurnFit {

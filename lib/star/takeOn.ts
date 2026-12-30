@@ -288,6 +288,17 @@ export function takeOnAfter(s: FpRunState, dt: number, ball: { x: number; y: num
     if (k.knocked !== null) k.knocked += dt;
   }
 }
+/**
+ * The match's own run, won: he runs on with it, easing off, while the match says so (picture only: the run is over and counted).
+ * `v` is his pace as it ended (m/s), slowed here. Until 30 Dec 2026 he stopped dead on the line.
+ */
+export function runsOn(s: FpRunState, v: { x: number; y: number }, dt: number) {
+  const k = Math.exp(-2.6 * dt);
+  v.x *= k; v.y *= k;
+  const y = Math.max(Math.min(5.5, s.y), s.y + v.y * dt);
+  s.stride += Math.abs(y - s.y);
+  s.x += v.x * dt; s.y = y;
+}
 /** How much further on the ball is than at your feet (m): knocked past him, and run on to. */
 export const knockedOn = (s: FpRunState): number => { const t = s.takeOn?.knocked; if (t == null || t >= TAKE_ON.knockS) return 0; const u = t / TAKE_ON.knockS; return TAKE_ON.knock * 4 * u * (1 - u); };
 /** Your body in the way: side on to him, facing out, the ball at your far foot. `face`: a point you turn to. */

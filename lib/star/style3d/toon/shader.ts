@@ -447,6 +447,7 @@ ${FI_CANVAS}
     // (sculpted hair: the scalp between the strands is painted darker, and neither the flat colour nor the shine may cover it: that was a grey plate at the front of the hairline)
     float tnRoot = mix(1.0, mix(0.48, 1.0, smoothstep(0.3, 0.8, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4))), tnDeep);
     flat_ *= tnRoot; sheen *= tnRoot * tnRoot;
+    sheen *= 1.0 - 0.8 * step(0.5, uSoftHair) * smoothstep(0.08, 0.3, dot(uHairK, vec3(0.2126, 0.7152, 0.0722)));   // (grey and fair hair shines far less than black: a white band on it read as plastic)
     col = mix(col, min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0)), hairM);
   }
 #endif
