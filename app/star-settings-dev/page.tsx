@@ -82,6 +82,6 @@ function Bare({ who, as, team, page }: { who: SampleMenuCareer; as: As; team: bo
       onMainMenu={as === "new" ? undefined : go} onExit={as === "new" || as === "app" ? undefined : go} onReport={async () => true} tryDelete
       you={career ? { onLook: (l) => put({ player: { ...career.player, look3d: l } } as Partial<CareerState>), onBarber: go, onPenaltyRunup: (penaltyRunup) => put({ penaltyRunup } as Partial<CareerState>), onFreeKickRunup: (freeKickRunup) => put({ freeKickRunup } as Partial<CareerState>) } : undefined}
       words={as === "app" ? { packed: true, guests: false } : undefined}
-      slots={{ team: team ? <TeamTools /> : undefined, code: as === "app" || as === "out" ? <MoveSavesPanel scope="test-page" onImported={() => {}} glow="#a46d17" /> : undefined }} />
+      slots={{ team: team ? <TeamTools /> : undefined, code: as === "app" || as === "out" ? <MoveSavesPanel scope="test-page" onImported={() => {}} /> : undefined }} />
   );
 }

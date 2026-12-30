@@ -7,7 +7,7 @@ import type { SaveFailure } from "../storage";
 import { correctedWords } from "../saveBarWords";
 import { leftWords } from "../matchMark";
 
-export type MessageId = "two" | "wont-open" | "full" | "put-back" | "match" | "phone-only" | "other-device" | "not-kept" | "delete" | "go-back" | "replace";
+export type MessageId = "two" | "wont-open" | "full" | "put-back" | "match" | "phone-only" | "other-device" | "not-kept" | "delete" | "go-back" | "replace" | "replace-code";
 export interface Message {
   id: MessageId;
   icon: "two" | "shield" | "full" | "back" | "ball" | "phone" | "bin";
@@ -82,3 +82,8 @@ export const askGoBack = (point: string): Message => ({
 
 /** Said when no copy could be kept: nothing was changed. */
 export const NOT_CHANGED = "There was no room to keep this career safe, so nothing was changed.";
+
+/** A save code would go over careers that are here (components/star/MoveSavesPanel.tsx). */
+export const askCode = (which: string, many: boolean): Message => ({
+  id: "replace-code", icon: "two", title: `Replace ${which}?`, safe: `The ${many ? "careers" : "career"} in the code will take ${many ? "their places" : "its place"} on this device.`, main: "Replace", quiet: "Not now",
+});
