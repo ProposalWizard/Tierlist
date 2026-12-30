@@ -51,7 +51,7 @@ import { inTestArea } from "@/lib/star/testArea";
 import { setBallPhysics, realBallOn } from "@/lib/star/ballPhysics";
 import { getTuning } from "@/lib/star/tuningStore";
 import type { FpIdentity } from "@/lib/star/firstPersonDribble";
-import { newTakeOn, takeOnChance, takeOnMan, type TakeOnFlick, knockedOn, shielding, takeOnAfter } from "@/lib/star/takeOn";
+import { newTakeOn, takeOnChance, takeOnMan, type TakeOnFlick, knockedOn, runsOn, shielding, takeOnAfter } from "@/lib/star/takeOn";
 import { SKILL_MOVES, flickKind, manGoingIn, moveForFlick, sellMen, skillMove, type GoneIn, type ThumbPoint } from "@/lib/star/skillMoves";
 import {
   PITCH_W, HALF_LEN, CX, GOAL_W,
@@ -1547,6 +1547,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const takeOnStillRef = useRef(0);
   const takeOnBallRef = useRef({ x: 0, y: 0 });
   const takeOnWonRef = useRef<number | null>(null);
+  /** His pace as the run goes (m/s): what he carries on with once it is won (a picture only). */
+  const tdPaceRef = useRef({ x: 0, y: 0 });
   const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
   /** W A S D is driving the run with the ball. */
   const tdKeysRef = useRef(false);
@@ -4636,7 +4638,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 : d.phase === "jockey" && d.show ? [{ x: d.x + d.show * 1.3, y: d.y + 0.3, dir: d.show, tell: null }] : []),
               rings: td.mates.map((m) => ({ x: m.x, y: m.y, color: PASS_RING[passBand(m.difficulty)] })),
               rate: phaseRef.current === "tdDribble" ? td.timeScale : 1,
-              ...(td.takeOn ? { bare: true, through: td.phase === "clear" } : {}),
+              through: td.phase === "clear", ...(td.takeOn ? { bare: true } : {}),
             },
           });
         } catch (e) {
@@ -7611,9 +7613,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // here in the match's one loop — no loop of its own.
       if (phaseRef.current === "tdDribble" && tdRef.current) { applyTdKeys(tdRef.current); if (tdRef.current.takeOn) takeOnHold(tdRef.current, dt); stepTopDownPicture(tdRef.current, dt); }
       if (phaseRef.current === "result" && tdRef.current?.takeOn) { takeOnAfter(tdRef.current, dt, takeOnBallRef.current); stepTopDownPicture(tdRef.current, dt); }
+      else if (phaseRef.current === "result" && tdRef.current?.phase === "clear") { runsOn(tdRef.current, tdPaceRef.current, dt); stepTopDownPicture(tdRef.current, dt); }
       if (phaseRef.current === "tdDribble" && tdRef.current && !tdReadyRef.current) {
         const run = tdRef.current;
+        const was = { x: run.x, y: run.y };
         const out = stepFpRun(run, dt);
+        if (dt > 0) tdPaceRef.current = { x: Math.max(-6, Math.min(6, (run.x - was.x) / dt)), y: Math.max(-8, Math.min(0, (run.y - was.y) / dt)) };
         if (run.legs) noteLegs(run.legs, false);
         const lat = tdLatRef.current;
         if (lat && (run.x !== lat.x || run.y !== lat.y)) {
