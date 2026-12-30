@@ -2223,7 +2223,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // while the build-up plays, the chance's own camera is worked out from where the CHANCE has everybody
       const lead = f.leadIn ?? null;
       const spots = (at: Record<string, { x: number; y: number }> | null) => f.figures.map((g) => ({ sid: g.sid, team: g.team, x: at?.[g.sid]?.x ?? g.x, y: at?.[g.sid]?.y ?? g.y }));
-      const spec = director.update({
+      const run = director.update({
         t: f.t, phase: f.phase, kind: f.kind, W, H, dragPx,
         ground, ball: f.ball, grabAt: f.grabAt, men: spots(null), keeper: f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null,
         foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
@@ -2232,7 +2232,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
         run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,
       });
-      if (spec) def = camFromSpec(carryCam(f, spec, W, H), W, H);
+      const spec = run && carryCam(f, run, W, H);
+      if (spec) def = camFromSpec(spec, W, H);
     }
     // the whole scenario the 2D draws (match2dCam.ts): the far end of the zoom, seen from the camera's own side; the only camera of a replay
     if (!def) {

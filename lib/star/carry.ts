@@ -38,6 +38,8 @@ export const CARRY = {
   body: 0.9,
   /** The same straight run for this long (s) and they know where the ball will be. */
   readS: 0.7,
+  /** A quick man is past a weak defender before he has gone in: how late that defender is (s) for each m/s over 7. */
+  quick: 2,
   /** The first moments: he turns onto it and is away (m/s each second, s). */
   offAcc: 34, offS: 0.4,
   /** It is taken off him: how fast he pulls up, how long before he turns after the man, how fast he goes after him. */
@@ -61,7 +63,7 @@ export interface CarryMan {
 export interface CarryMove { id: string; dir: 1 | -1; n: number }
 export interface Carry {
   p: Vec2; v: Vec2; ball: Vec2; head: Vec2; stick: Vec2 | null; bar: number;
-  run: number; burst: number; tech: number; foot: number;
+  run: number; burst: number; tech: number; opp: number; foot: number;
   men: CarryMan[]; mates: { o: Vec2; v: Vec2; lane: number; pace: number; ahead: number }[]; keeper: Vec2;
   move: { id: string; t: number; len: number; from: Vec2; to: Vec2 } | null; burstT: number; coolT: number; knock: number;
   /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
@@ -84,7 +86,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
   const v = o.v && len(o.v) > 1 ? { ...o.v } : { x: 0, y: -3.5 };
   return {
     p: o.you, v, ball: o.ball, head: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), stick: null, bar: 1,
-    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), foot: o.you.x < CX - 3 ? -1 : 1,
+    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), opp: q, foot: o.you.x < CX - 3 ? -1 : 1,
     men: o.men.map((m) => {
       const bold = rng();                                       // 0 holds you up .. 1 dives in
       return {
@@ -179,7 +181,7 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── them ──
   if (c.move || c.burstT > C.burstS - 0.3 || Math.abs(angle(c.way, c.head)) > 28) { c.plain = 0; c.way = { ...c.head }; } else c.plain = Math.min(1, c.plain + dt / C.readS);
-  const lag = 0.9 * (1 - 0.6 * c.plain), on2 = 0.2 + 0.06 * c.plain;
+  const lag = 0.9 * (1 - 0.6 * c.plain), on2 = 0.2 + 0.06 * c.plain - C.quick * Math.max(0, c.run - 7) * (1 - c.opp);
   const wins = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100);
   const goal = unit({ x: CX - c.p.x, y: -c.p.y - 0.5 });
   const line = c.men.map((m, i) => ({ i, d: Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) + (m.o.y > c.p.y + 0.5 ? 5 : 0) })).filter((m) => c.men[m.i].phase !== "down").sort((a, b) => a.d - b.d);
