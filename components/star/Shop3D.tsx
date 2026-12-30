@@ -15,7 +15,8 @@
  *
  * The 3D is lib/star/shop3d/scene.ts; three.js only loads when this opens.
  */
-import Reload3dPill from "./Reload3d";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
+import StillPlace from "./StillPlace";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
@@ -82,7 +83,6 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
   const ctrlRef = useRef<ShopController | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   // What went wrong, shown small on the failure screen so a screenshot says why.
-  const [errText, setErrText] = useState("");
   const [fps, setFps] = useState(0);
   const [near, setNear] = useState<DisplayId | null>(null);
   const [dismissed, setDismissed] = useState<DisplayId | null>(null);
@@ -137,6 +137,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    if (lightMode()) { setStatus("error"); return; } // (no 3D here: his picture in the place, at once)
     (async () => {
       try {
         const { startShop } = await import("@/lib/star/shop3d/scene");
@@ -153,7 +154,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
             console.error("3D shop: the phone took the 3D away");
             ctrlRef.current?.dispose();
             ctrlRef.current = null;
-            if (afterLoss(heal.current, Date.now()) === "give-up") { setErrText("The phone stopped the 3D (out of memory?)"); setStatus("error"); return; }
+            if (afterLoss(heal.current, Date.now()) === "give-up") { setStatus("error"); return; }
             setStatus("loading");
             setRestarts((n) => n + 1);
           },
@@ -199,7 +200,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
         // tried again by itself on a fresh renderer (three3d/autoHeal.ts) before the error card and its tap
         if (afterLoss(heal.current, Date.now()) === "rebuild") { const m = await import("@/lib/star/three3d/perf"); if (dead) return; m.dropSharedRenderer(); el.replaceChildren(); setRestarts((n) => n + 1); return; }
         if (!dead) {
-          setErrText(e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+          
           setStatus("error");
         }
       }
@@ -321,27 +322,10 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
         </div>
       )}
 
-      {status !== "ready" && (
-        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 24, textAlign: "center", background: "#120e0b" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }}>
-          {status === "loading" ? (
-            null
-          ) : (
-            <div style={{ maxWidth: 300 }}>
-              <div style={{ fontWeight: 900, fontSize: 17, marginBottom: 6 }}>The 3D shop didn&apos;t load</div>
-              <div style={{ fontWeight: 600, color: MUTED, fontSize: 14, lineHeight: 1.5 }}>
-                This phone or browser may not run 3D. The normal shop still works.
-              </div>
-              {errText && (
-                <div style={{ fontWeight: 600, color: MUTED, fontSize: 10.5, lineHeight: 1.4, marginTop: 10, opacity: 0.7, wordBreak: "break-word" }}>
-                  {errText.slice(0, 200)}
-                </div>
-              )}
-              <Reload3dPill floating={false} onReload={() => { healReset(heal.current); setErrText(""); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} />
-              <div><button onClick={onBack} style={{ ...cta, marginTop: 10 }}>Back to the {backLabel}</button></div>
-            </div>
-          )}
-        </div>
-      )}
+      {status === "loading" && <div style={{ position: "absolute", inset: 0, background: "#120e0b" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />}
+      {status === "error" && <StillPlace id="shop" career={career} picture="shop" title="Shop" onBack={onBack} backLabel={backLabel} embedded="inside"
+        doors={onGoToItem ? [{ id: "boots", label: "Boots", go: () => onGoToItem("boots", "", 1) }, { id: "cans", label: "Energy cans", go: () => onGoToItem("cans", "", 1) }, { id: "clothes", label: "Clothes", go: () => onGoToItem("counter", "suit", 1) }, { id: "cars", label: "Cars", go: () => onGoToItem("car", "", 1) }, ...(onDoor ? [{ id: "out", label: "Leave the shop", go: onDoor }] : [])] : []}
+        onReload={() => { healReset(heal.current);  setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} />}
 
       {/* the loading screen: a still of the shop (components/star/loading) */}
       <LoadingCurtain section="shop" loading={status === "loading"} box={embedded} />

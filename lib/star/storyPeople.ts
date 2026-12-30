@@ -21,15 +21,18 @@ import { kitsOf } from "./kits";
 
 const PHYSIO_KIT = { shirt: "#1f2a44", trim: "#dfe5ee", shorts: "#1f2a44" };
 
+const inSuit = (coat: string, shirt: string, tie: string) => ({ coat, trousers: coat, shirt, tie });
+/** The manager of this name, in his suit and your club's tie: the man from the office (managerFace.ts managerLook3d). */
+export function gafferLook(name: string, kit: { shirt: string; trim: string }): HeadshotLook {
+  const m = managerLook(name), l = managerLook3d({ ...m, bald: m.hair === "bald", beard: m.beard !== "none" }, name);
+  return { shirt: kit.shirt, trim: kit.trim, shorts: kit.trim, body: toonBodyFor("signing-manager"), head: l.head, skin: m.skin, hair: l.hair, cut: Object.values(l.hairCut).join(","), browDark: 0.2, face: l.face, suit: inSuit("#1f2a44", "#f4f4f2", kit.shirt) };
+}
+
 export function storyPersonLook(c: CareerState, who: BeatPerson): { id: string; look: HeadshotLook } {
   const kit = kitsOf(c.player.club, c.clubKits?.[c.player.club]).home;
   // (three men in suits, three different heads: the gaffer his own (managerFace.ts), the chairman receding, the agent slicked back)
-  const inSuit = (coat: string, shirt: string, tie: string) => ({ coat, trousers: coat, shirt, tie });
   const base = { shirt: kit.shirt, trim: kit.trim, shorts: kit.trim };
-  if (who === "gaffer") {
-    const name = c.manager?.name ?? "The manager", m = managerLook(name), l = managerLook3d({ ...m, bald: m.hair === "bald", beard: m.beard !== "none" }, name);
-    return { id: "story-gaffer", look: { ...base, body: toonBodyFor("signing-manager"), head: l.head, skin: m.skin, hair: l.hair, cut: Object.values(l.hairCut).join(","), browDark: 0.2, face: l.face, suit: inSuit("#1f2a44", "#f4f4f2", kit.shirt) } };
-  }
+  if (who === "gaffer") return { id: "story-gaffer", look: gafferLook(c.manager?.name ?? "The manager", kit) };
   if (who === "chairman" || who === "agent") {
     const id = `story-${who}`, old = who === "chairman";
     return { id, look: { ...base, body: toonBodyFor(id), head: old ? "h21" : "h17", skin: toonSkinHex(old ? 1 : 2), hair: old ? "#8d8f92" : "#2b1b12", browDark: old ? 0.35 : 0, face: faceForId(id, "white", old ? 64 : 41),

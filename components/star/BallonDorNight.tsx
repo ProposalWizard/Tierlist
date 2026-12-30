@@ -17,11 +17,12 @@
  *
  * Timing for both: lib/star/ballonDorNight.ts. The host is nobody real.
  */
+import { BallNightStill } from "./StageStill";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setMusicScene, clearMusicScene, preloadMusic } from "@/lib/star/gameMusic";
 import type { CareerState } from "@/lib/star/types";
 import { computeBallonDorShortlist, type BallonDorResult } from "@/lib/star/ballonDor";
-import { nightPlan, beatAt, callingAt, finalistXAt, podiumHeightAt, podiumX, placeWord, PODIUM, type NightPlan, type Finalist } from "@/lib/star/ballonDorNight";
+import { nightPlan, beatAt, callingAt, placeWord, type NightPlan } from "@/lib/star/ballonDorNight";
 import { useBallonDorNightLook } from "@/lib/star/ballonDorNightLook";
 import type { NightSceneHandle } from "@/lib/star/ballonDor3d";
 import { kitsOf, type Kit } from "@/lib/star/kits";
@@ -39,8 +40,6 @@ import { nightSuitOf } from "@/lib/star/wearables";
 import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import FacePic from "./FacePic";
-import { skinToneHex } from "@/lib/star/playerIdentity";
-import { surnameOf } from "@/lib/surname";
 
 const GOLD = "#fbbf24";
 /** The longest the 3D may take to load before the drawn stage takes over. */
@@ -122,7 +121,7 @@ export function BallonDorCeremony({ career, result, onDone, drawn = false }: {
       <KitStyles />
       {mode === "3d"
         ? <Stage3D career={career} plan={plan} kit={ownKit} clock={clock} handleRef={handleRef} onReady={() => setReady(true)} onFail={() => setMode("drawn")} />
-        : <StageDrawn career={career} plan={plan} t={t} />}
+        : <BallNightStill career={career} plan={plan} t={t} kitOf={(club, isYou) => (isYou ? ownKit : kitsOf(club, career.clubKits?.[club]).home)} />}
       <Captions career={career} plan={plan} t={t} loading={!ready} />
       {/* the loading screen while the room is built: the gala (components/star/loading) */}
       <LoadingCurtain section="ballon-dor" loading={!ready} ctx={{ gala: { title: "The Golden Ball", name: `${career.player.firstName} ${career.player.lastName}`.trim(), season: career.season } }} />
@@ -290,119 +289,4 @@ function Stage3D({ career, plan, kit, clock, handleRef, onReady, onFail }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [you]);
   return <div ref={wrap} className="absolute inset-0" />;
-}
-
-// ── The drawn stage (a phone that can't run 3D): the same night, no canvas ──
-
-/** Stage metres across → % of the screen. */
-const xPct = (x: number) => 50 + x * 14;
-
-function StageDrawn({ career, plan, t }: { career: CareerState; plan: NightPlan; t: number }) {
-  const revealed = t >= plan.revealAt;
-  const winner = plan.finalists[0];
-  const beat = beatAt(plan, t);
-  const hostTalking = beat === "host" || beat === "call" || (plan.kind === "full" && beat === "walk");
-  // The golden ball: from the host's plinth to over the winner.
-  const lift = Math.max(0, Math.min(1, (t - plan.revealAt - 0.2) / 1.6));
-  const e = lift * lift * (3 - 2 * lift);
-  const ballX = xPct(PODIUM.hostX - 1.05) + (xPct(podiumX(winner.slot)) - xPct(PODIUM.hostX - 1.05)) * e;
-  // From the stage floor by the lectern to just over the winner's head.
-  const overHead = 30 + podiumHeightAt(plan, 1, t) * 90 + 112;
-  const ballUp = overHead * e + Math.sin(e * Math.PI) * 60;
-  return (
-    <div className="absolute inset-0" style={{ background: "radial-gradient(60% 40% at 50% 34%, rgba(246,196,69,.16), transparent 70%), linear-gradient(180deg, #05060c 0%, #10121c 60%, #07080d 100%)" }} data-bdor-drawn>
-      {/* The wall: light strips and the gold ring. */}
-      <div className="absolute inset-x-0 top-[12%] h-[48%]" style={{ background: "repeating-linear-gradient(90deg, transparent 0 34px, rgba(109,134,255,.25) 34px 36px)" }} />
-      <div className="absolute left-1/2 top-[19%] h-[150px] w-[150px] -translate-x-1/2 rounded-full" style={{ border: "5px solid #f6c445", boxShadow: `0 0 ${revealed ? 50 : 24}px rgba(246,196,69,.6), inset 0 0 24px rgba(246,196,69,.35)` }} />
-      {/* The stage floor and its gold edge. */}
-      <div className="absolute inset-x-0 bottom-0 h-[34%]" style={{ background: "linear-gradient(180deg, #0c0d12, #050507)" }} />
-      <div className="absolute inset-x-0 bottom-[34%] h-[3px]" style={{ background: "#f6c445", boxShadow: "0 0 12px #f6c445" }} />
-      {/* Podiums, beams and the three. */}
-      {plan.finalists.map((f) => <DrawnFinalist key={f.rank} career={career} plan={plan} f={f} t={t} />)}
-      {/* The host at his lectern. */}
-      <div className="absolute bottom-[34%] w-[64px] -translate-x-1/2" style={{ left: `${Math.min(90, xPct(PODIUM.hostX))}%` }} data-bdor-host>
-        <HostFigure talking={hostTalking} waving={revealed && t < plan.revealAt + 2.2} />
-      </div>
-      {/* The audience: two rows of heads and shoulders along the bottom, up and cheering at the reveal. */}
-      <div className={`pointer-events-none absolute inset-x-0 bottom-0 h-[13%] overflow-hidden ${revealed ? "kib-bd-cheer" : ""}`} style={{ zIndex: 7 }} data-bdor-audience>
-        {Array.from({ length: 34 }, (_, i) => {
-          const row = i % 2;
-          const x = ((i * 37) % 100) + (row ? 1.5 : 0);
-          const gown = (i * 7) % 9 === 0;
-          const s = 0.85 + ((i * 13) % 7) / 20;
-          return (
-            <div key={i} className="kib-bd-guest absolute" style={{ left: `${x}%`, bottom: row ? 2 : -10, transformOrigin: "bottom center", animationDelay: `${-(i % 11) * 0.23}s`, opacity: row ? 0.75 : 1 }}>
-              <div style={{ width: 13 * s, height: 13 * s, margin: "0 auto", borderRadius: "50%", background: "#1d1712" }} />
-              <div style={{ width: 30 * s, height: 26 * s, marginTop: -2, borderRadius: "14px 14px 3px 3px", background: gown ? "#3b0d16" : "#0b0d14" }} />
-            </div>
-          );
-        })}
-      </div>
-      {/* The golden ball. */}
-      <div className="absolute -translate-x-1/2" style={{ left: `${ballX}%`, bottom: `calc(34% + ${ballUp}px)`, zIndex: 6,filter: `drop-shadow(0 0 ${8 + 22 * e}px rgba(253,224,71,${0.4 + 0.5 * e}))` }} data-bdor-ball>
-        <TrophyImage name="Golden Ball" height={34 + 16 * e} fallback="🏅" />
-      </div>
-    </div>
-  );
-}
-
-function DrawnFinalist({ career, plan, f, t }: { career: CareerState; plan: NightPlan; f: Finalist; t: number }) {
-  const revealed = t >= plan.revealAt;
-  const at = finalistXAt(f, t);
-  const h = podiumHeightAt(plan, f.rank, t);
-  const podiumPx = 30 + h * 90;
-  const left = xPct(podiumX(f.slot));
-  const k = Math.max(0, Math.min(1, (t - (f.walkTo - 0.45)) / 0.45));
-  const standPx = at.on ? podiumPx : podiumPx * k * k;
-  const kit = kitsOf(f.entry.club, career.clubKits?.[f.entry.club]).home;
-  const win = revealed && f.rank === 1;
-  const beam = at.on ? (revealed ? (win ? 0.34 : 0.08) : 0.16) : 0;
-  return (
-    <>
-      <div className="absolute top-0 w-[120px] -translate-x-1/2" style={{ left: `${left}%`, bottom: "34%", opacity: beam, background: `linear-gradient(180deg, transparent, ${win ? "rgba(255,211,107,.9)" : "rgba(191,210,255,.8)"})`, clipPath: "polygon(42% 0, 58% 0, 100% 100%, 0 100%)", transition: "opacity .4s" }} />
-      <div className="absolute w-[84px] -translate-x-1/2" style={{ left: `${left}%`, bottom: "34%", height: podiumPx, zIndex: 1,background: "linear-gradient(90deg, #0d0e14, #23252f 50%, #0d0e14)", borderTop: "3px solid #f6c445", boxShadow: "0 -2px 10px rgba(246,196,69,.35)" }}>
-        {revealed && <div className="kib-bd-in mt-1 text-center text-[20px] font-black text-amber-300">{f.rank}</div>}
-      </div>
-      {at.seen && (
-        <div className="absolute w-[76px] -translate-x-1/2 text-center" style={{ left: `${xPct(at.x)}%`, bottom: `calc(34% + ${standPx}px)`, zIndex: at.walking ? 5 : 3 }} data-bdor-finalist={f.rank}>
-          <div className={win ? "kib-bd-name" : ""}>
-            <FacePic id={f.entry.isPlayer ? "you" : f.entry.name} src={f.entry.isPlayer ? career.player.portrait : f.entry.image} kit={kit} skin={f.entry.isPlayer ? skinToneHex(career.player.skinTone) : undefined} className="mx-auto rounded-full" style={{ width: 54, height: 54, border: `3px solid ${win ? GOLD : kit.trim}`, background: kit.shirt, boxShadow: win ? "0 0 22px rgba(251,191,36,.8)" : "0 2px 6px rgba(0,0,0,.6)" }} />
-            <div className="relative mx-auto -mt-1 h-[34px] w-[46px]" style={{ background: kit.shirt, borderTop: `4px solid ${kit.trim}`, borderRadius: "10px 10px 2px 2px" }}>
-              {/* The club crest on the left chest. */}
-              <div className="absolute right-[7px] top-[3px]"><ClubBadge club={f.entry.isPlayer ? career.player.club : f.entry.club} size={12} /></div>
-              {/* The winner: both arms up. */}
-              {win && (
-                <>
-                  <div className="kib-bd-arm absolute -left-[7px] -top-[30px] h-[30px] w-[8px] rounded-full" style={{ background: kit.shirt, border: `2px solid ${kit.trim}`, transform: "rotate(-14deg)" }} />
-                  <div className="kib-bd-arm absolute -right-[7px] -top-[30px] h-[30px] w-[8px] rounded-full" style={{ background: kit.shirt, border: `2px solid ${kit.trim}`, transform: "rotate(14deg)", animationDelay: ".15s" }} />
-                </>
-              )}
-            </div>
-          </div>
-          <div className="mt-0.5 truncate text-[11px] font-black uppercase leading-tight" style={{ color: f.entry.isPlayer ? GOLD : "#fff", textShadow: "0 1px 2px #000" }}>
-            {f.entry.isPlayer ? "You" : surnameOf(f.entry.name)}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
-/** The host: a man in a dinner suit with a microphone — nobody real. */
-function HostFigure({ talking, waving }: { talking: boolean; waving: boolean }) {
-  return (
-    <svg viewBox="0 0 64 120" className="w-full" aria-hidden>
-      <rect x="6" y="70" width="52" height="50" fill="#101119" stroke="#f6c445" strokeWidth="2" />
-      <circle cx="32" cy="16" r="10" fill="#c8946b" />
-      <path d="M22 12 Q32 2 42 12 L42 9 Q32 -1 22 9 Z" fill="#9ca3af" />
-      <path d="M16 30 Q32 24 48 30 L50 72 L14 72 Z" fill="#111827" />
-      <path d="M28 28 L32 44 L36 28 Z" fill="#f8fafc" />
-      <path d="M30 29 L32 33 L34 29 Z" fill="#111" />
-      <g style={{ transformOrigin: "46px 32px", transform: waving ? "rotate(-120deg)" : talking ? "rotate(-35deg)" : "rotate(-10deg)", transition: "transform .4s" }}>
-        <rect x="44" y="30" width="6" height="26" rx="3" fill="#111827" />
-        <rect x="45" y="54" width="4" height="9" fill="#374151" />
-        <circle cx="47" cy="65" r="3.5" fill="#6b7280" />
-      </g>
-    </svg>
-  );
 }

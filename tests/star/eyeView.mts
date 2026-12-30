@@ -16,15 +16,17 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const leve
     for (const calm of [false, true]) {
       let last: number | null = null, out = 0, fast = 0;
       for (let t = -EYE.preS; t <= p.durS + 0.08; t += DT) {
-        const a: EyeBall = { t, D: p.durS, spot: { x, y }, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, calm, undefined, ASP), q = eyeBall(a);
+        const a: EyeBall = { t, D: p.durS, spot: { x, y }, from: p.at(0), at: p.at, feel: b.eye }, v = eyeCam(a, 0.15, calm, undefined, ASP), q = eyeBall(a);
         ok(Number.isFinite(v.pos[0] + v.pos[2] + v.look[1] + v.fov), id + ": real numbers");
         // (28 Dec 2026: a header is hit at the top of your jump, so there your eyes go up, only up and only by EYE.jump)
-        ok(b.kind === "header" ? v.pos[1] >= EYE.up && v.pos[1] <= EYE.up + EYE.jump + 1e-9 && (t > p.durS * 0.6 || v.pos[1] === EYE.up) : v.pos[1] === EYE.up, id + ": your eyes are at your height, or your jump's");
+        ok(b.kind === "header" ? v.pos[1] >= EYE.up && v.pos[1] <= EYE.up + EYE.jump + 1e-9 && (t > p.durS * 0.6 || v.pos[1] === EYE.up) : v.pos[1] <= EYE.up && v.pos[1] >= EYE.up - (b.eye.down ?? 0) - 1e-9 && (t > p.durS * 0.6 || v.pos[1] === EYE.up), id + ": your eyes are at your height, or your jump's, or as low as you reach for it");
         { // up and down the picture (share from the top): the ball always in it, the far line of the pitch never low (stands), the bar in as you hit it
           const pi = Math.asin(Math.max(-1, Math.min(1, v.look[1] - v.pos[1]))), hv = Math.tan((v.fov / 2) * RAD), fr = (d: number, h: number) => 0.5 - (0.5 * Math.tan(Math.atan2(h - v.pos[1], d) - pi)) / hv;
           const bf = fr(Math.hypot(q.x - v.pos[0], q.y - v.pos[2]), q.z + 0.15);
           ok(bf > 0.1 && bf < 0.8, id + `: the ball is in the picture, top to bottom (${bf.toFixed(2)})`);
           ok(0.5 + (0.5 * Math.tan(pi)) / hv < 0.52, id + ": stands and sky never take more than half");
+          // (30 Dec 2026, Harry: "there's too much crowd in alot of these shots": the foot of the boards, 4 m off the pitch, along the middle of the picture)
+          { const yw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), dx = Math.sin(yw), dy = -Math.cos(yw), away = Math.min(dx > 0 ? (72 - v.pos[0]) / dx : (-4 - v.pos[0]) / Math.min(-1e-9, dx), dy > 0 ? (108.6 - v.pos[2]) / dy : (-3.6 - v.pos[2]) / Math.min(-1e-9, dy)); if (t >= 0 && q.z < 1.1) ok(fr(away, 0) < 0.26, id + `: stands and boards are at most a quarter while the ball is low (${fr(away, 0).toFixed(2)})`); }
           if (Math.abs(t - p.durS) < DT / 2) { ok(0.5 + (0.5 * Math.tan(pi)) / hv < 0.35, id + ": as you hit it, the grass starts a third of the way down at most"); ok(fr(v.pos[2], 2.44) > 0.04, id + ": the bar is in as you hit it"); }
         }
         ok(Math.hypot(v.pos[0] - q.x, v.pos[2] - q.y) > 1.2, id + ": the ball never goes through you");
@@ -59,7 +61,7 @@ for (const flip of [false, true]) for (const [x, y, fx, fy] of [[40, 4, 66, 3], 
 // a man near you: off the picture's edge as you hit it if 2 m is enough, never further from where he is, never sliding
 let cut = 0, clear = 0;
 for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
-  const spot = { x: 34, y: 10 }, p = ballPath(b, spot, side, 0), a = { t: p.durS, D: p.durS, spot, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
+  const spot = { x: 34, y: 10 }, p = ballPath(b, spot, side, 0), a = { t: p.durS, D: p.durS, spot, from: p.at(0), at: p.at, feel: b.eye }, v = eyeCam(a, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
   for (let x = 24; x <= 44; x += 0.23) for (let y = 3; y < 14; y += 0.37) {
     const [q] = eyeClear([{ x, y }], a, 0.15, ASP), m = { x: x + (q?.x ?? 0), y: y + (q?.y ?? 0) }, dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = Math.abs(dx * Math.cos(yaw) - dy * Math.sin(yaw)), lim = Math.tan((v.fov / 2) * RAD) * ASP * fw;
     if (q) ok(Math.hypot(q.x, q.y) <= 2, b.id + ": nobody is drawn more than 2 m from where he is");
@@ -72,7 +74,14 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
 ok(cut / (cut + clear) < 0.03, `cut by the edge at the hit: ${cut} of ${cut + clear} spots`);
 lines.push(`Cut by the edge as you hit it (2 m was not enough): ${cut} of ${cut + clear} spots`);
 // two men: nobody is drawn on another, or passes in front of or behind one he was not in front of or behind
-{ const b = BALL_TYPES[0], spot = { x: 34, y: 10 }, p = ballPath(b, spot, 1, 0), a = { t: 0.5, D: p.durS, spot, from: p.at(0), at: p.at }, v = eyeCam({ ...a, t: a.D }, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
+{ // no two kinds look the same as you hit them (30 Dec 2026): the ball's height, its side of the picture, or the tilt of your head
+  const look = BALL_TYPES.map((b) => { const spot = { x: 34, y: 11 }, p = ballPath(b, spot, 1, 1), a: EyeBall = { t: p.durS, D: p.durS, spot, from: p.at(0), at: p.at, feel: b.eye }, v = eyeCam(a, 0.15, false, undefined, ASP), q = eyeBall(a), h = Math.tan((v.fov / 2) * RAD);
+    const yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), pit = Math.asin(v.look[1] - v.pos[1]), dx = q.x - v.pos[0], dy = v.pos[2] - q.y, dz = q.z + 0.15 - v.pos[1], f = dx * Math.sin(yaw) + dy * Math.cos(yaw), r = dx * Math.cos(yaw) - dy * Math.sin(yaw), far = f * Math.cos(pit) + dz * Math.sin(pit);
+    ok(eyeCam(a, 0.15, true, undefined, ASP).roll === 0, b.id + ": reduced motion never tilts");
+    return { id: b.id, x: 0.5 + (0.5 * r) / (far * h * ASP), y: 0.5 - (0.5 * (dz * Math.cos(pit) - f * Math.sin(pit))) / (far * h), roll: v.roll }; });
+  for (const [i, A] of look.entries()) for (const B of look.slice(i + 1)) if (!(A.id === "corner" && B.id === "headcross")) { const d = Math.hypot((A.x - B.x) * 1.0, (A.y - B.y) * 2, (A.roll - B.roll) / 40); ok(d > 0.18, `${A.id} and ${B.id} look different as you hit them (${d.toFixed(2)})`); }
+}
+{ const b = BALL_TYPES[0], spot = { x: 34, y: 10 }, p = ballPath(b, spot, 1, 0), a = { t: 0.5, D: p.durS, spot, from: p.at(0), at: p.at, feel: b.eye }, v = eyeCam({ ...a, t: a.D }, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
   const see = (m: { x: number; y: number }) => { const dx = m.x - v.pos[0], dy = v.pos[2] - m.y; return [dx * Math.sin(yaw) + dy * Math.cos(yaw), dx * Math.cos(yaw) - dy * Math.sin(yaw)]; };
   for (let k = 0; k < 4000; k++) { const R = (n: number) => { const s = Math.sin((k + 1) * n) * 43758.5; return s - Math.floor(s); }, men = [0, 1, 2, 3].map((i) => ({ x: 28 + 12 * R(12.9 + i * 3.1), y: 4 + 14 * R(78.2 + i * 5.7) })), o = eyeClear(men, a, 0.15, ASP), at = men.map((m, i) => ({ x: m.x + (o[i]?.x ?? 0), y: m.y + (o[i]?.y ?? 0) }));
     for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const was = Math.hypot(men[i].x - men[j].x, men[i].y - men[j].y), now = Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y); ok(now >= Math.min(EDGE.apart, was) - 1e-6, "two men on one spot"); const A = see(at[i]), B = see(at[j]), a0 = see(men[i])[0] - see(men[j])[0]; if ((o[i] || o[j]) && Math.abs(A[1] - B[1]) < EDGE.wide) ok(a0 * (A[0] - B[0]) >= 0, "one man in front of another he was behind"); } } }

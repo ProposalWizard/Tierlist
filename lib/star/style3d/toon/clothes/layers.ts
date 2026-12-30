@@ -117,9 +117,9 @@ export function layUnder(under: THREE.BufferGeometry, over: THREE.BufferGeometry
 }
 
 /** The whole of it: laid inside, looked at again where the push landed it under another fold, and the last few strays drawn in to their neighbours. */
-export function tuck(under: THREE.BufferGeometry, over: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Array, gap = LAYER_GAP, fade = LAYER_FADE): void {
+export function tuck(under: THREE.BufferGeometry, over: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Array, gap = LAYER_GAP, fade = LAYER_FADE, only?: (i: number) => boolean): void {
   const moved = new Uint8Array(covered.length);
-  layUnder(under, over, O, gap, fade, undefined, covered, undefined, moved);
+  layUnder(under, over, O, gap, fade, only, covered, undefined, moved);
   for (let k = 0; k < 3; k++) layUnder(under, over, O, gap, fade, (i) => moved[i] > 0, covered, undefined, moved);
   dropStrays(under, O, covered);
 }

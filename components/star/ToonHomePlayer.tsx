@@ -23,9 +23,10 @@
  * also draws nothing while his box is off screen.
  */
 import { gentleRenderer, spareContext } from "@/lib/star/three3d/gentleContext";
-import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
+import { wornExtras } from "@/lib/star/wearables";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
 import { Burst } from "./ui";
 import { afterLoss, healReset, healSoon, newHealState } from "@/lib/star/three3d/autoHeal";
@@ -43,7 +44,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   // 3D that would not come back: tried again when you come back to the game, not only on the next visit to Home
   useEffect(() => {
     if (!failed) return;
-    const back = () => { if (document.hidden) return; healReset(heal); setFailed(false); setGen((n) => n + 1); };
+    const back = () => { if (document.hidden || lightMode()) return; healReset(heal); setFailed(false); setGen((n) => n + 1); };
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, [failed]);
@@ -53,16 +54,19 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   const num = career.squadNumber ?? 9;
   // the boots you bought, on his feet (lib/star/wearables.ts; Harry, 28 Nov 2026): the pair and its level
   const bootKey = career.currentBoot?.id ? `${career.currentBoot.id}:${career.currentBoot.level ?? ""}` : "plain";
+  // your watch, chain, sunglasses and cap from the wardrobe, the same ones the garden shows (Harry, 30 Dec 2026)
+  const extras = wornExtras({ ownedItems: career.ownedItems ?? [] }, career.outfit?.extras);
+  const extrasKey = extras.map((x) => `${x.kind}${x.level}${x.main}`).join(",");
   // what he looks like now: the kept picture is shown only while it still matches
-  const sig = [where, width, height, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey].join("|");
+  const sig = [where, width, height, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey, extrasKey].join("|");
   const [snap, setSnap] = useState<string | null>(null);
   useEffect(() => { setSnap(readSnap(where, sig)); }, [where, sig]);
 
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    // Slow software drawing: the drawn player stays (the fallback).
-    if (softwareDrawing()) return;
+    // No 3D here, or it would be drawn without the graphics chip (seconds a picture): his ready-made picture at once (E8).
+    if (lightMode()) { setFailed(true); return; }
     // The phone took his 3D away (Android/iOS, short of graphics memory; Harry, 27 Nov 2026: "it just
     // shows like a frozen screen"): the kept canvas would stay frozen, or Chrome's grey sad-face box,
     // on every return to Home. He is thrown away and built again on a fresh context, silently
@@ -136,6 +140,10 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         const SK = (SkeletonUtils as unknown as { default?: unknown }).default ?? SkeletonUtils;
         const p = makePerson3d(THREE, SK as never, g, anims, { outline: 0.006, you: true });
         dressPerson3d(THREE, p, { skin: you.skin, hair: you.hair, kit: { shirt: kitShirt, trim: kitTrim }, number: numberTexture(THREE, num), accessories: [bootWorn(bootLookOf(career.currentBoot))] });
+        if (extras.length) {
+          try { (await import("@/lib/star/style3d/toon/accessories")).wearAccessories(THREE, p, extras); } catch (e) { console.error("accessories failed", e); }
+          if (dead) { renderer.dispose(); renderer.forceContextLoss(); return; }
+        }
         if (fb) addClips(THREE, p, fb);
         scene.add(p.root);
         // his face moves: blinks, eyes that look round, lips when he talks (toon/face.ts)

@@ -15,6 +15,7 @@
  * same beats when it can't or the 3D takes too long. Timing for both:
  * lib/star/awardsNight.ts. The host is nobody real.
  */
+import { AwardsNightStill } from "./StageStill";
 import { seasonLabelOf } from "@/lib/star/goalClip/reel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setMusicScene, clearMusicScene } from "@/lib/star/gameMusic";
@@ -373,49 +374,13 @@ function Room3D({ career, plan, kit, clock, handleRef, onReady, onFail }: {
   return <div ref={wrap} className="absolute inset-0" />;
 }
 
-// ── The drawn room (a phone that can't run 3D): the same night, no canvas ──
+// ── The drawn room (a phone that can't run 3D): the same night in a ready-made picture (StageStill.tsx) ──
 
 function RoomDrawn({ career, plan, t }: { career: CareerState; plan: AwardsPlan; t: number }) {
   const a = awardAt(plan, t);
   const beat = beatAt(plan, t);
   const up = a && (beat === "walk" || beat === "moment");
-  // The winner comes up from the tables to the stage over his walk.
-  const k = a ? Math.max(0, Math.min(1, (t - a.walkFrom) / (a.walkTo - a.walkFrom))) : 0;
-  const e = k * k * (3 - 2 * k);
   const screenTitle = !a ? "The Season Awards" : beat === "call" || beat === "nominees" || beat === "envelope" ? a.label : a.winner.name;
   const kit = a ? (a.winner.isYou ? kitsOf(career.player.club, career.clubKits?.[career.player.club]).home : kitsOf(a.winner.club).home) : null;
-  return (
-    <div className="absolute inset-0" data-awards-drawn style={{ background: "radial-gradient(70% 40% at 50% 30%, rgba(255,170,80,.18), transparent 70%), linear-gradient(180deg, #1a0f0a 0%, #2a1810 55%, #120a07 100%)" }}>
-      {/* The bulbs overhead. */}
-      <div className="absolute inset-x-0 top-[13%] h-3" style={{ background: "radial-gradient(circle, #ffd28a 0 2px, transparent 3px) 0 0 / 26px 12px repeat-x", opacity: 0.8 }} />
-      {/* The screen with the award. */}
-      <div className="absolute left-1/2 top-[20%] flex h-[17%] w-[74%] -translate-x-1/2 flex-col items-center justify-center px-2 text-center"
-        style={{ background: "radial-gradient(circle at 50% 45%, #3a1e10, #0b0606)", boxShadow: "0 0 0 3px #0b0806, 0 0 30px rgba(255,170,80,.25)", border: "1px solid rgba(246,196,69,.5)" }}>
-        <div className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-300">{seasonLabelOf(career.player.startYear ?? 0, plan.season)}</div>
-        <div className="text-[20px] font-black uppercase leading-tight text-white">{screenTitle}</div>
-      </div>
-      {/* Curtains, the stage and its glowing edge. */}
-      <div className="absolute left-0 top-[8%] h-[52%] w-[9%]" style={{ background: "repeating-linear-gradient(90deg, #4a0e12 0 8px, #2d070a 8px 14px)" }} />
-      <div className="absolute right-0 top-[8%] h-[52%] w-[9%]" style={{ background: "repeating-linear-gradient(90deg, #4a0e12 0 8px, #2d070a 8px 14px)" }} />
-      <div className="absolute inset-x-[6%] top-[52%] h-[8%]" style={{ background: "linear-gradient(180deg, #5a1418, #2a0a0c)" }} />
-      <div className="absolute inset-x-[6%] top-[60%] h-[3px]" style={{ background: "#ffc46b", boxShadow: "0 0 10px #ffc46b" }} />
-      {/* The lectern. */}
-      <div className="absolute right-[16%] top-[42%] h-[18%] w-[13%]" style={{ background: "linear-gradient(90deg, #3a2214, #5a3820)", borderTop: "3px solid #f6c445" }} />
-      {/* Round tables with lamps in the dark in front. */}
-      {[[14, 74], [50, 78], [86, 74], [30, 90], [70, 90]].map(([x, y], i) => (
-        <div key={i} className="absolute -translate-x-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
-          <div className="mx-auto h-3 w-3 rounded-full" style={{ background: "#ffcf7a", boxShadow: "0 0 18px 6px rgba(255,160,64,.45)" }} />
-          <div className="h-[22px] w-[110px] rounded-[50%]" style={{ background: "#e8dfcf", opacity: 0.85 }} />
-        </div>
-      ))}
-      {/* The winner: up from the tables to the stage, then the trophy over his head. */}
-      {up && kit && (
-        <div className="absolute -translate-x-1/2 text-center" style={{ left: "42%", top: `${62 - 24 * e}%`, zIndex: 3, opacity: Math.min(1, k * 4) }} data-awards-drawn-winner>
-          <div style={{ fontSize: 30, opacity: beat === "moment" ? 1 : 0, transition: "opacity .3s" }}>🏆</div>
-          <Face w={a!.winner} size={64} ring={a!.winner.isYou ? GOLD : kit.trim} />
-          <div className="mx-auto -mt-1 h-[38px] w-[54px]" style={{ background: kit.shirt, borderTop: `4px solid ${kit.trim}`, borderRadius: "12px 12px 2px 2px" }} />
-        </div>
-      )}
-    </div>
-  );
+  return <AwardsNightStill career={career} award={a} t={t} title={screenTitle} small={seasonLabelOf(career.player.startYear ?? 0, plan.season)} kit={kit} up={!!up} />;
 }
