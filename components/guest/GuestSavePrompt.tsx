@@ -21,7 +21,8 @@ import { GoogleMark } from "@/components/star/menu/SignInMarks";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import KibCanIcon from "@/components/star/KibCanIcon";
 import { KIB_CANS } from "@/lib/star/shopData";
-import "@/components/star/menu/mainMenu.css";
+import { GoldButton } from "@/components/star/careers/SaveMessage";
+import { YouArt } from "@/components/star/careers/pictures";
 import "@/components/star/menu/signIn.css";
 import "./guestSave.css";
 import { XP_AWARDS } from "@/lib/xp";
@@ -55,24 +56,25 @@ export function Reward({ kind, children }: { kind: "cans" | "xp"; children: Reac
   );
 }
 
-/** The card's frame, in the golden sign-in screen's look: the ball rising out of it. Styles: guestSave.css. */
-export function GoldenCard({ id, small, title, children }: { id: string; small?: ReactNode; title: string; children: ReactNode }) {
+/** The one save card (components/star/careers/careers.css YOUR GROUND): him at his ground across the top, or the golden
+ *  ball before there is a career. Only the reward is this file's own (guestSave.css). */
+export function GoldenCard({ id, small, title, career, children }: { id: string; small?: ReactNode; title: string; career?: CareerState | null; children: ReactNode }) {
   return (
-    <div className={`mm-root gs-root ${pitchFont.variable}`} data-mm-in="" data-guest-save={id} role="dialog" aria-modal="true" aria-labelledby="guest-save-title">
-      <div className="gs-card">
-        <div className="gs-art" aria-hidden><i className="gs-scene" /><i className="gs-ball" /><i className="gs-fade" /></div>
-        <div className="gs-body">
-          {small && <div className="mm-caps gs-small">{small}</div>}
-          <h2 id="guest-save-title" className="mm-display gs-title">{title}</h2>
-          {children}
-        </div>
+    <div className={`yc-over ${pitchFont.variable}`} data-guest-save={id} role="dialog" aria-modal="true" aria-labelledby="guest-save-title">
+      <div className="yc-msg gs-card" data-art="">
+        <div className="yc-art" aria-hidden>{career ? <YouArt career={career} /> : <i className="gs-ball" />}</div>
+        <h2 id="guest-save-title" className="mm-display">{title}</h2>
+        {small && <p className="gs-small">{small}</p>}
+        {children}
       </div>
     </div>
   );
 }
 
-export function GuestSaveSheet({ variant, xp = 0, playerLine, busy, error, onSave, onExisting, onLater }: {
+export function GuestSaveSheet({ variant, career, xp = 0, playerLine, busy, error, onSave, onExisting, onLater }: {
   variant: GuestSaveVariant;
+  /** The career on the card. */
+  career?: CareerState | null;
   /** Knowitball XP waiting on this device (the season card). */
   xp?: number;
   /** e.g. "Jay Carter · 1 game · 1 goal" */
@@ -86,17 +88,15 @@ export function GuestSaveSheet({ variant, xp = 0, playerLine, busy, error, onSav
   const c = COPY[variant];
   const taken = variant === "taken";
   return (
-    <GoldenCard id={variant} small={taken ? "That Google account is taken" : playerLine} title={c.title}>
+    <GoldenCard id={variant} career={career} small={taken ? "That Google account is taken" : playerLine} title={c.title}>
       <p className="gs-line">{c.body}</p>
       {!taken && (variant === "first-win" ? <Reward kind="cans">+{SIGN_IN_CANS} energy cans</Reward>
         : variant === "first-season" && xp > 0 ? <Reward kind="xp">{xp} XP waiting for you</Reward>
           : <Reward kind="xp">+{XP_AWARDS.daily_login} XP every day</Reward>)}
-      {error && <p className="mm-signin-error gs-error" role="alert">{error}</p>}
-      <button type="button" className="mm-continue mm-solo" disabled={busy} onClick={taken ? onExisting : onSave}>
-        <span className="mm-gold"><i className="mm-shine" aria-hidden /><GoogleMark />{busy ? "Opening Google" : c.button}</span>
-      </button>
-      {taken && <button type="button" className="gs-link" disabled={busy} onClick={onSave}>Use another Google account</button>}
-      <button type="button" className="gs-link" onClick={onLater}>Later</button>
+      {error && <p className="gs-error" role="alert">{error}</p>}
+      <GoldButton id="save" disabled={busy} onClick={taken ? onExisting : onSave}><GoogleMark />{busy ? "Opening Google" : c.button}</GoldButton>
+      {taken && <button type="button" className="kst-quiet" disabled={busy} onClick={onSave}>Use another Google account</button>}
+      <button type="button" className="kst-quiet" onClick={onLater}>Later</button>
     </GoldenCard>
   );
 }
@@ -206,5 +206,5 @@ export default function GuestSavePrompt({ career, scope, home }: {
     await signInToExistingAccount(window.location.pathname);
   };
 
-  return <GuestSaveSheet variant={show} xp={xpWaiting(scope)} playerLine={playerLine} busy={busy} error={error} onSave={save} onExisting={existing} onLater={later} />;
+  return <GuestSaveSheet variant={show} career={career} xp={xpWaiting(scope)} playerLine={playerLine} busy={busy} error={error} onSave={save} onExisting={existing} onLater={later} />;
 }

@@ -343,7 +343,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
         </div>
       )}
 
-      {/* the loading screen: keepie-uppies in the shop (components/star/loading) */}
+      {/* the loading screen: a still of the shop (components/star/loading) */}
       <LoadingCurtain section="shop" loading={status === "loading"} box={embedded} />
 
       {status === "ready" && !open && ctrlRef.current?.setView && <ViewToggle3D onChange={(m) => ctrlRef.current?.setView?.(m)} style={dev ? { top: "calc(max(12px, env(safe-area-inset-top)) + 70px)" } : undefined} />}

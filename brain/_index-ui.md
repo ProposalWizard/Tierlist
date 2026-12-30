@@ -50,6 +50,7 @@ FACT-UI-065 | Remove trial letter - have either trailer or One kick randomly pop
 FACT-UI-066 | "Game music is parked: MUSIC_IN_GAME = false in lib/star/gameMusic.ts, so no game track plays and no screen offers music (Settings, menus, sound question, season reel). Crowd, kicks, effects, cut-scene beds, story mode and the opening are not touched." | ui,career
 FACT-UI-067 | The main menu is your own 3D player from behind, moving, at the place your career has reached (five places), with one line of small buttons at the bottom; three layouts on /star-menu-dev, the switch is MENU_DESIGN in lib/star/menu/career/line.ts. | three-d,career,admin,ui
 FACT-UI-068 | Settings is the new page for everyone (main menu, in a career, over a paused match); picture tiles, with your own ground behind the account and saves pages. The old Settings screens and the third look are gone. | ui,career
+FACT-UI-069 | "The opening's music is the grand piano piece: OPENING_MUSIC = \"piano\" in lib/star/loading/introSound.ts. Choir, terrace drums and the first one are kept beside it. It plays although game music is parked (FACT-UI-066), and fades when the menu comes." | ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui
@@ -71,3 +72,4 @@ RUL-UI-018 | Breaking News must not look AI-made: a sports front cover with one 
 RUL-UI-019 | Road to the Golden Ball is play first: sign-in is offered, never forced, and the game gives reasons to sign in once you are playing. | rule,ui
 RUL-UI-021 | No music in the game for now; every tune and the idea are kept, because it may come back later. The opening film keeps music, but new music. | process,ui
 RUL-UI-022 | Settings uses the Picture tiles look; the account and saves page, and every saves screen, use Your ground, and all saves screens match the new Settings. | ui
+RUL-UI-023 | The keepie-uppies loading screen is gone; every 3D place loads behind a still picture of itself with its name and the small ring. | three-d,ui

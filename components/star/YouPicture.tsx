@@ -18,15 +18,15 @@ import { youPicture } from "@/lib/star/youPicture/make";
 import { youLook, type YouLook } from "@/lib/star/youPicture/look";
 import { youPictureFromMemory } from "@/lib/star/youPicture/store";
 
-/** His picture's address; "wait" while it is made; null when there will not be one (soon enough). */
-export function useYouPicture(look: YouLook | null): string | "wait" | null {
+/** His picture's address; "wait" while it is made; null when there will not be one (soon enough: `slowMs`). */
+export function useYouPicture(look: YouLook | null, slowMs = STAND_IN_MS): string | "wait" | null {
   const key = look?.key ?? "";
   const [got, setGot] = useState<{ key: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!look) return;
     let live = true;
     // slow: the painted player stands in, and gives way if the picture still comes
-    const slow = setTimeout(() => { if (live) setGot((g) => (g?.key === key ? g : { key, url: null })); }, STAND_IN_MS);
+    const slow = setTimeout(() => { if (live) setGot((g) => (g?.key === key ? g : { key, url: null })); }, slowMs);
     void youPicture(look).then((url) => { clearTimeout(slow); if (live) setGot({ key, url }); });
     return () => { live = false; clearTimeout(slow); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -4163,6 +4163,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       {(pickSave || broughtIn && !broughtIn.told) && !cloudLoading && (
         <AfterSignIn
           userId={scopeRef.current}
+          career={career}
           result={broughtIn?.told ? null : broughtIn}
           activeSlot={activeSlot}
           asking={pickSave}
