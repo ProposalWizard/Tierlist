@@ -173,6 +173,7 @@ import DashboardStats from "@/components/star/DashboardStats";
 // Swipe home screens — Stats · Home · Training (v0.15 item 34).
 import MainBar from "@/components/star/MainBar";
 import { reportBlankScreen } from "@/lib/star/blankScreen";
+import { noteBroke, notePlaying, noteScreen } from "@/lib/star/problemReport";
 import SwipeBack from "@/components/star/SwipeBack";
 import SwipePages from "@/components/star/SwipePages";
 import HomeHub, { daysToNext } from "@/components/star/HomeHub";
@@ -580,6 +581,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => { installTapFeel(); }, []);
   const [phase, setPhase] = useState<StarPhase>("profile-setup");
   const [activeNav, setActiveNav] = useState<NavTab | null>(null);
+  // The last screens, for "Report a problem" (X37, lib/star/problemReport.ts).
+  useEffect(() => { noteScreen(phase); }, [phase]);
   const [trainingTab, setTrainingTab] = useState<"training" | "life">("training");
   /** Swipe home screens: Stats (0) or Home (1); Training is the "skills"
    *  phase, see SwipePages below. */
@@ -870,6 +873,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * two in lockstep so nothing has to choose between them.
    */
   const [activeSlot, setActiveSlotState] = useState(1);
+  useEffect(() => { notePlaying(career, activeSlot); }, [career, activeSlot]);
   const activeSlotRef = useRef(1);
   const setActiveSlot = useCallback((slot: number) => {
     activeSlotRef.current = slot;
@@ -4006,6 +4010,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       || (phase === "final-season" && !retirementCheck(career).finalSeasonNext);
     if (missing) {
       reportBlankScreen(phase, career);
+      noteBroke(`${phase} had nothing to draw`);
       setActiveNav(null);
       setPhase("dashboard");
     }

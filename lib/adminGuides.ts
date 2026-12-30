@@ -2929,7 +2929,7 @@ export const ADMIN_GUIDES = {
           ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. These are made-up players at real clubs."],
           ["New career, all taken", "Shows the page as New career opens it when every place is taken: each card says Replace."],
           ["Full screen", "Opens the page full screen on this device. Playing a career only says its name. Tap to come back."],
-          ["The three dots on a card", "Go back to an earlier save, Send us a problem, Delete career. They work on the made-up careers only."],
+          ["The three dots on a card", "Go back to an earlier save, Report a problem, Delete career. They work on the made-up careers only."],
           ["See every message", "Every rare message about a save, side by side, in the one design."],
         ],
       },

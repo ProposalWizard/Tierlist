@@ -66,7 +66,7 @@ export function DotsMenu({ name, line, last, earlier, onEarlier, onProblem, onDe
         <h2 className="mm-display">{name}</h2>
         <p>{line}{last && <small>{last}</small>}</p>
         {earlier && <button type="button" className="yc-row" data-yc-do="earlier" onClick={onEarlier}>Go back to an earlier save</button>}
-        <button type="button" className="yc-row" data-yc-do="problem" onClick={onProblem}>Send us a problem</button>
+        <button type="button" className="yc-row" data-yc-do="problem" onClick={onProblem}>Report a problem</button>
         <button type="button" className="yc-row yc-row-bad" data-yc-do="delete" onClick={onDelete}>Delete career</button>
         <button type="button" className="yc-quiet" onClick={onClose}>Close</button>
       </div>
@@ -93,15 +93,15 @@ export function EarlierPage({ name, rows, onPick, onClose }: { name: string; row
   );
 }
 
-export function ProblemCard({ name, onSend, onClose, email }: { name: string; onSend: (words: string) => Promise<boolean>; onClose: () => void; email: string }) {
+export function ProblemCard({ name, onSend, onClose, email, max = 340, line }: { max?: number; line?: string; name: string; onSend: (words: string) => Promise<boolean>; onClose: () => void; email: string }) {
   const [words, setWords] = useState(""), [at, setAt] = useState<"write" | "sending" | "sent" | "failed">("write");
   const send = () => { if (!words.trim() || at === "sending") return; setAt("sending"); void onSend(words).catch(() => false).then((ok) => setAt(ok ? "sent" : "failed")); };
   return (
-    <div className="yc-over" role="dialog" aria-modal="true" aria-label="Send us a problem">
+    <div className="yc-over" role="dialog" aria-modal="true" aria-label="Report a problem">
       <div className="yc-msg" data-yc-message="problem">
         <h2 className="mm-display">{at === "sent" ? "Thank you" : "What went wrong?"}</h2>
-        <p>{at === "sent" ? "We read every one." : `With ${name}. A few words are enough.`}</p>
-        {at !== "sent" && <textarea value={words} onChange={(e) => setWords(e.target.value)} maxLength={340} rows={4} aria-label="What went wrong" placeholder="My last match is missing" />}
+        <p>{at === "sent" ? "We read every one." : line ?? `With ${name}. A few words are enough.`}</p>
+        {at !== "sent" && <textarea value={words} onChange={(e) => setWords(e.target.value)} maxLength={max} rows={4} aria-label="What went wrong" placeholder="My last match is missing" />}
         {at === "failed" && <p className="yc-msg-note" role="alert">Couldn&apos;t send. Email {email} instead.</p>}
         <GoldButton id="send" onClick={at === "sent" ? onClose : send} disabled={at === "sending" || (at !== "sent" && !words.trim())}>{at === "sent" ? "OK" : at === "sending" ? "Sending" : "Send"}</GoldButton>
         {at !== "sent" && <button type="button" className="yc-quiet" onClick={onClose}>Not now</button>}
