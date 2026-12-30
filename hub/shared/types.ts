@@ -95,7 +95,7 @@ export interface Published extends Numbers {
 }
 export interface Snap { publishedId: string; at: number; views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null; reach: number | null; avgPct: number | null }
 export interface DayStat { accountId: string; day: string; followers: number | null; views: number | null; reach: number | null; minutes: number | null }
-export interface Detail { publishedId: string; kind: "retention" | "traffic" | "audience" | "countries"; at: number; data: unknown }
+export interface Detail { publishedId: string; kind: "retention" | "traffic" | "audience" | "countries" | "reach"; at: number; data: unknown }
 export interface Comment { id: string; publishedId: string; externalId: string; author: string; text: string; likes: number; at: number; replies: number; replied: boolean; hiddenAt: number | null }
 
 /** A saved example with its links ready to show. */

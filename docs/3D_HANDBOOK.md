@@ -434,6 +434,8 @@ The body must be fitted to the game skeleton or the clips will not play on it. `
 
 ## 5. Rules that bite
 
+- **Measure every change to a person** (RUL-3D-036): before and after through `scripts/lookcheck/lookcheck.py` (read its README), then look.
+
 1. **Decide, don't toggle (RUL-UI-001, 12 Oct 2026).** A new look replaces the old one; no new New | Old row. The few rows left are in `lib/star/lookRows.ts`. Never restyle `sceneOld.ts` or `components/star/legacy/`. Never delete an old option unasked.
 2. **ONE ENGINE.** Every screen that plays 2D football runs the real match through `EnginePlay` (`components/star/EnginePlay.tsx`). Read `.claude/skills/one-engine/SKILL.md`. `scripts/one-engine-guard.mjs` runs inside `npm run build` and blocks the deploy. Never add to `KNOWN_COPIES`, raise `CEILING`, touch the canary, or remove the guard.
 3. **The 3D exception.** Fully 3D games (move around, touch, keep-ups, headers, volleys, Free Roam, the dribble run) have their OWN physics and rules in `lib/star/play3d`. They never import from or change `lib/star/canvasEngine.ts`. Shared basics (ball size, gravity, how skills scale a kick) come from the one shared file `lib/star/play3d/constants.ts`. The 3D view of the real match is not an exception: it only draws (section 2, engineFrame).

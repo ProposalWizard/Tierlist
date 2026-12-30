@@ -27,6 +27,7 @@ export default function StarDribbleDevPage() {
 
   useEffect(() => {
     if (offlineDevPlayEnabled()) { setState("ok"); return; } // a developer's own machine, never the live site
+    if (process.env.NEXT_PUBLIC_KIB_TEST_BUILD === "1") { setState("ok"); return; } // a Vercel test link: already private (DevGate.tsx, Harry 3 Dec 2026)
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) { setState("denied"); return; }
