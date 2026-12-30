@@ -69,11 +69,15 @@ The Street, all from Poly Haven (CC0)
   metal_trash_can  https://polyhaven.com/a/metal_trash_can
   trashbag  https://polyhaven.com/a/trashbag
 
+The Rooftops, from Poly Haven (CC0)
+  the_sky_is_on_fire  https://polyhaven.com/a/the_sky_is_on_fire
+  bitumen  https://polyhaven.com/a/bitumen
+
 Letters, both under the SIL Open Font Licence 1.1 (https://openfontlicense.org), cut down to the characters used
   Anton  https://fonts.google.com/specimen/Anton
   Barlow Semi Condensed SemiBold  https://fonts.google.com/specimen/Barlow+Semi+Condensed
 
 Everything else (house, shed, fence, tree, grass, bin, trampoline, mower, goal, washing, the terraces, bus, van,
-lamps, awning, ladder, bedroom, the school, its playground, its toys, the children's paintings, the drawings,
+lamps, awning, ladder, bedroom, the rooftops, towers, crane, train and city, the school, its playground, its toys, the children's paintings, the drawings,
 every sound in sound/ and all the light) was made for this game by the scripts in tools/toss.
 Four sounds are the site's own: goal-net, crowd-groan, crowd-cheer-small and ui-tap in public/sfx.
