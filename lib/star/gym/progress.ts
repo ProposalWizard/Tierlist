@@ -17,17 +17,18 @@
  *  - THE WORKOUT WINDOW. A visit opens a window over the next WINDOW_GAPS gaps. Train inside it and the points
  *    count in full. Train with no window open (the first visit, or after a lapse) and they count half: that
  *    visit opens the window again. Let it close with no visit and Strength and Cardio slip SLIP points for each
- *    window missed (at most MAX_SLIPS at once), Resilience half that. Focus never slips.
+ *    window missed (at most MAX_SLIPS at once), Resilience half that. Focus never slips. A LEVEL YOU HAVE REACHED IS
+ *    YOURS: slipping only ever takes what you have towards the next one.
  *  - SLEEP AND PROTEIN. Slept in your bed this gap: points ×1.2. A protein shake this gap: ×1.2. Both: ×1.44.
  *    Lunch's plate (life/lunch.ts: protein ×1.1, balanced ×1.05, the session after it) shares the shake's ×1.2:
  *    shake and plate together never pass FUEL_CEILING.
  *  - NEVER MAXED IN ONE GO. A stat gains at most PER_GAP_MAX points in a gap, so level 1 to 4 takes at least
- *    6 perfect gaps.
+ *    50 perfect gaps, more than a season of never missing one (T13, 30 Dec 2026: small, slow, and yours to keep. It
+ *    was 6 while the gym did nothing to the career).
  *  - THE BODY FOLLOWS, LATE. Each visit leaves a mark (`trail`) of Strength and Cardio; the body's shape reads
  *    the mark from a window ago (bodyPoints), so looks and stats agree and one missed week never flickers it.
  *
- * WHAT IT DOES TO THE CAREER lives in ./effect.ts, behind GYM_CAREER_EFFECT (OFF). Off, a visit records the
- * gym's own numbers and nothing else on the career moves.
+ * WHAT IT DOES TO THE CAREER lives in ./effect.ts, switched on by GYM_CAREER_EFFECT ("mix" since 30 Dec 2026).
  *
  * Saved as `career.gym` (optional: every older save loads with no gym yet; a phase 1 save gets Resilience 0).
  * Test: tests/star/gym.mts.
@@ -56,18 +57,18 @@ export const MAX_LEVEL = 4;
 /** Level 4 is the top: points stop there. */
 export const MAX_POINTS = (MAX_LEVEL - 1) * LEVEL_POINTS;
 /** Points a perfect go on one exercise gives (shared out by STAT_MIX), inside the window. */
-export const MACHINE_POINTS = 40;
+export const MACHINE_POINTS = 5;
 /** Closing the ring: this much more to each stat trained in it, times the visit's average quality. */
-export const RING_BONUS = 10;
+export const RING_BONUS = 1;
 /** A visit is this many exercises; the ring closes when they cover at least RING_STATS stats. */
 export const RING_SIZE = 3;
 export const RING_STATS = 2;
 /** The most one stat can gain in one gap. */
-export const PER_GAP_MAX = 50;
+export const PER_GAP_MAX = 6;
 /** How many gaps after a visit the window stays open. */
 export const WINDOW_GAPS = 2;
 /** Points Strength and Cardio lose for each window missed (Resilience loses half; Focus none). */
-export const SLIP = 30;
+export const SLIP = 4;
 export const SLIP_SHARE: Record<GymStat, number> = { strength: 1, cardio: 1, resilience: 0.5, focus: 0 };
 export const MAX_SLIPS = 3;
 export const SLEEP_BOOST = 1.2;
@@ -79,10 +80,10 @@ export const fuelMult = (shake: boolean, plate = 1) => Math.min(FUEL_CEILING, (s
 /** Outside the window a visit counts this much. */
 export const COLD_START = 0.5;
 
-/** The career effect's switch (./effect.ts reads it): "off" until Harry decides. "energy" and "energyPowerPace"
+/** The career effect's switch (./effect.ts reads it): "mix" since T13 (30 Dec 2026); "off" makes the gym do nothing. "energy" and "energyPowerPace"
  *  are phase 1's two options; "mix" is phase 2's option C (slow lasting gains, a next-match lift, Resilience). */
 export type GymEffectMode = "off" | "energy" | "energyPowerPace" | "mix";
-export const GYM_CAREER_EFFECT: GymEffectMode = "off";
+export const GYM_CAREER_EFFECT: GymEffectMode = "mix";
 /** In "energy" modes: a perfect visit gives back this share of what Rest would. */
 export const GYM_ENERGY_SHARE = 0.6;
 
@@ -149,12 +150,15 @@ export function windowLeft(g: GymState, now: Gap): number {
   return WINDOW_GAPS - (now.week - g.last!.week);
 }
 
+/** The points at the start of the level these points are on: what a slip can never take. */
+const pointsAtLevel = (p: number) => Math.min(p, (levelOf(p) - 1) * LEVEL_POINTS);
+
 /** The gym as it stands at `now`: any slips from missed windows taken. (A view: saved on the next visit.) */
 export function gymAt(g0: GymState, now: Gap): { gym: GymState; slipped: number } {
   const n = missedWindows(g0.last, now);
   if (!n) return { gym: g0, slipped: 0 };
   const points = { ...newGym().points, ...g0.points };
-  for (const s of GYM_STATS) points[s] = Math.max(0, points[s] - Math.round(SLIP * SLIP_SHARE[s]) * n);
+  for (const s of GYM_STATS) points[s] = Math.max(pointsAtLevel(points[s]), points[s] - Math.round(SLIP * SLIP_SHARE[s]) * n);
   // the window has been dealt with: the slips are taken once
   return { gym: { ...g0, points, last: undefined }, slipped: n };
 }
@@ -174,7 +178,7 @@ export interface ExerciseOut {
   /** Levels gained, by stat (Strength 2 → 3 = { strength: 1 }). */
   levelUps: Partial<Record<GymStat, number>>;
   /** Why nothing was gained (the exercise is done this gap, the visit's three are done). */
-  why?: "machineDone" | "ringClosed" | "ringFull";
+  why?: "machineDone" | "ringClosed" | "ringFull" | "noAction";
   /** Windows missed before this visit, taken off now. */
   slipped: number;
   /** The window was closed, so it counted half (and opened it again). */
@@ -281,7 +285,7 @@ const RESTED = true;
 
 /**
  * One exercise done in a career. The gym's own numbers are always saved (`career.gym`). The rest follows
- * `mode` (default GYM_CAREER_EFFECT, "off"): nothing; or ("energy") the visit as one of the week's things with
+ * `mode` (default GYM_CAREER_EFFECT): "off", nothing; or ("energy") the visit as one of the week's things with
  * some energy back; or ("energyPowerPace") that plus Power/Pace on level ups; or ("mix", option C) the visit as
  * one of the week's things and nothing else here: its gains are read at match time (./effect.ts).
  */
@@ -289,6 +293,11 @@ export function gymExercise(c: CareerState, result: Pick<GameResult, "kind" | "q
   const now = gapOf(c);
   const g0 = gymOf(c);
   const wasVisited = !!g0.ring && sameGap(g0.ring.gap, now) && Object.keys(g0.ring.done).length > 0;
+  // a visit is one of the week's things: with none left you can still use the machines, for fun
+  if (mode === "mix" && !wasVisited && actionsLeft(c) <= 0) {
+    const out: ExerciseOut = { gym: g0, stat: STAT_OF[result.kind], gained: 0, by: {}, ringClosed: false, ringBonus: 0, levelUps: {}, slipped: 0, cold: false, why: "noAction", words: "You have done everything you can this week, so this one was just for fun." };
+    return { career: c, out, energy: 0, power: 0, pace: 0, spentAction: false };
+  }
   // lunch's plate (protein ×1.1, balanced ×1.05) for the session after it, sharing the shake's ×1.2 ceiling
   const out = doExercise(g0, now, result, { slept: RESTED, plate: lunchGymLift(c) });
   let career: CareerState = { ...c, gym: out.gym };

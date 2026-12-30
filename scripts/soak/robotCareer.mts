@@ -25,6 +25,8 @@ import { CAPTAIN_RULE } from "../../lib/star/recognition";
 import { projectedEnergy, trainingLeft, spendTrainingSession } from "../../lib/star/week";
 import { KIB_CANS, kibCanPrice } from "../../lib/star/shopData";
 import { applyLevelResult, starsOf } from "../../lib/star/trainingLevels";
+import { gymExercise } from "../../lib/star/gym/progress";
+import type { GymGameKind } from "../../lib/star/gym/games";
 import { computeStarRating, displayOverall } from "../../lib/star/rating";
 import { periodDue, decide, applyDecision, syncIntl } from "../../lib/star/intl/career";
 import { tournamentDue, openTournament, applyTournament } from "../../lib/star/tournament";
@@ -89,6 +91,8 @@ export interface Profile {
   /** Buys a Basic can whenever he has no energy left for a session (rest is automatic since 24 Dec 2026, RUL-UI-016,
    *  so a can is the only way to train more). What he pays comes off his money. */
   cans?: boolean;
+  /** Spends whatever the week has left in the gym, perfectly. */
+  gym?: boolean;
 }
 // Every new career is placed in National League North or South on ★35 a week
 // (scoutedPlacement.ts), so all three start there; they differ in training and moves.
@@ -101,6 +105,8 @@ export const PROFILES: Profile[] = [
   // As good as "star", and buys a can whenever he is too tired to train: the quickest climb there is.
   { name: "keen", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", cans: true },
 ];
+/** The keen one, who also spends the week's last thing in the gym, perfectly, every week (T13; scripts/gym/keenest.mts). */
+export const KEEN_GYM: Profile = { name: "keengym", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", cans: true, gym: true };
 
 export interface SeasonRow {
   season: number; division: CareerDivision; club: string; position: number; wage: number; sponsorWeekly: number;
@@ -133,8 +139,11 @@ function train(c: CareerState, p: Profile, used: { n: number; cans?: number }): 
     c = { ...c, starRating: computeStarRating(c) };
     done++; used.n++;
   }
+  if (p.gym) for (const kind of GYM_WEEKS[c.week % GYM_WEEKS.length]) c = gymExercise(c, { kind, quality: 1 }).career;
   return c;
 }
+
+const GYM_WEEKS: GymGameKind[][] = [["pullup", "treadmill", "nordic"], ["squat", "ladder", "copenhagen"], ["bench", "boxjump", "mobility"]];
 
 async function squads(c: CareerState): Promise<CareerState> {
   const have = new Set((c.leagueSquads ?? []).map((s) => s.club));

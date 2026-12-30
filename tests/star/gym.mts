@@ -23,7 +23,7 @@ import { GYM2_KINDS, start2, step2, SQUAT, type pullupStart, type squatStart, ty
 import { hudView } from "../../lib/star/gym/hudView";
 import { STAT_MIX, STAT_OF, bodyPoints } from "../../lib/star/gym/progress";
 import { gymBodyScale, pointsForLevel } from "../../lib/star/gym/body";
-import { setGymEffectForTest, gymEffectMode, gymSkillBonus, recoveryScale, lateEnergyBack, resilienceInjuryScale, LASTING_BONUS, MATCH_LIFT, LATE_DRAIN_CUT, RECOVERY_BOOST, INJURY_SCALE } from "../../lib/star/gym/effect";
+import { setGymEffectForTest, gymEffectMode, gymSkillBonus, recoveryScale, lateEnergyBack, lateLegs, LATE_PACE, resilienceInjuryScale, LASTING_BONUS, MATCH_LIFT, INJURY_SCALE } from "../../lib/star/gym/effect";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
@@ -92,7 +92,7 @@ const G = (week: number, season = 1): Gap => ({ season, week });
   check(levelOf(0) === 1 && levelOf(99) === 1 && levelOf(100) === 2 && levelOf(MAX_POINTS) === 4 && levelOf(9999) === 4, "levels 1-4, 100 points each");
   // the first visit: window closed, so half points; it opens the window
   const a = doExercise(g0, G(1), { kind: "bench", quality: 1 });
-  check(a.cold && a.gained === MACHINE_POINTS / 2 && windowOpen(a.gym, G(1)), `first visit counts half (${a.gained}) and opens the window`);
+  check(a.cold && a.gained === Math.round(MACHINE_POINTS / 2) && windowOpen(a.gym, G(1)), `first visit counts half (${a.gained}) and opens the window`);
   // the same machine again this gap: nothing
   const a2 = doExercise(a.gym, G(1), { kind: "bench", quality: 1 });
   check(a2.gained === 0 && a2.why === "machineDone", "the same machine twice in a gap pays nothing");
@@ -110,7 +110,7 @@ const G = (week: number, season = 1): Gap => ({ season, week });
   const later = G(1 + WINDOW_GAPS + 1);
   check(missedWindows(c.gym.last, later) === 1, "one window missed");
   const { gym: slipped, slipped: n } = gymAt(c.gym, later);
-  check(n === 1 && slipped.points.strength === Math.max(0, c.gym.points.strength - SLIP) && slipped.points.focus === c.gym.points.focus, "a missed window: Strength and Cardio slip, Focus stays");
+  check(n === 1 && slipped.points.strength === 0 && slipped.points.focus === c.gym.points.focus, "a missed window: Strength and Cardio slip, Focus stays");
   check(missedWindows(G(3), G(40)) === 3, "at most 3 windows slip at once");
   check(missedWindows(G(30, 1), G(1, 2)) >= 1, "the summer closes the window");
   // never below zero
@@ -123,24 +123,24 @@ const G = (week: number, season = 1): Gap => ({ season, week });
   const plain = doExercise(g, G(2), { kind: "bench", quality: 1 }).gained;
   const slept = doExercise(g, G(2), { kind: "bench", quality: 1 }, { slept: true }).gained;
   const both = doExercise(takeProtein(g, G(2)), G(2), { kind: "bench", quality: 1 }, { slept: true }).gained;
-  check(slept > plain && both > slept && both <= PER_GAP_MAX, `sleep and protein help, never past the gap's cap (${plain} < ${slept} < ${both} ≤ ${PER_GAP_MAX})`);
+  check(slept > plain && both >= slept && both <= PER_GAP_MAX, `sleep and protein help, never past the gap's cap (${plain} < ${slept} ≤ ${both} ≤ ${PER_GAP_MAX})`);
   // how long to Strength 4 with a perfect week every week, both boosts: never in one go
   let k = 0, s = newGym();
-  while (levelOf(s.points.strength) < 4 && k < 100) {
+  while (levelOf(s.points.strength) < 4 && k < 200) {
     k++;
     s = takeProtein(s, G(k));
     for (const kind of ["bench", "treadmill", "bag"] as GymGameKind[]) s = doExercise(s, G(k), { kind, quality: 1 }, { slept: true }).gym;
   }
-  check(k >= 6 && k <= 12, `Strength 1 to 4 takes ${k} perfect gaps (6-12)`);
-  check(levelOf(s.points.focus) >= 3, "the ring's bonus lifts Focus too");
+  check(k >= 50 && k <= 65, `Strength 1 to 4 takes ${k} perfect gaps (50-65)`);
+  check(levelOf(s.points.focus) >= 2, "the ring's bonus lifts Focus too");
 }
 
 // ── the career ──
 {
   const base = { season: 1, week: 4, energy: 60, weekActions: 3, skills: { pace: 70, power: 70 } } as unknown as CareerState;
-  check(GYM_CAREER_EFFECT === "off", "the career effect is OFF until Harry decides");
+  check(GYM_CAREER_EFFECT === "mix", "the career effect is on (T13)");
   check(gymOf(base).visits === 0 && gymOf({} as CareerState).points.strength === 0, "an old save (no gym) loads with a new gym");
-  const off = gymExercise(base, { kind: "bench", quality: 1 });
+  const off = gymExercise(base, { kind: "bench", quality: 1 }, "off");
   check(off.career.energy === 60 && off.career.weekActions === 3 && off.career.skills.power === 70 && !off.spentAction && !!off.career.gym, "flag off: only the gym's own numbers change");
   check(base.gym === undefined, "the career passed in is not changed");
   const en = gymExercise(base, { kind: "bench", quality: 1 }, "energy");
@@ -207,7 +207,7 @@ for (const kind of GYM2_KINDS) {
   const a = doExercise(g0, G(2), { kind: "nordic", quality: 1 });
   check(a.by.resilience === MACHINE_POINTS && a.gym.points.resilience === MACHINE_POINTS, `Nordic: Resilience +${a.by.resilience}`);
   const mixed = doExercise(g0, G(2), { kind: "ladder", quality: 1 });
-  check(mixed.by.cardio === 24 && mixed.by.focus === 16, `the ladder shares: Cardio 24, Focus 16 (${JSON.stringify(mixed.by)})`);
+  check(mixed.by.cardio === 3 && mixed.by.focus === 2, `the ladder shares: Cardio 3, Focus 2 (${JSON.stringify(mixed.by)})`);
   // three Strength exercises: the visit is full but the ring is not closed (one kind of training)
   let s = doExercise(g0, G(2), { kind: "bench", quality: 1 }).gym;
   s = doExercise(s, G(2), { kind: "pullup", quality: 1 }).gym;
@@ -222,9 +222,9 @@ for (const kind of GYM2_KINDS) {
   check(close.ringClosed && close.gym.rings === 1, "three covering two stats close the ring");
   check(close.gym.points.resilience === MACHINE_POINTS + close.ringBonus && close.gym.points.focus === 0, "the bonus goes to what you trained (Resilience yes, Focus no)");
   // Resilience slips half, Focus never
-  const r = { ...newGym(), points: { strength: 200, cardio: 200, focus: 200, resilience: 200 }, last: G(1) } as GymState;
+  const r = { ...newGym(), points: { strength: 240, cardio: 202, focus: 240, resilience: 240 }, last: G(1) } as GymState;
   const later = gymAt(r, G(1 + WINDOW_GAPS + 1)).gym.points;
-  check(later.strength === 200 - SLIP && later.resilience === 200 - SLIP / 2 && later.focus === 200, `slips: Strength -${SLIP}, Resilience -${SLIP / 2}, Focus 0`);
+  check(later.strength === 240 - SLIP && later.cardio === 200 && later.resilience === 240 - SLIP / 2 && later.focus === 240, `slips: Strength -${SLIP}, Cardio stops at the level it reached, Resilience -${SLIP / 2}, Focus 0`);
   // an old phase 1 gym loads with Resilience 0
   const old = gymOf({ gym: { v: 1, points: { strength: 50, cardio: 10, focus: 5 }, visits: 1, rings: 0 } as unknown as GymState });
   check(old.points.resilience === 0 && old.points.strength === 50, "a phase 1 save gets Resilience 0");
@@ -251,8 +251,9 @@ for (const kind of GYM2_KINDS) {
 {
   const strong = { ...newGym(), points: { strength: 250, cardio: 120, focus: 0, resilience: 300 }, last: G(4) } as GymState;
   const c0 = { season: 1, week: 4, energy: 80, gym: strong, skills: { pace: 70, power: 70 } } as unknown as CareerState;
-  check(gymEffectMode() === "off", "the effect is OFF by default");
-  check(gymSkillBonus(c0).power === 0 && recoveryScale(c0) === 1 && lateEnergyBack(c0, 60, 90) === 0 && resilienceInjuryScale(c0) === 1, "off: no Power, no Pace, no energy, no injury change");
+  check(gymEffectMode() === "mix", "the effect is on by default");
+  setGymEffectForTest("off");
+  check(gymSkillBonus(c0).power === 0 && recoveryScale(c0) === 1 && lateLegs(c0, 80) === 0 && resilienceInjuryScale(c0) === 1, "off: no Power, no Pace, no energy, no injury change");
   setGymEffectForTest("mix");
   const b = gymSkillBonus(c0);
   check(b.lasting.power === LASTING_BONUS[2] && b.lasting.pace === LASTING_BONUS[1] && b.lift === 0, `on: Strength 3 = Power +${b.lasting.power}, Cardio 2 = Pace +${b.lasting.pace}, no visit = no lift`);
@@ -260,19 +261,21 @@ for (const kind of GYM2_KINDS) {
   check(gymSkillBonus({ ...c0, gym: vis }).lift === MATCH_LIFT.trained, "one exercise this gap: +1 next match");
   vis = doExercise(vis, G(4), { kind: "treadmill", quality: 1 }).gym;
   vis = doExercise(vis, G(4), { kind: "nordic", quality: 1 }).gym;
-  check(gymSkillBonus({ ...c0, gym: vis }).lift === MATCH_LIFT.ring, "the ring closed: +2 next match");
+  check(gymSkillBonus({ ...c0, gym: vis }).lift === MATCH_LIFT.ring, "the ring closed: still +1 next match");
   check(gymSkillBonus({ ...c0, week: 5, gym: vis }).lift === 0, "the lift is gone after that match (the next gap)");
   const maxed = { ...c0, gym: { ...strong, points: { strength: 300, cardio: 300, focus: 300, resilience: 300 } } } as CareerState;
-  check(gymSkillBonus(maxed).power <= 5 + MATCH_LIFT.ring && LASTING_BONUS[3] === 5, "capped: +5 lasting, +7 with the lift");
-  check(Math.abs(lateEnergyBack(c0, 60, 90) - 60 * (30 / 90) * LATE_DRAIN_CUT[3]) < 1e-9 && lateEnergyBack(c0, 20, 30) === 0, `Resilience 4: ${lateEnergyBack(c0, 60, 90).toFixed(1)} energy back from a 60-energy match; a 30-minute sub, none`);
-  check(recoveryScale(c0) === 1 + RECOVERY_BOOST[3] && resilienceInjuryScale(c0) === INJURY_SCALE[3], "Resilience 4: rest days ×1.08, injury chance ×0.75 (the hook)");
-  // a missed window takes the lasting gain down with it
-  check(gymSkillBonus({ ...c0, week: 4 + WINDOW_GAPS * 3 + 1 }).lasting.power < b.lasting.power, "a lapse slips the lasting gain");
+  check(gymSkillBonus(maxed).power <= 3 + MATCH_LIFT.ring && LASTING_BONUS[3] === 3, "capped: +3 lasting, +4 with the lift");
+  check(lateEnergyBack(c0, 60, 90) === 0 && recoveryScale(c0) === 1, "Resilience gives no energy, so the gym never buys extra training");
+  check(lateLegs(c0, 59) === 0 && lateLegs(c0, 75) === LATE_PACE[3], "Resilience 4: Pace +3 in the last half hour only");
+  check(resilienceInjuryScale(c0) === INJURY_SCALE[3], "Resilience 4: injury chance ×0.75 (the hook)");
+  check(gymSkillBonus({ ...c0, week: 4 + WINDOW_GAPS * 3 + 1 }).lasting.power === b.lasting.power, "a lapse never takes back a level you reached");
+  const spent = gymExercise({ ...c0, weekActions: 0, gym: undefined } as unknown as CareerState, { kind: "bench", quality: 1 }, "mix");
+  check(spent.out.why === "noAction" && !spent.career.gym, "nothing left this week: just for fun, no points");
   // the visit costs one of the week's things in "mix", gives no energy
   const mixOut = gymExercise({ ...c0, weekActions: 3, gym: undefined } as unknown as CareerState, { kind: "bench", quality: 1 }, "mix");
   check(mixOut.spentAction && mixOut.career.weekActions === 2 && mixOut.energy === 0, `"mix": a visit is one of the week's things, no energy`);
   setGymEffectForTest(null);
-  check(gymSkillBonus(c0).power === 0, "back off after the test");
+  check(gymEffectMode() === GYM_CAREER_EFFECT, "back to the game's own setting after the test");
 }
 
 if (problems.length) {
