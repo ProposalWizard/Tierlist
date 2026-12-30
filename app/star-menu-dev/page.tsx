@@ -1,23 +1,24 @@
 "use client";
 
 /**
- * MAIN MENU CHOICES — the test page (card E1; Harry, 28 Dec 2026: "the homescreen sucks rn - I like the idea of a
- * changing homescreen per career but it has to look amazing"). Three looks for a main menu that grows with your career,
- * each at every step of one, in any club's colours, or for your own save on this device (read, never written).
- * The game keeps its own menu (components/star/menu/MainMenu.tsx) until Harry picks.
- *   ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=][&skin=][&hair=][&hairColour=][&name=][&number=]
- * that one menu full screen (stills, filming).
+ * THE MAIN MENU — the test page (cards E1 and E2; Harry, 30 Dec 2026: "You … use your current players model (also has to match
+ * where you are in your career)"; "bits at the bottom shouldnt take up 2 lines. mock up some new designs"). The menu the game
+ * has, at every step of a career, in any club's colours and for any head, or for your own save on this device (read, never
+ * written), in its three layouts. The game shows MENU_DESIGN (lib/star/menu/career/line.ts) until Harry picks.
+ *   ?bare=1&design=1|2|3&menu=none|trial|nonleague|championship|premier|legend|mine[&club=][&head=h12][&skin=][&hair=][&hairColour=][&first=][&name=][&number=]
+ *   [&story=0][&hall=0][&play=1][&guest=1][&wont=1][&waiting=1]: that one menu full screen (stills, filming).
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Btn, Label, Note, Pill } from "@/components/admin/broadcast/BroadcastPage";
 import CareerMenu from "@/components/star/menu/career/CareerMenu";
-import { CAREER_LOOKS, type CareerLook } from "@/lib/star/menu/career/look";
+import { DESIGNS, MENU_DESIGN, type Design } from "@/lib/star/menu/career/line";
 import { sampleMenuCareer, sampleMenuSaves, type SampleMenuCareer } from "@/lib/star/menu/sampleCareers";
 import { HAIR_COLOURS, SKIN_TONES } from "@/lib/star/playerIdentity";
 import { ANON_SCOPE, loadActiveSlot, peekSlotCareer } from "@/lib/star/storage";
 import { createClient } from "@/lib/supabase/client";
+import { TOON_HEAD_LABEL, TOON_PLAYER_HEADS } from "@/lib/star/style3d/toon/bodies";
 import type { CareerState } from "@/lib/star/types";
 
 type Step = SampleMenuCareer | "trial" | "mine";
@@ -26,38 +27,37 @@ const STEPS: { id: Step; label: string }[] = [
   { id: "premier", label: "Premier League" }, { id: "legend", label: "Golden Ball" }, { id: "mine", label: "My save here" },
 ];
 const CLUBS = ["", "Arsenal", "Chelsea", "Newcastle United", "Sheffield United", "Tottenham Hotspur", "Aston Villa", "Queens Park Rangers", "Blackburn Rovers", "Wolverhampton Wanderers", "Norwich City", "Plymouth Argyle", "Barnet", "Chester"];
-const HAIR = [["", "His own"], ["crew.s.0..", "Short"], ["buzz.s.0..", "Buzz"], ["afro.k.0..", "Afro"], ["locsShort.k.0..", "Locs"], ["manBun.w.0..", "Bun"]];
-
 export default function MenuDevPage() {
   return <Suspense><MenuDev /></Suspense>;
 }
 
 function MenuDev() {
   const q = useSearchParams();
-  const [step, setStep] = useState<Step>("premier"), [club, setClub] = useState(""), [skin, setSkin] = useState(""), [hair, setHair] = useState(""), [hairColour, setHairColour] = useState("");
+  const [step, setStep] = useState<Step>("premier"), [club, setClub] = useState(""), [head, setHead] = useState(""), [skin, setSkin] = useState(""), [hairColour, setHairColour] = useState("");
+  const [design, setDesign] = useState<Design>(MENU_DESIGN), [wide, setWide] = useState(false);
   if (q.get("bare") === "1") return <Bare q={q} />;
-  const url = (look: CareerLook) => `/star-menu-dev?${new URLSearchParams({ bare: "1", look, menu: step, ...(club && { club }), ...(skin && { skin }), ...(hair && { hair }), ...(hairColour && { hairColour }) })}`;
-  const field = { height: 44, borderRadius: 8, padding: "0 8px", fontSize: 14 } as const;
+  const url = `/star-menu-dev?${new URLSearchParams({ bare: "1", design: String(design), menu: step, ...(club && { club }), ...(head && { head }), ...(skin && { skin }), ...(hairColour && { hairColour }) })}`;
+  const field = { height: 44, borderRadius: 8, padding: "0 8px", fontSize: 14 } as const, row = { display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 14px" } as const;
+  const [w, h, k] = wide ? [1440, 900, 0.62] : [390, 844, 0.85], now = DESIGNS.find((d) => d.id === design)!;
   return (
     <>
-      <BroadcastPage title="Main menu choices" sub="Three looks for a main menu that grows with your career. The game keeps its own menu until one is picked." width={1400}>
+      <BroadcastPage title="Main menu" sub="Your own 3D player at the place your career has reached, in three layouts. The game shows the one marked In the game." width={1400}>
+        <Label>Layout</Label>
+        <div style={row}>{DESIGNS.map((d) => <Pill key={d.id} on={design === d.id} onClick={() => setDesign(d.id)}>{d.id}. {d.label}{d.id === MENU_DESIGN ? " (In the game)" : ""}</Pill>)}</div>
         <Label>Where the career is</Label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 14px" }}>{STEPS.map((s) => <Pill key={s.id} on={step === s.id} onClick={() => setStep(s.id)}>{s.label}</Pill>)}</div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
+        <div style={row}>{STEPS.map((s) => <Pill key={s.id} on={step === s.id} onClick={() => setStep(s.id)}>{s.label}</Pill>)}</div>
+        <div style={{ ...row, gap: 10 }}>
           <select aria-label="Club" value={club} onChange={(e) => setClub(e.target.value)} style={field}>{CLUBS.map((c) => <option key={c} value={c}>{c || "His own club"}</option>)}</select>
+          <select aria-label="Head" value={head} onChange={(e) => setHead(e.target.value)} style={field}><option value="">His own head</option>{TOON_PLAYER_HEADS.map((x) => <option key={x} value={x}>{TOON_HEAD_LABEL[x]}</option>)}</select>
           <select aria-label="Skin tone" value={skin} onChange={(e) => setSkin(e.target.value)} style={field}><option value="">His own skin tone</option>{SKIN_TONES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
-          <select aria-label="Hair" value={hair} onChange={(e) => setHair(e.target.value)} style={field}>{HAIR.map(([v, l]) => <option key={v} value={v}>{v ? l : "His own hair"}</option>)}</select>
           <select aria-label="Hair colour" value={hairColour} onChange={(e) => setHairColour(e.target.value)} style={field}><option value="">His own hair colour</option>{HAIR_COLOURS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
         </div>
-        <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
-          {CAREER_LOOKS.map((l) => (
-            <div key={l.id}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}><b style={{ fontSize: 18 }}>{l.label}</b><Btn onClick={() => window.open(url(l.id), "_self")} title="This menu full screen, on this device">Full screen</Btn></div>
-              <div style={{ width: 312, height: 675, overflow: "hidden", borderRadius: 26, background: "#000" }}>
-                <iframe key={url(l.id)} src={url(l.id)} title={l.label} style={{ width: 390, height: 844, border: 0, transform: "scale(.8)", transformOrigin: "0 0" }} />
-              </div>
-            </div>
-          ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+          <Pill on={!wide} onClick={() => setWide(false)}>Phone</Pill><Pill on={wide} onClick={() => setWide(true)}>Computer</Pill>
+          <Btn onClick={() => window.open(url, "_self")} title="This menu full screen, on this device">Full screen</Btn><span style={{ fontSize: 14 }}>{now.line}</span>
+        </div>
+        <div style={{ width: w * k, maxWidth: "100%", height: h * k, overflow: "hidden", borderRadius: wide ? 12 : 26, background: "#000" }}>
+          <iframe key={url} src={url} title={now.label} style={{ width: w, height: h, border: 0, transform: `scale(${k})`, transformOrigin: "0 0" }} />
         </div>
         <Note>Nothing here is saved. &quot;My save here&quot; reads the career you last played on this device and never changes it.</Note>
       </BroadcastPage>
@@ -78,30 +78,32 @@ function useMine(on: boolean): CareerState | null | undefined {
 }
 
 function Bare({ q }: { q: { get: (k: string) => string | null } }) {
-  const step = (q.get("menu") ?? "premier") as Step, look = (q.get("look") ?? "you") as CareerLook;
+  const step = (q.get("menu") ?? "premier") as Step, design = (Number(q.get("design")) || MENU_DESIGN) as Design;
   const mine = useMine(step === "mine");
   const sample = step === "mine" ? null : step === "trial" ? "nonleague" : step;
-  const over = ["club", "skin", "hair", "hairColour", "name", "number"].map((k) => q.get(k) ?? "").join("|");
+  const over = ["club", "skin", "hair", "hairColour", "name", "number", "head", "first"].map((k) => q.get(k) ?? "").join("|");
+  const wont = q.get("wont") === "1", off = (k: string) => q.get(k) === "0";
   const career = useMemo(() => {
-    let c = sample ? sampleMenuCareer(sample) : mine ?? null;
+    const c = wont ? null : sample ? sampleMenuCareer(sample) : mine ?? null;
     if (!c) return null;
-    const [club, skin, hair, hairColour, name, number] = over.split("|");
-    if (step === "trial") c = { ...c, player: { ...c.player, club: "" }, league: [] };
-    const player = { ...c.player, ...(club && { club }), ...(skin && { skinTone: skin }), ...(hairColour && { hairColour }), ...(name && { lastName: name }) } as CareerState["player"];
-    return { ...c, player, ...(hair && { hair }), ...(number && { squadNumber: Number(number) }) } as CareerState;
-  }, [sample, mine, over, step]);
-  const saves = useMemo(() => sampleMenuSaves(sample ?? "none"), [sample]);
+    const [club, skin, hair, hairColour, name, number, head, first] = over.split("|");
+    const player = { ...c.player, ...(step === "trial" && { club: "" }), ...(club && { club }), ...(skin && { skinTone: skin }), ...(hairColour && { hairColour }), ...(name && { lastName: name }), ...(first && { firstName: first }), ...(head && { head3d: head }) } as CareerState["player"];
+    return { ...c, ...(step === "trial" && { league: [] }), player, ...(hair && { hair }), ...(number && { squadNumber: Number(number) }) } as CareerState;
+  }, [sample, mine, over, step, wont]);
+  const saves = useMemo(() => (wont ? [{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: true }, { slot: 3, empty: true }] : sampleMenuSaves(sample ?? "none")), [sample, wont]);
   const [note, setNote] = useState<string | null>(null);
   const say = (w: string) => () => { setNote(w); window.setTimeout(() => setNote(null), 1600); };
   if (step === "mine" && mine === undefined) return null;
   return (
     <>
       <CareerMenu
-        look={look} career={career} saves={saves} activeSlot={1} forceIn
+        design={design} career={career} saves={saves} activeSlot={1} forceIn
         onContinue={say("Continue: into the game")}
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
         onCareers={(m) => say(m === "play" ? "Load: your careers" : "All three are taken: pick one to replace")()}
-        onSettings={say("Settings")} onStory={say("Story mode")} onHallOfFame={say("Hall of Fame")}
+        onSettings={say("Settings")} onStory={off("story") ? undefined : say("Story mode")}
+        onHallOfFame={off("hall") ? undefined : say("Hall of Fame")} hallCount={step === "legend" ? 1 : 0} showPlayArea={q.get("play") === "1"}
+        onSignIn={q.get("guest") === "1" ? say("Sign in") : undefined} waitingCareer={q.get("waiting") === "1" ? { name: "Danny Ashworth", onOpen: say("Pick a save") } : null}
       />
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
     </>
