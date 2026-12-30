@@ -14,7 +14,7 @@ const kick = (power: number, yaw = 0, sx = 0, sy = 0) => ({ power, yaw, sx, sy }
 
 // 1. the same kick gives the same flight, to the last bit, watched or not
 for (const { leg: l } of allLegs(LEVELS)) {
-  const k = kick(0.55, 0.05, l.spin ? 0.4 : 0, l.spin ? -0.2 : 0), a: number[] = [], b: number[] = [];
+  const k = kick(0.55, 0.05), a: number[] = [], b: number[] = [];
   const r1 = play(l, k, 37, (s) => a.push(...s.mark())), r2 = play(l, k, 37, (s) => b.push(...s.mark()));
   assert.deepEqual(a, b, `${l.id}: same kick, different flight`);
   assert.deepEqual(r1.sim.events, r2.sim.events);

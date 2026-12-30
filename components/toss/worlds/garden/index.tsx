@@ -20,6 +20,6 @@ export const GARDEN_ART: WorldArt = {
     const g = new Grass(kit.u);
     return { group: g.group, materials: g.material, level: (_l, stands) => { g.stands = stands; }, see: (cam, force) => g.fill(cam, force), tier: (t) => { g.density = [1, 1, 0.62, 0.36][t]; }, get tris() { return g.tris; }, dispose: () => g.dispose() };
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.9], [0.5, 0.925], [0.8, 0.875], [0.79, 0.765], [0.5, 0.79], [0.21, 0.755], [0.22, 0.645], [0.5, 0.665], [0.78, 0.635], [0.75, 0.525], [0.5, 0.545], [0.26, 0.51]] },
+  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.915], [0.5, 0.935], [0.8, 0.905], [0.79, 0.805], [0.5, 0.83], [0.21, 0.8], [0.22, 0.7], [0.5, 0.725], [0.78, 0.695], [0.76, 0.595], [0.5, 0.62], [0.25, 0.59], [0.5, 0.52]] },
   bed: { file: "evening", loop: [0.04, 24.04], gain: 0.5 },
 };

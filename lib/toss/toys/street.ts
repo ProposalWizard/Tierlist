@@ -2,7 +2,7 @@
 import { BALL_R, G } from "../../star/play3d/constants";
 import { collider, type Frame, frame, toLocal, toWorld } from "../shapes";
 import type { Ball, Sim } from "../sim";
-import { ToyBody } from "../toybody";
+import { slopes, ToyBody } from "../toybody";
 import type { Makers } from "../toys";
 import type { Ev, P3 } from "../types";
 import { axisMat, clamp, copy, DEG, IDENT, matMul, rot, type V3, v3, yawMat } from "../vec";
@@ -78,9 +78,9 @@ export class Awning extends ToyBody {
 }
 
 export class Bus extends ToyBody {
-  f: Frame; gone = 0; private t: number; private d: V3; private len: number; private told = false;
+  f: Frame; gone = 0; private t: number; private d: V3; private len: number; private told = false; /** with you on board it does not start its lap again */ private lap = -1;
   constructor(id: string, private from: V3, to: V3, private secs: number, start: number, readonly once: boolean) {
-    super(id, "bus"); this.clock = true; const q = Z.bus, w = q.w / 2, l = q.l / 2, dx = to.x - from.x, dz = to.z - from.z; this.len = Math.hypot(dx, dz); this.d = v3(dx / this.len, 0, dz / this.len); this.t = start;
+    super(id, "bus"); this.clock = this.sags = true; const q = Z.bus, w = q.w / 2, l = q.l / 2, dx = to.x - from.x, dz = to.z - from.z; this.len = Math.hypot(dx, dz); this.d = v3(dx / this.len, 0, dz / this.len); this.t = start;
     const f = (this.f = frame({ ...from }, yawMat(Math.atan2(-dx, -dz)))); this.deck = f; const b = (part: string, sf: "panel" | "deck" | "seat", c: [number, number, number], h: [number, number, number]) => box(f, id, part, sf, c, h), m = (q.floor + q.top) / 2, u = (q.top - q.floor) / 2;
     this.parts = [b("body", "panel", [0, 1.3, 0], [w, 1.0, l]), b("floor", "deck", [0, q.floor - 0.03, 0], [w, 0.03, l]), b("side", "panel", [w - 0.03, m, 0], [0.03, u, l]), b("side", "panel", [-w + 0.03, m, 0], [0.03, u, l]), b("side", "panel", [0, m, l - 0.03], [w, u, 0.03]), b("side", "panel", [0, m, -l + 0.03], [w, u, 0.03])];
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const z = q.seats[0] + i * q.seats[1]; this.parts.push(b("seat", "seat", [s * 0.72, q.floor + 0.4, z], [0.4, 0.05, 0.2]), b("seat", "seat", [s * 0.72, q.floor + 0.64, z + 0.21], [0.4, 0.24, 0.04])); }
@@ -89,9 +89,11 @@ export class Bus extends ToyBody {
   private place() {
     const T = this.secs; let k: number, v: number;
     if (this.once) { const x = clamp(this.t / T, 0, 1), a = 0.3; k = x < 1 - a ? x / (1 - a / 2) : 1 - (1 - x) ** 2 / (2 * a) / (1 - a / 2); v = x >= 1 ? 0 : (x < 1 - a ? 1 : (1 - x) / a) / (1 - a / 2); } // steady, then it brakes for the last third
-    else { k = (((this.t / T) % 1) + 1) % 1; v = 1; }
+    else { k = this.lap < 0 ? (((this.t / T) % 1) + 1) % 1 : this.t / T - this.lap; v = 1; }
     const s = k * this.len, sp = (v * this.len) / T; this.gone = s; const { p, v: V } = this.f; p.x = this.from.x + this.d.x * s; p.z = this.from.z + this.d.z * s; p.y = this.from.y; V.x = this.d.x * sp; V.z = this.d.z * sp;
   }
+  /** Upstairs slopes to the aisle, and the aisle to the open space at the front. */
+  ball(dt: number, s: Sim) { if (s.phase !== "in" || s.level.target !== this.id) return; if (this.lap < 0) this.lap = Math.floor(this.t / this.secs); const q = toLocal(this.f, s.ball.p), aisle = Math.abs(q.x) < 0.2 || q.z < -2.45, D = rot(this.f.m, v3(q.x, 0, aisle ? q.z + 2.7 : 0)); if (q.y < Z.bus.floor + 1.1) slopes(s.ball, this.f.v, D.x, D.z, dt); }
   step(dt: number, s: Sim) { this.t += dt; this.place(); if (!this.told && s.phase === "fly") { this.told = true; if (s.ride === this && Math.hypot(this.f.v.x, this.f.v.z) > 0.5) s.tell({ e: "does", t: 0, toy: this.id, what: "moving", at: { ...this.f.p } }); } }
   partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b); return Math.abs(q.x) < Z.bus.w / 2 - 0.03 && Math.abs(q.z) < Z.bus.l / 2 - 0.03 ? "inside" : q.y > Z.bus.top - 0.05 ? "rim" : "outside"; }
   mouth() { const { w, l, top } = Z.bus; return { p: v3(this.f.p.x, top, this.f.p.z), r: w / 2, n: Y, box: [w / 2 - 0.05, l / 2 - 0.05] as [number, number], u: rot(this.f.m, X) }; }

@@ -13,9 +13,10 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium, type Page } from "playwright";
 import { unpull } from "../../lib/toss/aim";
-import { STEP } from "../../lib/toss/sim";
+import { type Sim, STEP } from "../../lib/toss/sim";
 import { LEVELS } from "../../lib/toss/worlds";
-import { leg, legOfStar, legsOf } from "../../lib/toss/legs";
+import { leg, legFrom, legOfStar, legsOf } from "../../lib/toss/legs";
+import { play } from "../../lib/toss/play";
 import type { Kick, Level } from "../../lib/toss/types";
 
 const arg = (n: string, d = "") => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, has = (n: string) => process.argv.includes(`--${n}`);
@@ -33,11 +34,9 @@ const time = async (secs: number) => { if (real) await page.waitForTimeout(secs 
 const shot = async (name: string) => { if (stills) await page.screenshot({ path: `${stills}/${name}.png` }); };
 const click = async (label: string) => { await page.getByRole("button", { name: label, exact: true }).click(); };
 
-let spin = "0,0";
 /** One kick. `wait`: how long after the level's clock started to let go (only matters when something moves). */
 async function kick(l: Level, k: Kick, wait: number, pic = ""): Promise<Record<string, string>> {
-  const { dx, dy } = unpull(l, k), x = W / 2 + 30, y = H * 0.66, want = `${k.sx},${k.sy}`;
-  if (l.spin && want !== spin) { const b = (await page.locator(".mw-spin").boundingBox())!; await page.mouse.click(b.x + b.width * (0.5 + k.sx * 0.36), b.y + b.height * (0.5 - k.sy * 0.36)); spin = want; }
+  const { dx, dy } = unpull(l, k), x = W / 2 + 30, y = H * 0.66;
   await page.mouse.move(x, y); await page.mouse.down(); for (let n = 1; n <= 6; n++) { await page.mouse.move(x + (dx * H * n) / 6, y + (dy * H * n) / 6); if (real) await time(0.03); }
   if (real) await time(0.12); else if (wait) await time((wait - 0.5) * STEP); else await time(0.25);
   await shot(pic && `${pic}_pull`); await page.mouse.up();
@@ -50,17 +49,17 @@ const todo = LEVELS.map((_, i) => i).filter((i) => !only.length || only.includes
 if (!only.length) { await time(0.6); await shot("title"); await click("Play"); }
 for (const i of todo) {
   const l = LEVELS[i], got = [false, false, false]; if (only.length) { await page.goto(`${url}?gov=0${real ? "" : "&film"}&level=${i + 1}`); await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }); }
-  await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }).catch(() => undefined); let d = await at(); spin = "0,0"; if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
+  await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }).catch(() => undefined); let d = await at(); if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
   const pic = `${String(i + 1).padStart(2, "0")}_${l.name.toLowerCase().replace(/[^a-z]+/g, "-")}`; let fresh = true;
   for (let s = 0; s < (real ? 1 : 3); s++) {
     if (got[s]) continue; const w = wins[l.id]?.[s]; if (!w) { lost.push(`${l.id} star ${s + 1}: no kick known`); continue; }
     for (let go = 0; go < (real ? 6 : 2) && !got[s]; go++) {
       if (!fresh) await click("Again"); fresh = false; if (stills && s === 0 && go === 0 && !w.wait) { await time(1); await shot(pic); }
-      const legs = legsOf(l), at_ = legOfStar(l, l.stars[s]); let through = true;
+      const legs = legsOf(l), at_ = legOfStar(l, l.stars[s]); let through = true, was: Sim | undefined;
       for (let n = 0; n < legs && through; n++) { // every kick of the level, one after another
-        const g = leg(l, n), W_ = wins[g.id]?.[n === at_ ? s : 0]; if (!W_) { lost.push(`${g.id}: no kick known`); break; } spin = n ? "0,0" : spin;
+        const g: Level = n ? legFrom(l, n, was!) : leg(l, 0), W_ = wins[g.id]?.[n === at_ ? s : 0]; if (!W_) { lost.push(`${g.id}: no kick known`); break; }
         if (n) { const secs = l.then![n - 1].secs ?? 1.5; await time(W_.wait ? Math.min(secs, W_.wait * STEP + 0.01) : secs + 0.1); /* the clock runs while the camera flies */ if (stills && s === 0 && go === 0) { await time(0.02); } }
-        d = await kick(g, W_.kick, n && W_.wait ? Math.max(0.5, W_.wait - Math.min((l.then![n - 1].secs ?? 1.5), W_.wait * STEP + 0.01) / STEP) : W_.wait, s === 0 && go === 0 ? `${pic}${n ? `_${n + 1}` : ""}` : ""); kicks++; through = n === legs - 1 ? d.at === "won" : Number(d.leg) === n + 1;
+        d = await kick(g, W_.kick, n && W_.wait ? Math.max(0.5, W_.wait - Math.min((l.then![n - 1].secs ?? 1.5), W_.wait * STEP + 0.01) / STEP) : W_.wait, s === 0 && go === 0 ? `${pic}${n ? `_${n + 1}` : ""}` : ""); kicks++; if (n < legs - 1) was = play(g, W_.kick, W_.wait).sim; through = n === legs - 1 ? d.at === "won" : Number(d.leg) === n + 1;
       }
       if (d.at === "won") { d.got.split("").forEach((c, n) => { if (c === "1") got[n] = true; }); if (s === 0) { await time(1.2); await shot(`${pic}_won`); } } else { missed++; fresh = true; }
     }

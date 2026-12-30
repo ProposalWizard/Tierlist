@@ -23,7 +23,7 @@ export function eye(l: Level, portraitTall = 1): Eye {
 export function project(e: Eye, p: V3): { x: number; y: number; d: number } { const q = sub(p, e.at), d = dot(q, e.f); return { x: dot(q, e.r) / (d * e.tan), y: dot(q, e.u) / (d * e.tan), d }; }
 
 /** A pull (shares of the screen's height, x right, y DOWN the glass) → the kick. Null = let go of nothing. */
-export function pull(l: Level, dx: number, dy: number, sx = 0, sy = 0): Kick | null {
+export function pull(l: Level, dx: number, dy: number): Kick | null {
   const L = Math.hypot(dx, dy), power = L / FULL; if (power < DEAD || dy < L * 0.12) return null;
   const e = eye(l), b = v3(l.ball[0], l.ball[1], l.ball[2]), s = project(e, b);
   // a second point on the glass, opposite the pull, dropped onto the ground
@@ -31,7 +31,7 @@ export function pull(l: Level, dx: number, dy: number, sx = 0, sy = 0): Kick | n
   const ray = v3(e.f.x + (e.r.x * px + e.u.x * py) * e.tan, e.f.y + (e.r.y * px + e.u.y * py) * e.tan, e.f.z + (e.r.z * px + e.u.z * py) * e.tan);
   const t = (b.y - e.at.y) / ray.y, gx = e.at.x + ray.x * t - b.x, gz = e.at.z + ray.z * t - b.z, w = forward(l);
   const yaw = Math.atan2(gx * w.r.x + gz * w.r.z, gx * w.f.x + gz * w.f.z);
-  return tidyKick({ power: Math.min(1, (power - DEAD) / (1 - DEAD)), yaw: clamp(yaw, -MAX_YAW, MAX_YAW), sx: l.spin ? sx : 0, sy: l.spin ? sy : 0 });
+  return tidyKick({ power: Math.min(1, (power - DEAD) / (1 - DEAD)), yaw: clamp(yaw, -MAX_YAW, MAX_YAW), sx: clamp(yaw * (l.bend ?? 0), -1, 1), sy: 0 });
 }
 
 /** The pull that gives a kick (for the robot's "steady thumb" and the driver). */

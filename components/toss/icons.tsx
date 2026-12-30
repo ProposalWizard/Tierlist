@@ -37,15 +37,3 @@ export const Again = ({ size }: { size?: number }) => line(<><path d="M19.500 12
 export const Loud = ({ on }: { on: boolean }) => line(<><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z" fill="currentColor" />{on ? <path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" /> : <path d="m16 9.500 5 5M21 9.500l-5 5" />}</>);
 export const Back = () => line(<path d="M14.500 5 8 12l6.500 7" />, 24);
 export const Eye = () => line(<path d="M8 5.500v13l10.500-6.500L8 5.500Z" fill="currentColor" />, 18);
-/** The little ball you put spin on. */
-export const SpinBall = () => (
-  <svg viewBox="-50 -50 100 100" width="100%" height="100%" aria-hidden>
-    <defs><radialGradient id="mwb" cx=".38" cy=".3" r=".8"><stop offset="0" stopColor="#fffaf0" /><stop offset=".6" stopColor="#e4d9c6" /><stop offset="1" stopColor="#7d705c" /></radialGradient><clipPath id="mwc"><circle r="44" /></clipPath></defs>
-    <circle r="44" fill="url(#mwb)" />
-    <g clipPath="url(#mwc)" fill="#1d1a17" stroke="#1d1a17" strokeWidth="1.500" strokeLinejoin="round">
-      <path d="M0-15 14.300-4.600 8.800 12.100H-8.800L-14.300-4.600Z" />
-      {[0, 72, 144, 216, 288].map((a) => <g key={a} transform={`rotate(${a})`}><path d="M0-15V-29" fill="none" /><path d="M-9-36 0-29 9-36 7-50H-7Z" /><path d="M0-29-13-33M0-29 13-33" fill="none" strokeWidth="0" /></g>)}
-    </g>
-    <circle r="44" fill="none" stroke="rgba(0,0,0,.35)" strokeWidth="1.500" />
-  </svg>
-);

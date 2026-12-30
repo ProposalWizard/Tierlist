@@ -10,7 +10,7 @@ import { LEVELS } from "../../lib/toss/worlds";
 import type { Need } from "../../lib/toss/types";
 import { asset } from "./asset";
 import { Toss } from "./game";
-import { Again, Back, Dare, Eye, Loud, SpinBall, Star } from "./icons";
+import { Again, Back, Dare, Eye, Loud, Star } from "./icons";
 import { Journey } from "./Journey";
 import "./toss.css";
 
@@ -55,7 +55,6 @@ function Over({ game }: { game: Toss }) {
         <header className="mw-head"><button className="mw-name" aria-label="All levels" {...click(() => game.map())}><Back /><b>{level.name}</b>{legs > 1 && <i aria-label={`Kick ${s.leg + 1} of ${legs}`}>{Array.from({ length: legs }, (_, k) => <u key={k} data-on={k <= s.leg || undefined} />)}</i>}</button><span><button aria-label={s.muted ? "Sound on" : "Sound off"} {...tap(() => { game.sound.wake(); game.mute(); })}><Loud on={!s.muted} /></button><button aria-label="Again" {...click(() => game.again())}><Again /></button></span></header>
         <button className="mw-dares" aria-label="What to do" data-words={s.words || undefined} {...tap(() => game.say())}>{level.stars.map((d, i) => { const c = s.counts[i], hot = !!c && (c.done || (s.flying && legOfStar(level, d) === s.leg && counted(d.need) && !c.dead && c.have >= c.want)); return <span key={i} className={`${hot ? "hot" : ""}${c?.dead && (s.flying || legOfStar(level, d) < s.leg) ? " dead" : ""}`}><Star size={17} on={s.best[i]} /><Dare icon={d.icon} />{c && c.want > 1 && s.flying ? <em>{c.have}/{c.want}</em> : null}<b>{d.say}</b></span>; })}</button>
         {s.teach && <div className="mw-teach" aria-hidden><i /><p>Pull back<br />Let go</p></div>}
-        {level.spin && <Spin game={game} sx={s.sx} sy={s.sy} />}
       </>}
 
       {s.at === "won" && <div className="mw-won">
@@ -66,14 +65,4 @@ function Over({ game }: { game: Toss }) {
       {s.at === "map" && <Journey save={s.save} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} />}
     </div>
   );
-}
-
-/** Where the boot meets the ball. Drag the dot: the path bends as you do it. */
-function Spin({ game, sx, sy }: { game: Toss; sx: number; sy: number }) {
-  const el = useRef<HTMLDivElement>(null), on = useRef(false), last = useRef(0);
-  const put = (e: PointerEvent) => { const r = el.current!.getBoundingClientRect(); let x = ((e.clientX - r.left) / r.width - 0.5) / 0.36, y = -((e.clientY - r.top) / r.height - 0.5) / 0.36; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (l < 0.14) x = y = 0; game.spin(x, y); };
-  return <div ref={el} className="mw-spin" role="slider" aria-label="Where you strike the ball" aria-valuenow={Math.round(sx * 100)} tabIndex={0}
-    onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); game.sound.wake(); on.current = true; const n = performance.now(); if (n - last.current < 320) { on.current = false; game.spin(0, 0); } else put(e); last.current = n; }} onPointerMove={(e) => on.current && put(e)} onPointerUp={() => { on.current = false; }} onPointerCancel={() => { on.current = false; }}>
-    <SpinBall /><u style={{ transform: `translate(-50%, -50%) translate(${sx * 36}cqw, ${-sy * 36}cqw)` }} />
-  </div>;
 }

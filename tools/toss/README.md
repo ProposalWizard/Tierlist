@@ -9,7 +9,11 @@ The game is `components/toss` (screens and picture) and `lib/toss` (ball, rules,
 Nothing is baked again: toys are lit live to match the garden.
 
 ## Longer levels
-A level can be 1 to 4 kicks. The first is the level itself; the others go in `then: [...]`: where the ball sits next, the camera, the target, and any toys that are new or stand differently (same `id` = instead of the old one). The camera flies there with the ball (`secs`, and `via` for places it passes). A miss starts again from the last kick, not from the beginning. A star says which kick it is won on with `at` (0 = the first; left out = the last).
+**The one control is pull back and let go.** No picking where to strike the ball, no power reading (Harry, 30 Dec 2026). A level may give its kicks a curl of their own with `bend` (Banana); the dots show it.
+
+**A second kick is always taken from where the ball really stopped** (`legs.ts` `legFrom`), never from a set spot. `ball` in `then` is only where the camera was planned from; `free: true` lets the ball stop anywhere, and the camera and reach are worked out from there. Check it with `npx tsx tools/toss/landings.mts s10 --v`: every landing should have a way to win.
+
+A level can be 1 or 2 kicks. The first is the level itself; the second goes in `then: [...]`: roughly where the ball sits next, the camera, the target, and any toys that are new or stand differently (same `id` = instead of the old one). The camera flies there with the ball (`secs`, and `via` for places it passes). A miss starts again from the last kick, not from the beginning. A star says which kick it is won on with `at` (0 = the first; left out = the last).
 - `on: "bus"` : the ball and the camera ride that toy until the kick. The toy's body needs a `deck` (a frame that moves), and the kick adds the deck's speed.
 - Each kick is worked out as a small level of its own (`lib/toss/legs.ts`) that always starts the same way. The robot calls them `s03`, `s03.2`, `s03.3`, proves each one, then plays the whole run.
 - One thing setting off the next: a body hears everything that happens (`hear(e, sim)`) and can say something back with `sim.tell({ e: "does", toy, what, ... })`. A star asks for it with `{ does: "car", what: "alarm" }`. Never use chance or the clock on the wall in a body: the same kick must always end the same way.

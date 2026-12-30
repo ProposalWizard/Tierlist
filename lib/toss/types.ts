@@ -86,6 +86,8 @@ export interface Leg {
   loft: [number, number];
   /** The toy (or set piece) to get it in. */
   target: string;
+  /** The ball may have stopped anywhere: the camera stands behind it and the reach follows from how far it is (see legs.ts). */
+  free?: true | [number, number]; // the two numbers: how far the lightest and the fullest pull carry, as shares of the way there
   /** For a long run: places the camera moves through as the ball goes by them. Without it the camera only leans. */
   ride?: Ride[];
 }
@@ -109,8 +111,10 @@ export interface Level extends Leg {
   name: string;
   /** Which world it is played in (lib/toss/sets/). */
   set: SetId;
-  /** Is the little spin ball there yet? */
-  spin: boolean;
+  /** The ball curls back towards the middle, more the wider you aim. The dots show it. */
+  bend?: number;
+  /** There is another kick after this one (legs.ts): the ball rolls on until it really stops. */
+  rolls?: boolean;
   toys: Toy[];
   /** Kicks a good player needs. */
   par: number;
@@ -118,12 +122,11 @@ export interface Level extends Leg {
   /** The second, third and fourth kick, if there are any. */
   then?: NextLeg[];
   mood?: Mood;
-  /** After the last kick the ball flies on along these points and the next world opens. */
   /** The first time you come here the camera starts from this view, to show you where you are, and flies in. */
   opens?: { cam: Cam; via?: P3[]; secs: number };
   /** Something big happens when it goes in: the camera pulls back to this view to see it before the stars come. */
   reveals?: { cam: Cam; secs: number };
-  leaves?: { path: P3[]; secs: number; /** the ball stays in this toy, and the toy goes along the path */ on?: string };
+  leaves?: { path: P3[]; secs: number; /** the ball stays in this toy, and the toy goes along the path */ on: string };
 }
 
 /** One kick, as the thumb gave it. */

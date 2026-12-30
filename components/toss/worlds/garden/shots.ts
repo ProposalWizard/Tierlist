@@ -5,7 +5,7 @@ import type { Shot } from "../../scene/stage";
 
 const AT = [0.62, 0.62, -1.3], LOOK = [1.35, 1.62, 6.5];
 export const TITLE: Level = {
-  id: "title", name: "", set: "garden", cam: { at: AT as [number, number, number], look: LOOK as [number, number, number], fov: 58 }, ball: [0.92, 0, 2.75], reach: [1, 5], loft: [50, 45], spin: false,
+  id: "title", name: "", set: "garden", cam: { at: AT as [number, number, number], look: LOOK as [number, number, number], fov: 58 }, ball: [0.92, 0, 2.75], reach: [1, 5], loft: [50, 45],
   toys: [], target: "window", par: 1, stars: [{ icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }],
 };
 /** The map: the whole garden from over the patio, looking down the lawn. The way through it is drawn on top. */

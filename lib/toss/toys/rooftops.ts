@@ -3,7 +3,7 @@ import { BALL_R, G } from "../../star/play3d/constants";
 import S from "../sets/rooftops.json";
 import { type Collider, collider, type Frame, frame, toLocal } from "../shapes";
 import type { Ball, Sim } from "../sim";
-import { ToyBody } from "../toybody";
+import { slopes, ToyBody } from "../toybody";
 import type { Makers } from "../toys";
 import type { Ev, P3 } from "../types";
 import { clamp, rot, type V3, v3 } from "../vec";
@@ -36,13 +36,15 @@ const calm = (b: Ball, f: Frame, up: number) => { const x = b.v.x - f.v.x, y = b
 export class Hook extends ToyBody {
   f: Frame; private told = false; private t = 0;
   constructor(id: string, private from: V3, private to: V3, private secs: number, private swing: boolean) {
-    super(id, "hook"); this.clock = true; const q = Z.hook, f = (this.f = frame({ ...from })); this.deck = f; this.parts = tray(f, id, 0, q, "wood", "seat");
+    super(id, "hook"); this.clock = this.sags = true; const q = Z.hook, f = (this.f = frame({ ...from })); this.deck = f; this.parts = tray(f, id, 0, q, "wood", "seat");
     for (const a of [-1, 1]) for (const b of [-1, 1]) this.parts.push(collider(f, { k: "rod", a: v3(a * (q.w - 0.04), q.h, b * (q.d - 0.04)), b: v3(0, q.eye, 0), r: 0.014 }, id, "chain", "steel")); this.place();
   }
   private place() {
     const T = this.secs, x = this.t / T, c = clamp(x, 0, 1), k = this.swing ? 0.5 - 0.5 * Math.cos(x * 2 * Math.PI) : c * c * (3 - 2 * c), v = this.swing ? (Math.PI / T) * Math.sin(x * 2 * Math.PI) : (6 * c * (1 - c)) / T;
     const { p, v: V } = this.f, A = this.from, B = this.to; p.x = A.x + (B.x - A.x) * k; p.y = A.y + (B.y - A.y) * k; p.z = A.z + (B.z - A.z) * k; V.x = (B.x - A.x) * v; V.y = (B.y - A.y) * v; V.z = (B.z - A.z) * v;
   }
+  /** The boards sag a little in the middle: a ball that has landed rolls there. */
+  ball(dt: number, s: Sim) { if (s.phase === "in" && s.level.target === this.id && s.ball.p.y - this.f.p.y < 0.24) slopes(s.ball, this.f.v, s.ball.p.x - this.f.p.x, s.ball.p.z - this.f.p.z, dt); }
   step(dt: number, s: Sim) { this.t += dt; this.place(); if (!this.told && s.phase === "fly") { this.told = true; const { v } = this.f; if (s.ride === this && Math.hypot(v.x, v.y, v.z) > 0.5) s.tell({ e: "does", t: 0, toy: this.id, what: "moving", at: { ...this.f.p } }); } }
   partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b), { w, d, h } = Z.hook; return q.y > h ? "rim" : Math.abs(q.x) < w && Math.abs(q.z) < d ? "inside" : "outside"; }
   mouth() { const { w, d, h } = Z.hook; return { p: v3(this.f.p.x, this.f.p.y + h, this.f.p.z), r: Math.min(w, d), n: Y, box: [w, d] as [number, number], u: rot(this.f.m, X) }; }

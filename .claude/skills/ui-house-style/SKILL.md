@@ -247,6 +247,18 @@ Newest first. Each is something that was actually said.
   style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
   wide as a phone allows (358 of 390 px measured; it was 208 before).
 
+### 30 Dec 2026 — Mind the Window stays simple; the ball lands where physics puts it (Harry)
+- **"Not sure I like the overengineered height stuff, breaks the simplicity a bit, also the 100% thing."** One control in the whole
+  game: pull back, let go. The ball in the corner (where to strike it) and the power ring round the ball are gone; the dots
+  already show how far. Never add a second control to a one-thumb game. ("The 100% thing" read as the power ring: inferred.)
+- **"Each number should follow chronologically from the last round."** Levels are numbered straight through all worlds
+  (Garden 1-12, Playground 13-24, Street 25-34, Rooftops 35-42), never from 1 again.
+- **"You should land where you land based on physics, not preset random looking bounces"** (Street, Lights Out). A second kick is
+  taken from where the ball really stopped. Never fly the ball to a set spot, never a scripted bounce.
+- Earlier rulings, 25-30 Dec: a game he has to judge must visibly change at each step; Read the Game needs real data and very different
+  situations, not one kind of question; thumbnails like a Roblox developer's, in our style; "Wet Tuesday" is a horrible name (it is
+  Knowitball Stadium Royale).
+
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.
 - **"Go back to the previous design for the shop ... just go back to exactly how it is right now."** Every restyle now keeps a frozen original and a one-word switch: `lib/star/screenLooks.ts` (`"new"` | `"old"` per screen), originals in `components/star/legacy-ui-2026-12/` (README). Do this for any future restyle he might want to undo. Not a Settings row (RUL-UI-001).

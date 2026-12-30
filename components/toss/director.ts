@@ -94,7 +94,7 @@ export class Lean {
   shake(k: number) { this.shakeK = Math.min(1, this.shakeK + k); }
   punch(k: number) { this.punchK = Math.min(1.5, this.punchK + k); }
   /** `pull` 0..1 while aiming · `ball` while it flies · `near` 0..1 how much this is a moment · `spot` what the moment is about. */
-  update(dt: number, o: { pull?: number; ball?: V; near?: number; spot?: V; home?: boolean; /** how far the ball's seat has been carried: a ride's own places stay put in the world */ off?: V }): Shot {
+  update(dt: number, o: { pull?: number; ball?: V; near?: number; spot?: V; home?: boolean; /** how far the ball's seat has been carried: a ride's own places stay put in the world */ off?: V; /** 0..1: go and look at this, close up (a hidden button that has opened) */ prize?: { p: V; k: number } }): Shot {
     const b = this.base, dir = b.look.clone().sub(b.at).normalize(), at = b.at.clone(), look = b.look.clone(); let fov = b.fov, k = 1 - Math.exp(-dt / (o.home ? 0.085 : 0.26));
     if (this.rider) { // a long run
       const D = o.off ?? ZERO, world = (p: V): V => ({ x: p.x + D.x, y: p.y + D.y, z: p.z + D.z }); if (!o.home && o.off && this.rider.k === 0) { const [a, ...more] = b.ride!, mv = (p: Ride["by"]): Ride["by"] => [p[0] + D.x, p[1] + D.y, p[2] + D.z]; this.rider = new Rider([{ ...a, by: mv(a.by), at: mv(a.at), look: a.look && mv(a.look) }, ...more]); }
@@ -103,6 +103,7 @@ export class Lean {
     if (o.pull) { at.addScaledVector(dir, -0.10 * o.pull); fov += 1.4 * o.pull; k = 1 - Math.exp(-dt / 0.07); }
     if (o.ball) { const p = vec(o.ball), low = Math.min(1, Math.max(0, (p.y - BALL_R) / 2)); look.lerp(p, 0.16 + 0.1 * low); at.addScaledVector(dir, 0.16); }
     if (o.near && o.spot) { const s = vec(o.spot), d = s.clone().sub(b.at), far = d.length(); d.normalize(); at.addScaledVector(d, Math.min(1.5, far * 0.24) * o.near); look.lerp(s, 0.5 * o.near); fov -= 6 * o.near; }
+    if (o.prize?.k) { const s = vec(o.prize.p), d = b.at.clone().sub(s), far = d.length(), e = o.prize.k; at.lerp(s.clone().addScaledVector(d.normalize(), Math.min(far, 2.5)), e); look.lerp(s, e); fov += (46 - fov) * e; k = 1 - Math.exp(-dt / 0.17); }
     if (this.calm && !this.rider?.k) { at.copy(b.at); look.copy(b.look); fov = b.fov; }
     this.at.lerp(at, k); this.look.lerp(look, k); this.fov += (fov - this.fov) * k; this.t += dt; this.shakeK = Math.max(0, this.shakeK - dt * 2.6); this.punchK *= Math.exp(-dt / 0.09);
     const s = this.calm ? 0 : this.shakeK * this.shakeK * 0.02, t = this.t, w = (a: number, c: number) => Math.sin(t * 61 * a + c) * 0.6 + Math.sin(t * 37 * a + c * 2.3) * 0.4, L = this.look.clone(), d = L.distanceTo(this.at);

@@ -7,12 +7,18 @@ import type { V3 } from "./vec";
 /** The hole you aim at: its middle, how big (a radius), which way it faces. A square one also says its half sides and which way the first runs. */
 export interface Mouth { p: V3; r: number; n: V3; box?: [number, number]; u?: V3 }
 
+/** A floor that slopes gently to one place (`q` = how far off it the ball is, along x and z): the ball rolls there by itself and stops. */
+export function slopes(b: Ball, v: V3, qx: number, qz: number, dt: number) {
+  const pull = (q: number, u: number) => { const a = -9 * q - 5 * u; return Math.max(-5, Math.min(5, a)) * dt; }; b.v.x += pull(qx, b.v.x - v.x); b.v.z += pull(qz, b.v.z - v.z);
+}
 export abstract class ToyBody {
   parts: Collider[] = [];
   /** True for things that only move by themselves and never touch the ball. */
   asleep = false;
   /** Does it move by itself? (then the moment of the kick matters) */
   clock = false;
+  /** Its floor slopes to one place (see `slopes`): a ball that lands on it rolls there. */
+  sags = false;
   /** What a ball can sit on and ride. */
   deck: Frame | null = null;
   constructor(readonly id: string, readonly kind: string) {}

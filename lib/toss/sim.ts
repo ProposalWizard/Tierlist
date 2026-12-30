@@ -89,6 +89,8 @@ export class Sim {
   private last = new Map<string, number>();
   private rest = 0;
   private inAt = -1;
+  /** It was in, but then ran right out of the level: nowhere to take the next kick from. */
+  lost = false;
   /** On the ground and rolling. */
   rolling = false;
   prev: V3;
@@ -143,6 +145,9 @@ export class Sim {
       if (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -(f.deep ?? 1)) { this.phase = "over"; this.tell({ e: "gone", t: this.air }); return; }
       this.rest = sp < 0.12 ? this.rest + STEP : 0;
       if (this.rest > 0.3 || this.air > MAX_T) this.phase = "over";
+    } else if (this.phase === "in" && this.level.rolls) { // the next kick is from wherever it stops
+      const f = this.ground, d = this.target!.deck?.v; if (!d && (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -(f.deep ?? 1))) { this.lost = true; this.phase = "over"; return; }
+      this.rest = Math.hypot(b.v.x - (d?.x ?? 0), b.v.y - (d?.y ?? 0), b.v.z - (d?.z ?? 0)) < 0.12 ? this.rest + STEP : 0; if (this.rest > 0.2 || this.air - this.inAt > 12) this.phase = "over";
     } else if (this.phase === "in" && this.air - this.inAt > 2.4) this.phase = "over";
   }
 
@@ -180,7 +185,7 @@ export class Sim {
     const rx = v.x - sx, ry = v.y - sy, rz = v.z - sz, vn = rx * nx + ry * ny + rz * nz;
     const key = `${toy}/${part}`, was = this.last.get(key) ?? -9, time = this.air; this.last.set(key, time);
     if (vn < 0) {
-      const into = -vn, e = into < MIN_BOUNCE_VZ ? 0 : S.e;
+      const into = -vn, e = into < MIN_BOUNCE_VZ ? 0 : S.e * (this.level.rolls && this.phase === "in" ? 0.78 : 1); // on its way to the next kick a ball settles a little sooner
       const giver = c?.f.giver ?? null, n = v3(nx, ny, nz), at = v3(cx, cy, cz);
       // mass of the ball taken as 1 (everything that gives is weighed in balls)
       const im = giver ? giver.eff(at, n) : 0, j = ((1 + e) * into) / (1 + im);
@@ -204,7 +209,7 @@ export class Sim {
     // rolling: the surface slows it, and the spin settles into a roll
     if (ny > 0.55 && Math.abs(vn) < MIN_BOUNCE_VZ) {
       const tx = v.x - sx - nx * dot(v, v3(nx, ny, nz)), ty = 0, tz = v.z - sz - nz * dot(v, v3(nx, ny, nz)), sp = Math.hypot(tx, tz);
-      if (sp > 1e-5) { const cut = Math.min(sp, S.roll * H) / sp; v.x -= tx * cut; v.z -= tz * cut; }
+      if (sp > 1e-5) { const cut = Math.min(sp, (this.level.rolls && this.phase === "in" ? (this.target!.sags && toy === this.target!.id ? 0 : Math.max(S.roll, 1.6)) : S.roll) * H) / sp; v.x -= tx * cut; v.z -= tz * cut; }
       const roll = cross(v3(nx, ny, nz), v3(tx, ty, tz)), a = Math.min(1, 14 * H);
       w.x += (roll.x / BALL_R - w.x) * a; w.y += (0 - w.y) * a * 0.4; w.z += (roll.z / BALL_R - w.z) * a;
     }

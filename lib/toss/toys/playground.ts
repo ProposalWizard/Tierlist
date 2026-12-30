@@ -6,7 +6,7 @@
 import { BALL_R, G } from "../../star/play3d/constants";
 import { type Collider, collider, type Frame, frame, type Giver, toLocal, toWorld } from "../shapes";
 import type { Ball, Sim } from "../sim";
-import { ToyBody } from "../toybody";
+import { slopes, ToyBody } from "../toybody";
 import type { Ev, P3 } from "../types";
 import type { Makers } from "../toys";
 import { axisMat, clamp, copy, cross, DEG, dot, matMul, norm, rot, sub, v3, type V3, yawMat } from "../vec";
@@ -216,11 +216,11 @@ export class Pigeons extends ToyBody {
 export class Mat extends ToyBody {
   f: Frame; private w: number; private d: number; private down = false; private h: number;
   constructor(id: string, at: V3, yaw: number, w: number, d: number, leaves: boolean) {
-    super(id, "mat"); const h = (this.h = leaves ? 0.12 : Z.mat.h); this.f = frame(at, yawMat(yaw * DEG)); this.w = w / 2; this.d = d / 2;
+    super(id, "mat"); this.sags = true; const h = (this.h = leaves ? 0.12 : Z.mat.h); this.f = frame(at, yawMat(yaw * DEG)); this.w = w / 2; this.d = d / 2;
     this.parts = [collider(this.f, { k: "box", c: v3(0, h / 2, 0), h: v3(w / 2, h / 2, d / 2) }, id, "top", leaves ? "leaf" : "net")];
   }
-  /** It sinks in and stops. */
-  ball(dt: number, s: Sim) { const q = toLocal(this.f, s.ball.p); if (Math.abs(q.x) > this.w || Math.abs(q.z) > this.d || q.y > this.h + BALL_R + 0.02 || q.y < this.h) return; this.down = this.down || s.ball.v.y < 0.6; const k = Math.max(0, 1 - 7 * dt); s.ball.v.x *= k; s.ball.v.z *= k; }
+  /** It sinks in and stops, in the hollow in the middle. */
+  ball(dt: number, s: Sim) { const q = toLocal(this.f, s.ball.p); if (Math.abs(q.x) > this.w || Math.abs(q.z) > this.d || q.y > this.h + BALL_R + 0.02 || q.y < this.h) return; this.down = this.down || s.ball.v.y < 0.6; if (s.phase === "in" && s.level.rolls) { const D = rot(this.f.m, v3(q.x, 0, q.z)); slopes(s.ball, this.f.v, D.x, D.z, dt); return; } const k = Math.max(0, 1 - 7 * dt); s.ball.v.x *= k; s.ball.v.z *= k; }
   mouth() { return { p: v3(this.f.p.x, this.f.p.y + this.h + 0.01, this.f.p.z), r: Math.min(this.w, this.d), n: Y, box: [this.w, this.d] as [number, number], u: rot(this.f.m, X) }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return this.down && Math.abs(q.x) < this.w && Math.abs(q.z) < this.d && Math.hypot(b.v.x, b.v.y, b.v.z) < 3.2; }
 }
