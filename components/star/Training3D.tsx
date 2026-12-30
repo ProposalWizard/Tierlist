@@ -50,6 +50,7 @@ import BackPill3D from "./BackPill3D";
 import DrillViewButton, { useDrillView } from "./DrillViewButton";
 import { ALL_DRILL_VIEWS } from "@/lib/star/three3d/drillView";
 import Play3D from "./Play3D";
+import { drillSkillWord, withTraining } from "@/lib/star/drillSkill";
 import { DRILLS, drillById, pickRandomDrill, type DrillDef, type DrillId, type DrillTrain } from "@/lib/star/play3d/drills";
 import { makeRng } from "@/lib/star/play3d/rng";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
@@ -170,7 +171,10 @@ function DrillPicker({ team, pays, seed, onPick, onExit }: { team: number; pays:
         {DRILLS.filter((d) => d.status !== "hidden").map((d) => d.modes && d.status === "ready" ? (
           // a drill with modes: the row shows them as its buttons (Wembley: Normal / Doubles)
           <div key={d.id} data-drill={d.id} className="w-full rounded bg-[#07140c]/80 px-3 py-3 text-left ring-1 ring-white/25">
-            <div className="text-[15px] font-black uppercase">{d.name}</div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[15px] font-black uppercase">{d.name}</span>
+              {pays && <span className="shrink-0 text-[12px] font-black text-emerald-300">{drillSkillWord(d.id)} ▲</span>}
+            </div>
             <div className="text-[12px] font-bold text-white">{d.blurb}</div>
             <div className="mt-2 flex gap-2">
               {d.modes.map((m) => (
@@ -190,6 +194,7 @@ function DrillPicker({ team, pays, seed, onPick, onExit }: { team: number; pays:
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[15px] font-black uppercase">{d.name}</span>
+              {d.status === "ready" && pays && <span className="shrink-0 text-[12px] font-black text-emerald-300">{drillSkillWord(d.id)} ▲</span>}
               {d.status !== "ready" && <span className="text-[11px] font-black uppercase text-sky-200">Coming next</span>}
             </div>
             <div className="text-[12px] font-bold text-white">{d.blurb}</div>
@@ -350,7 +355,7 @@ export function CrossbarChallenge({ career, pays = true, onExit, onFinish }: {
     const r = crossbarReward(you, him, team, Math.random());
     const w = crossbarWinner(you, him);
     const line = w === "level" ? `Level at ${you}-${him} with ${mate.name}. Honours even.` : w === "you" ? `You beat ${mate.name} ${you}-${him}.` : `${mate.name} beat you ${him}-${you}.`;
-    const res = { ...r, line, you, him, mate: mate.name };
+    const res = withTraining(career, "crossbar", { ...r, line, you, him, mate: mate.name }, pays);
     setResult(pays ? res : unpaid(res));
     setStep("done");
   }, [team, mate.name, pays]);

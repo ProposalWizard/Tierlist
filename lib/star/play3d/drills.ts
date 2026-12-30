@@ -25,6 +25,7 @@ const GOAL_MOUTH = { x: CX, y: 0 };
 export const HV_TRACK_UNTIL = 7;
 /** How long a touch-grade pop stays up (world seconds). */
 const POP_FOR = 0.9;
+import type { Skills } from "../types";
 import { makeWembley, wembleyLeave, wembleyPlace, wembleyPlayers, wembleyReward, wembleyWatch, ordinal, type WembleyMode } from "./wembley";
 import { makeHeadersVolleys, hvReward, crossWord, HV_CROSSES, HV_TARGET, HV_POINTS } from "./headersVolleys";
 import { makePaceDrill, paceCountdown, kmhText, PACE_DISTANCE, STAR_SLACK } from "./paceDrill";
@@ -33,7 +34,7 @@ import { makePaceDrill, paceCountdown, kmhText, PACE_DISTANCE, STAR_SLACK } from
 export type DrillId = "crossbar" | "two-touch" | "free-roam" | "headers-volleys" | "wembley" | "pace" | "keep-ups";
 
 /** A drill that trains a skill: the level played and its stars (the career banks them, lib/star/trainingLevels.ts applyLevelResult). */
-export interface DrillTrain { skill: "pace"; level: number; stars: number }
+export interface DrillTrain { skill: keyof Skills; level: number; stars: number }
 
 export interface DrillContext {
   seed: number;

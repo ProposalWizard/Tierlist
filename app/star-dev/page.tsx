@@ -5436,7 +5436,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         career={career}
         onExit={backToGate}
         onFinish={(res) => {
-          // Pace Sprint (3D): bank its stars on the pace ladder, like a 2D pace drill
+          // every 3D drill banks its stars on its skill's ladder (lib/star/drillSkill.ts), like a normal drill
           const trained = res.train ? {
             ...applyLevelResult(career, res.train.skill, res.train.level, res.train.stars).career,
             lastTrainedWeek: { ...career.lastTrainedWeek, [res.train.skill]: career.week },
