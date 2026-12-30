@@ -14,7 +14,7 @@ import { clubStrengthNow } from "./opponentStrength";
 import { SEASON_ONE_HOLDERS } from "./world/holders";
 import {
   PRE_SEASON_WEEK, EURO_LEAGUE_PHASE_WEEKS,
-  leagueCupSlotsFor, faCupSlotsFor, faCupSlotsV1For, lowerLeagueTrophySlotsFor, divisionOf, fixtureTimestamp, tournamentWeeksFor,
+  leagueCupSlotsFor, faCupSlotsFor, faCupSlotsV1For, type InEurope, lowerLeagueTrophySlotsFor, divisionOf, fixtureTimestamp, tournamentWeeksFor,
   type CareerDivision, type CupSlot,
 } from "./calendar";
 import {
@@ -669,7 +669,7 @@ export function newCupFixtures(career: CareerState, states: CupState[]): Fixture
  * tests/star/fixtureClashes.mts.
  */
 /** The calendar slots of one cup, in this division's week numbers. */
-function cupSlotsFor(competition: CupId, division: CareerDivision, inEurope = false): CupSlot[] {
+function cupSlotsFor(competition: CupId, division: CareerDivision, inEurope: InEurope = false): CupSlot[] {
   if (competition === "Lower League Trophy") return lowerLeagueTrophySlotsFor(division);
   return competition === "League Cup" ? leagueCupSlotsFor(division, inEurope) : faCupSlotsFor(division, inEurope);
 }
@@ -683,7 +683,7 @@ function roundsOf(slots: CupSlot[]): string[] {
 
 export function cupRoundWeek(
   competition: CupId, roundIndex: number, _clubCount?: number,
-  division: CareerDivision = "premier", inEurope = false,
+  division: CareerDivision = "premier", inEurope: InEurope = false,
   /** The round's name, when known: an old save's FA Cup rounds are found by name. */
   roundName?: string,
 ): number {
@@ -708,12 +708,19 @@ export function cupRoundWeek(
  * and the reason that competition needs six dates for five rounds.
  */
 export function cupSecondLegWeek(
-  competition: CupId, roundIndex: number, division: CareerDivision = "premier", inEurope = false,
+  competition: CupId, roundIndex: number, division: CareerDivision = "premier", inEurope: InEurope = false,
 ): number | null {
   const slots = cupSlotsFor(competition, division, inEurope);
   const byRound = roundsOf(slots);
   const round = byRound[Math.min(roundIndex, byRound.length - 1)];
   return slots.find(s => s.round === round && s.leg === 2)?.week ?? null;
+}
+
+/** Is your club in Europe this season? "old" when its League Cup is already on the weeks before P17, so a season under
+ *  way keeps the dates it started with (calendar.ts LEAGUE_CUP_SLOTS_IN_EUROPE). */
+function inEuropeFor(career: CareerState): InEurope {
+  if (career.europeanQualification !== "Champions League" && career.europeanQualification !== "Europa League") return false;
+  return divisionOf(career) === "premier" && career.fixtures.some(f => f.competition === "League Cup" && (f.week === 8 || f.week === 27)) ? "old" : true;
 }
 
 /** Your fixture for the round this cup is on, if you are in it. */
@@ -722,8 +729,7 @@ export function cupFixtureFor(state: CupState, career: CareerState, roundIndex: 
   if (!tie || tie.hs !== undefined) return null;
   const home = tie.home === career.player.club;
   const opponent = home ? tie.away : tie.home;
-  const inEurope = career.europeanQualification === "Champions League"
-    || career.europeanQualification === "Europa League";
+  const inEurope = inEuropeFor(career);
   const round = currentRound(state)?.name;
   return {
     week: cupRoundWeek(state.competition, roundIndex, career.league.length, divisionOf(career), inEurope, round),
@@ -742,8 +748,7 @@ export function cupFixtureFor(state: CupState, career: CareerState, roundIndex: 
 function secondLegFixture(state: CupState, career: CareerState, firstLeg: Fixture): Fixture {
   const roundIndex = state.rounds.length - 1;
   const division = divisionOf(career);
-  const inEurope = career.europeanQualification === "Champions League"
-    || career.europeanQualification === "Europa League";
+  const inEurope = inEuropeFor(career);
   const slot = cupSecondLegWeek(state.competition, roundIndex, division, inEurope) ?? firstLeg.week + 3;
   return {
     ...firstLeg,

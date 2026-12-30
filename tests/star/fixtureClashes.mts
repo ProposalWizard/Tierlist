@@ -69,6 +69,8 @@ interface Scenario {
   europe?: "Champions League" | "Europa League";
   /** Last season's winners, so the Community Shield and Super Cup are played. */
   preSeason?: boolean;
+  /** Lose this many of the eight league-phase games: 9th to 24th, so the knockout play-off is played too (P17). */
+  euroLosses?: number;
   /** Reported on its own, not counted: see KNOWN LIMIT below. */
   knownLimit?: boolean;
 }
@@ -83,6 +85,9 @@ function scenarios(): Scenario[] {
   // The Premier League in each European competition, with both pre-season games.
   out.push({ label: "Premier League + Champions League (Arsenal)", division: "premier", club: "Arsenal", preSeason: true });
   out.push({ label: "Premier League + Europa League (Crystal Palace)", division: "premier", club: "Crystal Palace", preSeason: true });
+  // The same two, through the knockout play-off (P17: its two Tuesdays used to be the day before an FA Cup tie).
+  out.push({ label: "Premier League + Champions League play-off (Arsenal)", division: "premier", club: "Arsenal", preSeason: true, euroLosses: 4 });
+  out.push({ label: "Premier League + Europa League play-off (Crystal Palace)", division: "premier", club: "Crystal Palace", euroLosses: 4 });
   // KNOWN LIMIT: a relegated cup winner keeps its European place. Winning
   // everything, that club needs 12 Tuesday league rounds, 16 European nights
   // and 10 cup ties: 38 midweeks, and a season has 34. Its early season is
@@ -151,12 +156,16 @@ function day(t: number): string {
   return new Date(t).toUTCString().slice(0, 16);
 }
 
+/** Knockout play-off games played by the clubs that finished 9th to 24th. */
+let playOffTies = 0;
+
 function playSeason(s: Scenario, season: number): Played[] {
   let c = build(s, season);
   const division = s.division;
   const ts = (f: Fixture) => fixtureTimestamp(c.player.startYear, c.season, f.week, f.kind, division);
   const out: Played[] = [];
   let rigged = false;
+  let toLose = s.euroLosses ?? 0;
   for (let guard = 0; guard < 300; guard++) {
     const p = periodDue(c);
     if (p) { c = applyDecision(c, { ...decide(c, p), called: true }); continue; }
@@ -176,7 +185,9 @@ function playSeason(s: Scenario, season: number): Played[] {
     } else {
       out.push({ f: next, t, away: false });
       const win = kind === "cup" || kind === "europe" || kind === "playoff";
-      c = creditMatchResult(c, next, win ? stats(2, 0) : stats(1, 1)).career;
+      const lose = kind === "europe" && /MD\d/.test(next.round ?? "") && toLose-- > 0;
+      if (s.euroLosses && /Round of 32/.test(next.round ?? "") && kind === "europe") playOffTies++;
+      c = creditMatchResult(c, next, lose ? stats(0, 1) : win ? stats(2, 0) : stats(1, 1)).career;
     }
     c = { ...c, starRating: 4.5, intl: { ...intlOf(c), manager: 90 } };
   }
@@ -353,6 +364,7 @@ check(limitEarly === 0, `a Championship club in Europe has a clash-free autumn (
 check(perComp.has("FA Cup") && perComp.has("Lower League Trophy") && perComp.has("League Cup"),
   "the domestic cups were all played");
 check(perComp.has("Champions League") && perComp.has("Europa League"), "both European competitions were played");
+check(playOffTies === 2 * 2 * SEASONS.length, `both play-off clubs played both legs every season (${playOffTies})`);
 check(perComp.has("Play-Offs") && perComp.has("International"), "play-offs and internationals were played");
 check(perComp.has("Community Shield") && perComp.has("Super Cup"), "the pre-season games were played");
 

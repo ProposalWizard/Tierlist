@@ -144,17 +144,32 @@ export const EURO_KO_SLOTS_WITH_R32: CupSlot[] = [
  * instead of LEAGUE_CUP_SLOTS / FA_CUP_SLOTS (B13, 20 Oct 2026).
  *
  * The plain tables put a cup Wednesday the day after a European Tuesday on
- * four weekends (5, 22, 25, 28). The old fix pushed the tie a week later until
- * it was clear, which found nowhere for the FA Cup quarter-final: it went from
- * 22 to 24, the day after a Premier League Tuesday round. These are chosen so
- * that no weekend holds two midweek games for a club in Europe:
+ * several weekends. These are chosen so that no weekend holds two midweek
+ * games for a club in Europe that wins every tie, the knockout play-off (25
+ * and 26, only for 9th to 24th in the league phase) included:
  *
  *   Europe (Tue)   5 7 9 11 13 15 22 23 25 26 28 29 31 32 34 35 · final 36
  *   League (Tue)   17 19 21 24
- *   League Cup     3 8 16 · semi-final 27 and 33
- *   FA Cup         2 6 12 · quarter-final 20 · semi-final 30
+ *   League Cup     3 6 10 · semi-final 14 and 16
+ *   FA Cup         18 20 27 30 · semi-final 33
+ *
+ * Until P17 (30 Dec 2026) the League Cup was 3 8 16 · 27 and 33, which left
+ * the FA Cup only 25 and 26 for its Fifth Round and Quarter-Final: both the
+ * day after a play-off leg. The League Cup is now over by January, and the
+ * two FA Cup ties have 27 and 30. A save with a League Cup tie already on week 8
+ * finishes its season on the old weeks (InEurope "old").
  */
 export const LEAGUE_CUP_SLOTS_IN_EUROPE: CupSlot[] = [
+  { round: "Round of 32", week: 3 },
+  { round: "Round of 16", week: 6 },
+  { round: "Quarter-Final", week: 10 },
+  { round: "Semi-Final", week: 14, leg: 1 },
+  { round: "Semi-Final", week: 16, leg: 2 },
+  { round: "Final", week: POST_SEASON(1) },
+];
+
+/** The weeks before P17, for a season already under way on them. */
+const LEAGUE_CUP_SLOTS_IN_EUROPE_OLD: CupSlot[] = [
   { round: "Round of 32", week: 3 },
   { round: "Round of 16", week: 8 },
   { round: "Quarter-Final", week: 16 },
@@ -162,6 +177,9 @@ export const LEAGUE_CUP_SLOTS_IN_EUROPE: CupSlot[] = [
   { round: "Semi-Final", week: 33, leg: 2 },
   { round: "Final", week: POST_SEASON(1) },
 ];
+
+/** Whether the club is in Europe, and "old" for a season that began on the weeks before P17. */
+export type InEurope = boolean | "old";
 
 /** The old six-round FA Cup for a Premier League club in Europe (a cup drawn
  *  before the ten-round one; see FA_CUP_SLOTS_V1). */
@@ -177,36 +195,25 @@ export const FA_CUP_SLOTS_IN_EUROPE_V1: CupSlot[] = [
 /**
  * The ten-round FA Cup (FA_CUP_SLOTS) for a Premier League club in Europe
  * (merge of Mikey's ten rounds, 19 Oct 2026, with Harry's B13 fixture pass,
- * 20 Oct 2026).
+ * 20 Oct 2026; the last three moved by P17, 30 Dec 2026):
  *
- * The plain weeks put four rounds the day after a European Tuesday (22, 26,
- * 32 and, with the League Cup, 33). A club that wins every tie in Europe, the
- * League Cup (weeks 3, 8, 16, 27, 33) and this cup has only these midweeks
- * clear of Europe and of the league's own Tuesdays (17, 19, 21, 24) from the
- * Third Round on: 18, 20, 25, 26 and 30. Five rounds, five weeks, so every
- * round moves except the Third (18) and uses exactly those:
+ *   Third Round 18 · Fourth Round 20 · Fifth Round 27 · Quarter-Final 30 ·
+ *   Semi-Final 33 · Final (post-season, unchanged)
  *
- *   Third Round 18 · Fourth Round 20 · Fifth Round 25 · Quarter-Final 26 ·
- *   Semi-Final 30 · Final (post-season, unchanged)
- *
- * These are all EARLIER than or equal to the plain week, which is fine: your
- * own tie settles the whole country's round at once (competitions.ts
- * settleCupTie), the dates only say when YOU play.
- *
- * KNOWN LIMIT: weeks 25 and 26 are also the two European knockout play-off
- * Tuesdays that only a club finishing 9th to 24th in the league phase plays.
- * That club, winning everything, meets its Fifth Round or Quarter-Final the
- * day after one of them. There is no clear week left for it (the same shape
- * as the Championship club in Europe, tests/star/fixtureClashes.mts). The
- * test plays the top-eight clubs, which have byes.
+ * All clear of Europe, of the league's Tuesdays and of the League Cup (see
+ * LEAGUE_CUP_SLOTS_IN_EUROPE). Your own tie settles the whole country's round
+ * at once (competitions.ts settleCupTie); the dates only say when YOU play.
  */
-export const FA_CUP_SLOTS_IN_EUROPE: CupSlot[] = FA_CUP_SLOTS.map(s => {
-  if (s.round === "Fourth Round") return { ...s, week: 20 };
-  if (s.round === "Fifth Round") return { ...s, week: 25 };
-  if (s.round === "Quarter-Final") return { ...s, week: 26 };
-  if (s.round === "Semi-Final") return { ...s, week: 30 };
+const faInEurope = (r4: number, r5: number, qf: number, sf: number): CupSlot[] => FA_CUP_SLOTS.map(s => {
+  if (s.round === "Fourth Round") return { ...s, week: r4 };
+  if (s.round === "Fifth Round") return { ...s, week: r5 };
+  if (s.round === "Quarter-Final") return { ...s, week: qf };
+  if (s.round === "Semi-Final") return { ...s, week: sf };
   return s;
 });
+export const FA_CUP_SLOTS_IN_EUROPE: CupSlot[] = faInEurope(20, 27, 30, 33);
+/** The weeks before P17: the Fifth Round and Quarter-Final met the European knockout play-off. */
+const FA_CUP_SLOTS_IN_EUROPE_OLD: CupSlot[] = faInEurope(20, 25, 26, 30);
 
 /** Top eight: straight into the last sixteen. */
 export const EURO_KO_SLOTS_SEEDED: CupSlot[] = EURO_KO_SLOTS_WITH_R32.filter(
@@ -905,8 +912,8 @@ const PLAY_OFF_DAYS = new Map<number, { weekendsAfter: number; day: MatchDay }>(
  * competitions.ts's `seedCups`, which skips it outright when this returns
  * an empty list) — same as the National League already correctly had.
  */
-export function leagueCupSlotsFor(division: CareerDivision, inEurope = false): CupSlot[] {
-  if (division === "premier") return inEurope ? LEAGUE_CUP_SLOTS_IN_EUROPE : LEAGUE_CUP_SLOTS;
+export function leagueCupSlotsFor(division: CareerDivision, inEurope: InEurope = false): CupSlot[] {
+  if (division === "premier") return inEurope === "old" ? LEAGUE_CUP_SLOTS_IN_EUROPE_OLD : inEurope ? LEAGUE_CUP_SLOTS_IN_EUROPE : LEAGUE_CUP_SLOTS;
   if (division === "championship") return asRounds(LEAGUE_CUP_SLOTS, CHAMPIONSHIP_LEAGUE_CUP_SLOTS, division);
   return [];
 }
@@ -936,8 +943,8 @@ function asRounds(premier: CupSlot[], fallback: CupSlot[], division: CareerDivis
 }
 
 /** Every one of the five divisions enters the FA Cup (real life). */
-export function faCupSlotsFor(division: CareerDivision, inEurope = false): CupSlot[] {
-  if (division === "premier") return inEurope ? FA_CUP_SLOTS_IN_EUROPE : FA_CUP_SLOTS;
+export function faCupSlotsFor(division: CareerDivision, inEurope: InEurope = false): CupSlot[] {
+  if (division === "premier") return inEurope === "old" ? FA_CUP_SLOTS_IN_EUROPE_OLD : inEurope ? FA_CUP_SLOTS_IN_EUROPE : FA_CUP_SLOTS;
   return asRounds(FA_CUP_SLOTS, CHAMPIONSHIP_FA_CUP_SLOTS, division);
 }
 
@@ -994,7 +1001,7 @@ export function lowerLeagueTrophySlotsFor(division: CareerDivision): CupSlot[] {
 }
 
 /** The old six-round FA Cup's weeks, for a cup drawn before the ten-round one. */
-export function faCupSlotsV1For(division: CareerDivision, inEurope = false): CupSlot[] {
+export function faCupSlotsV1For(division: CareerDivision, inEurope: InEurope = false): CupSlot[] {
   if (division === "premier") return inEurope ? FA_CUP_SLOTS_IN_EUROPE_V1 : FA_CUP_SLOTS_V1;
   if (division === "championship" && inEurope) {
     return asRounds(FA_CUP_WEEKENDS_CHAMPIONSHIP_IN_EUROPE_V1, CHAMPIONSHIP_FA_CUP_SLOTS_V1, division);
