@@ -269,9 +269,9 @@ import { cameraTilt, tiltFor, tiltCss, screenToCanvas, canvasToScreen, type Tilt
 /** The net's drawn depth from the side, metres: a real goal's ~2 m. */
 const SIDE_NET_DEPTH = 2.0;
 /** B14b: the stamina bar in its corner (lib/star/barSpot.ts BAR_INSET = 8 px; 36 px down at the top while the added-time badge is up). */
-const barCornerStyle = (c: "bl" | "br" | "tl" | "tr", addedUp: boolean): React.CSSProperties => ({
+const barCornerStyle = (c: "bl" | "br" | "tl" | "tr", addedUp: boolean, overLines = false): React.CSSProperties => ({
   ...(c === "bl" || c === "tl" ? { left: 8 } : { right: 8 }),
-  ...(c === "tl" || c === "tr" ? { top: addedUp ? 36 : 8 } : { bottom: 8 }),
+  ...(c === "tl" || c === "tr" ? { top: addedUp ? 36 : 8 } : { bottom: overLines ? 104 : 8 }), // overLines: the commentary and the tip are down there
 });
 import { showYouFigure, matchBallLook, useMatchPlayersLook, matchPlayersLook } from "@/lib/star/newLook";
 import { drawMatchBall } from "@/lib/star/matchBall";
@@ -11882,7 +11882,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             data-stamina-cap={stamUi.cap.toFixed(2)}
             data-stamina-corner={barCorner}
             className="pointer-events-none absolute z-30 w-[124px] rounded-md bg-black/60 px-1.5 py-1"
-            style={phase === "tdDribble" ? { right: 8, bottom: matchMode || overlayTop ? 8 : 92 } : barCornerStyle(barCorner, ADDED > 0 && matchMinute > MATCH_DURATION)}
+            style={phase === "tdDribble" ? { right: 8, bottom: matchMode || overlayTop ? 8 : 92 } : barCornerStyle(barCorner, ADDED > 0 && matchMinute > MATCH_DURATION, newView && !matchMode && !bare && !coachLineUp && !overlayTop)}
           >
             <div className="flex items-center justify-between gap-2 text-[9px] font-black uppercase tracking-wider leading-none text-white">
               <span>Stamina</span>

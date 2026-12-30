@@ -72,7 +72,7 @@ export function fitStride(T: Three, inner: THREE.Object3D, bones: Record<string,
   const ck = `${key}|${clip.name}|${clip.duration.toFixed(4)}|${strideOn() ? 1 : 0}`;
   let fit = CACHE.get(ck);
   if (fit === undefined) {
-    fit = measureAndFit(T, inner, bones, clip, strideOn() ? STRIDE_SHARE[clip.name] ?? 0 : 0, strideOn() ? boots(key.split("|")[1], clip.name) : 0, strideOn() && FULL_THIGHS.has(key.split("|")[1]) ? KNEE_OUT[clip.name] ?? 0 : 0);
+    fit = measureAndFit(T, inner, bones, clip, strideOn() ? STRIDE_SHARE[clip.name] ?? 0 : 0, strideOn() ? boots(key.split("|")[1], clip.name) : 0, !strideOn() ? 0 : FULL_THIGHS.has(key.split("|")[1]) ? KNEE_OUT[clip.name] ?? 0 : clip.name === "jog" ? 12 : 0);
     // a light walk's carriage (upright back, head up, arms that swing): read off the clip's own curves, before any track is replaced
     if (fit && strideOn() && carriageOn() && CARRIAGE[clip.name]) { const c = fitCarriage(T, inner, bones, clip, CARRIAGE[clip.name]); if (c) { fit.tracks.push(...c.tracks); fit.carriage = c.report; } }
     CACHE.set(ck, fit);
