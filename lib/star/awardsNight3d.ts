@@ -22,6 +22,7 @@ import {
 } from "./people3d";
 import { people3dLook } from "./look3d";
 import { solveArm } from "./signing3dRig";
+import { gentleRenderer } from "./three3d/gentleContext";
 import { rememberGpu, mergeStaticByMaterial } from "./three3d/perf";
 import { loadCrestTexture } from "./crestTexture";
 import { withMeshopt } from "./three3d/meshopt";
@@ -82,7 +83,7 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
   // ── 3D quality: one tier, chosen before the renderer ──
   const tier: Quality3d = opts.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
-  const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+  const renderer = gentleRenderer(T, { antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
   renderer.setPixelRatio(Math.min(prof.maxPixelRatio, window.devicePixelRatio || 1));
   renderer.outputColorSpace = T.SRGBColorSpace;
