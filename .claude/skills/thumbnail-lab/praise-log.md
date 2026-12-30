@@ -9,6 +9,7 @@ Format: date · PRAISE / CRITICISM / RULE / RESULT · his exact words · which o
 **Status:** the research-first lab is proven only as a method (Harry praised the v42 Ronaldo depth). Click rates since Cunha are 2-3.7%. No lab-made thumbnail has beaten Cunha yet.
 
 ## Entries (newest first)
+- 30 Dec 2026 · CRITICISM · *"re research the rashford thumbnail, script and title c that one sounds meh"* · v87: "756 DAYS" + "Rashford Went 756 Days Without A United Goal. Then This." A stat about a drought is not a pull. Of the top 28 Rashford videos that month the views were in the ARGUMENT (keep or sell, striker or winger, Pochettino and him). Remade as Neville v Rashford, face against face, "GET HIM OUT" (layout from a 780k Mourinho v Rashford video). Lesson: look for this week's row about the player before writing.
 - 30 Dec 2026 · CRITICISM · *"Nah dead poch thunbnail, update it"* · v86: THE POCH SWITCH / EXPLAINED (Cunha layout: near-black, small calm cut-out). The Cunha layout does not carry over to a news subject.
 - 30 Dec 2026 · PRAISE · *"I like the what did he say one"* · v86: plain white ground, one huge real face on the right, "What did he say?" in black serif with "say?" in a red box. A question the title ("Look At Half-Time") sets up. From the week's top 28 United thumbnails: huge face, 2 to 4 words; the two best breakdowns (355k, 291k) are white with one face. File `.recordings/thumbs/v86/what-did-he-say.png`.
 
