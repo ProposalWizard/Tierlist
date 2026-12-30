@@ -298,7 +298,7 @@ function AppIcon({ app, size = 50, badge = 0, index = 0, onOpen, label = true, o
           <span data-app-new className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 px-1.5 py-[2px] text-[8.5px] font-black uppercase leading-none tracking-wide text-gray-950 ring-2 ring-black/40">New</span>
         )}
       </span>
-      {label && <span className="w-full truncate text-center text-[9.5px] font-bold text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.9)" }}>{app.label}</span>}
+      {label && <span className="w-full truncate text-center text-[9.5px] font-bold leading-tight text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.9)" }}>{app.label}</span>}
     </button>
   );
 }
@@ -327,7 +327,7 @@ function Grid({ career, glow, badges, onOpen, onClose, installed, isNew }: {
           <div className="text-[11px] font-bold text-white/75">{MONEY_SIGN}{formatWallet(career.money)} in the bank</div>
         </ClubCard>
       )}
-      <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-2.5">
+      <div className="mt-2 grid grid-cols-4 gap-x-2 gap-y-2">
         {grid.map((a, i) => (
           <AppIcon key={a.id} app={a} index={i} badge={badges[a.id as AppId] ?? 0} onOpen={onOpen} off={!!installed && a.id !== "appstore" && !installed(a.id)} fresh={!!isNew?.(a.id)} />
         ))}
@@ -358,19 +358,19 @@ function TodayWidget({ career }: { career: CareerState }) {
   const rows = all.filter((r) => !r.now).slice(0, 2);
   const now = all[0];
   return (
-    <div className="mb-2 px-1" data-phone-today>
+    <div className="mb-2 shrink-0 px-1 leading-tight" data-phone-today>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[34px] font-black leading-none tracking-tight text-white" style={{ fontVariantNumeric: "tabular-nums" }}>{hhmm(s.m)}</span>
         <span className="truncate text-[11px] font-bold text-white/70">{longDate(dateOf(career, s.d))}</span>
       </div>
       <div className="mt-1.5 rounded-[14px] px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.08)" }}>
-        <div className="text-[8.5px] font-black uppercase tracking-[0.18em] text-amber-300">Today and next</div>
+        <div className="text-[8.5px] font-black uppercase leading-tight tracking-[0.18em] text-amber-300">Today and next</div>
         {[now, ...rows].map((r, i) => (
           <div key={i} className="grid gap-2 py-[3px]" style={{ gridTemplateColumns: "50px 1fr", borderTop: i ? "1px solid rgba(255,255,255,.07)" : "none" }}>
-            <span className={`text-[10.5px] font-black ${r.now ? "text-emerald-300" : "text-white/70"}`}>{r.when}</span>
+            <span className={`leading-tight text-[10.5px] font-black ${r.now ? "text-emerald-300" : "text-white/70"}`}>{r.when}</span>
             <span className="min-w-0">
-              <span className="block truncate text-[11px] font-black text-white">{r.what}</span>
-              {r.sub && <span className="block truncate text-[9.5px] font-semibold text-white/60">{r.sub}</span>}
+              <span className="block truncate text-[11px] font-black leading-tight text-white">{r.what}</span>
+              {r.sub && <span className="block truncate text-[9.5px] font-semibold leading-tight text-white/60">{r.sub}</span>}
             </span>
           </div>
         ))}
@@ -386,7 +386,7 @@ function NextMatchWidget({ career, next }: { career: CareerState; next: CareerSt
   const hk = kitsOf(home, career.clubKits?.[home]).home;
   const ak = kitsOf(away, career.clubKits?.[away]).home;
   return (
-    <ClubCard duel={[glowOf(hk.shirt, hk.trim), glowOf(ak.shirt, ak.trim)]} className="kit-rise relative overflow-hidden rounded-[20px] px-3 pb-2 pt-1.5">
+    <ClubCard duel={[glowOf(hk.shirt, hk.trim), glowOf(ak.shirt, ak.trim)]} className="kit-rise relative shrink-0 overflow-hidden rounded-[20px] px-3 pb-1.5 pt-1.5 leading-tight">
       <div className="flex items-center justify-between">
         <span className="text-[8.5px] font-black uppercase tracking-[0.2em] text-emerald-300">Next match</span>
         <span className="truncate pl-2 text-[9.5px] font-black text-white/70">
@@ -400,7 +400,7 @@ function NextMatchWidget({ career, next }: { career: CareerState; next: CareerSt
         </div>
         <Crest club={away} kit={ak} />
       </div>
-      <div className="mt-1 text-center text-[10px] font-bold text-white/65">
+      <div className="text-center text-[10px] font-bold leading-tight text-white/65">
         {MONEY_SIGN}<CountUp value={career.money} format={(n) => formatMoney(Math.round(n))} className="font-black text-yellow-200" /> in the bank
       </div>
     </ClubCard>

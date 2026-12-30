@@ -319,7 +319,7 @@ function NextMatch({ career, nextFixture, nextMatchDate, myTeam, glow }: Props &
   return (
     // Faint, so the sky shows through (Harry, 1 Oct 2026: "make the next match
     // super low opacity"); the text keeps a shadow to stay readable.
-    <FlatPanel fade="top" className="relative px-3" style={{ height: NEXT_H, ["--sk-flat-alpha" as string]: 0.14, textShadow: "0 1px 3px rgba(0,0,0,.85)" } as React.CSSProperties}>
+    <FlatPanel fade="top" data-inked className="relative px-3" style={{ height: NEXT_H, ["--sk-flat-alpha" as string]: 0.14, textShadow: "0 1px 3px rgba(0,0,0,.85)" } as React.CSSProperties}>
       {/* the two clubs, each lighting its own side */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(60% 130% at 0% 55%, ${rgba(hg, 0.16)}, transparent 70%), radial-gradient(60% 130% at 100% 55%, ${rgba(ag, 0.16)}, transparent 70%)` }} />
       <div className="relative flex h-[15px] items-center justify-between pt-1">
@@ -776,11 +776,11 @@ export function CanTile({ can: c, career, e, onUse, onBuy, compact = false, mini
         </div>
       </div>
       <div className="mt-1.5 grid grid-cols-2 gap-1">
-        <PressButton variant="accent" accent={accent} size="none" disabled={!canUse} onClick={use} data-tour={`can-use-${c.id}`}
+        <PressButton variant="accent" accent={accent} size="none" data-reach disabled={!canUse} onClick={use} data-tour={`can-use-${c.id}`}
           className="rounded-md py-1 text-[10.5px] font-black uppercase">
           {ready ? "✓" : full ? "Full" : "Use"}
         </PressButton>
-        <PressButton size="none" disabled={!canBuy} onClick={() => onBuy(c)} aria-label={`Buy a ${c.name} for ${formatMoney(price)}`}
+        <PressButton size="none" data-reach disabled={!canBuy} onClick={() => onBuy(c)} aria-label={`Buy a ${c.name} for ${formatMoney(price)}`}
           className="rounded-md bg-black/35 py-1 text-[10px] font-black text-yellow-200 ring-1 ring-yellow-300/30 disabled:opacity-40">
           {MONEY_SIGN}{formatMoney(price)}
         </PressButton>

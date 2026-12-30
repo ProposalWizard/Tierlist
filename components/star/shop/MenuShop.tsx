@@ -397,7 +397,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         {tip && <div className="mb-2 rounded-lg bg-black/30 px-3 py-2 text-[11px] font-bold text-white">Swipe the picture for the next item, then tap Buy.</div>}
 
         {/* ── Categories: the League's tab bar ── */}
-        <div className="flex gap-0.5 rounded-xl bg-black/30 p-1" role="tablist" style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
+        <div className="flex gap-0.5 rounded-xl bg-black/30 p-1" role="tablist" data-seg-tabs style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
           {MENU_CATS.map((c) => {
             const on = c.id === cat;
             return (

@@ -73,7 +73,7 @@ export default function PressButton({ variant = "plain", size, accent = "#34d399
   const sz = SIZE[size ?? (variant === "plain" || variant === "accent" ? "none" : "md")];
   const cls = ["kib-press", pulse && !disabled ? "kib-play-pulse" : "", sz, VARIANT_CLASS[variant], className].filter(Boolean).join(" ");
   return (
-    <button disabled={disabled} className={cls} style={{ ...variantStyle(variant, accent, !!disabled), ...style }} {...rest}
+    <button data-variant={variant} disabled={disabled} className={cls} style={{ ...variantStyle(variant, accent, !!disabled), ...style }} {...rest}
       onClick={(e) => {
         const sound = sfx === false ? null : sfx ?? (variant === "primary" || variant === "gold" ? "ui-confirm" : null);
         if (sound) playSfx(sound);

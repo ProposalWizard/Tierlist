@@ -16,6 +16,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import "@/components/star/ui/pitchLook.css";
 import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
+import "@/components/star/ui/readable.css";
 import { freshItem } from "@/lib/star/fame";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/bodies";
@@ -4635,6 +4636,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             skill={trainingSkill}
             trainingLevel={trainingLevel}
             levelStars={starsOf(career, trainingSkill)}
+            skillKeep={career.skillKeep}
             skills={career.skills}
             glow={clubTheme(career.player.club, career).glow}
             onComplete={handleTrainingComplete}
