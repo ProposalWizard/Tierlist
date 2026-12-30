@@ -11,3 +11,6 @@ Page answers unless marked. His words are in quotes.
 - 29 Dec, D1: pick "Your grounds"; note: "your grounds but change the name and make it so it's your 3d character at that time in the save".
 - 29 Dec, C4: "Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul anyway)".
 - 29 Dec, A1: "the trailer and one kick have huge potential, one kick has to be up to date though".
+- 30 Dec, chat, on the beanie, glasses and watch fit: "Leave to other chat".
+- 30 Dec, chat, on the A to M page: "I don't like how I can't really tell if you've made the changes to previous notes and my previous notes aren't split from my new notes". Asked whether the A1 note (one kick up to date) was done and shown on the page. Done: each card shows the last note and what was done; new notes go in an empty box; "My notes" lists them all.
+- 30 Dec, chat: "update the artifact with any current changes before we review".
