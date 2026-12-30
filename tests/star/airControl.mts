@@ -3,23 +3,36 @@
  * and its camera in the game (lib/star/airLive.ts).
  *   npx tsx tests/star/airControl.mts
  */
-import { EYES_WINDOW_K, GAME_AIR_CONTROL, airControlMode, airControlOn, airStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
+import { EYES_AGAIN_S, EYES_LATE_S, EYES_WINDOW, GAME_AIR_CONTROL, airControlMode, airStrike, airWhiffS, eyesStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
 import { AIR_MIN_SEEN_S, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn } from "../../lib/star/airLive";
 import { airContactRead } from "../../lib/star/airborneChance";
+import { readFileSync } from "node:fs";
 import { CX, GOAL_W } from "../../lib/star/pitch";
 
 let fails = 0;
 const check = (ok: boolean, what: string) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails++; };
 const ball = { x: CX + 2, y: 6 };
 
-check(airControlMode("header") === "beat" && GAME_AIR_CONTROL.header === "beat", "a header in the game: tap, hold, release");
-check(airControlMode("volley") === "ghost", "a volley in the game: the landing ring");
+check(airControlMode("header") === "eyes" && airControlMode("volley") === "eyes" && GAME_AIR_CONTROL.header === "eyes" && GAME_AIR_CONTROL.volley === "eyes", "a header and a volley in the game, 3D and flat: you just tap the ball (RUL-3D-041)");
 check(airControlMode("one_on_one") === "screen", "no other kind of chance is touched");
 setTestAirControl("swipe"); check(airControlMode("header") === "swipe" && airControlMode("corner") === "screen", "the test page can set another");
-setTestAirControl(null); check(airControlMode("header") === "beat", "…and clearing it puts the game's back");
-check(airControlOn("header", true) === "eyes" && airControlOn("volley", true) === "eyes" && airControlOn("one_on_one", true) === "screen", "on the 3D pitch a header and a volley are hit from your own eyes (RUL-3D-027), nothing else is");
-check(airControlOn("header", false) === "beat" && airControlOn("volley", false) === "ghost", "without the 3D pitch: the game's way, as before");
-check(EYES_WINDOW_K.header === 1 && EYES_WINDOW_K.volley === 1, "your own eyes: the ring's window is as long as the old control's");
+setTestAirControl(null); check(airControlMode("header") === "eyes", "…and clearing it puts the game's back");
+{
+  // no ring, no box over the ball, and no tap that does nothing
+  const lab = readFileSync("components/star/AirControlLab.tsx", "utf8"), game = lab.slice(lab.indexOf("{/* The game: no ring."), lab.indexOf("{/* B: the goal is the button."));
+  check(!/data-eyes-ring|#4ade80|#fde047|inSweet/.test(game) && game.length > 200 && /mode !== "eyes" && \(/.test(lab), "the game draws no closing ring, no green, no yellow, no box");
+  const words = ["lib/star/mechanics.ts", "components/star/TrainingMinigame.tsx", "components/star/CanvasMatch.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
+  check(!/before the ring runs out|as the ring closes|let go on the green/.test(words), "no words of a ring where a header or volley is taught");
+  let dead = 0, order = 0;
+  for (const kind of ["header", "volley"] as const) for (const a of [30, 60, 90]) {
+    for (let dt = -3; dt <= EYES_LATE_S; dt += 0.01) if (["MISSED IT"].includes(eyesStrike(kind, ball, 0.2, 0, dt, a).word)) dead++;
+    const off = (dt: number) => Math.abs(eyesStrike(kind, ball, 0, 0, dt, a).contact.cy - eyesStrike(kind, ball, 0, 0, 0, a).contact.cy);
+    if (!(off(-0.05) <= off(-0.15) && off(-0.15) <= off(-0.3) && off(-0.3) <= off(-1))) order++;
+  }
+  check(dead === 0, "every tap, from the moment it is crossed to the last, is a strike");
+  check(order === 0, "the earlier the tap, the less clean");
+  check(EYES_WINDOW.header.early > 1 && EYES_WINDOW.volley.late > 1 && EYES_AGAIN_S > airWhiffS(60, "volley"), "the window is wider than with a ring");
+}
 check(tooSoon(-0.6, 60, "header") && !tooSoon(-0.3, 60, "header") && !tooSoon(0.6, 60, "header"), "let go far too soon does not count; early and late do");
 
 // The cross and its camera (airLive.ts).
