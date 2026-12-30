@@ -93,6 +93,10 @@ for (const body of ["w1", "w2", "w3"] as const) {
 // every story role that had no 3D body is a woman's role now
 for (const r of NO_3D_BODY) ok(isWomanRole(r), `story role ${r} is a woman's role`);
 
+// a crowd that may only use the first two bodies: women with coily hair still get hair of their own (locs tied up), never all slicked flat
+const fans = Array.from({ length: 200 }, (_, i) => womanLook(`crowd-${i}`, "fan", { only: ["w1"], age: 30, heritage: "black" }));
+ok(fans.every((l) => l.woman === "w1") && fans.filter((l) => l.womanHair === "locsBun").length > 40, `coily hair in a crowd (${fans.filter((l) => l.womanHair === "locsBun").length} of 200 with locs)`);
+
 // a scene's women differ
 const eight = castWomen(roles.slice(0, 8).map((role, i) => ({ id: `scene-${i}`, role })));
 ok(new Set(eight.map((l) => `${l.woman}|${l.womanHair}|${l.clothColours.top}|${l.hairId}`)).size === eight.length, "castWomen: no two alike");

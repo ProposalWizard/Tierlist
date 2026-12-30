@@ -101,7 +101,7 @@ export type OwnBodyId = "w1" | "w2" | "w3" | "k1" | "k2" | import("./women").New
 const NEW_ONE: { hair: readonly OwnHairId[]; dark: boolean } = { hair: ["own"], dark: false };
 export const ownBodyRule = (b: OwnBodyId) => (ALLOWED_OWN_BODIES as Record<string, typeof NEW_ONE>)[b] ?? NEW_ONE;
 export const ALLOWED_OWN_BODIES: Record<"w1" | "w2" | "w3" | "k1" | "k2", { hair: readonly OwnHairId[]; dark: boolean }> = {
-  w1: { hair: ["own", "highPony", "manBun"], dark: true },
+  w1: { hair: ["own", "highPony", "manBun", "locsBun"], dark: true },
   w2: { hair: ["own"], dark: false },
   w3: { hair: ["own"], dark: true },
   k1: { hair: ["own"], dark: true },

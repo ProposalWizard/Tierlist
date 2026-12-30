@@ -130,7 +130,7 @@ export function womanBodyFor(id: string, age: number, skin = 3, heritage?: Herit
 /** Hairstyles by texture and body (only what is on the list, people/allowedLooks.ts; only on a texture it suits: RUL-3D-010). */
 function hairsFor(tex: HairTexture, body: WomanBody): WomanHair[] {
   // (a style listed twice is picked twice as often)
-  const pool: WomanHair[] = ["highPony", "highPony", "manBun", "manBun", "own"];
+  const pool: WomanHair[] = ["highPony", "highPony", "manBun", "manBun", "locsBun", "locsBun", "own"];
   const ok = pool.filter((h) => allowedOwnHair(body, h) === h && WOMAN_HAIR_INFO[h].textures.includes(tex));
   return ok.length ? ok : ["own"];
 }
