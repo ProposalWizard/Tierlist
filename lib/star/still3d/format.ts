@@ -15,11 +15,15 @@ import type { ToonHead } from "../style3d/toon/bodies";
 
 /** Bump when the pictures are drawn again: every phone then fetches the new ones. */
 export const STILL_VERSION = 2;
-export type StillPose = "home" | "back" | "bust";
-export const STILL_POSES: readonly StillPose[] = ["home", "back", "bust"];
+export type StillPose = "home" | "back" | "bust" | "suit";
+export const STILL_POSES: readonly StillPose[] = ["home", "back", "bust", "suit"];
+/** The heads the men in suits have (the boss, the chairman, your agent: storyPeople.ts). In a suit's picture the shirt is his coat, the trim his shirt, the shorts his trousers and the socks his tie. */
+export const SUIT_HEADS: readonly ToonHead[] = ["h6", "h22", "h21", "h17"];
+/** Head to waist: the cards' framing. */
+export const waistUp = (p: StillPose) => p === "bust" || p === "suit";
 /** Each pose's picture, in dots. Home: head to boots, by Home's own camera. Back: hair to shins, the main menu's man in its own frame
- *  (menu/career/box.ts: the bottom nine tenths of the tall picture). Bust: head to waist. */
-export const STILL_FRAME: Record<StillPose, { w: number; h: number }> = { home: { w: 520, h: 900 }, back: { w: 720, h: 1152 }, bust: { w: 480, h: 480 } };
+ *  (menu/career/box.ts: the bottom nine tenths of the tall picture). Bust: head to waist. Suit: the same, dressed for the office. */
+export const STILL_FRAME: Record<StillPose, { w: number; h: number }> = { home: { w: 520, h: 900 }, back: { w: 720, h: 1152 }, bust: { w: 480, h: 480 }, suit: { w: 480, h: 480 } };
 /** The parts he is made of. The number in the picture is index × 20 + 10, so a browser that blurs a dot by one still reads it. */
 export const PARTS = ["none", "skin", "hair", "shirt", "trim", "shorts", "socks", "boot", "sole", "flash", "studs"] as const;
 export type Part = (typeof PARTS)[number];

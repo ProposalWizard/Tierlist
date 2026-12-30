@@ -15,6 +15,7 @@
  * CanvasMatch (app/star-dev/page.tsx). Who plays: lib/star/farewell.ts.
  * New UI only.
  */
+import { FarewellStill, type Walker } from "./StageStill";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState, MatchStats } from "@/lib/star/types";
 import type { FarewellSides } from "@/lib/star/farewell";
@@ -33,7 +34,6 @@ import type { SigningYou } from "@/lib/star/signing3dScene";
 import type { GuardSceneHandle } from "@/lib/star/farewell3d";
 import type { OvationSceneHandle } from "@/lib/star/ovation3d";
 import { ovationPlan, greetingCaption, type OvationPlan, type OvationPerson, type OvationStop } from "@/lib/star/ovation";
-import { GUARD } from "@/lib/star/guardOfHonour";
 import { playCrowdSwell } from "@/lib/star/matchSound";
 import ClubBadge from "./ClubBadge";
 import DrawnHeadChip from "./DrawnHeadChip";
@@ -418,43 +418,16 @@ function Guard3D({ career, sides, kit, onDone, onFail }: { career: CareerState; 
   );
 }
 
-/** The drawn walk-out: two lines of faces clapping, you coming down the middle. No canvas. */
+/** One of the two teams, for the ready-made picture (StageStill.tsx). */
+const walker = (c: Chip, club: string, kit: Kit): Walker => ({ id: c.id, name: c.name, club, kit, isYou: c.you });
+/** The walk-out without 3D: both teams in two lines, you coming down the middle. */
 function GuardDrawn({ career, sides, kit, onDone }: { career: CareerState; sides: FarewellSides; kit: Kit; onDone: () => void }) {
-  const ours = oursChips(career, sides).filter(c => !c.you).slice(0, 6);
-  const rivals = rivalChips(sides).slice(0, 6);
-  const me: Chip = { id: YOU_ID, name: career.player.lastName, face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true, skin: skinToneHex(career.player.skinTone) };
   useEffect(() => {
     const t = window.setTimeout(onDone, 6500);
     return () => window.clearTimeout(t);
   }, [onDone]);
-  const line = (chips: Chip[], k: Kit, side: "l" | "r") => (
-    <div className="flex flex-col justify-center gap-3">
-      {chips.map((c, i) => (
-        <div key={c.id} className={`flex items-center gap-1 ${side === "r" ? "flex-row-reverse" : ""}`}>
-          <div className="w-[52px]"><FaceChip chip={c} kit={k} size={40} /></div>
-          <span className="kib-clap text-[20px] leading-none" style={{ animationDelay: `${(i * 0.13) % 0.5}s` }} aria-hidden>👏</span>
-        </div>
-      ))}
-    </div>
-  );
-  return (
-    <div className="absolute inset-0" style={{ background: "radial-gradient(70% 50% at 50% 30%, rgba(255,250,230,.16), transparent 70%), linear-gradient(180deg, #0a1426 0%, #12391f 55%, #1d5c2f 100%)" }} data-guard-drawn>
-      <style>{`
-        @keyframes kibClap { 0%, 100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.3) rotate(8deg); } }
-        @keyframes kibWalkOut { from { transform: translate(-50%, -30vh) scale(.7); opacity: .2; } 15% { opacity: 1; } to { transform: translate(-50%, 18vh) scale(1.15); opacity: 1; } }
-        .kib-clap { display: inline-block; animation: kibClap .45s ease-in-out infinite; }
-        .kib-walkout { animation: kibWalkOut ${Math.round((GUARD.walkTo - GUARD.walkFrom) * 700)}ms ease-in-out .3s both; }
-        @media (prefers-reduced-motion: reduce) { .kib-clap, .kib-walkout { animation: none; } }
-      `}</style>
-      <div className="absolute inset-x-0 top-[120px] bottom-[90px] flex justify-between px-3">
-        {line(rivals, RIVALS_KITS.home, "l")}
-        {line(ours, kit, "r")}
-      </div>
-      <div className="kib-walkout absolute left-1/2 top-1/2 w-[64px]">
-        <FaceChip chip={me} kit={kit} size={56} />
-      </div>
-    </div>
-  );
+  const club = career.player.club;
+  return <FarewellStill career={career} left={rivalChips(sides).map((c) => walker(c, "", RIVALS_KITS.home))} right={oursChips(career, sides).filter((c) => !c.you).map((c) => walker(c, club, kit))} you={{ id: YOU_ID, name: career.player.lastName, club, kit, isYou: true }} />;
 }
 
 // ── The standing ovation (Mikey, 8 Oct 2026) ────────────────────────────────
@@ -578,7 +551,7 @@ function Ovation3D({ career, kit, plan, onStop, onDone, onFail }: {
   );
 }
 
-/** The drawn ovation: you in the middle, each well-wisher in turn, the stands clapping. No canvas. */
+/** The ovation without 3D: you on the pitch, each well-wisher beside you in turn. */
 function OvationDrawn({ career, sides, kit, plan, onStop, onDone }: {
   career: CareerState; sides: FarewellSides; kit: Kit; plan: OvationPlan; onStop: (s: OvationStop | null) => void; onDone: () => void;
 }) {
@@ -592,30 +565,7 @@ function OvationDrawn({ career, sides, kit, plan, onStop, onDone }: {
     timers.push(window.setTimeout(() => cb.current.onDone(), 900 + stops.length * 1500 + 1300));
     return () => timers.forEach(t => window.clearTimeout(t));
   }, [stops]);
-  const me: Chip = { id: YOU_ID, name: career.player.lastName, face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true, skin: skinToneHex(career.player.skinTone) };
-  const s = i >= 0 ? stops[i] : null;
-  const other: Chip | null = s ? {
-    id: s.who.id, name: s.who.name,
-    face: s.who.team === "rivals" ? sides.rivals.who.find(r => r.id === s.who.id)?.face : sides.ours.players.find(p => p.id === s.who.id)?.imageUrl,
-  } : null;
-  const icon = s ? (s.kind === "hug" ? "🫂" : s.kind === "dap" ? "🤜🤛" : "🤝") : "👏";
-  return (
-    <div className="absolute inset-0" style={{ background: "radial-gradient(70% 50% at 50% 30%, rgba(255,250,230,.16), transparent 70%), linear-gradient(180deg, #0a1426 0%, #12391f 55%, #1d5c2f 100%)" }} data-ovation-drawn>
-      <style>{`
-        @keyframes kibCrowd { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-        .kib-crowd span { display: inline-block; animation: kibCrowd .4s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .kib-crowd span { animation: none; } }
-      `}</style>
-      <div className="kib-crowd absolute inset-x-0 top-[118px] text-center text-[18px] leading-tight" aria-hidden>
-        {Array.from({ length: 3 }).map((_, r) => (
-          <div key={r}>{Array.from({ length: 9 }).map((__, c) => <span key={c} style={{ animationDelay: `${((r * 9 + c) * 0.07) % 0.4}s` }}>👏</span>)}</div>
-        ))}
-      </div>
-      <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-4">
-        <div className="w-[72px]"><FaceChip chip={me} kit={kit} size={64} /></div>
-        <div className="text-[34px]" aria-hidden>{icon}</div>
-        <div className="w-[72px]">{other && <FaceChip key={other.id} chip={other} kit={s?.who.team === "rivals" ? RIVALS_KITS.home : kit} size={64} />}</div>
-      </div>
-    </div>
-  );
+  const s = i >= 0 ? stops[i] : null, club = career.player.club;
+  const guest = s ? walker({ id: s.who.id, name: s.who.name } as Chip, club, s.who.team === "rivals" ? RIVALS_KITS.home : kit) : null;
+  return <FarewellStill career={career} left={[]} right={[]} you={{ id: YOU_ID, name: career.player.lastName, club, kit, isYou: true }} guest={guest} />;
 }

@@ -20,8 +20,8 @@ export function useStoryPerson(p?: { id: string; look: HeadshotLook } | null): s
   useEffect(() => {
     if (!p || !key || headshotFromMemory(key)) return;
     let dead = false;
-    // no 3D here: the ready-made picture of him (a man in a suit has none: the card's small picture)
-    if (lightMode()) { const ask = stillOfLook(p.look, "talk"); void (ask ? stillUrl(ask) : Promise.resolve(null)).then((url) => { if (!dead) setGot({ key, url }); }); return () => { dead = true; }; }
+    // no 3D here: the ready-made picture of him 
+    if (lightMode()) { const ask = stillOfLook(p.look, "talk"); void stillUrl(ask).then((url) => { if (!dead) setGot({ key, url }); }); return () => { dead = true; }; }
     void import("@/lib/star/headshot3d/maker")
       .then(({ makeHeadshot }) => makeHeadshot(p.id, p.look, "talk"))
       .catch(() => null)

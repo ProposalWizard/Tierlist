@@ -9,7 +9,7 @@ import { apartFromSkin, HAIR_GAP } from "../style3d/toon/apartFromSkin";
 import type { ToonHead } from "../style3d/toon/bodies";
 import { kitPatternFor } from "../style3d/toon/kitPattern";
 import type { BootLook } from "../wearables";
-import { LIGHT_TOP, NUM_AREA, NUM_SMALL, numFile, OWN_TOP, PARTS, partOf, patternFile, SHARES, STILL_FRAME, STILL_VERSION, stillFile, type StillPose } from "./format";
+import { LIGHT_TOP, NUM_AREA, NUM_SMALL, numFile, OWN_TOP, PARTS, partOf, patternFile, SHARES, STILL_FRAME, STILL_VERSION, stillFile, waistUp, type StillPose } from "./format";
 import { aces, linearOf, skinGain, toScreen } from "./tone";
 
 /** Everything that changes his picture. */
@@ -73,7 +73,7 @@ const lum = (c: readonly number[]) => (c[0] + c[1] + c[2]) / 3;
 /** Him, in this pose, in these colours: a canvas of the pose's own size. Null when his pictures cannot be fetched. */
 export async function paintStill(head: ToonHead, pose: StillPose, look: StillWear): Promise<HTMLCanvasElement | null> {
   if (typeof document === "undefined") return null;
-  const pat = kitPatternFor(look.shirt, look.trim), wantNum = pose !== "bust" && (look.number != null);
+  const pat = pose === "suit" ? null : kitPatternFor(look.shirt, look.trim), wantNum = !waistUp(pose) && (look.number != null);
   const rgb = (c: readonly number[]) => ({ r: c[0], g: c[1], b: c[2] }), near = apartFromSkin(rgb(linearOf(allowedHair(head, look.hair, 0).hair ?? look.hair)), rgb(linearOf(look.skin)), HAIR_GAP);
   const hair: [number, number, number] = [near.r, near.g, near.b], kind = lum(hair) > 0.07 ? "fair" : "dark";
   const [L, C, P, K, N] = await Promise.all([...(["l", "c", "p"] as const).map((f) => dots(stillFile(head, pose, f, kind, look.shaven))), pat ? dots(patternFile(head, pose, pat.kind)) : null, wantNum ? dots(numFile(head, pose)) : null]);

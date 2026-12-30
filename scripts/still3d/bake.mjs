@@ -8,6 +8,8 @@
  *   node scripts/still3d/bake.mjs --missing          only the ones not there yet
  *   node scripts/still3d/bake.mjs --keep             all again, but the patterns and the number's place as they are
  *   node scripts/still3d/bake.mjs --ball             the ball at his feet
+ *   node scripts/still3d/bake.mjs --office           the signing office with nobody in it
+ *   node scripts/still3d/bake.mjs --gala=ball|awards  the Golden Ball's stage, the awards room: empty
  *   node scripts/still3d/bake.mjs --prizes           the Star Pass prizes that are live 3D
  */
 import { createRequire } from "node:module";
@@ -53,7 +55,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 
-const poses = (flag("pose") ?? "home,back,bust").split(",");
+const poses = (flag("pose") ?? "home,back,bust,suit").split(",");
 const WEARS = JSON.parse(flag("wear") ?? "null") ?? { skin: "#6b3d1f", hair: "#17110d", shirt: "#d2122e", trim: "#ffffff", shorts: "#111111", socks: "#d2122e", number: 11, name: "Mendes" };
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let failed = 0;
@@ -71,13 +73,25 @@ else: im.save(sys.argv[2],"WEBP",quality=int(sys.argv[4]),method=6,exact=True,al
   return fs.statSync(file).size;
 }
 try {
-  const page = await browser.newPage({ viewport: { width: 400, height: 420 }, deviceScaleFactor: args.includes("--prizes") ? 2 : 1 });
+  const page = await browser.newPage({ viewport: { width: 400, height: 420 }, deviceScaleFactor: args.includes("--prizes") || args.includes("--office") || flag("gala") ? 2 : 1 });
   page.on("pageerror", (e) => { failed++; console.log("page error:", e.message.slice(0, 300)); });
   page.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 300)); });
   page.setDefaultTimeout(600000);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => !!window.__heads, null, { timeout: 60000 });
-  if (args.includes("--prizes")) {
+  const gala = flag("gala"); // ball | awards, "--gala=ball:12.5" for another moment
+  if (gala) {
+    const [which, t] = gala.split(":");
+    await page.setViewportSize({ width: 480, height: 1000 });
+    console.log(await page.evaluate(([a, b]) => window.__gala(a, b), [which, t === undefined ? -1 : +t]));
+    const f = path.join(js, "gala.png"); await page.locator("#office").screenshot({ path: f, timeout: 90000 });
+    console.log(which, (pack(fs.readFileSync(f), path.join(OUT, `gala-${which}.webp`), "light") / 1024).toFixed(0), "KB");
+  } else if (args.includes("--office")) {
+    await page.setViewportSize({ width: 480, height: 1000 });
+    console.log(await page.evaluate(() => window.__office()));
+    const f = path.join(js, "office.png"); await page.locator("#office").screenshot({ path: f, timeout: 60000 });
+    console.log("office", (pack(fs.readFileSync(f), path.join(OUT, "office.webp"), "light") / 1024).toFixed(0), "KB");
+  } else if (args.includes("--prizes")) {
     for (let i = 0; ; i++) {
       const name = await page.evaluate((n) => window.__prize(n), i);
       if (!name) break;
@@ -91,18 +105,19 @@ try {
     for (const h of ["h11", "h1", "h16"]) console.log(h, JSON.stringify(await page.evaluate((x) => window.__stillBones(x), h)));
   } else for (const h of (await page.evaluate(() => window.__heads))) for (const pose of poses) {
     if (only.length && !only.includes(h)) continue;
+    if (pose === "suit" && !(await page.evaluate(() => window.__suits)).includes(h)) continue; // (the boss, the chairman, your agent)
     const t0 = Date.now();
     if (flag("check")) {
       fs.mkdirSync(flag("check"), { recursive: true });
       for (const kind of ["True", "Painted"]) { const u = await page.evaluate(([k, a, b, c]) => window[`__still${k}`](a, b, c), [kind, h, pose, WEARS]); if (u) fs.writeFileSync(path.join(flag("check"), `${h}-${pose}-${kind.toLowerCase()}.png`), bytes(u)); }
     } else {
-      if (h === "h21" && pose !== "bust") continue; // (older men: never your player)
+      if (h === "h21" && pose !== "bust" && pose !== "suit") continue; // (older men: never your player)
       for (const hair of ["dark", "fair"]) for (const shaven of [false, true]) {
         if (shaven && (pose === "back" || !(await page.evaluate(() => window.__bearded)).includes(h))) continue;
-        if (hair === "fair" && (h === "h21" || (await page.evaluate(() => window.__darkOnly)).includes(h))) continue;
+        if (hair === "fair" && ((h === "h21" && pose !== "suit") || (await page.evaluate(() => window.__darkOnly)).includes(h))) continue;
         const mid = (hair === "fair" ? "fair-" : "") + (shaven ? "shaven-" : ""), there = (k) => fs.existsSync(path.join(OUT, `${h}-${pose}-${k}.webp`));
         if (args.includes("--missing") && there(`${mid}l`)) continue;
-        const got = await page.evaluate(([a, b, c, d, e]) => window.__still(a, b, c, d, e), [h, pose, hair, shaven, hair === "dark" && !shaven && !(args.includes("--keep") && there("stripes"))]);
+        const got = await page.evaluate(([a, b, c, d, e]) => window.__still(a, b, c, d, e), [h, pose, hair, shaven, pose !== "suit" && hair === "dark" && !shaven && !(args.includes("--keep") && there("stripes"))]);
         const sizes = Object.entries(got).map(([k, u]) => `${k} ${(pack(bytes(u), path.join(OUT, `${h}-${pose}-${k.length === 1 && k !== "n" ? mid : ""}${k}.webp`), k === "l" ? "light" : k === "c" ? "clear" : "lossless") / 1024).toFixed(0)}`);
         console.log(`${h} ${pose} ${mid || "dark"}: ${sizes.join(", ")} KB`);
       }

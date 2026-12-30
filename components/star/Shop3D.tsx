@@ -323,8 +323,8 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
       )}
 
       {status === "loading" && <div style={{ position: "absolute", inset: 0, background: "#120e0b" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />}
-      {status === "error" && <StillPlace id="shop" career={career} picture="shop" title="Shop" onBack={onBack} backLabel={backLabel} embedded
-        doors={onGoToItem ? [{ id: "boots", label: "Boots", go: () => onGoToItem("boots", "", 1) }, { id: "cans", label: "Energy cans", go: () => onGoToItem("cans", "", 1) }, { id: "clothes", label: "Clothes", go: () => onGoToItem("counter", "", 1) }, { id: "cars", label: "Cars", go: () => onGoToItem("car", "", 1) }] : []}
+      {status === "error" && <StillPlace id="shop" career={career} picture="shop" title="Shop" onBack={onBack} backLabel={backLabel} embedded="inside"
+        doors={onGoToItem ? [{ id: "boots", label: "Boots", go: () => onGoToItem("boots", "", 1) }, { id: "cans", label: "Energy cans", go: () => onGoToItem("cans", "", 1) }, { id: "clothes", label: "Clothes", go: () => onGoToItem("counter", "suit", 1) }, { id: "cars", label: "Cars", go: () => onGoToItem("car", "", 1) }, ...(onDoor ? [{ id: "out", label: "Leave the shop", go: onDoor }] : [])] : []}
         onReload={() => { healReset(heal.current);  setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} />}
 
       {/* the loading screen: a still of the shop (components/star/loading) */}

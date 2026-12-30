@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { chestBonesOf, headBonesOf, thinIsUp, thinReady, thinTriangles } from "../three3d/thinBody";
+import { chestBonesOf, faceOf, headBonesOf, thinIsUp, thinReady, thinTriangles } from "../three3d/thinBody";
 
 /**
  * FAR PEOPLE COST LESS (the compound, 28 Nov 2026: a body is ~15-21k triangles; seven of them on screen
@@ -63,26 +63,61 @@ export function farBodiesOff(): boolean {
 /** full: how much of the index is the whole body; far: how much is the lighter one, starting at `at`. */
 interface Ranges { full: number; far: number; at: number }
 /** How far the lighter body may stray from his own, in metres: his clothes and limbs, his head. */
-export interface FarFit { off: number; head: number; /** His collar and chest (left out: as the rest of him). */ chest?: number }
-/** By quality: what a man may lose at the distances the street and the compound use (9, 11 and 22 m). */
-export const FAR_FIT: Record<"low" | "medium" | "high", FarFit> = { low: { off: 0.012, head: 0.005, chest: 0.005 }, medium: { off: 0.01, head: 0.004, chest: 0.003 }, high: { off: 0.006, head: 0.003, chest: 0.002 } };
+export interface FarFit { off: number; head: number; /** His collar and chest (left out: as the rest of him). */ chest?: number;
+  /** The most triangles one person may have (all he wears together): his clothes and hair are made simpler, step by step, until he has no more. His face is not. */ max?: number }
+/**
+ * Everybody some way off who is not in a match: the street, the compound, the karts and every seated crowd. No more than
+ * 3,300 triangles a person, all he wears together (the torn copies they had until 30 Dec 2026 were 2,000 to 3,350: "nothing
+ * heavier than now"). At 2,600 a tie, a scarf and the wrists came apart.
+ */
+export const FAR_FIT: FarFit = { off: 0.012, head: 0.005, chest: 0.003, max: 3300 };
 /** The match: a man under SMALL_MEN.coarseUnderPx dots tall (fewer triangles than the 2.6 cm cubes it had, 30 Dec 2026). */
 export const MATCH_FIT: FarFit = { off: 0.006, head: 0.004 };
 const prepared = new WeakMap<any, Map<string, Ranges | null>>();
 /** A geometry as it came: how long its index was before any lighter list was put on the end. */
 const asLoaded = new WeakMap<any, number>();
 
+const fitKey = (f: FarFit) => `${f.off}|${f.head}|${f.chest}|${f.max}`;
+/** His own units to a metre: a body is `tall` metres high, whatever numbers the packed file holds; what hangs on him goes by its bind. */
+function metre(m: any, tall: number): number {
+  const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  const b = g.boundingBox, h = Math.max(b.max.y - b.min.y, b.max.x - b.min.x, b.max.z - b.min.z) || 1, bind = m.isSkinnedMesh ? m.bindMatrix.getMaxScaleOnAxis() || 1 : 1;
+  return h * bind > 0.2 && h * bind < 3 ? 1 / bind : h / tall;
+}
+/** How much looser each step is than the fit asked for: his clothes and limbs, his collar and chest, his hair. His face stays. */
+const STEPS: [number, number, number][] = [[1, 1, 2], [1.35, 1, 2.1], [1.7, 1, 2.2], [2.1, 1.15, 2.4], [2.5, 1.35, 2.5], [2.8, 1.6, 2.6], [3.2, 2, 2.8], [3.6, 2.8, 2.8]];
+/** His forearms and hands, sleeve and cuff with them, never go past this. */
+const HAND = 0.009;
+/** The top of his trousers, a hand's breadth up inside whatever he wears over them: nobody sees it, so it is left out. */
+function underTop(g: any): ((i: number) => boolean) | undefined {
+  const R = g.attributes.aRest, G = g.attributes.aGarment; if (!R || !G) return undefined;
+  const lo: number[] = [], hi: number[] = []; for (let i = 0; i < R.count; i++) { const k = Math.round(G.getX(i)), y = R.getY(i); lo[k] = Math.min(lo[k] ?? 9, y); hi[k] = Math.max(hi[k] ?? -9, y); }
+  // (his trousers reach from the ankle to the waist and no higher; a top ends above the thigh and reaches the shoulders)
+  const legs = lo.findIndex((y, k) => y < 0.3 && hi[k] > 0.7 && hi[k] < 1.2), tops = lo.filter((y, k) => y > 0.6 && y < 1.1 && hi[k] > 1.25);
+  if (legs < 0 || !tops.length) return undefined; const hem = Math.min(...tops);
+  return (i) => Math.round(G.getX(i)) === legs && R.getY(i) > hem + 0.09;
+}
+/** Everything one person wears, brought under `fit.max` triangles together. The lists are shared by whoever has the same clothes. */
+function leanPerson(T: any, ms: any[], fit: FarFit, tall: number): void {
+  const todo = ms.map((m) => { const g = m.geometry, st = prepared.get(g)?.get(fitKey(fit)), full = asLoaded.get(g) ?? (g.index ? g.index.count : g.attributes.position.count); return { m, full, had: st, n: st ? st.far : full, list: undefined as number[] | undefined }; });
+  for (const [a, b, c] of STEPS) {
+    for (const t of todo) {
+      if (t.had !== undefined || t.m.geometry.attributes.position.count < 300) continue;
+      const u = metre(t.m, tall), less = thinTriangles(t.m.geometry, { off: fit.off * a, head: fit.head, chest: (fit.chest ?? fit.off) * b, hair: fit.head * c, isFace: faceOf(t.m, u), hand: HAND, handBones: headBonesOf(t.m, /forearm$/i), edges: true, hidden: t.list ? undefined : underTop(t.m.geometry), of: t.list, perMetre: u, headBones: headBonesOf(t.m), chestBones: chestBonesOf(t.m) }, 0, t.full);
+      if (less) { t.list = less; t.n = less.length; }
+    }
+    if (todo.reduce((n, t) => n + t.n, 0) <= fit.max! * 3) break;
+  }
+  for (const t of todo) if (t.had === undefined) prepare(T, t.m, fit, tall, t.list ?? null);
+}
+
 /** Give a geometry its lighter list (once per geometry and fit, shared by every clone). */
-function prepare(T: any, m: any, fit: FarFit, tall: number): Ranges | null {
+function prepare(T: any, m: any, fit: FarFit, tall: number, ready?: number[] | null): Ranges | null {
   const g = m.geometry, P = g.attributes.position; if (!thinIsUp() || !P || P.count < 300) return null;
-  const store = prepared.get(g) ?? new Map<string, Ranges | null>(), key = `${fit.off}|${fit.head}|${fit.chest}`; prepared.set(g, store);
+  const store = prepared.get(g) ?? new Map<string, Ranges | null>(), key = fitKey(fit); prepared.set(g, store);
   if (store.has(key)) return store.get(key)!;
   const full = asLoaded.get(g) ?? (g.index ? g.index.count : P.count); asLoaded.set(g, full);
-  if (!g.boundingBox) g.computeBoundingBox();
-  // (his own units: a body is `tall` metres high, whatever numbers the packed file holds; what hangs on him goes by its bind)
-  const b = g.boundingBox, h = Math.max(b.max.y - b.min.y, b.max.x - b.min.x, b.max.z - b.min.z) || 1, bind = m.isSkinnedMesh ? m.bindMatrix.getMaxScaleOnAxis() || 1 : 1;
-  const perMetre = h * bind > 0.2 && h * bind < 3 ? 1 / bind : h / tall;
-  const less = thinTriangles(g, { ...fit, perMetre, headBones: headBonesOf(m), chestBones: chestBonesOf(m) }, 0, full);
+  const less = ready ?? thinTriangles(g, { ...fit, perMetre: metre(m, tall), headBones: headBonesOf(m), chestBones: chestBonesOf(m) }, 0, full);
   let r: Ranges | null = null;
   if (less && less.length < full * 0.8) {
     const had = g.index ? (g.index.array as ArrayLike<number>) : null, at = had ? had.length : full, all = new Uint32Array(at + less.length);
@@ -134,6 +169,7 @@ export function farBodies(T: any, roots: { root: any; where: () => [number, numb
   const people = roots.map((r) => ({ ...r, isFar: false, meshes: [] as { m: any; r: Ranges }[] }));
   let full = 0, farT = 0, meshes = 0;
   const hook = () => { for (const p of people) {
+    if (o.fit.max) { const ms: any[] = []; p.root.traverse((m: any) => { if (m.isMesh && m.geometry?.attributes?.position && m.visible && !ms.some((x) => x.geometry === m.geometry)) ms.push(m); }); leanPerson(T, ms, o.fit, 1.8); }
     p.root.traverse((m: any) => {
       if (!m.isMesh || !m.geometry?.attributes?.position) return;
       const r = prepare(T, m, o.fit, 1.8);
