@@ -53,6 +53,7 @@ import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
 import { wearMould, facePull } from "./style3d/toon/mould";
+import { collarBack, collarLine } from "./style3d/toon/clothes/outfits";
 import { moveHair } from "./style3d/toon/hairMove";
 import { brownEyes, allowedCut, allowedHair, allowedHead, wholeLook, type WholeLook } from "./people/allowedLooks";
 import { yourSquadIds } from "./people/known";
@@ -755,6 +756,7 @@ export function makePerson3d(
     const mask = mat.aoMap as THREE.Texture;
     mat.aoMap = null;
     Object.assign(u, toonUniforms(T, mask, meta.kit, meta.joints.neck?.[1] ?? 1.5));
+    u.uNeckY.value.set(collarLine(String(meta.file ?? "")) ?? 0, collarBack(String(meta.file ?? "")));
     // the lettering placed from this head's own shoulders and collar (the old body's spot sat at the waist)
     const tk = meta.kit as PersonMeta["kit"] & { collarY?: number };
     const lay = toonShirtLayout({ shoulderY: meta.joints.LeftArm?.[1] ?? 1.4, collarY: tk.collarY ?? (meta.joints.neck?.[1] ?? 1.5) - 0.03 });
