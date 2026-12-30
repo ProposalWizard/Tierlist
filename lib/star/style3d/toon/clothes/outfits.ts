@@ -112,6 +112,9 @@ const ownBody = (meta: PersonMeta) => isWoman(meta) || !!(meta as PersonMeta & {
  *  came out in teeth: w2 and the kids, 3 Dec 2026). The men's are unchanged. */
 const underTop = (meta: PersonMeta, LM: LMs) => (ownBody(meta) ? LM.waist - 0.025 : undefined);
 const womanTop = (meta: PersonMeta, off: number) => (isWoman(meta) ? Math.min(off, 0.011) : off);
+/** A suit coat's hem: 13 cm under the hip joint; on her, just above where her legs part (8 to 10 cm under it). Lower, it was cut out of two
+ *  legs, not one skirt, and hung torn behind (30 Dec 2026). Her coat's V is wider too: her front has no points down the breastbone to cut at. */
+export const coatHem = (meta: PersonMeta, hipsY: number) => hipsY - (!isWoman(meta) ? 0.13 : meta.joints.LeftUpLeg[0] > 0.08 ? 0.04 : 0.07);   // (the fuller body parts higher, behind)
 const womanLegs = (meta: PersonMeta, k: [number, number]): [number, number] => (isWoman(meta) ? [Math.min(k[0], 1.02), Math.min(k[1], 1.1)] : k);
 
 const C = (T: { r: number; g: number; b: number } | undefined, fb: [number, number, number]) => ({ r: T?.r ?? fb[0], g: T?.g ?? fb[1], b: T?.b ?? fb[2] });
@@ -286,7 +289,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       return [
         { ...longTop("shirt", LM, neckRing, { sleeve: false, off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", tuck: true, h: 0.026, out: 0.004, fold: 0.012 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
           relax: [0, 8], armSmooth: 40, ...(variant === "suit-open" ? {} : { tie: { top: LM.collarY - 0.022, bottom: LM.collarY - 0.274 - 0.03, w: 0.022, under: LM.collarY - 0.274 } }) },
-        { ...longTop("coat", LM, neckRing, { sleeve: false, off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, 0.11], hem: LM.hips[1] - 0.13, collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - 0.06, hold: true } } }), armSmooth: 40 },
+        { ...longTop("coat", LM, neckRing, { sleeve: false, off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, isWoman(meta) ? 0.155 : 0.11], hem: coatHem(meta, LM.hips[1]), collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - (isWoman(meta) ? 0.035 : 0.06), hold: true } } }), armSmooth: 40 },
         trousers(LM, [1.05, 1.35], true, 1.03), shoes(LM),
       ];
     },
