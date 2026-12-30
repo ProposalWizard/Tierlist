@@ -115,6 +115,9 @@ vec3 tnHairLight(vec3 o, vec3 lit, float sky, float sun) {
   vec3 k = max(tnHairCol, vec3(1e-3)); float e = dot(lit, vec3(0.3333)) / dot(k, vec3(0.3333)), dark = 1.0 - smoothstep(0.02, 0.12, dot(k, vec3(0.3333)));
   float up = mix(e, sky + 0.6 * sun, 0.84 * (1.0 - dark)) / max(e, 1e-4);
   o *= mix(1.0, clamp(up, 1.0, 4.5), tnHair);
+#ifdef TOON_OWN_HAIR
+  o += tnHair * dark * (0.6 * e + 0.4 * (sky + 0.5 * sun)) * 0.017 * clamp(tnHairPaint * 1.5 - 0.35, 0.1, 2.4) * vec3(1.0, 0.86, 0.76);   // (never pure black)
+#endif
   return o + tnHair * dark * e * 0.011 * clamp(tnHairPaint * 1.6 - 0.5, 0.15, 1.8) * mix(vec3(1.0, 0.92, 0.86), k / max(max(k.r, k.g), k.b), 0.35);
 }
 // THE SKIN'S PAINT (TOON_SKIN_PAINT, Harry 23 Oct 2026: "fix this skin colour issue"): the picked tone,
@@ -157,6 +160,10 @@ vec3 tnSkinPreTone(vec3 c) {
 }
 #endif
 vec3 toonStep(float d) {
+#ifdef TOON_OWN_HAIR
+  // hair sculpted into a woman's head: one soft slope from light to shade, broken up along the strands painted on it (no hard band)
+  if (tnHair > 0.5) return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(-0.25, 1.05, d + 0.34 * (tnHairPaint - 1.0)));
+#endif
   if (uShade.x > 0.5) {
     // two soft bands: the shade side stays warm and readable, never a hard dark stripe
     // the face's lift (no dark band across it) on all bare skin with the even paint: the neck, arms and
@@ -431,12 +438,14 @@ ${FI_CANVAS}
   tnGrey = max(tnGrey, hairM * head * ${GREY_K});
   col = mix(col, uFiBrowC * mix(1.0, 1.5, uFiBrN.w * step(0.62, fract(r.x * 910.0))), fiBrD); tnSkin *= 1.0 - 0.8 * fiBrD; tnFace *= 1.0 - 0.6 * fiBrD;
 #endif
+#ifndef TOON_OWN_HAIR   // (hair sculpted into her head has its own strands painted: they are kept)
   if (uShade.z > 0.5) {
     // stylised hair: one flat colour (the sculpted strands smoothed away) and a painted sheen band
     float sheen = smoothstep(0.25, 0.4, vRestN.y) * (1.0 - smoothstep(0.62, 0.78, vRestN.y));
     vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, vRestN.y));
     col = mix(col, min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0)), hairM);
   }
+#endif
   {
     // Fade & beard's mask calls the skin round each eye hair: on a greying man a pale ring round the eyes.
     // Under the brows, round the eyes, the face is skin (the brows sit above this band).
@@ -669,6 +678,9 @@ ${INK_BODY}
   // the head's hair, and how light its paint is here; on a sculpted head its soft edge is toned with the skin (switched
   // half way across, the skin under a beard's edge went through the other tone curve: a red line round it on dark skin)
   tnHair = hairM * head * (1.0 - kit); tnHairCol = col; tnHairPaint = min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, 2.0 - 1.45 * smoothstep(0.35, 0.65, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));   // (over what the file painted as skin there is no strand to shine: it was a flat grey patch at a dark hairline)
+#ifdef TOON_OWN_HAIR
+  tnHairPaint = dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+#endif
   if (uSoftHair > 0.5 && dot(uHairK, vec3(0.3333)) < 0.05) tnTone = max(tnTone, step(0.02, tnHair));
 
   if (uFaceOn > 0.5) {

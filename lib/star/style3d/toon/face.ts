@@ -16,6 +16,7 @@
  * The geometry becomes this person's own copy (the shapes live on it), so
  * only add a face where one is seen up close: cut scenes and Home.
  */
+import { NEW_WOMEN } from "../../people/newWomenFaces";
 import { NEW_HEADS } from "./newHeads";   // (a head sculpted from another one has that one's painted eyes)
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
@@ -73,6 +74,8 @@ const RIGS = new WeakMap<object, ToonFaceRig>();
 export const toonFaceOf = (p: Person3D): ToonFaceRig | null => RIGS.get(p) ?? null;
 
 /** The eye sheet's rows (tools/faces3d/bake.py FILES): head by head. One small picture for everyone, fetched with the first moving face. */
+/** A new woman blinks with the eyes of the head her face was made from. */
+const herEyes = (file: string) => { const f = NEW_WOMEN[file.slice(5)]?.face0; return !f ? file : f[0] === "w" ? `toon-${f}` : f; };
 const EYE_ROWS = ["h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9", "m1", "m2", "m3", "toon-w1", "toon-w2", "toon-w3"];
 let sheet: THREE.Texture | null = null;
 function eyeSheet(T: Three): THREE.Texture {
@@ -110,11 +113,12 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   u.uTfLidC.value = new T.Color(lm.colors.lid).multiplyScalar(/^toon-w/.test(String(p.meta.file ?? "")) ? 0.5 : 1);
   u.uTfLash.value = new T.Color(lm.colors.lash);
 
-  const file = String(p.meta.file ?? ""), row = EYE_ROWS.indexOf(/^toon-[wk]\d/.test(file) ? file : TOON_FACE_FILE_LANDMARKS[file] ? "" : NEW_HEADS[p.toonHead ?? ""]?.base ?? p.toonHead ?? "");
+  const file = String(p.meta.file ?? ""), row = EYE_ROWS.indexOf(/^toon-[wk]\d/.test(file) ? herEyes(file) : TOON_FACE_FILE_LANDMARKS[file] ? "" : NEW_HEADS[p.toonHead ?? ""]?.base ?? p.toonHead ?? "");
   if (row >= 0 && u.uTfEyes && typeof document !== "undefined") {   // (no page, no picture: the head as painted)
     const t = eyeSheet(T), on = () => { u.uTfSheet.value = t; u.uTfEyes.value.set(row, 1 / EYE_ROWS.length); };
     if (t.image) on(); else { const wait = () => (t.image ? on() : ++tries < 100 ? void setTimeout(wait, 50) : undefined); let tries = 0; wait(); }
   }
+  const restLid = NEW_WOMEN[String(p.meta.file ?? "").slice(5)]?.lid ?? 1;   // (a new woman's upper lid meets her iris)
   const state: ToonFaceState = { face: { ...NEUTRAL_FACE }, blink: 0, gaze: [0, 0], talk: 0 };
   const push = () => {
     const f = state.face;
@@ -135,7 +139,7 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
     u.uTfSmile.value = Math.max(-1, Math.min(1, f.smile * 1.2));
     u.uTfMouth.value.w = Math.min(1, Math.max(0, f.gape));
     // the upper lid heavier with a frown or a sad face (lid < 1); a smile lifts the lower lid
-    u.uTfGaze.value.set(state.gaze[0], state.gaze[1], Math.min(1, Math.max(0, (1 + (f.lid - 1) * 0.6) * ((p as Person3D & { lidRest?: number }).lidRest ?? 1))), Math.min(0.6, f.lidLow * 0.5 + f.cheek * 0.2));
+    u.uTfGaze.value.set(state.gaze[0], state.gaze[1], Math.min(1, Math.max(0, (1 + (f.lid - 1) * 0.6) * ((p as Person3D & { lidRest?: number }).lidRest ?? 1) * restLid)), Math.min(0.6, f.lidLow * 0.5 + f.cheek * 0.2));
   };
   push();
   const rig: ToonFaceRig = {
