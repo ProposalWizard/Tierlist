@@ -620,7 +620,6 @@ class Out {
       for (const [a, b] of ring) if (at.has(a) && at.has(b)) { const A = [0, 1, 2].map((k) => this.pos[a * 3 + k] - c[k]), B = [0, 1, 2].map((k) => this.pos[b * 3 + k] - c[k]); for (let k = 0; k < 3; k++) nn[k] += A[(k + 1) % 3] * B[(k + 2) % 3] - A[(k + 2) % 3] * B[(k + 1) % 3]; }
       const nl = Math.hypot(nn[0], nn[1], nn[2]);
       if (nl > 1e-6) at.forEach((v) => { let d = 0; for (let k = 0; k < 3; k++) d += (this.pos[v * 3 + k] - c[k]) * nn[k] / nl; d = Math.max(-0.012, Math.min(0.012, d)); for (let k = 0; k < 3; k++) this.pos[v * 3 + k] -= nn[k] / nl * d; });
-      if (nl > 1e-6) this.roundCuff(ring.filter(([a, b]) => at.has(a) && at.has(b)), c, nn.map((v) => v / nl), side);
       const m = new Map<number, number>(); at.forEach((v) => { for (let q = 0; q < 4; q++) { const w = this.sw[v * 4 + q]; if (w) m.set(this.si[v * 4 + q], (m.get(this.si[v * 4 + q]) ?? 0) + w); } });
       const top = Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 2), t = top.reduce((a, [, w]) => a + w, 0) || 1, P = Array.from(at, (v) => [this.pos[v * 3], this.pos[v * 3 + 1], this.pos[v * 3 + 2]]);
       for (let i = 0; i < this.n0; i++) {
@@ -631,25 +630,6 @@ class Out {
         const best = Array.from(w).sort((a, b) => b[1] - a[1]).slice(0, 4), S = best.reduce((a, [, v]) => a + v, 0) || 1;
         for (let q = 0; q < 4; q++) { this.si[i * 4 + q] = best[q]?.[0] ?? 0; this.sw[i * 4 + q] = (best[q]?.[1] ?? 0) / S; }
       }
-    }
-  }
-  /** A long sleeve's end is round: the arm has a crease at the wrist and the cuff was dented there (a notch in its outline). Cloth near it goes along. */
-  private roundCuff(segs: [number, number][], c: number[], ax: number[], side: number) {
-    const u0 = Math.abs(ax[1]) < 0.9 ? [ax[2], 0, -ax[0]] : [0, -ax[2], ax[1]], ul = Math.hypot(u0[0], u0[1], u0[2]), U = u0.map((v) => v / ul), V = [ax[1] * U[2] - ax[2] * U[1], ax[2] * U[0] - ax[0] * U[2], ax[0] * U[1] - ax[1] * U[0]];
-    const flat = (i: number) => { const d = [0, 1, 2].map((k) => this.pos[i * 3 + k] - c[k]); return [d[0] * U[0] + d[1] * U[1] + d[2] * U[2], d[0] * V[0] + d[1] * V[1] + d[2] * V[2]]; };
-    // the ellipse-like round that fits the ring best: radius = a + b cos t + c sin t + d cos 2t + e sin 2t, least squares along the ring's length
-    const N = 5, M = Array.from({ length: N }, () => new Array<number>(N + 1).fill(0)), f = (t: number) => [1, Math.cos(t), Math.sin(t), Math.cos(2 * t), Math.sin(2 * t)];
-    let mean = 0, len = 0;
-    for (const [a, b] of segs) { const A = flat(a), B = flat(b), l = Math.hypot(A[0] - B[0], A[1] - B[1]); for (let q = 0; q < 4; q++) { const x = A[0] + (B[0] - A[0]) * (q + 0.5) / 4, y = A[1] + (B[1] - A[1]) * (q + 0.5) / 4, r = Math.hypot(x, y), F = f(Math.atan2(y, x)); mean += r * l; len += l; for (let i = 0; i < N; i++) { for (let j = 0; j < N; j++) M[i][j] += F[i] * F[j] * l; M[i][N] += F[i] * r * l; } } }
-    if (!len || mean / len > 0.065) return;   // (a short sleeve's end, or an armhole: left as it is)
-    for (let i = 0; i < N; i++) { let p = i; for (let r = i + 1; r < N; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]]; if (Math.abs(M[i][i]) < 1e-9) return; for (let r = 0; r < N; r++) if (r !== i) { const k = M[r][i] / M[i][i]; for (let j = i; j <= N; j++) M[r][j] -= k * M[i][j]; } }
-    const co = M.map((r, i) => r[N] / r[i]), move: { p: number[]; d: number[] }[] = [];
-    new Set(segs.flat()).forEach((v) => { const [x, y] = flat(v), r = Math.hypot(x, y) || 1e-6, F = f(Math.atan2(y, x)), d = Math.max(-0.006, Math.min(0.016, F.reduce((s, q, i) => s + q * co[i], 0) - r)); move.push({ p: [0, 1, 2].map((k) => this.pos[v * 3 + k]), d: [0, 1, 2].map((k) => (U[k] * x + V[k] * y) / r * d) }); });
-    for (let i = 0; i < this.n0; i++) {
-      if (Math.sign(this.pos[i * 3]) !== side) continue;
-      let near = 9, W = 0; const D = [0, 0, 0];
-      for (const m of move) { const d = Math.hypot(m.p[0] - this.pos[i * 3], m.p[1] - this.pos[i * 3 + 1], m.p[2] - this.pos[i * 3 + 2]); if (d > 0.08) continue; if (d < 1e-6) { near = 0; W = 1; D[0] = m.d[0]; D[1] = m.d[1]; D[2] = m.d[2]; break; } near = Math.min(near, d); const w = 1 / (d * d + 1e-6); W += w; for (let k = 0; k < 3; k++) D[k] += m.d[k] * w; }
-      const k = 1 - ss(0, 0.07, near); if (k > 0 && W) for (let q = 0; q < 3; q++) this.pos[i * 3 + q] += D[q] / W * k;
     }
   }
   smoothNormals() {
