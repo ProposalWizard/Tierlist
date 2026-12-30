@@ -8,7 +8,7 @@ import TakeOnTest from "./TakeOnTest";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 
 /**
- * TAKE HIM ON (28 Dec 2026, RUL-3D-033) is the first tab: the new dribble, one man, in the real match (TakeOnTest.tsx).
+ * RUNNING WITH THE BALL (30 Dec 2026, RUL-3D-033) is the first tab: the new dribble, in the match's own chances (TakeOnTest.tsx).
  * It is only here until Harry has played it. The other two tabs are the older tries, kept to compare.
  *
  * Standalone sandbox for the two first-person dribbling modes — admin-only,

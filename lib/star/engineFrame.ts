@@ -88,6 +88,8 @@ export interface EngineFrameRun {
   rate: number;
   /** The line is not painted on the grass (the new dribble is about the man, not the line). */
   bare?: boolean;
+  /** You are running with the ball in the chance itself (lib/star/carry.ts): a press on the ball aims and kicks, any other steers. */
+  carry?: boolean;
   /** You have come out of it with the ball (nobody took it off you). */
   through?: boolean;
 }

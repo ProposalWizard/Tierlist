@@ -272,16 +272,22 @@ function step(s: FpRunState, dt: number): RunPhase {
  * The beat after it (the match has made up its mind; this is only where everybody goes while it plays): he comes away with the
  * ball, or you run on with it. `ball` is where it was drawn as it was lost.
  */
+/** The ball he has just won off you: how long ago, which way he takes it, where it is and where it was. */
+export type Taken = { t: number; dir: 1 | -1; ball: { x: number; y: number }; from: { x: number; y: number } };
+export const taken = (you: { x: number; y: number }, d: { x: number; y: number }, ball: { x: number; y: number }, stands: 1 | -1 = 1): Taken =>
+  ({ t: 0, dir: Math.abs(d.x - you.x) > 0.15 ? (d.x > you.x ? 1 : -1) : stands, ball: { ...ball }, from: { ...ball } });
+/** He has won it: a step on to it, then round you and away with it. Picture only: the run is over and counted. */
+export function carriesOff(g: Taken, d: { x: number; y: number }, dt: number) {
+  g.t += dt;
+  const v = 4.6 * smooth((g.t - 0.2) / 0.5), a = smooth((g.t - 0.25) / 0.6) * 1.2, ux = g.dir * Math.cos(a), uy = Math.sin(a);
+  d.x += ux * v * dt; d.y += uy * v * dt;
+  const e = smooth(g.t / 0.24), at = { x: d.x + ux * 0.62, y: d.y + (v > 0.3 ? uy * 0.62 : 0.3) };
+  g.ball = { x: g.from.x + (at.x - g.from.x) * e, y: g.from.y + (at.y - g.from.y) * e };
+}
 export function takeOnAfter(s: FpRunState, dt: number, ball: { x: number; y: number }) {
   const k = s.takeOn!, d = s.defenders[0];
   if (s.phase === "lost" && s.lostTo !== null) {
-    const g = (k.gone ??= { t: 0, dir: Math.abs(d.x - s.x) > 0.15 ? (d.x > s.x ? 1 : -1) : k.stands, ball: { ...ball }, from: { ...ball } });
-    g.t += dt;
-    // a step on to it, then round you and away with it
-    const v = 4.6 * smooth((g.t - 0.2) / 0.5), a = smooth((g.t - 0.25) / 0.6) * 1.2, ux = g.dir * Math.cos(a), uy = Math.sin(a);
-    d.x += ux * v * dt; d.y += uy * v * dt;
-    const e = smooth(g.t / 0.24), at = { x: d.x + ux * 0.62, y: d.y + (v > 0.3 ? uy * 0.62 : 0.3) };
-    g.ball = { x: g.from.x + (at.x - g.from.x) * e, y: g.from.y + (at.y - g.from.y) * e };
+    carriesOff((k.gone ??= taken(s, d, ball, k.stands)), d, dt);
   } else if (s.phase === "clear") {
     k.vx *= Math.exp(-2 * dt); k.vy *= Math.exp(-0.7 * dt);
     s.x += k.vx * dt; s.y = Math.max(2, s.y + k.vy * dt); s.fwd = -k.vy; s.stride += Math.hypot(k.vx, k.vy) * dt;
