@@ -104,7 +104,7 @@ S.saveCareer(real, S.slotScope(ACC, 1));
     check(/showPlayArea=\{everyoneIsTeam\(\)\}/.test(read(f)), `${f}: the Play Area link is for the team's own copies`);
   }
   check(/const admin = useIsAdmin\(\);\s*if \(!admin\) return null;/.test(read("components/star/TestCareerCard.tsx")), "its card draws nothing for anyone but an admin");
-  check(/isTester\s*\?[\s\S]{0,140}🛠 Dev/.test(read("components/star/SettingsScreen.tsx")) && /const showDev = isTester && tab === "dev"/.test(read("components/star/SettingsScreen.tsx")), "Settings' Dev tab: testers and admins only");
+  check(/team=\{isTester \? <TeamTools><DevTools/.test(read("components/star/SettingsScreen.tsx")) && /team=\{isTester \? <TeamTools/.test(read("components/star/GlobalSettingsScreen.tsx")), "Settings' developer tools (Team tools): testers and admins only");
   // who counts as the team, in each kind of build (read at build time, so each is loaded fresh)
   const kinds: [string, Record<string, string>, boolean][] = [
     ["the live site", { NODE_ENV: "production" }, false],

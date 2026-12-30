@@ -2348,10 +2348,28 @@
 "clip": "clips/E6.mp4",
 "clipNote": "How to play: one page, four cards, one Got it button",
 "reply": {
-"state": "New page being finished",
-"text": "The new page is made. Two films are missing."
+"state": "New page, have a look",
+"text": "The four steps are Aim, Strike, Your week and The goal. The films have no sound."
 },
-"again": null,
+"again": "2026-12-30T19:00:00.000Z",
+"choices": {
+"ask": "Does the new How to play look right?",
+"list": [
+{
+"name": "The new How to play",
+"line": "Four big steps. Each one is a film of the real game, not an icon.",
+"pics": [
+"choices/E6/h0.jpg",
+"choices/E6/h1.jpg",
+"choices/E6/h2.jpg",
+"choices/E6/h3.jpg"
+],
+"clip": "choices/E6/how.mp4",
+"pc": "choices/E6/hpc.jpg"
+}
+],
+"note": "On a phone you swipe or tap Next. On a computer all four show at once."
+},
 "rounds": [
 {
 "at": "2026-12-30T18:32:57.064Z",
@@ -2361,11 +2379,7 @@
 "did": [
 {
 "ok": 1,
-"t": "New page made: four big steps, each a film of the real game instead of an icon."
-},
-{
-"ok": 0,
-"t": "Two of the four films are still being made, so it is not in the game yet."
+"t": "New page: four big steps, each a film of the real game instead of an icon. See it below."
 }
 ]
 }

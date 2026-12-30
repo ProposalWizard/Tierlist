@@ -1,17 +1,17 @@
 /**
- * YOUR SHIRT ON THE PEG (My careers, the dressing room look): the plain white shirt in the photograph becomes your
+ * YOUR SHIRT ON THE PEG (Settings, Your player): the plain white shirt in the photograph becomes your
  * club's home shirt with your name and number on the back. The main menu's own painter (lib/star/menu/career/paint.ts)
  * does the colour the same way: worked in real light, so the folds and the shadow in the photograph stay.
  *
- * Three rooms that go up with your career (a non-league peg, tiles in the Football League, walnut at the top) and one
- * bare hanger for an empty place: public/star/careers/ (made with Higgsfield, 28 Dec 2026; no real club, brand or badge).
+ * Three rooms that go up with your career (a non-league peg, tiles in the Football League, walnut at the top):
+ * public/star/careers/ (made with Higgsfield, 28 Dec 2026; no real club, brand or badge).
  */
 import { lum, type KitDesign, type Stage } from "../menu/career/look";
 import { LIN, canvas, ctxOf, dye, fit, line, load, out } from "../menu/career/paint";
 
 export type Room = "non" | "lea" | "top";
 export const roomOf = (s: Stage): Room => (s === "lea" ? "lea" : s === "top" || s === "leg" ? "top" : "non");
-export const roomPicture = (r: Room | "new") => `/star/careers/locker-${r}.webp`;
+export const roomPicture = (r: Room) => `/star/careers/locker-${r}.webp`;
 
 /** Where the shirt is in each picture (0 to 1): its collar, the sides of its body, and the shelf's top edge. */
 export const ROOM: Record<Room, { top: number; left: number; right: number; shelf: number; gain: number }> = {
@@ -19,7 +19,6 @@ export const ROOM: Record<Room, { top: number; left: number; right: number; shel
   lea: { top: 0.365, left: 0.332, right: 0.672, shelf: 0.203, gain: 1.08 },
   top: { top: 0.325, left: 0.326, right: 0.676, shelf: 0.168, gain: 1.16 },
 };
-export const EMPTY_SHELF = 0.146;
 
 export async function paintPeg(q: { room: Room; kit: KitDesign | null; name: string; number: number | null; block: string }): Promise<HTMLCanvasElement> {
   const [pic, mask] = await Promise.all([load(roomPicture(q.room)), load(`/star/careers/locker-${q.room}-m.webp`)]);

@@ -41,6 +41,14 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — Settings: picture tiles, and your ground behind account and saves (Harry)
+- **"use picture tiles but for the account and saves screen use 'your ground' version".** And: **"All of D needs to match
+  the new ui decided in C."** Every group of settings is a photograph; anything about your account or your saves has your
+  own player at his ground filling the screen, dark gold cards over it (RUL-UI-022, FACT-UI-068, `lookOf`).
+- (seen) His face must show: on a phone the cards stand on the bottom of the screen, so he has the top. With cards from
+  the top down, all that was left of him was a dark shirt. Where he fills the screen, no card shows him a second time.
+- (inferred) The big picture for the next page is painted under this one before the tap, so nothing flashes.
+
 ### 29 Dec 2026 — the content hub's Plan page is pictures (Harry)
 - **"A mix of A and B — whenever shorts relate to a video have them be like B."**
   Plan opens on big pictures with a YouTube | Shorts | Pictures switch; under a
@@ -52,7 +60,7 @@ Newest first. Each is something that was actually said.
 ### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
 - **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
   anyway)."** Account and saves is the first and biggest thing in Settings: who you are, your careers, sign out.
-- (inferred, waiting for his pick of three looks) The first page fits one phone screen (360x640 too) and never
+- (inferred; he picked the look on 30 Dec, above) The first page fits one phone screen (360x640 too) and never
   scrolls: account, four one-tap switches (sound, music, vibration, full screen), four groups (Match, Graphics, Your
   player, Help). A group opens its own page; Back puts you where you were. One switch, one gold button, one quiet button.
 - (inferred, cards E4 and M36) A test switch or team tool is never on a player's page: they are on Team tools, seen by
