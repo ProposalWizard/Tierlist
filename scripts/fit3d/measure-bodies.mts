@@ -54,6 +54,7 @@ for (const f of files) {
     const fit = measureBody({ pos, si: SI, sw: SW, idx, bones: body.skeleton.bones.map((b) => b.name), joints: meta.joints, face: meta.face, hands: meta.hands });
     // a Style A body by its model name (people3d.ts keeps it as meta.file); the old bodies by folder/file
     const name = String(meta.model ?? "").startsWith("toon-") ? String(meta.model) : `${path.basename(path.dirname(f))}/${key}`;
+    if (fit.wristL.bone === "Hips") { delete table.bodies[name]; console.log(`skip ${name}: a head with no arms (the game measures her whole, when she is built)`); continue; }
     table.bodies[name] = fit;
     console.log(`${name}: head ${fit.head.e.map((x) => x * 2).join("×")} mm, crown y ${fit.head.crown[1]}, chin y ${fit.head.chin[1]}, wrist ring ${Math.min(...fit.wristL.ring)}–${Math.max(...fit.wristL.ring)} mm on ${fit.wristL.bone}`);
   } catch (e) { console.log(`skip ${f}: ${String(e).slice(0, 160)}`); }

@@ -234,7 +234,7 @@ def scalp(h, al, v, r_to=1.0, rough=.004):
 
 def roots_dark(h, al, k=.62):
     """the scalp the strands stand on, in the hair's own shade: as light as the hair itself it was a flat grey plate at the front, where they start. Soft at the hairline"""
-    d = sm(.3, .95, h.smooth(al, .006)) * sm(h.eyeY + .03, h.eyeY + .06, h.pos[..., 1]); h.col = np.where(h.on[..., None], h.col * (1 - k * np.nan_to_num(d))[..., None], h.col)
+    d = sm(.06, .6, h.smooth(al, .005)) * sm(h.eyeY + .03, h.eyeY + .06, h.pos[..., 1]); h.col = np.where(h.on[..., None], h.col * (1 - k * np.nan_to_num(d))[..., None], h.col)
 
 def jaw(h, wide=0., nose=0., cheek=0., chin=0., lips=0., brow=0., noseLen=0., noseUp=0., lipH=1., mouthW=1., smile=0., eyeW=1., eyeH=1., eyeX=0., tilt=0., browY=0., long=0., face=1., crown=0.):
     """HIS OWN FACE (metres, or a scale round 1). The skin and its paint move together with the shape, and the measured spots with them.
@@ -261,7 +261,7 @@ def jaw(h, wide=0., nose=0., cheek=0., chin=0., lips=0., brow=0., noseLen=0., no
 
 def fit(name, low=0., high=.04, grown=True, beard=False, **kw):
     """a look made of one of our own hairstyles sunk in (graft); his face is moulded in the game (style3d/toon/mould.ts), not here"""
-    def f(h): h.ear = .06 if h.base in ('h6', 'm2') else .05; al, v = close(h, low, high, grown, beard); dome(h, np.maximum(v, sm(h.eyeY + .08, h.eyeY + .1, h.P[:, 1])) * sm(h.eyeY + .045, h.eyeY + .072, h.P[:, 1]), .985 if kw.get('only') else 1.); graft(h, al, v, name, **kw)
+    def f(h): h.ear = .06 if h.base in ('h6', 'm2') else .05; al, v = close(h, low, high, grown, beard); dome(h, np.maximum(v, sm(h.eyeY + .08, h.eyeY + .1, h.P[:, 1])) * sm(h.eyeY + .045, h.eyeY + .072, h.P[:, 1]), .985 if kw.get('only') else 1.); graft(h, al, v, name, **kw); roots_dark(h, al)
     return f
 
 def bald(beard):
@@ -313,7 +313,7 @@ def h12(h):
     ok = (v > .6) & (h.P[:, 1] > h.eyeY + .07); roots = np.vstack([w.roots(ok & (h.P[:, 2] > .095), .0225), w.roots(ok & (h.P[:, 2] < .09), .0305)])
     for p in roots:
         x, y, z = p; side = np.sign(x) if abs(x) > .012 else R.choice([-1, 1]); f = sm(.06, .13, z)
-        way = np.array([side * (.12 + .75 * f), .05, -.12 - .25 * f]) + R.normal(size=3) * .10; L = (.090 + .03 * R.random()) * (1 - .1 * f); r = .0098 + .0016 * R.random()
+        way = np.array([side * (.12 + .75 * f), .05 - .10 * sm(.03, .01, abs(x)), -.12 - .25 * f]) + R.normal(size=3) * .10; L = (.090 + .03 * R.random()) * (1 - .1 * f); r = .0098 + .0016 * R.random()
         path = w.fall(p, way, L, r, steps=5, drop=.55 - .2 * f)
         if ((path[1:, 2] > .10) & (path[1:, 1] < h.eyeY + .062) & (np.abs(path[1:, 0]) < .075)).any(): continue   # (none alone on his forehead)
         w.tube(path, r * np.array([.9, 1.1, 1.05, 1., .9, .5]), 5, light=.45 + .3 * R.random(), rib=.07, sway=np.linspace(0, 1, 6) ** 1.5)
@@ -334,7 +334,7 @@ def h15(h):
     rt = np.vstack([w.roots((v > .5) & (h.P[:, 1] > h.eyeY + .05) & (h.P[:, 2] > .08), .024), w.roots((v > .55) & (h.P[:, 1] > h.eyeY + .012) & (h.P[:, 2] < .075), .049)])
     for p in rt:
         f = sm(.04, .13, p[2]); side = np.sign(p[0]) if abs(p[0]) > .012 else R.choice([-1, 1]); top = sm(.05, .13, p[1] - h.eyeY); r = .0165 + .003 * R.random()
-        path = w.comb(p, np.array([side * .16, .05, -1.]) + R.normal(size=3) * .05, .085 + .13 * top + .06 * f + .02 * R.random(), h.eyeY - .125 - .02 * R.random(), lift=.004 + .012 * top + .006 * R.random())
+        path = w.comb(p, np.array([side * .16 * min(1, abs(p[0]) / .035), .05, -1.]) + R.normal(size=3) * .03, .085 + .13 * top + .06 * f + .02 * R.random(), h.eyeY - .125 - .02 * R.random(), lift=.004 + .009 * top + .003 * R.random())
         if ((path[1:, 2] > .085) & (path[1:, 1] < h.eyeY + .04)).any(): continue   # (never over his face)
         n = len(path); w.tube(path, r * np.concatenate([[.5], np.full(n - 4, 1.1), [1., .8, .25]]), 5, flat=.42, light=.35 + .5 * R.random(), sway=sm(h.eyeY + .02, h.eyeY - .13, path[:, 1]))
     w.done(); roots_dark(h, al)
