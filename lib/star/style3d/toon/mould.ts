@@ -54,7 +54,7 @@ export function mouldPoint(p: V, m: FaceMould, lm: ToonFaceLandmarks, ear: numbe
     z += f * (-0.0013 * Math.exp(-((d / 0.006) ** 2)) + (side > 0 ? 0.002 * Math.exp(-(((d - 0.009) / 0.006) ** 2)) : 0));
     // the jowl beside the chin, and the slack from the chin back to the neck
     const jw = old * g(0.045, my - 0.022, mz - 0.055, 0.017, 0.015, 0.035), sl = old * g(0, ch - 0.016, mz - 0.075, 0.03, 0.018, 0.035);
-    x += s * 0.0042 * jw; z += 0.005 * sl;
+    x += s * 0.0042 * jw; z += 0.004 * sl * sm(low + 0.012, low + 0.035, y0);   // (none of it at the collar: it came through the shirt)
     y -= (0.0045 * jw + 0.003 * sl) * Math.max(0, 1 - Math.max(0, m.full ?? 0) / 0.011);   // (a heavy face hangs low already: lower, and it was in his collar)
     // the outer lid and the brow's end hang; the nose's tip drops
     y -= old * (0.0026 * g(0.056, (eyeY + by) / 2 + 0.002, lm.eyeZ, 0.018, 0.01, 0.03) + 0.0014 * g(0, ny, nz, 0.016, 0.012, 0.02));
