@@ -214,8 +214,8 @@
 "verdict": "keep",
 "problem": "Nobody had counted how often managers get sacked, so it could be too often.",
 "now": "Only badly run clubs sack. You see a banner on Home and a message. An old bug that showed a false sacking is fixed.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/N5.jpg",
+"nowNote": "Drawing: manager sackings",
 "fix": "Leave it as it is.",
 "fixPic": null,
 "fixNote": null,
@@ -282,8 +282,8 @@
 "verdict": "later",
 "problem": "Injuries are switched off, so a tired player never gets hurt.",
 "now": "Off since Mikey's call on 4 October. The old system is kept. A new plan still waits for Mikey's yes.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/N7.jpg",
+"nowNote": "Drawing: injuries",
 "fix": "Bring them back last, as you ruled on 28 November, after the other switched off parts.",
 "fixPic": null,
 "fixNote": null,
@@ -337,6 +337,39 @@
 "built": null,
 "clip": null,
 "pack": "p01"
+},
+{
+"id": "N9",
+"title": "First offer after a refresh",
+"verdict": "decide",
+"problem": "A refresh during transfer talks could change what the club said. A bad answer could be undone.",
+"now": "The first offer was fixed, but the answers after it were still random.",
+"nowPic": null,
+"nowNote": null,
+"fix": "The same club gives the same offer and the same answers, however often you come back.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy with the fix?",
+"options": [
+"Yes, keep it",
+"I still see it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": "real/N9.jpg",
+"built": {
+"status": "built",
+"what": "Leave transfer talks, refresh and come back: the club makes the same first offer. Ask for the same money again and you get the same answer. Sponsor and club owner talks work the same way.",
+"differs": "The first offer was already fixed two days ago. The answers were still random, so a bad one could be undone by a refresh.",
+"check": "Summer window, talk to a club, ask, refresh, ask again.",
+"numbers": "Three visits to AFC Wimbledon: £75, ask £100, £82 every time",
+"seen": true
+},
+"clip": null,
+"pack": "p02"
 },
 {
 "id": "O1",
@@ -612,7 +645,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p02"
+"pack": "p03"
 },
 {
 "id": "O10",
@@ -844,8 +877,8 @@
 "verdict": "later",
 "problem": "There is no single place to see matches, breaks, transfer windows and cup rounds together.",
 "now": "Dates show on your next match, the fixtures app and the phone clock.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/O17.jpg",
+"nowNote": "Phone fixtures list: dates and results, not a calendar",
 "fix": "Leave it for now. A calendar can come with stories, when days matter more.",
 "fixPic": null,
 "fixNote": null,
@@ -869,7 +902,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p03"
+"pack": "p04"
 },
 {
 "id": "O18",
@@ -1163,7 +1196,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p04"
+"pack": "p05"
 },
 {
 "id": "O27",
@@ -1171,8 +1204,8 @@
 "verdict": "later",
 "problem": "A very large set of life stories is written, but no player sees it, and judging it all takes time.",
 "now": "All off for players. You can play each story on the story test page.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/O27.jpg",
+"nowNote": "The story test page, not in careers",
 "fix": "Keep them off until you say they are perfect. They are second in your switch on order, after garden levels.",
 "fixPic": null,
 "fixNote": null,
@@ -1205,8 +1238,8 @@
 "verdict": "done",
 "problem": "Same question as O26: keep the old dilemmas or drop them.",
 "now": "Team Night Out, Media Interview, Fan Meet and 19 more. All switched off.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/O28.jpg",
+"nowNote": "One of the old dilemma cards",
 "fix": "Whatever you pick on O26 covers all 22. No separate answer needed.",
 "fixPic": null,
 "fixNote": null,
@@ -1379,8 +1412,8 @@
 "verdict": "done",
 "problem": "A menu shop and a 3D shop could confuse players about where to buy.",
 "now": "Settled: the menu shop is the shop. The 3D shop is for looking. The old Showroom feed is not in the career.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/O33.jpg",
+"nowNote": "Menu shop on the left, 3D shop on the right",
 "fix": "Nothing to do.",
 "fixPic": null,
 "fixNote": null,
@@ -1433,7 +1466,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p05"
+"pack": "p06"
 },
 {
 "id": "O35",
@@ -1573,8 +1606,8 @@
 "verdict": "decide",
 "problem": "Slots pay back only £51 of every £100, and the smallest bet is £2,000, which a young player cannot afford.",
 "now": "Blackjack, roulette, slots, horse racing, competition bets and Goalie Mode. The league and cup betting faults are fixed.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/O39.jpg",
+"nowNote": "",
 "fix": "Make slots pay back nearer £90 of £100 and lower the smallest bet.",
 "fixPic": null,
 "fixNote": null,
@@ -1596,8 +1629,15 @@
 "links": [
 "O38"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/O39.jpg",
+"built": {
+"status": "built",
+"what": "The casino opens on a computer only; phones say so. Slots give back £91 of every £100. The smallest bet fits your wage. No bets on your own club. A good horse owner breaks even. Bets and Goalie Mode fill a computer screen.",
+"differs": "The eye button no longer sat over the table buttons when I looked, so nothing was changed there.",
+"check": "On a computer: Phone, Casino. On a phone: the same place says computer only.",
+"numbers": "Slots gave back £51 of every £100, now £91 (1,000,000 spins). Smallest bet at £35 a week: £2,000 before, £1 now.",
+"seen": true
+},
 "clip": null,
 "pack": "p06"
 },
@@ -1696,7 +1736,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p06"
+"pack": "p07"
 },
 {
 "id": "O43",
@@ -1736,8 +1776,8 @@
 "verdict": "decide",
 "problem": "Your goals are recorded exactly as they happened, but only admins can watch them again.",
 "now": "A Goal Replays list sits in Settings for admins only. Recordings stay on the one device.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/O44.jpg",
+"nowNote": "Drawing: goal replays",
 "fix": "Give it to players. They like watching their own goals and it is built.",
 "fixPic": null,
 "fixNote": null,
@@ -1908,6 +1948,132 @@
 "pack": "p07"
 },
 {
+"id": "O49",
+"title": "Real trophies on eleven screens",
+"verdict": "decide",
+"problem": "You asked for our own trophies only. Eleven screens still showed real ones.",
+"now": "Stats, Hall of Fame, the awards and more used pictures of real cups.",
+"nowPic": "now/O49.jpg",
+"nowNote": "",
+"fix": "Every screen shows our own designs.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy with our trophies everywhere?",
+"options": [
+"Yes, keep them",
+"Change one, see my note"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": "real/O49.jpg",
+"built": {
+"status": "built",
+"what": "Every screen now shows our own trophies: Stats, Hall of Fame, season awards, Golden Ball night, the share picture, home, garden. Each cup has its own coloured band.",
+"differs": "The nine trophies and awards that had only an emoji now have a picture too. The old pictures are still in the files, used by nothing.",
+"check": "The two sheets, then Stats and the share picture",
+"numbers": "Real trophies on screen: 14 before, 0 now. Our designs: 23, no two alike",
+"seen": true
+},
+"clip": null,
+"pack": "p07"
+},
+{
+"id": "O50",
+"title": "The speed boot did nothing",
+"verdict": "decide",
+"problem": "The shop sells a speed boot, but it did not make you faster.",
+"now": "NS-Flash showed speed and changed nothing.",
+"nowPic": null,
+"nowNote": null,
+"fix": "Boots give speed when you run after a pass and when you dribble.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy with boots giving speed?",
+"options": [
+"Yes, keep it",
+"Too much",
+"Too little"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": "real/O50.jpg",
+"built": {
+"status": "built",
+"what": "Boots now give speed, and the shop shows it. The NS-Flash is the quickest pair at every level. It counts when you run after your pass and when you dribble. Goals a match stay the same.",
+"differs": "The other boots give half of their speed number, so the speed boot stays the quickest.",
+"check": "Shop, Boots, the yellow pair: the new Speed column",
+"numbers": "NS-Flash carries you 0.65 m further (level 1) to 1.52 m further (level 5) in a 3 second sprint. Before: nothing.",
+"seen": true
+},
+"clip": null,
+"pack": "p08"
+},
+{
+"id": "O51",
+"title": "Basic can cost more than Premium",
+"verdict": "decide",
+"problem": "A rich player paid more for a Basic can than for a better one.",
+"now": "The price followed your wage for the Basic only.",
+"nowPic": "now/O51.jpg",
+"nowNote": "",
+"fix": "A better can always costs more.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy with the can prices?",
+"options": [
+"Yes, keep it",
+"Change the prices"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": "real/O51.jpg",
+"built": {
+"status": "built",
+"what": "A Premium can now always costs a quarter more than a Basic, and an Elite half more, at every wage. Before, a rich player paid twice as much for a Basic as for a Premium.",
+"differs": null,
+"check": "Home, the three cans at the bottom",
+"numbers": "At £6,336 a week: Basic £12,672, Premium £6,336 before and £15,840 now, Elite £12,672 before and £19,008 now.",
+"seen": true
+},
+"clip": null,
+"pack": "p08"
+},
+{
+"id": "O52",
+"title": "The opening trophy looks real",
+"verdict": "decide",
+"problem": "You asked for our own trophies only. The Trophy Roar opening holds one very like the World Cup.",
+"now": "You get this opening when you win the Golden Ball.",
+"nowPic": "now/O52.jpg",
+"nowNote": "Look at the trophy in his hand",
+"fix": "Draw it again holding our own Golden Ball.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Swap it for our own trophy?",
+"options": [
+"Yes, use ours",
+"Leave it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": null,
+"clip": null,
+"pack": "p08"
+},
+{
 "id": "P1",
 "title": "League seasons",
 "verdict": "keep",
@@ -1937,7 +2103,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p07"
+"pack": "p08"
 },
 {
 "id": "P2",
@@ -1968,7 +2134,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p07"
+"pack": "p08"
 },
 {
 "id": "P3",
@@ -2045,8 +2211,8 @@
 "verdict": "keep",
 "problem": "A long early round could feel slow by the third time you watch it.",
 "now": "Balls come out of a bowl one tie at a time, only for draws you are in, up to the last sixteen. You can skip it.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/P5.jpg",
+"nowNote": "The bowl of balls on the draw screen",
 "fix": "Keep it. The new bowl of balls is on N2.",
 "fixPic": null,
 "fixNote": null,
@@ -2099,7 +2265,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p08"
+"pack": "p09"
 },
 {
 "id": "P7",
@@ -2137,7 +2303,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p08"
+"pack": "p09"
 },
 {
 "id": "P8",
@@ -2166,7 +2332,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p08"
+"pack": "p09"
 },
 {
 "id": "P9",
@@ -2197,7 +2363,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p08"
+"pack": "p09"
 },
 {
 "id": "P10",
@@ -2228,7 +2394,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p08"
+"pack": "p09"
 },
 {
 "id": "P11",
@@ -2267,8 +2433,8 @@
 "verdict": "done",
 "problem": "The old list said no tournament ever starts. That is out of date.",
 "now": "The old tournament is replaced by the new international world, which plays the World Cup, the Euros and others.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/P12.jpg",
+"nowNote": "The new international world test page",
 "fix": "Nothing to switch on. Old saves part way through still finish theirs.",
 "fixPic": null,
 "fixNote": null,
@@ -2288,8 +2454,15 @@
 "P10",
 "V29"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/P12.jpg",
+"built": {
+"status": "partly",
+"what": "World Cups were already on: the switch that is off is an old copy nobody needs. A robot won the 2030 World Cup with England and the next season started. I fixed five faults around it.",
+"differs": "Fixed: a wrong line on Home, cards over the group table, the League tab opening on your club, no posts and no World Cup in Season Awards.",
+"check": "Get called up in a summer. Tap On duty on Home.",
+"numbers": "One full summer played by the robot: 8 World Cup games from the group to the final, then the rollover. I made the robot win. On screen I saw the squad call, Home in the group and before the final, the tables, the first minutes of the final and Season Awards. I did not play a World Cup match to the end on screen.",
+"seen": true
+},
 "clip": null,
 "pack": "p09"
 },
@@ -2299,8 +2472,8 @@
 "verdict": "done",
 "problem": "Each division has its own play off rules, which is a lot to get right.",
 "now": "Four or six clubs, then a final, with a bracket shown. One division takes the wrong clubs: see P18.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/P13.jpg",
+"nowNote": "Drawing: play-offs",
 "fix": "Fix only the National League, on P18.",
 "fixPic": null,
 "fixNote": null,
@@ -2361,7 +2534,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p09"
+"pack": "p10"
 },
 {
 "id": "P15",
@@ -2369,8 +2542,8 @@
 "verdict": "keep",
 "problem": "Nobody has said whether a derby feels any different to play.",
 "now": "Each club has named rivals. A rival match changes what you gain or lose with people, and feeds the news.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/P15.jpg",
+"nowNote": "Drawing: rival match",
 "fix": "Play one derby and see if it feels special.",
 "fixPic": null,
 "fixNote": null,
@@ -2391,7 +2564,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p09"
+"pack": "p10"
 },
 {
 "id": "P16",
@@ -2403,7 +2576,7 @@
 "nowNote": null,
 "fix": "A big nation only picks a player from League One or higher. Small nations stay as they are.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. Phone, Relations, the national manager's line.",
 "plan": [
 "Add the rule for big nations",
 "Run test careers again",
@@ -2431,7 +2604,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p09"
+"pack": "p10"
 },
 {
 "id": "P17",
@@ -2443,7 +2616,7 @@
 "nowNote": null,
 "fix": "Move those two FA Cup ties so there is a gap.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. League, Results, for a Premier League club in Europe.",
 "plan": [
 "Find clear dates for the two ties",
 "Move them",
@@ -2471,7 +2644,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p09"
+"pack": "p10"
 },
 {
 "id": "P18",
@@ -2509,7 +2682,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p09"
+"pack": "p10"
 },
 {
 "id": "Q1",
@@ -2539,7 +2712,7 @@
 "built": {
 "status": "built",
 "what": "When the season is over, the End of Season button on Home pulses slowly in gold with a bright edge, like PLAY does. It stays still if your phone asks for less movement.",
-"differs": null,
+"differs": "The button does not grow or move. Only its glow does.",
 "check": "Finish a season and look at Home.",
 "numbers": null,
 "seen": true
@@ -2553,8 +2726,8 @@
 "verdict": "decide",
 "problem": "A video of your whole season is built, but no player sees it.",
 "now": "It only plays with Leo's update on. Same as W13.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Q2.jpg",
+"nowNote": "A goal from the season video, test page",
 "fix": "Turn it on with a clear Skip, on card W13.",
 "fixPic": null,
 "fixNote": null,
@@ -2639,7 +2812,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p10"
+"pack": "p11"
 },
 {
 "id": "Q5",
@@ -2670,7 +2843,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p10"
+"pack": "p11"
 },
 {
 "id": "Q6",
@@ -2703,7 +2876,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p10"
+"pack": "p11"
 },
 {
 "id": "Q7",
@@ -2735,7 +2908,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p10"
+"pack": "p11"
 },
 {
 "id": "Q8",
@@ -2766,7 +2939,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p10"
+"pack": "p11"
 },
 {
 "id": "Q9",
@@ -2892,7 +3065,7 @@
 "nowNote": null,
 "fix": "Start counting a new deal from the end of the season you sign it.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. Move club in the summer, then Stats, Contract, Seasons left.",
 "plan": [
 "Skip the first season end after signing",
 "Test a three year deal",
@@ -2920,7 +3093,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p11"
+"pack": "p12"
 },
 {
 "id": "R1",
@@ -2928,8 +3101,8 @@
 "verdict": "keep",
 "problem": "You age by different, simpler rules than other players.",
 "now": "From 30, pace, power and heading drop 1 a season, and from 34 by 3. Technique, vision and free kicks never drop.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/R1.jpg",
+"nowNote": "Drawing: your ageing",
 "fix": "Leave it. It is simple and fair.",
 "fixPic": null,
 "fixNote": null,
@@ -2952,7 +3125,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p11"
+"pack": "p12"
 },
 {
 "id": "R2",
@@ -2961,10 +3134,10 @@
 "problem": "Over a career the best players keep getting better, so late seasons feel harder than real football.",
 "now": "Players age, retire and are replaced. After 10 seasons the best 20 average 94, up from 89.5.",
 "nowPic": null,
-"nowNote": null,
+"nowNote": "Drawing: best 20 players",
 "fix": "Hold the top level steady, so the best 20 stay near where they start.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. Late in a career, the best players are still around 90.",
 "plan": [
 "Tune how top players grow",
 "Run 20 season tests",
@@ -2981,10 +3154,17 @@
 "links": [
 "R1"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/R2.jpg",
+"built": {
+"status": "built",
+"what": "The best players in the world stay the same level for all twenty seasons. A young player climbs to the top only when an older star fades or retires and leaves room. Nobody is marked down.",
+"differs": "In an old save that is already too high, today's stars keep their ratings until they fade.",
+"check": "Late in a career, the best players are still around 90.",
+"numbers": "Best 20 players, average: start 89.5. After 20 seasons it was 94.3, now 89.9.",
+"seen": false
+},
 "clip": null,
-"pack": "p11"
+"pack": "p12"
 },
 {
 "id": "R3",
@@ -2992,8 +3172,8 @@
 "verdict": "decide",
 "problem": "Phones, boots and sponsor deals just repeat, so the late seasons offer little new.",
 "now": "Training now lasts far longer, there are 138 messages and all Star Pass prizes work. Seasons 10 to 20 still have nothing new.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/R3.jpg",
+"nowNote": "Drawing: late seasons",
 "fix": "Plan one new thing to reach for in each season from 5 to 19.",
 "fixPic": null,
 "fixNote": null,
@@ -3018,7 +3198,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p11"
+"pack": "p12"
 },
 {
 "id": "R4",
@@ -3026,8 +3206,8 @@
 "verdict": "later",
 "problem": "A star can buy almost everything by season 10, so money stops mattering. The same chart as V11.",
 "now": "By season 10 a star has earned about £12m. The shop now sells one of each thing, and renewal wages are fixed.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/R4.jpg",
+"nowNote": "Drawing: money",
 "fix": "Do one money pass once the base game is in. Decide it on V11.",
 "fixPic": null,
 "fixNote": null,
@@ -3051,7 +3231,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p11"
+"pack": "p12"
 },
 {
 "id": "R5",
@@ -3118,8 +3298,15 @@
 "links": [
 "R5"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/R6.jpg",
+"built": {
+"status": "built",
+"what": "From age 33 your contract has a Retire after this season button. It asks if you are sure, and you can take it back. When the season ends you get the same screens and farewell match as at season 20.",
+"differs": "Leo took out being asked every season. This never asks you. You have to press it. Season 20 is still the limit.",
+"check": "Age 33: Stats, Contract, then the last button.",
+"numbers": null,
+"seen": true
+},
 "clip": null,
 "pack": "p12"
 },
@@ -3185,7 +3372,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p12"
+"pack": "p13"
 },
 {
 "id": "R9",
@@ -3214,10 +3401,17 @@
 "links": [
 "O4"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/R9.jpg",
+"built": {
+"status": "built",
+"what": "Start a new career after retiring one and the first screen says Beat, then your last player's name, with his goals, best season and trophies. Real numbers only. Nothing shows if you never retired a career.",
+"differs": "Beating records during a career was already built. This only adds the target at the start.",
+"check": "Start a new career. Your last player is there to beat.",
+"numbers": null,
+"seen": true
+},
 "clip": null,
-"pack": "p12"
+"pack": "p13"
 },
 {
 "id": "R10",
@@ -3226,10 +3420,10 @@
 "problem": "A player who stayed loyal earned about £350 a week, while a new signing earned £14,000 or more.",
 "now": "Fixed with N4: at renewal your club now offers what a player as good as you is worth in its league.",
 "nowPic": null,
-"nowNote": null,
+"nowNote": "Drawing: loyal player, a week",
 "fix": "Nothing more to do.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. Go up with your club. After three games, a new deal.",
 "plan": [
 "Nothing to build",
 "Check your wage at your next renewal"
@@ -3246,10 +3440,17 @@
 "N4",
 "Q7"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/R10.jpg",
+"built": {
+"status": "built",
+"what": "If your club goes up and you are still on your old money, the manager calls you in after three games and offers this league's normal wage. Before, you waited until your old deal ended.",
+"differs": "The new wage for a mid season offer and a renewal was already right. Only the wait was wrong.",
+"check": "Go up with your club. After three games, a new deal.",
+"numbers": "He comes when the league pays 1.5 times your wage or more, once a season. Before, a loyal player earned £2,213 a week in the Premier League for two seasons.",
+"seen": false
+},
 "clip": null,
-"pack": "p12"
+"pack": "p13"
 },
 {
 "id": "S1",
@@ -3281,7 +3482,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p12"
+"pack": "p13"
 },
 {
 "id": "S2",
@@ -3289,8 +3490,8 @@
 "verdict": "later",
 "problem": "All the game moments with a scene still play only on test pages.",
 "now": "Signing, scoring, trophies and the rest use the older screens or nothing.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S2.jpg",
+"nowNote": "Cut scenes, seen only on test pages",
 "fix": "Leave them out for now. When you start, wire debut, promotion and trophy first.",
 "fixPic": null,
 "fixNote": null,
@@ -3314,7 +3515,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p12"
+"pack": "p13"
 },
 {
 "id": "S3",
@@ -3439,7 +3640,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p13"
+"pack": "p14"
 },
 {
 "id": "S7",
@@ -3470,7 +3671,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p13"
+"pack": "p14"
 },
 {
 "id": "S8",
@@ -3501,7 +3702,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p13"
+"pack": "p14"
 },
 {
 "id": "S9",
@@ -3509,8 +3710,8 @@
 "verdict": "later",
 "problem": "A walk out before a final or derby is built but does not play.",
 "now": "You see the line up screen. Stills of the walk out show while matches load.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S9.jpg",
+"nowNote": "The walk out scene from the tunnel",
 "fix": "Keep it for later. Players walking through each other must be fixed first.",
 "fixPic": null,
 "fixNote": null,
@@ -3532,7 +3733,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p13"
+"pack": "p14"
 },
 {
 "id": "S10",
@@ -3564,7 +3765,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p13"
+"pack": "p14"
 },
 {
 "id": "S11",
@@ -3634,8 +3835,8 @@
 "verdict": "later",
 "problem": "Nothing plays when you arrive at a new club, and the game has no agents.",
 "now": "An airport scene with a stand in agent can be made on test pages.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S13.jpg",
+"nowNote": "The airport arrival scene, crowd still plain figures",
 "fix": "Leave it until cut scenes start.",
 "fixPic": null,
 "fixNote": null,
@@ -3688,7 +3889,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p14"
+"pack": "p15"
 },
 {
 "id": "S15",
@@ -3719,7 +3920,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p14"
+"pack": "p15"
 },
 {
 "id": "S16",
@@ -3750,7 +3951,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p14"
+"pack": "p15"
 },
 {
 "id": "S17",
@@ -3781,7 +3982,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p14"
+"pack": "p15"
 },
 {
 "id": "S18",
@@ -3812,7 +4013,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p14"
+"pack": "p15"
 },
 {
 "id": "S19",
@@ -3939,7 +4140,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p15"
+"pack": "p16"
 },
 {
 "id": "S23",
@@ -3973,7 +4174,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p15"
+"pack": "p16"
 },
 {
 "id": "S24",
@@ -4004,7 +4205,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p15"
+"pack": "p16"
 },
 {
 "id": "S25",
@@ -4035,7 +4236,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p15"
+"pack": "p16"
 },
 {
 "id": "S26",
@@ -4043,8 +4244,8 @@
 "verdict": "later",
 "problem": "Three tiny clips can cover the wait between places, but nobody has timed them on a phone.",
 "now": "Garden to car, car at training and garden to front door are built. They are off, and the switch is for the team only.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S26.jpg",
+"nowNote": "One of the short clips: walking to your car",
 "fix": "Turn them on with the drive. First time each hop on a phone, with and without the clip, to be sure they hide the wait.",
 "fixPic": null,
 "fixNote": null,
@@ -4068,7 +4269,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p15"
+"pack": "p16"
 },
 {
 "id": "S27",
@@ -4109,8 +4310,8 @@
 "verdict": "done",
 "problem": "Signing, office, Golden Ball night and the ovation are built the old way, so new camera and light fixes miss them.",
 "now": "All four play in real careers today and have had several rounds of review.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S28.jpg",
+"nowNote": "Signing room and manager office, two of the four",
 "fix": "Leave all four as they are. Moving one only makes sense when you want to change it anyway.",
 "fixPic": null,
 "fixNote": null,
@@ -4142,8 +4343,8 @@
 "verdict": "done",
 "problem": "Same job as W8. You have already answered it.",
 "now": "The old celebration still plays only behind the admin switch. You asked for it to be completely revamped with real celebrations.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S29.jpg",
+"nowNote": "A new celebration, on a test page",
 "fix": "No separate choice. It is being rebuilt under W8: a plan and two finished ones come first.",
 "fixPic": null,
 "fixNote": null,
@@ -4174,8 +4375,8 @@
 "verdict": "later",
 "problem": "Three gags exist with no place in the game.",
 "now": "A man slides off the bench, a player slips and the manager talks with his hands. Test page only.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S30.jpg",
+"nowNote": "The bench gag, on a test page",
 "fix": "Keep them for marketing videos only. Putting them in the game would need a proper place for them first.",
 "fixPic": null,
 "fixNote": null,
@@ -4196,7 +4397,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p16"
+"pack": "p17"
 },
 {
 "id": "S31",
@@ -4204,8 +4405,8 @@
 "verdict": "done",
 "problem": "It was not clear whether anyone ever reaches the vote ceremony.",
 "now": "The boot box, the signing for phones without 3D and the cup draw are in. The vote ceremony is reached from the ownership votes.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/S31.jpg",
+"nowNote": "The boot box opening, a drawn animation",
 "fix": "Nothing to build. The vote ceremony can be reached, so keep it.",
 "fixPic": null,
 "fixNote": null,
@@ -4227,7 +4428,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p16"
+"pack": "p17"
 },
 {
 "id": "S32",
@@ -4256,7 +4457,33 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p16"
+"pack": "p17"
+},
+{
+"id": "S33",
+"title": "Grey patches on the manager",
+"verdict": "decide",
+"problem": "In three cut scenes the manager has grey patches on his face.",
+"now": "You see it in the signed, dropped and transfer request scenes. None of them is in the game yet.",
+"nowPic": "now/S33.jpg",
+"nowNote": null,
+"fix": "Fix his face when we start on cut scenes.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Fix this with the cut scenes?",
+"options": [
+"Yes, with the scenes",
+"Fix it now"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": null,
+"clip": null,
+"pack": "p17"
 },
 {
 "id": "T1",
@@ -4288,7 +4515,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p16"
+"pack": "p17"
 },
 {
 "id": "T2",
@@ -4320,7 +4547,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p16"
+"pack": "p17"
 },
 {
 "id": "T3",
@@ -4328,8 +4555,8 @@
 "verdict": "keep",
 "problem": "Nine moments share one room and nobody has watched them all in a row.",
 "now": "Contract talks, a new manager, the armband, dropped for five reasons and the office talk. Each has a plain card without 3D.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T3.jpg",
+"nowNote": "One office moment, on the test page",
 "fix": "Watch all nine once on the test page. Mark any that look wrong or feel the same as another.",
 "fixPic": null,
 "fixNote": null,
@@ -4418,7 +4645,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p17"
+"pack": "p18"
 },
 {
 "id": "T6",
@@ -4450,7 +4677,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p17"
+"pack": "p18"
 },
 {
 "id": "T7",
@@ -4458,8 +4685,8 @@
 "verdict": "done",
 "problem": "Is the eye blink into the phone quick enough to use every time?",
 "now": "The blink takes under a second and a tap skips it. Apps open on the phone screen. Weak phones get the flat phone.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T7.jpg",
+"nowNote": "The 3D phone in your hand",
 "fix": "Leave it as it is.",
 "fixPic": null,
 "fixNote": null,
@@ -4481,7 +4708,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p17"
+"pack": "p18"
 },
 {
 "id": "T8",
@@ -4512,7 +4739,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p17"
+"pack": "p18"
 },
 {
 "id": "T9",
@@ -4544,7 +4771,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p17"
+"pack": "p18"
 },
 {
 "id": "T10",
@@ -4576,7 +4803,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p17"
+"pack": "p18"
 },
 {
 "id": "T11",
@@ -4651,7 +4878,7 @@
 "problem": "A player can work hard in the gym and get nothing for it.",
 "now": "The gym has 13 exercises and says its effects are switched off. Your career does not change.",
 "nowPic": "now/T13.jpg",
-"nowNote": "The screen says gym effects are switched off",
+"nowNote": "",
 "fix": "Turn on small, slow gains that you keep. That matches your wish for training to take years.",
 "fixPic": null,
 "fixNote": null,
@@ -4674,10 +4901,17 @@
 "U22",
 "V30"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/T13.jpg",
+"built": {
+"status": "built",
+"what": "Gym work now counts. Over more than a season it adds up to 3 Power and 3 Pace, plus fresher legs late on. Levels you reach stay. A visit uses one of your week's three things.",
+"differs": "It gives no energy: measured, energy made the keenest player a 99 sooner.",
+"check": "Training, Gym, then the small line under the bars",
+"numbers": "Keenest player's first 99, five careers: seasons 7, 7, 6, 7, 7 without the gym; 6, 7, 7, 7, 7 with it.",
+"seen": true
+},
 "clip": null,
-"pack": "p18"
+"pack": "p19"
 },
 {
 "id": "T14",
@@ -4709,7 +4943,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p18"
+"pack": "p19"
 },
 {
 "id": "T15",
@@ -4717,8 +4951,8 @@
 "verdict": "decide",
 "problem": "Free driving is built, but you have not said on or off.",
 "now": "You can steer your own car with a mini map. It is off for players. The two faults that blocked it are fixed.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T15.jpg",
+"nowNote": "Inside the car, the agent ringing",
 "fix": "Third in your switch on order. Try one full drive on a phone, time it, then decide traffic and a bigger map.",
 "fixPic": null,
 "fixNote": null,
@@ -4745,7 +4979,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p18"
+"pack": "p19"
 },
 {
 "id": "T16",
@@ -4753,8 +4987,8 @@
 "verdict": "later",
 "problem": "The training ground can only be reached by driving, which is off.",
 "now": "Car park, reception, canteen, pitches and staff are built. Players cannot get there.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T16.jpg",
+"nowNote": "The training ground car park",
 "fix": "It goes with the drive. Turn both on together or neither.",
 "fixPic": null,
 "fixNote": null,
@@ -4777,7 +5011,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p18"
+"pack": "p19"
 },
 {
 "id": "T17",
@@ -4785,8 +5019,8 @@
 "verdict": "later",
 "problem": "The town is small, side streets are bare and only half the areas are built.",
 "now": "Real English streets with a mini map. Three of six area types are built. The stadium is placed but not built.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T17.jpg",
+"nowNote": "Drawing: the town",
 "fix": "Finish it after launch, along with traffic.",
 "fixPic": null,
 "fixNote": null,
@@ -4809,7 +5043,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p18"
+"pack": "p19"
 },
 {
 "id": "T18",
@@ -4842,7 +5076,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p18"
+"pack": "p19"
 },
 {
 "id": "T19",
@@ -4850,8 +5084,8 @@
 "verdict": "decide",
 "problem": "Players can switch the match to 3D in Settings, but it is not proven on phones.",
 "now": "Settings has Match view 3D, off unless chosen. The football is the same, only the picture changes.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T19.jpg",
+"nowNote": "Settings, Match: the Match view 3D row",
 "fix": "Keep it off for launch and label it Beta, so nobody expects it to be finished.",
 "fixPic": null,
 "fixNote": null,
@@ -4880,8 +5114,8 @@
 "verdict": "later",
 "problem": "They have no plan for players.",
 "now": "Real goals can be rebuilt and replayed in 3D on test pages. We use them for marketing videos.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T21.jpg",
+"nowNote": "A real goal rebuilt in 3D, test page",
 "fix": "Treat them as a marketing tool only.",
 "fixPic": null,
 "fixNote": null,
@@ -4933,7 +5167,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p19"
+"pack": "p20"
 },
 {
 "id": "T23",
@@ -4962,7 +5196,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p19"
+"pack": "p20"
 },
 {
 "id": "T24",
@@ -4994,7 +5228,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p19"
+"pack": "p20"
 },
 {
 "id": "T25",
@@ -5002,8 +5236,8 @@
 "verdict": "fix",
 "problem": "The 3D match still gives team-mates six heads without the new modelled hair.",
 "now": "Videos, drills and story people use the new hair and head shapes. The 3D match men only got the new colours, cuts and beards.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T25.jpg",
+"nowNote": "The new modelled hair, close up",
 "fix": "Say yes to putting the new hair and heads on the match men too, after checking phones can cope.",
 "fixPic": null,
 "fixNote": null,
@@ -5027,7 +5261,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p19"
+"pack": "p20"
 },
 {
 "id": "T26",
@@ -5058,7 +5292,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p19"
+"pack": "p20"
 },
 {
 "id": "T27",
@@ -5066,8 +5300,8 @@
 "verdict": "done",
 "problem": "Are photo faces off for good?",
 "now": "Off for everyone. Every head is drawn. The photo step at the start is hidden and the Star Pass uses your own head.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T27.jpg",
+"nowNote": "Drawn heads instead of photos",
 "fix": "Stays off. A photo revamp can be planned later if you want one.",
 "fixPic": null,
 "fixNote": null,
@@ -5087,7 +5321,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p19"
+"pack": "p20"
 },
 {
 "id": "T28",
@@ -5127,8 +5361,8 @@
 "verdict": "decide",
 "problem": "Only about 86 of 211 nations have a drawn flag.",
 "now": "The rest show two bands in their kit colours. All 211 nations have real kits.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T29.jpg",
+"nowNote": "Nation list: Tonga gets two plain bands",
 "fix": "Draw the 20 flags players will meet most. Leave the rest as bands.",
 "fixPic": null,
 "fixNote": null,
@@ -5147,8 +5381,15 @@
 "sure": "reasoned",
 "proof": "Counted the drawn flags in the code.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/T29.jpg",
+"built": {
+"status": "built",
+"what": "All 211 nations now show a real flag. The 125 that were two colour bands use the flag pictures already in the game.",
+"differs": "You asked for 20 drawn flags. The pictures were already here, so all 125 are done.",
+"check": "International pages, any nation such as DR Congo",
+"numbers": "Real flags: 86 of 211 before, 211 of 211 now",
+"seen": true
+},
 "clip": null,
 "pack": "p20"
 },
@@ -5158,8 +5399,8 @@
 "verdict": "keep",
 "problem": "A number check can miss a limb passing through a body.",
 "now": "There is an overlap check and shoulders were lowered in every clip. Nobody has watched them all.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T30.jpg",
+"nowNote": "A knee slide on the people test page",
 "fix": "One scan of the clips page. We fix any you flag.",
 "fixPic": null,
 "fixNote": null,
@@ -5179,7 +5420,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p20"
+"pack": "p21"
 },
 {
 "id": "T31",
@@ -5187,8 +5428,8 @@
 "verdict": "decide",
 "problem": "Has December left the 3D places looking like one game?",
 "now": "One house look was put across the 3D places in December. Cut scenes use softer light. It has not been judged on a phone.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T31.jpg",
+"nowNote": "Garden, match replay and cut scene side by side",
 "fix": "Look at the garden, a match and a cut scene side by side once and call it final.",
 "fixPic": null,
 "fixNote": null,
@@ -5209,7 +5450,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p20"
+"pack": "p21"
 },
 {
 "id": "T32",
@@ -5241,7 +5482,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p20"
+"pack": "p21"
 },
 {
 "id": "T33",
@@ -5249,8 +5490,8 @@
 "verdict": "done",
 "problem": "Two places left you stuck if 3D failed.",
 "now": "The drawn garden now has buttons for every door, and the drive has a way out. Other places show a notice or a flat version.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T33.jpg",
+"nowNote": "Drawing: if 3d will not run",
 "fix": "Both gaps are filled. Try the game on an old phone when you can.",
 "fixPic": null,
 "fixNote": null,
@@ -5274,7 +5515,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p20"
+"pack": "p21"
 },
 {
 "id": "T34",
@@ -5303,7 +5544,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p20"
+"pack": "p21"
 },
 {
 "id": "T35",
@@ -5311,8 +5552,8 @@
 "verdict": "done",
 "problem": "One note gives the wrong height for the 3D men.",
 "now": "A test locks every man, the keeper and the goal to one scale. The 3D men are 1.83 m; 1.63 m is the older woman.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T35.jpg",
+"nowNote": "Drawing: one size for all",
 "fix": "Nothing to play. The size rule holds.",
 "fixPic": null,
 "fixNote": null,
@@ -5332,7 +5573,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p20"
+"pack": "p21"
 },
 {
 "id": "T36",
@@ -5340,8 +5581,8 @@
 "verdict": "done",
 "problem": "A second database change for the speed test summary was waiting.",
 "now": "The 24 December check says it has been run and the recorder is live. One older team note still says it is waiting.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/T36.jpg",
+"nowNote": "Settings, Dev tab: the Speed test card",
 "fix": "Close it. We correct the old note, after one check that the summary arrives.",
 "fixPic": null,
 "fixNote": null,
@@ -5427,7 +5668,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p21"
+"pack": "p22"
 },
 {
 "id": "T39",
@@ -5458,7 +5699,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p21"
+"pack": "p22"
 },
 {
 "id": "T40",
@@ -5487,7 +5728,34 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p21"
+"pack": "p22"
+},
+{
+"id": "T41",
+"title": "Same hair for everyone in 2D",
+"verdict": "decide",
+"problem": "In the 2D match every man has black hair and brown skin. You do too, whatever you chose.",
+"now": "Only the shirt colour changes.",
+"nowPic": null,
+"nowNote": null,
+"fix": "Draw the 2D men in a few skin and hair colours, and yours to match you.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "medium",
+"question": "Give 2D players their own skin and hair?",
+"options": [
+"Yes, build it",
+"Only my player",
+"Leave it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": null,
+"clip": null,
+"pack": "p22"
 },
 {
 "id": "U1",
@@ -5519,7 +5787,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p21"
+"pack": "p22"
 },
 {
 "id": "U2",
@@ -5528,7 +5796,7 @@
 "problem": "Your house front door still opens into the garden in season 1, so the later gift may arrive for something you already walk in.",
 "now": "The Garden app is now free after season 1. The house door into the garden has no lock.",
 "nowPic": "now/U2.jpg",
-"nowNote": null,
+"nowNote": "",
 "fix": "Lock the house front door to the garden until your agent gives it. The gift then feels like a gift.",
 "fixPic": null,
 "fixNote": null,
@@ -5550,10 +5818,17 @@
 "U1",
 "U8"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/U2.jpg",
+"built": {
+"status": "built",
+"what": "Until your agent gives you the garden after season 1, the front door of your house stays shut. The shop, the casino and the training road no longer lead there either. Once it is yours, they all open as before.",
+"differs": "Your house stays free. The door sign says Home until the garden is yours, then Garden.",
+"check": "New career, your house: the front door stays shut.",
+"numbers": null,
+"seen": true
+},
 "clip": null,
-"pack": "p21"
+"pack": "p22"
 },
 {
 "id": "U3",
@@ -5585,7 +5860,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p21"
+"pack": "p22"
 },
 {
 "id": "U4",
@@ -5594,7 +5869,7 @@
 "problem": "Walk into the casino from the garden, press Back, and you land on Home.",
 "now": "The doors work both ways. The Back button says Home and goes Home, even if you came from the garden.",
 "nowPic": "now/U4.jpg",
-"nowNote": "Back says Home, not Garden",
+"nowNote": "",
 "fix": "Make Back go where you came from, and say so: Garden, Phone or Home.",
 "fixPic": null,
 "fixNote": null,
@@ -5615,8 +5890,15 @@
 "T11",
 "U9"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/U4.jpg",
+"built": {
+"status": "built",
+"what": "Walk into the casino from the garden and its Back button says Garden. It puts you back in the garden, outside the casino's doors. From the phone it says Phone.",
+"differs": null,
+"check": "On a computer: Garden, walk into the casino, press Back",
+"numbers": null,
+"seen": true
+},
 "clip": null,
 "pack": "p22"
 },
@@ -5650,7 +5932,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U6",
@@ -5658,8 +5940,8 @@
 "verdict": "decide",
 "problem": "Only Pace Sprint grows a skill. The others cost energy for little, and Pace Sprint pays stars even when you are tired.",
 "now": "Each drill costs energy and one of the week's things. With none left you get no team or garden points, but pace stars still count.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U6.jpg",
+"nowNote": "The 3D drill list, Pace Sprint at the bottom",
 "fix": "Every drill grows its own skill a little, and a tired player earns no pace stars.",
 "fixPic": null,
 "fixNote": null,
@@ -5682,10 +5964,17 @@
 "U7",
 "V4"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/U6.jpg",
+"built": {
+"status": "built",
+"what": "Each drill on the training pitch now grows one skill a little: free kicks, technique, vision, aerial, power or pace. The list says which. With no energy left you can still play, but no skill grows, Pace Sprint included.",
+"differs": "A win gives two stars and a loss one. A perfect normal session gives three.",
+"check": "Garden, training pitch: the green skill word on each drill",
+"numbers": "Technique after 60 sessions: 80 from drills won every time, 88 from perfect normal training. Before, drills gave nothing.",
+"seen": true
+},
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U7",
@@ -5723,7 +6012,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U8",
@@ -5755,7 +6044,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U9",
@@ -5787,7 +6076,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U10",
@@ -5795,8 +6084,8 @@
 "verdict": "fix",
 "problem": "Put the phone away in the garden and you end up indoors.",
 "now": "Raising it shows your house behind. Putting it away leaves you in the house. Back from there does lead to the garden.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U10.jpg",
+"nowNote": "",
 "fix": "Putting the phone away returns you to the garden gate.",
 "fixPic": null,
 "fixNote": null,
@@ -5816,10 +6105,17 @@
 "U17",
 "U8"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/U10.jpg",
+"built": {
+"status": "built",
+"what": "Take the phone out in the garden, put it away with Back, and you are at your garden gate again. Before, you landed in the house.",
+"differs": "Checked with the flat phone. The 3D phone uses the same way back, but this computer cannot show it.",
+"check": "Garden, Phone, then Back on the phone",
+"numbers": null,
+"seen": true
+},
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U11",
@@ -5855,7 +6151,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p22"
+"pack": "p23"
 },
 {
 "id": "U12",
@@ -5895,8 +6191,8 @@
 "verdict": "decide",
 "problem": "Five garden levels are built but no player sees them. Same choice as T5.",
 "now": "Off for players. Points still add up quietly, so nothing is lost.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U13.jpg",
+"nowNote": "Garden level 3, on the test page",
 "fix": "Answer it once on T5.",
 "fixPic": null,
 "fixNote": null,
@@ -5918,7 +6214,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U14",
@@ -5949,7 +6245,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U15",
@@ -5982,7 +6278,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U16",
@@ -5990,8 +6286,8 @@
 "verdict": "done",
 "problem": "You should come back to the room you left.",
 "now": "Start a workout opens the gym with the machines your home has, and Back returns you to the house.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U16.jpg",
+"nowNote": "Inside your 3D house",
 "fix": "Leave it. What the gym is worth is card T13.",
 "fixPic": null,
 "fixNote": null,
@@ -6013,7 +6309,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U17",
@@ -6045,7 +6341,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U18",
@@ -6054,7 +6350,7 @@
 "problem": "Two doors look like shops you can walk into, but drop you in the menu shop.",
 "now": "Shop and Barber are real 3D rooms. The door buttons for the other two just say \"Cars\" and \"Drip\".",
 "nowPic": "now/U18.jpg",
-"nowNote": "Three doors: two 3D, one menu",
+"nowNote": "",
 "fix": "Make those two buttons say they open the menu shop, so nothing surprises you.",
 "fixPic": null,
 "fixNote": null,
@@ -6074,10 +6370,17 @@
 "links": [
 "T9"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/U18.jpg",
+"built": {
+"status": "built",
+"what": "At KIB MOTORS the button now says Car shop menu. At THE DRIP it says Drip shop menu. So you know the flat shop opens, not a room.",
+"differs": null,
+"check": "Garden, High Street, walk up to either door",
+"numbers": null,
+"seen": true
+},
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U19",
@@ -6108,7 +6411,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p23"
+"pack": "p24"
 },
 {
 "id": "U20",
@@ -6116,8 +6419,8 @@
 "verdict": "done",
 "problem": "Cars, homes and watches opened on the wrong shelf.",
 "now": "Each item now opens on its own shelf, and Back returns you to the 3D shop.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U20.jpg",
+"nowNote": "Drawing: see it in the shop",
 "fix": "Built. Nothing more to do.",
 "fixPic": null,
 "fixNote": null,
@@ -6172,7 +6475,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U23",
@@ -6180,8 +6483,8 @@
 "verdict": "decide",
 "problem": "The full trip is built but players do not have it. Same choice as T15.",
 "now": "Off for players. With it on you drive to the training ground, high street or casino.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U23.jpg",
+"nowNote": "Car, drive, training ground",
 "fix": "Answer it once on T15.",
 "fixPic": null,
 "fixNote": null,
@@ -6204,7 +6507,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U24",
@@ -6243,7 +6546,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U25",
@@ -6282,7 +6585,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U26",
@@ -6290,8 +6593,8 @@
 "verdict": "done",
 "problem": "Every way into the casino should say clearly why it is shut.",
 "now": "A ban shows \"The club has banned you\". Under 18 or without the app it says why. The phone app has no casino.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U26.jpg",
+"nowNote": "Drawing: casino is shut",
 "fix": "Leave it. The ban screen goes to Home, which is fine for a rare moment.",
 "fixPic": null,
 "fixNote": null,
@@ -6315,7 +6618,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U27",
@@ -6353,7 +6656,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U28",
@@ -6386,7 +6689,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p24"
+"pack": "p25"
 },
 {
 "id": "U29",
@@ -6428,8 +6731,8 @@
 "verdict": "done",
 "problem": "A door that does nothing teaches players that doors do not work.",
 "now": "Nothing dead offers a button now. The sauna and garage door are only scenery, and the barber is open.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/U30.jpg",
+"nowNote": "The 3D high street with its doors",
 "fix": "Built as suggested. They stay as scenery.",
 "fixPic": null,
 "fixNote": null,
@@ -6453,7 +6756,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p25"
+"pack": "p26"
 },
 {
 "id": "U31",
@@ -6482,7 +6785,34 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p25"
+"pack": "p26"
+},
+{
+"id": "U32",
+"title": "Clock over the trophy count",
+"verdict": "decide",
+"problem": "On a phone, the garden clock sits on top of the trophy count.",
+"now": "You also wear a blue hoodie in the garden and a grey one in the street and casino.",
+"nowPic": null,
+"nowNote": null,
+"fix": "Move the trophy count under the clock, and wear the same clothes everywhere.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Fix both in the garden?",
+"options": [
+"Yes, both",
+"Only the clock",
+"Leave it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": null,
+"clip": null,
+"pack": "p26"
 },
 {
 "id": "V1",
@@ -6490,8 +6820,8 @@
 "verdict": "done",
 "problem": "The first matches decide whether a new player keeps playing.",
 "now": "A new career follows the story order: League and Play, then Training, Phone, Shop and Stats. Older saves are never locked.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V1.jpg",
+"nowNote": "Drawing: what opens first",
 "fix": "Built to your 28 November plan. Judge the speed in the later pacing pass.",
 "fixPic": null,
 "fixNote": null,
@@ -6513,7 +6843,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p25"
+"pack": "p26"
 },
 {
 "id": "V2",
@@ -6521,8 +6851,8 @@
 "verdict": "done",
 "problem": "The old text says four moves are missing and headers are off.",
 "now": "Headers and volleys are back and open after game three. Power shot, knuckleball, step-over and one-twos now open with your skills.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V2.jpg",
+"nowNote": "Drawing: moves open in turn",
 "fix": "Nothing to build. All the waiting moves are in.",
 "fixPic": null,
 "fixNote": null,
@@ -6545,7 +6875,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p25"
+"pack": "p26"
 },
 {
 "id": "V3",
@@ -6578,7 +6908,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p25"
+"pack": "p26"
 },
 {
 "id": "V4",
@@ -6617,7 +6947,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p25"
+"pack": "p26"
 },
 {
 "id": "V5",
@@ -6648,7 +6978,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p25"
+"pack": "p26"
 },
 {
 "id": "V6",
@@ -6688,7 +7018,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V7",
@@ -6696,8 +7026,8 @@
 "verdict": "done",
 "problem": "Its ideas list is not in the game.",
 "now": "Every points amount is set on one admin page, and it works. The ideas list waits there.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V7.jpg",
+"nowNote": "Drawing: xp book",
 "fix": "Leave the list for later.",
 "fixPic": null,
 "fixNote": null,
@@ -6719,7 +7049,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V8",
@@ -6752,7 +7082,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V9",
@@ -6792,7 +7122,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V10",
@@ -6800,8 +7130,8 @@
 "verdict": "done",
 "problem": "Several rewards in a row could feel slow.",
 "now": "The reward rises big, then asks Use now or Later. Either way it goes in the Locker.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V10.jpg",
+"nowNote": "A reward with Later and Use now",
 "fix": "Leave it as it is.",
 "fixPic": null,
 "fixNote": null,
@@ -6823,7 +7153,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V11",
@@ -6831,11 +7161,11 @@
 "verdict": "done",
 "problem": "By season 10 a star could buy almost everything.",
 "now": "The shop now sells 33 things from £90 to £10m. A star still has the jet and island to save for in season 20. First wage is £35 a week.",
-"nowPic": "now/V11.jpg",
+"nowPic": null,
 "nowNote": "Your wage on the Contract page",
 "fix": "The dearer top end is built. Sponsor money is on V21.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. Phone, Sponsors, late in a career",
 "plan": [
 "Nothing more to build",
 "Watch a long career"
@@ -6854,10 +7184,17 @@
 "R4",
 "V21"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/V11.jpg",
+"built": {
+"status": "built",
+"what": "Late in a career your sponsors no longer pay three times your wage. A happy sponsor still pays more each time, up to a top. A star still has big things to save for in season 20.",
+"differs": "Shop prices did not change: they were fixed already, so only sponsors were slowed.",
+"check": "Phone, Sponsors, late in a career",
+"numbers": "A star's sponsors in season 20: £128,650 a week before, £24,750 now. Earned in all: £50.3m before, £33.3m now.",
+"seen": false
+},
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V12",
@@ -6865,8 +7202,8 @@
 "verdict": "done",
 "problem": "Are the values believable?",
 "now": "It comes from your rating, age, potential and club, and is used in contract talks.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V12.jpg",
+"nowNote": "Transfer window: your club gets £19k",
 "fix": "Leave it unless a number looks silly to you.",
 "fixPic": null,
 "fixNote": null,
@@ -6888,7 +7225,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V13",
@@ -6919,15 +7256,15 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p26"
+"pack": "p27"
 },
 {
 "id": "V14",
 "title": "Lifestyle items",
 "verdict": "done",
 "problem": "Items gave fame and little else, and came in five levels of everything.",
-"now": "Most items came in five levels and did nothing except raise your fame.",
-"nowPic": null,
+"now": "One of each is sold. TVs and consoles show in your home, better homes rest you more and villas enlarge the garden.",
+"nowPic": "now/V14.jpg",
 "nowNote": "One of each now; one item per card",
 "fix": "Built as you ruled. Old saves keep what they own.",
 "fixPic": null,
@@ -6951,14 +7288,14 @@
 "realPic": "real/V14.jpg",
 "built": {
 "status": "built",
-"what": "The shop sells one of each item, as you asked. A better home rests you more, and TVs, consoles and paintings stand in your home.",
+"what": "Every group in the Shop now does something besides fame. Drip brings clothing sponsors, a console brings game sponsors, and a jet rests you more. Cars, homes and the stable already did something. The Shop says it under each thing.",
 "differs": null,
-"check": "Top: before. Below: new",
-"numbers": null,
+"check": "Shop, then Drip, Gadgets and Holiday: the line above Buy",
+"numbers": "Jet: half a point more energy each rest day.",
 "seen": true
 },
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V15",
@@ -6991,7 +7328,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V16",
@@ -7023,7 +7360,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V17",
@@ -7062,7 +7399,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V18",
@@ -7094,7 +7431,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V19",
@@ -7102,11 +7439,11 @@
 "verdict": "decide",
 "problem": "A top scorer at a small club can stay Unknown.",
 "now": "Fame comes from big moments and what you own. Only Player of the Month and awards reward good play.",
-"nowPic": "now/V19.jpg",
+"nowPic": null,
 "nowNote": "The fame number on Home",
 "fix": "Let very good seasons add a little fame. The owners said before that playing well earns none, so this changes their rule.",
 "fixPic": null,
-"fixNote": null,
+"fixNote": "Drawing. Play a season above 7. Your fame goes up.",
 "plan": [
 "Add fame for standout seasons",
 "Keep it small",
@@ -7124,10 +7461,17 @@
 "V14",
 "V21"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/V19.jpg",
+"built": {
+"status": "built",
+"what": "Play well all season and people notice. An average rating of 6.9 adds 1 fame, 7.3 adds 2, 7.8 adds 3, if you played half the league games. At most 1 once you are famous for your league.",
+"differs": "Replaces the 21 September rule that only big moments raise fame. Fame from things you buy is untouched.",
+"check": "Play a season above 7. Your fame goes up.",
+"numbers": "Over 20 seasons it adds 0 to 2 fame for a robot player: the shape of a career does not change.",
+"seen": false
+},
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V20",
@@ -7160,7 +7504,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V21",
@@ -7192,7 +7536,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p27"
+"pack": "p28"
 },
 {
 "id": "V22",
@@ -7200,8 +7544,8 @@
 "verdict": "done",
 "problem": "We did not know whether any screen reaches it.",
 "now": "It can be reached through the ownership side, very late in a career.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V22.jpg",
+"nowNote": "The Owner app, the way in",
 "fix": "Leave it. It gets revamped with the Owner app.",
 "fixPic": null,
 "fixNote": null,
@@ -7224,7 +7568,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V23",
@@ -7254,7 +7598,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V24",
@@ -7285,7 +7629,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V25",
@@ -7313,10 +7657,17 @@
 "sure": "seen",
 "proof": "Picture seen and the record rules read in the code.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/V25.jpg",
+"built": {
+"status": "built",
+"what": "Stats, Records now opens with your own league's records: most goals and most assists in a season, who holds each, and how close you are. A better season in your career takes the record over.",
+"differs": "Real holders come from the sourced history files we already had. Assist records below League Two have too few real seasons, so your career sets them.",
+"check": "Stats, Records, while playing below the Premier League.",
+"numbers": "Records to chase below the Premier League: 0 before, 2 per league now",
+"seen": true
+},
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V26",
@@ -7345,7 +7696,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V27",
@@ -7377,7 +7728,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V28",
@@ -7409,7 +7760,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V29",
@@ -7440,7 +7791,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p28"
+"pack": "p29"
 },
 {
 "id": "V30",
@@ -7448,8 +7799,8 @@
 "verdict": "later",
 "problem": "Gym, horse riding and injuries change nothing today.",
 "now": "All three are built and off. The gym screen says so.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V30.jpg",
+"nowNote": "Drawing: switched off",
 "fix": "Decide the gym on T13, riding on T5 and injuries on N7. No separate choice here.",
 "fixPic": null,
 "fixNote": null,
@@ -7474,7 +7825,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p29"
+"pack": "p30"
 },
 {
 "id": "V31",
@@ -7482,8 +7833,8 @@
 "verdict": "later",
 "problem": "Nobody has written what you should own, earn and be rated by season.",
 "now": "There is a 28 November unlock plan and one money curve. You set the full pacing pass for when the base game is in.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V31.jpg",
+"nowNote": "Drawing: season by season",
 "fix": "Do it then. It is the biggest job left in this half: one page for season 1, season 5 and the end.",
 "fixPic": null,
 "fixNote": null,
@@ -7507,7 +7858,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p29"
+"pack": "p30"
 },
 {
 "id": "V32",
@@ -7538,7 +7889,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p29"
+"pack": "p30"
 },
 {
 "id": "V33",
@@ -7546,8 +7897,8 @@
 "verdict": "keep",
 "problem": "Nobody has read the titles over a long career.",
 "now": "Awards, the armband and your number give you titles on Stats and League.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/V33.jpg",
+"nowNote": "Achievements on Stats, where awards sit",
 "fix": "Read them in a long career and flag any that sound odd.",
 "fixPic": null,
 "fixNote": null,
@@ -7567,7 +7918,33 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p29"
+"pack": "p30"
+},
+{
+"id": "V34",
+"title": "Fame moves with no reason",
+"verdict": "decide",
+"problem": "Fame goes up and down, but the game never says why.",
+"now": "You only see the number change.",
+"nowPic": null,
+"nowNote": null,
+"fix": "Tap Fame to see the last five things that changed it.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Show why your fame moved?",
+"options": [
+"Yes, build it",
+"Leave it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": null,
+"clip": null,
+"pack": "p30"
 },
 {
 "id": "W1",
@@ -7576,7 +7953,7 @@
 "problem": "Most pages now share one look. Set-up and the trial still wear their own green one, so a new player meets a different game first.",
 "now": "Stats, Shop, Training and Store match the League page. Settings also offers a Glass or Pitch style.",
 "nowPic": "now/W1.jpg",
-"nowNote": "The two styles you can choose in Settings",
+"nowNote": "",
 "fix": "December did most of it. Set-up and the trial are the last two to bring into line.",
 "fixPic": null,
 "fixNote": null,
@@ -7595,10 +7972,17 @@
 "sure": "reasoned",
 "proof": "Read from the item and team notes; picture shows the style switch.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/W1.jpg",
+"built": {
+"status": "built",
+"what": "Set-up and the trial now have the League page's stadium, navy cards and buttons. The pitch in the trial is still the pitch. Back and Start your trial are always in view.",
+"differs": "The old green look has no switch. Undo brings it back. The plain contract page after the trial changed too but was not seen running.",
+"check": "New career, both set-up screens, then the first trial test",
+"numbers": "3 screens before and after. The 15 heads had pushed Start your trial off the phone; now it stays at the bottom",
+"seen": true
+},
 "clip": null,
-"pack": "p29"
+"pack": "p30"
 },
 {
 "id": "W2",
@@ -7606,8 +7990,8 @@
 "verdict": "decide",
 "problem": "Some screens used to send you straight Home instead of back. Nobody has a full list of which ones still do.",
 "now": "The known case is built (card K8): Settings now returns you to the Shop, the youth team or the transfer talks.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W2.jpg",
+"nowNote": "",
 "fix": "One sweep: press Back on every screen, about 60, and fix any that lands in the wrong place.",
 "fixPic": null,
 "fixNote": null,
@@ -7625,10 +8009,17 @@
 "sure": "reasoned",
 "proof": "K8 card says built. The other screens were not all checked.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/W2.jpg",
+"built": {
+"status": "built",
+"what": "Every Back was checked by reading its rule. Six ways in forgot where you came from. All six now remember, and a test stops new ones forgetting.",
+"differs": "Only the relationship game was pressed for real. The other five were checked in the code and by test, not on screen.",
+"check": "Phone, Relationships, play Team, then Back",
+"numbers": "34 screens with a Back checked: 6 were wrong, all 6 fixed",
+"seen": true
+},
 "clip": null,
-"pack": "p29"
+"pack": "p30"
 },
 {
 "id": "W3",
@@ -7662,7 +8053,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p29"
+"pack": "p30"
 },
 {
 "id": "W4",
@@ -7694,7 +8085,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p29"
+"pack": "p31"
 },
 {
 "id": "W5",
@@ -7727,7 +8118,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W6",
@@ -7760,7 +8151,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W7",
@@ -7768,8 +8159,8 @@
 "verdict": "decide",
 "problem": "14 finished parts still sit behind a switch no player has on. They are work nobody can see.",
 "now": "Of 19 parts, 5 are on: bug fixes, faster feed, keeper catches, weather and big moments. On in the newest version, not live yet. The other 14 are off.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W7.jpg",
+"nowNote": "Drawing: Leo's update",
 "fix": "Do not flip the whole switch. Decide each part on its own card (W8 to W25).",
 "fixPic": null,
 "fixNote": null,
@@ -7799,7 +8190,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W8",
@@ -7854,7 +8245,7 @@
 }
 ],
 "clip": "clips/W8.mp4",
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W9",
@@ -7897,7 +8288,7 @@
 },
 "clipNote": "A late chance with the big moment on",
 "clip": "clips/W9.mp4",
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W10",
@@ -7940,7 +8331,7 @@
 },
 "clipNote": "From when it was first built",
 "clip": "clips/W10.mp4",
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W11",
@@ -7981,7 +8372,7 @@
 "ask": "off",
 "clipNote": "Your goal at the top of the feed",
 "clip": "clips/W11.mp4",
-"pack": "p30"
+"pack": "p31"
 },
 {
 "id": "W12",
@@ -8022,7 +8413,7 @@
 "ask": "off",
 "clipNote": "The monthly vote",
 "clip": "clips/W12.mp4",
-"pack": "p30"
+"pack": "p32"
 },
 {
 "id": "W13",
@@ -8063,7 +8454,7 @@
 "ask": "off",
 "clipNote": "The end of a season",
 "clip": "clips/W13.mp4",
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W14",
@@ -8104,7 +8495,7 @@
 "ask": "off",
 "clipNote": "The gallery",
 "clip": "clips/W14.mp4",
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W15",
@@ -8145,7 +8536,7 @@
 "ask": "off",
 "clipNote": "The awards night",
 "clip": "clips/W15.mp4",
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W16",
@@ -8185,7 +8576,7 @@
 "ask": "off",
 "clipNote": "The new smooth movement",
 "clip": "clips/W16.mp4",
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W17",
@@ -8226,7 +8617,7 @@
 "text": "On for every player on our branch. It goes live with the next push."
 },
 "clip": null,
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W18",
@@ -8267,7 +8658,7 @@
 "text": "It goes live with the next push."
 },
 "clip": null,
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W19",
@@ -8275,8 +8666,8 @@
 "verdict": "decide",
 "problem": "The voice on goal videos sounds less real than it should. A better one is built but unheard by players.",
 "now": "Off for players. The new voice builds with the goal and has a calmer second commentator.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W19.jpg",
+"nowNote": "Drawing: commentary voice",
 "fix": "Pick by ear: listen to one goal in each voice.",
 "fixPic": null,
 "fixNote": null,
@@ -8300,7 +8691,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p31"
+"pack": "p32"
 },
 {
 "id": "W20",
@@ -8308,8 +8699,8 @@
 "verdict": "decide",
 "problem": "The feed repeats itself. More accounts fix that, but nobody except Leo has read the new posts.",
 "now": "Off for players. With it on there are over 50 more made-up accounts and 900 lines. Some posts tease real players by name.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W20.jpg",
+"nowNote": "Drawing: more football accounts",
 "fix": "Turn it on after a language check, so nothing reads wrong for young players.",
 "fixPic": null,
 "fixNote": null,
@@ -8333,7 +8724,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p31"
+"pack": "p33"
 },
 {
 "id": "W21",
@@ -8341,8 +8732,8 @@
 "verdict": "decide",
 "problem": "Every goal video looks the same, so players stop watching.",
 "now": "Off for players. With it on there are TV replays, fan phone videos, edits with captions and highlight reels.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W21.jpg",
+"nowNote": "Drawing: better goal videos",
 "fix": "Turn it on if it runs smoothly on a slow phone.",
 "fixPic": null,
 "fixNote": null,
@@ -8366,7 +8757,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W22",
@@ -8374,8 +8765,8 @@
 "verdict": "decide",
 "problem": "Fan edit pages are part of football online. Without them the feed feels tame.",
 "now": "Off for players. With it on, edit pages post black and white edits cut to a beat.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W22.jpg",
+"nowNote": "Drawing: cold edits",
 "fix": "Turn it on together with better goal videos (W21).",
 "fixPic": null,
 "fixNote": null,
@@ -8399,7 +8790,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W23",
@@ -8433,7 +8824,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W24",
@@ -8441,8 +8832,8 @@
 "verdict": "decide",
 "problem": "A choice between 2D and 3D videos is one more setting to test and explain.",
 "now": "Off for players. With it on, goal videos can be seen from above in 2D instead of the 3D TV view.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W24.jpg",
+"nowNote": "Drawing: goal video view",
 "fix": "Use 3D for everyone and remove the picker.",
 "fixPic": null,
 "fixNote": null,
@@ -8465,7 +8856,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W25",
@@ -8506,7 +8897,7 @@
 "ask": "off",
 "clipNote": "The end of a season",
 "clip": "clips/W25.mp4",
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W26",
@@ -8548,7 +8939,7 @@
 "text": "Done. It goes live with the next push."
 },
 "clip": null,
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W28",
@@ -8556,8 +8947,8 @@
 "verdict": "decide",
 "problem": "Frozen copies of old screens go stale as the game changes and are more to look after.",
 "now": "Copies of Stats, Contract, Achievements, Shop, Training and Store from 1 December are still in the code. They are not in Settings.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/W28.jpg",
+"nowNote": "Drawing: spare old screens",
 "fix": "Delete the copies at launch, if Mikey is happy with all six new screens.",
 "fixPic": null,
 "fixNote": null,
@@ -8581,7 +8972,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p32"
+"pack": "p33"
 },
 {
 "id": "W29",
@@ -8612,7 +9003,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p32"
+"pack": "p34"
 },
 {
 "id": "X1",
@@ -8644,7 +9035,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X2",
@@ -8676,7 +9067,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X3",
@@ -8684,8 +9075,8 @@
 "verdict": "later",
 "problem": "Vote tierlists are off, so shared vote links no longer work.",
 "now": "They are paused with the rest of Rankings, under Mikey's 17 November pause. Nothing was deleted.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X3.jpg",
+"nowNote": "The paused page for Rankings",
 "fix": "Same answer as X2. The live page was proven to show paused.",
 "fixPic": null,
 "fixNote": null,
@@ -8706,7 +9097,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X5",
@@ -8741,7 +9132,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X6",
@@ -8779,7 +9170,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X7",
@@ -8787,8 +9178,8 @@
 "verdict": "decide",
 "problem": "It is a half-known extra game. Keeping it unused means more to maintain.",
 "now": "A draft where each pick is a brief, such as a Dane or under 23. Only admins see it, marked Coming next.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X7.jpg",
+"nowNote": "Drawing: draft challenge",
 "fix": "Our old pick was delete. It now has an admin-only card on Draft, so open it once before you decide.",
 "fixPic": null,
 "fixNote": null,
@@ -8811,7 +9202,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X8",
@@ -8844,7 +9235,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p34"
 },
 {
 "id": "X9",
@@ -8852,8 +9243,8 @@
 "verdict": "done",
 "problem": "It used to show the same list every day.",
 "now": "It works: one new challenge a day, the same for everyone. Topics, bests and Share still wait behind the New look switch.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X9.jpg",
+"nowNote": "Drawing: ten-a-ball",
 "fix": "Leave it. Still open: who writes new questions.",
 "fixPic": null,
 "fixNote": null,
@@ -8875,7 +9266,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p33"
+"pack": "p35"
 },
 {
 "id": "X10",
@@ -8905,7 +9296,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X12",
@@ -8938,7 +9329,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X14",
@@ -8967,7 +9358,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X15",
@@ -8995,7 +9386,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X16",
@@ -9023,7 +9414,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X17",
@@ -9031,8 +9422,8 @@
 "verdict": "done",
 "problem": "A tester needs an easy way in without gaining admin powers.",
 "now": "It works. A code only gives tester tools, and still needs a signed-in account.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X17.jpg",
+"nowNote": "Drawing: tester links",
 "fix": "Nothing to do. Make a new link only for a new tester.",
 "fixPic": null,
 "fixNote": null,
@@ -9051,7 +9442,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X18",
@@ -9083,7 +9474,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p35"
 },
 {
 "id": "X19",
@@ -9111,7 +9502,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p34"
+"pack": "p36"
 },
 {
 "id": "X20",
@@ -9139,7 +9530,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X21",
@@ -9167,7 +9558,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X22",
@@ -9197,7 +9588,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X23",
@@ -9227,7 +9618,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X24",
@@ -9260,7 +9651,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X25",
@@ -9294,7 +9685,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X26",
@@ -9327,7 +9718,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p36"
 },
 {
 "id": "X27",
@@ -9335,8 +9726,8 @@
 "verdict": "done",
 "problem": "Without a backup, a mistake could lose everyone's data.",
 "now": "Working. A copy is made every night, and last night's was there when checked on 24 December.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X27.jpg",
+"nowNote": "Drawing: nightly backup",
 "fix": "Nothing to do. Practising one restore would be a sensible extra.",
 "fixPic": null,
 "fixNote": null,
@@ -9355,7 +9746,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p35"
+"pack": "p37"
 },
 {
 "id": "X28",
@@ -9363,8 +9754,8 @@
 "verdict": "later",
 "problem": "Players may want the game on their home screen. It does not work offline that way.",
 "now": "Android offers to install it and iPhone shows the two steps. There is no offline play.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X28.jpg",
+"nowNote": "Drawing: install from website",
 "fix": "Wait for the phone app decision (X29).",
 "fixPic": null,
 "fixNote": null,
@@ -9385,7 +9776,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X29",
@@ -9393,8 +9784,8 @@
 "verdict": "decide",
 "problem": "The order matters: an app before the website is solid means two things to fix at once.",
 "now": "An app is built but not in the stores. The newer version had not run on a real phone when last noted.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X29.jpg",
+"nowNote": "Drawing: which first?",
 "fix": "Website first, app after launch.",
 "fixPic": null,
 "fixNote": null,
@@ -9418,7 +9809,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X30",
@@ -9426,8 +9817,8 @@
 "verdict": "build",
 "problem": "A shared career link shows no picture, so fewer people tap it.",
 "now": "A shared career link has a title and one line of text, but no picture of its own.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X30.jpg",
+"nowNote": "Drawing: shared career link",
 "fix": "Make one share picture for career links. It is free advertising.",
 "fixPic": null,
 "fixNote": null,
@@ -9446,10 +9837,17 @@
 "sure": "reasoned",
 "proof": "Read in the code of the shared career page.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/X30.jpg",
+"built": {
+"status": "built",
+"what": "When someone shares a career link, the chat app now shows a picture: name, club, seasons, games, goals, assists, trophies and Golden Balls. The link's title is the player's name too.",
+"differs": "I saw the picture drawn, not inside a real chat app. No club crest on it. If the career is gone, it shows a plain game picture.",
+"check": "After the next push, send a career link in WhatsApp",
+"numbers": "1 picture per career, 1200 by 630. Before: no picture at all",
+"seen": false
+},
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X31",
@@ -9477,7 +9875,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X32",
@@ -9508,7 +9906,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X33",
@@ -9536,7 +9934,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X34",
@@ -9545,7 +9943,7 @@
 "problem": "Most players will never hear the game's music, because it is off and sits in Settings.",
 "now": "Sound effects are on and game music is off. Card B6 asks the same thing: should music be on for everybody?",
 "nowPic": "now/X34.jpg",
-"nowNote": "Sound effects on, Game music off",
+"nowNote": "",
 "fix": "Ask once on the first run whether the player wants music. Answer it here or on B6.",
 "fixPic": null,
 "fixNote": null,
@@ -9563,10 +9961,17 @@
 "sure": "seen",
 "proof": "Seen in the picture of Settings.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/X34.jpg",
+"built": {
+"status": "built",
+"what": "A new player is asked once, before he makes his player: Play with sound? Sound on turns on the crowd, the ball and the music. Play quietly turns them off.",
+"differs": "The menu already had a music button and the opening has its own sound, so nothing there was changed. Players with a career are not asked.",
+"check": "Start with no career, tap New career",
+"numbers": "Asked once; answered, it did not come back after a reload",
+"seen": true
+},
 "clip": null,
-"pack": "p36"
+"pack": "p37"
 },
 {
 "id": "X35",
@@ -9574,8 +9979,8 @@
 "verdict": "build",
 "problem": "Small text or out-of-reach buttons lose players, and nobody has checked the game for this.",
 "now": "Reduced motion is respected and the website has a colour check. The career game has no check for text size or one-hand play.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X35.jpg",
+"nowNote": "",
 "fix": "One pass over the game: text size, contrast and one-hand reach.",
 "fixPic": null,
 "fixNote": null,
@@ -9594,10 +9999,17 @@
 "sure": "reasoned",
 "proof": "Read from the item and team rules. Not tested.",
 "links": [],
-"realPic": null,
-"built": null,
+"realPic": "real/X35.jpg",
+"built": {
+"status": "built",
+"what": "Measured the ten most used screens. Small words are bigger, faint words are clearer, white words on bright bars have a dark edge, and small buttons answer a wider tap. The phone's next match box is no longer cut.",
+"differs": "Player names on the team sheet stay at 9 px so they fit. Trophy icons in Stats stay small. One hand reach was only looked at.",
+"check": "League, Phone and Shop, before and after",
+"numbers": "Hard to read words 78 to 9. Words under 11 px 171 to 67. Buttons under 44 px 90 to 46. Buttons with no name 0 before and after",
+"seen": true
+},
 "clip": null,
-"pack": "p36"
+"pack": "p38"
 },
 {
 "id": "X37",
@@ -9627,10 +10039,17 @@
 "links": [
 "X18"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/X37.jpg",
+"built": {
+"status": "partly",
+"what": "Settings has Report a problem. Your words go to the team's bugs channel with your career's facts, the last four screens and the phone type. The crash page has the same button.",
+"differs": "The whole save is not attached yet. That needs one new box in our bugs list, so it waits for your yes.",
+"check": "Settings, Report a problem",
+"numbers": "Reports can be up to 500 letters. I tested it without sending a real report. I have not seen the crash page running.",
+"seen": true
+},
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X38",
@@ -9638,8 +10057,8 @@
 "verdict": "done",
 "problem": "Tools only the team uses can break without anyone noticing.",
 "now": "Screen sharing, recordings, the limits post, the line-up editor and others are in use. Players never see them.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X38.jpg",
+"nowNote": "Drawing: team only tools",
 "fix": "Nothing to do now.",
 "fixPic": null,
 "fixNote": null,
@@ -9658,7 +10077,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X39",
@@ -9695,7 +10114,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X40",
@@ -9736,7 +10155,7 @@
 "text": "Done."
 },
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X41",
@@ -9770,7 +10189,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X42",
@@ -9778,8 +10197,8 @@
 "verdict": "build",
 "problem": "Everything is checked on a computer. A phone can be slow or break where a computer does not.",
 "now": "No full test on a real iPhone or a cheap Android. Real speed data covers only a few phones.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X42.jpg",
+"nowNote": "Drawing: phone tests",
 "fix": "One iPhone and one cheap Android, ten minutes each.",
 "fixPic": null,
 "fixNote": null,
@@ -9802,7 +10221,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X43",
@@ -9828,9 +10247,16 @@
 "proof": "Read from the change notes of 28 December. Checks not rerun here.",
 "links": [],
 "realPic": null,
-"built": null,
+"built": {
+"status": "partly",
+"what": "10 of the 13 old red checks pass now. One went when the old five a side was deleted. Two are still red.",
+"differs": "The two are a match camera that looks down too steeply in seven views, and a watch, glasses and hat that sink into some bodies. The 3D chat owns both.",
+"check": "Nothing for you to check",
+"numbers": null,
+"seen": false
+},
 "clip": null,
-"pack": "p37"
+"pack": "p38"
 },
 {
 "id": "X44",
@@ -9838,8 +10264,8 @@
 "verdict": "done",
 "problem": "Glasses and headphones cut into some heads, which looks broken up close.",
 "now": "Fixed on 25 December: glasses and headphones now sit clear of the head. Fixed in the newest version, not live yet.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/X44.jpg",
+"nowNote": "Glasses and cap on a test model",
 "fix": "Done.",
 "fixPic": null,
 "fixNote": null,
@@ -9858,7 +10284,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p37"
+"pack": "p39"
 },
 {
 "id": "X45",
@@ -9895,7 +10321,73 @@
 "seen": false
 },
 "clip": null,
-"pack": "p38"
+"pack": "p39"
+},
+{
+"id": "X46",
+"title": "Lock on the new look page",
+"verdict": "decide",
+"problem": "The page that tests the new website look had to be for admins only.",
+"now": "It was open when the list was written.",
+"nowPic": null,
+"nowNote": null,
+"fix": "Lock it like the other admin pages.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy to close this?",
+"options": [
+"Yes, close it",
+"I still see it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": {
+"status": "already",
+"what": "The page already has the same admin lock as the other admin pages. It was added on 28 December.",
+"differs": "Checked by the test that reads every admin page's lock, not by signing in.",
+"check": "Nothing to look at",
+"numbers": "Admin and test pages without a lock: 0",
+"seen": false
+},
+"clip": null,
+"pack": "p39"
+},
+{
+"id": "X48",
+"title": "Leftovers of the slower climb",
+"verdict": "decide",
+"problem": "The slower training climb left some old numbers behind.",
+"now": "An older save could finish a drill and be told it gained nothing.",
+"nowPic": null,
+"nowNote": null,
+"fix": "The end card adds up on old saves too.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy to close this?",
+"options": [
+"Yes, close it",
+"I still see it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": null,
+"built": {
+"status": "built",
+"what": "The old 80 and 92 marks were already gone, and the end card already showed the list's number. One thing was left: on an older save the end card could show no gain when you did gain. Fixed.",
+"differs": "Checked by a test, not looked at running. No screen changed its look.",
+"check": "Older save: pass a new level, compare the end card with the list",
+"numbers": "0 old marks found in the 4 files named",
+"seen": false
+},
+"clip": null,
+"pack": "p39"
 },
 {
 "id": "Y1",
@@ -9930,7 +10422,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p38"
+"pack": "p39"
 },
 {
 "id": "Y2",
@@ -9965,7 +10457,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p38"
+"pack": "p39"
 },
 {
 "id": "Y3",
@@ -10000,7 +10492,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p38"
+"pack": "p39"
 },
 {
 "id": "Y4",
@@ -10028,7 +10520,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p38"
+"pack": "p39"
 },
 {
 "id": "Y5",
@@ -10065,7 +10557,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p38"
+"pack": "p40"
 },
 {
 "id": "Y6",
@@ -10102,7 +10594,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p38"
+"pack": "p40"
 },
 {
 "id": "Y7",
@@ -10130,7 +10622,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p38"
+"pack": "p40"
 },
 {
 "id": "Y8",
@@ -10165,7 +10657,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p39"
+"pack": "p40"
 },
 {
 "id": "Y9",
@@ -10194,7 +10686,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p39"
+"pack": "p40"
 },
 {
 "id": "Y10",
@@ -10229,7 +10721,7 @@
 "seen": false
 },
 "clip": null,
-"pack": "p39"
+"pack": "p40"
 },
 {
 "id": "Y11",
@@ -10237,8 +10729,8 @@
 "verdict": "decide",
 "problem": "No goal pop-up appears from other games, so the rest of the league feels silent.",
 "now": "Goals only pop up for clubs you tick with the bell, and none are ticked at the start.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Y11.jpg",
+"nowNote": "Live scores bell list: none ticked",
 "fix": "Tick your nearest rivals for you. You can untick them.",
 "fixPic": null,
 "fixNote": null,
@@ -10259,10 +10751,17 @@
 "links": [
 "O11"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/Y11.jpg",
+"built": {
+"status": "built",
+"what": "Goals from other games now pop up for your nearest rivals without ticking anything: up to two known rivals in your league, plus the clubs just above and below you in the table.",
+"differs": "I saw the bells ticked in the list, not a pop up in a match. Change one bell and the list is yours from then on.",
+"check": "League page, tap the bell. Then play a league match.",
+"numbers": "Clubs ticked at the start: 0 before, 1 to 4 now",
+"seen": true
+},
 "clip": null,
-"pack": "p39"
+"pack": "p40"
 },
 {
 "id": "Y12",
@@ -10270,8 +10769,8 @@
 "verdict": "done",
 "problem": "It seemed to be missing from the full-time screen.",
 "now": "It is there: a Star Man badge beside your rating, for 8.5 or higher or two goals.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Y12.jpg",
+"nowNote": "Drawing: man of the match",
 "fix": "Nothing to fix.",
 "fixPic": null,
 "fixNote": null,
@@ -10293,7 +10792,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p39"
+"pack": "p40"
 },
 {
 "id": "Y13",
@@ -10323,7 +10822,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p39"
+"pack": "p41"
 },
 {
 "id": "Y14",
@@ -10358,7 +10857,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p39"
+"pack": "p41"
 },
 {
 "id": "Y15",
@@ -10393,7 +10892,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p39"
+"pack": "p41"
 },
 {
 "id": "Y16",
@@ -10401,8 +10900,8 @@
 "verdict": "done",
 "problem": "Your marker on the Star Pass was a photo-style face.",
 "now": "Fixed. It now shows your own head, with your skin and haircut (card F3). Not live yet.",
-"nowPic": null,
-"nowNote": "The small square by the Star Pass rail",
+"nowPic": "now/Y16.jpg",
+"nowNote": "Your own head as the Star Pass marker",
 "fix": "Done.",
 "fixPic": null,
 "fixNote": null,
@@ -10423,7 +10922,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p40"
+"pack": "p41"
 },
 {
 "id": "Y17",
@@ -10431,8 +10930,8 @@
 "verdict": "done",
 "problem": "The retirement share picture looked wider than the phone.",
 "now": "The game already fitted it. Only the test page was wrong, and that is fixed.",
-"nowPic": null,
-"nowNote": "The whole card fits the phone",
+"nowPic": "now/Y17.jpg",
+"nowNote": "The share card now fits the phone",
 "fix": "Done.",
 "fixPic": null,
 "fixNote": null,
@@ -10451,7 +10950,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p40"
+"pack": "p41"
 },
 {
 "id": "Y18",
@@ -10488,7 +10987,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p40"
+"pack": "p41"
 },
 {
 "id": "Y19",
@@ -10496,8 +10995,8 @@
 "verdict": "done",
 "problem": "Two screens both said step 1.",
 "now": "Fixed. Since the photo step was hidden, set-up is two screens, numbered 1 and 2. Not live yet.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Y19.jpg",
+"nowNote": "Set-up now says Step 1 of 2",
 "fix": "Done.",
 "fixPic": null,
 "fixNote": null,
@@ -10516,7 +11015,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p40"
+"pack": "p41"
 },
 {
 "id": "Y20",
@@ -10551,7 +11050,7 @@
 "seen": true
 },
 "clip": null,
-"pack": "p40"
+"pack": "p41"
 },
 {
 "id": "Y21",
@@ -10559,8 +11058,8 @@
 "verdict": "done",
 "problem": "The notice said the casino was flat, but it opened in 3D.",
 "now": "Fixed: the notice now says what really happens. Fixed in the newest version, not live yet.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Y21.jpg",
+"nowNote": "Drawing: slow 3d notice",
 "fix": "Done.",
 "fixPic": null,
 "fixNote": null,
@@ -10579,7 +11078,73 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p40"
+"pack": "p42"
+},
+{
+"id": "Y22",
+"title": "Emoji face on the manager",
+"verdict": "decide",
+"problem": "When the manager says you are on penalties, his face was an emoji.",
+"now": "Every other face in the game is drawn or 3D.",
+"nowPic": null,
+"nowNote": null,
+"fix": "Show your own manager.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy with his face?",
+"options": [
+"Yes, keep it",
+"Change it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": "real/Y22.jpg",
+"built": {
+"status": "built",
+"what": "Your own manager, in his suit, now says it. It is the same man as in his office.",
+"differs": "A phone that cannot draw 3D shows his name and words with no face.",
+"check": "Get picked for penalties, then open Home",
+"numbers": null,
+"seen": true
+},
+"clip": null,
+"pack": "p42"
+},
+{
+"id": "Y23",
+"title": "Builder notes in the Rule Book",
+"verdict": "decide",
+"problem": "The Rule Book showed our own building notes to players, such as \"Phase 5\".",
+"now": "It also sold a rule, squad size, that changed nothing on the pitch.",
+"nowPic": "now/Y23.jpg",
+"nowNote": "",
+"fix": "Plain words, and the rule that did nothing is gone.",
+"fixPic": null,
+"fixNote": null,
+"plan": [],
+"size": "small",
+"question": "Happy with the new words?",
+"options": [
+"Yes, keep it",
+"Change it"
+],
+"sure": "seen",
+"proof": "Found while building the other fixes, 30 December.",
+"links": [],
+"realPic": "real/Y23.jpg",
+"built": {
+"status": "built",
+"what": "The Rule Book is in plain words. The squad size rule is gone, because the match always has eleven a side.",
+"differs": null,
+"check": "Phone, Owner, Rule Book",
+"numbers": null,
+"seen": true
+},
+"clip": null,
+"pack": "p42"
 },
 {
 "id": "Z1",
@@ -10612,7 +11177,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p40"
+"pack": "p42"
 },
 {
 "id": "Z2",
@@ -10640,7 +11205,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p40"
+"pack": "p42"
 },
 {
 "id": "Z3",
@@ -10648,8 +11213,8 @@
 "verdict": "cut",
 "problem": "Screens no new player can reach still have to be looked after.",
 "now": "The offers newspaper, no contract, youth team and free agent screens only show on old saves.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z3.jpg",
+"nowNote": "Drawing: old saves only",
 "fix": "Remove them, after checking what an old save on one of them should do.",
 "fixPic": null,
 "fixNote": null,
@@ -10672,7 +11237,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p42"
 },
 {
 "id": "Z4",
@@ -10680,8 +11245,8 @@
 "verdict": "cut",
 "problem": "A step that cannot happen on a new career is dead weight.",
 "now": "A new career always signs outside the league, so this loan never happens. You left loans out on purpose.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z4.jpg",
+"nowNote": "Drawing: loan after signing",
 "fix": "Remove the loan step.",
 "fixPic": null,
 "fixNote": null,
@@ -10705,7 +11270,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p42"
 },
 {
 "id": "Z5",
@@ -10713,8 +11278,8 @@
 "verdict": "cut",
 "problem": "Unused screens make the game harder to change safely.",
 "now": "Press conference, dilemma, the January list, the one-penalty trial, casino extras and others have no button to them.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z5.jpg",
+"nowNote": "Drawing: ten unused screens",
 "fix": "Remove them, matching your answer on the old dilemmas and press conference.",
 "fixPic": null,
 "fixNote": null,
@@ -10739,7 +11304,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p42"
 },
 {
 "id": "Z6",
@@ -10770,7 +11335,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p43"
 },
 {
 "id": "Z7",
@@ -10778,8 +11343,8 @@
 "verdict": "decide",
 "problem": "Seven newer ways the match could feel better are built, but players get the old ones.",
 "now": "Still on Old: keeper pro, shots, ball physics, shot power, contact field, keeper feel and team-mate shots. A match radar test is off too.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z7.jpg",
+"nowNote": "Drawing: still on old",
 "fix": "Try them one at a time, then keep or bin each and remove its row.",
 "fixPic": null,
 "fixNote": null,
@@ -10804,7 +11369,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p43"
 },
 {
 "id": "Z8",
@@ -10835,7 +11400,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p43"
 },
 {
 "id": "Z9",
@@ -10864,7 +11429,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p43"
 },
 {
 "id": "Z10",
@@ -10894,7 +11459,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p41"
+"pack": "p43"
 },
 {
 "id": "Z11",
@@ -10902,8 +11467,8 @@
 "verdict": "done",
 "problem": "A removed feature can leave confusing leftovers.",
 "now": "Removed on 12 October. Dribbling is top-down. Only leftover files remain.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z11.jpg",
+"nowNote": "Drawing: dribbling",
 "fix": "Nothing to do for players. The leftovers can go in the clean-up.",
 "fixPic": null,
 "fixNote": null,
@@ -10925,7 +11490,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p43"
 },
 {
 "id": "Z12",
@@ -10933,8 +11498,8 @@
 "verdict": "cut",
 "problem": "A button that can never be pressed is dead weight.",
 "now": "It sits on the old shop page, which never shows now. You walk into the 3D shop from the garden or street.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z12.jpg",
+"nowNote": "Drawing: walk the shop button",
 "fix": "Remove it.",
 "fixPic": null,
 "fixNote": null,
@@ -10953,7 +11518,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p43"
 },
 {
 "id": "Z13",
@@ -10984,7 +11549,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p43"
 },
 {
 "id": "Z14",
@@ -10992,8 +11557,8 @@
 "verdict": "cut",
 "problem": "A hidden setting that players cannot reach adds confusion.",
 "now": "The new screens always show reactions. Only the Old look's Settings can turn them off.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z14.jpg",
+"nowNote": "Drawing: reactions setting",
 "fix": "Remove the setting.",
 "fixPic": null,
 "fixNote": null,
@@ -11015,7 +11580,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p44"
 },
 {
 "id": "Z15",
@@ -11045,7 +11610,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p44"
 },
 {
 "id": "Z16",
@@ -11053,8 +11618,8 @@
 "verdict": "later",
 "problem": "It is an idea with only a test page, and nobody has asked for it.",
 "now": "Test page only. It is not in the game.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z16.jpg",
+"nowNote": "Drawing: ask for a position",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11074,7 +11639,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p44"
 },
 {
 "id": "Z17",
@@ -11082,8 +11647,8 @@
 "verdict": "later",
 "problem": "Your player never defends, which some players may expect.",
 "now": "Not built. No plan asks for defending moments.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z17.jpg",
+"nowNote": "Drawing: defending",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11103,7 +11668,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p44"
 },
 {
 "id": "Z18",
@@ -11111,8 +11676,8 @@
 "verdict": "later",
 "problem": "Some players would want a keeper career.",
 "now": "There is no keeper career. The only keeper game is in the casino.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z18.jpg",
+"nowNote": "Drawing: keeper career",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11132,7 +11697,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p42"
+"pack": "p44"
 },
 {
 "id": "Z19",
@@ -11140,8 +11705,8 @@
 "verdict": "later",
 "problem": "It would repeat what the build-ups already do.",
 "now": "Off, on test pages only.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z19.jpg",
+"nowNote": "Drawing: replay before a chance",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11161,7 +11726,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p43"
+"pack": "p44"
 },
 {
 "id": "Z20",
@@ -11169,8 +11734,8 @@
 "verdict": "later",
 "problem": "You cannot watch a goal again during the match.",
 "now": "No instant replay. Goals can be watched again in the feed and Goal Replays.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z20.jpg",
+"nowNote": "Drawing: after a goal",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11191,7 +11756,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p43"
+"pack": "p44"
 },
 {
 "id": "Z21",
@@ -11199,8 +11764,8 @@
 "verdict": "later",
 "problem": "A test idea that was already turned down.",
 "now": "Test page only. Mikey's 5 October review said no Day off game.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z21.jpg",
+"nowNote": "Drawing: day off game",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11220,7 +11785,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p43"
+"pack": "p44"
 },
 {
 "id": "Z22",
@@ -11228,8 +11793,8 @@
 "verdict": "later",
 "problem": "The project notes list it, but there is nothing there.",
 "now": "No page exists. The 15 October plan says it is not a live game.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z22.jpg",
+"nowNote": "Drawing: manager mode",
 "fix": "Not for launch.",
 "fixPic": null,
 "fixNote": null,
@@ -11248,7 +11813,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p43"
+"pack": "p45"
 },
 {
 "id": "Z23",
@@ -11256,8 +11821,8 @@
 "verdict": "later",
 "problem": "The winners data is ready but has no game.",
 "now": "Every men's winner from 1956 to 2025 is collected. There is no page or design.",
-"nowPic": null,
-"nowNote": null,
+"nowPic": "now/Z23.jpg",
+"nowNote": "Drawing: golden ball winners",
 "fix": "Keep it for later. It would be a good quick mode, and the data is ready.",
 "fixPic": null,
 "fixNote": null,
@@ -11277,7 +11842,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p43"
+"pack": "p45"
 },
 {
 "id": "Z24",
@@ -11309,7 +11874,7 @@
 "realPic": null,
 "built": null,
 "clip": null,
-"pack": "p43"
+"pack": "p45"
 }
 ]
 }
