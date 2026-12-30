@@ -1,7 +1,7 @@
 /**
  * THE SKIN OF ONE THIGH NEVER GOES THROUGH THE OTHER'S (RUL-3D-005; 30 Dec 2026): every head in use, on every build, in the
  * separate cloth kit, walking and jogging. Counts where one leg's skin pierces the other's (scripts/walk3d/lib.mts crossings): 0.
- * THE SKIN ONLY. It does NOT cover:
+ * BARE SKIN ONLY. It does NOT cover:
  *  - the shorts: high between the legs their two sides do go through each other, and so does the kit painted on the body;
  *  - the faces that join the two legs at the crotch (a face with a corner on each leg, or on the hips);
  *  - the full sprint clip of the cut scenes, which still crosses.
@@ -23,4 +23,4 @@ for (const head of [...TOON_PLAYER_HEADS, ...TOON_OLDER_HEADS]) for (const build
   }
 }
 if (fails) { console.error(`\n${fails} failed`); process.exit(1); }
-console.log("  ✓ walk, relaxed walk, formal walk and jog: the skin of one thigh never goes through the other's, on any head or build (the shorts and the crotch are not measured)\n\nall good");
+console.log("  ✓ BARE SKIN ONLY: walk, relaxed walk, formal walk and jog: the skin of one thigh never goes through the other's, on any head or build (the shorts and the crotch are not measured)\n\nall good");
