@@ -1391,6 +1391,21 @@ export const ADMIN_GUIDES = {
     needs: ["SUPABASE_SERVICE_ROLE_KEY on the site, as for Live share itself."],
     dev: "app/admin/videos/live/[code]/* · reads <storage>/live/<code>/state.json, transcript.json, say.json, f000001.jpg… (lib/liveShare.ts) · a Claude chat uses scripts/live-watch.mts instead",
   },
+  "/admin/hub": {
+    title: "Game hub",
+    what: "One screen for game development: what changed in each area this week, what each person's Claude is doing, their jobs, and yes/no questions their Claude has asked.",
+    buttons: [
+      { group: "Game hub", items: [
+        ["Yes / No", "Answers your own Claude's question. Claude reads the answer next time you ask it what's new."],
+        ["3 to do (under a name)", "Opens that person's job list. The same jobs as the Team board."],
+        ["Make my address", "Makes your private connector address. Paste it into Claude: Settings, Connectors, Add custom connector. Pressing again cancels the old one."],
+        ["Copy", "Copies the address."],
+      ] },
+    ],
+    saving: ["Jobs and answers save to the team's shared to-do list.", "Your connector key is kept (scrambled) on your own account."],
+    inGame: ["Nothing: this is a team tool."],
+    dev: "app/admin/hub/* · app/api/admin/hub · app/api/hub/mcp/[key] · lib/hub/ · tests/star/gameHub.mts",
+  },
   "/admin/team": {
     title: "Team board",
     what: "The Team area. Since 12 Nov 2026 the admin opens on the admin home (/admin), whose Team tile leads here. Board: what Harry, Mikey and Leo are doing (pushes, pull requests, live bars, patch notes). Team room (25 Oct 2026): Slack's layout in our colours, full screen with no admin menu: a channel list on the left (9 preset channels: #general, #ideas, #todo, #bugs, #health, #patch-notes, #connectors, #marketing, #context, plus any you add), the chat in the middle, a thread on the right. Ideas and To-do are channels now (#ideas carries the idea board, #todo the jobs). Patch notes: every version. Testers have no Team area; they go to the game home instead.",
