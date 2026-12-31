@@ -29,14 +29,14 @@ export default function ScreenWall({ screens }: { screens: Screen[] }) {
         <h2 className="text-xs font-black uppercase tracking-wide opacity-60">Screens</h2>
         <div className="flex gap-1">
           {(["All", "Game", "Videos"] as const).map((f) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1 text-xs font-bold ${filter === f ? "bg-white/20" : "bg-white/5"}`}>{f}</button>
+            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1 text-xs font-bold ${filter === f ? "bg-green-600 text-white" : "bg-gray-500/10"}`}>{f}</button>
           ))}
         </div>
       </div>
       {shown.length === 0 && <p className="text-sm opacity-60">Nothing up yet. Ask your Claude to &quot;show it on the hub&quot;.</p>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {shown.map((s) => (
-          <button key={s.url} onClick={() => setOpen(s)} className="overflow-hidden rounded-xl border border-white/10 bg-white/5 text-left">
+          <button key={s.url} onClick={() => setOpen(s)} className="overflow-hidden rounded-xl border border-gray-500/30 bg-gray-500/5 text-left">
             {s.video ? <video src={s.url} muted loop autoPlay playsInline className="aspect-video w-full bg-black object-contain" />
               : <img src={s.url} alt={s.title} loading="lazy" className="aspect-video w-full bg-black object-contain" />}
             <p className="truncate px-2 pt-1 text-sm font-bold">{s.title}</p>

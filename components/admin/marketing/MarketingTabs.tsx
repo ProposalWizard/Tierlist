@@ -6,13 +6,14 @@
 import Link from "next/link";
 import "./marketing.css";
 
-export type MarketingView = "board" | "client" | "studio" | "uploads" | "library" | "post" | "publish" | "results";
+export type MarketingView = "board" | "client" | "studio" | "uploads" | "library" | "post" | "publish" | "results" | "gamedev";
 /** Two labelled groups (Mikey, 29 Nov 2026): Make = the production side, Post = getting videos out and seeing how they do. */
 const GROUPS: { label: string; views: { key: MarketingView; label: string; href: string }[] }[] = [
   { label: "Make", views: [
     { key: "board", label: "Board", href: "/admin/marketing" },
     { key: "client", label: "Client", href: "/admin/marketing/client" },
     { key: "studio", label: "Studio", href: "/admin/marketing/studio" },
+    { key: "gamedev", label: "Game dev", href: "/admin/hub" },
     { key: "uploads", label: "Uploads", href: "/admin/marketing/uploads" },
   ] },
   { label: "Post", views: [

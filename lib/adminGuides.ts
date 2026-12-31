@@ -1392,8 +1392,8 @@ export const ADMIN_GUIDES = {
     dev: "app/admin/videos/live/[code]/* · reads <storage>/live/<code>/state.json, transcript.json, say.json, f000001.jpg… (lib/liveShare.ts) · a Claude chat uses scripts/live-watch.mts instead",
   },
   "/admin/hub": {
-    title: "Game hub",
-    what: "One screen for game development: what changed in each area this week, what each person's Claude is doing, their jobs, and yes/no questions their Claude has asked.",
+    title: "Game dev",
+    what: "In Marketing, beside Studio. One screen for game development: what changed in each area this week, what each person's Claude is doing, their jobs, and yes/no questions their Claude has asked.",
     buttons: [
       { group: "Game hub", items: [
         ["Walk the office", "Opens the 3D office, showing the same jobs, people and screens."],

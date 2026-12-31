@@ -7,7 +7,7 @@ import ScreenWall from "./ScreenWall";
 
 const PEOPLE = ["Harry", "Mikey", "Leo"];
 
-const card = "rounded-xl border border-white/10 bg-white/5 p-3";
+const card = "rounded-xl border border-gray-500/30 bg-gray-500/5 p-3";
 const h2 = "mb-2 text-xs font-black uppercase tracking-wide opacity-60";
 
 export default function HubScreen() {
@@ -15,12 +15,11 @@ export default function HubScreen() {
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  if (!data) return <main className="p-4 text-sm">{error ?? "Loading…"}</main>;
+  if (!data) return <p className="p-4 text-sm">{error ?? "Loading…"}</p>;
   const waiting = data.questions.filter((q) => q.answer === null);
   return (
-    <main className="mx-auto max-w-5xl space-y-5 p-4 pb-24">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-black">Game hub</h1>
+    <div className="space-y-5 pb-24">
+      <div className="flex justify-end">
         <Link href="/admin/hub/office" className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-white">Walk the office</Link>
       </div>
       {(error || data.problem) && <p className="text-sm text-amber-400">{error || data.problem}</p>}
@@ -89,6 +88,6 @@ export default function HubScreen() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }
