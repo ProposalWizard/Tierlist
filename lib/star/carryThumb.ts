@@ -79,18 +79,6 @@ export function thumbUp(st: Thumb, at: ThumbAt, w: number): { x: number; y: numb
   return Math.hypot(dx, dy) >= THUMB.swipe * w ? { x: dx, y: dy } : null;
 }
 
-/** THE OTHER THUMB (the right half): it only does moves. A swipe this far (share of the width) is one, at any speed; another needs it to stop or turn first. */
-export const SKILL_SWIPE = 0.11;
-export interface Swipe { from: ThumbAt; hist: ThumbAt[]; did: { x: number; y: number } | null }
-export const swipeDown = (at: ThumbAt): Swipe => ({ from: { ...at }, hist: [{ ...at }], did: null });
-export function swipeMove(s: Swipe, at: ThumbAt, w: number): { x: number; y: number } | null {
-  s.hist.push(at); while (s.hist.length > 1 && at.t - s.hist[0].t > THUMB.keep) s.hist.shift();
-  if (s.did) { if (flickOver(s.hist, s.did, w)) { s.did = null; s.from = at; s.hist = [at]; } return null; }
-  const dx = at.x - s.from.x, dy = at.y - s.from.y;
-  if (Math.hypot(dx, dy) < SKILL_SWIPE * w) return null;
-  return (s.did = { x: dx, y: dy });
-}
-
 /** Its radius, as a share of the pitch's shorter side (the same as the touch's). */
 export const STICK_R = 0.13;
 /** Where it rests in a pitch this big: bottom left, clear of the phone's edges and of your man in the middle. `safe`: the phone's own left edge. */

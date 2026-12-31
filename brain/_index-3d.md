@@ -36,3 +36,4 @@ RUL-3D-046 | The dribble must be possible and feel great: slight real weight in 
 RUL-3D-047 | A header or volley must be hittable: a normal player can hit it perfectly. Time slows as the ball reaches you, longer the better your Aerial; still no rings (RUL-3D-041). | three-d,rule
 RUL-3D-048 | On the dribbling link every flick must do a skill move you can see, never only 1 skill move over and over: each direction has its own, they take turns and chain. | rule,three-d
 RUL-3D-049 | Dribbling is its own mode in look and feel: a joystick on the screen, a wider view (higher fov), a bigger pitch only while dribbling, and top football logic for defenders and team-mates. | ui,team,three-d
+RUL-3D-050 | The right thumb is a skill stick; each drawing (one stroke, two, or a half circle) is always the same move, and Technique decides which you have (stop and turn = down, left; rainbow flick = down, up). | three-d

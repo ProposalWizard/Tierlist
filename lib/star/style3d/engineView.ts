@@ -59,7 +59,7 @@ import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from 
 import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
-import { createSkillPlay } from "./skillPlay";
+import { createSkillPlay, SKILL_PLAY } from "./skillPlay";
 import { APART, BEATEN, both, clearLens, seenFrom, stepAside, type Stands } from "./keepApart";
 import { MIRROR, mirrorClip } from "./skillClips";
 import { faceFromUrl } from "../three3d/faceFromUrl";
@@ -1628,10 +1628,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
   const lowQ = new THREE.Quaternion();
   /** Your move on the run, sold with the shoulders (skillPlay.ts SHOW): through the back, the head staying more upright than they do. */
+  const sellA = new THREE.Vector3(), sellB = new THREE.Vector3();
   const sell = (b: Body) => {
     const s = skills.show(b); if (!s) return;
     for (const n of ["Spine", "Spine01", "Spine02"]) { lean1(b.p, n, [0, 1, 0], s[1] / 3); lean1(b.p, n, [1, 0, 0], s[0] / 3); lean1(b.p, n, [0, 0, 1], -s[2] / 3); }
     lean1(b.p, "neck", [0, 0, 1], s[2] * 0.45); lean1(b.p, "neck", [1, 0, 0], -s[0] * 0.4);
+    // never further over than a man can be and stay up: what is too much comes off his back, about the way he leans
+    b.p.root.updateMatrixWorld(true);
+    const up = b.p.bones.neck!.getWorldPosition(sellA).sub(b.p.bones.Hips!.getWorldPosition(sellB)).normalize(), over = (Math.acos(Math.min(1, up.y)) * 180) / Math.PI - SKILL_PLAY.leanMost;
+    if (over > 0) {
+      const ry = b.p.root.rotation.y, c = Math.cos(ry), n = Math.sin(ry), x = up.x * c - up.z * n, z = up.x * n + up.z * c, l = Math.hypot(x, z) || 1; // (the way he leans, his own left and forward)
+      lean1(b.p, "Spine", [z / l, 0, -x / l], -over * 0.6); lean1(b.p, "Spine01", [z / l, 0, -x / l], -over * 0.6); lean1(b.p, "neck", [z / l, 0, -x / l], over * 0.5);
+    }
   };
   const weigh = (b: Body, f: EngineFrame, dt: number) => {
     if (b.sid === "you") sell(b);

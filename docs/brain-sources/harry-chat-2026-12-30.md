@@ -25,3 +25,5 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (31 Dec, ~13:10, playing the test links) "I can still only do 1 skill move on the current dribbling link, also that volley/header is kind of impossible to hit, feel like we need to tweak until you can actually perfectly hit the ball"
 
 (31 Dec, ~15:30) "yeah also a joystick is needed for the dribbling, I also think ot should just be a slighlty different look and feel in dribbling mode, higher fov, bigger pitch(only for dribbling to give more space) and the football logic of the defenders and yout players needs to be top"
+
+(31 Dec, ~16:20) "yeah maybe different skill moves have different inputs like using the right stick on fifa, a stop and turn would be down left, rainbow flick, down up, these would decided by your skill rating etc"

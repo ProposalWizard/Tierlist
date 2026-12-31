@@ -193,7 +193,7 @@ export function stepMen(c: Carry, dt: number): void {
     const e = 1 - Math.exp(-dt / m.react);
     m.sees.x += (c.v.x - m.sees.x) * e; m.sees.y += (c.v.y - m.sees.y) * e;
     m.eyes.x += (c.p.x + c.v.x * 0.12 - m.eyes.x) * e; m.eyes.y += (c.p.y + c.v.y * 0.12 - m.eyes.y) * e;
-    const rx = m.o.x - c.p.x, ry = m.o.y - c.p.y, d = Math.hypot(rx, ry) || 1e-3, db = gap(m.o, c.ball), front = m.o.y < c.p.y - 0.3, on = i === b.press;
+    const rx = m.o.x - c.p.x, ry = m.o.y - c.p.y, d = Math.hypot(rx, ry) || 1e-3, db = gap(m.o, c.ball) + (c.air && c.air.z > (m.phase === "lunge" ? C.shin : C.tall) ? 9 : 0), front = m.o.y < c.p.y - 0.3, on = i === b.press;
     if (front && d < (c.live ? 4.5 : 6)) m.near = true;
     if (m.near && !m.past && m.o.y > c.p.y + 0.6) { m.past = true; c.beaten++; c.pastT ??= c.t; b.turnT[i] = mix(B.turn, q); }
     b.turnT[i] = Math.max(0, b.turnT[i] - dt);
@@ -254,7 +254,7 @@ function apart(all: readonly { o: Vec2 }[], i: number, w: Vec2): void {
 export type MoveIs = "feint" | "stop" | "push";
 export const MOVE_IS: Record<string, MoveIs> = {
   bodyfeint: "feint", stepover: "feint", elastico: "feint", fakeshot: "feint", fakeflick: "feint", stepburst: "feint",
-  chop: "stop", heelchop: "stop", dragback: "stop", cruyff: "stop",
+  stopgo: "stop", chop: "stop", heelchop: "stop", dragback: "stop", cruyff: "stop",
   knock: "push", ballroll: "push", croqueta: "push", roulette: "push", rainbow: "push",
 };
 /** What he is doing now, so what would beat him: diving in (a feint), running with you (a stop and turn), flat on his feet (a push past), or none of them (null: he is set, side on). */
