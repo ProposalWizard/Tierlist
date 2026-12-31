@@ -10,6 +10,7 @@ import { FIRST, type Gift, gift, LOOKS, lookAt, type LookId } from "../../lib/to
 import { draw } from "../../lib/toss/help";
 import { secretOf, SHOW } from "../../lib/toss/secrets";
 import * as T from "three";
+import { opened, opening } from "./scene/files";
 import { Governor } from "../../lib/star/three3d/governor";
 import { FULL, pull } from "../../lib/toss/aim";
 import { SETS } from "../../lib/toss/sets";
@@ -31,7 +32,7 @@ import { ART } from "./worlds";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
 export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "unlock" | "broken";
-export interface Snap { at: At; /** kicks missed on this level, and the helps switched on for the next one */ missed: number; lined: boolean; drawn: boolean; /** the gift just taken */ gift?: Gift | null; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean }
+export interface Snap { /** why it could not open */ why?: string; at: At; /** kicks missed on this level, and the helps switched on for the next one */ missed: number; lined: boolean; drawn: boolean; /** the gift just taken */ gift?: Gift | null; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean }
 /** The drawn thumb: where it went down, where it is now. Moved straight, without asking React. */
 export interface Thumb { root: SVGSVGElement; line: SVGLineElement; from: SVGCircleElement; to: SVGCircleElement; trail: SVGPolylineElement }
 
@@ -89,16 +90,20 @@ export class Toss {
   get = () => this.snap;
   private set(p: Partial<Snap>) { this.snap = { ...this.snap, ...p }; this.subs.forEach((f) => f()); }
 
+  /** This phone opens the light way: the plainest picture, from the first frame. */
+  private light = false;
   async start() {
+    this.light = !this.opt.film && opening();
+    this.stage.gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!this.dead) { cancelAnimationFrame(this.raf); this.set({ at: "broken", why: "the 3D stopped" }); } });
     try {
-      this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (_r, i) => this.stage.setTier(([0, 0, 1, 2, 3] as Tier[])[i] ?? 3) }); this.gov.apply();
+      this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (_r, i) => this.stage.setTier(this.light ? 3 : ([0, 0, 1, 2, 3] as Tier[])[i] ?? 3) }); this.gov.apply();
       const ask = new URLSearchParams(location.search), skip = Number(ask.get("skip")) || 0; if ((skip > 0 || ask.has("three")) && ALL_OPEN) { /* while we build: pretend it is tomorrow, and that a few levels are done */ const o = this.snap.save, stars = { ...o.stars }; for (const l of LEVELS.slice(0, FIRST)) stars[l.id] ??= [true, false, false]; const save = { ...o, stars, ahead: o.ahead + Math.min(99, Math.round(skip)) }; keep(save); this.set({ save }); }
       const deep = ask.get("level"), i = deep ? LEVELS.findIndex((l, n) => l.id === deep || n + 1 === Number(deep)) : -1;
-      await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (LEVELS[i]) this.open(i); else this.title();
+      await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (LEVELS[i]) this.open(i); else this.title(); opened();
       // ?film: nothing moves by itself; whoever is filming asks for each frame
       if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { if (this.snap.at === "load") return; this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); this.step(ms / 1000); };
       else { this.was = performance.now(); this.raf = requestAnimationFrame(this.tick); }
-    } catch (e) { console.error(e); this.set({ at: "broken" }); }
+    } catch (e) { console.error(e); this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }
   }
   /** Put a world up (nothing to do if it is up already). Its files are only fetched now, and the last world is let go. */
   private async into(set: SetId) {
@@ -108,7 +113,7 @@ export class Toss {
     const all = [...LEVELS.filter((l) => l.set === set).flatMap((l) => Array.from({ length: legsOf(l) }, (_, k) => leg(l, k))), art.map.level, ...(set === "garden" ? [TITLE] : [])]; await s.warm(all, (l) => new Sim(l)); this.sound.world(art.voice ?? null); this.sound.bed(art.bed); this.set({ load: 1, world: set });
   }
   /** Do this in that world, going there first if need be. */
-  private there(set: SetId, then: () => void) { if (this.stage.art?.id === set) then(); else void this.into(set).then(() => { if (!this.dead) then(); }).catch((e) => { console.error(e); this.set({ at: "broken" }); }); }
+  private there(set: SetId, then: () => void) { if (this.stage.art?.id === set) then(); else void this.into(set).then(() => { if (!this.dead) then(); }).catch((e) => { console.error(e); this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }); }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.gov?.dispose(); this.sound.dispose(); this.guide?.dispose(); this.bits?.dispose(); this.stage.dispose(); }
   fit() { const r = this.root.getBoundingClientRect(); if (!r.width || !r.height) return; this.W = r.width; this.H = r.height; this.stage.size(r.width, r.height, Math.min(globalThis.devicePixelRatio || 1, 2)); }
 

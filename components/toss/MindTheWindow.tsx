@@ -51,7 +51,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       <svg ref={thumb} className="mw-thumb" aria-hidden><line /><circle className="from" r="9" /><circle className="to" r="25" /><polyline points="" /></svg>
 
       {s.at === "load" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><svg viewBox="0 0 44 44" width="44" height="44" aria-label="Loading"><circle cx="22" cy="22" r="18" /><circle cx="22" cy="22" r="18" pathLength="1" style={{ strokeDashoffset: 1 - s.load }} /></svg></div>}
-      {s.at === "broken" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><p>This phone couldn&apos;t open it.</p><button className="mw-go" onClick={() => location.reload()}>Try again</button></div>}
+      {s.at === "broken" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><p>It couldn&apos;t open.{s.why && <><br />({s.why})</>}</p><button className="mw-go" onClick={() => location.reload()}>Try again</button></div>}
 
       {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><div><button className="mw-text" {...click(() => game.map())}>Levels</button>{(s.save.found.length > 0 || gifts(s.save)) && <button className="mw-text" {...click(() => game.page("locker"))}>Locker</button>}{due(s.save) && <button className="mw-text mw-due" {...click(() => game.page("gift"))}>Daily gift</button>}</div></footer></div>}
 

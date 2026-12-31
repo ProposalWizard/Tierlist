@@ -19,6 +19,9 @@ fs.writeFileSync(path.join(out, "index.html"), `<!doctype html><html lang="en"><
 if (folder) {
   const pub = path.join(ROOT, "public"); fs.cpSync(path.join(pub, "mind-the-window"), path.join(out, "mind-the-window"), { recursive: true }); fs.mkdirSync(path.join(out, "sfx"), { recursive: true });
   for (const n of ["goal-net", "crowd-groan", "crowd-cheer-small", "ui-tap"]) fs.copyFileSync(path.join(pub, "sfx", `${n}.mp3`), path.join(out, "sfx", `${n}.mp3`));
+  // Claude's pages hand out a .glb as a download; a .bin is an ordinary file. Same bytes, plainer name.
+  for (const e of fs.readdirSync(path.join(out, "mind-the-window"), { recursive: true })) if (String(e).endsWith(".glb")) fs.renameSync(path.join(out, "mind-the-window", String(e)), path.join(out, "mind-the-window", String(e).replace(/\.glb$/, ".bin")));
+  const game = path.join(out, "js", "game.js"), text = fs.readFileSync(game, "utf8"), named = text.replace(/((?:set|toys))\.glb/g, "$1.bin"); if (named === text) throw new Error("no .glb names found to change"); fs.writeFileSync(game, named);
   const all = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()); console.log(`folder: ${all.length} files, ${(all.reduce((n, e) => n + fs.statSync(path.join(e.parentPath ?? e.path, e.name)).size, 0) / 1e6).toFixed(2)} MB`);
 }
 const js = Object.entries(built.metafile.outputs).filter(([f]) => f.endsWith(".js")).reduce((s, [, o]) => s + o.bytes, 0); console.log(`built ${out}  scripts ${(js / 1024).toFixed(0)} KB before squeezing`);

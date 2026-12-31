@@ -10,6 +10,7 @@ import { BALL_R, type Sim } from "../../../lib/toss/sim";
 import type { Level, Toy } from "../../../lib/toss/types";
 import type { Extra, WorldArt } from "../worlds/art";
 import { asset } from "../asset";
+import { atMost, file, shape } from "./files";
 import { BLOCKS, useLight } from "./glsl";
 import { makeGobo } from "./gobo";
 import { LOOKS, sky, surface, type Uniforms } from "./materials";
@@ -32,7 +33,7 @@ const PIC_SRGB = /_d$/;
 
 export async function picture(url: string, o: { srgb?: boolean; one?: boolean; wrap?: boolean; mips?: boolean; aniso?: number } = {}): Promise<T.Texture> {
   const old = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) && !("OffscreenCanvas" in globalThis); let src: ImageBitmap | HTMLImageElement;
-  if (typeof createImageBitmap === "function" && !old) { const r = await fetch(asset(url)); if (!r.ok) throw new Error(`${url}: ${r.status}`); src = await createImageBitmap(await r.blob()); }
+  if (typeof createImageBitmap === "function" && !old) src = await createImageBitmap(await file(url));
   else { src = new Image(); src.crossOrigin = "anonymous"; src.src = asset(url); await src.decode(); }
   const t = new T.Texture(src as HTMLImageElement); t.flipY = false; t.colorSpace = o.srgb ? T.SRGBColorSpace : T.NoColorSpace; if (o.one) t.format = T.RedFormat;
   t.wrapS = t.wrapT = o.wrap ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.generateMipmaps = o.mips !== false; t.minFilter = o.mips === false ? T.LinearFilter : T.LinearMipmapLinearFilter; t.anisotropy = o.aniso ?? 1; t.needsUpdate = true; return t;
@@ -61,7 +62,7 @@ export class Stage {
     let done = 0; const jobs = names.length + flats.length + F.shapes.length + 1, tick = <X,>(p: Promise<X>) => p.then((x) => { step?.(++done / jobs); return x; }), an = Math.min(4, this.gl.capabilities.getMaxAnisotropy()), loader = await withMeshopt(new GLTFLoader()), dir = "/mind-the-window/";
     const HOW = { sheet: { one: true, mips: false }, ground: { mips: false }, pano: {}, sky: { srgb: true } } as const;
     const [set, shapes, big, pics] = await Promise.all([
-      tick(loader.loadAsync(asset(dir + F.set))), Promise.all(F.shapes.map((x) => tick(loader.loadAsync(asset(dir + x))))),
+      tick(shape(loader, dir + F.set)), Promise.all(F.shapes.map((x) => tick(shape(loader, dir + x)))),
       Promise.all(flats.map((k) => tick(picture(dir + F[k], HOW[k])))), Promise.all(names.map((n) => tick(picture(`${dir}${F.pics[n]}/${n}.webp`, { srgb: PIC_SRGB.test(n), wrap: true, aniso: art.sharp?.test(n) ? an : 1 })))),
     ]);
     this.leave(); this.art = art; useLight({ lmax: L.lmax, panoMax: L.panoMax, glsl: art.glsl });
@@ -91,7 +92,7 @@ export class Stage {
   /** Other things to draw (dots, dust): their shaders follow the quality tier too. */
   add(o: T.Object3D, mats: T.ShaderMaterial[]) { this.scene.add(o); this.mats.push(...mats); if (this.tier === 3) for (const m of mats) { m.defines.DIRECT = ""; m.needsUpdate = true; } }
   /** Build every shader now, while the loading ring is up, so nothing hitches later. */
-  async warm(levels: Level[], make: (l: Level) => Sim) { const seen = new Set<string>(); for (const l of levels) if (l.toys.some((t) => !seen.has(t.kind))) { for (const t of l.toys) seen.add(t.kind); this.setLevel(l, make(l)); await (this.gl as T.WebGLRenderer & { compileAsync?: (s: T.Object3D, c: T.Camera) => Promise<unknown> }).compileAsync?.(this.scene, this.cam); } }
+  async warm(levels: Level[], make: (l: Level) => Sim) { const seen = new Set<string>(); for (const l of levels) if (l.toys.some((t) => !seen.has(t.kind))) { for (const t of l.toys) seen.add(t.kind); this.setLevel(l, make(l)); if (this.gl.getContext().isContextLost()) throw new Error("the 3D stopped"); await atMost((this.gl as T.WebGLRenderer & { compileAsync?: (s: T.Object3D, c: T.Camera) => Promise<unknown> }).compileAsync?.(this.scene, this.cam), 4000); /* a graphics chip that never answers: go on, it is built when it is first drawn */ } }
 
   /** Put a level's toys out. A toy that was already out stays as it is. */
   setLevel(level: Level, sim: Sim) {
