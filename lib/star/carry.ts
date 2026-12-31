@@ -96,10 +96,12 @@ export interface Carry {
   roll: Vec2; since: number; touches: number; turning: number;
   /** Where he is asked to go against where he is going (rad): what his feet have to do. */
   ask: number; askT: number;
-  /** After a turn on a planted foot: how long till the next (s), which it was, and how much of a turn the next touch comes out of. */
-  turnT: number; lastTurn: string; out: number;
+  /** After a turn on a planted foot: how long till the next (s), and how much of a turn the next touch comes out of. */
+  turnT: number; out: number;
   /** A flick waiting for his feet; and how long since the last move ended (s). */
-  next: { d: Vec2; t: number } | null; sinceMove: number;
+  next: { d: Vec2; t: number; turn: number } | null; sinceMove: number;
+  /** Which way he was going over the last fifth of a second, oldest first. */
+  was: { h: Vec2; t: number }[];
   men: CarryMan[]; mates: { o: Vec2; v: Vec2; lane: number; pace: number; ahead: number }[]; keeper: Vec2;
   move: { id: string; t: number; len: number; from: Vec2; to: Vec2; turn?: boolean } | null; burstT: number; coolT: number; knock: number;
   /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
@@ -125,7 +127,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
   const v = o.v && len(o.v) > 1 && o.v.y < 1 ? { ...o.v } : { x: o.v ? clamp(o.v.x, -3, 3) : 0, y: -3.5 };
   return {
     p: o.you, v, ball: o.ball, head: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), stick: null, bar: 1,
-    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), pace: p, opp: q, roll: { ...v }, since: 9, touches: 0, turning: 0, ask: 0, askT: 0, turnT: 0, lastTurn: "", out: 0, next: null, sinceMove: 9, foot: o.you.x < CX - 3 ? -1 : 1,
+    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), pace: p, opp: q, roll: { ...v }, since: 9, touches: 0, turning: 0, ask: 0, askT: 0, turnT: 0, out: 0, next: null, sinceMove: 9, was: [{ h: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), t: 0 }], foot: o.you.x < CX - 3 ? -1 : 1,
     men: o.men.map((m) => {
       const bold = rng();                                       // 0 holds you up .. 1 dives in
       return {
@@ -163,12 +165,13 @@ export function manAhead(c: Carry): CarryMan | null {
 /** WHICH WAY THE FLICK WENT, against the way he is running, and what that way has: each way looks its own way, and what is in it takes turns. The easy ones first. */
 export type FlickWay = "on" | "across" | "side" | "back";
 export const MOVES: Record<FlickWay, readonly string[]> = {
-  on: ["ballroll", "croqueta", "stepburst", "roulette"], across: ["bodyfeint", "stepover", "fakeflick", "elastico"],
+  on: ["ballroll", "croqueta", "stepburst", "roulette"], across: ["bodyfeint", "stepover", "elastico"], // (the fake-shot flick is not here: from behind it looks like any other touch)
+ 
   side: ["chop", "fakeshot", "heelchop"], back: ["dragback", "cruyff", "heelchop"],
 };
 export const flickWay = (turn: number): FlickWay => (turn < 20 ? "on" : turn < 64 ? "across" : turn < 122 ? "side" : "back");
 /** Two of these after each other look like one done twice. */
-const ALIKE = [["stepover", "stepburst"], ["fakeshot", "fakeflick"], ["ballroll", "croqueta"], ["chop", "heelchop"]];
+const ALIKE = [["stepover", "stepburst"], ["ballroll", "croqueta"], ["chop", "heelchop"]];
 
 /** The move for this flick: the one of that way he has gone longest without, never the last one (or its twin). A weak player has the three easiest of each way, a good one has them all. */
 export function pickMove(c: Pick<Carry, "did" | "tech" | "rng">, turn: number): string {
@@ -181,13 +184,14 @@ export function pickMove(c: Pick<Carry, "did" | "tech" | "rng">, turn: number): 
 /** A flick, in pitch directions. True: he does it, now or as soon as his feet are free (a second one in the middle of a move follows on from it). */
 export function flickCarry(c: Carry, d: Vec2): boolean {
   if (c.end || c.aiming || len(d) < 0.01) return false;
-  if (c.move || c.coolT > 0 || !c.touches || Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) > CARRY.reach) { c.next = { d: unit(d), t: CARRY.waits }; return true; }
-  startMove(c, d); return true;
+  if (c.move || c.coolT > 0 || !c.touches || Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) > CARRY.reach) { c.next = { d: unit(d), t: CARRY.waits, turn: Math.abs(angle(c.was[0].h, d)) }; return true; }
+  startMove(c, d, Math.abs(angle(c.was[0].h, d))); return true;
 }
-function startMove(c: Carry, d: Vec2): void {
-  const to = unit(d), man = manAhead(c), a = angle(c.head, to), turn = Math.abs(a), r = man && { x: man.o.x - c.p.x, y: man.o.y - c.p.y };
+/** `turn`: which way the thumb went against the way he was running as it set off (the swipe itself has begun to steer him by now). */
+function startMove(c: Carry, d: Vec2, turn: number): void {
+  const to = unit(d), man = manAhead(c), r = man && { x: man.o.x - c.p.x, y: man.o.y - c.p.y };
   // flat out with open grass in front, straight on: he just knocks it and goes, but not twice running
-  const open = !c.men.some((m) => m.phase !== "down" && m.o.y < c.p.y + 1 && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < CARRY.open), chained = c.sinceMove < 0.12;
+  const open = !c.men.some((m) => Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < (m.o.y < c.p.y + 1 ? CARRY.open : 4)), chained = c.sinceMove < 0.12;
   const id = flickWay(turn) === "on" && open && !chained && len(c.v) > c.run * 0.95 && !c.did.slice(-2).includes("knock") && c.did.length ? "knock" : pickMove(c, turn);
   c.next = null; c.did.push(id);
   // straight on: past him on the side he is not
@@ -244,10 +248,10 @@ function stepYou(c: Carry, dt: number): void {
     }
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
     c.ask = a; c.turnT = Math.max(0, c.turnT - dt);
-    c.askT = st && !c.aiming && c.burstT <= 0 && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
+    c.askT = st && !c.aiming && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
     if (c.askT > C.turnHeld && c.turnT <= 0) {
-      const deg = bend * 57.3, id = deg > C.turnAt[1] ? "cruyff" : c.lastTurn === "chop" ? "heelchop" : "chop";
-      c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech) * (deg > C.turnAt[1] ? 1.2 : 1), from: { ...go }, to: want, turn: true }; c.lastTurn = id; c.askT = 0;
+      const deg = bend * 57.3, id = deg > C.turnAt[1] ? (c.did[c.did.length - 1] === "cruyff" ? "dragback" : "cruyff") : c.did[c.did.length - 1] === "chop" ? "heelchop" : "chop";
+      c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech) * (deg > C.turnAt[1] ? 1.2 : 1), from: { ...go }, to: want, turn: true }; c.did.push(id); c.burstT = 0; c.askT = 0;
       c.shown = { id, dir: a > 0 ? 1 : -1, n: (c.shown?.n ?? 0) + 1, turn: true };
       return stepYou(c, dt);
     }
@@ -310,7 +314,8 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── you ──
   c.sinceMove += dt;
-  if (c.next) { c.next.t -= dt; if (c.next.t <= 0 || c.aiming) c.next = null; else if (!c.move && c.coolT <= 0 && c.touches && Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < C.reach) startMove(c, c.next.d); }
+  if (c.next) { c.next.t -= dt; if (c.next.t <= 0 || c.aiming) c.next = null; else if (!c.move && c.coolT <= 0 && c.touches && Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < C.reach) startMove(c, c.next.d, c.next.turn); }
+  c.was.push({ h: { ...c.head }, t: c.t }); while (c.was.length > 1 && c.t - c.was[0].t > 0.2) c.was.shift();
   stepYou(c, dt);
 
   // ── them ──

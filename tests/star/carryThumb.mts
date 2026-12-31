@@ -12,6 +12,9 @@ for (let i = 0; i < 400; i++) {
   const st = thumbDown({ x: 100, y: 600, t: 0 }), a0 = r() * 6.28, from = { x: 100 + Math.cos(a0) * R * 0.8, y: 600 + Math.sin(a0) * R * 0.8 }; slide(st, { x: 100, y: 600 }, from, 300, 0);
   const a = r() * 6.28, l = 70 + r() * 60, ms = 90 + r() * 170; let n = slide(st, from, { x: from.x + Math.cos(a) * l, y: from.y + Math.sin(a) * l }, ms, 700); all++; const back = Math.cos(a - a0) < -0.5 ? 1 : 0; tried[back]++; if (n) got++; else miss[back]++; if (n > 1) twice++;
 }
+// straight back over the middle and off the glass: always
+let off = 0; for (let i = 0; i < 100; i++) { const l = 60 + r() * 60, ms = 90 + r() * 140, st = thumbDown({ x: 100, y: 600, t: 0 }); slide(st, { x: 100, y: 600 }, { x: 100, y: 560 }, 300, 0); const n = slide(st, { x: 100, y: 560 }, { x: 100, y: 560 + l }, ms, 700); if (n || thumbUp(st, { x: 100, y: 560 + l, t: 700 + ms + 16 }, W)) off++; }
+assert(off >= 97, `back and off: ${off}`);
 // a swipe on its own: down, across, up
 let own = 0; for (let i = 0; i < 200; i++) { const a = r() * 6.28, l = 34 + r() * 70, ms = 90 + r() * 260, st = thumbDown({ x: 200, y: 600, t: 0 }), b = { x: 200 + Math.cos(a) * l, y: 600 + Math.sin(a) * l }, n = slide(st, { x: 200, y: 600 }, b, ms, 0); if (n || thumbUp(st, { ...b, t: ms + 16 }, W)) own++; if (n > 1) twice++; }
 // steering: a thumb that wanders the ring, sweeps across it and circles it. Seconds of it, and what it set off

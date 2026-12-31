@@ -58,4 +58,10 @@ export function thumbMove(st: Thumb, at: ThumbAt, w: number): { x: number; y: nu
   st.cx = at.x - (f.x / l) * R; st.cy = at.y - (f.y / l) * R; st.hist = [at]; st.did = f; st.any = true;
   return f;
 }
-export const thumbUp = (st: Thumb, at: ThumbAt, w: number) => (st.any ? null : swipeOf(st.down, at, w));
+/** As it lifts: a short swipe on its own, or a quick pull from the stick that ends in the air (straight back over the middle, most of all). */
+export function thumbUp(st: Thumb, at: ThumbAt, w: number): { x: number; y: number } | null {
+  if (st.did) return null;
+  const s = st.any ? null : swipeOf(st.down, at, w); if (s) return s;
+  const o = st.hist.find((h) => at.t - h.t <= THUMB.swipeMs), dx = o ? at.x - o.x : 0, dy = o ? at.y - o.y : 0;
+  return Math.hypot(dx, dy) >= THUMB.swipe * w ? { x: dx, y: dy } : null;
+}
