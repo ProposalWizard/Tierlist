@@ -219,7 +219,7 @@ function takeOut(d: Desk, a: { accounts?: string[]; title?: string }, id: string
 }
 /** A video already out on YouTube. The reply names what was there, so it can be put back. */
 function changeOut(d: Desk, said: string, a: { post: string; words?: { title?: string; caption?: string; tags?: string[] }; cover?: boolean; undo?: number }): string {
-  const v = theVideo(d, a.post), rows = d.ask("results.data", {}).rows.filter((r) => r.videoId === v.id && r.platform === "youtube");
+  const v = theVideo(d, a.post), rows = d.ask("video.get", { id: v.id }).published.filter((r) => d.accounts.find((y) => y.id === r.accountId)?.platform === "youtube");
   if (rows.length !== 1) throw oops("bad", rows.length ? `${called(v)} is out on YouTube ${rows.length} times. Change it on the site.` : `${called(v)} is not out on YouTube.`);
   const id = rows[0]!.id, was = d.ask("published.get", { id }).post.title, w = a.words ?? {};
   const { n } = d.ask("published.change", { id, said, ...(w.title !== undefined ? { title: w.title } : {}), ...(w.caption !== undefined ? { description: w.caption } : {}), ...(w.tags ? { tags: w.tags } : {}), ...(a.cover ? { cover: true } : {}), ...(a.undo ? { undo: a.undo } : {}) });
