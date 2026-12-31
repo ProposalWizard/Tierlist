@@ -52,7 +52,7 @@ export function buildDriveFx(T: any, o: { track: number; rear: number }) {
           for (const w of [0, 2]) {
             const ax = prev[w], az = prev[w + 1], cx = now[w], cz = now[w + 1], L = Math.hypot(cx - ax, cz - az);
             if (L > 3) continue;
-            const nx = ((cz - az) / L) * 0.12, nz = (-(cx - ax) / L) * 0.12, i = mi++ % MARKS, y = 0.05 + (i % 7) * 0.0015;
+            const nx = ((cz - az) / L) * 0.12, nz = (-(cx - ax) / L) * 0.12, i = mi++ % MARKS, y = 0.072 + (i % 7) * 0.0015 /* (over every street's own tarmac: under it, half of each mark was hidden) */;
             pos.set([ax + nx, y, az + nz, ax - nx, y, az - nz, cx - nx, y, cz - nz, cx + nx, y, cz + nz], i * 12);
             born[i] = t; life[i] = MARK_S; dark[i] = Math.min(0.5, 0.2 + work * 0.35);
           }

@@ -20,8 +20,10 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
   // the body's shading from its own shape (BufferGeometryUtils.toCreasedNormals, 45°): the file's normals are packed
   // to 8 bits (scripts/perf3d/shrink-models.mjs) and read dented close up; the parked compound cars do the same
   // the paint first (its colours tell the body from the glass and the trim), then the lumps out of the paint, then the normals
-  if (o.paint) { evenPaint(T, tilt, o.paint, rearPlate(T, tilt, wheels.some((w) => w.front && w.node.position.z < 0) ? 1 : -1)); relaxPaint(T, tilt, o.paint); flattenFin(T, tilt); }
+  let aerial: any = null;
+  if (o.paint) { const fin = layFin(T, tilt); aerial = fin; evenPaint(T, tilt, o.paint, fin, rearPlate(T, tilt, wheels.some((w) => w.front && w.node.position.z < 0) ? 1 : -1)); relaxPaint(T, tilt, o.paint); }
   if (o.creased) tilt.traverse((m: any) => { if (m.isMesh && !m.userData.creased) { const g = o.creased!(m.geometry, Math.PI / 4); if (g && g !== m.geometry) { m.geometry = g; m.userData.creased = true; } } });
+  if (aerial) smoothFin(T, tilt, aerial);
   const box = new T.Box3().setFromObject(tilt);
   // a wheel that came out of the cut with a bit of body on it (the light copies' front arches): the bit spins with
   // the wheel and leaves a hole. Every wheel keeps only the triangles round its hub (within 1.12 × its radius).
@@ -36,18 +38,21 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
   const wheelR = wheels.length ? wheels.reduce((a, w) => a + w.node.position.y, 0) / wheels.length : 0.4;
   // arch liners: a dark half-drum over each wheel inside the arch, so a gap the wheel cut left in the body (the light
   // copies' front arches) shows a dark arch, never the sky through the car
+  // (all of them, and the aerial, one draw)
   if (wheels.length) {
-    const linerM = new T.MeshStandardMaterial({ color: "#0d0e10", roughness: 1, side: T.DoubleSide });
-    for (const w of wheels) {
-      const g = new T.CylinderGeometry(wheelR * 1.1, wheelR * 1.1, 0.26, 14, 1, true, 0, Math.PI);
-      g.rotateZ(Math.PI / 2);
-      const liner = new T.Mesh(g, linerM);
-      liner.name = "arch-liner";
-      liner.position.copy(w.node.position);
-      // a little inboard of the tyre's outer face
-      liner.position.x -= Math.sign(w.node.position.x || 1) * 0.05;
-      tilt.add(liner);
+    const pos: number[] = [], nor: number[] = [], add = (g: any, x: number, y: number, z: number) => { const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, N = q.attributes.normal; for (let i = 0; i < P.count; i++) { pos.push(P.getX(i) + x, P.getY(i) + y, P.getZ(i) + z); nor.push(N.getX(i), N.getY(i), N.getZ(i)); } g.dispose(); };
+    // a little inboard of the tyre's outer face
+    for (const w of wheels) { const g = new T.CylinderGeometry(wheelR * 1.1, wheelR * 1.1, 0.26, 14, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); add(g, w.node.position.x - Math.sign(w.node.position.x || 1) * 0.05, w.node.position.y, w.node.position.z); }
+    if (aerial) {
+      // a small shark's fin, leaning back, as the roof slopes
+      const front = wheels.some((w) => w.front && w.node.position.z < 0) ? -1 : 1, z = (aerial.x + aerial.y) / 2, y = (aerial.z + aerial.w) / 2, g = new T.BufferGeometry(), sec = (h: number, zz: number, wd: number, L: number) => [[0, h, zz + front * L], [wd, h, zz], [0, h, zz - front * L], [-wd, h, zz]];
+      const R = [sec(-0.02, 0, 0.034, 0.095), sec(0.018, -front * 0.012, 0.02, 0.066), sec(0.05, -front * 0.04, 0.007, 0.026)], p: number[] = [];
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; p.push(...R[j][i], ...R[j][k], ...R[j + 1][k], ...R[j][i], ...R[j + 1][k], ...R[j + 1][i]); }
+      p.push(...R[2][0], ...R[2][1], ...R[2][2], ...R[2][0], ...R[2][2], ...R[2][3]);
+      g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.rotateX(Math.atan2(-(aerial.w - aerial.z), aerial.y - aerial.x)); g.computeVertexNormals(); add(g, 0, y, z);
     }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
+    const liner = new T.Mesh(g, new T.MeshStandardMaterial({ color: "#0d0e10", roughness: 1, side: T.DoubleSide })); liner.name = "arch-liner"; tilt.add(liner);
   }
   return { root: out, tilt, body: tilt, wheels, wheelbase, wheelR, width: box.max.x - box.min.x, length: box.max.z - box.min.z };
 }
@@ -55,10 +60,12 @@ export function rigCar(T: any, root: any, o: { creased?: (g: any, angle: number)
 
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 /**
- * The little fin on the roof (a generated aerial, painted the car's colour): from behind it read as a red spike. Any
- * point near the roof's middle that stands clear of the roof beside it is laid down onto it.
+ * The little fin on the roof (a generated aerial, painted the car's colour): from behind it read as a red spike. It is
+ * laid down onto the roof, in the roof's own shine and paint, and a real one (small, black) stands there. Gives back where it is, in the car's own space: from,
+ * to (along the car), and the roof's height at each end.
  */
-function flattenFin(T: any, root: any) {
+function layFin(T: any, root: any): any {
+  const found = new T.Vector4(0, -1, 99, 99);
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert(), v = new T.Vector3();
   root.traverse((m: any) => {
@@ -78,19 +85,38 @@ function flattenFin(T: any, root: any) {
     // the roof's crown: how much higher its middle is than its sides (most middle points are plain roof)
     const lv = mid.map((i) => level(P[i + 2])), up = mid.map((i, k) => (lv[k] === null ? null : P[i + 1] - lv[k]!)).filter((q): q is number => q !== null).sort((a, b) => a - b);
     const crown = up.length ? Math.max(0, Math.min(0.05, up[Math.floor(up.length * 0.4)])) : 0;
-    let g: any = null;
+    let g: any = null; const at = [Infinity, -Infinity];
     mid.forEach((i, k) => {
       const y = lv[k];
       if (y === null || P[i + 1] < y + crown + 0.018) return;
       if (!g) { g = m.geometry.clone(); const f = new Float32Array(p.count * 3); for (let q = 0; q < p.count; q++) { f[q * 3] = p.getX(q); f[q * 3 + 1] = p.getY(q); f[q * 3 + 2] = p.getZ(q); } g.setAttribute("position", new T.BufferAttribute(f, 3)); }
+      at[0] = Math.min(at[0], P[i + 2]); at[1] = Math.max(at[1], P[i + 2]);
       v.set(P[i], y + crown, P[i + 2]).applyMatrix4(back);
       g.attributes.position.setXYZ(i / 3, v.x, v.y, v.z);
     });
-    if (g) m.geometry = g;
+    if (g) { m.geometry = g; found.set(at[0], at[1], (level(at[0]) ?? 99) + crown, (level(at[1]) ?? 99) + crown); }
     m.userData.finless = true;
   });
+  return found.y > found.x ? found : null;
 }
-
+/** The folded triangles left there shine as the roof beside them does. */
+function smoothFin(T: any, root: any, fin: any) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), v = new T.Vector3(), n = new T.Vector3();
+  root.traverse((m: any) => {
+    const g = m.geometry; if (!m.isMesh || !g?.attributes.normal || !m.userData.evened) return;
+    const p = g.attributes.position, M = inv.clone().multiply(m.matrixWorld), back = M.clone().invert(), roofY = (z: number) => fin.z + ((fin.w - fin.z) * (z - fin.x)) / (fin.y - fin.x);
+    const near: number[] = [], beside: number[][] = [];
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(M); if (v.z < fin.x - 0.15 || v.z > fin.y + 0.15 || Math.abs(v.y - roofY(v.z)) > 0.05) continue;
+      if (Math.abs(v.x) < 0.12) near.push(i, v.z); else if (Math.abs(v.x) < 0.32) { n.fromBufferAttribute(g.attributes.normal, i).transformDirection(M); if (n.y > 0.7) beside.push([v.z, n.y, n.z]); }
+    }
+    if (!near.length || !beside.length) return;
+    const N = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { N[i * 3] = g.attributes.normal.getX(i); N[i * 3 + 1] = g.attributes.normal.getY(i); N[i * 3 + 2] = g.attributes.normal.getZ(i); }
+    for (let k = 0; k < near.length; k += 2) { let y = 0, z = 0; for (const [a, b, c] of beside) { const w = Math.exp(-((a - near[k + 1]) ** 2) * 120); y += w * b; z += w * c; } if (y < 1e-6) continue; n.set(0, y, z).normalize().transformDirection(back); N.set([n.x, n.y, n.z], near[k] * 3); }
+    g.setAttribute("normal", new T.BufferAttribute(N, 3));
+  });
+}
 /** The middle of the back number plate, in the tilt group's own space (`end`: which way the back of the car is), or null. */
 function rearPlate(T: any, root: any, end: 1 | -1): any {
   let at: any = null;
@@ -113,7 +139,7 @@ function rearPlate(T: any, root: any, end: 1 | -1): any {
  * `plate`: the made-up lettering the car came with was painted out in one flat near-black (tools/models3d/deplate.mjs),
  * and that patch is wider than the new plate: round the back plate, anything that dark is the car's paint again.
  */
-function evenPaint(T: any, root: any, paint: [number, number, number], plate: any = null) {
+function evenPaint(T: any, root: any, paint: [number, number, number], fin: any, plate: any = null) {
   const f = new T.Vector3(lin(paint[0]), lin(paint[1]), lin(paint[2]));
   const fl = Math.max(1e-3, 0.2126 * f.x + 0.7152 * f.y + 0.0722 * f.z);
   root.traverse((m: any) => {
@@ -122,18 +148,23 @@ function evenPaint(T: any, root: any, paint: [number, number, number], plate: an
     root.updateMatrixWorld(true);
     const toCar = root.matrixWorld.clone().invert().multiply(m.matrixWorld), at = plate ?? new T.Vector3(0, -99, 0);
     mat.onBeforeCompile = (sh: any) => {
-      sh.uniforms.uPaint = { value: f }; sh.uniforms.uPaintL = { value: fl }; sh.uniforms.uToCar = { value: toCar }; sh.uniforms.uPlate = { value: at };
+      sh.uniforms.uPaint = { value: f }; sh.uniforms.uPaintL = { value: fl }; sh.uniforms.uToCar = { value: toCar }; sh.uniforms.uPlate = { value: at }; sh.uniforms.uFin = { value: fin ?? new T.Vector4(0, -1, 99, 99) };
       sh.vertexShader = "uniform mat4 uToCar; uniform vec3 uPlate; varying vec3 vPlate;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vPlate = (uToCar * vec4(position, 1.0)).xyz - uPlate;");
-      sh.fragmentShader = "uniform vec3 uPaint; uniform float uPaintL; varying vec3 vPlate;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      sh.fragmentShader = "uniform vec3 uPaint; uniform float uPaintL; uniform vec4 uFin; uniform vec3 uPlate; varying vec3 vPlate;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+  float paintK = 0.0;
   {
     vec3 cc = diffuseColor.rgb;
     float l = dot(cc, vec3(0.2126, 0.7152, 0.0722));
     float near = 1.0 - smoothstep(0.16, 0.45, distance(cc / max(l, 1e-3), uPaint / uPaintL));
     near *= smoothstep(0.02, 0.08, l / uPaintL) * (1.0 - smoothstep(1.6, 2.4, l / uPaintL));
-    diffuseColor.rgb = mix(cc, uPaint * mix(1.0, l / uPaintL, 0.3), near);
+    diffuseColor.rgb = mix(cc, uPaint * mix(1.0, l / uPaintL, 0.3), near); paintK = near;
     vec3 q = abs(vPlate);
     if (q.x < 0.6 && q.y < 0.22 && q.z < 0.3) diffuseColor.rgb = mix(uPaint * 0.8, diffuseColor.rgb, smoothstep(0.3, 0.62, l / uPaintL));
-  }`);
+    // where the old aerial stood, plain paint
+    vec3 fp = vPlate + uPlate; float ft = (fp.z - uFin.x) / max(uFin.y - uFin.x, 0.01);
+    vec3 fn = normalize(cross(dFdx(vPlate), dFdy(vPlate))); // (the roof only, never the window behind it)
+    if (abs(fn.y) > 0.86 && abs(fp.x) < 0.12 && ft > -0.15 && ft < 1.0 && fp.y > mix(uFin.z, uFin.w, ft) - 0.01) diffuseColor.rgb = mix(uPaint, diffuseColor.rgb, smoothstep(0.3, 0.75, l / uPaintL));
+  }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, 0.52 * paintK); ").replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  { vec3 ds = reflectedLight.directSpecular, es = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular = mix(es, es * 0.75 / (1.0 + 6.0 * dot(es, vec3(0.333))), paintK); reflectedLight.directSpecular = mix(ds, ds * 0.4 / (1.0 + 1.6 * dot(ds, vec3(0.333))), paintK); } // the bright sky on a flat roof was a white sheet");
     };
     mat.customProgramCacheKey = () => `drive-even-${paint.join(",")}`;
     m.material = mat; m.userData.evened = true;
