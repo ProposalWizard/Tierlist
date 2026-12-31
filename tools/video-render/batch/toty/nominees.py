@@ -8,7 +8,7 @@ men=[]
 for k,name,short,b,fl,col,(g,a,n),tro,did in MEN:
     im=Image.open(C+('mia/m.png' if k=='lionelmessi' else f'cut/{k}.webp')).convert('RGBA');im.crop(im.getbbox()).save(C+f'full/{k}.png');f=M[k]
     men.append(dict(n=k,name=name,short=short,cut=p(C+f'full/{k}.png'),img=p(C+f'cut26/{k}.png'),f=f,cf=f,badge=p(H+f'/../badges/{b}.png'),flag=p(H+f'/../flags/{fl}.png'),col=col,goals=g,assists=a,games=n,trophies=[dict(img=p(TR.get(t,H+f'/../trophies/{t}.png')),name=x) for t,x in tro],did=did))
-D=dict(font=p(R+'.recordings/fonts/Poppins-ExtraBold.ttf'),brand=p(H+'/../ucl/brand.png'),men=men,pos={'st':'Striker'}[PK],slot={'st':9}[PK],t0=2.9,per=3.3,speed=4/3);D['dur']=D['t0']+D['per']*len(men)+2.0      # Mikey, 31 Dec 2026: 25% quicker a man (was 4.4 s), and the end cuts within 2 s of the nine showing
+D=dict(font=p(R+'.recordings/fonts/Poppins-ExtraBold.ttf'),brand=p(H+'/../ucl/brand.png'),men=men,pos={'st':'Striker'}[PK],slot={'st':9}[PK],t0=2.9,per=2.65,speed=1);D['dur']=D['t0']+D['per']*len(men)+2.0      # Mikey, 31 Dec 2026: quicker twice: 4.4, 3.3, now 2.65 s a man, and the end cuts within 2 s of the nine showing
 dp=H+f'/out/nominees_{PK}.json';json.dump(D,open(dp,'w'));env=dict(os.environ,HTML='nominee.html');V=H+f'/out/nom_{PK}_v.mp4'
 if A:env['STILLS']=A[1];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
 # three parts side by side, then joined
@@ -30,10 +30,12 @@ for i in range(11):add(.02+i*.065,tick(480+i*45,.07,.3))          # positions po
 add(.95,bell(988,.4));u=np.arange(int(SR*.65))/SR;add(D['t0']-.7,.3*np.sin(2*np.pi*(170*u+520*u**2.6))*(.1+.9*(u/.65)**1.6))
 add(.02,thump)
 for i,m in enumerate(men):
-    s=D['t0']+i*D['per'];add(s-.26,whoosh(.55,.7));add(s+.05,thump)
-    for j in range(16):add(s+(.5+.75*(j/16)**1.7)/D['speed'],tick(620+j*22,.03,.16))        # numbers counting up
-    for j in range(len(m['trophies'])):add(s+(1.3+j*.17)/D['speed'],bell(988*2**(j*2/12),.32))
-    for j in range(len(m['did'])):add(s+(1.85+j*.24)/D['speed'],tick(740+j*110,.1,.32))
+    s=D['t0']+i*D['per'];z=0 if i else .18
+    if i:add(s-.06,whoosh(.42,.8));add(s+.3,thump*.8)
+    else:add(s-.05,whoosh(.4,.7));add(s+.05,thump)
+    for j in range(12):add(s+.12+z+.42*(j/12)**1.6,tick(620+j*28,.03,.15))        # numbers rolling
+    for j in range(len(m['trophies'])):add(s+.3+z*1.4+j*.07,bell(988*2**(j*2/12),.26))
+    for j in range(len(m['did'])):add(s+.36+z*2+j*.09,tick(740+j*110,.08,.24))
 s=D['t0']+len(men)*D['per'];add(s-.26,whoosh(.55,.7));add(s+.05,thump)
 for i in range(9):add(s+.08+i*.035,tick(480+i*45,.08,.32))
 add(s+.5,bell(880,.35))

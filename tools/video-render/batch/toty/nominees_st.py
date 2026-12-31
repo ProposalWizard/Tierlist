@@ -14,3 +14,7 @@ MEN=[
 ('donyellmalen','Donyell Malen','Malen','roma','netherlands','#b5122e',(35,10,53),[],['28 Serie A goals since joining Roma','Serie A Player of the Month three times','Three Serie A hat-tricks in 2026']),
 ('julianalvarez','Julián Álvarez','Álvarez','atleticomadrid','argentina','#d8232a',(19,11,59),[],['Reached the World Cup final with Argentina','8 Champions League goals','Scored in the Spanish Cup final']),
 ]
+
+# Mikey, 31 Dec 2026: "more random, starting with Raphinha and having Kane as the 4th player shown, and Alvarez one of the last 2"
+ORDER='raphinha lautaromartinez erlinghaaland harrykane donyellmalen lionelmessi ousmanedembele julianalvarez kylianmbappe'.split()
+MEN.sort(key=lambda m:ORDER.index(m[0]))
