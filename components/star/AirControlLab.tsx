@@ -75,6 +75,7 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
     if (q.d > 1.3 && !off) return false;
     const c = q.d > 1 ? { cx: q.cx / q.d, cy: q.cy / q.d } : { cx: q.cx, cy: q.cy }, dt = tAt(at) - f.D, out = eyesStrike(f.kind, f.meetPitch, c.cx, c.cy, dt, f.aerial);
     setHit(c);
+    mssKickBall.look.go ??= tAt(at); // he goes for it there and then
     if (dt < -EYES_AGAIN_S) kept.current = out; else strike(out);
     return true;
   };

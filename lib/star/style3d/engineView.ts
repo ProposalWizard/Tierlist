@@ -2969,7 +2969,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // out again from the tap, so the kick itself is seen from the play distance
       // a ball that comes to you, from your own eyes (eyeView.ts): straight there, on the man who has it
       const ea = mssFlags().kickScreen && gameCam && f.phase === "aim" && f.air?.eyes && f.air.at ? f.air : null;
-      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at!, feel: ea.feel } : null, eb = eye ? eyeBall(eye) : null;
+      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at!, feel: ea.feel, go: mssKickBall.look.go } : null, eb = eye ? eyeBall(eye) : null;
       if (eye && eb) {
         if (!mssEye.on) kick.yaw = kick.pitch = 0;
         const br = BALL_R * SIZE3D.ball;

@@ -36,12 +36,14 @@ export const EYE = {
   landFr: 0.26, /** ...and the foot of the boards round it no further down than this, while no high ball needs more. */ crowdFr: 0.19, /** (as you hit it, so the bar is in:) */ crowdHit: 0.25, topFr: 0.1, topHit: 0.19, /** ...and a lens wide enough for a high ball that the horizon stays this far down at most: */ skyFr: 0.42,
   /** A header: you jump, and your eyes go up this much (m) by the time you hit it. */
   jump: 0.45,
+  /** You tap early: at once he drops to spring (this much, m, in this long, s), and is on his way up this long before he meets it. */
+  dip: 0.15, dipVolley: 0.09, dipS: 0.13, springS: 0.46,
   /** The picture opens this long before the ball is struck (s). */
   preS: 0.6,
 };
 
 type P2 = { x: number; y: number };
-export interface EyeBall { t: number; D: number; spot: P2; from: P2; /** The match's own ball, u seconds after it was struck. */ at: (u: number) => P2 & { z: number }; /** How this kind of ball is met (ballTypes.ts). */ feel?: EyeFeel }
+export interface EyeBall { t: number; D: number; spot: P2; from: P2; /** The match's own ball, u seconds after it was struck. */ at: (u: number) => P2 & { z: number }; /** How this kind of ball is met (ballTypes.ts). */ feel?: EyeFeel; /** The moment you tapped (on `t`'s clock): he goes for it from then. */ go?: number }
 /** What makes one ball unlike another as you hit it: how far to the crosser's side it is (degrees; under 0 = across your body), how far your head tilts (degrees; + = towards the side it comes from), how much lower your eyes go (m). */
 export interface EyeFeel { side?: number; lean?: number; down?: number; /** This many of the men nearest you go up with you (a corner). */ jumpers?: number }
 export interface EyeCam { pos: [number, number, number]; look: [number, number, number]; fov: number; /** Which way it looks (degrees from straight at the goal; + = right). */ yaw: number; /** Your head tilts this much (degrees; + = to the right). */ roll: number }
@@ -111,6 +113,13 @@ function eyeAt(a: EyeBall, s: Set, t: number): P2 {
   return { x: a.spot.x - Math.sin(A) * b, y: a.spot.y + Math.cos(A) * b };
 }
 
+/** How far he has dropped to spring (m) since you tapped: at once, held while the ball comes, gone as he meets it. */
+function dipOf(a: EyeBall, head: boolean): number {
+  if (a.go === undefined || a.t <= a.go) return 0;
+  const up = Math.max(a.go + 0.05, a.D - EYE.springS);
+  return (head ? EYE.dip : EYE.dipVolley) * smooth((a.t - a.go) / EYE.dipS) * (1 - smooth((a.t - up) / Math.max(0.05, a.D - up)));
+}
+
 const N = 120, SOFT = 11;
 /** Your head's turn for the whole ball, worked back from the goal so that it never has to hurry. */
 function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
@@ -136,7 +145,7 @@ function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
 /** How high your eyes are and how far up or down they look (radians), through a lens of `fov`, your head at `turn`. */
 function upDown(a: EyeBall, s: Set, t: number, fov: number, turn: number, ballR: number, aspect: number): { up: number; pitch: number; late: number } {
   const q = eyeAt(a, s, t), k = smooth((t - 0.45 * a.D) / (0.55 * a.D)), yaw = s.g0 + turn * RAD;
-  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, late = smooth((t - 0.6 * a.D) / (0.4 * a.D)), up = EYE.up + (head ? EYE.jump : -(a.feel?.down ?? 0)) * late;
+  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, late = smooth((t - 0.6 * a.D) / (0.4 * a.D)), up = EYE.up + (head ? EYE.jump : -(a.feel?.down ?? 0)) * late - (s.still ? 0 : dipOf({ ...a, t }, head));
   const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
   const at = Math.min(s.still && !head ? lift(0.31) : 9, Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), s.still ? EYE.calmBack : s.back ?? EYE.back) + lift(head ? EYE.highFr : EYE.lowFr))), land = lift(EYE.landFr);
   const b = a.at(eyeBallT(t, a.D)), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr + (EYE.topHit - EYE.topFr) * k), out = Math.atan(half * Math.min(aspect, 1)) * 0.6;
