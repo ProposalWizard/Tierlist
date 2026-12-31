@@ -5,7 +5,7 @@ import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import type { Scenario } from "@/lib/star/canvasEngine";
 import type { LeadIn, LeadMoment } from "@/lib/star/leadIn";
-import { fillTeams, setCarryTest } from "@/lib/star/carry";
+import { fillTeams, roomToRun, setCarryTest } from "@/lib/star/carry";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { fhrBuildUpFor, fhrWantsBuildUp } from "@/lib/star/fhr/buildUp";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
@@ -14,7 +14,7 @@ import { loadPlaySettings, sanitizePlaySettings } from "@/lib/star/playArea";
 import { mulberry32 } from "@/lib/star/season";
 
 /**
- * RUNNING WITH THE BALL (lib/star/carry.ts): the match's own chances from outside the box, each after its build-up, in the
+ * RUNNING WITH THE BALL (lib/star/carry.ts): the match's own chances from well outside the box with grass in front, each after its build-up, in the
  * real match (EnginePlay). The pass reaches you and you are already running, with everybody there; you kick whenever you
  * like. Nothing is saved, and the match and training do not have it yet.
  */
@@ -32,7 +32,7 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
   useEffect(() => { setMatchView3d(three ? "on" : "off"); setReady(true); }, [three]);
   useEffect(() => {
     setVisitSalt(0);
-    setPool(servedChances({ count: 300, seed: 29 }).filter((c) => ["long_range", "through_ball"].includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && c.sc.ball.y >= 23 && fhrWantsBuildUp(c.sc.kind, c.moment)));
+    setPool(servedChances({ count: 300, seed: 29 }).filter((c) => ["long_range", "through_ball", "midfield_pass", "buildup"].includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && roomToRun(c.sc) && fhrWantsBuildUp(c.sc.kind, c.moment)));
     setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined);
     const n = Number(new URLSearchParams(window.location.search).get("n")); if (n > 0) setAt(n); // (a film starts at a chance of its own)
   }, []);

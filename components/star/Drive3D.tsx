@@ -79,12 +79,14 @@ export interface Drive3DProps {
 
 const TAP_MS = 230;
 
-export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
+export default function Drive3D({ job, onJobEnd, options: asked, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [ui, setUi] = useState<DriveUi | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // On a side mission nobody else rings and nothing else happens on the road: your agent's call opened on top of the kit man's.
+  const options = job ? { ...asked, call: "none", event: "none" } : asked;
   const optsRef = useRef(options);
   optsRef.current = options;
   const cbRef = useRef({ onDone, onMemory, onPlacesShown, openMap, onFog, moving });

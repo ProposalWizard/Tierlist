@@ -113,7 +113,7 @@ function listView(){const f={todo:c=>!has(c),done:has,all:()=>true},n={todo:'To 
   $('#view').replaceChildren(el('h2',{},'Every card'),el('div',{class:'filters'},Object.keys(n).map(k=>el('button',{class:'plain','aria-pressed':String(filter===k),onclick:()=>{filter=k;listView()}},n[k]+' '+C.filter(f[k]).length)),el('button',{class:'plain',onclick:copy},'Copy my answers')),
    ...R.map(c=>el('button',{class:'row',onclick:()=>go(C.indexOf(c))},el('b',{},c.id),el('span',{},c.title),el('em',{},A(c).pick||A(c).note||S[c.state]))),R.length?'':el('p',{},'Nothing here.'))}
 function linksView(){const end=new Date(L.ends),over=Date.now()>end;
-  $('#view').replaceChildren(el('h2',{},'Try every part of the game'),
+  $('#view').replaceChildren(el('h2',{},'Play these'),
    el('p',{class:'problem'},over?'These links have run out. Ask me for new ones.':'These work until '+end.toLocaleString('en-GB',{weekday:'long',hour:'numeric',minute:'2-digit'})+'. This is a test copy, not the live game.'),
    el('div',{class:'cols'},list('todo','Not on this copy yet',L.missing)),
    ...L.groups.map((g,i)=>el('section',{class:i?'':'big'},i?el('h3',{class:'sec'},g.name):null,g.links.map(l=>i?el('a',{class:'lk',href:url(l.path),target:'_blank',rel:'noopener'},el('b',{},l.name),l.tip?el('span',{},l.tip):null):el('a',{class:'try',href:url(l.path),target:'_blank',rel:'noopener'},el('b',{},l.name),el('span',{},l.tip))))))}

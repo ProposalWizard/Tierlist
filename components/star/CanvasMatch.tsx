@@ -1580,7 +1580,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const [tdReady, setTdReady] = useState(false);
   /** Top-down with a 3D picture of it (lib/star/engineFrame.ts) only: the skill move the last flick showed
    *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and the men who have gone in. */
-  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean } | null>(null);
+  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean; turn?: boolean } | null>(null);
   const tdFlicksRef = useRef(0);
   const tdPathRef = useRef<ThumbPoint[]>([]);
   const tdGoneInRef = useRef<GoneIn>(new Map());
@@ -7103,7 +7103,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       stepCarry(c, dt);
       if (c.shown && c.shown.n !== k.shown) {
         k.shown = c.shown.n;
-        tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now() };
+        tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn };
       }
       c.men.forEach((m, i) => { if (m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000 - 0.1); } else k.lunge.delete(i); });
       // The finger has not moved but the ball has: the pull stays the finger's own.

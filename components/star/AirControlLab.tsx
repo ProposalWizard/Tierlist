@@ -241,13 +241,12 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
               {aimLine && <line x1={aimLine.from.x} y1={aimLine.from.y} x2={aimLine.to.x} y2={aimLine.to.y} stroke="#fde047" strokeWidth={2.5} strokeDasharray="6 4" />}
             </>
           )}
-          {/* The game: no ring. From your own eyes the ball has a thin edge, dark outside it, so it is clear of what is behind it; where you tapped shows for a moment. */}
+          {/* The game: no ring and no edge round the ball, at all (RUL-3D-041; a thin edge here lagged the ball and read as a ring, 31 Dec 2026). Where you tapped shows for a moment. */}
           {mode === "eyes" && (() => {
             const q = ballNow(); if (!q || !(q.r > 0)) return null;
             const x = q.x - (R?.left ?? 0), y = q.y - (R?.top ?? 0), r = Math.max(mssEye.on ? 0 : EYES_MIN_PX * 0.3, q.r);
             return (
               <>
-                {mssEye.on && f.t > 0 && dtNow < 0 && <><circle cx={x} cy={y} r={q.r + 1.6} fill="none" stroke="rgba(3,10,30,.5)" strokeWidth={1.8} /><circle cx={x} cy={y} r={q.r + 0.4} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth={0.8} /></>}
                 {hit && <circle data-air-tap cx={x + hit.cx * r} cy={y + hit.cy * r} r={Math.max(6, r * 0.2)} fill="rgba(255,255,255,.8)" stroke="rgba(0,0,0,.55)" strokeWidth={2} />}
               </>
             );
