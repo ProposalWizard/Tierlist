@@ -63,3 +63,6 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - Socks: never trust the automatic socks on dark kits. Look at the legs with a grid and give `sockflat` + `sockpoly` (exact shapes, boots left out). `keepp` = polygon where the photo stays (a neighbour's leg, his hair).
 - Thumbnail: `split` (people.jpg x) puts the half-and-half line on the middle of his body when he leans; two rows of players fill the picture better than one.
 - A remade video under the same name: `helpers/relist.py <id>` before `ship.sh`.
+
+## Tottenham 2019 Champions League final: waiting for a photo (31 Dec 2026)
+Final eleven: Lloris; Trippier, Alderweireld, Vertonghen, Rose; Sissoko, Winks; Alli, Eriksen, Son; Kane. The team photo exists (Getty lists it) but no usable copy was found. Looked at: UEFA, CNN, Yahoo, Anadolu (Liverpool only, watermarked), Euronews, Sky TG24, GiveMeSport, FourFourTwo, Goal, Football365, Korean news sites. Not seen: Sky Sport Italia's gallery (/2019/06/01/tottenham-liverpool-finale-champions-foto), which answered with an error page three times; Mikey can open it in a browser.
