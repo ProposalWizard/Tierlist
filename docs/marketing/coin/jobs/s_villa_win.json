@@ -1,0 +1,885 @@
+{
+ "no": 26,
+ "key": "villa-win",
+ "out": "s_villa_win",
+ "club": "Aston Villa",
+ "badge": "362.png",
+ "col": [
+  120,
+  20,
+  60
+ ],
+ "head": [
+  "When will ASTON VILLA next",
+  "WIN the PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Aston Villa win the league in",
+ "intro": 2.6,
+ "tail": 7.59,
+ "group": "league",
+ "seed": 25026,
+ "rate": 2.0,
+ "fast": 2.2,
+ "slow": 0.38,
+ "table": [],
+ "table_of": "prem",
+ "rows": [
+  [
+   "Leeds",
+   2076,
+   "357.png",
+   "leeds-win"
+  ],
+  [
+   "Man United",
+   2109,
+   "360.png",
+   "united-win"
+  ],
+  [
+   "Arsenal",
+   2063,
+   "359.png",
+   "arsenal-win"
+  ],
+  [
+   "Everton",
+   2136,
+   "368.png",
+   "everton-win"
+  ],
+  [
+   "Coventry",
+   2137,
+   "388.png",
+   "coventry-win"
+  ],
+  [
+   "Aston Villa",
+   2066,
+   "362.png",
+   "villa-win"
+  ]
+ ],
+ "talk": {
+  "seed": 21,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "own": [],
+    "say": [
+     "Another one from the comments. When will Aston Villa win the Premier League?",
+     "Right, let's find out.",
+     "When that bar drops in, that's the year.",
+     "The years are flying by up there.",
+     "Every second that's another season gone.",
+     "Hang on, hang on, it's lining up, it's lining up"
+    ],
+    "miss": "OHHHH! So close!",
+    "misshow": "[shouting in disbelief]"
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "They've just put six past Coventry, they could do this.",
+     "Emery's still pointing at things nobody else can see.",
+     "Prince William's moved into the dressing room."
+    ],
+    "say": [
+     "They've just put six past Coventry, they could do this.",
+     "Emery's still pointing at things nobody else can see.",
+     "Prince William's moved into the dressing room.",
+     "Another season gone.",
+     "Still nothing.",
+     "This thing does not want to go in.",
+     "Come on, just drop.",
+     "Oh, look at this, look at this, it's going in"
+    ],
+    "miss": "NOOOO! How has that not gone in?!",
+    "misshow": "[screaming in disbelief]"
+   },
+   {
+    "how": "[excited, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "They've won a European Cup, don't forget that.",
+     "Birmingham fans have switched this off."
+    ],
+    "say": [
+     "They've won a European Cup, don't forget that.",
+     "Birmingham fans have switched this off.",
+     "I can't believe that.",
+     "My heart's going here.",
+     "That was so close, honestly.",
+     "Another season gone.",
+     "Here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "follow": "@follow Make sure to follow if you haven't, by the way.",
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Aston Villa win the LEAGUE! Oh my days!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "@table That puts them second in the title table."
+   ],
+   [
+    "",
+    "Who should I do next? Comment your club."
+   ]
+  ],
+  "cap": 1.5
+ },
+ "comments": [
+  {
+   "user": "@AVFCfan1982",
+   "text": "Aston villa please?",
+   "likes": 4,
+   "at": 0,
+   "to": 3.1
+  }
+ ],
+ "caps": [
+  [
+   0.349,
+   0.787,
+   [
+    [
+     "Another",
+     0.349
+    ],
+    [
+     "one",
+     0.448
+    ],
+    [
+     "from",
+     0.599
+    ]
+   ],
+   0
+  ],
+  [
+   0.787,
+   1.268,
+   [
+    [
+     "the",
+     0.787
+    ],
+    [
+     "comments.",
+     0.9
+    ]
+   ],
+   0
+  ],
+  [
+   1.268,
+   1.923,
+   [
+    [
+     "When",
+     1.268
+    ],
+    [
+     "will",
+     1.494
+    ],
+    [
+     "Aston",
+     1.645
+    ]
+   ],
+   0
+  ],
+  [
+   1.923,
+   2.522,
+   [
+    [
+     "Villa",
+     1.923
+    ],
+    [
+     "win",
+     2.262
+    ],
+    [
+     "the",
+     2.442
+    ]
+   ],
+   0
+  ],
+  [
+   2.522,
+   2.83,
+   [
+    [
+     "Premier",
+     2.522
+    ],
+    [
+     "League?",
+     2.705
+    ]
+   ],
+   0
+  ],
+  [
+   2.83,
+   3.173,
+   [
+    [
+     "Hang",
+     2.83
+    ],
+    [
+     "on,",
+     2.915
+    ],
+    [
+     "hang",
+     2.972
+    ],
+    [
+     "on,",
+     3.072
+    ]
+   ],
+   0
+  ],
+  [
+   3.173,
+   3.525,
+   [
+    [
+     "it's",
+     3.173
+    ],
+    [
+     "lining",
+     3.255
+    ],
+    [
+     "up,",
+     3.456
+    ]
+   ],
+   0
+  ],
+  [
+   3.525,
+   4.361,
+   [
+    [
+     "it's",
+     3.525
+    ],
+    [
+     "lining",
+     3.696
+    ],
+    [
+     "up",
+     3.896
+    ]
+   ],
+   0
+  ],
+  [
+   4.361,
+   5.417,
+   [
+    [
+     "OHHHH!",
+     4.361
+    ]
+   ],
+   1
+  ],
+  [
+   5.417,
+   5.955,
+   [
+    [
+     "So",
+     5.417
+    ],
+    [
+     "close!",
+     5.631
+    ]
+   ],
+   1
+  ],
+  [
+   5.955,
+   6.178,
+   [
+    [
+     "They've",
+     5.955
+    ],
+    [
+     "just",
+     6.068
+    ]
+   ],
+   0
+  ],
+  [
+   6.178,
+   6.651,
+   [
+    [
+     "put",
+     6.178
+    ],
+    [
+     "six",
+     6.315
+    ],
+    [
+     "past",
+     6.527
+    ]
+   ],
+   0
+  ],
+  [
+   6.651,
+   7.14,
+   [
+    [
+     "Coventry,",
+     6.651
+    ],
+    [
+     "they",
+     6.959
+    ]
+   ],
+   0
+  ],
+  [
+   7.14,
+   7.49,
+   [
+    [
+     "could",
+     7.14
+    ],
+    [
+     "do",
+     7.257
+    ],
+    [
+     "this.",
+     7.367
+    ]
+   ],
+   0
+  ],
+  [
+   7.49,
+   7.709,
+   [
+    [
+     "Make",
+     7.49
+    ],
+    [
+     "sure",
+     7.596
+    ]
+   ],
+   0
+  ],
+  [
+   7.709,
+   7.976,
+   [
+    [
+     "to",
+     7.709
+    ],
+    [
+     "follow",
+     7.788
+    ],
+    [
+     "if",
+     7.901
+    ]
+   ],
+   0
+  ],
+  [
+   7.976,
+   8.175,
+   [
+    [
+     "you",
+     7.976
+    ],
+    [
+     "haven't,",
+     8.055
+    ]
+   ],
+   0
+  ],
+  [
+   8.175,
+   8.542,
+   [
+    [
+     "by",
+     8.175
+    ],
+    [
+     "the",
+     8.247
+    ],
+    [
+     "way.",
+     8.36
+    ]
+   ],
+   0
+  ],
+  [
+   8.542,
+   8.754,
+   [
+    [
+     "Oh,",
+     8.542
+    ],
+    [
+     "look",
+     8.672
+    ]
+   ],
+   0
+  ],
+  [
+   8.754,
+   8.956,
+   [
+    [
+     "at",
+     8.754
+    ],
+    [
+     "this,",
+     8.833
+    ]
+   ],
+   0
+  ],
+  [
+   8.956,
+   9.227,
+   [
+    [
+     "look",
+     8.956
+    ],
+    [
+     "at",
+     9.035
+    ],
+    [
+     "this,",
+     9.117
+    ]
+   ],
+   0
+  ],
+  [
+   9.227,
+   9.689,
+   [
+    [
+     "it's",
+     9.227
+    ],
+    [
+     "going",
+     9.362
+    ],
+    [
+     "in",
+     9.575
+    ]
+   ],
+   0
+  ],
+  [
+   10.406,
+   11.092,
+   [
+    [
+     "NOOOO!",
+     10.406
+    ]
+   ],
+   1
+  ],
+  [
+   11.092,
+   11.372,
+   [
+    [
+     "How",
+     11.092
+    ],
+    [
+     "has",
+     11.198
+    ],
+    [
+     "that",
+     11.295
+    ]
+   ],
+   1
+  ],
+  [
+   11.372,
+   11.884,
+   [
+    [
+     "not",
+     11.372
+    ],
+    [
+     "gone",
+     11.495
+    ],
+    [
+     "in?!",
+     11.628
+    ]
+   ],
+   1
+  ],
+  [
+   11.884,
+   12.05,
+   [
+    [
+     "Another",
+     11.884
+    ]
+   ],
+   0
+  ],
+  [
+   12.05,
+   12.398,
+   [
+    [
+     "season",
+     12.05
+    ],
+    [
+     "gone.",
+     12.239
+    ]
+   ],
+   0
+  ],
+  [
+   12.398,
+   12.67,
+   [
+    [
+     "Here",
+     12.398
+    ],
+    [
+     "we",
+     12.469
+    ],
+    [
+     "go,",
+     12.534
+    ]
+   ],
+   0
+  ],
+  [
+   12.67,
+   12.768,
+   [
+    [
+     "it's",
+     12.67
+    ],
+    [
+     "in",
+     12.721
+    ]
+   ],
+   0
+  ],
+  [
+   12.768,
+   13.017,
+   [
+    [
+     "the",
+     12.768
+    ],
+    [
+     "middle,",
+     12.863
+    ]
+   ],
+   0
+  ],
+  [
+   13.017,
+   13.807,
+   [
+    [
+     "it's",
+     13.017
+    ],
+    [
+     "going,",
+     13.452
+    ]
+   ],
+   0
+  ],
+  [
+   13.807,
+   14.795,
+   [
+    [
+     "it's",
+     13.807
+    ],
+    [
+     "GOING",
+     14.179
+    ]
+   ],
+   0
+  ],
+  [
+   14.795,
+   15.63,
+   [
+    [
+     "IT'S",
+     14.795
+    ],
+    [
+     "IN!",
+     14.95
+    ]
+   ],
+   true
+  ],
+  [
+   15.63,
+   16.81,
+   [
+    [
+     "2066!",
+     15.63
+    ]
+   ],
+   true
+  ],
+  [
+   16.81,
+   17.39,
+   [
+    [
+     "Aston",
+     16.81
+    ],
+    [
+     "Villa",
+     17.07
+    ]
+   ],
+   false
+  ],
+  [
+   17.39,
+   18.205,
+   [
+    [
+     "win",
+     17.39
+    ],
+    [
+     "the",
+     17.545
+    ],
+    [
+     "LEAGUE!",
+     17.705
+    ]
+   ],
+   false
+  ],
+  [
+   18.205,
+   19.17,
+   [
+    [
+     "Oh",
+     18.205
+    ],
+    [
+     "my",
+     18.4
+    ],
+    [
+     "days!",
+     18.655
+    ]
+   ],
+   false
+  ],
+  [
+   19.17,
+   19.76,
+   [
+    [
+     "That",
+     19.17
+    ],
+    [
+     "puts",
+     19.3
+    ],
+    [
+     "them",
+     19.56
+    ]
+   ],
+   false
+  ],
+  [
+   19.76,
+   20.29,
+   [
+    [
+     "second",
+     19.76
+    ],
+    [
+     "in",
+     20.09
+    ],
+    [
+     "the",
+     20.17
+    ]
+   ],
+   false
+  ],
+  [
+   20.29,
+   21.05,
+   [
+    [
+     "title",
+     20.29
+    ],
+    [
+     "table.",
+     20.59
+    ]
+   ],
+   false
+  ],
+  [
+   21.05,
+   21.265,
+   [
+    [
+     "Who",
+     21.05
+    ],
+    [
+     "should",
+     21.145
+    ]
+   ],
+   false
+  ],
+  [
+   21.265,
+   21.765,
+   [
+    [
+     "I",
+     21.265
+    ],
+    [
+     "do",
+     21.38
+    ],
+    [
+     "next?",
+     21.505
+    ]
+   ],
+   false
+  ],
+  [
+   21.765,
+   22.19,
+   [
+    [
+     "Comment",
+     21.765
+    ],
+    [
+     "your",
+     21.925
+    ],
+    [
+     "club.",
+     22.01
+    ]
+   ],
+   false
+  ]
+ ],
+ "cue": {
+  "follow": [
+   7.46,
+   8.51
+  ],
+  "table": [
+   19.12,
+   21.02
+  ]
+ },
+ "last": 2066
+}

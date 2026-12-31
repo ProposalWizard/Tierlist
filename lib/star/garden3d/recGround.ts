@@ -186,7 +186,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
     lamp(i, at, half, color, k) { u.uLp.value[i]?.set(at[0], at[1], at[2], half); const c = new T.Color(color); u.uLc.value[i]?.set(c.r * k, c.g * k, c.b * k); },
     mirror(you, hoodie) {
       const out: any[] = []; mesh.renderOrder = -5; you.root.updateMatrixWorld(true);
-      const from: any[] = []; you.root.traverse((x: any) => { if (x.isSkinnedMesh && x.visible && x !== you.outline && x.name !== "ClothInk") from.push(x); });
+      const from: any[] = []; you.root.traverse((x: any) => { if (x.isSkinnedMesh && x.visible && x !== you.outline && !/Ink$/.test(x.name)) from.push(x); });
       for (const x of from) {
         const was = x.material, mat = was.clone(), key = was.customProgramCacheKey?.() ?? ""; mat.defines = was.defines ? { ...was.defines } : undefined;
         // drawn straight after the ground and before everything that stands on it; never under anything, and nothing is hidden by it

@@ -1,0 +1,279 @@
+{
+ "relegated": {
+  "title": "RELEGATED FROM THE PREM",
+  "hub": "The Filter: Relegated from the Prem",
+  "badges": "",
+  "done": [
+   [
+    "Arsenal",
+    2107,
+    "359.png"
+   ],
+   [
+    "Liverpool",
+    2100,
+    "364.png",
+    "liverpool-down"
+   ],
+   [
+    "Man United",
+    2062,
+    "360.png",
+    "united-down"
+   ],
+   [
+    "Chelsea",
+    2104,
+    "363.png",
+    "chelsea-down"
+   ],
+   [
+    "Spurs",
+    2057,
+    "367.png",
+    "spurs-down"
+   ],
+   [
+    "Man City",
+    2079,
+    "382.png",
+    "man-city-down"
+   ],
+   [
+    "Newcastle",
+    2073,
+    "361.png",
+    "newcastle-down"
+   ],
+   [
+    "Villa",
+    2074,
+    "362.png",
+    "villa-down"
+   ],
+   [
+    "Everton",
+    2168,
+    "368.png",
+    "everton-down"
+   ],
+   [
+    "Forest",
+    2140,
+    "393.png",
+    "forest-down"
+   ],
+   [
+    "Leeds",
+    2064,
+    "357.png",
+    "leeds-down"
+   ],
+   [
+    "Sunderland",
+    2089,
+    "366.png",
+    "sunderland-down"
+   ],
+   [
+    "Brighton",
+    2072,
+    "331.png",
+    "brighton-down"
+   ],
+   [
+    "Palace",
+    2076,
+    "384.png",
+    "palace-down"
+   ],
+   [
+    "Fulham",
+    2094,
+    "370.png",
+    "fulham-down"
+   ],
+   [
+    "Brentford",
+    2120,
+    "337.png",
+    "brentford-down"
+   ],
+   [
+    "Bournemouth",
+    2108,
+    "349.png",
+    "bournemouth-down"
+   ],
+   [
+    "Ipswich",
+    2109,
+    "373.png",
+    "ipswich-down"
+   ],
+   [
+    "Hull",
+    2081,
+    "306.png",
+    "hull-down"
+   ],
+   [
+    "Coventry",
+    2141,
+    "388.png",
+    "coventry-down"
+   ]
+  ]
+ },
+ "prem": {
+  "title": "WIN THE PREMIER LEAGUE",
+  "hub": "The Filter: Win the Prem",
+  "done": [
+   [
+    "Leeds",
+    2076,
+    "357.png",
+    "leeds-win"
+   ],
+   [
+    "Man United",
+    2109,
+    "360.png",
+    "united-win"
+   ],
+   [
+    "Arsenal",
+    2063,
+    "359.png",
+    "arsenal-win"
+   ],
+   [
+    "Everton",
+    2136,
+    "368.png",
+    "everton-win"
+   ],
+   [
+    "Coventry",
+    2137,
+    "388.png",
+    "coventry-win"
+   ],
+   [
+    "Aston Villa",
+    2066,
+    "362.png",
+    "villa-win"
+   ],
+   [
+    "Liverpool",
+    2131,
+    "364.png",
+    "liverpool-win"
+   ],
+   [
+    "Man City",
+    2048,
+    "382.png",
+    "man-city-win"
+   ],
+   [
+    "Chelsea",
+    2106,
+    "363.png",
+    "chelsea-win"
+   ],
+   [
+    "Spurs",
+    2117,
+    "367.png",
+    "spurs-win"
+   ],
+   [
+    "Newcastle",
+    2079,
+    "361.png",
+    "newcastle-win"
+   ],
+   [
+    "Forest",
+    2100,
+    "393.png",
+    "forest-win"
+   ],
+   [
+    "Sunderland",
+    2126,
+    "366.png",
+    "sunderland-win"
+   ],
+   [
+    "Brighton",
+    2062,
+    "331.png",
+    "brighton-win"
+   ],
+   [
+    "Palace",
+    2120,
+    "384.png",
+    "palace-win"
+   ],
+   [
+    "Fulham",
+    2124,
+    "370.png",
+    "fulham-win"
+   ],
+   [
+    "Brentford",
+    2087,
+    "337.png",
+    "brentford-win"
+   ],
+   [
+    "Bournemouth",
+    2073,
+    "349.png",
+    "bournemouth-win"
+   ],
+   [
+    "Ipswich",
+    2077,
+    "373.png",
+    "ipswich-win"
+   ],
+   [
+    "Hull",
+    2108,
+    "306.png",
+    "hull-win"
+   ]
+  ]
+ },
+ "championship": {
+  "title": "CHAMPIONSHIP CLUBS WIN THE PREM",
+  "hub": "The Filter: Championship clubs win the Prem",
+  "done": []
+ },
+ "laliga": {
+  "title": "WIN LA LIGA",
+  "hub": "The Filter: Win La Liga",
+  "done": []
+ },
+ "bundesliga": {
+  "title": "WIN THE BUNDESLIGA",
+  "hub": "The Filter: Win the Bundesliga",
+  "done": []
+ },
+ "seriea": {
+  "title": "WIN SERIE A",
+  "hub": "The Filter: Win Serie A",
+  "done": []
+ },
+ "ucl": {
+  "title": "WIN THE CHAMPIONS LEAGUE",
+  "hub": "The Filter: Win the Champions League",
+  "done": []
+ }
+}
