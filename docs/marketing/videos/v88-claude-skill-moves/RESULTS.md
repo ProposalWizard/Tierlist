@@ -33,3 +33,16 @@ The man: 77 kg, our 3D footballer's size, human-sized joint strength (round numb
 | Lose-Lose, left | 23,040 | chop 1.23 s, slows 1.5 to 0.85, left outside 1.66 s, 5.1 m/s, +33 deg | no |
 
 He was told which exit to take. No defender in the physics, so "he reads the defender" is NOT proved.
+
+**Harry, 31 Dec 2026: "No for now no higgsfield until we perfect the video and skills".** No credits spent on this film until he says the skills and the video are right. Order: skills, then the whole film in our own 3D, then realistic.
+
+## First set again on the realistic grass (seeds 41 and 42). USE THESE, not the first table
+| Move | Tries | Result |
+|---|---|---|
+| Banana Skin | 25,344 | WORKS (42: right toe 1.98 s, 6.6 m/s, no other touch, didn't fall) |
+| Coin Toss | 23,040 | WORKS with one extra touch (planned: one left push. 41: left inside 1.38 s at -29 deg, then right 2.08 s, 5.3 m/s, didn't fall) |
+| Bank Shot | 29,952 | The bounce is real (right 1.30, left 1.31, 3.7 to 4.2 m/s forward), then he falls over. Say so |
+| Kneecap | 29,952 | FAILS both times: no knee touch. Leave it out, or use it as a failure |
+
+## Title and thumbnail pattern (315 videos searched, 31 Dec)
+Big "AI learns" videos show start v finish in one picture: b2studios "Gen 1 / Gen 771" 7.5M, Code Bullet "Gen 0 / Gen 926" 9.1M, Yosh "Day 1 / Day 10" 7.5M; football: Teo CRi "Level 1 / Level 99" 16.8M. Ours: TRY 1 (on his head) / TRY 23,040 (gone past him). Titles that add a twist in brackets: "AI Learns to Play Soccer (and breaks physics)" 9.1M. These are big channels: the shape is proof, the views are not a promise.
