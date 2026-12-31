@@ -6,7 +6,7 @@ import sys; import foes; from foes import *; FINE[0] = 0.75
 _path = path
 def path(P, r, *a, **k): return _path(P, (r, r) if isinstance(r, float) else r, *a, **k)
 def lit(a, b, k=0.4, w=0.3, q=0.0, f=2.0): return lambda p, n: mix(a, b, np.clip(0.4 + k * n[:, 1] + w * n[:, 2] + (q * fuzz(p, f, 3) if q else 0), 0, 1))
-def crack(p, f=2.6, s=5, w=0.05): return smooth(w, 0.0, np.abs(fuzz(p, f, 3, s)))
+def crack(p, f=2.6, s=5, w=0.05): return smooth(w, 0.0, np.abs(rough(p, f, 3, s)))
 GOLD, WOOD, IRON, STONE = ("#c87a10", "#ffe87a"), ("#7a431c", "#e0a060"), ("#2c2a44", "#9c9cc4"), ("#3a3a66", "#9a9cc8")
 grain = lambda a, b: lambda p, n: mix(lit(a, b)(p, n), "#4a2814", 0.45 * smooth(0.05, 0.015, np.abs((p[:, 1] + 0.02 * fuzz(p, 2, 2)) % 0.3 - 0.15)))
 def eyes(name, pts, r, lo, hi):

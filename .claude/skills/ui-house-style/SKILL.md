@@ -41,6 +41,15 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026 — Mo and Barry: clean, bright and the same everywhere (Mikey)
+- **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like
+  it's sort of messy."** No grain, no mottling, no photographed surface on anything: smooth colour, one simple pattern
+  in the ground, crisp edges between colours, the same finish on heroes, enemies and ground.
+- **"Even when their game is dark, it still feels like vibrant and light."** A night or a cave is a deep blue or purple,
+  never black or grey, and the heroes keep their own colours in it. (measured: 28 to 44 of 100 over 8 levels)
+- **"The characters … that sort of level of detail."** A hero has a real body: legs, hands, hair, a hat, a jacket with
+  buttons, a nose. Not a face on a ball.
+
 ### 29 Dec 2026 — Mo and Barry: Mikey's own pictures are the target look (Mikey)
 - **Mikey supplied four pictures of a finished level, a garden background and a ladybird, and said "I want you to do it all".**
   The bar: few, big, round, glossy shapes; smooth orange earth in waves; one round grass edge; a deep blue sky; giant
@@ -168,6 +177,15 @@ Newest first. Each is something that was actually said.
 - **Every level opens its own way, and has 2 to 4 creatures in the picture.** No two levels start alike. Each world has
   creatures of its own. (agreed finding)
 - **"There's a lot of messages there that's useless stuff."** Reports to Mikey are short.
+
+### 30 Dec 2026 — Mo and Barry: clean, consistent, vibrant even when dark (Mikey)
+- **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … even when their game is dark, it still
+  feels like vibrant and light … ours does still kind of look like it's sort of messy."** Measured cause: our ground was
+  the loudest thing on screen (lightness 23 to 45 of 100, against about 63), with photo-like grain next to smooth toys.
+- (inferred, a trial behind `?clean` on two levels, not yet approved) One colour family in the ground, a narrow light
+  range, no black, no grain, shadows in a darker version of the same colour, far things paler and simpler. A hero has a
+  separate head, chest, arms, gloves and boots, each one plain colour. Painter: `tools/mb/art/smooth.py`; hero:
+  `tools/mb/art/heroes_c.py`.
 
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
