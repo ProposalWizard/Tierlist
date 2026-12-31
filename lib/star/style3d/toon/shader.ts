@@ -390,7 +390,7 @@ const TOON_BODY = `
       tnNeckF = (r.y - uNeckY.x - mix(-0.045, uNeckY.y, na)) / max(length(vRestN.xz), 0.55);   // (measured along the cloth: the band is as wide on a flat shoulder as on the nape)
       float nw = clamp(length(fwidth(r)), 0.0008, 0.01);
       kit = 1.0 - smoothstep(-nw, nw, tnNeckF);
-      if (na < 0.72 && tnNeckF > -nw && tnNeckF < 0.02) hairM = 0.0;   // (no hair grows at the throat or the sides of the neck: what the mask calls hair there is the dark shade of the file's own collar)
+      if (na < 0.92 && tnNeckF > -nw && tnNeckF < 0.02) hairM = 0.0;   // (no hair grows at the throat or the sides of the neck: what the mask calls hair there is the dark shade of the file's own collar)
       was *= 1.0 - smoothstep(-0.03, -0.02, tnNeckF) * step(tnNeckF, nw);   // (the collar is plain cloth, not the shade painted inside the file's)
     }
     { float hr = eArm > 0.5 ? 0.0 : hairM / max(skin + hairM, 1e-3); hairM = (1.0 - kit) * hr; skin = (1.0 - kit) * (1.0 - hr); } tnMade = kit - was;

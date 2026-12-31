@@ -82,7 +82,11 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
     if (look.slot === "head") {
       if (!fit) continue;
       const sp = look.kind === "beanie" ? BEANIE : CAP;
-      const b = buildCrown(T, fit.head, sp, { main: look.main, second: look.second, detail: look.detail, shine: look.shine });
+      const b = buildCrown(T, fit.head, sp, { main: look.main, second: look.second, detail: look.detail, shine: look.shine }, (y) => {
+        const P0 = p.body.geometry.getAttribute("position"), x0 = fit.head.c[0] / 1000; let z = Infinity;
+        for (let i = 0; i < P0.count; i++) if (Math.abs(P0.getX(i) - x0) < 0.05 && P0.getY(i) > y - 0.012 && P0.getY(i) < y + 0.045) z = Math.min(z, P0.getZ(i));
+        return isFinite(z) ? z : null;
+      });
       if (b) {
         // the crown rides the Head; the cap's bill, from its root to its tip, is carried more and more as the face
         // is (on these bodies the face under it is partly carried by the neck: a bill on the Head alone dipped into
@@ -441,8 +445,8 @@ function roundNeck(T: Three, c: Cloud, W: (n: string) => V, bones: string[], chi
     return out.every(Boolean) ? (out as Spot[]) : null;
   };
   /** A line round the neck `below(q)` under the shirt's painted edge, measured along the cloth as the collar itself is: just outside the collar all the way round. */
-  const under = (N: number, below: (q: number) => number): Spot[] | null => {
-    if (!edge) return ring(N, (q) => below(q) - COLLAR + 0.012);
+  const under = (N: number, below: (q: number) => number, stand = 0): Spot[] | null => {
+    if (!edge) return ring(N, (q) => below(q) - COLLAR + 0.012 + stand);
     const at = (q: number, y: number) => { const o = new T.Vector3(ax, y, az), d = dir(q, 0); const s = meet(o, d, 0.16) ?? meet(o, d, 0.3, false); if (s && s.n.dot(d) < 0) s.n.negate(); return s; }, qs = Array.from({ length: N }, (_, k) => (k / N) * Math.PI * 2);
     let ys = qs.map((q) => {
       const e = edge.y - 0.045 + (edge.back + 0.045) * Math.min(1, (1 - Math.cos(q)) / 1.15); let y = e;
@@ -531,7 +535,7 @@ const back = Math.min(...line.map((v) => v.z));
 /** A chain lies at the base of the neck, just outside the collar, a little lower in front, on the cloth and carried by the cloth right under it. */
 function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low: boolean, bones: string[], chin: number, edge: Edge | null): THREE.BufferGeometry | null {
   const necklace = look.kind === "necklace", th = look.thick, N = 72;
-  const S = roundNeck(T, c, W, bones, chin, edge), L = S.under(N, (q) => COLLAR + 0.008 + (necklace ? 0.012 : 0.018) * Math.max(0, Math.cos(q)) ** 2); if (!L) return null;
+  const S = roundNeck(T, c, W, bones, chin, edge), L = S.under(N, (q) => COLLAR + 0.008 + (necklace ? 0.012 : 0.018) * Math.max(0, Math.cos(q)) ** 2, 0.02); if (!L) return null;   // (0.02: a cloth shirt's collar stands up, the chain lies outside it)
   // (on the flat of the shoulders a line read level by level can hang a little off him: there it is let down onto the cloth)
   for (const s of L) if (s.n.y > 0.5) { const d = S.meet(s.p.clone().setY(s.p.y + 0.04), new T.Vector3(0, -1, 0), 0.08, false); if (d) { s.p = d.p; s.n = d.n; s.w = d.w; } }
   const P = L.map((s) => s.p.clone().addScaledVector(s.n, th * 1.3 + 0.002)), idxW = L.map((s, k) => mean([L[(k + N - 1) % N].w, s.w, s.w, L[(k + 1) % N].w]));

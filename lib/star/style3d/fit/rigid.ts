@@ -368,7 +368,7 @@ function crownAt(T: Three, sp: CrownSpec, az: number, u: number, k = 1, bump = 0
 }
 
 /** Where a crown item goes on this head: the band on the skull, sized by its width, depth and height. */
-export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
+export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec, skullBack?: (y: number) => number | null): CrownFit {
   const c = new T.Vector3(...mm(h.c));
   const eL = new T.Vector3(...mm(h.earL)), eR = new T.Vector3(...mm(h.earR)), nose = new T.Vector3(...mm(h.nose));
   const eyeY = h.eye[1] / 1000;
@@ -398,7 +398,9 @@ export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
     rB = cageRadius(h, d.x, d.y, d.z);
     el = Math.asin(Math.max(-0.95, Math.min(0.95, yB / rB)));
   }
-  const zB = -Math.cos(el) * rB - sp.clear;
+  let zB = -Math.cos(el) * rB - sp.clear;
+  // (the cage is coarse and holds the ears' and the hair's reach: behind it stood up to 6 cm off the skull. The head's own points there decide)
+  const own = skullBack?.(c.y + yB); if (own != null) zB = Math.max(zB, own - c.z - sp.clear - 0.004);
   const a = Math.atan2(yF - yB, zF - zB);
   const D = Math.hypot(zF - zB, yF - yB) / 2;
   const oL = new T.Vector3(0, (yF + yB) / 2, (zF + zB) / 2);
@@ -506,8 +508,8 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
 export interface CrownColours { main: string; second: string; detail: string; shine: number }
 
 /** The cap or the beanie, modelled, placed on this head (bind space). */
-export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColours): { geo: THREE.BufferGeometry; fit: CrownFit; rigid: RigidInfo } | null {
-  const f = fitCrown(T, h, sp);
+export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColours, skullBack?: (y: number) => number | null): { geo: THREE.BufferGeometry; fit: CrownFit; rigid: RigidInfo } | null {
+  const f = fitCrown(T, h, sp, skullBack);
   const NA = 64, NE = 16;
   const kIn = 1 - sp.thk;
   const parts: { g: THREE.BufferGeometry; rigid: boolean }[] = [];
