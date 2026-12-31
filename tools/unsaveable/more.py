@@ -112,11 +112,11 @@ def run(G):
     done = []
     add("wcf", "list", "played in a", "World Cup final", "never played in a World Cup final"); add("wfs", "list", "scored in a", "World Cup final", "never scored in a World Cup final")
     finals(r"\d{4} FIFA World Cup final", "wcf", "wfs", 22)
-    add("clf", "list", "played in a", "Champions League final", "never played in a Champions League final"); add("cfs", "list", "scored in a", "Champions League final", "never scored in a Champions League final")
+    add("clf", "list", "played in a", "Champions League final", "hasn't played in a Champions League final since 1993"); add("cfs", "list", "scored in a", "Champions League final", "hasn't scored in a Champions League final since 1993")
     finals(r"\d{4} UEFA Champions League final", "clf", "cfs", 34)
     add("euf", "list", "played in a", "Euros final", "never played in a Euros final")
     finals(r"(UEFA Euro \d{4}|\d{4} European Nations' Cup) final", "euf", None, 17)
-    add("elf", "list", "played in a", "Europa League final", "never played in a Europa League final")
+    add("elf", "list", "played in a", "Europa League final", "hasn't played in a Europa League final since 2010")
     finals(r"\d{4} UEFA Europa League final", "elf", None, 17)
     add("nlf", "list", "played in a", "Nations League final", "never played in a Nations League final")
     finals(r"\d{4} UEFA Nations League final", "nlf", None, 4)

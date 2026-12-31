@@ -58,6 +58,8 @@ export class People {
     });
     (this.dark.instanceMatrix.array as Float32Array).set((im.array as Float32Array).subarray(0, list.length * 16)); { const d = this.dark.instanceMatrix.array as Float32Array; list.forEach((m, i) => { if (m.act === Act.Sit) { d[i * 16 + 13] = 0; d[i * 16 + 5] *= 0.55; } }); } im.needsUpdate = this.dark.instanceMatrix.needsUpdate = this.move.needsUpdate = true; this.col.forEach((c) => (c.needsUpdate = true)); this.mesh.count = this.dark.count = list.length;
   }
+  /** After cast(): lay one man out exactly so (a keeper at full stretch), his shadow with him. */
+  pose(i: number, m: THREE.Matrix4, ground = 0.04) { m.toArray(this.mesh.instanceMatrix.array, i * 16); m.toArray(this.dark.instanceMatrix.array, i * 16); (this.dark.instanceMatrix.array as Float32Array)[i * 16 + 13] = Math.max(ground, m.elements[13]); }
   /** Fill the paths, the training pitch and the queues from what stands on the land. */
   settle(s: ClubState, watching: number[][] = []) {
     this.clear(); this.R = rng(11); const R = this.R, roads = s.things.filter((t) => t.kind === "road"), on = new Map(roads.map((t) => [t.x + "," + t.y, t])), crowd = s.crowd ?? 0.5;

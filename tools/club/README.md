@@ -9,3 +9,10 @@ The look (31 Dec 2026): the club stands on a green baize mat on a workbench, and
 - `textures.py PACKS` makes the surfaces from Poly Haven folders named `tex_<name>` and `font_anton`.
 - The picture itself is `components/club/view/`; what the game may ask of it is `lib/club/view-api.ts`.
 - Land: `LANDS` in `lib/club/data.ts` (name, width, price, stadium it needs). 64 squares each way at most (`LAND` in view-api.ts). Rival grounds are drawn on a sheet 44 wide and laid in the middle.
+
+## The away day (31 Dec 2026)
+`node tools/club/awayday-page.mjs --tools=<folder with esbuild> --out=<folder> --serve=3131` builds the
+separate test: get your five into a rival ground, then play the match with whoever made it. Rules in
+`lib/club/awayday/` (the ground is plain data in `ground.ts`; same thumb, same day), picture in
+`components/club/awayday/`, test `npx tsx tests/club/awayday.mts` (also prints the win rates).
+`?test` on the page puts `day` on the window for check scripts. It reads and writes no club save.

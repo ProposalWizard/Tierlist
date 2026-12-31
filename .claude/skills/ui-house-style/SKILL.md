@@ -1213,3 +1213,10 @@ lit with an amber edge); on a phone they sit behind ☰ Menu, on a computer « f
 — remember we may be a production company that makes a lot of games". One tab per game across the
 top of every admin page (Road to the Golden Ball | Website games | Studio); inside a tab you only see
 that game's groups, pages and search. A new game = one line in GAMES (lib/adminRegistry.ts).
+
+## Stadium Royale is football, with room round it (Harry, 31 Dec 2026)
+"space feels right". "it also just looks to packed … this just looks like throw as many building
+together". So: grass and air round everything, few things, each one readable on a phone. No carpet of
+buildings. The stadium is the thing you build, and breaking into somebody else's earns you a match
+against the team they trained. First playable version of that idea: the away day
+(components/club/awayday, `node tools/club/awayday-page.mjs`).

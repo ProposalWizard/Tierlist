@@ -22,7 +22,7 @@ const FLAGS: Record<string, string> = {
 const SHORT: Record<string, string> = { shw: "Sheff Wed", shu: "Sheff Utd", nyr: "NY Red Bulls", nyc: "New York City", tal: "6ft 4in or more", sml: "5ft 7in or less", b10: "Top 10 finish", ets: "English league", lib: "Libertadores", bs3: "3 of the Big Six", cMAN: "Greater Manchester" };
 export const bigOf = (c: Condition) => SHORT[c.id] ?? c.big;
 /** "Played for Barcelona" */
-export const wordsOf = (c: Condition) => { if (c.full) return c.full; const s = `${c.small} ${bigOf(c)}`; return s[0].toUpperCase() + s.slice(1); };
+export const wordsOf = (c: Condition) => { if (c.full) return c.full;  const s = `${c.small} ${bigOf(c)}`; return s[0].toUpperCase() + s.slice(1); };
 
 /** What a square asks for, piece by piece. Its own rule (`own`) is added to the two labels, or stands in for one of them. */
 export function asks(s: Square): { t: string; own?: boolean; or?: boolean }[] {
@@ -44,7 +44,7 @@ function Mark({ id }: { id: string }) {
 const Flag = ({ id }: { id: string }) => <svg className="us-flag" viewBox="0 0 30 20" aria-hidden dangerouslySetInnerHTML={{ __html: FLAGS[condition(id).big] ?? flagMarkup(condition(id).big) }} />;
 
 /** The small words on a label, where the full ones would not fit. */
-const SMALL: Record<string, string> = { ets: "top scorer", uts: "top scorer", pic: "top scorer", f1h: "Pelé's list", hyp: "name with a", ini: "names share a" };
+const SMALL: Record<string, string> = { cap: "for country", ets: "top scorer", uts: "top scorer", pic: "top scorer", f1h: "Pelé's list", hyp: "name with a", ini: "names share a" };
 /** Room across at full size, in hundredths of the letters: along the top, down the side, down the side beside club colours. */
 const ROOM = { top: 385, side: 305, mark: 272 };
 export function Label({ id, on, cover, side, style }: { id: string; on?: boolean; cover?: boolean; side?: boolean; style?: CSSProperties }) {

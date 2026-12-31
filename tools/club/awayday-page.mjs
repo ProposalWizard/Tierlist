@@ -1,0 +1,21 @@
+// The away day as a plain folder, with no Next.js: open it on a phone, or put it on any page. Only the files it uses.
+//
+//   node tools/club/awayday-page.mjs --tools=<folder with esbuild> --out=<folder> [--serve=3131] [--dev]
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const ROOT = new URL("../../", import.meta.url).pathname, arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const esbuild = createRequire(path.join(path.resolve(arg("tools", ROOT)), "noop.js"))("esbuild"), out = path.resolve(arg("out", "/tmp/awayday")), pub = path.join(ROOT, "public"), modules = [path.join(ROOT, "node_modules"), path.join(ROOT, "../../../node_modules")].filter((d) => fs.existsSync(d));
+fs.rmSync(path.join(out, "js"), { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+await esbuild.build({ entryPoints: { game: path.join(ROOT, "components/club/awayday/standalone.tsx") }, bundle: true, format: "iife", minify: !process.argv.includes("--dev"), outdir: path.join(out, "js"), jsx: "automatic", target: "es2020", tsconfig: path.join(ROOT, "tsconfig.json"), define: { "process.env.NODE_ENV": '"production"' }, external: ["next/*"], logLevel: "warning", nodePaths: modules });
+// if the script itself never comes, the page still says so and offers another go
+const late = `setTimeout(function(){if(!document.getElementById("root").firstChild)document.getElementById("late").hidden=false},9000)`;
+fs.writeFileSync(path.join(out, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Stadium Royale: Away day</title><link rel="icon" href="data:,"><link rel="stylesheet" href="js/game.css"><style>html,body{margin:0;height:100%;background:#0a1020;overflow:hidden}#late{position:fixed;inset:0;z-index:99;padding:40% 24px 0;text-align:center;color:#fff;background:#0a1020;font:700 20px/1.3 system-ui}#late[hidden]{display:none}#late button{margin-top:18px;padding:16px 30px;font:900 20px system-ui;background:#e6ff4d;color:#0a1020;border:0;border-radius:6px}</style></head><body><div id="root"></div><div id="late" hidden>The game did not arrive.<br><button onclick="location.reload()">Try again</button></div><script>globalThis.__KIB_ASSETS=".";${late}</script><script src="js/game.js" onerror="document.getElementById('late').hidden=false"></script></body></html>`);
+const take = (f) => { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(pub, f), to); };
+for (const f of ["sofia-700.woff2", "sofia-900.woff2", "archivo-900.woff2", "LICENSE.txt"]) take(`unsaveable/fonts/${f}`);
+for (const f of ["ui-tap", "kick-soft", "kick-hard", "match-pass", "goal-net", "keeper-save", "crowd-cheer-stadium", "crowd-cheer-small", "crowd-groan", "whistle-start", "whistle-full", "achievement-pop", "star-tick", "ui-confirm", "match-crowd"]) take(`sfx/${f}.mp3`);
+for (const f of ["set.json", "life.bin", "skin.webp", "bump.webp", "leaf.webp", "things.webp", "things-bump.webp", "LICENSE.txt", ...["ball", "barrel", "crate", "box", "toolbox", "basket", "chalk", "chair", "bucket", "bike"].map((n) => `thing-${n}.bin`)]) take(`club/${f}`);
+const all = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()); console.log(`built ${out}: ${all.length} files, ${(all.reduce((n, e) => n + fs.statSync(path.join(e.parentPath ?? e.path, e.name)).size, 0) / 1e6).toFixed(2)} MB`);
+const port = arg("serve"); if (port) { const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".mp3": "audio/mpeg", ".woff2": "font/woff2", ".json": "application/json" }; http.createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname), f = path.join(out, p === "/" ? "index.html" : p); if (f.startsWith(out) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "content-type": type[path.extname(f)] ?? "application/octet-stream", "cache-control": "no-store" }); fs.createReadStream(f).pipe(r); } else { r.writeHead(404); r.end(); } }).listen(Number(port), () => console.log(`http://localhost:${port}`)); }

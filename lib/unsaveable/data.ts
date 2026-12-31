@@ -28,7 +28,7 @@ export interface Condition {
 }
 
 export const CONDITIONS: Condition[] = (raw as string[][]).map((c, n) => ({
-  n, id: c[0], kind: c[1] as CondKind, small: c[2], big: c[3], no: c[4], look: c[5] ?? "",
+  n, id: c[0], kind: c[1] as CondKind, small: c[2], big: c[3], no: c[4], look: c[5] ?? "", full: c[6],
 }));
 const BY_ID = new Map(CONDITIONS.map((c) => [c.id, c]));
 export function condition(id: string): Condition {
