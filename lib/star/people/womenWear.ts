@@ -39,6 +39,8 @@ function specs(p: Person3D): GarmentSpec[] {
   const neck = j("neck"), hips = j("Hips");
   const mk = p.meta.kit as Person3D["meta"]["kit"] & { collarY?: number };
   const collarY = mk.collarY ?? neck[1] - 0.03;
+  // (a heavier woman's stops 2 cm higher: any lower it was cut from between her legs, and hung there in torn folds)
+  const drop = (p.meta as { heavier?: boolean }).heavier ? 0.05 : 0.07;
   // the neck: a wide ring at the back and sides, a V down the front
   const ring = (pt: THREE.Vector3) => {
     const dx = pt.x - neck[0], dz = pt.z - (neck[2] + 0.012);
@@ -49,10 +51,10 @@ function specs(p: Person3D): GarmentSpec[] {
     return Math.max(Math.min((1 - e) * 0.07, pt.y - (collarY - 0.025 - 0.105 * front)), pt.y - Math.min(collarY - 0.01, vY + 0.07 * (1 - front)), (pt.y - vY) * 0.7);
   };
   return [{
-    name: "tabard", edge: 30, offset: 0.016, lip: 0.005, relax: [3, 10],
+    name: "tabard", edge: 30, offset: 0.016, lip: 0.005, relax: [3, 24],
     // it follows her own figure (31 Dec 2026: swept as a tube 5 to 17 cm wider than her clothes it had no waist, and she read as a block); what is under it is laid inside it
     shape: { torso: { knots: [[0, 1, 1], [1, 1, 1]], hang: true } },
-    fields: (pt, arm) => ({ neck: ring(pt), sleeve: (arm - 0.3) * 0.1, hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
+    fields: (pt, arm) => ({ neck: ring(pt), sleeve: (arm - 0.3) * 0.1, hem: arm > 0.3 ? NONE : hips[1] - drop - pt.y, leg: NONE }),
   }];
 }
 
@@ -154,7 +156,7 @@ function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot)
   if (!built) {
     const src = { geometry: whole, skeleton: p.body.skeleton } as unknown as THREE.SkinnedMesh;
     // (her neck and shoulders in smaller triangles first, so the V and the armholes are lines)
-    const nk = p.meta.joints.neck ?? [0, 1.4, 0]; src.geometry = finer(T, whole, (x, y) => y > nk[1] - 0.2 && y < nk[1] + 0.06 && Math.abs(x) < 0.3);
+    const nk = p.meta.joints.neck ?? [0, 1.4, 0]; src.geometry = finer(T, finer(T, whole, (_x, y) => y > nk[1] - 0.75 && y < nk[1] - 0.15, 0.035), (x, y) => y > nk[1] - 0.2 && y < nk[1] + 0.06 && Math.abs(x) < 0.3);
     built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p));
     CACHE.set(key, built as Built);
   }

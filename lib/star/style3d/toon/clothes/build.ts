@@ -68,7 +68,7 @@ export interface GarmentSpec {
   shape?: {
     /** trouser legs: width as a multiple of the leg's own (smoothed) size at the thigh and at the hem; straight =
      *  never narrower than anything below (drapes over knee and calf) */
-    legs?: { top: number; hem: number; straight?: boolean; cuff?: number };
+    legs?: { top: number; hem: number; straight?: boolean; cuff?: number; /** how far down (metres) the seat runs into the leg: a taper from a heavier woman's hips to her knees, not a step */ ease?: number };
     /** sleeves: width as a multiple of the arm's own size at the shoulder end and at the cuff */
     arms?: { top: number; cuff: number };
     /** shoes: a flat sole (the football boot's studs flattened to the ground); "flat": a trainer's sole, the studs
@@ -303,6 +303,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
+    if (gm.shape?.torso?.hang) { const top = L("LeftArm")[1] - 0.12; o.evenSkin(40, (i) => o.pos[i * 3 + 1] < top, { is: (b) => (rig.part[b] ?? "").startsWith("leg"), low: L("Hips")[1] + 0.02, keep: 0.5, top, bend: 0.09 }); }
     if (gm.hemSmooth) {
       // his shirt's hem is a pleat in the body, pressed flat: the cloth slides there till it is open, then goes back out to the size it had (a soft
       // average of how far out it was, by height and direction)
@@ -441,9 +442,21 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
     const a = Math.max(lerpBin(ea, y), box * ea[cb]) * kx, f = Math.max(lerpBin(ef, y), box * ef[cb]) * kz, bk = Math.max(lerpBin(eb, y), box * eb[cb]) * kz;
     return { a, f, bk, cz: lerpBin(czS, y) };
   };
-  // (a piece that hangs: its widest slice each way below the armpits, and how far down it is)
-  const wide = (arr: Float64Array, s = 0) => { let y = hemLine, m = 0; for (let b = 0; b < chestBin - 2; b++) { const at = S.y0 + ((b + 0.5) / BIN) * (S.y1 - S.y0); if (at > hemLine && at < S.armpit - 0.1 && arr[b] + s * czS[b] > m) { m = arr[b] + s * czS[b]; y = at; } } return { y, m }; };
-  const hang = sh.torso?.hang ? [wide(ea), wide(ef, 1), wide(eb, -1)] : null;
+  // A PIECE THAT HANGS (a tabard): one smooth surface round her, how far out it is by direction and height. It goes out where she does, and
+  // under her bust, belly and seat it falls nearly straight, never in between her legs.
+  const HA = 40, HB = 40, hy0 = Math.min(hemLine, S.crotch) - 0.06, hy1 = S.armpit + 0.1, hz = czS[chestBin] || 0;
+  const hangR = sh.torso?.hang ? (() => {
+    let R = new Float64Array(HA * HB); const at = (a: number, b: number) => b * HA + ((a % HA) + HA) % HA;
+    for (let i = 0; i < o.n; i++) {
+      let arm = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) arm += o.sw[i * 4 + q]; if (arm >= 0.3) continue;
+      const x = o.pos[i * 3], z = o.pos[i * 3 + 2] - hz, b = Math.floor(((o.pos[i * 3 + 1] - hy0) / (hy1 - hy0)) * HB); if (b < 0 || b >= HB) continue;
+      const k = at(Math.floor(((Math.atan2(x, z) + Math.PI) / (2 * Math.PI)) * HA), b); R[k] = Math.max(R[k], Math.hypot(x, z));
+    }
+    for (let it = 0; it < 60; it++) { const N = R.slice(); let gap = false; for (let b = 0; b < HB; b++) for (let a = 0; a < HA; a++) if (!R[at(a, b)]) { const n = [R[at(a - 1, b)], R[at(a + 1, b)], b ? R[at(a, b - 1)] : 0, b + 1 < HB ? R[at(a, b + 1)] : 0].filter((v) => v); if (n.length) N[at(a, b)] = n.reduce((t, v) => t + v, 0) / n.length; else gap = true; } R = N; if (!gap) break; }
+    const step = (hy1 - hy0) / HB; for (let b = HB - 2; b >= 0; b--) if (hy0 + b * step < S.armpit - 0.02) for (let a = 0; a < HA; a++) R[at(a, b)] = Math.max(R[at(a, b)], R[at(a, b + 1)] - 0.2 * step);
+    for (let it = 0; it < 7; it++) { const N = R.slice(); for (let b = 0; b < HB; b++) for (let a = 0; a < HA; a++) { let t = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const v = b + y; if (v < 0 || v >= HB) continue; const k = (2 - Math.abs(x)) * (2 - Math.abs(y)); t += R[at(a + x, v)] * k; w += k; } N[at(a, b)] = t / w; } R = N; }
+    return (x: number, y: number, z: number) => { const f = ((Math.atan2(x, z) + Math.PI) / (2 * Math.PI)) * HA - 0.5, a = Math.floor(f), u = f - a, g = Math.max(0, Math.min(HB - 1.001, ((y - hy0) / (hy1 - hy0)) * HB - 0.5)), b = Math.floor(g), v = g - b; return (R[at(a, b)] * (1 - u) + R[at(a + 1, b)] * u) * (1 - v) + (R[at(a, b + 1)] * (1 - u) + R[at(a + 1, b + 1)] * u) * v; };
+  })() : null;
   for (let i = 0; i < o.n; i++) {
     p.x = o.rest[i * 3]; p.y = o.rest[i * 3 + 1]; p.z = o.rest[i * 3 + 2];
     let aL = 0, aR = 0, lL = 0, lR = 0;
@@ -462,16 +475,20 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
       // an outer garment never goes inside the body's own surface (what is under it must stay under it)
       if (sh.torso.hold && kk < 1) torsoT = base;
       wt = 1 - ss(S.armpit - 0.02, S.armpit + 0.07, p.y);
-      if (hang) {
-        const fall = (k: number, own: number) => Math.max(own, p.y < hang[k].y ? hang[k].m * (1 - 0.45 * (hang[k].y - p.y)) - [0, 1, -1][k] * sl.cz : own), A = fall(0, sl.a), Z = dz > 0 ? fall(1, sl.f) : fall(2, sl.bk), q = 1 / (Math.hypot(dx / A, dz / Z) || 1), from = Math.max(hang[0].y, hang[dz > 0 ? 1 : 2].y);
-        torsoT = q > 1 ? [dx * q, base[1], sl.cz + dz * q] : base; wt = 1 - ss(from - 0.05, from + 0.01, p.y);
-      }
+      if (hangR) { const z = base[2] - hz, r = Math.hypot(dx, z) || 1, k = hangR(dx, base[1], z) / r; torsoT = [dx * k, base[1], hz + z * k]; wt = 1 - ss(S.armpit, S.armpit + 0.09, p.y); }
     }
     if (legLine && Math.max(lL, lR) > 0.5) {
       const A = lL >= lR ? legL : legR, ki = A === legL ? 0 : 1;
       const L3 = onLine(A, base);
       // the leg is the garment's own tube (the body under it is cut away, so a muscle or the old shorts edge never shows)
       let R = legLine[ki](L3.u);
+      const ease = sh.legs!.ease ?? 0, dn = ease ? (S.crotch + 0.02 - p.y) / ease : 1;
+      if (dn < 1) {
+        // (how far the seat is from the leg's own middle this way, where the leg begins; none of it between the legs)
+        const sl = sliceAt(S.crotch + 0.02), inward = Math.max(0, -L3.r[0] * Math.sign(L3.c[0])); let lo = 0, hi = 0.4;
+        for (let it = 0; it < 18; it++) { const m = (lo + hi) / 2, z = L3.c[2] + L3.r[2] * m - sl.cz; if (Math.hypot((L3.c[0] + L3.r[0] * m) / sl.a, z / (z > 0 ? sl.f : sl.bk)) < 1) lo = m; else hi = m; }
+        R += Math.max(0, lo - R) * (1 - ss(0, 0.6, inward)) * Math.pow(1 - Math.max(0, dn), 1.25);
+      }
       // never past the body's middle line (the two legs stay two legs)
       if (L3.r[0] * Math.sign(L3.c[0]) < -0.05) R = Math.min(R, (Math.abs(L3.c[0]) - 0.006) / Math.abs(L3.r[0]));
       const legT = [L3.c[0] + L3.r[0] * R, L3.c[1] + L3.r[1] * R, L3.c[2] + L3.r[2] * R];
@@ -552,6 +569,39 @@ class Out {
   }
   /** Cloth bridges the body's small bumps (muscle, rib, the generated mesh's lumps): relax the shell's points and
    *  normals over their welded neighbours. Edges stay put so the cut line keeps its shape. */
+  /** The bones each point follows, evened out along the cloth (a tabard hangs as one sheet: with each point on the leg or the hip right under it,
+   *  it broke at her belly and tore between her legs when she stood on one hip). `only`: the points that change. */
+  evenSkin(iters: number, only: (i: number) => boolean, /** and how much of a leg's swing the cloth takes (the rest stays with her hips) */ leg?: { is: (bone: number) => boolean; low: number; keep: number; top: number; bend: number }) {
+    const at = new Map<string, number>(), id: number[] = []; for (let i = 0; i < this.n; i++) { let k = at.get(this.wid[i]); if (k === undefined) { k = at.size; at.set(this.wid[i], k); } id[i] = k; }
+    const slot = new Map<number, number>(); for (const b of this.si) if (!slot.has(b)) slot.set(b, slot.size);
+    const N = at.size, B = slot.size, bones = Array.from(slot.keys()), nb = Array.from({ length: N }, () => new Set<number>()), move = new Uint8Array(N); let W = new Float64Array(N * B);
+    for (let t = 0; t < this.ind.length; t += 3) for (let e = 0; e < 3; e++) { const a = id[this.ind[t + e]], b = id[this.ind[t + (e + 1) % 3]]; if (a !== b) { nb[a].add(b); nb[b].add(a); } }
+    for (let i = 0; i < this.n; i++) { const k = id[i]; for (let q = 0; q < B; q++) W[k * B + q] = 0; for (let q = 0; q < 4; q++) W[k * B + slot.get(this.si[i * 4 + q])!] += this.sw[i * 4 + q]; if (only(i)) move[k] = 1; }
+    for (let it = 0; it < iters; it++) { const M = W.slice(); for (let k = 0; k < N; k++) if (move[k] && nb[k].size) for (let q = 0; q < B; q++) { let t = 0; nb[k].forEach((o) => { t += W[o * B + q]; }); M[k * B + q] = 0.4 * W[k * B + q] + 0.6 * (t / nb[k].size); } W = M; }
+    if (leg) {
+      const sum = new Float64Array(B); for (let i = 0; i < this.n; i++) if (this.pos[i * 3 + 1] < leg.low) for (let q = 0; q < B; q++) if (!leg.is(bones[q])) sum[q] += W[id[i] * B + q];
+      const hip = sum.indexOf(Math.max(...Array.from(sum)));
+      for (let k = 0; k < N; k++) if (move[k]) for (let q = 0; q < B; q++) if (leg.is(bones[q])) { const w = W[k * B + q] * (1 - leg.keep); W[k * B + q] -= w; W[k * B + hip] += w; }
+    }
+    if (leg) {
+      // (her back and hip bones: by height alone, over a hand's breadth, so the cloth bends in one curve however fine the body is there)
+      const H = 0.02, y = new Float64Array(N); for (let i = 0; i < this.n; i++) y[id[i]] = this.pos[i * 3 + 1];
+      const y0 = y.reduce((a, b) => Math.min(a, b), 9), bins = Math.ceil((y.reduce((a, b) => Math.max(a, b), -9) - y0) / H) + 2, raw = new Float64Array(bins * B), all = new Float64Array(bins * B);
+      for (let k = 0; k < N; k++) { const b = Math.floor((y[k] - y0) / H); for (let q = 0; q < B; q++) if (!leg.is(bones[q])) raw[b * B + q] += W[k * B + q]; }
+      for (let b = 0; b < bins; b++) { const S = raw.subarray(b * B, b * B + B).reduce((t, x) => t + x, 0) || 1; for (let q = 0; q < B; q++) raw[b * B + q] /= S; }
+      for (let b = 0; b < bins; b++) for (let c = 0; c < bins; c++) { const g = Math.exp(-(((b - c) * H / leg.bend) ** 2) / 2); for (let q = 0; q < B; q++) all[b * B + q] += raw[c * B + q] * g; }
+      for (let k = 0; k < N; k++) if (move[k]) {
+        const f = Math.max(0, (y[k] - y0) / H - 0.5), b = Math.min(bins - 2, Math.floor(f)), u = f - b, m = 1 - ss(leg.top - 0.16, leg.top, y[k]); let own = 0, S = 0;
+        const v = bones.map((bn, q) => { if (leg.is(bn)) return 0; own += W[k * B + q]; const x = all[b * B + q] * (1 - u) + all[(b + 1) * B + q] * u; S += x; return x; });
+        for (let q = 0; q < B; q++) if (!leg.is(bones[q])) W[k * B + q] += (v[q] / (S || 1) * own - W[k * B + q]) * m;
+      }
+    }
+    for (let i = 0; i < this.n; i++) if (move[id[i]]) {
+      // (four bones at most: the fifth one's share comes off them all, so where one bone takes over from another there is no step)
+      const all = bones.map((b, q) => [b, W[id[i] * B + q]]).sort((x, y) => y[1] - x[1]), cut = all[4]?.[1] ?? 0, best = all.slice(0, 4).map(([b, w]) => [b, w - cut]), S = best.reduce((t, x) => t + x[1], 0) || 1;
+      for (let q = 0; q < 4; q++) { this.si[i * 4 + q] = best[q]?.[0] ?? 0; this.sw[i * 4 + q] = (best[q]?.[1] ?? 0) / S; }
+    }
+  }
   relax(iters: number, lambda: number, normalIters: number, only?: (i: number) => boolean, /** the points may slide too: a pleat pressed flat opens out only that way */ free = false) {
     // (flat number lists, not sets and strings: the same sums in the same order, several times quicker)
     const at = new Map<string, number>(), id = new Int32Array(this.n);

@@ -8,7 +8,7 @@ import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 type V3 = [number, number, number];
-interface Meta { quant?: { scale: number; offset: V3 }; joints: Record<string, V3>; __deq?: boolean; __figure?: boolean }
+interface Meta { quant?: { scale: number; offset: V3 }; joints: Record<string, V3>; __deq?: boolean; __figure?: boolean; heavier?: boolean; kit?: { collarY?: number } }
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hill = (x: number, at: number, w: number) => Math.exp(-(((x - at) / w) ** 2));
@@ -18,8 +18,8 @@ export function heavierPoint(p: V3, arm: number, J: Record<string, V3>): V3 {
   let [x, y, z] = p; const side = x < 0 ? -1 : 1, ax = Math.abs(x);
   const body = 1 - arm;
   // the waist in from the sides and more from the front, the hips, the belly and her behind a little
-  const w = hill(y, 1.105, 0.075) * body, h = hill(y, 0.86, 0.12) * body * ss(0.6, 0.72, y), b = hill(y, 0.97, 0.09) * body;
-  x *= 1 - 0.09 * w - 0.08 * h; z *= z > 0 ? 1 - 0.09 * w - 0.17 * b - 0.05 * h : 1 - 0.06 * b - 0.16 * h;
+  const w = hill(y, 1.105, 0.075) * body, h = hill(y, 0.86, 0.12) * body * ss(0.6, 0.72, y), b = hill(y, 0.97, 0.09) * body, under = hill(y, 0.8, 0.055) * body;
+  x *= 1 - 0.09 * w - 0.08 * h; z *= z > 0 ? 1 - 0.09 * w - 0.17 * b - 0.05 * h - 0.13 * under : 1 - 0.06 * b - 0.16 * h;
   // the upper arm slimmer round its own bone
   const A = J.LeftArm, F = J.LeftForeArm;
   if (arm > 0) {
@@ -31,7 +31,7 @@ export function heavierPoint(p: V3, arm: number, J: Record<string, V3>): V3 {
   const top = ss(1.2, 1.35, y), out = ss(0.055, 0.225, ax);
   y -= 0.038 * out * top; x -= side * 0.012 * out * top;
   // and the neck runs down into them
-  y += 0.014 * hill(ax, 0.105, 0.035) * ss(1.3, 1.355, y) * (1 - ss(1.4, 1.43, y));
+  y += 0.02 * hill(ax, 0.105, 0.035) * ss(1.3, 1.355, y) * (1 - ss(1.4, 1.43, y));
   return [x, y, z];
 }
 
@@ -83,5 +83,7 @@ export function heavierFigure(T: typeof import("three"), g: GLTF): GLTF {
   const ng = g0.clone(); ng.setAttribute("position", new T.BufferAttribute(out, 3)); ng.setAttribute("normal", new T.BufferAttribute(nor, 3)); ng.computeBoundingBox(); ng.computeBoundingSphere();
   // (her ankles were drawn in triangles of up to 9 cm: a trouser leg cut from them stood out in a spur)
   const at = (y: number) => y * q.scale + q.offset[1], fine = split(T, ng, (y) => at(y) > 0.12 && at(y) < 0.3, 0.025 / q.scale);
-  B.geometry = fine; u.__figure = true; return g;
+  B.geometry = fine; u.__figure = true; u.heavier = true;
+  // (a collar sits where her neck leaves her shoulders; the file's line was 3 cm lower, where she is 25 cm wide, and every collar was a shelf)
+  if (u.kit) u.kit = { ...u.kit, collarY: 1.407 }; return g;
 }
