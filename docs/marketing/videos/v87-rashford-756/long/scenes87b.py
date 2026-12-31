@@ -31,7 +31,7 @@ def s_onrash(u, c):
     """Neville on Rashford: the two of them, one each side."""
     im = base(OTR, u, c); cut(im, "neville", u, 420, 800, -1, side=-1, grey=1); cut(im, "rgoal", u, 1430, 900, c.w("marcus") - .15, side=1); at(im, u, c.w("before") - .1, "JUST BEFORE FOREST", 960, 250, 66, KT.CREAM, name="jb"); cred(im, "Sky Sports, " + JK) ; return im
 def s_harsher(u, c):
-    im = base(SKYR, u, c, -1, (1.0, 1.12)); cut(im, "keaneA", u, 960, int(880 + 160 * min(1, u / c.D)), 0, side=-1); at(im, u, .1, "A WEEK BEFORE", 330, 300, 60, KT.CREAM, name="wb"); at(im, u, c.w("harsher") - .15, "EVEN HARSHER", 1620, 300, 66, RED, name="eh"); cred(im, "Mike Egerton/PA"); return im
+    im = base(SKYR, u, c, -1, (1.0, 1.12)); cut(im, "keaneA", u, 960, int(800 + 130 * min(1, u / c.D)), 0, side=-1); at(im, u, .1, "A WEEK BEFORE", 330, 300, 60, KT.CREAM, name="wb"); at(im, u, c.w("harsher") - .15, "EVEN HARSHER", 1620, 300, 66, RED, name="eh"); cred(im, "Mike Egerton/PA"); return im
 def s_sun(u, c):
     im = photo("rf2.jpg", u, c.D, .5, .2, 1.0, 1.14, JK); at(im, u, c.w("scores") - .1, "SUNDAY: GOAL", 480, 720, 84, YEL, name="g2"); return im
 def s_wed(u, c):
@@ -68,7 +68,7 @@ def s_mint(u, c):
 def s_miss(u, c):
     im = photo("r_ars0.jpg", u, c.D, .5, .4, 1.0, 1.1, "Getty Images"); at(im, u, c.w("misses") - .1 if u > 0 else 0, "MISSES A BIG CHANCE", 960, 600, 88, RED, name="mb"); at(im, u, c.w("three-two") - .1, "ARSENAL 3-2 UNITED", 960, 760, 84, KT.CREAM, name="s32"); return im
 def s_goes(u, c):
-    im = base(SKYR, u, c, 1, (1.0, 1.16)); cut(im, "keaneA", u, 960, int(860 + 260 * min(1, u / c.D) ** 1.4), 0); at(im, u, c.w("roy") - .1, "ROY KEANE", 330, 300, 84, KT.CREAM, name="rk"); at(im, u, c.w("absolutely") - .1, "GOES FOR HIM", 1580, 300, 80, RED, name="gf"); cred(im, "Mike Egerton/PA"); return im
+    im = base(SKYR, u, c, 1, (1.0, 1.16)); cut(im, "keaneA", u, 960, int(790 + 145 * min(1, u / c.D) ** 1.4), 0); at(im, u, c.w("roy") - .1, "ROY KEANE", 330, 300, 84, KT.CREAM, name="rk"); at(im, u, c.w("absolutely") - .1, "GOES FOR HIM", 1580, 300, 80, RED, name="gf"); cred(im, "Mike Egerton/PA"); return im
 def _duel(im, u, c, on, t0=-1):
     """Keane one side, Richards the other; whoever is talking is lit."""
     if _real():
