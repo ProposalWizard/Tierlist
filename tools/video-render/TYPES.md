@@ -26,6 +26,7 @@ Mikey, 31 Dec 2026: "if it's already a perfected one, then what you should be do
 | League table, week by week | `batch/pl_table.py`, FACT-KIB-021 |
 | Manager ranking | `ranking/managers/README.md` |
 | Stat Twins | `twin/README.md`, PRO-KIB-001 |
+| Team of the Year vote, one position a video | `batch/toty/README.md` |
 | Team of the Week countdown | `totw/README.md` |
 | Top at Christmas | `tally/xmas_top.html` |
 | Every finish, Champions League | not built: `batch/everyfinish/HANDOFF_CHAMPIONS_LEAGUE.md` |

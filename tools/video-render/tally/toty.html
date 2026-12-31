@@ -31,7 +31,7 @@ function pitch(cx,top,W,H,sc,t,hlIdx,popT){ // popT: time since pitch start; car
  g.restore()}
 function face(img,f,cx,top,fh,w,h,rad){ // draw cutout with face centred
  const s=fh/f.fh;g.save();rr(cx-w/2,top,w,h,rad);g.clip();
- const x=cx-(f.fx+f.fw/2)*s,y=top+h*.12-f.fy*s;g.drawImage(img,x,y,img.width*s,img.height*s);g.restore()}
+ const x=cx-(f.fx+f.fw/2)*s,y=f.top===0?top+h*.05:top+h*.12-f.fy*s;g.drawImage(img,x,y,img.width*s,img.height*s);g.restore()}
 function title(t,y,sub,a){g.save();g.globalAlpha=a;g.textAlign='center';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=24;g.font=F(92);g.fillText('TEAM OF THE YEAR',540,y);g.shadowBlur=0;g.font=F(38,700);g.fillStyle=D.col==='#2f80ed'?'#9fc3ff':'#cfe';g.fillText(sub,540,y+64);g.restore()}
 window.draw=t=>{
  bg(t);g.textBaseline='alphabetic';
@@ -43,26 +43,27 @@ window.draw=t=>{
   const u=t-D.flashAt,i=Math.min(D.names.length-1,Math.floor(u/D.flashPer)),n=D.names[i],lt=(u-i*D.flashPer)/D.flashPer;
   title(t,230,'NOMINEES',1);
   pitch(540,900,640,820,.85,t,null,null);
-  if(n.img&&IM[n.img]){const im=IM[n.img],f=n.f;const fh=200,s=fh/f.fh;g.save();g.globalAlpha=Math.min(1,lt*5);const x=540-(f.fx+f.fw/2)*s,y=340-f.fy*s;g.save();g.beginPath();g.rect(0,300,1080,430);g.clip();g.drawImage(im,x,y,im.width*s,im.height*s);g.restore();g.restore()}
+  if(n.img&&IM[n.img]){const im=IM[n.img],f=n.f;const fh=200,s=fh/f.fh;g.save();g.globalAlpha=Math.min(1,lt*5);const x=540-(f.fx+f.fw/2)*s,y=f.top===0?316:340-f.fy*s;g.save();g.beginPath();g.rect(0,300,1080,430);g.clip();g.drawImage(im,x,y,im.width*s,im.height*s);g.restore();g.restore()}
   g.save();g.textAlign='center';const sc=1+.12*(1-ease(lt*4));g.translate(540,800);g.scale(sc,sc);g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=30;g.font=F(n.n.length>12?84:104);g.fillText(n.n.toUpperCase(),0,0);g.restore();
  }else{ // vote
   const u=t-D.voteAt;
   g.save();g.textAlign='center';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;
-  g.globalAlpha=ease(u/.35);g.font=F(40,700);g.fillText("TODAY'S VOTE",540,150);g.font=F(120);g.fillText(D.pos.toUpperCase(),540,270);g.restore();
-  pitch(540,310,300,380,.4,t,D.slot,null);
-  const cw=320,chh=410,gx=20,x0=40,y0=720;
+  const nine=D.cands.length>6;                 // seven to nine men: smaller cards, three rows, all inside the TikTok safe area
+  g.globalAlpha=ease(u/.35);g.font=F(40,700);g.fillText("TODAY'S VOTE",540,nine?190:150);g.font=F(nine?112:120);g.fillText(D.pos.toUpperCase(),540,nine?294:270);g.restore();
+  if(nine)pitch(540,322,176,208,.3,t,D.slot,null);else pitch(540,310,300,380,.4,t,D.slot,null);
+  const cw=nine?264:320,chh=nine?268:410,gx=nine?14:20,x0=nine?130:40,y0=nine?548:720;
   D.cands.forEach((c,i)=>{const s=back((t-(D.cardAt+i*D.cardPer))/.45);if(s<=0)return;const col=i%3,row=Math.floor(i/3);const cx=x0+col*(cw+gx)+cw/2,cy=y0+row*(chh+gx)+chh/2;
    g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-cx,-cy);
    const x=cx-cw/2,y=cy-chh/2;g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=24;g.fillStyle='#16213f';rr(x,y,cw,chh,30);g.fill();g.restore();
    g.fillStyle='rgba(255,255,255,.08)';rr(x,y,cw,chh,30);g.fill();
-   if(IM[c.img])face(IM[c.img],c.f,cx,y,128,cw,chh,30);
-   g.save();rr(x,y,cw,chh,30);g.clip();const ng=g.createLinearGradient(0,y+chh-150,0,y+chh);ng.addColorStop(0,'rgba(4,6,15,0)');ng.addColorStop(.5,'rgba(4,6,15,.85)');ng.addColorStop(1,'rgba(4,6,15,.97)');g.fillStyle=ng;g.fillRect(x,y+chh-150,cw,150);g.restore();
+   if(IM[c.img])face(IM[c.img],c.f,cx,y,nine?96:128,cw,chh,30);
+   g.save();rr(x,y,cw,chh,30);g.clip();const ng=g.createLinearGradient(0,y+chh-(nine?96:150),0,y+chh);ng.addColorStop(0,'rgba(4,6,15,0)');ng.addColorStop(.5,'rgba(4,6,15,.85)');ng.addColorStop(1,'rgba(4,6,15,.97)');g.fillStyle=ng;g.fillRect(x,y+chh-(nine?96:150),cw,150);g.restore();
    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;rr(x,y,cw,chh,30);g.stroke();
-   g.textAlign='center';g.fillStyle='#fff';g.font=F(c.n.length>11?31:38,900);g.fillText(c.n.toUpperCase(),cx,y+chh-48);
+   g.textAlign='center';g.fillStyle='#fff';g.font=F(nine?(c.n.length>11?26:33):(c.n.length>11?31:38),900);g.fillText(c.n.toUpperCase(),cx,y+chh-(nine?22:48));
    if(IM[c.crest]){const im=IM[c.crest],h=46,w=im.width/im.height*h;g.drawImage(im,cx-w/2,y+chh-38,w,h)}
    g.restore()});
   const ca=ease((t-D.ctaAt)/.5);
-  if(ca>0){g.save();g.globalAlpha=ca;g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font=F(76);g.fillText('COMMENT YOUR PICK',540,1640);
-   const pu=1+.04*Math.sin(t*6);g.translate(540,1770);g.scale(pu,pu);g.fillStyle=D.col;rr(-330,-52,660,104,52);g.fill();g.shadowBlur=0;g.fillStyle='#fff';g.font=F(40,800);g.fillText('MOST LIKED TAKES THE SPOT',0,14);g.restore()}
+  if(ca>0){g.save();g.globalAlpha=ca;g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font=F(nine?64:76);g.fillText('COMMENT YOUR PICK',540,nine?1450:1640);
+   const pu=1+.04*Math.sin(t*6);g.translate(540,nine?1508:1770);g.scale(pu*(nine?.72:1),pu*(nine?.72:1));g.fillStyle=D.col;rr(-330,-52,660,104,52);g.fill();g.shadowBlur=0;g.fillStyle='#fff';g.font=F(40,800);g.fillText('MOST LIKED TAKES THE SPOT',0,14);g.restore()}
  }}
 </script>

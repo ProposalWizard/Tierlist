@@ -7,21 +7,27 @@ def mine(k):return dict(img=f'{H}/out/{k}.png',f=M[k])
 # position key -> (label, slot index in POS of toty.html, candidates [(card name, source)]); source 'tv:key' = transfers/v3 cutout, 'mine:key' = toty/out cutout
 POSITIONS={
 'lw':('Left winger',8,[('Vinícius Júnior','tv:vinicius'),('Kvaratskhelia','mine:kvara'),('Luis Díaz','mine:diaz'),('Rafael Leão','mine:leao'),('Raphinha','mine:raphinha'),('Nico Williams','mine:nico')]),
+# every striker on Mikey's Team of the Year 2026 page, in its order (31 Dec 2026)
+'st':('Striker',9,[('Harry Kane','u:harrykane'),('Mbappé','u:kylianmbappe'),('Haaland','u:erlinghaaland'),('Raphinha','u:raphinha'),('Dembélé','u:ousmanedembele'),('Messi','u:lionelmessi'),('Lautaro','u:lautaromartinez'),('Malen','u:donyellmalen'),('Álvarez','u:julianalvarez')]),
 'gk':('Goalkeeper',0,[('Alisson','mine:alisson'),('Courtois','mine:courtois'),('Donnarumma','mine:donnarumma'),('Emi Martínez','mine:emi'),('Joan García','mine:joang'),('Jan Oblak','mine:oblak')]),
 }
 # usage: python3 build.py <position> [stills t1,t2]
 PK=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in POSITIONS else 'lw'
 ARGS=[x for x in sys.argv[1:] if x!=PK]
 LABEL,SLOT,CL=POSITIONS[PK]
+U26=H+'/../../../../.recordings/toty26/cut26';M26=json.load(open(U26+'/meta.json')) if os.path.exists(U26+'/meta.json') else {}      # official UEFA 2026/27 cutouts (faces26.py)
 def src(s):
-    w,k=s.split(':');return tv(k) if w=='tv' else mine(k)
+    w,k=s.split(':')
+    if w=='u':return dict(img=os.path.abspath(f'{U26}/{k}.png'),f=M26[k])
+    return tv(k) if w=='tv' else mine(k)
 cands=[dict(n=n,club='',crest=None,**src(s)) for n,s in CL]
 # quick nominees flash: names the community expects; photo where we already have a cutout
 NOM=[('Vinícius Jr','vinicius'),('Yamal',None),('Olise','olise'),('Kane',None),('Pedri',None),('Pacho',None),('Mendes',None),('Haaland',None),('Mbappé',None),('Bellingham',None),('Rice',None),('Saka',None),('Dembélé',None),('Raphinha',None),('Kvaratskhelia',None),('Salah',None),('Cherki',None),('Palmer',None),('Musiala',None),('Rodri',None),('Van Dijk',None),('Saliba',None),('Hakimi',None),('Donnarumma',None),('Courtois',None),('Lewandowski','lewandowski'),('De Bruyne','kdb'),('Endrick','endrick'),('Watkins','watkins'),('Nusa','nusa')]
+if M26:NOM=[(n,k) for n,k in [('Vinícius Jr','viniciusjunior'),('Yamal','lamineyamal'),('Olise','michaelolise'),('Kane','harrykane'),('Pedri','pedri'),('Pacho','willianpacho'),('Mendes','nunomendes'),('Haaland','erlinghaaland'),('Bellingham','judebellingham'),('Rice','declanrice'),('Dembélé','ousmanedembele'),('Kvaratskhelia','khvichakvaratskhelia'),('Cherki','rayancherki'),('Rodri','rodri'),('Van Dijk','virgilvandijk'),('Messi','lionelmessi'),('Saliba','williamsaliba'),('Hakimi','achrafhakimi'),('Donnarumma','gianluigidonnarumma'),('Courtois','thibautcourtois'),('Fernandes','brunofernandes'),('Vitinha','vitinha'),('Valverde','federicovalverde'),('Wirtz','florianwirtz'),('Raphinha','raphinha'),('Doué','desiredoue'),('Díaz','luisdiaz'),('Raya','davidraya'),('Güler','ardaguler'),('Mbappé','kylianmbappe')] if k in M26]      # all from the page, all with a photo
 names=[]
 for n,k in NOM:
     d=dict(n=n,img=None,f=None)
-    if k:d.update(tv(k))
+    if k:d.update(src('u:'+k) if M26 else tv(k))
     names.append(d)
 D=dict(brand=os.path.abspath(H+'/../ucl/brand.png'),col='#2f80ed',pos=LABEL,slot=SLOT,flashAt=3.4,flashPer=.17,names=names,cands=cands,cardAt=9.6,cardPer=.38)
 D['voteAt']=D['flashAt']+len(names)*D['flashPer'];D['cardAt']=D['voteAt']+.7;D['ctaAt']=D['cardAt']+len(cands)*D['cardPer']+.7;D['dur']=D['ctaAt']+4.2
@@ -49,4 +55,4 @@ for i in range(len(cands)):add(D['cardAt']+i*D['cardPer'],tick(440+i*60,.12,.45)
 add(D['ctaAt'],tick(880,.25,.5))
 y=np.clip(y/max(1e-6,np.abs(y).max())*.85,-1,1);w=wave.open(H+'/out/toty_'+PK+'.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
 out=H+'/out/b-toty-'+PK+'.mp4'
-subprocess.run(['ffmpeg','-v','error','-y','-i',H+'/out/toty_'+PK+'_v.mp4','-i',H+'/out/toty_'+PK+'.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out,D['dur'])
+subprocess.run(['ffmpeg','-v','error','-y','-i',H+'/out/toty_'+PK+'_v.mp4','-i',H+'/out/toty_'+PK+'.wav','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out,D['dur'])
