@@ -3,7 +3,7 @@
  * and its camera in the game (lib/star/airLive.ts).
  *   npx tsx tests/star/airControl.mts
  */
-import { EYES_AGAIN_S, EYES_LATE_S, EYES_WINDOW, GAME_AIR_CONTROL, airControlMode, airStrike, airWhiffS, eyesStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
+import { EYES_AGAIN_S, EYES_LATE_S, EYES_WINDOW, GAME_AIR_CONTROL, airControlMode, airStrike, airWhiffS, eyesRate, eyesStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
 import { AIR_MIN_SEEN_S, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn } from "../../lib/star/airLive";
 import { airContactRead } from "../../lib/star/airborneChance";
 import { readFileSync } from "node:fs";
@@ -12,6 +12,17 @@ import { CX, GOAL_W } from "../../lib/star/pitch";
 let fails = 0;
 const check = (ok: boolean, what: string) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails++; };
 const ball = { x: CX + 2, y: 6 };
+{
+  // time slows as the ball reaches you (RUL-3D-047): real seconds of clean hitting
+  const real = (kind: "header" | "volley", a: number, slow = true) => {
+    const D = 1.6, e = airSweetS(a, kind, EYES_WINDOW[kind].early), l = airSweetS(a, kind, EYES_WINDOW[kind].late); let s = 0;
+    for (let t = D - e; t < D + l; t += 0.001) s += 0.001 / (slow ? eyesRate(t, D, a) : 1);
+    return s;
+  };
+  check(real("volley", 30) > 0.5 && real("header", 30) > 0.8, `a weak player has over half a second to hit a volley clean (${real("volley", 30).toFixed(2)} s, ${real("volley", 30, false).toFixed(2)} without the slow)`);
+  check(real("volley", 90) > real("volley", 60) && real("volley", 60) > real("volley", 30), "the better he is in the air the longer he has");
+  check(eyesRate(0.5, 1.6) === 1 && eyesRate(1.6, 1.6) < 0.4, "the flight itself is at its own pace; only the end is slow");
+}
 
 check(airControlMode("header") === "eyes" && airControlMode("volley") === "eyes" && GAME_AIR_CONTROL.header === "eyes" && GAME_AIR_CONTROL.volley === "eyes", "a header and a volley in the game, 3D and flat: you just tap the ball (RUL-3D-041)");
 check(airControlMode("one_on_one") === "screen", "no other kind of chance is touched");
