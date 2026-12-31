@@ -1,6 +1,6 @@
 /** The thumb on the run (lib/star/carryThumb.ts): flicks are found, slow and quick, and plain steering does not set one off. */
 import assert from "node:assert";
-import { swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB } from "../../lib/star/carryThumb";
+import { snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB } from "../../lib/star/carryThumb";
 import { mulberry32 } from "../../lib/star/season";
 const W = 390, R = THUMB.ring * W, ease = (u: number) => u * u * u * (10 - 15 * u + 6 * u * u); // a hand sets off and stops gently
 type P = { x: number; y: number };
@@ -19,6 +19,8 @@ assert(off >= 97, `back and off: ${off}`);
 let own = 0; for (let i = 0; i < 200; i++) { const a = r() * 6.28, l = 34 + r() * 70, ms = 90 + r() * 260, st = thumbDown({ x: 200, y: 600, t: 0 }), b = { x: 200 + Math.cos(a) * l, y: 600 + Math.sin(a) * l }, n = slide(st, { x: 200, y: 600 }, b, ms, 0); if (n || thumbUp(st, { ...b, t: ms + 16 }, W)) own++; if (n > 1) twice++; }
 // on the ball: a quick swipe is a move, a pull is a kick
 assert(swipeOnBall(120, 80, -20, W) && swipeOnBall(240, -70, 10, W) && swipeOnBall(140, 5, 80, W)); assert(!swipeOnBall(230, 5, 80, W) && !swipeOnBall(320, 80, 0, W) && !swipeOnBall(90, 8, 8, W));
+{ const go = (dx: number, dy: number, ms: number, rest = 0) => { const q = [{ x: 0, y: 0, t: 0 }, { x: 0, y: -30, t: 300 }]; for (let i = 1; i <= 8; i++) q.push({ x: dx * i / 8, y: -30 + dy * i / 8, t: 500 + ms * i / 8 }); return !!snapOffBall(q, 500 + ms + rest, W); };
+  assert(go(100, 0, 130) && go(-70, -40, 150)); assert(!go(20, 120, 130) && !go(80, 80, 150) && !go(100, 0, 500) && !go(100, 0, 130, 250)); }
 // steering: a thumb that wanders the ring, sweeps across it and circles it. Seconds of it, and what it set off
 let wrong = 0, secs = 0;
 for (let i = 0; i < 60; i++) {

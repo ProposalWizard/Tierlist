@@ -62,7 +62,7 @@ import { mulberry32 } from "@/lib/star/season";
 import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
-import { swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb } from "@/lib/star/carryThumb";
+import { snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb, type ThumbAt } from "@/lib/star/carryThumb";
 import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
@@ -7143,7 +7143,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (kind === "down") {
       const b = pitchToClient(sc.ball);
       if (!k.aim && Math.hypot(e.clientX - b.x, e.clientY - b.y) <= (three ? 4 : 44)) {   // (3D has put a press near its ball exactly on ours)
-        k.aim = { id: e.pointerId, x: e.clientX, y: e.clientY, path: [{ x: e.clientX, y: e.clientY }] }; k.stick = null; k.press = now;
+        k.aim = { id: e.pointerId, x: e.clientX, y: e.clientY, path: [{ x: e.clientX, y: e.clientY, t: now }] }; k.stick = null; k.press = now;
         c.aiming = true; c.stick = null;
         draggingRef.current = true; dragT0Ref.current = now;
         thumbOriginRef.current = pitchFromPointer(e.clientX, e.clientY); thumbOriginClientRef.current = { x: e.clientX, y: e.clientY };
@@ -7167,12 +7167,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       return true;
     }
     if (a?.id !== e.pointerId) return true;
-    a.x = e.clientX; a.y = e.clientY; a.path.push({ x: e.clientX, y: e.clientY });
+    a.x = e.clientX; a.y = e.clientY; a.path.push({ x: e.clientX, y: e.clientY, t: now });
     const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current ?? b, d = pitchFromPointer(b.x + (a.x - o.x), b.y + (a.y - o.y));
     if (kind === "move") { dragRef.current = d; return true; }
     k.aim = null; c.aiming = false; draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null;
     const sx = a.x - a.path[0].x, sy = a.y - a.path[0].y;
-    if (e.type !== "pointercancel" && swipeOnBall(now - k.press, sx, sy, Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480))) { flickCarry(c, glassToPitch(sx, sy)); return true; } // a swipe that began on the ball is a move, not a kick
+    const gw = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), sw = e.type === "pointercancel" ? null : swipeOnBall(now - k.press, sx, sy, gw) ? { x: sx, y: sy } : snapOffBall(a.path, now, gw);
+    if (sw) { flickCarry(c, glassToPitch(sw.x, sw.y)); return true; } // a swipe that began on the ball is a move, not a kick
     const power = powerFromDrag(d, sc.ball);
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.

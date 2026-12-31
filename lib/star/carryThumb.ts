@@ -17,7 +17,13 @@ export const THUMB = {
   keep: 300,
 };
 /** A finger that landed on the ball: a pull and let go is a kick, but one this quick is nobody aiming, it is a swipe at him: a move. Straight back towards you is how you shoot, so there only the very quickest (ms). */
-export const BALL_SWIPE = { ms: 260, backMs: 170, back: 35 };
+export const BALL_SWIPE = { ms: 260, backMs: 170, back: 35, lateMs: 200, lateBack: 60 };
+/** A finger that has been on the ball a while (it steered from there), and then snaps sideways or on and lets go: a move too. Anything pulled back towards you is a kick. */
+export function snapOffBall(path: ThumbAt[], now: number, w: number): { x: number; y: number } | null {
+  const e = path[path.length - 1], o = path.find((h) => now - h.t <= BALL_SWIPE.lateMs); if (!o || !e) return null;
+  const dx = e.x - o.x, dy = e.y - o.y;
+  return Math.hypot(dx, dy) >= THUMB.swipe * w && Math.abs((Math.atan2(dx, dy) * 180) / Math.PI) >= BALL_SWIPE.lateBack ? { x: dx, y: dy } : null;
+}
 export function swipeOnBall(ms: number, dx: number, dy: number, w: number): boolean {
   if (Math.hypot(dx, dy) < THUMB.tap * w) return false;
   const back = Math.abs((Math.atan2(dx, dy) * 180) / Math.PI) < BALL_SWIPE.back;
