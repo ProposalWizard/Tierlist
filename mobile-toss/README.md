@@ -23,7 +23,7 @@ cd android && ./gradlew assembleDebug   # the Android install file
 ```
 The iPhone app needs a Mac. GitHub lends one: `.github/workflows/mind-the-window-iphone.yml` runs on a push to the branch named in that file.
 - `check`: builds the app, opens it on a simulated iPhone and saves pictures (`iphone-pictures`). First passed 30 Dec 2026: the start screen showed. No taps, no payment, no real phone yet.
-- `testflight`: signs and sends it to TestFlight. Does nothing until four repository secrets exist: `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_ISSUER_ID`, `APPLE_TEAM_ID`. Not run yet.
+- `testflight`: signs and sends it to TestFlight. Does nothing until four repository secrets exist: `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_ISSUER_ID`, `APPLE_TEAM_ID` (saved 31 Dec 2026).
 
 `codemagic.yaml` holds a spare way to do the same. Never run.
 

@@ -1,6 +1,6 @@
 # Mind the Window for iPhone (mobile-toss/README.md), built on GitHub's own Mac.
 # 1. "check": builds it, runs it on a simulated iPhone and keeps pictures. Needs no Apple account.
-# 2. "testflight": signs it and sends it to TestFlight. Does nothing until the four APPLE_ secrets are saved in this repository.
+# 2. "testflight": signs it and sends it to TestFlight. Needs the four APPLE_ secrets saved in this repository.
 # Runs only on a push to this one branch: never on a pull request, so nobody outside can reach the secrets.
 name: Mind the Window iPhone
 on:
