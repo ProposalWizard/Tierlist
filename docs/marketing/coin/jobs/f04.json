@@ -1,0 +1,65 @@
+{
+ "no": 4,
+ "key": "blackburn-win",
+ "out": "f04",
+ "club": "Blackburn",
+ "badge": "365.png",
+ "col": [
+  0,
+  110,
+  190
+ ],
+ "head": [
+  "WHEN will BLACKBURN ROVERS",
+  "win THE PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Blackburn win the league in",
+ "intro": 2.9,
+ "length": 16.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 1758,
+ "table": [
+  [
+   "Blackburn",
+   2093
+  ],
+  [
+   "Leicester",
+   2104
+  ]
+ ],
+ "mid": [
+  "They did win it in ninety-five, remember.",
+  "Shearer's not walking through that door."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Blackburn Rovers next win the Premier League?",
+   "intro"
+  ],
+  [
+   12.33,
+   "No! That was in!",
+   "near"
+  ],
+  [
+   15.38,
+   "How has that not gone in?",
+   "near"
+  ],
+  [
+   16.62,
+   "Twenty ninety-three! Blackburn Rovers are champions!",
+   "end"
+  ],
+  [
+   null,
+   "Drop your club in the comments.",
+   "close"
+  ]
+ ],
+ "last": 2093
+}

@@ -38,6 +38,8 @@ K={
 "brazil02":{0: "Lúcio", 1: "Ronaldo Nazário", 2: "Edmílson", 3: "Kléberson", 4: "Roque Júnior", 5: "Roberto Carlos", 6: "Gilberto Silva", 7: "Rivaldo", 8: "Marcos", 9: "Edílson", 10: "Cafu"},
 "france06":{0: "William Gallas", 1: "Claude Makélélé", 2: "Zinédine Zidane", 3: "Florent Malouda", 4: "Thierry Henry", 5: "Fabien Barthez", 6: "Lilian Thuram", 7: "Willy Sagnol", 8: "Patrick Vieira", 9: "Franck Ribéry", 10: "Eric Abidal"},
 "iceland16":{0: "Jóhann Gudmundsson", 1: "Ragnar Sigurdsson", 2: "Kolbeinn Sigthórsson", 3: "Ari Skúlason", 4: "Jón Dadi Bödvarsson", 5: "Birkir Bjarnason", 6: "Birkir Saevarsson", 7: "Hannes Halldórsson", 8: "Kári Árnason", 9: "Gylfi Sigurdsson", 10: "Aron Gunnarsson"},
+"arg22":{0:"Lionel Messi",1:"Cristian Romero",2:"Ángel Di María",3:"Rodrigo De Paul",4:"Emiliano Martínez",5:"Nicolás Otamendi",6:"Julián Álvarez",7:"Alexis Mac Allister",8:"Nicolás Tagliafico",9:"Nahuel Molina",10:"Enzo Fernández"},
+"liverpool18":{0:"Georginio Wijnaldum",1:"Loris Karius",2:"Sadio Mané",3:"James Milner",4:"Roberto Firmino",5:"Trent Alexander-Arnold",6:"Dejan Lovren",7:"Jordan Henderson",8:"Virgil van Dijk",9:"Mohamed Salah",10:"Andrew Robertson"},
 "madrid02":{0: "Claude Makélélé", 1: "César Sánchez", 2: "Fernando Hierro", 3: "Míchel Salgado", 4: "Iván Helguera", 5: "Roberto Carlos", 6: "Santiago Solari", 7: "Luis Figo", 8: "Raúl", 9: "Zinédine Zidane", 10: "Fernando Morientes"},
 }
 FIX={"Manuel Vitor Baia":"Vítor Baía","Paulo Jorge Costa":"Jorge Costa","de Jesus Carlos Alberto":"Carlos Alberto","Sylvinho Mendes Campos":"Sylvinho","Fabio":"Fábio da Silva","Rafael":"Rafael"}

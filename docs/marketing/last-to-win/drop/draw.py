@@ -4,15 +4,15 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from multiprocessing import Pool
 import course as C
 cv2.setNumThreads(1)
-D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');WK=REPO+'/.recordings/last-to-win/drop';FT=REPO+'/.recordings/fonts/';AS=REPO+'/.recordings/last-to-win/assets/';X,Y=1080,1920;FPS=60;SEED=int(sys.argv[1]);TOP=-900;BOT=C.END+900
+D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');V2=os.environ.get('DROPV')=='2';WK=REPO+'/.recordings/last-to-win/drop'+('2' if V2 else '');os.makedirs(WK,exist_ok=True);FT=REPO+'/.recordings/fonts/';AS=REPO+'/.recordings/last-to-win/assets/';X,Y=1080,1920;FPS=60;SEED=int(sys.argv[1]);TOP=-900;BOT=C.END+900
 F_=lambda n,s:ImageFont.truetype(FT+n,s);AN=lambda s:F_('Anton-Regular.ttf',s);PX=lambda s:F_('Poppins-ExtraBold.ttf',s)
 def TT(s):
     f=F_('TikTokSans.ttf',s);f.set_variation_by_axes([{b'Weight':800}.get(a['name'],a['default']) for a in f.get_variation_axes()]);return f
 pk=f'{WK}/run_{SEED}.pkl'
 if not os.path.exists(pk): pickle.dump(C.run(SEED),open(pk,'wb'))
 RUN=pickle.load(open(pk,'rb'));P,F,EV,FIRST,ORD=RUN['P'],RUN['F'],RUN['ev'],RUN['first'],RUN['order'];V0,V1=RUN['var']
-TE=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];CAST=['MAN UNITED','PALACE'];LATE=['CHELSEA','SPURS','ARSENAL','LIVERPOOL','MAN CITY','LEEDS'];rg=random.Random(SEED);rest=[t['name'] for t in TE if t['name'] not in CAST+LATE];rg.shuffle(LATE);rg.shuffle(rest);RK=CAST+LATE+rest;NAME=[None]*20
-CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}.json')).items()} if os.path.exists(D+f'/cast_{SEED}.json') else {}
+TE=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];CAST=['MAN UNITED','PALACE'] if not V2 else os.environ.get('CAST3','MAN UNITED,CHELSEA,SPURS').split(',');LATE=['CHELSEA','SPURS','ARSENAL','LIVERPOOL','MAN CITY','LEEDS'] if not V2 else ['ARSENAL','LIVERPOOL','NEWCASTLE','VILLA','MAN CITY','EVERTON'];rg=random.Random(SEED);rest=[t['name'] for t in TE if t['name'] not in CAST+LATE];rg.shuffle(LATE);rg.shuffle(rest);RK=CAST+LATE+rest;NAME=[None]*20
+CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}.json')).items()} if not V2 and os.path.exists(D+f'/cast_{SEED}.json') else {}
 if CM: _l=[n for n in RK if n not in CM.values()];NAME=[CM.get(b) or _l.pop(0) for b in range(20)]
 else:
     for k,b in enumerate(ORD): NAME[b]=RK[k]
@@ -26,7 +26,9 @@ def vt(t): return t if t<SL0 else SL0+(t-SL0)/SR if t<SL1 else SL0+(SL1-SL0)/SR+
 VF=vt(FIRST);TOTAL=VF+CARD;NF=int(TOTAL*FPS)
 # ---- colours of the five zones, top of the table to the bottom
 _e=F[int(FIRST*60)][0];_g=(_e[ORD[0]][1]-_e[ORD[1]][1])/(2*C.R);SAFE='HALF A BADGE' if _g<.75 else 'ONE BADGE' if _g<1.4 else 'TWO BADGES' if _g<2.4 else f'{_g:.0f} BADGES'
+HOT,HOT2=((214,24,40),(50,40,255)) if not V2 else ((22,92,226),(255,150,60))
 ZC=[((92,62,6),(176,124,16),(255,214,84)),((10,26,66),(22,60,132),(96,170,255)),((10,44,38),(20,92,70),(110,240,170)),((26,20,54),(60,46,120),(190,160,255)),((52,8,14),(128,16,28),(255,92,92))]
+if V2: ZC=[((58,8,26),(128,18,48),(255,110,130)),((30,14,58),(74,36,128),(200,150,255)),((8,34,64),(16,82,126),(90,215,255)),((22,20,62),(52,48,136),(170,170,255)),((6,12,58),(20,42,150),(255,214,96))]      # out of the red, up into a blue and gold night
 def zc(y,k):
     for q,(a,b,n) in enumerate(C.ZONES):
         if y<b or q==4:
@@ -40,19 +42,24 @@ def ball_pic(s=2,r=25):
 def world():
     wp=f'{WK}/world.png'
     if os.path.exists(wp) and '--keep' in sys.argv: return cv2.imread(wp)
-    H=BOT-TOP;yy=np.arange(H)+TOP;lo=np.stack([zc(y,0) for y in yy]);hi=np.stack([zc(y,1) for y in yy]);xs=np.abs(np.arange(X)-540)/540;k=(1-xs**1.7)[None,:,None];a=lo[:,None]*(1-k)+hi[:,None]*k;st=(((np.arange(X)[None]+yy[:,None]*.6)//190)%2)[...,None];a=np.clip(a*(1+.055*st),0,255).astype(np.uint8);S=2;out=[]
+    H=BOT-TOP;yy=np.arange(H)+TOP;lo=np.stack([zc(y,0) for y in yy]);hi=np.stack([zc(y,1) for y in yy]);xs=np.abs(np.arange(X)-540)/540;k=(1-xs**1.7)[None,:,None];a=lo[:,None]*(1-k)+hi[:,None]*k;st=(((np.arange(X)[None]+yy[:,None]*.6)//190)%2)[...,None];a=np.clip(a*(1+.055*st*(not V2)),0,255).astype(np.uint8);S=2;out=[]
     for y0 in range(0,H,1500):
         h=min(1500,H-y0);pad=120;im=Image.fromarray(a[max(0,y0-pad):y0+h+pad]).convert('RGBA');off=max(0,y0-pad)+TOP;im=im.resize((X*S,im.height*S),Image.BILINEAR);d=ImageDraw.Draw(im);U=lambda x,y:(x*S,(y-off)*S);lay=lambda:Image.new('RGBA',im.size)
         o=lay();q=ImageDraw.Draw(o)
         for i,(z0,z1,n) in enumerate(C.ZONES):   # the zone's name, huge and faint, behind everything
             for yc in range(z0+420,z1,900):
                 if off-300<yc<off+im.height/S+300: f=AN(int(min(300,980/max(1,AN(100).getlength(n))*100))*S);q.text(U(540,yc),n,font=f,fill=(*[int(v) for v in ZC[i][2]],34),anchor='mm')
+        if V2:                                     # a sky of stars, more of them the higher up the table
+            rs=random.Random(7)
+            for _ in range(900):
+                sy_=rs.uniform(0,1)**.7*(BOT-TOP)+TOP;sx=rs.uniform(60,1020);sr=rs.uniform(3,15)*(1.6 if rs.random()<.08 else 1);al=int(rs.uniform(20,90))
+                if off-40<sy_<off+im.height/S+40: q.polygon([U(sx+(sr if j%2==0 else sr*.42)*math.cos(-math.pi/2+j*math.pi/5),sy_+(sr if j%2==0 else sr*.42)*math.sin(-math.pi/2+j*math.pi/5)) for j in range(10)],fill=(255,255,255,al))
         for k in range(20):                        # table places down the walls
             y=700+k*(C.END-700)/20
-            if off-60<y<off+im.height/S+60: q.line([U(C.L,y),U(C.RR,y)],fill=(255,255,255,26),width=2*S);q.text(U(C.L+22,y-26),C_ORD(k+1),font=AN(40*S),fill=(255,255,255,120),anchor='lm')
-        q.rectangle([U(C.L,C.END+60),U(C.RR,BOT)],fill=(10,4,8,255))
+            if off-60<y<off+im.height/S+60: q.line([U(C.L,y),U(C.RR,y)],fill=(255,255,255,26),width=2*S);q.text(U(C.L+22,y-26),C_ORD(20-k if V2 else k+1),font=AN(40*S),fill=(255,255,255,120),anchor='lm')
+        q.rectangle([U(C.L,C.END+60),U(C.RR,BOT)],fill=(10,4,8,255) if not V2 else (6,10,40,255))
         for x in range(-200,1300,70): q.polygon([U(x,C.END+60),U(x+35,C.END+60),U(x-5,C.END+100),U(x-40,C.END+100)],fill=(255,206,40,255))
-        q.text(U(540,C.END+330),'CHAMPIONSHIP',font=AN(150*S),fill=(255,92,92,255),anchor='mm');im.alpha_composite(o)
+        q.text(U(540,C.END+330),'CHAMPIONS LEAGUE' if V2 else 'CHAMPIONSHIP',font=AN((122 if V2 else 150)*S),fill=(255,214,96,255) if V2 else (255,92,92,255),anchor='mm');im.alpha_composite(o)
         sh=lay();q=ImageDraw.Draw(sh);o=lay();w=ImageDraw.Draw(o)
         for p in P:
             if p['k']=='seg':
@@ -103,7 +110,7 @@ def cached(k,fn):
     if k not in CA: CA[k]=fn()
     return CA[k]
 def header():
-    f=TT(54);ls=['First club to the bottom','gets relegated 📉'];ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);h=74;im=Image.new('RGBA',(X,190));m=Image.new('L',im.size);d=ImageDraw.Draw(m);Q=[]
+    f=TT(54);ls=['First club to the bottom','gets relegated 📉'] if not V2 else ['First to the bottom gets the','last Champions League spot 🏆'];ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);h=74;im=Image.new('RGBA',(X,190));m=Image.new('L',im.size);d=ImageDraw.Draw(m);Q=[]
     for i,t in enumerate(ls): em=t[-1] if ord(t[-1])>0x2600 else '';t=t[:-1].rstrip() if em else t;w=f.getlength(t)+(70 if em else 0);Q.append((t,em,w));d.rounded_rectangle((540-w/2-24,10+i*72,540+w/2+24,10+i*72+h),17,fill=255)
     m=m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:max(0,min(255,int((v-128)*6+128))));im=Image.new('RGBA',im.size,(255,255,255,0));im.putalpha(m);d=ImageDraw.Draw(im)
     for i,(t,em,w) in enumerate(Q):
@@ -111,7 +118,7 @@ def header():
         if em: g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),em,font=ef,embedded_color=True);g=g.resize((58,58),Image.LANCZOS);im.alpha_composite(g,(int(x+w-58),int(cy-29)))
     return spr(im)
 def row(k,q):
-    n=NAME[q];W_=392;im=Image.new('RGBA',(W_+16,76));d=ImageDraw.Draw(im);d.rounded_rectangle([6,6,W_+6,66],16,fill=(214,24,40,245) if k==0 else (14,16,30,220));d.text((22,36),C_ORD(20-k),font=AN(34),fill=(255,255,255,255) if k==0 else (255,160,160,255),anchor='lm');im.alpha_composite(badge(n,50),(104,11));f=PX(30);f=PX(int(30*min(1,215/f.getlength(n))));d.text((168,37),n,font=f,fill=(255,255,255,255),anchor='lm');return spr(im)
+    n=NAME[q];W_=392;im=Image.new('RGBA',(W_+16,76));d=ImageDraw.Draw(im);d.rounded_rectangle([6,6,W_+6,66],16,fill=(*HOT,245) if k==0 else (14,16,30,220));d.text((22,36),C_ORD(k+1) if V2 else C_ORD(20-k),font=AN(34),fill=(255,255,255,255) if k==0 else (150,205,255,255) if V2 else (255,160,160,255),anchor='lm');im.alpha_composite(badge(n,50),(104,11));f=PX(30);f=PX(int(30*min(1,215/f.getlength(n))));d.text((168,37),n,font=f,fill=(255,255,255,255),anchor='lm');return spr(im)
 def lerpstate(t):
     u=t*FPS-1;i=max(0,min(len(F)-1,int(u)));j=min(len(F)-1,i+1);k=max(0.,min(1.,u-i));A,B=F[i],F[j];return [(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k) for a,b in zip(A[0],B[0])],{q:(A[1][q][0]+(B[1][q][0]-A[1][q][0])*k,A[1][q][1],A[1][q][2]+(B[1][q][2]-A[1][q][2])*k) for q in A[1]},i
 SH=4;fx=lambda p:np.round(np.array(p)*2**SH).astype(np.int32)
@@ -164,7 +171,7 @@ def frame(k):
         for j in range(len(pts)-1,0,-1): a=(1-j/len(pts));x,y=pts[j][:2];y=sy(y);r=int(C.R*(.35+.6*a));
         ov=f[max(0,int(sy(pts[-1][1]))-60):int(sy(pts[0][1]))+60]
         if ov.size:
-            w=ov.copy();oy=max(0,int(sy(pts[-1][1]))-60);[cv2.circle(w,(int(pts[j][0]),int(sy(pts[j][1])-oy)),int(C.R*(.30+.65*(1-j/len(pts)))),(50,40,255),-1,cv2.LINE_AA) for j in range(len(pts)-1,0,-1)];cv2.addWeighted(w,.42,ov,.58,0,ov)
+            w=ov.copy();oy=max(0,int(sy(pts[-1][1]))-60);[cv2.circle(w,(int(pts[j][0]),int(sy(pts[j][1])-oy)),int(C.R*(.30+.65*(1-j/len(pts)))),HOT2,-1,cv2.LINE_AA) for j in range(len(pts)-1,0,-1)];cv2.addWeighted(w,.42,ov,.58,0,ov)
     for q in sorted(range(20),key=lambda q:(q in top[:2],-bs[q][1])):
         x,y,an=bs[q]
         if vis(y,80): put(f,G['sh'],x-65,sy(y)-57)
@@ -172,12 +179,12 @@ def frame(k):
         x,y,an=bs[q]
         if not vis(y,80): continue
         s=rot(G['b'][q],an);put(f,s,x-s[1].shape[1]/2,sy(y)-s[1].shape[0]/2)
-        if q==top[0] and v<VF: cv2.circle(f,(int(x),int(sy(y))),C.R+5,(48,36,255),6,cv2.LINE_AA)
+        if q==top[0] and v<VF: cv2.circle(f,(int(x),int(sy(y))),C.R+5,(96,214,255) if V2 else (48,36,255),6,cv2.LINE_AA)
         elif two and q==top[1]: cv2.circle(f,(int(x),int(sy(y))),C.R+5,(60,170,255),5,cv2.LINE_AA)
     HE=8.5;a=min(1,max(0,(HE-v)/.25))   # the header, then the bottom three live
     if a>0: put(f,cached('hd',header),0,250,a)
     if v<VF+.45 and v>HE+.2:
-        yb=290;aa=min(1,(v-HE-.2)/.3)*(1 if v<VF else 1-(v-VF)/.45);lt=cached('lt',lambda:txt('GOING DOWN',AN(30),(255,255,255,255),stroke=3));put(f,lt,62-10,yb-14,aa)
+        yb=290;aa=min(1,(v-HE-.2)/.3)*(1 if v<VF else 1-(v-VF)/.45);lt=cached('lt',lambda:txt('UCL SPOT' if V2 else 'GOING DOWN',AN(30),(255,255,255,255),stroke=3));put(f,lt,62-10,yb-14,aa)
         for r_,q in enumerate(top): put(f,cached(('row',r_,q),lambda r_=r_,q=q:row(r_,q)),62,yb+44+r_*66,aa)
     sp=next((q for q in SPELL if q[0]<=t<q[1]),None)      # what they are singing: whoever is lowest gets their own song
     if sp and v<VF and songs.label(sp[2]):
@@ -187,11 +194,11 @@ def frame(k):
     if w>=0:   # down
         if w<.35: f=cv2.addWeighted(f,1-.75*(1-w/.35),np.full_like(f,255),.75*(1-w/.35),0)
         if w>.45:
-            u=min(1,(w-.45)/.3);e=1-(1-u)**3;f=cv2.addWeighted(f,1-.80*e,np.full_like(f,(22,6,40)),.80*e,0);z=1+.12*math.exp(-(w-.45)*7)*math.cos((w-.45)*20);s=int(430*(.6+.4*e)*z);b=cached('big',lambda:spr(badge(CAST[0],430)));b=tuple(cv2.resize(q,(s,s),interpolation=cv2.INTER_AREA).reshape(s,s,-1) for q in b);g=cached('gl',lambda:glow());put(f,g,0,860-540,e);put(f,b,540-s/2,860-s/2,e)
-            for q,(tx,y,fn,cl,bg,dl) in enumerate(((CAST[0],520,AN(150),(255,255,255,255),None,.55),('RELEGATED',1160,AN(120),(255,255,255,255),(214,24,40,255),.75),(f'{CAST[1]} SAFE BY {SAFE}',1318,PX(38),(20,22,34,255),(255,255,255,255),1.25),('WHO GOES DOWN WITH THEM?',1412,PX(38),(20,22,34,255),(255,212,70,255),1.8))):
+            u=min(1,(w-.45)/.3);e=1-(1-u)**3;f=cv2.addWeighted(f,1-.80*e,np.full_like(f,(60,14,8) if V2 else (22,6,40)),.80*e,0);z=1+.12*math.exp(-(w-.45)*7)*math.cos((w-.45)*20);s=int(430*(.6+.4*e)*z);b=cached('big',lambda:spr(badge(CAST[0],430)));b=tuple(cv2.resize(q,(s,s),interpolation=cv2.INTER_AREA).reshape(s,s,-1) for q in b);g=cached('gl',lambda:glow());put(f,g,0,860-540,e);put(f,b,540-s/2,860-s/2,e)
+            for q,(tx,y,fn,cl,bg,dl) in enumerate(((CAST[0],520,AN(150),(255,255,255,255),None,.55),('IN THE CHAMPIONS LEAGUE' if V2 else 'RELEGATED',1160,AN(88 if V2 else 120),(255,255,255,255),(*HOT,255),.75),((f'{CAST[1]} MISS OUT BY {SAFE}' if V2 else f'{CAST[1]} SAFE BY {SAFE}'),1318,PX(38),(20,22,34,255),(255,255,255,255),1.25),('WHO DESERVES IT MORE?' if V2 else 'WHO GOES DOWN WITH THEM?',1412,PX(38),(20,22,34,255),(255,212,70,255),1.8))):
                 if w>dl: h=min(1,(w-dl)/.2);s_=cached(('end',q),lambda:txt(tx,fn,cl,bg,pad=(34,8)));put(f,s_,540-s_[1].shape[1]/2,y-s_[1].shape[0]/2+18*(1-h)**2,h)
     return f
-def glow(): im=Image.new('RGBA',(1080,1080));ImageDraw.Draw(im).ellipse([230,230,850,850],fill=(255,40,60,170));return spr(im.filter(ImageFilter.GaussianBlur(90)))
+def glow(): im=Image.new('RGBA',(1080,1080));ImageDraw.Draw(im).ellipse([230,230,850,850],fill=(60,130,255,170) if V2 else (255,40,60,170));return spr(im.filter(ImageFilter.GaussianBlur(90)))
 def song(n):
     t=songs.label(n);f=PX(36);w=int(f.getlength(t))+170;im=Image.new('RGBA',(w+20,92));d=ImageDraw.Draw(im);d.rounded_rectangle([10,8,w+10,80],36,fill=(255,255,255,250));im.alpha_composite(badge(n,58),(20,15));d.text((92,44),t,font=f,fill=(16,18,34,255),anchor='lm');e=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),'🎵',font=e,embedded_color=True);im.alpha_composite(g.resize((50,48),Image.LANCZOS),(w-54,20));return spr(im)
 def logo(): sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2;im=Image.new('RGBA',(X,Y));kit2.brand_big(im,cx=X//2,y=900,icon=54,size=31);return spr(im.crop(im.getbbox()))
