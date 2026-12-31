@@ -18,7 +18,7 @@ import { smoothYaw, type YawState } from "../three3d/animBlend";
 import { numberTexture } from "../style3d/gameplay";
 import { type TimeOfDay } from "../style3d/real/assets";
 import { createStadium } from "./stadium";
-import { farBodies } from "../world3d/farBodies";
+import { farBodies, MATCH_FIT } from "../world3d/farBodies";
 import { CX, L, angDiff, clamp, hyp, type Act, type Ball, type Man } from "./base";
 import type { Cam } from "./camera";
 
@@ -152,7 +152,7 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
     if (m.id % 6 === 5) { await new Promise((r) => setTimeout(r, 0)); if (o.isDead()) { release(root); throw abandonedSceneError(); } o.onStep?.("Teams in the tunnel", 0.5 + m.id / 70); }
   }
   for (const b of bodies) for (const mt of [(b.p.body as any).material].flat()) if (mt) { mt.roughness = 0.8; mt.metalness = 0; }
-  const far = farBodies(T, bodies.map((b) => ({ root: b.p.root, where: () => [b.x - CX, b.y] as [number, number] })), { far: tier === "high" ? 26 : tier === "medium" ? 17 : 11, cellOfHeight: 46 });
+  const far = farBodies(T, bodies.map((b) => ({ root: b.p.root, where: () => [b.x - CX, b.y] as [number, number] })), { far: tier === "high" ? 26 : tier === "medium" ? 17 : 11, fit: MATCH_FIT });
 
   // ── marks on the grass ──
   const flat = (g: any, color: string, op: number) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.visible = false; root.add(m); return m; };
