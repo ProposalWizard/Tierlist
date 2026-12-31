@@ -82,3 +82,10 @@ Mikey sent the team photo himself (no web search tool here shows pictures, so wh
 - Newcastle 2013 (Kharkiv, Wikimedia Commons, 700 px, CC BY-SA 3.0 Football.ua) exists, but nearly all of them have retired: a dull video.
 - A photo over 2400 px wide needs no enlarger: resize `src.jpg` to 3700 wide as `up.png` (saves 9 minutes).
 - `helpers/gz.py team x0 y0 x1 y1 out [zoom]` (env `G=.35` for black kits) brightens dark legs under a ruler: read the sock shapes straight off it.
+
+## Wolves 2020 and Newcastle 2025: lessons (31 Dec 2026)
+- **Look at `people2.jpg` for a man with only his head coloured** (Jiménez, Doherty's sleeves, Thiaw). The join then leaves his old shirt, or the thumbnail shows a floating head. Add his shirt to `fix.json` as a `fill` polygon before the join. The hand repairs are kept in `teams/fix/`.
+- klein made Al Hilal blue grey over an orange shirt: tint the shirt in `in/<name>.png` to the new colour first, then ask for the pattern and badges.
+- A kit photo with a ball or a model gives the player a ball: cut the shirt out on plain grey as `in/kit_<name>.png`.
+- Orange slivers behind a man in front: `tint` with `h` on the man in FRONT, keep the polygon off ears and arms (skin has the same hue).
+- `go.sh` is not executable: run `bash go.sh <team>`, keep its error log, and check the program is running before waiting for it (an hour was lost).

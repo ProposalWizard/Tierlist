@@ -1,0 +1,664 @@
+{
+ "title": "NEWCASTLE 2025",
+ "out": "b-now-new25",
+ "old": "black and white striped Newcastle United kit",
+ "card": "Newcastle 2025: where are they now? (5 of the 11 left within a year)",
+ "players": [
+  {
+   "k": "pope",
+   "i": 0,
+   "b": "new"
+  },
+  {
+   "k": "bruno",
+   "i": 1,
+   "b": "ars",
+   "real": true,
+   "who": "the man in front on the far left with short black hair, a tattooed arm and a pennant in his hand",
+   "kit": "../k/arsh_06.jpg",
+   "shirt": "red Arsenal football shirt with white sleeves",
+   "shorts": "white football shorts",
+   "socks": [
+    40,
+    30,
+    205
+   ],
+   "sockpoly": [
+    [
+     [
+      391,
+      565
+     ],
+     [
+      400,
+      572
+     ],
+     [
+      410,
+      583
+     ],
+     [
+      425,
+      592
+     ],
+     [
+      426,
+      600
+     ],
+     [
+      424,
+      620
+     ],
+     [
+      421,
+      651
+     ],
+     [
+      393,
+      651
+     ],
+     [
+      390,
+      630
+     ],
+     [
+      387,
+      600
+     ]
+    ],
+    [
+     [
+      469,
+      600
+     ],
+     [
+      478,
+      596
+     ],
+     [
+      492,
+      586
+     ],
+     [
+      493,
+      576
+     ],
+     [
+      512,
+      576
+     ],
+     [
+      512,
+      600
+     ],
+     [
+      510,
+      625
+     ],
+     [
+      508,
+      651
+     ],
+     [
+      479,
+      651
+     ],
+     [
+      476,
+      625
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockshade": 0.02,
+   "keepp": [
+    [
+     [
+      400,
+      448
+     ],
+     [
+      422,
+      452
+     ],
+     [
+      420,
+      434
+     ],
+     [
+      440,
+      437
+     ],
+     [
+      468,
+      455
+     ],
+     [
+      469,
+      458
+     ],
+     [
+      514,
+      460
+     ],
+     [
+      512,
+      480
+     ],
+     [
+      505,
+      530
+     ],
+     [
+      499,
+      570
+     ],
+     [
+      492,
+      586
+     ],
+     [
+      450,
+      604
+     ],
+     [
+      440,
+      601
+     ],
+     [
+      400,
+      581
+     ],
+     [
+      397,
+      570
+     ],
+     [
+      402,
+      500
+     ]
+    ]
+   ],
+   "tint": [
+    [
+     [
+      [
+       508,
+       244
+      ],
+      [
+       592,
+       244
+      ],
+      [
+       592,
+       314
+      ],
+      [
+       508,
+       314
+      ]
+     ],
+     [
+      225,
+      225,
+      225
+     ],
+     "h",
+     26,
+     75,
+     38,
+     70
+    ]
+   ]
+  },
+  {
+   "k": "burn",
+   "i": 2,
+   "b": "new"
+  },
+  {
+   "k": "barnes",
+   "i": 3,
+   "b": "new"
+  },
+  {
+   "k": "thiaw",
+   "i": 4,
+   "b": "new"
+  },
+  {
+   "k": "trippier",
+   "i": 5,
+   "b": "wol",
+   "real": true,
+   "who": "the man in front in the middle with short brown hair",
+   "kit": "../k/wolh_00.jpg",
+   "shirt": "orange Wolverhampton Wanderers football shirt with a black V-neck collar, black cuffs and black MIDNITE lettering",
+   "shorts": null,
+   "socks": [
+    37,
+    150,
+    244
+   ],
+   "sockpoly": [
+    [
+     [
+      720,
+      564
+     ],
+     [
+      735,
+      572
+     ],
+     [
+      752,
+      566
+     ],
+     [
+      752,
+      580
+     ],
+     [
+      757,
+      600
+     ],
+     [
+      757,
+      625
+     ],
+     [
+      756,
+      651
+     ],
+     [
+      730,
+      651
+     ],
+     [
+      724,
+      625
+     ],
+     [
+      719,
+      600
+     ]
+    ],
+    [
+     [
+      777,
+      565
+     ],
+     [
+      790,
+      568
+     ],
+     [
+      810,
+      564
+     ],
+     [
+      810,
+      578
+     ],
+     [
+      808,
+      590
+     ],
+     [
+      810,
+      605
+     ],
+     [
+      805,
+      625
+     ],
+     [
+      800,
+      651
+     ],
+     [
+      776,
+      651
+     ],
+     [
+      775,
+      620
+     ],
+     [
+      775,
+      600
+     ],
+     [
+      778,
+      585
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockshade": 0.02
+  },
+  {
+   "k": "woltemade",
+   "i": 6,
+   "b": "juv",
+   "real": true,
+   "who": "the tall man standing at the back with curly blond hair and a moustache",
+   "kit": "../k/juvh_05.jpg",
+   "shirt": "black and white striped Juventus football shirt",
+   "shorts": null,
+   "socks": [
+    235,
+    235,
+    235
+   ],
+   "sockpoly": [
+    [
+     [
+      753,
+      573
+     ],
+     [
+      770,
+      573
+     ],
+     [
+      770,
+      590
+     ],
+     [
+      767,
+      610
+     ],
+     [
+      764,
+      643
+     ],
+     [
+      758,
+      643
+     ],
+     [
+      758,
+      610
+     ],
+     [
+      753,
+      585
+     ]
+    ],
+    [
+     [
+      847,
+      574
+     ],
+     [
+      855,
+      577
+     ],
+     [
+      855,
+      592
+     ],
+     [
+      853,
+      603
+     ],
+     [
+      849,
+      596
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockshade": 0.02
+  },
+  {
+   "k": "tonali",
+   "i": 7,
+   "b": "tot",
+   "real": true,
+   "who": "the man in front, second from the right, with short straight black hair combed back and a beard, number 8 on his shorts",
+   "kit": "../k/toth_06.jpg",
+   "shirt": "white Tottenham Hotspur football shirt",
+   "shorts": "navy blue football shorts",
+   "socks": [
+    238,
+    238,
+    238
+   ],
+   "sockpoly": [
+    [
+     [
+      811,
+      573
+     ],
+     [
+      830,
+      576
+     ],
+     [
+      846,
+      569
+     ],
+     [
+      848,
+      590
+     ],
+     [
+      853,
+      605
+     ],
+     [
+      853,
+      625
+     ],
+     [
+      850,
+      651
+     ],
+     [
+      820,
+      651
+     ],
+     [
+      812,
+      620
+     ],
+     [
+      809,
+      590
+     ]
+    ],
+    [
+     [
+      911,
+      562
+     ],
+     [
+      925,
+      565
+     ],
+     [
+      943,
+      560
+     ],
+     [
+      946,
+      575
+     ],
+     [
+      949,
+      600
+     ],
+     [
+      947,
+      625
+     ],
+     [
+      944,
+      651
+     ],
+     [
+      912,
+      651
+     ],
+     [
+      908,
+      625
+     ],
+     [
+      906,
+      605
+     ],
+     [
+      909,
+      580
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockshade": 0.02
+  },
+  {
+   "k": "joelinton",
+   "i": 8,
+   "b": "new"
+  },
+  {
+   "k": "gordon",
+   "i": 9,
+   "b": "bar",
+   "real": true,
+   "who": "the blond man in front on the far right, number 10 on his shorts",
+   "kit": "../k/bar_00.jpg",
+   "shirt": "blue and dark red striped Barcelona football shirt with short sleeves",
+   "shorts": "dark blue football shorts",
+   "socks": [
+    90,
+    35,
+    25
+   ],
+   "sockpoly": [
+    [
+     [
+      1006,
+      522
+     ],
+     [
+      1025,
+      525
+     ],
+     [
+      1046,
+      525
+     ],
+     [
+      1044,
+      550
+     ],
+     [
+      1042,
+      580
+     ],
+     [
+      1042,
+      615
+     ],
+     [
+      1037,
+      651
+     ],
+     [
+      1010,
+      651
+     ],
+     [
+      1005,
+      620
+     ],
+     [
+      1004,
+      600
+     ],
+     [
+      1007,
+      560
+     ]
+    ],
+    [
+     [
+      1083,
+      522
+     ],
+     [
+      1100,
+      525
+     ],
+     [
+      1121,
+      524
+     ],
+     [
+      1123,
+      545
+     ],
+     [
+      1128,
+      590
+     ],
+     [
+      1128,
+      610
+     ],
+     [
+      1122,
+      640
+     ],
+     [
+      1121,
+      664
+     ],
+     [
+      1098,
+      663
+     ],
+     [
+      1096,
+      630
+     ],
+     [
+      1092,
+      600
+     ],
+     [
+      1093,
+      570
+     ],
+     [
+      1085,
+      545
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockshade": 0.02
+  },
+  {
+   "k": "botman",
+   "i": 10,
+   "b": "new"
+  }
+ ],
+ "thumb": {
+  "half": "tonali",
+  "men": [
+   "barnes",
+   "woltemade",
+   "botman",
+   "trippier",
+   "gordon",
+   "tonali"
+  ]
+ }
+}
