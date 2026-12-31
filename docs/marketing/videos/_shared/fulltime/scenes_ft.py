@@ -243,9 +243,38 @@ def end(i, q, *L, fx=.5, fy=.3):
     def f(u, c):
         im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); at(im, u, .1, q, W / 2, 640, 84, YEL, name="q"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 770, 64, CREAM, name="fk"); labels(im, u, c, L); return im
     TEXTS.add("FOLLOW KNOWITBALL"); return nm(f, _id("end"))
-STATE = json.load(open(f"/dev/shm/ft/{GAME}/run/state.json")); OPEN = {}; TODAY = []
+TALL = bool(os.environ.get("FT_TALL"))
+if TALL:                                                                           # 9:16: the same scenes and goals, framed for a tall picture (words y 470-700, captions y 1240-1430)
+    _cm, _score, _at = cm, score, at
+    _pic = pic; _SHOT = [None]
+    def cm(u, D, a, b=None, hand=0.018, roll=0.0, cy=520, z=1.18): _SHOT[0] = (u, D, a, b, hand, roll, z); return _cm(u, D, a, b, hand, roll, 980, z * 1.15)
+    def pic(place, C, men, *a, balls=(), **k):
+        """A narrow frame has to follow the ball: the camera stays where it is and turns with it."""
+        if balls and _SHOT[0]:
+            u, D, A_, B_, hand, roll, z = _SHOT[0]; q = np.array(balls[0][0], float); q[0] = min(q[0], .3); q[1] = 1.0; mix = lambda e: (e[0], tuple(np.array(e[1], float) * .3 + q * .7), e[2])
+            C2 = _cm(u, D, mix(A_), mix(B_ or A_), hand, roll, 980, z * 1.15); C.__dict__.update(C2.__dict__)          # the same camera object, so the name tags follow too
+        return _pic(place, C, men, *a, balls=balls, **k)
+    def score(im, u, a, sa, b, sb, clock=None, x=0, y=0, big=1.0):
+        d = ImageDraw.Draw(im); big = 1.6
+        while d.textlength(a + b, font=PX(int(34 * big))) + 80 + int(120 * big) > 940: big -= .05
+        _score(im, u, a, sa, b, sb, clock, (W - (d.textlength(a, font=PX(int(34 * big))) + d.textlength(b, font=PX(int(34 * big))) + 80 + int(120 * big))) / 2, 290, big)
+    def at(im, u, t, txt, cx, cy, size=52, bg=YEL, fg=INK, name=None):
+        if name == "mn": cx, cy = W / 2, 455
+        elif name in ("q", "gh"): cy = 1040
+        elif name in ("fk", "gh2"): cy = 1160
+        elif cx != 540: cx, cy = W / 2, 1180          # a scene borrowed from the wide film: its words go under the faces, over the captions
+        while AN(int(size)).getlength(txt) > 860: size -= 2
+        _at(im, u, t, txt, cx, cy, size, bg, fg, name)
+    def photo(n, u, D, fx=.5, fy=.5, z0=1.0, z1=1.1, credit="", low=True):
+        if F.shot is not _SHOT0: return Image.new("RGBA", (W, H))
+        m = _ph(n); k = z0 + (z1 - z0) * min(1.0, u / max(.1, D)); h = m.height / 1.02 / k; w = h * W / H; x, y = (m.width - w) * fx, (m.height - h) * fy
+        im = m.transform((W, H), Image.AFFINE, (w / W, 0, x, 0, h / H, y), Image.BICUBIC); im = Image.fromarray((np.asarray(im, np.float32) * _shade(low)).clip(0, 255).astype(np.uint8)).convert("RGBA")
+        if credit: ImageDraw.Draw(im).text((SAFE[2], 1450), "Photo: " + credit, font=PX(20), fill=(235, 235, 235), anchor="ra", stroke_width=2, stroke_fill=(14, 17, 22))
+        return im
+STATE = json.load(open(f"/dev/shm/ft/{GAME}{'-short' if TALL else ''}/run/state.json")); OPEN = {}; TODAY = []
 _G = os.path.dirname(os.path.abspath(__file__)) + f"/games/{GAME}"; exec(open(os.path.dirname(_G) + "/facts.py").read()); exec(open(_G + ".py").read())
 if os.path.exists(_G + "_today.py") and not STATE["preview"]: exec(open(_G + "_today.py").read())
+if TALL: exec(open(_G + "_short.py").read())
 ORDER += [n for n in (x[1].__name__[2:] for x in SHOTS + TODAY) if n.rstrip("0123456789") in ("number", "versus", "tiles", "bars", "gbar", "table", "clock")]
 def build_list():
     """SHOTS: (line, scene, word to start on or None, seconds off it). OPEN[result] = the first scene; TODAY = the match, made at full time."""

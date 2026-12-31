@@ -9,3 +9,12 @@
 6. Thumbnail and title from that night's search (faces left, board and word right), upload, Harry's yes, post.
 
 A restart wipes /dev/shm: photos, cut-outs and voices are on disk in `.recordings`, films are in the hub.
+
+## A fresh machine (31 Dec 2026: the old one was lost, and Leeds would have failed on five missing things)
+- `pip install --break-system-packages soundfile opencv-python-headless rembg onnxruntime`
+- `.recordings/fonts`: Anton-Regular, Poppins (Bold, SemiBoldItalic, ExtraBold, ...) from google/fonts; Montserrat-Light and -ExtraBold from JulietaUla/Montserrat `fonts/ttf`.
+- `python3 fetch.py`, `python3 cutout.py <g>` (alone on the machine), `python3 vo.py <g>`. Sounds and music are in `sounds/` (git): our own files, music = the game's 02-working-it-out. The old Cunha bed is gone.
+- Then `FT=<g> python3 ft.py sheet - .9`: every line must say ok. Do this the day BEFORE the game.
+
+## The vertical short (made with the long film, posted after full time only)
+`games/<g>_short.py`: SHORT = the long film's lines it re-uses (no new voice), SHOTS = its pictures. Same commands with `FT_TALL=1`; it lives in `/dev/shm/ft/<g>-short`. The match lines and `<g>_today.py` goals go into both by themselves. `FT_TALL=1 bash make.sh <g> <result>` makes it.
