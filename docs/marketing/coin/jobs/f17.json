@@ -1,0 +1,81 @@
+{
+ "no": 17,
+ "key": "arsenal-win",
+ "out": "f17",
+ "club": "Arsenal",
+ "badge": "359.png",
+ "col": [
+  214,
+  24,
+  40
+ ],
+ "head": [
+  "When will Arsenal next win",
+  "the premier league?"
+ ],
+ "it": 0,
+ "line": "Arsenal win the league in",
+ "intro": 2.9,
+ "length": 16.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 2230,
+ "table": [
+  [
+   "Blackburn",
+   2093
+  ],
+  [
+   "Man United",
+   2098
+  ],
+  [
+   "Leicester",
+   2104
+  ],
+  [
+   "Watford",
+   2105
+  ],
+  [
+   "Arsenal",
+   2107
+  ],
+  [
+   "Coventry",
+   2112
+  ]
+ ],
+ "mid": [
+  "Is this the year? Nope.",
+  "Arsenal fans, breathe."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Arsenal next win the Premier League?",
+   "intro"
+  ],
+  [
+   5.32,
+   "Ohh! So close!",
+   "near"
+  ],
+  [
+   12.56,
+   "No! That was in!",
+   "near"
+  ],
+  [
+   16.62,
+   "Yes! Arsenal win the league in twenty-one oh seven!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2107
+}

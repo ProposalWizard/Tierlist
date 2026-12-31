@@ -1,0 +1,81 @@
+{
+ "no": 14,
+ "key": "norwich-win",
+ "out": "f14",
+ "club": "Norwich",
+ "badge": "381.png",
+ "col": [
+  0,
+  140,
+  60
+ ],
+ "head": [
+  "When Will NORWICH CITY",
+  "WIN THE PREMIER LEAGUE"
+ ],
+ "it": 1,
+ "line": "Norwich win the league in",
+ "intro": 2.9,
+ "length": 16.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 3238,
+ "table": [
+  [
+   "Blackburn",
+   2093
+  ],
+  [
+   "Man United",
+   2098
+  ],
+  [
+   "Leicester",
+   2104
+  ],
+  [
+   "Watford",
+   2105
+  ],
+  [
+   "Coventry",
+   2112
+  ],
+  [
+   "Norwich",
+   2167
+  ]
+ ],
+ "mid": [
+  "Up, down, up, down. That's Norwich.",
+  "Let's be having you!"
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Norwich City next win the Premier League?",
+   "intro"
+  ],
+  [
+   7.07,
+   "It was right there!",
+   "near"
+  ],
+  [
+   11.75,
+   "Ohh! So close!",
+   "near"
+  ],
+  [
+   16.62,
+   "Yes! Norwich City win the league in twenty-one sixty-seven!",
+   "end"
+  ],
+  [
+   null,
+   "Drop your club in the comments.",
+   "close"
+  ]
+ ],
+ "last": 2167
+}

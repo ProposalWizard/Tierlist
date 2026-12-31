@@ -1,0 +1,61 @@
+{
+ "no": 1,
+ "key": "arsenal-down",
+ "out": "f01",
+ "club": "Arsenal",
+ "badge": "359.png",
+ "col": [
+  214,
+  24,
+  40
+ ],
+ "head": [
+  "WHEN WILL ARSENAL GET RELEGATED",
+  "FROM THE PREMIER LEAGUE??"
+ ],
+ "it": 0,
+ "line": "Arsenal get relegated in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "relegated",
+ "seed": 818,
+ "table": [
+  [
+   "Arsenal",
+   2107
+  ]
+ ],
+ "mid": [
+  "Arteta's still telling them to trust the process.",
+  "This could take a while."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Arsenal get relegated from the Premier League?",
+   "intro"
+  ],
+  [
+   6.47,
+   "Ohh! So close!",
+   "near"
+  ],
+  [
+   14.31,
+   "No! That was in!",
+   "near"
+  ],
+  [
+   15.62,
+   "Twenty-one oh seven! Arsenal are going down!",
+   "end"
+  ],
+  [
+   null,
+   "Who's going down next?",
+   "close"
+  ]
+ ],
+ "last": 2107
+}
