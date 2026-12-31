@@ -1,7 +1,7 @@
 /** How their ten and your nine think while you run with the ball (lib/star/carryBrain.ts).  npx tsx tests/star/carryBrain.mts */
 import assert from "node:assert";
 import { newCarry, stepCarry, fillTeams, carryMates, type Carry } from "../../lib/star/carry";
-import { BRAIN, FIELD, offsideAt } from "../../lib/star/carryBrain";
+import { BRAIN, FIELD, beatenBy, fallsFor, offsideAt } from "../../lib/star/carryBrain";
 import { servedChances } from "../../lib/star/fhr/servedChances";
 import { mulberry32 } from "../../lib/star/season";
 const pool = servedChances({ count: 200, seed: 29 }).filter((c) => (c.sc.kind === "long_range" || c.sc.kind === "through_ball") && c.sc.ball.y > 30), N = 36;
@@ -50,6 +50,12 @@ const hold = (t: number): V => ({ x: Math.cos(t * 1.3) * 0.35, y: Math.sin(t * 1
 { // past a man near the box: somebody comes for the pull-back
   let n = 0, there = 0; for (let i = 0; i < 60; i++) { const c = fresh(i, 40); run(c, 7, (t) => ({ x: c.p.x < FIELD.mid ? -0.45 : 0.45, y: -1 })); if (c.end || c.p.y > 13 || !c.beaten) continue; n++; if (c.mates.some((m) => m.o.y > c.p.y - 2 && m.o.y < 25 && Math.abs(m.o.x - FIELD.mid) < 13 && far(m.o, c.p) > 5)) there++; }
   assert(n > 5 && there / n > 0.7, `the pull-back is on: ${there} of ${n}`);
+}
+{ // THE RIGHT MOVE: a feint beats a man coming in, a stop and turn one running with you, a push past one flat on his feet; a wrong one hardly ever works
+  const one = (v: V, m: V, phase: "holds" | "lunge" = "holds") => { const c = newCarry({ you: { x: 34, y: 40 }, ball: { x: 34, y: 39 }, v, men: [{ x: 34.5, y: 37 }], mates: [], keeper: { x: 34, y: 1 }, test: { technique: 65, pace: 65, opp: 65 }, rng: mulberry32(2) }); c.v = { ...v }; c.men[0].v = { ...m }; c.men[0].phase = phase; return { c, m: c.men[0] }; };
+  for (const [a, want, right, wrong] of [[one({ x: 0, y: -5 }, { x: 0, y: 3 }), "feint", "stepover", "knock"], [one({ x: 0, y: -5 }, { x: 0, y: 0 }, "lunge"), "feint", "bodyfeint", "dragback"], [one({ x: 0, y: -6 }, { x: 0, y: -5.5 }), "stop", "cruyff", "stepover"], [one({ x: 0, y: -6 }, { x: 0, y: -0.5 }), "push", "knock", "chop"]] as const) {
+    assert.equal(beatenBy(a.c, a.m), want); assert(fallsFor(a.c, a.m, right) > 3 * fallsFor(a.c, a.m, wrong), `${want}: ${fallsFor(a.c, a.m, right)} ${fallsFor(a.c, a.m, wrong)}`);
+  }
 }
 { // THE KEEPER: across with you, near his line while anybody is in the way, out when you are clean through
   const c = newCarry({ you: { x: 20, y: 24 }, ball: { x: 20, y: 23 }, v: { x: 0, y: -4 }, men: [{ x: 29, y: 6 }, { x: 24.5, y: 12 }, { x: 40, y: 10 }], mates: [], keeper: { x: 34, y: 1 }, test: { technique: 65, pace: 65, opp: 65 }, rng: mulberry32(2) });
