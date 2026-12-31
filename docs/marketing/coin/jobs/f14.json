@@ -23,27 +23,33 @@
  "table": [
   [
    "Blackburn",
-   2093
+   2093,
+   1
   ],
   [
    "Man United",
-   2098
+   2098,
+   2
   ],
   [
    "Leicester",
-   2104
+   2104,
+   3
   ],
   [
    "Watford",
-   2105
+   2105,
+   4
   ],
   [
    "Coventry",
-   2112
+   2112,
+   5
   ],
   [
    "Norwich",
-   2167
+   2167,
+   7
   ]
  ],
  "mid": [
@@ -58,12 +64,12 @@
   ],
   [
    7.07,
-   "It was right there!",
+   "It was RIGHT there!",
    "near"
   ],
   [
    11.75,
-   "Ohh! So close!",
+   "OHHH! So close!",
    "near"
   ],
   [

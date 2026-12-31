@@ -23,11 +23,11 @@ T=[('arsenal-down','Arsenal','359',(214,24,40),R,['WHEN WILL ARSENAL GET RELEGAT
 ('everton-win','Everton','368',(0,51,160),W,['When WILL EVERTON Next','WIN the PREMIER LEAGUE!'],1,["Shiny new stadium, same old wait.","Evertonians have seen it all."]),
 ('westbrom-win','West Brom','383',(18,47,103),W,['When Will WEST BROM Next','win the PREMIER LEAGUE!?'],1,["Boing boing, any day now.","Hang in there, Baggies."]),
 ('england-cup','England','448',(200,16,46),C,['When Will ENGLAND next','WIN THE WORLD CUP!?'],0,["It's coming home. Eventually.","Every four years, same story."])]
-FULL={'Leicester':'Leicester City','Blackburn':'Blackburn Rovers','Man United':'Manchester United','Leeds':'Leeds','Coventry':'Coventry City','Norwich':'Norwich City','Derby':'Derby County','PSG':'P S G'}
+FULL={'Leicester':'Leicester City','Blackburn':'Blackburn Rovers','Man United':'Manchester United','Leeds':'Leeds','Coventry':'Coventry City','Norwich':'Norwich City','Derby':'Derby County','PSG':'PSG'}
 ASK={R:"When will {n} get relegated from the Premier League?",W:"When will {n} next win the Premier League?",U:"When will {n} win the Champions League?",C:"When will {n} next win the World Cup?"}
 LINE={R:'{n} get relegated in',W:'{n} win the league in',U:'{n} win the UCL in',C:'{n} win the World Cup in'}
-END={R:["{y}! {n} are going down!","No way! {n} go down in {y}!","{y}! {n} are relegated!"],W:["{y}! {n} are champions!","Yes! {n} win the league in {y}!","{y}! {n} have done it!"],U:["{y}! {n} are champions of Europe!","Yes! {n} win it in {y}!","{y}! {n} have done it!"],C:["{y}! Two hundred years later, it's coming home!"]}
-NEAR=["Ohh! So close!","No! That was in!","How has that not gone in?","Nooo! Every time!","That was going in!","Oh, come on!","Are you joking?","It was right there!"]
+END={R:["{y}! {n} are going DOWN!","No way! {n} go down in {y}!","{y}! {n} are relegated!"],W:["{y}! {n} are champions!","Yes! {n} win the league in {y}!","{y}! {n} have DONE it!"],U:["{y}! {n} are champions of Europe!","Yes! {n} win it in {y}!","{y}! {n} have DONE it!"],C:["{y}! Two hundred years later, it's coming home!"]}
+NEAR=["OHHH! So close!","NO! That was IN!","HOW has that not gone in?!","NOOO! Every single time!","That was going IN!","Oh COME ON!","Are you JOKING?!","It was RIGHT there!"]
 CLOSE={R:["Who's going down next?","Which club should I do next?"],W:["Which club should I do next?","Drop your club in the comments."],U:["Who should I do next?","Drop your club in the comments."],C:["Who should I do next?"]}
 def say(y):
     N="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split();Z=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];two=lambda n:N[n] if n<20 else Z[n//10]+('' if n%10==0 else '-'+N[n%10]);a,b=divmod(y,100);return two(a)+(' hundred' if b==0 else ' oh '+N[b] if b<10 else ' '+two(b))
@@ -44,8 +44,7 @@ if __name__=='__main__':
             nr=[j.real(x) for x in q[2]]
             if min([b_-a_ for a_,b_ in zip(nr,nr[1:])]+[9])<2.2 or nr[0]<5: continue
             break
-        used.add(J['seed']);ys.add((g,j.last));TB.setdefault(g,[]).append((n,j.last));J['table']=sorted(TB[g],key=lambda x:x[1])[:6]
-        if (n,j.last) not in J['table']: J['table'][-1]=(n,j.last)
+        used.add(J['seed']);ys.add((g,j.last));TB.setdefault(g,[]).append((n,j.last));A=[(x,y,r+1) for r,(x,y) in enumerate(sorted(TB[g],key=lambda x:x[1]))];me=(n,j.last);J['table']=A[:6] if any(q[:2]==me for q in A[:6]) else A[:5]+[q for q in A if q[:2]==me]
         f=FULL.get(n,n);V=[[.05,ASK[g].format(n=f),'intro']]
         for m,x in enumerate(q[2]): V.append([round(j.real(x)+.06,2),NEAR[(i*3+m)%len(NEAR)],'near'])
         V.append([round(j.VE+.12,2),END[g][i%len(END[g])].format(n=f,y=say(j.last).capitalize() if '{y}!'==END[g][i%len(END[g])][:4] else say(j.last)),'end']);V.append([None,CLOSE[g][i%len(CLOSE[g])],'close']);J['mid']=mid;J['voice']=V;J['last']=j.last

@@ -23,23 +23,28 @@
  "table": [
   [
    "Blackburn",
-   2093
+   2093,
+   1
   ],
   [
    "Man United",
-   2098
+   2098,
+   2
   ],
   [
    "Leicester",
-   2104
+   2104,
+   3
   ],
   [
    "Watford",
-   2105
+   2105,
+   4
   ],
   [
    "Leeds",
-   2160
+   2160,
+   5
   ]
  ],
  "mid": [
@@ -54,12 +59,12 @@
   ],
   [
    5.66,
-   "Nooo! Every time!",
+   "NOOO! Every single time!",
    "near"
   ],
   [
    16.32,
-   "That was going in!",
+   "That was going IN!",
    "near"
   ],
   [
