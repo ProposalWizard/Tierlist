@@ -23,19 +23,23 @@
  "table": [
   [
    "Man United",
-   2102
+   2102,
+   1
   ],
   [
    "Arsenal",
-   2107
+   2107,
+   2
   ],
   [
    "Chelsea",
-   2127
+   2127,
+   3
   ],
   [
    "Liverpool",
-   2128
+   2128,
+   4
   ]
  ],
  "mid": [
@@ -50,12 +54,12 @@
   ],
   [
    11.26,
-   "Oh, come on!",
+   "Oh COME ON!",
    "near"
   ],
   [
    13.46,
-   "Are you joking?",
+   "Are you JOKING?!",
    "near"
   ],
   [

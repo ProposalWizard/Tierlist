@@ -23,15 +23,18 @@
  "table": [
   [
    "Galatasaray",
-   2093
+   2093,
+   1
   ],
   [
    "Spurs",
-   2147
+   2147,
+   2
   ],
   [
    "PSG",
-   2161
+   2161,
+   3
   ]
  ],
  "mid": [
@@ -41,27 +44,27 @@
  "voice": [
   [
    0.05,
-   "When will P S G win the Champions League?",
+   "When will PSG win the Champions League?",
    "intro"
   ],
   [
    9.66,
-   "How has that not gone in?",
+   "HOW has that not gone in?!",
    "near"
   ],
   [
    13.55,
-   "Nooo! Every time!",
+   "NOOO! Every single time!",
    "near"
   ],
   [
    16.4,
-   "That was going in!",
+   "That was going IN!",
    "near"
   ],
   [
    17.62,
-   "Twenty-one sixty-one! P S G have done it!",
+   "Twenty-one sixty-one! PSG have DONE it!",
    "end"
   ],
   [

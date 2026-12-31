@@ -23,15 +23,18 @@
  "table": [
   [
    "Man United",
-   2102
+   2102,
+   1
   ],
   [
    "Arsenal",
-   2107
+   2107,
+   2
   ],
   [
    "Liverpool",
-   2128
+   2128,
+   3
   ]
  ],
  "mid": [
@@ -46,12 +49,12 @@
   ],
   [
    9.25,
-   "That was going in!",
+   "That was going IN!",
    "near"
   ],
   [
    14.37,
-   "Oh, come on!",
+   "Oh COME ON!",
    "near"
   ],
   [
