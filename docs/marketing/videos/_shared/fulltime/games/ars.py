@@ -11,7 +11,7 @@ SHOTS = [
  ("B2", G("euro", "arsenal0", "kgreen", ("VILLA", 0, ARS, 0), 1, "saka", "R CLOSE BL", minute="SAKA 59'", foe="villa")),
  ("B2", P(323, ("ODEGAARD 50'", "odegaard", 960, 770, 76, YEL)), "against", -.2),
  ("B2", G("red", "arsenal1", "kgreen", ("SUNDERLAND", 0, ARS, 0), 1, "outside", "R OUT TR", minute="GUIMARAES 58'", foe="sunderland"), "sunderland", -.3),
- ("B3", P(343, ("LEEDS IN FRONT 55'", "front", 960, 740, 60))),
+ ("B3", P(343, ("LEEDS IN FRONT 55'", "front", 430, 330, 60))),
  ("B3", G("red", "arsenal2", "kgreen", (ARS, 1, "LEEDS", 1), 0, "twice", "R OUT BL", minute="GUIMARAES 70'", foe="leeds"), "arsenal", -.3),
  ("B4", G("red", "arsenal0", "kgreen", (ARS, 0, "HULL", 0), 0, "odegaard", "R SIXR BR", minute="ODEGAARD 72'", foe="hull")),
  ("B4", G("grey", "arsenal1", "kgreen", ("FOREST", 0, ARS, 0), 1, "madueke", "R LEFT HC", minute="MADUEKE 80'", foe="forest"), "forest", -.2),
