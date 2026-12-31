@@ -210,7 +210,11 @@ function shapeDiff(u: Unit): number {
 }
 const rows: Row[] = [];
 const t0 = Date.now();
+/** --where: also say where on him each point that is inside lies (metres, world). */
+const where = process.argv.includes("--where");
+const someHeads = process.argv.find((a) => a.startsWith("--heads="))?.slice(8).split(",");
 for (const h of BENCH_HEADS) {
+  if (someHeads && !someHeads.includes(h.id)) continue;
   const p = await makeBenchPerson(THREE, SkeletonUtils, nodeLoader, anims, h);
   // the head's points (as the measurer picks them) in the body's own geometry
   const g = p.body.geometry, n = g.getAttribute("position").count;
@@ -235,8 +239,10 @@ for (const h of BENCH_HEADS) {
       const B = posedBody(p, head);
       const it = itemTris(worn!.objects);
       let inside = 0;
+      const spots: string[] = [];
       const x = new THREE.Vector3();
-      for (let i = 0; i < it.P.length / 3; i++) { x.fromArray(it.P, i * 3); const d = signedToBody(B, x); if (d !== null && d < -TOL && insideByRays(B, x)) inside++; }
+      for (let i = 0; i < it.P.length / 3; i++) { x.fromArray(it.P, i * 3); const d = signedToBody(B, x); if (d !== null && d < -TOL && insideByRays(B, x)) { inside++; if (where) spots.push(`${[0, 1, 2].map((k) => it.P[i * 3 + k].toFixed(2)).join(",")} (${(d * 1000).toFixed(0)} mm)`); } }
+      if (where && spots.length) console.log("   in at", item.id, h.id, pose, [...new Set(spots)].slice(0, 12).join("  "));
       row.inside.push(inside);
       row.poke.push(item.cover ? pokes(THREE, p, B, it, item.cover, hairPoints(p)) : 0);
     }

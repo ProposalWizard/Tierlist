@@ -29,6 +29,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { bodySourceOf, bindJoint, blendShares, bodyFit, sharesToSkin } from "../fit/attach";
 import { keepBeard } from "./beardShell";
 import { BEARD_FIT } from "./beardFit";
+import { collarBack, collarLine } from "./clothes/outfits";
 import { coverHead, uncoverHead, type Press } from "../fit/cover";
 import { BEANIE, CAP, buildCrown, buildGlasses, crownPress, fitOval, ovalAt, paint, paramSurface, type RigidInfo } from "../fit/rigid";
 
@@ -69,7 +70,10 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
   // face's shares fw: on these bodies the cheeks and temples under them are themselves about half neck.)
   const faceW = fit ? sharesToSkin(p, fit.head.fw) : allHead, crownW = allHead;
   const eyeY = (p.meta as { face?: { eyeY?: number } }).face?.eyeY ?? (fit ? fit.head.eye[1] / 1000 : 0);
+  const chinY = fit ? fit.head.chin[1] / 1000 : W("neck").y + 0.05;
   const cloud = cloudOf(T, p);
+  const file = String((p.meta as { file?: string }).file ?? ""), lineY = collarLine(file);
+  const edge: Edge | null = lineY !== undefined && !(p.body.parent?.children ?? []).some((o) => o.userData?.toonCloth || /^Cloth/.test(o.name)) ? { y: lineY, back: collarBack(file) } : null;
   const parts: Part[] = [];
   const kinds: string[] = [];
   let press: Press | null = null;
@@ -115,8 +119,8 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
     } else if (look.slot === "wrist") {
       const wr = fit ? sharesToSkin(p, fit.wristL.w) : null;
       got = watch(T, cloud, W, look, !!opts.low, wr, p.body.skeleton.bones.map((b) => b.name));
-    } else if (look.kind === "headphones") got = headphones(T, cloud, W, look, p.body.skeleton.bones.map((b) => b.name));
-    else if (look.slot === "neck") { const g = chain(T, cloud, W, look, !!opts.low); got = g ? [{ g, w: [[0, 0, 0, 0], [0, 0, 0, 0]] }] : null; }
+    } else if (look.kind === "headphones") got = headphones(T, cloud, W, look, p.body.skeleton.bones.map((b) => b.name), chinY, edge);
+    else if (look.slot === "neck") { const g = chain(T, cloud, W, look, !!opts.low, p.body.skeleton.bones.map((b) => b.name), chinY, edge); got = g ? [{ g, w: [[0, 0, 0, 0], [0, 0, 0, 0]] }] : null; }
     if (got) { parts.push(...got); kinds.push(look.kind); }
   }
   if (!parts.length) return null;
@@ -137,8 +141,8 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
   mesh.name = NAME; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow; mesh.userData.kinds = kinds; mesh.userData.rigid = rigid;
   parent.add(mesh);
   mesh.bind(p.body.skeleton, p.body.bindMatrix);
-  // the ink line round it, as round the clothes (a chain has none: painted with ink 0)
-  accessoryInk(T, mesh);
+  // the ink line round it only when he has one himself ("no outlines on players": none on what they wear either)
+  if (p.outline.visible) accessoryInk(T, mesh);
   // hat hair: what stands out of a cap or beanie is pressed in under it, now and when his hair arrives later
   if (press && !(globalThis as { __noSquash?: boolean }).__noSquash) coverHead(T, p, press);
   return { mesh, tris: geo.getAttribute("position").count / 3, kinds, rigid };
@@ -383,189 +387,154 @@ function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
   return parts;
 }
 
-// ── headphones round the neck ─────────────────────────────────────────────
+// ── headphones and chains: what lies round the neck ───────────────────────
 
-/** The band as modelled: an oval round the neck, 30% of its width higher behind than at the sides. */
-const PHONES = { ax: 1.12, az: 1.0, n: 2.6, rise: 0.3, tube: 0.0075, s0: 0.11, cupR: 0.036, cupT: 0.022 } as const;
-
-function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, bones: string[] = []): Part[] | null {
-  // where the band can lie (just outside the neck and collar, on the shoulders): the chain's loop, as samples
-  const { P, near } = neckLoop(T, c, W, 0.03, -0.005, 0.008, 48);
-  if (near.some((i) => i < 0)) return null;
-  const N = P.length, neck = W("neck");
-  const ax = neck.x, az = neck.z + 0.008;
-  const k0 = Math.round(N * 0.17), k1 = N - k0;
-  const arc = Array.from({ length: k1 - k0 + 1 }, (_, i) => k0 + i);
-  // one scale: the modelled oval holds every sample of the arc, the tube's radius and 2 mm clear
-  const f = fitOval(arc.map((k) => [P[k].x - ax, P[k].z - az] as [number, number]).map(([x, z]) => [x, z]), PHONES.ax, PHONES.az, PHONES.n, PHONES.tube + 0.002);
-  const o = new T.Vector3(ax + f.cx, 0, az + f.cy);
-  // one height: the band's lowest point just over every sample under it
-  const rise = (q: number) => PHONES.rise * f.s * Math.max(0, -Math.cos(q)) ** 1.5;
-  const angOf = (k: number) => (k / N) * Math.PI * 2;
-  let y0 = -Infinity;
-  for (const k of arc) y0 = Math.max(y0, P[k].y + PHONES.tube * 0.6 - rise(angOf(k)));
-  o.y = y0;
-  // the same one scale, grown until the band clears every point of the body at its own height all along the arc
-  // (it rises at the back, where a suit's collar stands higher and wider than at the sampled height)
-  const q0a = angOf(k0), q1a = angOf(k1), F = (x: number, z: number) => Math.pow(Math.pow(Math.abs(x) / PHONES.ax, PHONES.n) + Math.pow(Math.abs(z) / PHONES.az, PHONES.n), 1 / PHONES.n);
-  for (let it = 0; it < 4; it++) {
-    const tubeR = PHONES.tube * (f.s / PHONES.s0);
-    let need = f.s;
-    for (let i = 0; i < c.n; i++) {
-      const x = c.p[i * 3] - o.x, z = c.p[i * 3 + 2] - o.z;
-      if (x * x + z * z > 0.022) continue;
-      let q = Math.atan2(x, z); if (q < 0) q += Math.PI * 2;
-      if (q < q0a || q > q1a) continue;
-      if (Math.abs(c.p[i * 3 + 1] - (o.y + rise(q))) > tubeR + 0.005) continue;
-      // (11 mm: the nape and the collar behind it swing back from the band when the head turns on the neck)
-      need = Math.max(need, F(x, z) + tubeR + 0.011);
-    }
-    if (need <= f.s + 1e-5) break;
-    f.s = need;
+/** A place on him: the point, the way his skin or cloth faces there, and the shares that carry it. */
+interface Spot { p: V; n: V; w: Skin }
+/** The painted match shirt's edge round his neck (shader.ts, "the neck"): the collar line's height and how far over it the edge is behind. Null under other clothes. */
+interface Edge { y: number; back: number }
+/** The painted collar's width on the cloth (shader.ts, the trims). */
+const COLLAR = 0.017;
+/**
+ * His neck, shoulders and chest as one surface (skin and cloth, never the head), read by rays: the old scan took the nearest of his
+ * POINTS, which on a shirt lie centimetres apart, so a chain ran through the cloth between them and followed the wrong one.
+ */
+function roundNeck(T: Three, c: Cloud, W: (n: string) => V, bones: string[], chin: number, edge: Edge | null) {
+  const neck = W("neck"), headI = bones.indexOf("Head"), ax = neck.x, az = neck.z + 0.008, near: number[] = [];
+  const isHead = (i: number) => { let w = 0; for (let q = 0; q < 4; q++) if (c.si[i * 4 + q] === headI) w += c.sw[i * 4 + q]; return w > 0.5 || (c.p[i * 3 + 1] > chin - 0.006 && c.p[i * 3 + 2] > az + 0.02); };   // (his jaw is carried half by the neck: what is over the chin's line is head too)
+  for (let f = 0; f < c.tri.length; f += 3) {
+    const [i, j, k] = [c.tri[f], c.tri[f + 1], c.tri[f + 2]]; if (Math.hypot(c.p[i * 3] - ax, c.p[i * 3 + 1] - neck.y, c.p[i * 3 + 2] - az) > 0.27 || isHead(i) || isHead(j) || isHead(k)) continue; near.push(i, j, k);
   }
-  const ptAt = (q: number) => { const [x, z] = ovalAt(PHONES.ax, PHONES.az, PHONES.n, f.s, Math.PI / 2 - q); return new T.Vector3(o.x + x, o.y + rise(q), o.z + z); };
-  const w = avgWeights(c, arc.map((k) => near[k]));
-  const q0 = angOf(k0), q1 = angOf(k1);
-  const bandPts = Array.from({ length: 41 }, (_, i) => ptAt(q0 + ((q1 - q0) * i) / 40));
-  // (the band's thickness goes with its size: one shape, one scale)
-  const bandG = new T.TubeGeometry(new T.CatmullRomCurve3(bandPts, false, "centripetal"), 48, PHONES.tube * (f.s / PHONES.s0), 8, false);
-  const parts: Part[] = [{ g: paint(T, bandG, look.main, look.shine, 0.5), w, rigid: { id: "headphones-band", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }] } }];
-  parts[0].rigid!.parts[0].count = parts[0].g.getAttribute("position").count;
-  // the cups at the band's ends, resting on the collarbones, facing out and forward
+  // sorted by the way they lie from his neck: a ray only asks the ones on its own side
+  const M = 72, side: number[][] = Array.from({ length: M }, () => []), all: number[] = [], turn = (x: number, z: number) => (Math.atan2(x - ax, z - az) / (Math.PI * 2)) * M;
+  for (let f = 0; f < near.length; f += 3) {
+    const a = turn(c.p[near[f] * 3], c.p[near[f] * 3 + 2]), rel = [1, 2].map((q) => { let d = turn(c.p[near[f + q] * 3], c.p[near[f + q] * 3 + 2]) - a; if (d > M / 2) d -= M; if (d < -M / 2) d += M; return d; });
+    let lo = Math.floor(a + Math.min(0, ...rel)), hi = Math.floor(a + Math.max(0, ...rel)); if (hi - lo > M / 3) { lo = 0; hi = M - 1; }
+    for (let k = lo; k <= hi; k++) side[((k % M) + M) % M].push(f);
+    all.push(f);
+  }
+  const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), hit = new T.Vector3(), tri = new T.Triangle(), bc = new T.Vector3(), ray = new T.Ray();
+  /** The furthest place (or the nearest) a ray meets him, within `max`. */
+  const meet = (o: V, d: V, max: number, far = true, slant = false): Spot | null => {
+    ray.set(o, d); let best = far ? -1 : Infinity, at: number[] | null = null; const on = Math.hypot(o.x - ax, o.z - az) < 1e-6 ? d : { x: o.x - ax, z: o.z - az };
+    for (const f of slant ? all : side[((Math.floor(turn(on.x + ax, on.z + az)) % M) + M) % M]) {
+      A.fromArray(c.p, near[f] * 3); B.fromArray(c.p, near[f + 1] * 3); C.fromArray(c.p, near[f + 2] * 3);
+      if (!ray.intersectTriangle(A, B, C, false, hit)) continue; const r = hit.distanceTo(o); if (r > max || (far ? r <= best : r >= best)) continue; best = r; at = [near[f], near[f + 1], near[f + 2]];
+    }
+    if (!at) return null;
+    A.fromArray(c.p, at[0] * 3); B.fromArray(c.p, at[1] * 3); C.fromArray(c.p, at[2] * 3); const p = o.clone().addScaledVector(d, best); tri.set(A, B, C); tri.getBarycoord(p, bc); const n = new T.Vector3(); tri.getNormal(n);
+    if (n.dot(d) * (far ? 1 : -1) < 0) n.negate();
+    return { p, n, w: mixSkin(c, at, [bc.x, bc.y, bc.z]) };
+  };
+  const dir = (q: number, up: number) => new T.Vector3(Math.sin(q) * Math.cos(up), Math.sin(up), Math.cos(q) * Math.cos(up)), mid = new T.Vector3(ax, neck.y - 0.03, az);
+  /** How wide his neck, or the collar round it, is at an angle (0 the front). */
+  const collar = (q: number): number => { let r = 0.06; for (const y of [0.012, 0.02, 0.028]) { const s = meet(new T.Vector3(ax, neck.y + y, az), dir(q, 0), 0.1); if (s) r = Math.max(r, s.p.clone().sub(new T.Vector3(ax, s.p.y, az)).length()); } return r; };
+  /** A ring round the neck, `wide(q)` outside it: seen from a point inside his chest every angle has one place, so the ring never breaks or doubles back. */
+  const ring = (N: number, wide: (q: number) => number): Spot[] | null => {
+    const qs = Array.from({ length: N }, (_, k) => (k / N) * Math.PI * 2); let R = qs.map(collar), up: number[] = [];
+    const round = (a: number[], n: number) => { for (let it = 0; it < n; it++) a = a.map((v, k) => (a[(k + N - 1) % N] + 2 * v + a[(k + 1) % N]) / 4); return a; };
+    R = round(R, 3);
+    for (let k = 0; k < N; k++) { let a = 1.35; for (; a > -0.9; a -= 0.03) { const s = meet(mid, dir(qs[k], a), 0.24); if (s && Math.hypot(s.p.x - ax, s.p.z - az) >= R[k] + wide(qs[k])) break; } up.push(a); }
+    // (where the chin's underside was left out there is a gap: the first place under it)
+    const under = (q: number, a: number) => { for (let i = 0; i < 12; i++) { const s = meet(mid, dir(q, a - i * 0.04), 0.26); if (s) return s; } return null; };
+    up = round(up, 6); const out = qs.map((q, k) => under(q, up[k]));
+    return out.every(Boolean) ? (out as Spot[]) : null;
+  };
+  /** A line round the neck `below(q)` under the shirt's painted edge, measured along the cloth as the collar itself is: just outside the collar all the way round. */
+  const under = (N: number, below: (q: number) => number): Spot[] | null => {
+    if (!edge) return ring(N, (q) => below(q) - COLLAR + 0.012);
+    const at = (q: number, y: number) => { const o = new T.Vector3(ax, y, az), d = dir(q, 0); const s = meet(o, d, 0.16) ?? meet(o, d, 0.3, false); if (s && s.n.dot(d) < 0) s.n.negate(); return s; }, qs = Array.from({ length: N }, (_, k) => (k / N) * Math.PI * 2);
+    let ys = qs.map((q) => {
+      const e = edge.y - 0.045 + (edge.back + 0.045) * Math.min(1, (1 - Math.cos(q)) / 1.15); let y = e;
+      for (let go = 0; go < 4; go++) { const s = at(q, y); y = e - below(q) * (s ? Math.max(0.4, Math.hypot(s.n.x, s.n.z)) : 1); }
+      return y;
+    });
+    for (let it = 0; it < 4; it++) ys = ys.map((v, k) => (ys[(k + N - 1) % N] + 2 * v + ys[(k + 1) % N]) / 4);
+    const out = qs.map((q, k) => at(q, ys[k])); return out.every(Boolean) ? (out as Spot[]) : null;
+  };
+  return { ax, az, neck, meet, ring, collar, under };
+}
+/** The shares of a place inside a triangle. */
+function mixSkin(c: Cloud, at: number[], k: number[]): Skin {
+  const m = new Map<number, number>(); at.forEach((i, n) => { for (let q = 0; q < 4; q++) { const w = c.sw[i * 4 + q] * k[n]; if (w > 0) m.set(c.si[i * 4 + q], (m.get(c.si[i * 4 + q]) ?? 0) + w); } });
+  return topFour(m);
+}
+function topFour(m: Map<number, number>): Skin {
+  const top = Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((s, e) => s + e[1], 0) || 1, si = [0, 0, 0, 0], sw = [0, 0, 0, 0];
+  top.forEach(([b, w], q) => { si[q] = b; sw[q] = w / sum; }); if (!top.length) sw[0] = 1; return [si, sw];
+}
+const mean = (ws: Skin[], but: number[] = []): Skin => { const m = new Map<number, number>(); for (const [si, sw] of ws) for (let q = 0; q < 4; q++) if (sw[q] && !but.includes(si[q])) m.set(si[q], (m.get(si[q]) ?? 0) + sw[q]); return topFour(m); };
+
+/** The band as modelled: half an oval round the back of the neck, open in front, a touch higher behind. */
+const PHONES = { ax: 1.0, az: 1.05, n: 2.7, rise: 0.02, open: 0.27, tube: 0.0065, s0: 0.09, cupR: 0.03, cupT: 0.018, from: 0.17 } as const;
+
+/**
+ * Headphones hung round the neck (31 Dec 2026, Harry's build seen on Home: "two loose cups float in the air each side of his neck"):
+ * the band lies round the back of the neck just outside the collar, and each cup LIES on the collarbone at its end, facing the
+ * way his chest faces there, a short arm between them. All of it is carried by one set of shares, his upper chest's, so it leans with him.
+ */
+function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, bones: string[], chin: number, edge: Edge | null): Part[] | null {
+  const N = 48, S = roundNeck(T, c, W, bones, chin, edge), P = S.under(N, () => 0.008); if (!P) return null;
+  const k0 = Math.round(N * PHONES.from), k1 = N - k0, arc = Array.from({ length: k1 - k0 + 1 }, (_, i) => k0 + i), { ax, az } = S, angOf = (k: number) => (k / N) * Math.PI * 2;
+  // the one modelled band (a horseshoe: half an oval, open in front), slid along him and leaned forward until it lies closest on that line, never through it
+  const line = arc.map((k) => P[k].p), down = new T.Vector3(0, -1, 0), X = new T.Vector3(1, 0, 0), cx = (Math.min(...line.map((v) => v.x)) + Math.max(...line.map((v) => v.x))) / 2, oval = (x: number, z: number) => Math.pow(Math.pow(Math.abs(x / PHONES.ax), PHONES.n) + Math.pow(Math.abs(z / PHONES.az), PHONES.n), 1 / PHONES.n);
+const back = Math.min(...line.map((v) => v.z));
+  let sc = 0.1, cz = az, loose = Infinity; for (let z = az - 0.02; z < az + 0.1; z += 0.004) { const s = Math.max(...line.map((v) => (v.z > z ? Math.abs(v.x - cx) / PHONES.ax : oval(v.x - cx, v.z - z)))) + 0.002, over = s * PHONES.az - (z - back) + s; if (over < loose) { loose = over; sc = s; cz = z; } }
+  const o = new T.Vector3(cx, 0, cz), q0 = angOf(N * PHONES.open), q1 = Math.PI * 2 - q0, along0 = Array.from({ length: 49 }, (_, i) => q0 + ((q1 - q0) * i) / 48);
+  const lie = (q: number, tilt: number, sc: number) => { const [x, z] = ovalAt(PHONES.ax, PHONES.az, PHONES.n, sc, Math.PI / 2 - q); return new T.Vector3(x, PHONES.rise * sc * Math.max(0, -Math.cos(q)) ** 1.5, z).applyAxisAngle(X, tilt).add(o); };
+  // its height at each lean: lying on whatever is under it, the highest place deciding; the lean that leaves the least air under it wins
+  let tube = PHONES.tube * (sc / PHONES.s0), tilt = 0, air = Infinity, y0 = 0; const s0 = sc;
+  for (let grow = 0; grow < 5; grow++) {
+    const s1 = s0 * (1 + 0.04 * grow);
+    for (let t = 0; t <= 0.7; t += 0.05) {
+      const at = along0.map((q) => lie(q, t, s1)), gaps = at.map((v) => { const s = S.meet(new T.Vector3(v.x, S.neck.y + 0.05, v.z), down, 0.25, false); return s ? s.p.y - v.y : null; }).filter((v): v is number => v !== null); if (!gaps.length) continue;
+      const top = Math.max(...gaps), y = top + tube + 0.005; let m = gaps.reduce((n, g) => n + top - g, 0) / gaps.length + grow * 0.0025;
+      // (and the neck is a wall: the band may not cut into it at the height it ends up)
+      for (const v of at) { const d = new T.Vector3(v.x - ax, 0, v.z - az), r = d.length(), s = S.meet(new T.Vector3(ax, v.y + y, az), d.normalize(), 0.16); if (s) { const over = Math.hypot(s.p.x - ax, s.p.z - az) + tube + 0.014 - r; if (over > 0 && s.n.y < 0.75) m += over * 4; } }
+      if (m < air) { air = m; tilt = t; y0 = y; sc = s1; }
+    }
+  }
+  o.y = y0; tube = PHONES.tube * (sc / PHONES.s0); const ptAt = (q: number) => lie(q, tilt, sc);
+  const wide = [angOf(k0) - 0.34, angOf(k1) + 0.34].map((q) => ((q % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+  const rests = wide.map((q) => P[Math.round((q / (Math.PI * 2)) * N) % N]), w = mean([...arc.filter((_, i) => i % 3 === 0).map((k) => P[k].w), ...rests.map((s) => s.w), ...rests.map((s) => s.w)], [bones.indexOf("neck"), bones.indexOf("Head")]);   // (never the neck's: his chin came up and they hung in the air)
+  // (modelled in its own frame, then put on: one shape on everybody)
+  const unit = (q: number) => { const [x, z] = ovalAt(PHONES.ax, PHONES.az, PHONES.n, 1, Math.PI / 2 - q); return new T.Vector3(x, PHONES.rise * Math.max(0, -Math.cos(q)) ** 1.5, z); };
+  const bandG = new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => unit(q0 + ((q1 - q0) * i) / 40)), false, "centripetal"), 48, PHONES.tube / PHONES.s0, 8, false);
+  bandG.applyMatrix4(new T.Matrix4().makeScale(sc, sc, sc).premultiply(new T.Matrix4().makeRotationX(tilt)).premultiply(new T.Matrix4().makeTranslation(o.x, o.y, o.z)));
+  const parts: Part[] = [{ g: paint(T, bandG, look.main, look.shine, 0.5), w, rigid: { id: "headphones-band", s: sc, o: [o.x, o.y, o.z], tilt, parts: [{ start: 0, count: 0 }] } }]; parts[0].rigid!.parts[0].count = parts[0].g.getAttribute("position").count;
   const out: THREE.BufferGeometry[] = [];
-  // the head's points as it turns on the neck (up to 45 degrees each way, the chin level or 15 down): a cup must
-  // clear the jaw and the beard through all of it, not only as he stands
-  const headI = bones.indexOf("Head"), neckJ = W("neck");
-  const swept: number[] = [];
-  if (headI >= 0) {
-    const turns = [-45, -25, 25, 45].flatMap((y) => [0, 15].map((x) => new T.Matrix4().makeRotationY((y * Math.PI) / 180).multiply(new T.Matrix4().makeRotationX((x * Math.PI) / 180))));
-    const v = new T.Vector3();
-    for (let i = 0; i < c.n; i++) {
-      let w = 0; for (let q = 0; q < 4; q++) if (c.si[i * 4 + q] === headI) w += c.sw[i * 4 + q];
-      if (w < 0.3) continue;
-      for (const R of turns) { v.set(c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]).sub(neckJ).applyMatrix4(R).add(neckJ); swept.push(v.x, v.y, v.z); }
+  [q0, q1].forEach((q, e) => {
+    // the way he faces under the whole cup, and the cup laid on its highest place
+    const r = rests[e], out_ = new T.Vector3(r.p.x - ax, 0, r.p.z - az).normalize(), at = r.p.clone().addScaledVector(out_, PHONES.cupR * 0.72), n = r.n.clone();
+    for (let i = 0; i < 12; i++) for (const m of [0.5, 1]) { const v = at.clone().add(new T.Vector3(Math.cos(i * Math.PI / 6), 0, Math.sin(i * Math.PI / 6)).multiplyScalar(PHONES.cupR * m)); v.y = S.neck.y + 0.03; const s = S.meet(v, down, 0.2, false); if (s) n.add(s.n); }
+    n.normalize(); let h = 0; const s1 = new T.Vector3().crossVectors(n, out_).normalize(), s2 = new T.Vector3().crossVectors(s1, n).normalize(), back = n.clone().negate();
+    // laid flat: moved outwards while his neck (a wall, not a floor) is under it, then down on the highest place left
+    for (let go = 0; go < 14; go++) {
+      let wall = false; h = -Infinity;
+      for (let i = 0; i < 12; i++) for (const m of [0, 0.55, 1.08]) { const v = at.clone().addScaledVector(s1, Math.cos(i * Math.PI / 6) * PHONES.cupR * m).addScaledVector(s2, Math.sin(i * Math.PI / 6) * PHONES.cupR * m).addScaledVector(n, 0.05), s = S.meet(v, back, 0.1, false, true); if (!s) continue; const up = s.p.sub(at).dot(n); if (up > 0.012) wall = true; h = Math.max(h, up); }
+      if (!wall) break; at.addScaledVector(out_, 0.004);
     }
-  }
-  for (const q of [q0, q1]) {
-    const at = ptAt(q);
-    const outN = new T.Vector3(at.x - o.x, 0, at.z - o.z).normalize();
-    const up = new T.Vector3(0, 1, 0), sideV = new T.Vector3().crossVectors(up, outN).normalize();
-    const cup = new T.CylinderGeometry(PHONES.cupR, PHONES.cupR * 0.94, PHONES.cupT, 22);
-    const oc = at.clone().addScaledVector(outN, PHONES.cupT / 2 - 0.002).addScaledVector(up, -PHONES.cupR * 0.3);
-    // lifted until nothing of the body or its cloth is inside the cup (and 6 mm round it, room for the neck to turn): it rests on the collarbone
-    const axis = new T.Vector3().crossVectors(sideV, outN);
-    const all = [c.p.subarray(0, c.n * 3), Float32Array.from(swept)];
-    // 0 clear, 1 the body under it (lift it), 2 the turning head (move it out to the side, never up toward the jaw)
-    const inCup = () => {
-      for (let a = 0; a < all.length; a++) for (let i = 0, A = all[a]; i < A.length / 3; i++) {
-        const dx = A[i * 3] - oc.x, dy = A[i * 3 + 1] - oc.y, dz = A[i * 3 + 2] - oc.z;
-        const ta = dx * outN.x + dy * outN.y + dz * outN.z;
-        if (ta > PHONES.cupT / 2 + 0.006 || ta < -PHONES.cupT / 2 - 0.014) continue;
-        const r1 = dx * axis.x + dy * axis.y + dz * axis.z, r2 = dx * sideV.x + dy * sideV.y + dz * sideV.z;
-        if (Math.hypot(r1, r2) < PHONES.cupR + 0.006) return a + 1;
-      }
-      return 0;
-    };
-    for (let k = 0, hit = inCup(); k < 50 && hit; k++, hit = inCup()) {
-      if (hit === 1) oc.addScaledVector(up, 0.0015).addScaledVector(outN, 0.0008);
-      else oc.addScaledVector(outN, 0.0015);
-    }
-    out.push(paint(T, place(T, cup, oc, sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.second, look.shine * 0.6, 0.6));
-    const pad = new T.CylinderGeometry(PHONES.cupR * 0.62, PHONES.cupR * 0.62, 0.002, 22);
-    out.push(paint(T, place(T, pad, oc.clone().addScaledVector(outN, PHONES.cupT / 2), sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.detail, look.shine, 0));
-  }
-  const g = mergeGeometries(out, false);
-  out.forEach((x) => x.dispose());
-  if (g) parts.push({ g, w });
+    if (!isFinite(h)) h = 0;
+    const oc = at.clone().addScaledVector(n, h + PHONES.cupT / 2 + 0.012), sideV = new T.Vector3().crossVectors(n, out_).normalize(), fwd = new T.Vector3().crossVectors(sideV, n).normalize();
+    const cup = new T.CylinderGeometry(PHONES.cupR * 0.92, PHONES.cupR, PHONES.cupT, 24), cap = new T.CylinderGeometry(PHONES.cupR * 0.6, PHONES.cupR * 0.6, 0.002, 24);
+    out.push(paint(T, place(T, cup, oc.clone(), sideV, n, new T.Vector3().crossVectors(sideV, n)), look.second, look.shine * 0.6, 0.6));
+    out.push(paint(T, place(T, cap, oc.clone().addScaledVector(n, PHONES.cupT / 2), sideV, n, new T.Vector3().crossVectors(sideV, n)), look.detail, look.shine, 0));
+    const a = ptAt(q), b = oc.clone().addScaledVector(n, PHONES.cupT * 0.3).addScaledVector(fwd, -PHONES.cupR * 0.85), along = a.clone().sub(ptAt(q + (e ? -0.12 : 0.12))).normalize();
+    out.push(paint(T, new T.TubeGeometry(new T.CatmullRomCurve3([a, a.clone().addScaledVector(along, a.distanceTo(b) * 0.45), b, oc.clone().addScaledVector(n, PHONES.cupT * 0.4)], false, "centripetal"), 12, tube, 8, false), look.main, look.shine, 0.5));
+  });
+  const g = mergeGeometries(out, false); out.forEach((x) => x.dispose()); if (g) parts.push({ g, w });
   return parts;
 }
 
 // ── the chain and the necklace ────────────────────────────────────────────
 
-/**
- * The loop round the neck (0 = the front). Behind and at the sides it LIES on the shoulders: at a radius just
- * outside the neck (and any collar or hood), on top of whatever is there. At the front it HANGS down the chest:
- * the outermost skin or cloth at its height. Both pushed out by `out`. Returns the points and, for each, the body
- * point it rests on (its skin weights move it).
- */
-function neckLoop(T: Three, c: Cloud, W: (n: string) => V, dropFront: number, lift: number, out: number, N = 48, vee = 1.4) {
-  const neck = W("neck"), head = W("Head");
-  const ax = neck.x, az = neck.z + 0.008;
-  const y0 = neck.y + lift;
-  const FRONT = 0.35;
-  /** The outermost point at a height, along an angle: [radius, index]. */
-  const radial = (dx: number, dz: number, y: number, rMax: number, band = 0.011): [number, number] => {
-    let best = 0, bi = -1;
-    for (let i = 0; i < c.n; i++) {
-      const py = c.p[i * 3 + 1];
-      if (Math.abs(py - y) > band) continue;
-      const rx = c.p[i * 3] - ax, rz = c.p[i * 3 + 2] - az;
-      const r = rx * dx + rz * dz;
-      if (r <= 0 || r > rMax) continue;
-      if (Math.abs(rx * dz - rz * dx) > Math.max(0.01, r * 0.15)) continue;
-      if (r > best) { best = r; bi = i; }
-    }
-    return [best, bi];
-  };
-  /** The top of what lies at a radius along an angle (the shoulder under the loop, never the neck inside it): [y, index]. */
-  const topAt = (dx: number, dz: number, r0: number, below: number): [number, number] => {
-    let best = -1, bi = -1;
-    for (let i = 0; i < c.n; i++) {
-      const py = c.p[i * 3 + 1];
-      if (py > below || py < below - 0.25) continue;
-      const rx = c.p[i * 3] - ax, rz = c.p[i * 3 + 2] - az;
-      const r = rx * dx + rz * dz;
-      if (Math.abs(r - r0) > 0.006 || Math.abs(rx * dz - rz * dx) > 0.012) continue;
-      if (py > best) { best = py; bi = i; }
-    }
-    return [best, bi];
-  };
-  const P: V[] = [], near: number[] = [];
-  let yJoin = y0;
-  // the back and sides first (so the front knows where it joins), then the front
-  const order = Array.from({ length: N }, (_, k) => k).sort((a, b) => Math.cos((a / N) * Math.PI * 2) - Math.cos((b / N) * Math.PI * 2));
-  const tmp: ({ p: V; i: number } | null)[] = new Array(N).fill(null);
-  for (const k of order) {
-    const q = (k / N) * Math.PI * 2, dx = Math.sin(q), dz = Math.cos(q), f = Math.max(0, dz);
-    if (f < FRONT) {
-      // just outside the neck (its skin, a collar, a hood) at the neck's base, then on top of what is there
-      const [rn] = radial(dx, dz, y0 + 0.012, 0.11, 0.008);
-      const r = Math.max(0.058 + 0.008 * Math.abs(dx), rn + out + 0.003);
-      const x = ax + dx * r, z = az + dz * r;
-      const [yt, it] = topAt(dx, dz, r, y0 + 0.03);
-      const y = Math.max(y0, yt > 0 ? yt + out : y0);
-      tmp[k] = { p: new T.Vector3(x, y, z), i: it };
-      if (f > FRONT - 0.12) yJoin = Math.min(yJoin, y);
-    } else {
-      const t = (f - FRONT) / (1 - FRONT);
-      const y = yJoin - dropFront * Math.pow(t, vee);
-      const [r, i] = radial(dx, dz, y, 0.2);
-      tmp[k] = { p: new T.Vector3(ax + dx * (r + out), y, az + dz * (r + out)), i };
-    }
-  }
-  for (let k = 0; k < N; k++) { P.push(tmp[k]!.p); near.push(tmp[k]!.i); }
-  // smooth the loop (a chain has no kinks), never into the body: each point only ever moves outwards or up
-  for (let it = 0; it < 14; it++) {
-    const Q = P.map((p) => p.clone());
-    for (let k = 0; k < N; k++) {
-      const a = Q[(k + N - 1) % N], b = Q[(k + 1) % N], m = a.clone().add(b).multiplyScalar(0.5);
-      const rOld = Math.hypot(P[k].x - ax, P[k].z - az), rNew = Math.hypot(m.x - ax, m.z - az);
-      if (rNew >= rOld) { P[k].x = m.x; P[k].z = m.z; }
-      // (only behind and at the sides: the front hangs down the chest by design)
-      if (m.y > P[k].y && Math.cos((k / N) * Math.PI * 2) < FRONT) P[k].y = m.y;
-    }
-  }
-  // a point the scan missed takes the nearest found point's weights
-  for (let k = 0; k < N; k++) if (near[k] < 0) { for (let o = 1; o < N; o++) { const j = near[(k + o) % N] >= 0 ? (k + o) % N : near[(k - o + N) % N] >= 0 ? (k - o + N) % N : -1; if (j >= 0) { near[k] = near[j]; break; } } }
-  return { P, near };
-}
-
-function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low: boolean): THREE.BufferGeometry | null {
-  const necklace = look.kind === "necklace";
-  const th = look.thick;
-  const { P, near } = neckLoop(T, c, W, necklace ? 0.075 : 0.095, -0.028, th * 1.5 + 0.0012, 48, 1.0);
-  if (near.some((i) => i < 0)) return null;
-  const N = P.length;
+/** A chain lies at the base of the neck, just outside the collar, a little lower in front, on the cloth and carried by the cloth right under it. */
+function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low: boolean, bones: string[], chin: number, edge: Edge | null): THREE.BufferGeometry | null {
+  const necklace = look.kind === "necklace", th = look.thick, N = 72;
+  const S = roundNeck(T, c, W, bones, chin, edge), L = S.under(N, (q) => COLLAR + 0.008 + (necklace ? 0.012 : 0.018) * Math.max(0, Math.cos(q)) ** 2); if (!L) return null;
+  // (on the flat of the shoulders a line read level by level can hang a little off him: there it is let down onto the cloth)
+  for (const s of L) if (s.n.y > 0.5) { const d = S.meet(s.p.clone().setY(s.p.y + 0.04), new T.Vector3(0, -1, 0), 0.08, false); if (d) { s.p = d.p; s.n = d.n; s.w = d.w; } }
+  const P = L.map((s) => s.p.clone().addScaledVector(s.n, th * 1.3 + 0.002)), idxW = L.map((s, k) => mean([L[(k + N - 1) % N].w, s.w, s.w, L[(k + 1) % N].w]));
   const curve = new T.CatmullRomCurve3(P, true, "centripetal");
   // links: the tube's radius swells and narrows every `pitch` (a run of small beads/links, read as a chain at phone size)
   const len = curve.getLength(), pitch = necklace ? 0.0036 : 0.003 + th * 1.2;
@@ -586,18 +555,18 @@ function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
   }
   tube.setAttribute("aRing", new T.BufferAttribute(ring, 1));
   tube.computeVertexNormals();
-  const idxW = Array.from({ length: N }, (_, k) => avgWeights(c, [near[k]]));
   const tubeW = tube.toNonIndexed(); tube.dispose();
   const rings = tubeW.getAttribute("aRing") as THREE.BufferAttribute;
   const out: THREE.BufferGeometry[] = [finish(T, tubeW, look.main, look.shine, (i) => idxW[Math.round((rings.getX(i) / TS) * N) % N])];
   // the pendant at the front, small: a drop for the necklace, a disc from L4 for the chain
   const front = P[0], fw = idxW[0];
-  const outN = new T.Vector3(front.x - W("neck").x, 0, front.z - W("neck").z).normalize();
+  // (it hangs on the cloth a little under the chain, facing the way the chest does there)
+  const under = front.clone().addScaledVector(L[0].n, 0.05); under.y -= 0.0085; const lies = S.meet(under, L[0].n.clone().negate(), 0.1, false, true), outN = (lies?.n ?? L[0].n).clone().lerp(L[0].n, 0.5).normalize(), lift = lies ? Math.max(0, lies.p.clone().sub(front).dot(outN) + 0.004) : 0.002;
   const sideV = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), outN).normalize();
   const dn = new T.Vector3().crossVectors(outN, sideV).normalize();
   if (necklace) {
     const gem = new T.OctahedronGeometry(0.0055, 0); gem.scale(0.8, 1.3, 0.5);
-    out.push(finish(T, place(T, gem, front.clone().addScaledVector(dn, -0.008).addScaledVector(outN, 0.0025), sideV, dn.clone().multiplyScalar(-1), outN), look.detail, 1, fw));
+    out.push(finish(T, place(T, gem, front.clone().addScaledVector(dn, -0.008).addScaledVector(outN, lift + 0.0005), sideV, dn.clone().multiplyScalar(-1), outN), look.detail, 1, fw));
     if (!low) for (let st = 1; st < Math.max(1, look.stones); st++) {
       const sd = st % 2 ? 1 : -1, step = Math.ceil(st / 2);
       const kk = (sd > 0 ? step * 2 : N - step * 2) % N;
@@ -606,10 +575,10 @@ function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
     }
   } else if (look.level >= 4) {
     const med = new T.CylinderGeometry(0.0065, 0.0065, 0.0018, 20); med.rotateX(Math.PI / 2);
-    out.push(finish(T, place(T, med, front.clone().addScaledVector(dn, -0.0085).addScaledVector(outN, 0.002), sideV, dn, outN), look.second, look.shine, fw));
+    out.push(finish(T, place(T, med, front.clone().addScaledVector(dn, -0.0085).addScaledVector(outN, lift), sideV, dn, outN), look.second, look.shine, fw));
     if (look.stones > 0 && !low) {
       const g = new T.OctahedronGeometry(0.0026, 0);
-      out.push(finish(T, place(T, g, front.clone().addScaledVector(dn, -0.0085).addScaledVector(outN, 0.0035), sideV, dn, outN), "#ffffff", 1, fw));
+      out.push(finish(T, place(T, g, front.clone().addScaledVector(dn, -0.0085).addScaledVector(outN, lift + 0.0015), sideV, dn, outN), "#ffffff", 1, fw));
     }
   }
   return mergeGeometries(out, false);
@@ -647,10 +616,10 @@ export function accessoryMaterial(T: Three, like?: { whiteBalance: number; poly:
       // the glint: a hard step where the surface faces a fixed light over the camera's shoulder
       .replace("#include <opaque_fragment>", `${like ? "" : "outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.55);"}
 float kibGlint = step(0.975, dot(normalize(normal), normalize(vec3(0.35, 0.55, 0.76)))) * clamp(vShine, 0.0, 1.0);
-outgoingLight = mix(outgoingLight, vec3(1.0, 0.98, 0.94), kibGlint * 0.7);
+outgoingLight = mix(outgoingLight, vec3(1.0, 0.98, 0.94), kibGlint * mix(0.1, 0.7, smoothstep(0.001, 0.006, length(fwidth(normal)))));   // (a flat lens has one normal: all of it flashed white at once)
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `kib-accessories-toon-v5${like ? `-${like.whiteBalance.toFixed(3)}-${like.poly}` : ""}`;
+  m.customProgramCacheKey = () => `kib-accessories-toon-v6${like ? `-${like.whiteBalance.toFixed(3)}-${like.poly}` : ""}`;
   return m;
 }
 
