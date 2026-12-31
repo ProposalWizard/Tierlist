@@ -92,7 +92,6 @@ add("yng", "age", "born in", "2005 or later", "was born before 2005"); add("old"
 CITY = {"cLON": ("London", ["London"]), "cPAR": ("Paris area", ["Paris area"]), "cMAN": ("Greater Manchester", ["Greater Manchester"]), "cLIV": ("Merseyside", ["Merseyside"]), "cBUE": ("Buenos Aires", ["Buenos Aires province", "Buenos Aires city"]), "cRIO": ("Rio de Janeiro", ["Rio de Janeiro"]), "cSAO": ("São Paulo city", ["Sao Paulo"]), "cGLA": ("Glasgow", ["Glasgow"]), "cDUB": ("Dublin", ["Dublin"]), "cCAT": ("Catalonia", ["Catalonia"]), "cAMS": ("Amsterdam", ["Amsterdam"])}
 for i, (n, _) in CITY.items(): add(i, "born", "born in the" if n == "Paris area" else "born in", n, f"wasn't born in {'the ' if n == 'Paris area' else ''}{n}")
 num_of = {c[0]: k for k, c in enumerate(cond)}
-assert len(num_of) == len(cond) < 1024
 
 # ---------------------------------------------------------------- players
 class Man: pass
@@ -180,6 +179,7 @@ for y, rows in json.load(open(f"{ROOT}/data/ballondor/rankings.json")).items():
 print("Ballon d'Or names not matched:", miss)
 # won the Premier League: at the club that season (in before February, still there in April), 5+ games for it
 WIN = {"Manchester United":"mun","Manchester City":"mci","Blackburn Rovers":"bla","Leicester City":"lei","Arsenal":"ars","Chelsea":"che","Liverpool":"liv","Leeds United":"lee","Newcastle United":"new","Tottenham Hotspur":"tot"}
+titles_ = collections.defaultdict(set)
 title = {int(s["season"][:4]): WIN[s["winner"]] for s in json.load(open(f"{ROOT}/data/competition-history/premier-league.json"))["seasons"] if s.get("winner") in WIN and int(s["season"][:4]) >= 1992}
 for m in M.values():
     for i, st, en, ap in m.spells:
@@ -189,7 +189,7 @@ for m in M.values():
             if c != i: continue
             into = st[:4] <= str(y) if year_only else st[:7] <= f"{y+1}-01"
             still = not en or en[:7] >= f"{y+1}-04" or (en.endswith("-01-01") and en[:4] == str(y + 1))
-            if into and still: m.c["epl"] = max(m.c.get("epl", 0), 3 if m.apps.get(i, 0) >= 25 else 1)
+            if into and still: titles_[m.q].add(i); m.c["epl"] = max(m.c.get("epl", 0), 3 if m.apps.get(i, 0) >= 25 else 1)
 BIG6 = "ars che liv mci mun tot".split()
 for m in M.values():
     n6 = [i for i in BIG6 if i in m.c]
@@ -203,6 +203,12 @@ for i, (_, ls) in CITY.items():
         for q in BORN.get(l, []):
             m = M.get(q)
             if m: m.c[i] = 3
+
+# the questions that came from our own tic-tac-toe boards, then the boards themselves
+import more, classics
+done, missing, moved = more.run(globals()); print("new questions:", "; ".join(done)); print("  no player for:", dict(missing)); print("  found by name and age:", moved)
+num_of = {c[0]: k for k, c in enumerate(cond)}
+assert len(num_of) == len(cond) < 1024
 
 # ---------------------------------------------------------------- out
 PIN = json.load(open(f"{HERE}/fame_fixes.json"))
@@ -226,14 +232,17 @@ keep_kinds = {c[0] for c in cond}
 def line(m, al):
     codes = "".join(B64[(v := num_of[i] * 4 + s) >> 6] + B64[v & 63] for i, s in sorted(m.c.items(), key=lambda x: num_of[x[0]]) if i != "nop")
     b = "--" if not m.b or m.b < 1850 else B64[(m.b - 1850) >> 6] + B64[(m.b - 1850) & 63]
-    a = ",".join(aliases(m)) if al else ""
-    return f"{m.n}\t{b}{B64[fame(m.f)]}{codes}" + (f"\t{a}" if a else "")
+    a = ",".join(dict.fromkeys((aliases(m) if al else []) + [x for x in getattr(m, "also", []) if x not in fold(m.n)]))
+    return f"{m.n}\t{b}{B64[max(1, fame(m.f)) if getattr(m, "keep", False) else fame(m.f)]}{codes}" + (f"\t{a}" if a else "")
 def real(m): return any(i.islower() and i in num_of and cond[num_of[i]][1] == "club" or cond[num_of[i]][1] in ("nation", "list") and i != "nop" for i in m.c)
-men = [m for m in M.values() if real(m)]
-core = sorted((m for m in men if m.f >= 14), key=lambda m: (-m.f, m.q)); deep = sorted((m for m in men if 2 <= m.f < 14), key=lambda m: (-m.f, m.q))
+for m in M.values(): m.titles = titles_[m.q]; m.keep = False
+extra = {}
+classics.run(globals())
+men = [m for m in M.values() if real(m) or m.keep]
+core = sorted((m for m in men if m.f >= 14), key=lambda m: (-m.f, m.q)); deep = sorted((m for m in men if m.f < 14 and (m.f >= 2 or m.keep)), key=lambda m: (-m.f, m.q))
 os.makedirs(f"{ROOT}/public/unsaveable", exist_ok=True); os.makedirs(f"{ROOT}/lib/unsaveable", exist_ok=True)
 open(f"{ROOT}/public/unsaveable/players.txt", "w").write("\n".join(line(m, m.f >= 40) for m in core))
-open(f"{ROOT}/public/unsaveable/deep.txt", "w").write("\n".join(line(m, False) for m in deep))
+open(f"{ROOT}/public/unsaveable/deep.txt", "w").write("\n".join([line(m, False) for m in deep] + [f"{n}\t{B64[(b - 1850) >> 6]}{B64[(b - 1850) & 63]}F" for n, b in extra.items()]))
 json.dump(cond, open(f"{ROOT}/lib/unsaveable/conditions.json", "w"), ensure_ascii=False, separators=(",", ":"))
 import gzip
 for f in ("players", "deep"):

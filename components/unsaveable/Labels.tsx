@@ -1,6 +1,7 @@
 /** Unsaveable: the six labels round the goal, and the small drawn marks. */
 import type { CSSProperties } from "react";
 import { condition, type Condition } from "@/lib/unsaveable/data";
+import type { Square } from "@/lib/unsaveable/game";
 import { fit } from "@/lib/unsaveable/fit";
 import { flagMarkup } from "@/lib/star/nationFlags";
 
@@ -21,10 +22,19 @@ const FLAGS: Record<string, string> = {
 const SHORT: Record<string, string> = { shw: "Sheff Wed", shu: "Sheff Utd", nyr: "NY Red Bulls", nyc: "New York City", tal: "6ft 4in or more", sml: "5ft 7in or less", b10: "Top 10 finish", ets: "English league", lib: "Libertadores", bs3: "3 of the Big Six", cMAN: "Greater Manchester" };
 export const bigOf = (c: Condition) => SHORT[c.id] ?? c.big;
 /** "Played for Barcelona" */
-export const wordsOf = (c: Condition) => { const s = `${c.small} ${bigOf(c)}`; return s[0].toUpperCase() + s.slice(1); };
+export const wordsOf = (c: Condition) => { if (c.full) return c.full; const s = `${c.small} ${bigOf(c)}`; return s[0].toUpperCase() + s.slice(1); };
+
+/** What a square asks for, piece by piece. Its own rule (`own`) is added to the two labels, or stands in for one of them. */
+export function asks(s: Square): { t: string; own?: boolean; or?: boolean }[] {
+  const side = { t: wordsOf(condition(s.side)) }, top = { t: wordsOf(condition(s.top)) }, f = s.fixed;
+  if (!f?.own) return [side, top];
+  const own = { t: wordsOf(condition(f.own)), own: true }, or = { ...own, or: true };
+  return { and: [side, top, own], top: [side, own], side: [top, own], ortop: [side, top, or], orside: [top, side, or] }[f.how!];
+}
+export const asked = (s: Square) => asks(s).map((x, i) => `${i ? (x.or ? " or " : " and ") : ""}${x.t}`).join("");
 
 /** Club colours, or gold for something won. A nation gets its flag beside the words instead. */
-const won = (c: Condition) => /^(won|top scorer|Ballon)/.test(c.small), marked = (c: Condition) => c.kind === "club" || won(c);
+const won = (c: Condition) => /^(won|top scorer|Ballon|players' vote)/.test(c.small), marked = (c: Condition) => c.kind === "club" || won(c);
 function Mark({ id }: { id: string }) {
   const c = condition(id);
   if (!marked(c)) return null;
@@ -41,7 +51,7 @@ export function Label({ id, on, cover, side, style }: { id: string; on?: boolean
   const c = condition(id), big = bigOf(c), f = fit(big, side ? (marked(c) ? ROOM.mark : ROOM.side) : ROOM.top), small = SMALL[id] ?? (side ? c.small.replace(/ the$/, "") : c.small);
   return (
     <div className={`us-label ${side ? "side" : "top"}${on ? " on" : ""}${cover ? " cover" : ""}${marked(c) ? " mk" : ""}${f.two ? "" : " one"}`} style={{ ...style, "--k": f.k.toFixed(3) } as CSSProperties}>
-      <Mark id={id} /><small>{c.kind === "nation" && <Flag id={id} />}{small[0].toUpperCase() + small.slice(1)}</small><b>{big}</b>
+      <Mark id={id} /><small>{c.kind === "nation" && <Flag id={id} />}{small && small[0].toUpperCase() + small.slice(1)}</small><b>{big}</b>
     </div>
   );
 }
@@ -66,6 +76,9 @@ export const Cross = () => <svg viewBox="0 0 24 24" width="24" height="24" aria-
 export const SoundIcon = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden><path d="M3.500 9.300v5.400h3.800L12 19V5L7.300 9.300z" fill="currentColor" />{on ? <path {...line} strokeWidth="2.200" d="M15.500 9a4.300 4.300 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" /> : <path {...line} strokeWidth="2.200" d="M16 9.500l5 5M21 9.500l-5 5" />}</svg>;
 /** A keeper's glove: one for each obvious name he knows. */
 export const Glove = ({ on = true, size = 22 }: { on?: boolean; size?: number }) => <svg viewBox="0 0 24 28" width={size} height={size * 1.167} aria-hidden style={{ opacity: on ? 1 : 0.26 }}><path d="M5 26.500v-6.300C2.800 17.800 1 14.700 1 12.600c0-1.300 1.900-1.900 2.800-.7l2.100 2.900L4.700 5.300c-.2-1.900 2.500-2.300 2.900-.5l1.500 7.100L9 2.700C9 .8 11.900.8 12 2.700l.4 9.100 1.200-8c.3-1.900 3.100-1.500 3 .4l-.6 8.500 2.200-5.400c.7-1.700 3.200-.9 2.700.9-1 4-1.300 8.200-3.900 12v6.300z" fill="currentColor" /><path d="M5 22.600h12" stroke="#05080f" strokeWidth="1.600" /></svg>;
+/** Won, or not yet. */
+export const Star = ({ on, size = 16 }: { on: boolean; size?: number }) => <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden><polygon points={star(10, 10.6, 9.4)} fill={on ? "#ffd84d" : "#3a4866"} /></svg>;
+export const Lock = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path {...line} strokeWidth="2.400" d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5.500" y="11" width="13" height="9.500" rx="1.500" fill="currentColor" /></svg>;
 export const Delete = () => <svg viewBox="0 0 28 20" width="27" height="19" aria-hidden><path {...line} strokeWidth="2.200" d="M9.500 2.500h15v15h-15L3 10z" /><path {...line} strokeWidth="2.200" d="M13.700 7l6 6M19.700 7l-6 6" /></svg>;
 export const Tick = ({ ok }: { ok: boolean }) => <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden><path {...line} strokeWidth="3.200" d={ok ? "M4 10.500l4 4L16.500 5.500" : "M5 5l10 10M15 5L5 15"} /></svg>;
 const icon = { viewBox: "0 0 24 24", width: 25, height: 25, "aria-hidden": true } as const;

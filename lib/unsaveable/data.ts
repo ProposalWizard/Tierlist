@@ -23,6 +23,8 @@ export interface Condition {
   no: string;
   /** clubs: "EF0107 FFFFFF sleeves"; nations: the flag code */
   look: string;
+  /** the whole sentence, where the label is a shortened one */
+  full?: string;
 }
 
 export const CONDITIONS: Condition[] = (raw as string[][]).map((c, n) => ({
@@ -33,6 +35,11 @@ export function condition(id: string): Condition {
   const c = BY_ID.get(id);
   if (!c) throw new Error(`Unsaveable has no condition called ${id}`);
   return c;
+}
+
+/** A heading only one of our own boards uses. Who fits is written on that board, not in the player file. */
+export function addCondition(id: string, small: string, big: string, full: string) {
+  if (!BY_ID.has(id)) BY_ID.set(id, { n: -1, id, kind: "list", small, big, no: "", look: "", full });
 }
 
 export interface Player {

@@ -1,0 +1,180 @@
+0 tot ars new epl ENG Lsa
+0 new avl tot epl ENG Lll
+0 mci ars mun ucl BRA Lsa
+0 avl new tot epl w18 ENG
+0 che mci ars w22 ucl ESP
+0 ars eve tot ENG epl FRA
+0 mun che ars w22 ucl BRA
+0 liv bar rma Lsa NED ESP
+0 whu new tot ENG Lsa w18
+0 mun ars whu Lsa w22 FRA
+0 eve tot avl ENG epl FRA
+0 che mci rma FRA ucl BRA
+0 new tot avl FRA epl Lll
+0 liv bar che wc ESP GK
+0 che rma bar FRA GK BRA
+0 che rma bar w18 NED BRA
+0 mun liv avl GK w22 FRA
+0 bar liv rma wc NED w18
+0 mci liv mun w22 FRA wc
+0 mun liv bar FRA wc NED
+1 avl mci sun Lll ENG clf
+1 tot lei eve Lsa ENG elf
+1 mun mci ars ucl ENG one
+1 new avl rma Ll1 w14 ENG
+1 rom ben mar Lpl w14 cap
+1 bar acm tot w26 NED w22
+1 che acm ars Ltu ENG eur
+1 eve che bha e24 ENG Lbu
+1 int fcp avl cap w14 w26
+1 *16
+1 mon che mci wc pom Lbu
+1 whu sou aja Lll e24 clf
+1 ben ars atm Ltu epl ESP
+1 acm cel ars w18 w26 e12
+1 rma liv psg yng wc b10
+1 mun tot liv cLON FRA wcf
+1 juv new whu e16 FRA w22
+1 liv mun rom NED cPAR Ll1
+1 rom new juv w14 ini FRA
+1 liv mci tot bs3 FRA tal
+2 cry mon che FRA clf Lsa
+2 acm psg lei uel ucl Lll
+2 bay liv bar elf yng b10
+2 che avl ars epl FRA pyy
+2 mun che wol ENG nlf cLON
+2 atm tot sun epl Lsa sml
+2 *14
+2 mci whu rma Lbu wcf Lml
+2 mci mun liv Lml wcf GK
+2 atm aja bay pom e08 nop
+2 juv clf che ini Lne nlf
+2 liv ars mci ESP w10 pyy
+2 *1
+2 avl rom mar FRA Ltu euf
+2 psg rom whu euf ini Lll
+2 sou nlf acm uel cap elf
+2 rom tot juv cPAR clf Lml
+2 cry sou int clf epl ini
+2 bay avl int w26 tal FRA
+2 nap mun bar GK euf one
+3 tot rom mci Lbu ARG w14
+3 bay mar mun Lne cap wcf
+3 juv avl cry Ll1 FRA clf
+3 ben vil rom Lml Lpl ESP
+3 juv fcp bay nlf Ltu Lpl
+3 eve rma cel Lsa pom GK
+3 *15
+3 lyo che cry ini Lsa FRA
+3 che whu mci w18 w22 afc
+3 bay atm tot w14 wcf FRA
+3 psg bha tra Lsa ucl Lll
+3 liv bar rma pom yng GK
+3 *6
+3 mar mun whu Lll hyp euf
+3 tot rom mun ESP euf Lll
+3 eve acm nap clf one w14
+3 int rma bar Lne NED pom
+3 acm mun rom tal GK ARG
+3 ars lei g1h w26 uel ucl
+3 wol ful sun pom w18 cap
+4 atm whu liv wcf Lne ucl
+4 mun psg whu elf w26 wc
+4 rma che whu pom e04 wc
+4 lei sun mci cMAN clf Lll
+4 int sun mar w14 w18 FRA
+4 aja liv psg tal w22 yng
+4 *10
+4 ars nap fen Lne Lll one
+4 mci bay rbl epl Ltu yng
+4 juv atm mci FRA eur wcf
+4 aja che bay NED yng pom
+4 eve bar tot clf FRA tal
+4 *2
+4 fcp acm mun BRA Ltu Lsp
+4 cfs liv bar pom BRA Ltu
+4 val mun rma FRA euf wc
+4 wol tot bar GK elf POR
+4 cry ben sou w14 uel elf
+4 rma psg liv cPAR FRA tra
+4 sou for rma uel ini clf
+5 liv atm juv wcf BRA Ltu
+5 bay mci tot ESP sml clf
+5 new aja bar elf yng ucl
+5 tot ben rma w14 euf ARG
+5 rma acm mun cPAR cap elf
+5 acm mci avl euf GK Lsp
+5 *7
+5 mar psg acm elf GK epl
+5 cel wol sou pom Ll1 IRL
+5 wol int lei ini w22 pom
+5 mci ars liv BRA wc pyy
+5 mun mci acm nlf w06 hyp
+5 *13
+5 bar rom whu afc elf cap
+5 bha aja bar pom Lbu tal
+5 che lil vil wc epl eur
+5 liv bay rom ESP wcf cPAR
+5 tot liv bay cPAR e20 hyp
+5 avl eve lei w18 cMAN w10
+5 lev fen wat clf uel Lsp
+6 tot liv mci bs3 cLON pyy
+6 tra che mar Lml ENG elf
+6 rma tot fcp nlf b10 w06
+6 tot ars whu pyy w22 w02
+6 *0
+6 wol atm eve pom Lbu e24
+6 acm che int cfs ENG GK
+6 new liv avl pom pmg cPAR
+6 rom lee acm w18 elf ini
+6 *12
+6 ata new fla ucl clf uel
+6 mun acm juv say cPAR w22
+6 whu bet che clf ARG GK
+6 mun che mci cPAR sml nlf
+6 *4
+6 ars mun tot wcf bs3 hyp
+6 eve ful psv NED w02 elf
+6 lee wol bha IRL elf Lsa
+6 dor bay svw but Ll1 epl
+6 sou for lei uel tal ppy
+7 acm che mci b10 cfs POR
+7 che acm riv sml sat w98
+7 mun acm int cfs w06 Lsp
+7 new fcp vil w26 Lml nlf
+7 *9
+7 whu sou new GK pyy w22
+7 for eve whu IRL ppy Lbu
+7 lei liv bar e96 uel pgb
+7 nap bmg ars Ll1 Lsp wcf
+7 *8
+7 mci val acm pmg cap nlf
+7 wol aja rma nlf Ltu pmg
+7 lyo psg mar l1t epl sml
+7 avl der ful elf IRL w10
+7 *3
+7 bar mci rma NED e96 ppy
+7 lei avl for ppy SCO Lll
+7 rom juv che sat Lml GER
+7 fey ars ran e04 pom w94
+7 new avl whu one USA ppy
+8 for sou avl g1h SCO Lbu
+8 rom fio but sat GER Lpl
+8 for ars eve Lbu ppy JAM
+8 atm ben scp GK ptt Lpl
+8 rma mon bar epl wfs ITA
+8 bla ars laz w06 ESP wcf
+8 *5
+8 tra whu gal nlf epl cLON
+8 bay juv rma Lml pyy NED
+8 ran lev bla w10 wcf e24
+8 eve pic wol Lsa Lml euf
+8 bre sou dor euf Lsp Lsa
+8 *11
+8 avl ben rma COL euf w94
+8 mar whu acm cfs cPAR NGA
+8 dor sat lev epl ARG cfs
+8 rom whu mar cfs cBUE BRA
+8 bol new avl w18 g1h COD
+8 fcp mar new e16 COD wcf
+8 bol bay lee pyy Lsp Lml

@@ -3644,13 +3644,24 @@ export const ADMIN_GUIDES = {
       {
         group: "Front page",
         items: [
-          ["Kick off", "Starts today's match. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra match."],
+          ["Kick off", "Starts today's match. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play on."],
           ["The strip above it", "Today's match number, who is in goal and how many obvious names he saves. The more gloves lit, the better he is: easiest on a Monday, hardest on a Sunday."],
-          ["Extra match", "Another grid, any time. It does not count for your streak. Once you have played today, this spot says Today's answers."],
+          ["Play on", "Nine divisions of boards, below. Once you have played today, this spot says Today's answers."],
           ["Your players", "Every player you have scored with, in the colour of the best goal he got you."],
           ["How to play", "The four rules, drawn."],
           ["Speaker (top right)", "Sound on or off."],
           ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "Play on",
+        items: [
+          ["The strip of nine, and the arrows", "The divisions, Sunday League to Golden Ball. Each has 20 boards and is harder than the one before: fewer well-known answers, harder questions and a better keeper."],
+          ["The yellow bar", "How close the next division is. Every star fills it. The game shows the bar and never the number."],
+          ["A numbered board", "Plays it. Five goals win it for one star, seven for two, all nine for three. Three boards you have not won are open at a time, so one hard board never stops you. Black ones are still locked."],
+          ["Classic", "One of our own 17 tic-tac-toe boards from the site, with its own wording and the team's own answers. A yellow line inside a square is that square's own rule: \"and\" adds it to the two labels, \"instead\" replaces the label that stays dark, \"or\" gives a second way in. On a very small phone it says Own rule: tap the square to read it."],
+          ["Play board", "Goes straight to your next board. At the end of a match, Next board does the same."],
+          ["Random board", "A board from outside the divisions. No stars, and it does not count for your streak."],
         ],
       },
       {

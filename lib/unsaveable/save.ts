@@ -9,6 +9,8 @@ export interface Save {
   half: Half | null;
   /** next extra match */
   practice: number;
+  /** "Play on": board -> [stars, best points] */
+  ladder: Record<string, [number, number]>;
   /** every player you have scored with: key -> [name, best tier 0-4, times] */
   book: Record<string, [string, number, number]>;
   sound: boolean;
@@ -16,7 +18,7 @@ export interface Save {
   me: string;
 }
 const KEY = "kib-unsaveable";
-export const fresh = (): Save => ({ v: 1, days: {}, half: null, practice: 1, book: {}, sound: true, me: "" });
+export const fresh = (): Save => ({ v: 1, days: {}, half: null, practice: 1, ladder: {}, book: {}, sound: true, me: "" });
 export function readSave(): Save {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");

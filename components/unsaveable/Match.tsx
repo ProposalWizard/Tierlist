@@ -9,7 +9,7 @@ import { TIERS } from "@/lib/unsaveable/rules";
 import { CORNERS, linesOf, MATCH_MS, shoot, totals, type Shot } from "@/lib/unsaveable/game";
 import { buzz, type Sound } from "@/lib/unsaveable/sound";
 import { hushed } from "@/lib/unsaveable/hush";
-import { Cross, Delete, Glove, Label, SoundIcon, Tick, Tile, wordsOf } from "./Labels";
+import { asked, asks, Cross, Delete, Glove, Label, SoundIcon, Tick, Tile, wordsOf } from "./Labels";
 import Net, { type NetHandle } from "./Net";
 import type { MatchSetup } from "./Unsaveable";
 
@@ -263,7 +263,7 @@ export default function Match({ m, all, snd, soundOn, onSound, onHalf, onEnd, on
     return () => removeEventListener("keydown", down);
   }, [press, g]);
 
-  const over = phase === "over", top = [0, 1, 2].map((c) => g.squares[c].top), side = [0, 3, 6].map((r) => g.squares[r].side), s = g.squares[sel];
+  const over = phase === "over", lit = phase !== "over" && phase !== "in", top = [0, 1, 2].map((c) => g.squares[c].top), side = [0, 3, 6].map((r) => g.squares[r].side), s = g.squares[sel];
   return (
     <div className="us-match" ref={root} data-phase={phase}>
       <div className="us-scene" aria-hidden>
@@ -284,15 +284,15 @@ export default function Match({ m, all, snd, soundOn, onSound, onHalf, onEnd, on
         </div>
         <button className="us-ic" onClick={onSound} aria-label={soundOn ? "Sound is on" : "Sound is off"}><SoundIcon on={soundOn} /></button>
       </header>
-      <div className="us-tops">{top.map((id, c) => <Label key={c} id={id} cover={phase === "in"} on={phase !== "over" && phase !== "in" && sel % 3 === c} />)}</div>
-      <div className="us-sides">{side.map((id, r) => <Label key={r} id={id} side cover={phase === "in"} on={phase !== "over" && phase !== "in" && Math.floor(sel / 3) === r} />)}</div>
+      <div className="us-tops">{top.map((id, c) => <Label key={c} id={id} cover={phase === "in"} on={lit && sel % 3 === c && s.fixed?.how !== "top"} />)}</div>
+      <div className="us-sides">{side.map((id, r) => <Label key={r} id={id} side cover={phase === "in"} on={lit && Math.floor(sel / 3) === r && s.fixed?.how !== "side"} />)}</div>
       <div className="us-grid">
-        {g.squares.map((_, i) => {
+        {g.squares.map((q, i) => {
           const goal = goals[i];
           return (
-            <button key={i} ref={(el) => { cells.current[i] = el; }} className={`us-cell${sel === i && !goal && phase === "on" ? " sel" : ""}${goal ? " in" : ""}${fresh === i ? " fresh" : ""}${over && !goal ? " shut" : ""}${lined.has(i) ? " lined" : ""}`} aria-label={`${wordsOf(condition(top[i % 3]))} and ${wordsOf(condition(side[Math.floor(i / 3)]))}${goal ? `: ${goal.p.name}` : ""}`}
+            <button key={i} ref={(el) => { cells.current[i] = el; }} className={`us-cell${sel === i && !goal && phase === "on" ? " sel" : ""}${goal ? " in" : ""}${fresh === i ? " fresh" : ""}${over && !goal ? " shut" : ""}${lined.has(i) ? " lined" : ""}`} aria-label={`${asked(q)}${goal ? `: ${goal.p.name}` : ""}`}
               style={{ "--d": `${(i % 3 + Math.floor(i / 3)) * 0.09}s` } as CSSProperties} onClick={() => { if (over) setNames(i); else if (!goal && phase === "on") { setSel(i); setNote(null); } }}>
-              {goal ? <Tile name={goal.p.name} tier={TIERS.indexOf(goal.tier)} foot={String(goal.pts)} /> : over ? <Glove size={26} on={false} /> : CORNERS.includes(i) ? <u>×2</u> : null}
+              {goal ? <Tile name={goal.p.name} tier={TIERS.indexOf(goal.tier)} foot={String(goal.pts)} /> : over ? <Glove size={26} on={false} /> : <>{q.fixed?.cell && phase !== "in" && <Own cell={q.fixed.cell} how={q.fixed.how!} />}{CORNERS.includes(i) && <u>×2</u>}</>}
             </button>);
         })}
       </div>
@@ -305,7 +305,7 @@ export default function Match({ m, all, snd, soundOn, onSound, onHalf, onEnd, on
           <div className="us-type" aria-live="polite">{typed ? <b>{typed}<i /></b> : <span>Type a player</span>}</div>
           <div className="us-mid">
             {typed.length > 1 ? (hits.length ? hits.map((h, i) => <button key={h.players[0].i} className={`us-hit${i === at ? " on" : ""}`} onClick={() => void kick(h)}><b>{h.name}</b>{h.also && <small>{h.also}</small>}</button>) : <p className="us-none">Nobody by that name</p>)
-              : note ? <Said shot={note} square={sel} g={g} /> : <div className="us-ask"><b>{wordsOf(condition(s.side))}</b><i>+</i><b>{wordsOf(condition(s.top))}</b></div>}
+              : note ? <Said shot={note} square={sel} g={g} /> : <Ask s={s} />}
           </div>
           <div className="us-keys">{KEYS.map((row, r) => <div key={r}>{row.split("").map((k) => <button key={k} onPointerDown={(e) => { e.preventDefault(); snd.wake(); press(k); }}>{k}</button>)}{r === 2 && <button className="del" aria-label="Delete" onPointerDown={(e) => { e.preventDefault(); press("del"); clearTimeout(held.current); held.current = window.setTimeout(() => setTyped(""), 420); }} onPointerUp={() => clearTimeout(held.current)} onPointerLeave={() => clearTimeout(held.current)} onPointerCancel={() => clearTimeout(held.current)}><Delete /></button>}</div>)}</div>
         </>}
@@ -317,6 +317,15 @@ export default function Match({ m, all, snd, soundOn, onSound, onHalf, onEnd, on
   );
 }
 
+/** A square's own rule, written in the square. */
+function Own({ cell, how }: { cell: string; how: string }) {
+  const long = Math.max(...cell.split(/[ -]/).map((w) => w.length));
+  return <span className={`us-own${cell.length > 22 || long > 9 ? " s" : ""}`}><small>{how === "and" ? "and" : how[0] === "o" ? "or" : "instead"}</small><b>{cell}</b><b className="tiny">Own rule</b></span>;
+}
+function Ask({ s }: { s: MatchSetup["game"]["squares"][number] }) {
+  const l = asks(s), long = l.reduce((n, x) => n + x.t.length, 0), few = s.answers.length;
+  return <div className={`us-ask${long > 70 ? " xs" : long > 46 ? " s" : ""}`}>{l.map((x, i) => <span key={i}>{i > 0 && <i>{x.or ? "or" : "+"}</i>}<b className={x.own ? "own" : ""}>{x.t}</b></span>)}{few < 5 && <small>{few > 1 ? `Only ${few} players fit` : "Only one player fits"}</small>}</div>;
+}
 const nextUseful = (goals: (unknown | null)[]) => { const i = goals.findIndex((x) => !x); return i < 0 ? 0 : i; };
 /** What just happened, in one line and one reason. */
 function Said({ shot, square, g }: { shot: Shot; square: number; g: MatchSetup["game"] }) {
@@ -324,19 +333,20 @@ function Said({ shot, square, g }: { shot: Shot; square: number; g: MatchSetup["
   if (shot.kind === "saved") return <div className="us-said"><b>{shot.p.name}</b><span>Right, but the keeper knew him. Go rarer.</span></div>;
   const s = g.squares[square], t = condition(s.top), d = condition(s.side);
   if (shot.used) return <div className="us-said"><b>{shot.p.name}</b><span>One goal each. Somebody else.</span></div>;
+  if (s.fixed) return <div className="us-said"><b>{shot.p.name}</b><div><span className="no"><Tick ok={false} />He doesn&apos;t fit this square</span></div></div>;
   return <div className="us-said"><b>{shot.p.name}</b><div>{([[d, shot.side], [t, shot.top]] as const).map(([c, ok], i) => <span key={i} className={ok ? "ok" : "no"}><Tick ok={ok} />{ok ? wordsOf(c) : c.no[0].toUpperCase() + c.no.slice(1)}</span>)}</div></div>;
 }
 
 /** Everyone who would have gone in, best first. */
 function Answers({ m, at, go, close }: { m: MatchSetup; at: number; go: (i: number) => void; close: () => void }) {
-  const s = m.game.squares[at], mine = m.game.goals[at], show = s.answers.filter((a) => a.p.i === mine?.p.i || (!hushed(a.p.name) && sure(a.p, s.top) && sure(a.p, s.side)));
+  const s = m.game.squares[at], mine = m.game.goals[at], show = s.answers.filter((a) => a.p.i === mine?.p.i || (!hushed(a.p.name) && (s.fixed || (sure(a.p, s.top) && sure(a.p, s.side)))));
   const knew = show.filter((a) => a.rank <= s.knows), box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.scrollTo(0, 0); }, [at]);
   return (
     <div className="us-page us-list" ref={box}>
       <header>
         <button className="us-ic" onClick={close} aria-label="Close"><Cross /></button>
-        <h2>{wordsOf(condition(s.side))} <i>+</i> {wordsOf(condition(s.top))}</h2>
+        <h2 className={asked(s).length > 60 ? "s" : ""}>{asks(s).map((x, i) => <span key={i}>{i > 0 && <i>{x.or ? " or " : " + "}</i>}{x.t}</span>)}</h2>
         <nav>{m.game.squares.map((_, i) => <button key={i} className={`${i === at ? "on " : ""}${m.game.goals[i] ? `t${TIERS.indexOf(m.game.goals[i]!.tier)}` : ""}`} onClick={() => go(i)} aria-label={`Square ${i + 1}`} />)}</nav>
       </header>
       <p className="us-you">{mine ? <>You had <b style={{ color: mine.tier.colour }}>{mine.p.name}</b></> : "You did not score here"}</p>
@@ -344,7 +354,7 @@ function Answers({ m, at, go, close }: { m: MatchSetup; at: number; go: (i: numb
         const l = show.filter((a) => a.tier === t && a.rank > s.knows).sort((a, b) => b.p.fame - a.p.fame);
         return l.length ? <section key={t.id} style={{ "--c": t.colour } as CSSProperties}><h3>{t.name}s<em>{l.length}</em></h3><p>{l.slice(0, 14).map((a) => <span key={a.p.i} className={a.p.i === mine?.p.i ? "me" : ""}>{a.p.name}</span>)}{l.length > 14 && <i>and {l.length - 14} more</i>}</p></section> : null;
       })}
-      <section style={{ "--c": "#ffffff" } as CSSProperties}><h3>The keeper knew<em>{knew.length}</em></h3><p>{knew.map((a) => <span key={a.p.i}>{a.p.name}</span>)}</p></section>
+      {knew.length > 0 && <section style={{ "--c": "#ffffff" } as CSSProperties}><h3>The keeper knew<em>{knew.length}</em></h3><p>{knew.map((a) => <span key={a.p.i}>{a.p.name}</span>)}</p></section>}
     </div>
   );
 }

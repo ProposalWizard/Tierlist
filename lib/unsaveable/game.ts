@@ -8,7 +8,7 @@
  * A saved or wide square stays open: go again.
  */
 import { condition, meets, playerKey, type Player } from "./data";
-import { answersFor, type Answer, type Tier } from "./rules";
+import { answersFor, answersOf, type Answer, type Tier } from "./rules";
 import { keeperKnows, type Keeper } from "./grids";
 
 /** 3:00 on your watch is the 90 minutes. */
@@ -18,16 +18,20 @@ export const LINE_PTS = 50;
 export const CORNERS = [0, 2];
 export const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 
-export interface Square { top: string; side: string; answers: Answer[]; knows: number }
+/** A square on one of our own boards: who counts, and its own rule if it has one. `how`: on top of both labels, in place of one, or instead of one. */
+export interface Fixed { a: string; own?: string; cell?: string; how?: "and" | "top" | "side" | "ortop" | "orside" }
+export interface Square { top: string; side: string; answers: Answer[]; knows: number; fixed?: Fixed }
 export interface Goal { p: Player; tier: Tier; pts: number; rank: number }
 export interface Game { squares: Square[]; goals: (Goal | null)[] }
 
-export function newGame(players: Player[], grid: string[], keeper: Keeper, keys: (string | null)[] | null = null): Game {
-  const squares: Square[] = [];
+export function newGame(players: Player[], grid: string[], keeper: Keeper, keys: (string | null)[] | null = null, more?: { ladder: boolean; fixed: Fixed[] | null }): Game {
+  const squares: Square[] = [], who = more?.fixed ? new Map<string, Player>() : null;
+  if (who) for (const p of players) { const k = playerKey(p); if (!who.has(k)) who.set(k, p); }
   for (let i = 0; i < 9; i++) {
     const top = grid[i % 3], side = grid[3 + Math.floor(i / 3)];
-    const answers = answersFor(players, top, side);
-    squares.push({ top, side, answers, knows: keeperKnows(keeper, answers.length) });
+    const fixed = more?.fixed?.[i];
+    const answers = fixed ? answersOf((fixed.a.match(/.{5}/g) ?? []).flatMap((k) => who!.get(k) ?? [])) : answersFor(players, top, side);
+    squares.push({ top, side, answers, knows: keeperKnows(keeper, answers.length, more?.ladder), fixed });
   }
   return { squares, goals: squares.map((s, i) => goalFrom(s, i, keys?.[i] ?? null)) };
 }
@@ -70,6 +74,8 @@ export function shoot(g: Game, at: number, who: Player[]): Shot {
   }
   if (!best) {
     if (spent) return { kind: "wide", p: spent, used: true, top: true, side: true };
+    // our own boards hold a list for each square, not a rule to check: say no more than "he doesn't fit"
+    if (s.fixed) return { kind: "wide", p: who.slice().sort((a, b) => b.fame - a.fame)[0], used: false, top: false, side: false };
     const t = condition(s.top).n, d = condition(s.side).n;
     const fits = (x: Player) => (meets(x, t) >= 0 ? 1 : 0) + (meets(x, d) >= 0 ? 1 : 0);
     // talk about the namesake who came closest

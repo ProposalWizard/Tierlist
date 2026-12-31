@@ -16,12 +16,13 @@ import { dayNumber, gridFor, keeperFor, type Keeper as KeeperInfo } from "@/lib/
 import { CORNERS, duel, goalsFrom, keysOf, newGame, rankFor, totals, type Game } from "@/lib/unsaveable/game";
 import { bestScore, readSave, streak, writeSave, type Save } from "@/lib/unsaveable/save";
 import { cleanName, openDare, packDare, type Dare } from "@/lib/unsaveable/link";
+import { boardGame, DIVISIONS, division, nextBoard, openBoards, STARS, starsFor, starsOf, topDivision, type Board } from "@/lib/unsaveable/boards";
 import { Sound } from "@/lib/unsaveable/sound";
 import { hushed } from "@/lib/unsaveable/hush";
-import { Arrow, AskIcon, bigOf, Cross, Glove, Label, ListIcon, MoreIcon, ShirtIcon, SoundIcon, Tile } from "./Labels";
+import { Arrow, AskIcon, bigOf, Cross, Glove, Label, ListIcon, Lock, MoreIcon, ShirtIcon, SoundIcon, Star, Tile } from "./Labels";
 import Match from "./Match";
 
-export interface MatchSetup { daily: boolean; n: number; keeper: KeeperInfo; game: Game; ms: number; over: boolean; dare: Dare | null }
+export interface MatchSetup { daily: boolean; n: number; keeper: KeeperInfo; game: Game; ms: number; over: boolean; dare: Dare | null; /** a board of "Play on", and the top division when it started */ board?: Board; top?: number }
 
 /** True on the stand-alone page: links back to the site would lead nowhere yet. */
 const alone = () => !!(globalThis as { __KIB_ASSETS?: string }).__KIB_ASSETS;
@@ -32,7 +33,7 @@ export default function Unsaveable() {
   const [failed, setFailed] = useState(false);
   const [save, setSaveNow] = useState<Save | null>(null);
   const [match, setMatch] = useState<MatchSetup | null>(null);
-  const [page, setPage] = useState<"home" | "how" | "players">("home");
+  const [page, setPage] = useState<"home" | "how" | "players" | "boards">("home");
   const [dare, setDare] = useState<Dare | null>(null);
   const [today, setToday] = useState(1);
   const [wants, setWants] = useState<(() => void) | null>(null);
@@ -62,6 +63,14 @@ export default function Unsaveable() {
     setMatch({ daily, n, keeper, game, ms: half?.ms ?? 180_000, over: !!done, dare: vs });
     setPage("home");
   };
+  const openBoard = (b: Board) => {
+    if (!all || !save) return;
+    snd.current!.wake();
+    setMatch({ daily: false, n: b.at, keeper: DIVISIONS[b.div].keeper, game: boardGame(all.players, b), ms: 180_000, over: false, dare: null, board: b, top: topDivision(all.boards, save) });
+    setPage("boards");
+  };
+  /** Off the pitch first, so the same board can start again. */
+  const then = (f: () => void) => { setMatch(null); setTimeout(f); };
   const sound = () => setSave((s) => { snd.current!.on = !s.sound; snd.current!.wake(); return { ...s, sound: !s.sound }; });
 
   const done = save?.days[today];
@@ -70,7 +79,7 @@ export default function Unsaveable() {
   if (match && all && save) {
     return (
       <Shell>
-        <Match key={`${match.daily}${match.n}`} m={match} all={all} snd={snd.current} soundOn={save.sound} onSound={sound}
+        <Match key={match.board?.id ?? `${match.daily}${match.n}`} m={match} all={all} snd={snd.current} soundOn={save.sound} onSound={sound}
           onHalf={(ms) => { if (match.daily) setSave((s) => ({ ...s, half: { n: match.n, ms, keys: keysOf(match.game) } })); }}
           onEnd={() => {
             const t = totals(match.game.goals);
@@ -81,11 +90,13 @@ export default function Unsaveable() {
                 book[k] = [g.p.name, Math.max(i, had?.[1] ?? 0), (had?.[2] ?? 0) + 1];
               }
               const days = match.daily && !s.days[match.n] ? { ...s.days, [match.n]: { pts: t.pts, goals: t.scored, lines: t.lines, keys: keysOf(match.game) } } : s.days;
+              if (match.board) { const id = match.board.id, had = s.ladder[id] ?? [0, 0]; return { ...s, book, ladder: { ...s.ladder, [id]: [Math.max(had[0], starsFor(t.scored)), Math.max(had[1], t.pts)] } }; }
               return { ...s, book, days, half: match.daily ? null : s.half, practice: match.daily ? s.practice : Math.max(s.practice, match.n + 1) };
             });
           }}
           onHome={() => { setMatch(null); setDare(null); }}
-          panel={(answers) => <Result m={match} save={save} today={today} setSave={setSave} onAnswers={answers} onExtra={() => { const n = save.practice; setMatch(null); setTimeout(() => open(false, n, null)); }} snd={snd.current!} />}
+          panel={(answers) => match.board ? <BoardResult m={match} b={match.board} all={all} save={save} onAnswers={answers} play={(b) => then(() => openBoard(b))} list={() => setMatch(null)} />
+            : <Result m={match} save={save} today={today} setSave={setSave} onAnswers={answers} onPlayOn={all.boards.length ? () => { setMatch(null); setDare(null); setPage("boards"); } : undefined} snd={snd.current!} />}
           duel={match.dare ? (close) => <Duel m={match} dare={match.dare!} close={close} snd={snd.current!} /> : undefined}
         />
       </Shell>
@@ -94,9 +105,11 @@ export default function Unsaveable() {
   if (page === "how") return <Shell><How ready={!!all} go={() => { const g = wants; setWants(null); if (g) g(); else setPage("home"); }} first={!!wants} /></Shell>;
   if (page === "players" && save) return <Shell><Players save={save} back={() => setPage("home")} /></Shell>;
 
+  if (page === "boards" && save && all) return <Shell><Boards all={all} save={save} play={(b) => play(() => openBoard(b))} random={() => play(() => open(false, save.practice, null))} back={() => setPage("home")} /></Shell>;
+
   const k = keeperFor(dare?.n ?? today, dare?.daily ?? true), run = save ? streak(save, today) : 0, best = save ? bestScore(save) : 0, ready = !!all && !!save;
-  const extra = () => play(() => open(false, save!.practice, null)), daily = () => play(() => open(true, today, null));
-  const [say, go] = !ready ? ["Loading", undefined] : dare ? ["Take the dare", () => play(() => open(dare.daily, dare.n, dare))] : done ? ["Play an extra match", extra] : [save.half?.n === today ? "Carry on" : "Kick off", daily];
+  const on = () => setPage("boards"), daily = () => play(() => open(true, today, null));
+  const [say, go] = !ready ? ["Loading", undefined] : dare ? ["Take the dare", () => play(() => open(dare.daily, dare.n, dare))] : done ? ["Play on", on] : [save.half?.n === today ? "Carry on" : "Kick off", daily];
   return (
     <Shell>
       <div className="us-home">
@@ -118,7 +131,7 @@ export default function Unsaveable() {
           {failed ? <><p className="us-err">The players did not load. Check your signal.</p><button className="us-btn" onClick={load}><span>Try again</span></button></>
             : <button className="us-btn" disabled={!go} onClick={go}><span>{say}</span></button>}
           <nav className="us-nav">
-            {done && !dare ? <button onClick={daily}><ListIcon />Today&apos;s answers</button> : <button onClick={extra} disabled={!ready}><MoreIcon />Extra match</button>}
+            {done && !dare ? <button onClick={daily}><ListIcon />Today&apos;s answers</button> : <button onClick={on} disabled={!ready || !all?.boards.length}><MoreIcon />Play on</button>}
             <button onClick={() => setPage("players")} disabled={!save}><ShirtIcon />Your players</button>
             <button onClick={() => setPage("how")}><AskIcon />How to play</button>
           </nav>
@@ -160,7 +173,7 @@ function Next() {
 }
 
 /** What is under the goal once the whistle has gone. */
-function Result({ m, save, today, setSave, onAnswers, onExtra, snd }: { m: MatchSetup; save: Save; today: number; setSave: (f: (s: Save) => Save) => void; onAnswers: () => void; onExtra: () => void; snd: Sound }) {
+function Result({ m, save, today, setSave, onAnswers, onPlayOn, snd }: { m: MatchSetup; save: Save; today: number; setSave: (f: (s: Save) => Save) => void; onAnswers: () => void; onPlayOn?: () => void; snd: Sound }) {
   const t = totals(m.game.goals), r = rankFor(t.pts), run = streak(save, today), missed = 9 - t.scored;
   const [told, setTold] = useState("");
   const [naming, setNaming] = useState(false);
@@ -191,12 +204,52 @@ function Result({ m, save, today, setSave, onAnswers, onExtra, snd }: { m: Match
           <button className="us-btn"><span>Send</span></button>
         </form>
       ) : (
-        <div className="us-two">
-          <button className="us-btn" onClick={() => (save.me ? dare(save.me) : setNaming(true))}><span>Dare a mate</span></button>
+        <>{onPlayOn && <button className="us-btn" onClick={onPlayOn}><span>Play on</span></button>}<div className="us-two">
+          <button className={`us-btn${onPlayOn ? " dark" : ""}`} onClick={() => (save.me ? dare(save.me) : setNaming(true))}><span>Dare a mate</span></button>
           <button className="us-btn dark" onClick={share}><span>Share</span></button>
-        </div>
+        </div></>
       )}
-      <div className="us-two small"><button className="us-txt" onClick={onExtra}>Extra match</button>{told ? <span>{told}</span> : m.daily ? <Next /> : <button className="us-txt" onClick={onAnswers}>The answers</button>}</div>
+      <div className="us-two small"><button className="us-txt" onClick={onAnswers}>The answers</button>{told ? <span>{told}</span> : m.daily ? <Next /> : <span />}</div>
+    </div>
+  );
+}
+
+/** The end of a board: its stars, and straight on to the next one. */
+function BoardResult({ m, b, all, save, onAnswers, play, list }: { m: MatchSetup; b: Board; all: Everything; save: Save; onAnswers: () => void; play: (b: Board) => void; list: () => void }) {
+  const t = totals(m.game.goals), won = starsFor(t.scored), next = nextBoard(all.boards, save, b), up = topDivision(all.boards, save);
+  const said = up > (m.top ?? up) ? `${DIVISIONS[up].name} is open` : ["Not this time", "You win", "Big win", "All nine"][won];
+  return (
+    <div className="us-result">
+      <div className="us-score"><b>{t.pts}</b><div><strong>{said}</strong><small>{DIVISIONS[b.div].name}, board {b.at}</small></div></div>
+      <div className="us-stars">{STARS.map((n, i) => <span key={n} className={i < won ? "on" : ""}><Star on={i < won} size={34} /><small>{n === 9 ? "All 9" : `${n} goals`}</small></span>)}</div>
+      {won && next ? <button className="us-btn" onClick={() => play(next)}><span>Next board</span></button> : <button className="us-btn" onClick={() => play(b)}><span>{won ? "Play it again" : "Try again"}</span></button>}
+      <div className="us-two small three"><button className="us-txt" onClick={onAnswers}>The answers</button><button className="us-txt" onClick={list}>All boards</button>{won && next ? <button className="us-txt" onClick={() => play(b)}>Again</button> : next ? <button className="us-txt" onClick={() => play(next)}>Next board</button> : null}</div>
+    </div>
+  );
+}
+
+/** "Play on": nine divisions, one to a page. */
+function Boards({ all, save, play, random, back }: { all: Everything; save: Save; play: (b: Board) => void; random: () => void; back: () => void }) {
+  const top = topDivision(all.boards, save), next = nextBoard(all.boards, save), [at, setAt] = useState(next?.div ?? top);
+  const d = division(all.boards, save, at), open = openBoards(all.boards, save, at), shut = at > top, before = at ? division(all.boards, save, at - 1) : null, k = DIVISIONS[at].keeper;
+  const here = next?.div === at ? next : d.boards.find((b) => open.has(b.id) && !starsOf(save, b)) ?? null, after = DIVISIONS[at + 1];
+  const bar = shut ? { t: `Win stars in ${DIVISIONS[at - 1].name} to open this`, w: at - 1 > top ? 0 : before!.part } : after && at === top ? { t: `Win stars to open ${after.name}`, w: d.part } : { t: `${d.stars} of ${d.most} stars`, w: d.stars / d.most };
+  return (
+    <div className="us-page us-boards">
+      <header><button className="us-ic" onClick={back} aria-label="Back"><Arrow /></button><h2>Play on</h2><span />
+        <nav>{DIVISIONS.map((x, i) => <button key={x.name} className={`${i === at ? "on " : ""}${i > top ? "shut" : ""}`} onClick={() => setAt(i)} aria-label={x.name} />)}</nav>
+      </header>
+      <div className="us-div">
+        <button className="us-ic" onClick={() => setAt(at - 1)} disabled={!at} aria-label="Division before"><Arrow /></button>
+        <div><h3>{DIVISIONS[at].name}</h3><p>{k.name}<span>{[1, 2, 3, 4].map((n) => <Glove key={n} size={16} on={n <= k.knows} />)}</span></p></div>
+        <button className="us-ic flip" onClick={() => setAt(at + 1)} disabled={!after} aria-label="Next division"><Arrow /></button>
+      </div>
+      <div className="us-goal"><small>{bar.t}</small><i><em style={{ width: `${Math.round(bar.w * 100)}%` }} /></i></div>
+      <div className="us-map">{d.boards.map((b) => { const s = starsOf(save, b), can = open.has(b.id); return (
+        <button key={b.id} disabled={!can} className={`${can ? "" : "shut"}${b === here ? " now" : ""}${b.fixed ? " old" : ""}${s ? " won" : ""}`} onClick={() => play(b)} aria-label={`Board ${b.at}${b.fixed ? ", a classic" : ""}${can ? `, ${s} stars` : ", locked"}`}>
+          {can ? <><b>{b.at}</b><span>{[1, 2, 3].map((n) => <Star key={n} on={n <= s} size={15} />)}</span></> : <Lock />}{b.fixed && <small>Classic</small>}
+        </button>); })}</div>
+      <footer><button className="us-btn" disabled={!here} onClick={here ? () => play(here) : undefined}><span>{here ? `Play board ${here.at}` : shut ? "Not open yet" : "All won"}</span></button><button className="us-txt" onClick={random}>Random board</button></footer>
     </div>
   );
 }

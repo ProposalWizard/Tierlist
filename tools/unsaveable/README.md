@@ -8,6 +8,11 @@ Three steps. Each writes files the next one reads.
 | 2 | `python3 -I tools/unsaveable/build.py RAW` | 7 s | Writes `public/unsaveable/players.txt` (the 16,500 best known), `deep.txt` (34,000 more) and `lib/unsaveable/conditions.json` (the labels) |
 | 3 | `npx tsx tools/unsaveable/schedule.mts 400 500` | 40 s | Picks the grids: 400 daily, 500 extra, all different → `public/unsaveable/grids.txt` |
 
+| 4 | `python3 -u -I tools/unsaveable/fetch_more.py RAW` | about 45 min | Before step 2: Wikipedia's page for every final and award list behind the newer questions. Can be stopped and started again |
+| 5 | `npx tsx tools/unsaveable/ladder.mts` | 15 s | After step 2: the 180 boards of "Play on" → `public/unsaveable/ladder.txt`. Never touches the daily grids |
+
+Order for a full rebuild: 1, 4, 2, 3, 5. **Leave out 3 unless you mean to change the daily grids.**
+
 Then `npx tsx tests/unsaveable.mts` checks the facts, that every grid can be filled, the rules, the search and the links.
 
 **Raw data of the first build:** downloaded 25 December 2026. Page views from 11 Feb, 13 May, 19 Aug and 4 Nov 2026.
@@ -18,6 +23,12 @@ Then `npx tsx tests/unsaveable.mts` checks the facts, that every grid can be fil
 - **A name that is far too rare or too common**: `fame_fixes.json`.
 - **A new club or country**: `titles.py` (its Wikipedia page) and `teams.py` (its code, name and colours).
 - **Daily grids past day 400**: run step 3 with a bigger first number. **Never re-pick days that have been played**: people compare scores on them.
+
+## Our own tic-tac-toe boards
+
+`ttt/boards.json` holds all 17 boards from the site (153 squares) with the team's own answers. `classics.py` matches every answer to our players and writes `public/unsaveable/classics.json`. The team's list always counts. Where we hold the facts for both halves of a square, everybody else who fits counts too, so a right answer is never called wrong. `WRONG` in that file lists the few answers left out because they are not true; `SPELT` fixes misspelt names. Rules that move with time were fixed to a year ("this season" = 2025/26, "last 7 seasons" = since 2020).
+
+`more.py` holds the 19 questions made from those boards (finals, scorers in finals, awards, 100 Premier League goals and so on). Each comes from a full list; the build stops if a final's page does not give 22 starters. They sit after the first 256 questions, so old boards keep their numbers.
 
 ## How "played for" is decided
 
