@@ -138,7 +138,7 @@ export const toonFileIsJudged = (head: ToonHead) => toonFileFor(head) !== TOON_F
  * and the Fringe it landed ~8 cm low, so the top of the shorts was painted in
  * shirt colour. Measured by eye on stripes of rest height (9 Oct 2026).
  */
-export const TOON_HEM_FIX: Partial<Record<ToonHead, number>> = { h2: 0.925, h5: 0.915 };
+export const TOON_HEM_FIX: Partial<Record<ToonHead, number>> = { h2: 0.925, h5: 0.915, h13: 0.925, h14: 0.925, h17: 0.925, h21: 0.925, h25: 0.925 };
 
 /** A small face picture of each head (Settings → Your look). */
 export const toonHeadPicture = (h: ToonHead) => `/star/people3d/toon-${h}.webp`;
