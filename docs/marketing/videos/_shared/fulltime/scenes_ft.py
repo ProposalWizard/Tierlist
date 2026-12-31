@@ -2,6 +2,13 @@
 import os, sys, functools
 from PIL import ImageOps
 _S = open(os.path.dirname(os.path.abspath(__file__)) + "/../../v86-poch-turnaround/long/scenes86.py").read(); exec(compile(_S, "scenes86.py", "exec"))
+_eg = KT.engraving
+def _engraving(*a, **k):
+    """The sketch behind the chapter cards: our own 3D ground (games/card.jpg, in git). The old photo was lost with the machine, 31 Dec."""
+    o = Image.open; me = os.path.dirname(os.path.abspath(__file__)) + "/games/card.jpg"; Image.open = lambda p, *q, **r: o(me if str(p).endswith("bay_cbs.jpg") else p, *q, **r)
+    try: return _eg(*a, **k)
+    finally: Image.open = o
+KT.engraving = _engraving
 GAME = os.environ["FT"]; PH = "/dev/shm/ft/"; _PJ = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/photos.json")); CRED = {k: v["credit"] for k, v in _PJ.items()}
 @functools.lru_cache(4)
 def _ph(n):
