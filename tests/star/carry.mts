@@ -36,6 +36,11 @@ assert(lost > 3, "you can lose it");
 // HE HAS A WEIGHT, and the ball is only his when a boot meets it. On his own on the grass:
 const alone = (technique: number, pace: number) => newCarry({ you: { x: 34, y: 70 }, ball: { x: 34, y: 69 }, v: { x: 0, y: -5 }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique, pace, opp: 65 }, rng: mulberry32(5) });
 const go = (c: ReturnType<typeof alone>, s: { x: number; y: number }, t: number, f?: () => void) => { c.stick = s; for (let k = 0; k < t * 60; k++) { stepCarry(c, 1 / 60); f?.(); } };
+// the pass that reaches him to one side, or behind, with him moving the other way: he has it in half a second, and it stays his
+for (const [bx, by, vx, vy] of [[1.5, -0.4, -2.4, 0], [-1.4, 0.3, 2, -3], [0.2, 1.2, 0, -5], [0.6, -1.6, 0, -1], [-1.6, -0.5, 3, -4]]) for (const s of [{ x: 0, y: -1 }, { x: 0.8, y: -0.6 }]) {
+  const c = newCarry({ you: { x: 34, y: 50 }, ball: { x: 34 + bx, y: 50 + by }, v: { x: vx, y: vy }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique: 65, pace: 65, opp: 65 }, rng: mulberry32(3) });
+  go(c, s, 0.55); assert(c.touches > 0, `met in half a second: ${bx},${by}`); go(c, s, 1.5, () => assert(Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < 2.2, "and kept"));
+}
 /** Running flat out, then round by `deg`: how wide he goes (m), how slow he gets, and how much his shoulders have turned a tenth of a second in. */
 const bend = (technique: number, deg: number) => {
   const c = alone(technique, 65); go(c, { x: 0, y: -1 }, 1.2);

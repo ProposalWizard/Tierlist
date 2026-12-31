@@ -218,9 +218,16 @@ function stepYou(c: Carry, dt: number): void {
     const st = c.stick && len(c.stick) > 0.15 ? c.stick : null, off = c.t < C.offS;
     let want = st ? unit(st) : c.head;
     // the ball has got away from him: he has to go and get it before he goes anywhere else
-    const far = Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y), soon = clamp(far / 7, 0.1, 0.6), bx = c.ball.x + c.roll.x * soon - c.p.x, by = c.ball.y + c.roll.y * soon - c.p.y;
-    const wide = c.since > 0.3 ? far * (1 - (bx * want.x + by * want.y) / (Math.hypot(bx, by) || 1)) : 0, get = clamp(Math.max((far - 1.7) / 0.8, (wide - 0.5) / 0.6, c.touches ? 0 : 0.75), 0, 1);
-    if (get > 0 && !c.aiming) want = unit({ x: want.x * (1 - get) + (bx / (Math.hypot(bx, by) || 1)) * get, y: want.y * (1 - get) + (by / (Math.hypot(bx, by) || 1)) * get + 1e-4 });
+    const far = Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y), soon = clamp(far / 9, 0.05, 0.3), bx = c.ball.x + c.roll.x * soon - c.p.x, by = c.ball.y + c.roll.y * soon - c.p.y;
+    // not his yet, too far ahead, or left behind him: he goes to it, slowing as he gets there, before he goes anywhere else
+    const behind = (bx * c.v.x + by * c.v.y) / (speed || 1) < -0.1, get = !c.aiming && far > 0.55 && (!c.touches || far > C.reach + 0.05 || (behind && c.since > 0.15));
+    if (get) {
+      const l = Math.hypot(bx, by) || 1, near = Math.min(0.5, l * 0.5), k = 5, top = c.burstT > 0 ? c.burst : c.run, w = { x: c.roll.x + ((bx * (l - near)) / l) * k + want.x * 0.8, y: c.roll.y + ((by * (l - near)) / l) * k + want.y * 0.8 }, sp = len(w), m = Math.min(1, top / (sp || 1));
+      toward(c.v, { x: w.x * m, y: w.y * m }, mix([20, 28], tech) * dt);
+      const h = unit({ x: bx / l + want.x * 0.4, y: by / l + want.y * 0.4 + 1e-4 }); c.head = unit(turned(c.head, ((angle(c.head, h) * Math.PI) / 180) * (1 - Math.exp(-dt * 12)))); c.ask = 0; c.turning = 0; c.askT = 0; want = h;
+      c.p.x += c.v.x * dt; c.p.y += c.v.y * dt; c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
+      stepBall(c, dt); return;
+    }
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
     c.ask = a; c.turnT = Math.max(0, c.turnT - dt);
     c.askT = st && !c.aiming && c.burstT <= 0 && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
@@ -244,7 +251,11 @@ function stepYou(c: Carry, dt: number): void {
   c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
   c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
 
-  // ── the ball ──
+  stepBall(c, dt);
+}
+
+function stepBall(c: Carry, dt: number): void {
+  const C = CARRY, tech = c.tech / 100, M = c.move;
   const foot = c.p.x < CX - 4 ? -1 : c.p.x > CX + 4 ? 1 : Math.sign(c.foot) || 1;
   c.foot += (foot - c.foot) * (1 - Math.exp(-dt / 0.2)); c.since += dt;
   const b0 = { x: c.ball.x, y: c.ball.y };
@@ -256,7 +267,7 @@ function stepYou(c: Carry, dt: number): void {
   } else {
     const sp = len(c.v), u = clamp(sp / 7.5, 0, 1), every = mix(C.step, u), dx = c.ball.x - c.p.x, dy = c.ball.y - c.p.y, d = Math.hypot(dx, dy);
     // a boot reaches it: in his stride, or sooner when he wants to be somewhere else
-    const sooner = Math.abs(c.ask) > 0.35 ? 0.1 : every, first = c.knock === 1;
+    const left = Math.max(0, every - c.since), gone = Math.hypot(dx + (c.roll.x - c.v.x) * left, dy + (c.roll.y - c.v.y) * left) > 1.15, sooner = Math.abs(c.ask) > 0.35 || gone ? 0.1 : every, first = c.knock === 1;
     if (d < C.reach && (first || c.since >= sooner)) {
       const T = every * (first ? 2 : 1), w = clamp(c.turning, -C.spin, C.spin), most = Math.min(Math.abs(c.ask), (mix(C.grip, tech) / Math.max(sp, 1.6)) * T), th = Math.sign(c.ask) * Math.min(1.4, most), mid = turned(c.v, th * 0.5), end = turned(sp > 0.6 ? unit(c.v) : c.head, th);
       const miss = mix(C.heavy, tech) * (C.always + Math.min(2, Math.abs(c.ask) + Math.abs(w) * 0.12 + c.out)) * (sp / 6), e = c.rng(), s = c.rng() - 0.5;
