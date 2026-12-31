@@ -390,7 +390,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       const P = plays.get(b), S = P?.own ? SHOW[P.id] : null; if (!P || !S) return null;
       const begun = (skillMove(P.id)?.from ?? 0) * SKILL_PLAY.ownFrom, u = (P.t - begun) / Math.max(0.1, P.leave.t - begun) + (P.out > 0 ? P.out / 0.9 : 0);
       const i = S.findIndex((k) => k[0] >= u); if (i < 0) return null; if (!i) return [0, 0, 0];
-      const p = S[i - 1], q = S[i], w = smooth((u - p[0]) / (q[0] - p[0])), at = (n: number) => p[n] + (q[n] - p[n]) * w, side = P.dir > 0 ? -1 : 1, size = P.turn ? 0.6 : 1;
+      const p = S[i - 1], q = S[i], w = smooth((u - p[0]) / (q[0] - p[0])), at = (n: number) => p[n] + (q[n] - p[n]) * w, side = P.dir > 0 ? -1 : 1, size = P.turn ? 0.7 : 1.3;
       return [at(1) * size, at(2) * side * size, at(3) * side * size];
     },
     /** For the test and the filming: what is on. */

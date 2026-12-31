@@ -43,7 +43,7 @@ export const CARRY = {
   /** In a move he slows to this first (m/s): slow into him, away fast. */
   into: 4.4, again: 0.3,
   /** A trick, not a plain turn: he slows into it, goes out of it faster by this (m/s), and it takes this much longer than its clip does in a drill, so it is seen. */
-  trick: 3.2, away: 2.6, long: [1.7, 1.3] as const,
+  trick: 3.2, away: 2.6, long: [1.5, 1.25] as const,
   /** While you aim the clock runs at this. */
   aimRate: 0.3,
   /** The ball runs this far to one side of him (m), the side away from the goal's middle, so he never hides it. */
