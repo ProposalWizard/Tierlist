@@ -1,0 +1,990 @@
+{
+ "title": "WEST HAM 2023",
+ "out": "b-now-wh23",
+ "old": "navy and blue West Ham kit",
+ "card": "West Ham 2023: where are they now? (Conference League winners)",
+ "players": [
+  {
+   "k": "emerson",
+   "i": 0,
+   "b": "om",
+   "real": true,
+   "who": "the man in front on the far left with short curly black hair and a beard, number 3 on his shorts",
+   "kit": "../k/om_01.jpg",
+   "shirt": "white Olympique de Marseille football shirt",
+   "shorts": "white football shorts",
+   "socks": [
+    238,
+    238,
+    238
+   ],
+   "sockpoly": [
+    [
+     [
+      143,
+      582
+     ],
+     [
+      190,
+      588
+     ],
+     [
+      192,
+      640
+     ],
+     [
+      192,
+      725
+     ],
+     [
+      178,
+      733
+     ],
+     [
+      165,
+      732
+     ],
+     [
+      150,
+      687
+     ],
+     [
+      142,
+      647
+     ],
+     [
+      143,
+      613
+     ]
+    ],
+    [
+     [
+      296,
+      594
+     ],
+     [
+      320,
+      592
+     ],
+     [
+      341,
+      587
+     ],
+     [
+      341,
+      647
+     ],
+     [
+      330,
+      687
+     ],
+     [
+      313,
+      728
+     ],
+     [
+      288,
+      728
+     ],
+     [
+      288,
+      693
+     ],
+     [
+      290,
+      650
+     ],
+     [
+      296,
+      623
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02,
+   "heal": [
+    [
+     [
+      158.5,
+      540
+     ],
+     [
+      175,
+      540
+     ],
+     [
+      175,
+      551.8
+     ],
+     [
+      158.5,
+      551.8
+     ]
+    ]
+   ]
+  },
+  {
+   "k": "mavropanos",
+   "i": 1,
+   "b": "whu"
+  },
+  {
+   "k": "soucek",
+   "i": 2,
+   "b": "whu"
+  },
+  {
+   "k": "prowse",
+   "i": 3,
+   "b": "sou",
+   "real": true,
+   "who": "the blond man in front, second from the left, with both hands on his knees",
+   "kit": "../k/sou_01.jpg",
+   "shirt": "red and white striped Southampton football shirt",
+   "shorts": "black football shorts",
+   "socks": [
+    35,
+    35,
+    35
+   ],
+   "sockpoly": [
+    [
+     [
+      345,
+      603
+     ],
+     [
+      363,
+      611
+     ],
+     [
+      387,
+      606
+     ],
+     [
+      387,
+      647
+     ],
+     [
+      387,
+      680
+     ],
+     [
+      385,
+      731
+     ],
+     [
+      357,
+      733
+     ],
+     [
+      350,
+      697
+     ],
+     [
+      342,
+      667
+     ],
+     [
+      341,
+      627
+     ]
+    ],
+    [
+     [
+      483,
+      602
+     ],
+     [
+      505,
+      606
+     ],
+     [
+      527,
+      600
+     ],
+     [
+      529,
+      627
+     ],
+     [
+      527,
+      667
+     ],
+     [
+      517,
+      700
+     ],
+     [
+      511,
+      728
+     ],
+     [
+      484,
+      727
+     ],
+     [
+      486,
+      697
+     ],
+     [
+      482,
+      667
+     ],
+     [
+      482,
+      630
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02
+  },
+  {
+   "k": "ings",
+   "i": 4,
+   "b": "wyc",
+   "real": true,
+   "who": "the man standing at the back in the middle with short brown hair and a tattooed arm",
+   "kit": "../k/wyc_09.jpg",
+   "shirt": "light blue and dark navy blue halved Wycombe Wanderers football shirt with a jagged lightning pattern on the navy half, white origin lettering across the chest and dark navy sleeves,",
+   "shorts": "very dark navy blue football shorts",
+   "socks": [
+    52,
+    24,
+    16
+   ],
+   "sockpoly": [
+    [
+     [
+      595,
+      563
+     ],
+     [
+      610,
+      567
+     ],
+     [
+      622,
+      562
+     ],
+     [
+      621,
+      587
+     ],
+     [
+      619,
+      620
+     ],
+     [
+      618,
+      667
+     ],
+     [
+      619,
+      710
+     ],
+     [
+      608,
+      715
+     ],
+     [
+      595,
+      713
+     ],
+     [
+      587,
+      687
+     ],
+     [
+      588,
+      647
+     ],
+     [
+      584,
+      620
+     ],
+     [
+      585,
+      597
+     ]
+    ],
+    [
+     [
+      650,
+      570
+     ],
+     [
+      677,
+      570
+     ],
+     [
+      692,
+      575
+     ],
+     [
+      693,
+      597
+     ],
+     [
+      693,
+      623
+     ],
+     [
+      683,
+      663
+     ],
+     [
+      678,
+      698
+     ],
+     [
+      653,
+      697
+     ],
+     [
+      653,
+      673
+     ],
+     [
+      648,
+      623
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02
+  },
+  {
+   "k": "fornals",
+   "i": 5,
+   "b": "bet",
+   "real": true,
+   "who": "the man in front in the middle with short dark hair and a goatee",
+   "kit": "../k/bet_00.jpg",
+   "shirt": "green and white striped Real Betis football shirt",
+   "shorts": "white football shorts",
+   "socks": [
+    235,
+    235,
+    235
+   ],
+   "sockpoly": [
+    [
+     [
+      543,
+      620
+     ],
+     [
+      563,
+      631
+     ],
+     [
+      583,
+      621
+     ],
+     [
+      587,
+      650
+     ],
+     [
+      583,
+      687
+     ],
+     [
+      583,
+      727
+     ],
+     [
+      560,
+      727
+     ],
+     [
+      550,
+      697
+     ],
+     [
+      539,
+      650
+     ]
+    ],
+    [
+     [
+      705,
+      613
+     ],
+     [
+      727,
+      627
+     ],
+     [
+      743,
+      624
+     ],
+     [
+      740,
+      653
+     ],
+     [
+      727,
+      690
+     ],
+     [
+      707,
+      729
+     ],
+     [
+      682,
+      723
+     ],
+     [
+      688,
+      693
+     ],
+     [
+      692,
+      660
+     ],
+     [
+      697,
+      630
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02
+  },
+  {
+   "k": "kehrer",
+   "i": 6,
+   "b": "aja",
+   "real": true,
+   "who": "the man standing at the back, third from the right, with very short black hair",
+   "kit": "../k/ajah_06.jpg",
+   "shirt": "white Ajax football shirt with a very wide red vertical band down the middle, white sleeves and white ziggo lettering,",
+   "shorts": "white football shorts",
+   "socks": [
+    238,
+    238,
+    238
+   ],
+   "sockpoly": [
+    [
+     [
+      760,
+      553
+     ],
+     [
+      780,
+      560
+     ],
+     [
+      798,
+      555
+     ],
+     [
+      797,
+      590
+     ],
+     [
+      790,
+      613
+     ],
+     [
+      782,
+      640
+     ],
+     [
+      782,
+      673
+     ],
+     [
+      765,
+      674
+     ],
+     [
+      760,
+      630
+     ],
+     [
+      755,
+      607
+     ],
+     [
+      757,
+      577
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02
+  },
+  {
+   "k": "benrahma",
+   "i": 7,
+   "b": "neo",
+   "real": true,
+   "who": "the smiling bearded man in front who holds the dark red pennant",
+   "kit": "../k/neox_00.jpg",
+   "shirt": "royal blue Neom football shirt with a fine light blue dotted pattern, plain royal blue sleeves with three white shoulder stripes and white OXAGON lettering across the chest, and long royal blue undershirt sleeves,",
+   "shorts": "royal blue football shorts",
+   "socks": [
+    150,
+    60,
+    20
+   ],
+   "sockpoly": [
+    [
+     [
+      800,
+      558
+     ],
+     [
+      820,
+      553
+     ],
+     [
+      823,
+      607
+     ],
+     [
+      827,
+      640
+     ],
+     [
+      818,
+      677
+     ],
+     [
+      812,
+      702
+     ],
+     [
+      782,
+      703
+     ],
+     [
+      782,
+      640
+     ],
+     [
+      790,
+      610
+     ],
+     [
+      798,
+      587
+     ]
+    ],
+    [
+     [
+      953,
+      577
+     ],
+     [
+      970,
+      572
+     ],
+     [
+      997,
+      593
+     ],
+     [
+      1007,
+      623
+     ],
+     [
+      1011,
+      647
+     ],
+     [
+      1007,
+      680
+     ],
+     [
+      1005,
+      700
+     ],
+     [
+      975,
+      701
+     ],
+     [
+      973,
+      680
+     ],
+     [
+      970,
+      660
+     ],
+     [
+      960,
+      627
+     ],
+     [
+      957,
+      600
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02,
+   "keepp": [
+    [
+     [
+      820,
+      560
+     ],
+     [
+      832,
+      560
+     ],
+     [
+      834,
+      640
+     ],
+     [
+      828,
+      650
+     ],
+     [
+      826.5,
+      622
+     ],
+     [
+      824,
+      600
+     ]
+    ]
+   ]
+  },
+  {
+   "k": "ogbonna",
+   "i": 8,
+   "b": "fa",
+   "real": true,
+   "who": "the tall man with a shaved head standing at the back with a bright yellow captain armband",
+   "kit": null,
+   "shirt": "plain black T-shirt with no logo",
+   "shorts": "black football shorts",
+   "socks": [
+    30,
+    30,
+    30
+   ],
+   "sockpoly": [
+    [
+     [
+      948,
+      577
+     ],
+     [
+      953,
+      603
+     ],
+     [
+      960,
+      627
+     ],
+     [
+      970,
+      660
+     ],
+     [
+      973,
+      680
+     ],
+     [
+      951,
+      679
+     ],
+     [
+      951,
+      627
+     ]
+    ],
+    [
+     [
+      992,
+      523
+     ],
+     [
+      1015,
+      523
+     ],
+     [
+      1002,
+      558
+     ],
+     [
+      998,
+      585
+     ],
+     [
+      995,
+      560
+     ]
+    ],
+    [
+     [
+      1117,
+      580
+     ],
+     [
+      1123,
+      593
+     ],
+     [
+      1123,
+      630
+     ],
+     [
+      1120,
+      678
+     ],
+     [
+      1102,
+      678
+     ],
+     [
+      1105,
+      647
+     ],
+     [
+      1108,
+      613
+     ],
+     [
+      1113,
+      587
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02
+  },
+  {
+   "k": "kudus",
+   "i": 9,
+   "b": "tot",
+   "real": true,
+   "who": "the man in front on the far right with short curly black hair and a bandaged wrist",
+   "kit": "../k/toth_06.jpg",
+   "shirt": "white Tottenham Hotspur football shirt",
+   "shorts": "navy blue football shorts",
+   "socks": [
+    238,
+    238,
+    238
+   ],
+   "sockpoly": [
+    [
+     [
+      1068,
+      593
+     ],
+     [
+      1087,
+      595
+     ],
+     [
+      1112,
+      587
+     ],
+     [
+      1108,
+      613
+     ],
+     [
+      1103,
+      653
+     ],
+     [
+      1100,
+      673
+     ],
+     [
+      1097,
+      700
+     ],
+     [
+      1070,
+      701
+     ],
+     [
+      1068,
+      673
+     ],
+     [
+      1065,
+      653
+     ],
+     [
+      1063,
+      620
+     ]
+    ],
+    [
+     [
+      1217,
+      583
+     ],
+     [
+      1237,
+      590
+     ],
+     [
+      1255,
+      583
+     ],
+     [
+      1260,
+      620
+     ],
+     [
+      1260,
+      650
+     ],
+     [
+      1255,
+      680
+     ],
+     [
+      1252,
+      708
+     ],
+     [
+      1226,
+      709
+     ],
+     [
+      1223,
+      673
+     ],
+     [
+      1220,
+      640
+     ],
+     [
+      1217,
+      613
+     ]
+    ]
+   ],
+   "sockflat": 1,
+   "sockhue": [
+    100,
+    125
+   ],
+   "sockshade": 0.02
+  },
+  {
+   "k": "areola",
+   "i": 10,
+   "b": "whu"
+  }
+ ],
+ "thumb": {
+  "half": "kudus",
+  "men": [
+   "ings",
+   "kehrer",
+   "ogbonna",
+   "fornals",
+   "benrahma",
+   "kudus"
+  ],
+  "add": [
+   [
+    [
+     796,
+     506
+    ],
+    [
+     850,
+     500
+    ],
+    [
+     944,
+     492
+    ],
+    [
+     952,
+     496
+    ],
+    [
+     944,
+     504
+    ],
+    [
+     943,
+     560
+    ],
+    [
+     942,
+     640
+    ],
+    [
+     946,
+     650
+    ],
+    [
+     920,
+     672
+    ],
+    [
+     884,
+     692
+    ],
+    [
+     848,
+     670
+    ],
+    [
+     828,
+     652
+    ],
+    [
+     822,
+     600
+    ],
+    [
+     819,
+     545
+    ],
+    [
+     812,
+     512
+    ]
+   ]
+  ]
+ }
+}
