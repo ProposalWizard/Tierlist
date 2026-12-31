@@ -8,7 +8,7 @@ men=[]
 for k,name,short,b,fl,col,(g,a,n),tro,did in MEN:
     im=Image.open(C+('mia/m.png' if k=='lionelmessi' else f'cut/{k}.webp')).convert('RGBA');im.crop(im.getbbox()).save(C+f'full/{k}.png');f=M[k]
     men.append(dict(n=k,name=name,short=short,cut=p(C+f'full/{k}.png'),img=p(C+f'cut26/{k}.png'),f=f,cf=f,badge=p(H+f'/../badges/{b}.png'),flag=p(H+f'/../flags/{fl}.png'),col=col,goals=g,assists=a,games=n,trophies=[dict(img=p(TR.get(t,H+f'/../trophies/{t}.png')),name=x) for t,x in tro],did=did))
-D=dict(font=p(R+'.recordings/fonts/Poppins-ExtraBold.ttf'),brand=p(H+'/../ucl/brand.png'),men=men,t0=2.0,per=3.3,speed=4/3);D['dur']=D['t0']+D['per']*len(men)+2.0      # Mikey, 31 Dec 2026: 25% quicker a man (was 4.4 s), and the end cuts within 2 s of the nine showing
+D=dict(font=p(R+'.recordings/fonts/Poppins-ExtraBold.ttf'),brand=p(H+'/../ucl/brand.png'),men=men,pos={'st':'Striker'}[PK],slot={'st':9}[PK],t0=2.9,per=3.3,speed=4/3);D['dur']=D['t0']+D['per']*len(men)+2.0      # Mikey, 31 Dec 2026: 25% quicker a man (was 4.4 s), and the end cuts within 2 s of the nine showing
 dp=H+f'/out/nominees_{PK}.json';json.dump(D,open(dp,'w'));env=dict(os.environ,HTML='nominee.html');V=H+f'/out/nom_{PK}_v.mp4'
 if A:env['STILLS']=A[1];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
 # three parts side by side, then joined
@@ -26,7 +26,8 @@ def bell(f,a=.4,l=.7):
 def whoosh(l=.32,a=.5):
     n=int(SR*l);x=np.random.RandomState(1).randn(n);k=np.hanning(n)**1.5;return a*np.convolve(x,np.ones(60)/60,'same')*k*3
 tb=np.arange(int(SR*.5))/SR;thump=.7*np.sin(2*np.pi*(55*tb+6.7*(1-np.exp(-tb*18))))*np.exp(-tb*9)
-for i in range(9):add(.22+i*.06,tick(480+i*45,.07,.3))
+for i in range(11):add(.02+i*.065,tick(480+i*45,.07,.3))          # positions pop in, the slot lights up, fall into it
+add(.95,bell(988,.4));u=np.arange(int(SR*.65))/SR;add(D['t0']-.7,.3*np.sin(2*np.pi*(170*u+520*u**2.6))*(.1+.9*(u/.65)**1.6))
 add(.02,thump)
 for i,m in enumerate(men):
     s=D['t0']+i*D['per'];add(s-.26,whoosh(.55,.7));add(s+.05,thump)

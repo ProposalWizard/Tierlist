@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 R='/home/user/Tierlist/';C=R+'.recordings/toty26/';M=json.load(open(C+'cut26/meta.json'));W,H=1080,1920;F=lambda s:ImageFont.truetype(R+'.recordings/fonts/Poppins-ExtraBold.ttf',s)
 # word, men: key, centre x, top y, face size (back row first)
 T={'st':('STRIKER',[('ousmanedembele',250,640,150),('lionelmessi',830,668,172),('kylianmbappe',215,900,185),('erlinghaaland',865,900,185),('harrykane',540,800,215)]),
-   'st-nominees':(('9 STRIKERS','WHO HAD THE','BEST 2026?'),[('raphinha',250,640,150),('lionelmessi',830,668,172),('erlinghaaland',215,900,185),('kylianmbappe',865,900,185),('harrykane',540,800,215)])}
+   'st-nominees':(('TEAM OF THE YEAR','YOUR 2026','STRIKER?'),[('raphinha',250,640,150),('lionelmessi',830,668,172),('erlinghaaland',215,900,185),('kylianmbappe',865,900,185),('harrykane',540,800,215)])}
 word,men=T[sys.argv[1]]
 if isinstance(word,str):word=('TEAM OF THE YEAR','PICK YOUR',word)
 y,x=np.mgrid[0:H,0:W].astype(float);u=y/H;st=(((x+y*.62)//120)%2==0)[...,None];im=Image.fromarray(np.clip(np.stack([6+0*u,34*(1-u)+10,130*(1-u)+38],-1)+st*np.stack([4*(1-u),16*(1-u),46*(1-u)],-1),0,255).astype('uint8')).convert('RGBA')

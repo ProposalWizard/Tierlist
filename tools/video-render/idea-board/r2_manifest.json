@@ -5208,15 +5208,15 @@
   "ok": true
  },
  "board/b-toty-st-nominees.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-toty-st-nominees-930893.mp4",
-  "bytes": 10452252,
-  "sha256": "51a1d2ec606a82e7",
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-toty-st-nominees-4d7c80.mp4",
+  "bytes": 10673030,
+  "sha256": "1649be6c5ef945e5",
   "ok": true
  },
  "thumbnails/board/b-toty-st-nominees.jpg": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-toty-st-nominees-adc680.jpg",
-  "bytes": 458104,
-  "sha256": "8c6ca662a3c8414f",
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-toty-st-nominees-54c989.jpg",
+  "bytes": 463290,
+  "sha256": "fd73825db87010ad",
   "ok": true
  }
 }
