@@ -30,8 +30,9 @@ export const CARRY_CAM = {
   wide: 6, wideS: 0.5,
   /** A skill move (skillZoom.ts): this much closer (his height) and this much lower (of the angle down at him), at the most. */
   zoom: 0.24, dip: 0.14,
-  /** A man chasing you is between the camera and you: seen through from `from` m nearer than you, down to `least` at `to` m. */
-  front: { from: 3, to: 7, least: 0.18 },
+  /** A man is seen through only while his body covers you, the ball or the man you are taking on: he starts to go this near to covering him (of a body's width),
+   * is down to `least` when he does, and only if he is this much nearer the camera (m; a man in a tackle with you stays solid). */
+  front: { near: 0.5, from: 1.2, to: 2.6, least: 0.3 },
   /** The goal line's place in the picture (share of the height down): held where the build-up left it as the ball becomes yours, then slid to `at`
    * (a strip of crowd over it) in about `s` s; you stand lower or higher for it, between `fr`. The camera itself comes down over `downS`, under a picture that holds still. */
   line: { at: 0.21, s: 1.2, fr: [0.47, 0.78] }, downS: 2,
@@ -163,5 +164,14 @@ export function keepIn<T extends BcCamera>(c: T, W: number, H: number, pts: read
   return out;
 }
 
-/** How much of a man is drawn while you run with it: all of him, unless he is nearer the camera than you by `from` m; at `to` m he is a ghost. */
-export const betweenUs = (his: number, yours: number): number => { const F = CARRY_CAM.front, u = Math.max(0, Math.min(1, (yours - his - F.from) / (F.to - F.from))); return 1 - (1 - F.least) * u * u * (3 - 2 * u); };
+/** A body on the glass: its middle, half its width, its top and bottom (all in shares of the height), and how far off it is (m). */
+export interface OnScreen { x: number; half: number; top: number; bottom: number; depth: number }
+/** How much of a man is drawn while you run with it: all of him, unless he covers one of `who` (you, the ball, the man you are taking on). */
+export function coversUs(him: OnScreen, who: readonly OnScreen[]): number {
+  const F = CARRY_CAM.front, sm = (u: number) => smooth(clamp(u, 0, 1)); let hide = 0;
+  for (const p of who) {
+    const across = Math.abs(him.x - p.x) - him.half - p.half, down = Math.max(him.top - p.bottom, p.top - him.bottom), gap = Math.max(across, down) / (2 * him.half || 1);
+    hide = Math.max(hide, sm(1 - gap / F.near) * sm((p.depth - him.depth - F.from) / (F.to - F.from)));
+  }
+  return 1 - (1 - F.least) * hide;
+}

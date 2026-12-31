@@ -10,6 +10,7 @@ import type { EngineFrame } from "../../lib/star/engineFrame";
 import type { LeadIn } from "../../lib/star/leadIn";
 import { FIELD } from "../../lib/star/carryBrain";
 import { POST_L, POST_R } from "../../lib/star/pitch";
+import { coversUs } from "../../lib/star/style3d/playCam";
 import { mulberry32 } from "../../lib/star/season";
 
 const bad: string[] = [], ok = (c: boolean, s: string) => { if (!c) bad.push(s); };
@@ -89,6 +90,12 @@ console.log(`  it looks ${mean(fast).toFixed(2)} x as fast as the match's (most 
   const was = JSON.stringify(FIELD), me = { x: 20, y: 40 }, k = 1.35; let sides = [0, 68], inside = "";
   const run = (breaks: boolean) => { try { onBig(k, [me], () => { inside = JSON.stringify(FIELD); if (breaks) throw new Error("broken step"); }, (a, b) => { sides = [a, b]; }); } catch { /* wanted */ } };
   for (const breaks of [false, true]) { run(breaks); ok(JSON.parse(inside).right > 79 && JSON.parse(inside).box > 18, "the brains do not have the big pitch's lines"); ok(JSON.stringify(FIELD) === was && sides[0] === 0 && sides[1] === 68 && gap(me, { x: 20, y: 40 }) < 1e-4, `the pitch is left big after a step${breaks ? " that broke" : ""}`); }
+}
+{ // only a man whose body covers you (or the ball, or the man you are taking on) is seen through
+  const at = (x: number, bottom: number, tall: number, depth: number) => ({ x, half: tall * 0.22, top: bottom - tall, bottom, depth }), you = [at(0, 0.47, 0.075, 33)];
+  ok(coversUs(at(0.15, 0.85, 0.12, 20), you) === 1 && coversUs(at(0, 0.7, 0.11, 24), you) === 1, "a man who covers nobody is seen through");
+  ok(coversUs(at(0.01, 0.5, 0.09, 28), you) < 0.4, "a man in front of you hides you");
+  ok(coversUs(at(0.01, 0.48, 0.076, 32.4), you) === 1, "a man in a tackle with you is seen through");
 }
 ok(crossed >= 25, `only ${crossed} crossed the line`);
 ok(disagree === 0, `${disagree} shots are in for one and out for the other`);

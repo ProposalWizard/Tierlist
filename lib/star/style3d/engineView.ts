@@ -92,7 +92,7 @@ import { bcPose } from "./broadcastCam";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { betweenUs, CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
+import { coversUs, type OnScreen, CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
@@ -3478,11 +3478,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.w > 0.4); }); // (no ink line round a ball this near)
       // from your own eyes nobody comes and goes: a man in your face is drawn part see-through (eyeView.ts)
-      // and so is a man who is between the camera and you as you run with it: he would fill the front of the picture (playCam.ts betweenUs)
-      const runner = f.run?.carry ? bodies.get("you") : undefined; camera.getWorldDirection(mssV);
-      const ahead = (b: Body) => (b.p.root.position.x - camera.position.x) * mssV.x + (b.p.root.position.y - camera.position.y) * mssV.y + (b.p.root.position.z - camera.position.z) * mssV.z, mine = runner ? ahead(runner) : 0;
+      // and so is a man who covers you, the ball or the man you are taking on as you run with it (playCam.ts coversUs); everyone else is solid
+      const runner = f.run?.carry ? bodies.get("you") : undefined, who: OnScreen[] = [];
+      const onScreen = (o: import("three").Object3D, tall: number, wide: number): OnScreen => { mssV.copy(o.position).applyMatrix4(camera.matrixWorldInverse); const away = Math.max(0.1, -mssV.z), k = 2 * away * Math.tan((camera.fov * Math.PI) / 360), y = mssV.y; return { x: mssV.x / k, half: wide / k, top: -(y + tall) / k, bottom: -y / k, depth: away }; };
+      if (runner) {
+        camera.updateMatrixWorld(); const r = runner.p.root.position; let foe: Body | undefined, near = 7;
+        for (const b of list) if (b.p.root.visible && b !== runner && f.figures.some((g) => g.sid === b.sid && g.team === "them")) { const l = Math.hypot(b.p.root.position.x - r.x, b.p.root.position.z - r.z), at = onScreen(b.p.root, 0, 0).depth; if (l < near && at > onScreen(runner.p.root, 0, 0).depth - 1) { near = l; foe = b; } }
+        who.push(onScreen(runner.p.root, MAN_HEIGHT_M * SIZE3D.man, 0.4 * SIZE3D.man), onScreen(ball, 0.12, 0.12)); if (foe) who.push(onScreen(foe.p.root, MAN_HEIGHT_M * SIZE3D.man, 0.4 * SIZE3D.man));
+      }
       for (const b of list) {
-        const to = eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : runner && b.sid !== "you" ? betweenUs(ahead(b), mine) : 1;
+        const to = eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : runner && b.sid !== "you" ? coversUs(onScreen(b.p.root, MAN_HEIGHT_M * SIZE3D.man, 0.4 * SIZE3D.man), who) : 1;
         b.solid = eb || camCut || b.solid === undefined ? to : b.solid + (to - b.solid) * (1 - Math.exp(-dt / 0.12)); fadeMan(b.p.root, b.solid);
       }
       for (const b of list) b.shown = b.p.root.visible;
