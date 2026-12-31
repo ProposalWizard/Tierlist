@@ -1,0 +1,108 @@
+{
+ "no": 1,
+ "key": "arsenal-down",
+ "out": "f01",
+ "club": "Arsenal",
+ "badge": "359.png",
+ "col": [
+  214,
+  24,
+  40
+ ],
+ "head": [
+  "WHEN WILL ARSENAL GET RELEGATED",
+  "FROM THE PREMIER LEAGUE??"
+ ],
+ "it": 0,
+ "line": "Arsenal get relegated in",
+ "intro": 2.6,
+ "tail": 6.61,
+ "group": "relegated",
+ "seed": 9440,
+ "table": [],
+ "last": 2107,
+ "rate": 3,
+ "fast": 2.2,
+ "slow": 0.38,
+ "talk": {
+  "seed": 21,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "miss": "OHHHH! How has that stayed out?!",
+    "misshow": "[shouting in disbelief]",
+    "say": [
+     "When will Arsenal get relegated from the Premier League?",
+     "Right, let's find out, because I've been waiting for this one.",
+     "Every year that goes by, they're still up.",
+     "Drops in the hole and they're gone.",
+     "Come on then, come on then, wait, wait, wait, it's going, it's going"
+    ]
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "miss": "NOOOO! That was IN! That was in!",
+    "misshow": "[screaming in disbelief]",
+    "say": [
+     "That was so close, I actually thought that was it.",
+     "Okay, so they're safe for now, we're flying through the years here.",
+     "Arteta's still on the touchline telling everybody to trust the process.",
+     "He's about ninety, by the way.",
+     "Saka's grandson is on the right wing.",
+     "They've finished second again, obviously.",
+     "And they're still scoring from corners.",
+     "Nobody's stopping them going down though, not today.",
+     "Spurs fans are glued to this, they've not blinked in forty years.",
+     "Go on, drop, just drop.",
+     "Oh, hang on, hang on, it's lining up, it's lining up"
+    ]
+   },
+   {
+    "how": "[breathless, talking fast]",
+    "must": 0,
+    "lead": 0,
+    "miss": "ARE YOU JOKING?! It was right there!",
+    "misshow": "[shouting, furious]",
+    "say": [
+     "I can't believe that.",
+     "It was half way down the hole!",
+     "My heart's going here.",
+     "How are they still in this league?",
+     "No, don't breathe, look at this."
+    ]
+   },
+   {
+    "how": "[tense, fast, voice rising]",
+    "must": 0,
+    "lead": 1,
+    "say": [
+     "Right, that's twice now, surely the next one.",
+     "They can't keep getting away with this.",
+     "Another season, another season, still up.",
+     "It's bouncing everywhere.",
+     "Somebody put them out of their misery.",
+     "I've got a feeling about this one, I'm telling you.",
+     "Here we go, here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Arsenal are going DOWN! I don't believe it!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "Right, who's going down next? Tell me your club."
+   ]
+  ]
+ }
+}

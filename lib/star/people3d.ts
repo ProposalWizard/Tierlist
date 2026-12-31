@@ -46,6 +46,7 @@ import { playerStyleLook, type PlayerStyleLook } from "./style3d/toon/look";
 import { matchPlayerStyle } from "./style3d/toon/matchLook";
 import { TOON_FACE_LANDMARKS } from "./style3d/toon/faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./style3d/toon/faceFileLandmarks";
+import { sameSkinHands } from "./style3d/toon/handSkin";
 import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonHeadIsSuit, toonFileFor, toonFileIsJudged, TOON_BUILD_SCALE, TOON_SUIT_HEADS, TOON_HEM_FIX, hashId, toonBodyFor, toonHeadFor, toonYou, toonWearsSuit, toonKey, type ToonBody, type ToonHead } from "./style3d/toon/bodies";
 import { patchToonBody, toonUniforms, toonShirtLayout } from "./style3d/toon/shader";
 import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/proportions";
@@ -727,6 +728,7 @@ export function makePerson3d(
   }
   let meta = model.scene.userData as PersonMeta;
   if (meta.quant) dequantize(T, model, meta.quant);
+  if (toonHead) sameSkinHands(model, toonHead);
   // the suit heads are modelled in their suits; a player head is in a kit
   const suit = !!toonHead && toonHeadIsSuit(toonHead);
   if (toon) meta = { ...meta, file: String(meta.model), model: suit ? "manager" : "player" };

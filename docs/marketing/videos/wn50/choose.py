@@ -1,5 +1,6 @@
 # final slug: (search file, item no, title, format)
 CH={
+"liverpool18":("liverpool18",None,"Liverpool 2018","now"),"arg22":("arg22",None,"Argentina 2022","now"),
 "iceland16":(None,None,"Iceland 2016","ended"),
 "france06":(None,None,"France 2006","ended"),
 "brazil02":(None,None,"Brazil 2002","ended"),

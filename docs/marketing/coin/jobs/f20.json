@@ -1,0 +1,64 @@
+{
+ "no": 20,
+ "key": "england-cup",
+ "out": "f20",
+ "club": "England",
+ "badge": "448.png",
+ "col": [
+  200,
+  16,
+  46
+ ],
+ "head": [
+  "When Will ENGLAND next",
+  "WIN THE WORLD CUP!?"
+ ],
+ "it": 0,
+ "line": "England win the World Cup in",
+ "intro": 2.9,
+ "length": 16.5,
+ "tail": 5.0,
+ "group": "cup",
+ "step": 4,
+ "off": 3,
+ "seed": 2942,
+ "table": [
+  [
+   "England",
+   2166,
+   1
+  ]
+ ],
+ "mid": [
+  "It's coming home. Eventually.",
+  "Every four years, same story."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will England next win the World Cup?",
+   "intro"
+  ],
+  [
+   9.32,
+   "NO! That was IN!",
+   "near"
+  ],
+  [
+   13.1,
+   "HOW has that not gone in?!",
+   "near"
+  ],
+  [
+   16.62,
+   "Twenty-one sixty-six! Two hundred years later, it's coming home!",
+   "end"
+  ],
+  [
+   null,
+   "Who should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2166
+}

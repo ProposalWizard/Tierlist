@@ -25,8 +25,11 @@ import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { No3dCard } from "./Reload3d";
 import { unlockDriveSound } from "@/lib/star/drive3d/sound";
+import { moveThumb, thumbInput, type Thumb } from "@/lib/star/drive3d/thumb";
 import { MiniMap, FullMap } from "./DriveMap";
 import DriveFootHud from "./DriveFootHud";
+import dynamic from "next/dynamic";
+import type { JobEnd } from "@/lib/star/drive3d/job";
 import type { DriveMapData } from "@/lib/star/drive3d/scene";
 import type { MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
 import { makeFog, toldByStory, REVEAL_M, type FogRec } from "@/lib/star/towns/fog";
@@ -35,8 +38,13 @@ import { placeKnown } from "./DriveMap";
 import { MovingDay, type TownCard } from "./TownMove";
 import type { AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 
+const DriveJobHud = dynamic(() => import("./DriveJobHud"), { ssr: false });
+
 export interface Drive3DProps {
   options: DriveSceneOptions;
+  /** Free driving with a side mission on it (lib/star/drive3d/job.ts: the boots), and how it ended. */
+  job?: "boots";
+  onJobEnd?: (end: JobEnd) => void;
   clean?: boolean;
   /** `handover`: the drive in ended on the compound road: open the compound with its arrival (World3D options.arrive). */
   /** `effects`: what the drive's event changes in the career (dilemmas.ts applyEffects, one each). */
@@ -71,7 +79,7 @@ export interface Drive3DProps {
 
 const TAP_MS = 230;
 
-export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
+export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -196,6 +204,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
   // a computer: space = hold, ←/→ = lanes (or steer), C = camera, S = skip
   const keys = useRef({ up: false, down: false, left: false, right: false });
   // out of the car (lib/star/drive3d/footScene.ts): walking takes the stick, the bike takes the car's thumb
+  const [jobCard, setJobCard] = useState(!!job);
   const footUi = ui?.free?.foot ?? null;
   const footRef = useRef(footUi);
   footRef.current = footUi;
@@ -210,7 +219,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
     const kd = (e: KeyboardEvent) => {
       unlockDriveSound();
       const d = K[e.code];
-      if (d) { e.preventDefault(); keys.current[d] = true; send(); }
+      if (d) { e.preventDefault(); keys.current[d] = true; send(); setDrove(true); }
       if (e.code === "KeyC" && !e.repeat) { if (footRef.current && footRef.current.mode !== "car") ctrl.current?.foot?.cycleCam(); else ctrl.current?.cam(); }
       if (e.code === "KeyM" && !e.repeat) setMapOpen((o) => !o);
       // E: out of the car / back in. B: the bike. Space: the moment's tap.
@@ -249,14 +258,12 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
   // the thumb: down = hold (faster); a quick tap on a half = a lane change
   const down = useRef<{ t: number; x: number; y: number } | null>(null);
   // free driving's thumb: where it went down, and where it is now (the ring and the knob drawn under it)
-  const [thumb, setThumb] = useState<{ x0: number; y0: number; x: number; y: number } | null>(null);
-  const freeMove = (x0: number, y0: number, x: number, y: number) => {
-    const dx = x - x0, dy = y - y0;
-    // hold = drive; pulled down past a third of the ring = brake, then reverse; sideways = the wheel
-    const go = dy > 26 ? -Math.min(1, (dy - 26) / 34 + 0.35) : 1;
-    const dead = Math.abs(dx) < 6 ? 0 : (Math.abs(dx) - 6) / 52;
-    ctrl.current?.drive(go, -Math.sign(dx) * Math.min(1, dead));
-  };
+  const [thumb, setThumb] = useState<Thumb | null>(null);
+  // once you have driven, the how-to is gone
+  const [drove, setDrove] = useState(false);
+  const [mouse, setMouse] = useState(false);
+  useEffect(() => { try { setMouse(window.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch { /* old browser */ } }, []);
+  const freeMove = (t: Thumb) => { const i = thumbInput(t); ctrl.current?.drive(i.go, i.turn); };
   // on foot: a drag is the walking stick (the way you push is the way he walks, as the camera sees it; past
   // 70% of the ring is a jog); a quick tap is "walk there"
   const walking = footUi?.mode === "foot";
@@ -275,7 +282,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
       const m = footUi?.moment;
       if (m && m.stage === "play" && (m.play === "keepups" || m.play === "shot")) { ctrl.current.foot?.act(); return; }
       if (walking) { down.current = { t: performance.now(), x: e.clientX, y: e.clientY }; if (!footUi?.frozen) setThumb(t); return; }
-      setThumb(t); freeMove(t.x0, t.y0, t.x, t.y);
+      setThumb(t); freeMove(t); setDrove(true);
       return;
     }
     down.current = { t: performance.now(), x: e.clientX, y: e.clientY };
@@ -284,9 +291,10 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
   const onMove = (e: React.PointerEvent) => {
     if (!free || !thumb) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const t = { ...thumb, x: e.clientX - r.left, y: e.clientY - r.top };
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const t = walking ? { ...thumb, x, y } : moveThumb(thumb, x, y);
     setThumb(t);
-    if (walking) footMove(t.x0, t.y0, t.x, t.y); else freeMove(t.x0, t.y0, t.x, t.y);
+    if (walking) footMove(t.x0, t.y0, t.x, t.y); else freeMove(t);
   };
   const onUp = (e: React.PointerEvent) => {
     if (free) {
@@ -323,10 +331,10 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
       {/* the thumb area: the whole screen under the buttons */}
       {state === "ready" && <div data-drive-pad onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} style={{ position: "absolute", inset: 0, touchAction: "none" }} />}
       {free && thumb && (
-        <div style={{ position: "absolute", left: thumb.x0 - 58, top: thumb.y0 - 58, width: 116, height: 116, borderRadius: 58, border: "2px solid rgba(255,255,255,.4)", background: "rgba(8,10,16,.18)", pointerEvents: "none" }}>
+        <div style={{ position: "absolute", left: thumb.x0 - 58, top: thumb.y0 - 58, width: 116, height: 116, borderRadius: 58, border: "2px solid rgba(255,255,255,.4)", background: "rgba(8,10,16,.12)", pointerEvents: "none" }}>
           {walking
             ? (() => { const dx = thumb.x - thumb.x0, dy = thumb.y - thumb.y0, d = Math.hypot(dx, dy) || 1, k = Math.min(52, d) / d; return <div style={{ position: "absolute", left: 58 - 22 + dx * k, top: 58 - 22 + dy * k, width: 44, height: 44, borderRadius: 22, background: d > 39 ? "#fb923c" : "#facc15", opacity: 0.9 }} />; })()
-            : <div style={{ position: "absolute", left: 58 - 22 + Math.max(-52, Math.min(52, thumb.x - thumb.x0)), top: 58 - 22 + Math.max(-20, Math.min(60, thumb.y - thumb.y0)), width: 44, height: 44, borderRadius: 22, background: thumb.y - thumb.y0 > 26 ? "#f87171" : "#facc15", opacity: 0.9 }} />}
+            : <div style={{ position: "absolute", left: 58 - 22 + Math.max(-52, Math.min(52, thumb.x - thumb.x0)), top: 58 - 22 + Math.max(-20, Math.min(60, thumb.y - thumb.y0)), width: 44, height: 44, borderRadius: 22, background: thumb.brake ? "#f87171" : "#facc15", opacity: 0.75 }} />}
         </div>
       )}
       <LoadingCurtain section="drive" loading={state === "loading"} box />
@@ -344,29 +352,30 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
       {state === "ready" && ui && !clean && free && ui.free && !(moving && moveOn) && (
         <>
           {/* top right: the mini-map (tap = the full map), the camera and Skip under it */}
-          <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 7, visibility: mapOpen ? "hidden" : "visible" }}>
-            {mapData && <MiniMap data={mapData} pose={poseOf} onFrame={onDriveFrame} fog={feed} onOpen={() => { ctrl.current?.drive(0, 0); setThumb(null); setMapOpen(true); }} />}
+          <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, visibility: mapOpen ? "hidden" : "visible" }}>
+            {mapData && <MiniMap size={104} data={mapData} pose={poseOf} onFrame={onDriveFrame} fog={feed} onOpen={() => { ctrl.current?.drive(0, 0); setThumb(null); setMapOpen(true); }} />}
             {footUi && footUi.mode !== "car"
-              ? <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.foot?.cycleCam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {footUi.cam === "shoulder" ? "Over the shoulder" : footUi.cam === "first" ? "Your eyes" : "Wide"}</button>
-              : <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.free.cam === "chase" ? "Behind" : ui.free.cam === "cabin" ? "In the car" : "Wide"}</button>}
-            {ui.phase !== "done" && <button data-drive-skip onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip the drive ›</button>}
+              ? <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.foot?.cycleCam()} style={small}>🎥 {footUi.cam === "shoulder" ? "Over the shoulder" : footUi.cam === "first" ? "Your eyes" : "Wide"}</button>
+              : <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.cam()} aria-label="Change the camera" style={small}>🎥 {ui.free.cam === "chase" ? "Behind" : ui.free.cam === "cabin" ? "In the car" : "Wide"}</button>}
+            {ui.phase !== "done" && !job && <button data-drive-skip onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.skip()} style={small}>Skip ›</button>}
           </div>
           {/* top left: your speed, where you are going and how far it is by road */}
           <div style={{ position: "absolute", top: 12, left: 12, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, pointerEvents: "none", maxWidth: "52%", visibility: mapOpen ? "hidden" : "visible" }}>
             <span data-drive-mph style={pill("rgba(8,10,16,.72)", "#f8fafc")}>{footUi?.mode === "foot" ? "🚶 On foot" : footUi?.mode === "bike" ? "🚲 On the bike" : `${ui.mph} mph`}</span>
-            {ui.free.dest
-              ? <span data-drive-dest style={pill("#fde047", "#111")}>{ui.free.noWay ? `No road to ${ui.free.destName}` : ui.free.distM ? `${ui.free.destName} · ${ui.free.distM} m` : `${ui.free.destName} · you are here`}</span>
-              : <span data-drive-dest style={pill("rgba(8,10,16,.6)", "#e2e8f0")}>Tap the map to pick a place</span>}
+            {ui.free.dest && <span data-drive-dest style={pill("#fde047", "#111")}>{ui.free.noWay ? `No road to ${ui.free.destName}` : ui.free.distM ? `${ui.free.destName} · ${ui.free.distM} m` : `${ui.free.destName} · you are here`}</span>}
             {ui.free.dest && ui.free.destLeft && <span data-drive-deadline style={pill("#7c2d12", "#fed7aa")}>⏱ {ui.free.destLeft}</span>}
             {visiting && <button data-drive-town-back onPointerDown={(e) => e.stopPropagation()} onClick={visiting.onBack} style={{ ...pill("rgba(8,10,16,.82)", "#fde047"), pointerEvents: "auto", border: "1px solid rgba(253,224,71,.6)", cursor: "pointer" }}>‹ Back to {visiting.back}</button>}
           </div>
-          {ui.t < 7 && !ui.free.at && !call && !thumb && !mapOpen && (!footUi || footUi.mode === "car") && (
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.92)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
-              Hold to drive · slide to steer · pull down to brake and reverse
+          {/* the first time only, until you touch it: three short lines in the middle of the road, never along the bottom */}
+          {!drove && !jobCard && (ui.t < 12 || !!job) && !ui.free.at && !call && !mapOpen && (!footUi || footUi.mode === "car") && (
+            <div data-drive-howto style={{ position: "absolute", left: 0, right: 0, bottom: "17%", display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+              <div style={{ padding: "9px 15px", borderRadius: 14, background: "rgba(8,10,16,.6)", color: "#fff", fontSize: 14, fontWeight: 800, lineHeight: 1.5, textAlign: "center" }}>
+                {mouse ? <>W to go<br />A and D to steer<br />S to stop</> : <>Hold to go<br />Slide to steer<br />Pull down to stop</>}
+              </div>
             </div>
           )}
           {/* stopped in a place's ring: get out there (or the honest "not built yet") */}
-          {ui.free.at && !mapOpen && !(footUi?.moment && footUi.moment.stage !== "waiting" && footUi.moment.stage !== "called") && !(call && (call.state === "ringing" || call.state === "answered")) && ui.fade < 0.05 && (
+          {ui.free.at && !job && !mapOpen && !(footUi?.moment && footUi.moment.stage !== "waiting" && footUi.moment.stage !== "called") && !(call && (call.state === "ringing" || call.state === "answered")) && ui.fade < 0.05 && (
             <div data-drive-bay={ui.free.at} data-bubble-clear onPointerDown={(e) => e.stopPropagation()} style={{ position: "absolute", left: 12, right: 12, bottom: 18, maxWidth: 420, margin: "0 auto", padding: "12px 14px", borderRadius: 16, background: "rgba(8,10,16,.92)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}>
               <div style={{ fontSize: 16, fontWeight: 900 }}>{ui.free.atName}</div>
               {ui.free.atBy && <div data-drive-bay-deadline style={{ fontSize: 12, fontWeight: 900, color: "#fdba74", marginTop: 3 }}>⏱ {ui.free.atBy}</div>}
@@ -376,7 +385,8 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
                 : <div data-drive-notbuilt style={{ fontSize: 12, fontWeight: 900, color: "#facc15", marginTop: 8, letterSpacing: 1, textTransform: "uppercase" }}>Not built yet</div>}
             </div>
           )}
-          {footUi && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at} thumbDown={!!thumb} />}
+          {footUi && !jobCard && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at && !job} thumbDown={!!thumb} />}
+          {job && !mapOpen && ctrl.current && <DriveJobHud c={ctrl.current} ui={ui} onEnd={onJobEnd} onCard={setJobCard} />}
           {mapOpen && mapView && <FullMap data={mapView} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} onShown={(r) => cbRef.current.onPlacesShown?.(r)} select={mapSelect}
             towns={towns} townName={townName} onTown={onTown ? (id) => { setMapOpen(false); onTown(id); } : undefined} />}
         </>
@@ -494,4 +504,5 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
 }
 
 const pill = (bg: string, fg: string): React.CSSProperties => ({ padding: "7px 11px", borderRadius: 999, background: bg, color: fg, fontSize: 12.5, fontWeight: 900, border: "none", cursor: "pointer" });
+const small: React.CSSProperties = { ...pill("rgba(8,10,16,.5)", "#f8fafc"), padding: "7px 10px", minHeight: 30, fontSize: 11 };
 const btn = (primary: boolean): React.CSSProperties => ({ flex: primary ? 2 : 1, height: 42, borderRadius: 11, border: primary ? "none" : "1px solid rgba(255,255,255,.28)", background: primary ? "#facc15" : "transparent", color: primary ? "#111" : "#f8fafc", fontWeight: 900, fontSize: 14, cursor: "pointer" });

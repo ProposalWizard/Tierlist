@@ -1,17 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { headBonesOf, thinIsUp, thinTriangles } from "../three3d/thinBody";
+import { chestBonesOf, faceOf, headBonesOf, thinIsUp, thinTriangles } from "../three3d/thinBody";
 export { thinReady } from "../three3d/thinBody";
 
 /**
  * THE GARDEN "LIKE THE REC": A LIGHTER MAN FOR THE MIDDLE DISTANCE. Somebody eight metres off is a hundred dots tall on
  * a phone and was drawn with twenty thousand triangles. Here he keeps his shape to within `off` metres (three3d/thinBody.ts
- * says how, and why it is no longer done by joining points in cubes).
+ * says how, and why it is no longer done by joining points in cubes). `whole`: his hair, his collar and chest, and his arms
+ * below the elbow have limits of their own and he is done in one piece, hems and all (nothing is kept as it was): lighter
+ * for the same look, because the triangles go to his face and to where one garment lies over another.
  */
-export function thinSkin(T: any, mesh: any, off: number, keep?: (i: number) => boolean, hidden?: (i: number) => boolean, head = off): any | null {
+export function thinSkin(T: any, mesh: any, off: number, keep?: (i: number) => boolean, hidden?: (i: number) => boolean, head = off, whole?: { hair: number; chest: number; hand: number }): any | null {
   const g = mesh.geometry; if (!g?.attributes.position || !g.attributes.skinIndex || !g.attributes.skinWeight || !g.index || !thinIsUp()) return null;
   // how big he is in his own units (a packed model is not in metres)
   const s = mesh.matrixWorld.getMaxScaleOnAxis() * (mesh.isSkinnedMesh ? mesh.bindMatrix.getMaxScaleOnAxis() / mesh.matrixWorld.getMaxScaleOnAxis() : 1) || 1;
-  const o = new T.BufferGeometry(), out: number[] = [], opts = { off, head, perMetre: 1 / s, keep, hidden, headBones: headBonesOf(mesh) }; for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]);
+  const o = new T.BufferGeometry(), out: number[] = [], opts = { off, head, perMetre: 1 / s, keep: whole ? undefined : keep, hidden, headBones: headBonesOf(mesh), ...(whole ? { ...whole, edges: true, isFace: faceOf(mesh, 1 / s), chestBones: chestBonesOf(mesh), handBones: headBonesOf(mesh, /forearm$/i) } : {}) }; for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]);
   for (const q of g.groups?.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: -1 }]) {
     const less = thinTriangles(g, opts, q.start, q.count); if (!less) return null;
     if (q.materialIndex >= 0) o.addGroup(out.length, less.length, q.materialIndex); for (const i of less) out.push(i);

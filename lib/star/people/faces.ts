@@ -24,6 +24,8 @@ export interface FaceMould {
   ear?: number; earOut?: number;
   /** Eyebrows: half their thickness (scale of a plain brow), soft edge (0..1), arch, outer end up, higher, how far out they reach (scale). */
   brow: readonly [thick: number, soft: number, arch: number, tilt: number, up: number, reach: number];
+  /** At rest: how much of the frown the head's picture was painted with he keeps (1: all), the brows' inner ends up. */
+  rest?: readonly [frown: number, inner: number];
 }
 export interface Face extends FaceMould { id: string; /** Where these features are common (left out: anywhere). */ places?: readonly Place[]; /** Only at these ages. */ from?: number; to?: number }
 
@@ -53,13 +55,42 @@ export const FACES: readonly Face[] = [
   { id: "deepSet", smile: -1.3 * mm, mouthW: 1.05, jaw: 2.6 * mm, chin: 3.2 * mm, face: 0.98, nose: 3.4 * mm, noseLen: 2.0 * mm, lips: 1.2 * mm, lipH: 1.136, eyeH: 0.796, eyeX: -1.0 * mm, ridge: 5.1 * mm, slope: 4.5 * mm, back: 8.0 * mm, skullW: 0.978, brow: [1.0, 0.45, -0.6 * mm, 0.4 * mm, -1.2 * mm, 1], places: ["southAsia", ...BLACK, "middleEast", "latin"], from: 18 },
   { id: "compact", smile: 1.5 * mm, jaw: 5.4 * mm, chin: -4.8 * mm, chinW: 1.5 * mm, long: -6.0 * mm, face: 1.034, nose: 3.7 * mm, noseLen: -1.4 * mm, noseUp: 1.3 * mm, lipH: 1.102, mouthW: 1.1, eyeX: 1.7 * mm, neck: 1.07, ear: 0.88, brow: [0.92, 0.5, 0.2 * mm, 0, 0.4 * mm, 0.98], places: ["latin", "southAsia", "southEastAsia", "mixed", "northAfrica", "southEurope", "caribbean"] },
 ];
-export const faceById = (id: string | undefined): Face | undefined => (id ? FACES.find((f) => f.id === id) : undefined);
+/**
+ * HOW HE LOOKS WHEN HE DOES NOTHING (30 Dec 2026: "most dark-skinned men share one angry face"). The heads those men wear came from
+ * one painted picture with a frown. A face is now a shape and a resting look, "square+calm", both his own by his id, whatever his
+ * skin, hair or age; a scowl is for a few. What he does in a scene (toon/face.ts) goes on top.
+ */
+type Rest = { smile: number; eyeH: number; tilt: number; up: number; frown: number; inner: number; of: number };
+export const RESTS: Record<string, Rest> = {
+  calm: { smile: 0.5 * mm, eyeH: 1.03, tilt: 0, up: 0.6 * mm, frown: 0.15, inner: 0.6 * mm, of: 36 },
+  friendly: { smile: 2.0 * mm, eyeH: 0.99, tilt: 0.3 * mm, up: 1.3 * mm, frown: 0, inner: 1.2 * mm, of: 26 },
+  focused: { smile: -0.3 * mm, eyeH: 0.95, tilt: 0.4 * mm, up: -0.2 * mm, frown: 0.5, inner: -0.2 * mm, of: 20 },
+  tired: { smile: -0.7 * mm, eyeH: 0.9, tilt: -0.9 * mm, up: 0.4 * mm, frown: 0, inner: 1.8 * mm, of: 11 },
+  scowl: { smile: -0.8 * mm, eyeH: 0.96, tilt: 0.4 * mm, up: -0.6 * mm, frown: 1, inner: -0.8 * mm, of: 5 },
+};
+const u01 = (key: string): number => { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+/** His resting look, by his id alone. */
+export function restFor(id: string): string {
+  const all = Object.entries(RESTS); let u = u01(`${id}#at-rest`) * all.reduce((n, [, r]) => n + r.of, 0);
+  for (const [k, r] of all) if ((u -= r.of) < 0) return k; return "calm";
+}
+/** What makes a face his own (nose, jaw, cheekbones, brow, chin) by this much more than the list says: "characters have the same face shape". */
+const OWN = 1.28, WIDE = 1.12;
+const MADE = new Map<string, Face>();
+/** The face of this name: a shape ("square"), or a shape and a resting look ("square+calm"). */
+export function faceById(id: string | undefined): Face | undefined {
+  if (!id) return undefined; const had = MADE.get(id); if (had) return had;
+  const [shape, look] = id.split("+"), f = FACES.find((x) => x.id === shape); if (!f) return undefined;
+  const r = RESTS[look ?? "calm"] ?? RESTS.calm, more = (v: number | undefined) => (v === undefined ? undefined : v * OWN), wide = (v: number | undefined) => (v === undefined ? undefined : 1 + (v - 1) * WIDE), b = f.brow;
+  const made: Face = { ...f, id, jaw: more(f.jaw), cheek: more(f.cheek), chinW: more(f.chinW), nose: more(f.nose), noseLen: more(f.noseLen), noseUp: more(f.noseUp), bridge: more(f.bridge), ridge: more(f.ridge), face: wide(f.face), skullW: wide(f.skullW),
+    smile: Math.max((f.smile ?? 0) * 0.5, -1.4 * mm) + r.smile, eyeH: (f.eyeH ?? 1) * r.eyeH, brow: [b[0], b[1], b[2], b[3] + r.tilt, b[4] + r.up, b[5]], rest: [r.frown, r.inner] };
+  MADE.set(id, made); return made;
+}
 /** Could a man from here, at this age, have this face? */
 export const faceSuits = (f: Face, place: Place, age: number): boolean => (!f.places || f.places.includes(place)) && age >= (f.from ?? 0) && age <= (f.to ?? 99);
 const HOME: Record<string, Place> = { black: "westAfrica", mixed: "mixed", white: "northEurope", southAsian: "southAsia", eastAsian: "eastAsia", mena: "middleEast", latin: "latin" };
 /** A face for somebody only his heritage is known of (a preset dressed by hand): the same one for the same id. */
 export function faceForId(id: string, heritage: string, age = 28): string {
-  const at = HOME[heritage] ?? "northEurope", a = FACES.filter((f) => faceSuits(f, at, age)); let h = 2166136261;
-  for (const c of `${id}#own-face`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
-  return a[((h ^ (h >>> 13)) >>> 0) % a.length].id;
+  const at = HOME[heritage] ?? "northEurope", a = FACES.filter((f) => faceSuits(f, at, age));
+  return `${a[Math.min(a.length - 1, Math.floor(u01(`${id}#own-face`) * a.length))].id}+${restFor(id)}`;
 }

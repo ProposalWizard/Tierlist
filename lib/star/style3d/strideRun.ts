@@ -40,17 +40,17 @@ export const GAITS: Record<string, Gait> = {
   jog: {
     speed: 3.25, steps: 2.75, down: 0.25, land: 0.33, low: 0.93, bob: 0.05, heel: 44,
     air: [[0.24, -14, 72, 12], [0.48, 16, 88, 2], [0.7, 40, 66, -4], [0.87, 35, 34, -3]],
-    lean: 17, hipTurn: 6, chestTurn: 10, arm: [6, -42], elbow: [82, 84], out: 15,
+    lean: 17, hipTurn: 6, chestTurn: 10, arm: [0, -42], elbow: [66, 84], out: 15,
   },
   run: {
     speed: 5.2, steps: 3.05, down: 0.195, land: 0.34, low: 0.925, bob: 0.056, heel: 52,
     air: [[0.22, -16, 92, 14], [0.45, 24, 108, 3], [0.68, 58, 86, -4], [0.86, 48, 40, -3]],
-    lean: 24, hipTurn: 8, chestTurn: 15, arm: [14, -56], elbow: [80, 88], out: 14,
+    lean: 24, hipTurn: 8, chestTurn: 15, arm: [6, -56], elbow: [66, 88], out: 14,
   },
   sprint: {
     speed: 7.6, steps: 3.9, down: 0.18, land: 0.36, low: 0.91, bob: 0.05, heel: 58,
     air: [[0.2, -16, 94, 14], [0.42, 24, 111, 4], [0.66, 70, 93, -4], [0.85, 59, 42, -3]],
-    lean: 30, hipTurn: 10, chestTurn: 18, arm: [22, -66], elbow: [78, 92], out: 13,
+    lean: 30, hipTurn: 10, chestTurn: 18, arm: [12, -66], elbow: [66, 92], out: 13,
   },
 };
 /** The knee passing the other one swings out this far, so thick legs clear each other (PASS_FULL: the bodies with fuller thighs, three3d/stride.ts); and how close together the boots land (m either side). */

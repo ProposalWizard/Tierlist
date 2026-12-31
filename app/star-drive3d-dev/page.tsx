@@ -14,6 +14,7 @@
  * FREE DRIVING (3 Dec 2026): ?free=home|compound|highstreet|casino (you steer, the mini-map; "Free driving" below) ·
  * ?career=1 (the career's own drive screen with a made-up career: house, compound, "Drive home", high street) ·
  * ?unlocks=all (every story place on the map) · ?wanted=<place id> (a story is waiting there) · ?dest=<place id>.
+ * SIDE MISSION (31 Dec 2026, lib/star/drive3d/job.ts): ?job=boots (you are at training, your boots are at home).
  * ON FOOT AND BY BIKE (3 Dec 2026, lib/star/drive3d/footScene.ts): ?foot=1 (start out of the car) · ?bike=1 (start on
  * the bike) · ?moment=photo|kickabout|sign-shirt|lost-ball|bike-race|parcel (that street moment, just ahead) ·
  * ?nofoot=1 (the drive as it was: no walking, bike or moments) · ?deadline=1 (a story with a deadline: no moments).
@@ -79,7 +80,8 @@ function Drive3DTestBody() {
   // the career's setting (lib/star/drive3d/careerFlag.ts): the garden's training gate opens the drive, this device only
   const [inCareer, setInCareer] = useState(() => driveToTrainingOn());
   const [run, setRun] = useState(0);
-  const pf = params.get("free");
+  const [job, setJob] = useState(params.get("job") === "boots");
+  const pf = params.get("free") ?? (params.get("job") === "boots" ? "compound" : null);
   const [free, setFree] = useState<"" | "home" | "compound" | "highstreet" | "casino">(pf === "home" || pf === "compound" || pf === "highstreet" || pf === "casino" ? pf : "");
   const [gotOut, setGotOut] = useState<string | null>(null);
   const [freeCareer, setFreeCareer] = useState(() => freeDriveOn());
@@ -136,7 +138,7 @@ function Drive3DTestBody() {
         {walked && <div data-drive-walked style={{ position: "absolute", left: 0, right: 0, top: "45%", textAlign: "center", color: "#fff", fontWeight: 900, fontSize: 22 }}>→ The {walked} (the career opens it)</div>}
       </div>
     )
-    : <Drive3D key={run} options={options} clean={params.get("clean") === "1"} onMemory={(m) => setMemories((x) => [...x, m])}
+    : <Drive3D key={`${run}${job && free ? "-boots" : ""}`} job={job && free ? "boots" : undefined} options={options} clean={params.get("clean") === "1"} onMemory={(m) => setMemories((x) => [...x, m])}
         onDone={(r) => { setEffects(r.effects); if (r.arrive === "compound") setAtCompound({ skipped: false }); else if (r.arrive) setGotOut(r.arrive); else if (r.handover) setAtCompound({ skipped: r.skipped }); }} />;
   if (bare) {
     return (
@@ -156,6 +158,7 @@ function Drive3DTestBody() {
         <div className="s3-bar">
           <Pill on={!!free} onClick={() => { setFree(free ? "" : "home"); setAtCompound(null); setGotOut(null); }}>Free driving</Pill>
           {free && (["home", "compound", "highstreet", "casino"] as const).map((s) => <Pill key={s} on={free === s} onClick={() => { setFree(s); setAtCompound(null); setGotOut(null); }}>from {s}</Pill>)}
+          <Pill on={job && !!free} onClick={() => { const on = !(job && free); setJob(on); if (on) setFree("compound"); setRun((k) => k + 1); setAtCompound(null); setGotOut(null); }}>Mission: your boots</Pill>
           <span style={{ width: 12 }} />
           <Pill on={leg === "in"} onClick={() => { setLeg("in"); setAtCompound(null); }}>Drive in</Pill>
           <Pill on={leg === "back"} onClick={() => { setLeg("back"); setAtCompound(null); }}>Drive back</Pill>

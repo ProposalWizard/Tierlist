@@ -1,0 +1,77 @@
+{
+ "no": 8,
+ "key": "chelsea-down",
+ "out": "f08",
+ "club": "Chelsea",
+ "badge": "363.png",
+ "col": [
+  3,
+  70,
+  148
+ ],
+ "head": [
+  "WHEN WILL CHELSEA GET RELEGATED",
+  "FROM THE PREMIER LEAGUE?"
+ ],
+ "it": 0,
+ "line": "Chelsea get relegated in",
+ "intro": 2.9,
+ "length": 14.5,
+ "tail": 5.0,
+ "group": "relegated",
+ "seed": 2666,
+ "table": [
+  [
+   "Man United",
+   2102,
+   1
+  ],
+  [
+   "Arsenal",
+   2107,
+   2
+  ],
+  [
+   "Chelsea",
+   2127,
+   3
+  ],
+  [
+   "Liverpool",
+   2128,
+   4
+  ]
+ ],
+ "mid": [
+  "They've signed another four hundred players by now.",
+  "All on ninety year contracts."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Chelsea get relegated from the Premier League?",
+   "intro"
+  ],
+  [
+   11.26,
+   "Oh COME ON!",
+   "near"
+  ],
+  [
+   13.46,
+   "Are you JOKING?!",
+   "near"
+  ],
+  [
+   14.62,
+   "No way! Chelsea go down in twenty-one twenty-seven!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2127
+}

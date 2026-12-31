@@ -1,6 +1,8 @@
 # caption per team, United shape (the one that took off): the XI, a few real places, one question, 3 hashtags. Facts from plan.py, checked against Transfermarkt 25 Dec 2026.
 A="Who did best out of this lot?";B="Who's had the best career since?";C="Who did you forget about?"
 CAP={
+"liverpool18":("Liverpool's 2018 Champions League final XI. One still there. One at Real Madrid, one at Chelsea, one at Spurs, one at Schalke.",A,"#liverpool #championsleague #lfc"),
+"arg22":("Argentina's 2022 World Cup final XI. Two at Atletico, two in Miami, one at Chelsea, one at City, one back at River Plate.",A,"#argentina #worldcup #messi"),
 "brazil02":("Brazil's 2002 World Cup semi-final XI. One finished in India, one in Florida, and only one was still in Europe.",C,"#brazil #worldcup #football"),
 "france06":("The France team that beat Brazil in 2006. One finished in Australia, one in Luxembourg, one in New York.",C,"#france #worldcup #football"),
 "iceland16":("The Iceland XI from Euro 2016, same eleven that knocked England out. Three still playing, one of them in Qatar.",C,"#iceland #euros #football"),

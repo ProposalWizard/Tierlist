@@ -1,0 +1,62 @@
+{
+ "no": 3,
+ "key": "leicester-win",
+ "out": "f03",
+ "club": "Leicester",
+ "badge": "375.png",
+ "col": [
+  0,
+  83,
+  160
+ ],
+ "head": [
+  "When WILL Leicester City NEXT",
+  "WIN the PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Leicester win the league in",
+ "intro": 2.9,
+ "length": 14.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 2188,
+ "table": [
+  [
+   "Leicester",
+   2104,
+   1
+  ]
+ ],
+ "mid": [
+  "They've done it once, they can do it again.",
+  "Vardy's grandkids are up front now."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Leicester City next win the Premier League?",
+   "intro"
+  ],
+  [
+   7.28,
+   "Are you JOKING?!",
+   "near"
+  ],
+  [
+   13.5,
+   "It was RIGHT there!",
+   "near"
+  ],
+  [
+   14.62,
+   "Twenty-one oh four! Leicester City have DONE it!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2104
+}

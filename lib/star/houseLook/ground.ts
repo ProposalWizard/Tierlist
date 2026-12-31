@@ -56,7 +56,7 @@ export interface GroundKit {
   /** The dark band at the foot of a wall or fence along `points`: up the wall on its `side`, and on the ground in front of it. */
   grime(points: XZ[], o?: { side?: 1 | -1; h?: number; ground?: number; out?: number; opacity?: number; wallOnly?: boolean; groundOnly?: boolean }): void;
   /** Kerb stones along `points` (0.9 m stones, a chamfer on the road side, a hair of joint between them), and the gutter on the road's side (`road`: +1 left, -1 right). */
-  kerb(points: XZ[], o?: { road?: 1 | -1; w?: number; h?: number; colour?: string; gutter?: number; smooth?: boolean }): void;
+  kerb(points: XZ[], o?: { road?: 1 | -1; w?: number; h?: number; colour?: string; gutter?: number; smooth?: boolean; /** Seen from a car, not from your knees: one piece a stone, its road side and top only (6 triangles, not 48). */ far?: boolean }): void;
   /** Concrete slabs over [x0, x1] x [z0, z1] with expansion joints every `joint` metres, each slab its own tone, darker at its edges. */
   slabs(x0: number, x1: number, z0: number, z1: number, o?: { joint?: number; colour?: string; y?: number; seed?: number }): void;
   /** One mark (oil, crack, rain stain, worn earth, a drain grate, a manhole cover), `size` metres, turned `turn`. */
@@ -209,6 +209,7 @@ export function houseGround(T: any, scene: any, o: GroundOptions): GroundKit {
       // the stone's cross-section, from the road side's foot round to the far side's foot: [across (towards the
       // road = +), up]; a chamfer on the road side's top edge, a small one on the far side
       const prof: [number, number][] = [[w / 2, -0.02], [w / 2, h - ch], [w / 2 - ch, h], [-w / 2 + 0.01, h], [-w / 2, h - 0.01], [-w / 2, -0.02]];
+      if (ko.far) prof.length = 4;
       const stone = 0.915, gap = 0.006, n = Math.max(1, Math.round(total / stone)), len = total / n;
       const at = (s: number) => {
         let i = 0; while (i < d.length - 2 && d[i + 1] < s) i++;
@@ -220,7 +221,7 @@ export function houseGround(T: any, scene: any, o: GroundOptions): GroundKit {
         const s0 = k * len + gap / 2, s1 = (k + 1) * len - gap / 2;
         // each stone a little different (cut from different batches), the odd one darker
         const tone = 0.88 + r() * 0.16 - (r() < 0.12 ? 0.1 : 0), c = [base[0] * tone, base[1] * tone, base[2] * tone];
-        const steps = Math.max(1, Math.ceil((s1 - s0) / 0.3));
+        const steps = ko.far ? 1 : Math.max(1, Math.ceil((s1 - s0) / 0.3));
         for (let j = 0; j < steps; j++) {
           const A = at(s0 + ((s1 - s0) * j) / steps), B = at(s0 + ((s1 - s0) * (j + 1)) / steps);
           const ua = s0 + ((s1 - s0) * j) / steps, ub = s0 + ((s1 - s0) * (j + 1)) / steps;
@@ -240,6 +241,7 @@ export function houseGround(T: any, scene: any, o: GroundOptions): GroundKit {
             vAcc += seg;
           }
         }
+        if (ko.far) continue;
         // the stone's two ends (the joint's faces), flat
         for (const [s, sign] of [[s0, -1], [s1, 1]] as [number, number][]) {
           const Q = at(s), tx = -Q.az * road, tz = Q.ax * road; // along the kerb

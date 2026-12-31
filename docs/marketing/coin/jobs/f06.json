@@ -1,0 +1,72 @@
+{
+ "no": 6,
+ "key": "watford-win",
+ "out": "f06",
+ "club": "Watford",
+ "badge": "395.png",
+ "col": [
+  240,
+  200,
+  30
+ ],
+ "head": [
+  "When will WATFORD win",
+  "the PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Watford win the league in",
+ "intro": 2.9,
+ "length": 17.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 3295,
+ "table": [
+  [
+   "Blackburn",
+   2093,
+   1
+  ],
+  [
+   "Leicester",
+   2104,
+   2
+  ],
+  [
+   "Watford",
+   2105,
+   3
+  ]
+ ],
+ "mid": [
+  "They've had about fifty managers by now.",
+  "Make that fifty-one."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Watford next win the Premier League?",
+   "intro"
+  ],
+  [
+   12.49,
+   "It was RIGHT there!",
+   "near"
+  ],
+  [
+   16.32,
+   "OHHH! So close!",
+   "near"
+  ],
+  [
+   17.62,
+   "Twenty-one oh five! Watford have DONE it!",
+   "end"
+  ],
+  [
+   null,
+   "Drop your club in the comments.",
+   "close"
+  ]
+ ],
+ "last": 2105
+}

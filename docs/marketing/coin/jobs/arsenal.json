@@ -1,0 +1,100 @@
+{
+ "seed": 35,
+ "club": "ARSENAL",
+ "name": "ARSENAL",
+ "result": "RELEGATED",
+ "head": [
+  "HOW LONG UNTIL ARSENAL",
+  "GET RELEGATED? \ud83d\udcc9"
+ ],
+ "ask": "WHICH CLUB NEXT?",
+ "facts": {
+  "2040": "SAKA IS 39",
+  "2060": "ARTETA IS 78",
+  "2080": "SAKA IS 79"
+ },
+ "bg": ".recordings/coin/face1.mp4",
+ "bgdy": 330,
+ "out": "arsenal",
+ "tail": 4.5,
+ "total": 27.95,
+ "voice": [
+  [
+   0.05,
+   "How long until Arsenal get relegated? Every bounce is one more season.",
+   0.35,
+   0.45,
+   1.12
+  ],
+  [
+   4.65,
+   "Twenty forty. Still up.",
+   0.4,
+   0.4,
+   1.08
+  ],
+  [
+   7.75,
+   "Ohh! So close!",
+   0.25,
+   0.6,
+   1.1
+  ],
+  [
+   10.4,
+   "Mikel Arteta is seventy-eight now.",
+   0.4,
+   0.45,
+   1.08
+  ],
+  [
+   13.0,
+   "Come on, get in!",
+   0.3,
+   0.55,
+   1.08
+  ],
+  [
+   15.98,
+   "No way! How has that not gone in?",
+   0.25,
+   0.6,
+   1.14
+  ],
+  [
+   18.7,
+   "This is taking forever.",
+   0.4,
+   0.45,
+   1.05
+  ],
+  [
+   20.45,
+   "It's the year twenty-one hundred!",
+   0.3,
+   0.55,
+   1.15
+  ],
+  [
+   22.35,
+   "Go on, go on...",
+   0.3,
+   0.55,
+   1.1
+  ],
+  [
+   23.6,
+   "YES! Twenty-one oh seven! Arsenal are going down!",
+   0.25,
+   0.65,
+   1.1
+  ],
+  [
+   26.75,
+   "Who's next?",
+   0.4,
+   0.4,
+   1.05
+  ]
+ ]
+}
