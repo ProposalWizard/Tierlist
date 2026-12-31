@@ -23,11 +23,13 @@
  "table": [
   [
    "Galatasaray",
-   2093
+   2093,
+   1
   ],
   [
    "Spurs",
-   2147
+   2147,
+   2
   ]
  ],
  "mid": [
@@ -42,12 +44,12 @@
   ],
   [
    9.35,
-   "Are you joking?",
+   "Are you JOKING?!",
    "near"
   ],
   [
    13.5,
-   "It was right there!",
+   "It was RIGHT there!",
    "near"
   ],
   [

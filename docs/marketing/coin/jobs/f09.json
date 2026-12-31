@@ -23,19 +23,23 @@
  "table": [
   [
    "Blackburn",
-   2093
+   2093,
+   1
   ],
   [
    "Leicester",
-   2104
+   2104,
+   2
   ],
   [
    "Watford",
-   2105
+   2105,
+   3
   ],
   [
    "Leeds",
-   2160
+   2160,
+   4
   ]
  ],
  "mid": [
@@ -50,17 +54,17 @@
   ],
   [
    12.79,
-   "Ohh! So close!",
+   "OHHH! So close!",
    "near"
   ],
   [
    16.48,
-   "No! That was in!",
+   "NO! That was IN!",
    "near"
   ],
   [
    17.62,
-   "Twenty-one sixty! Leeds have done it!",
+   "Twenty-one sixty! Leeds have DONE it!",
    "end"
   ],
   [
