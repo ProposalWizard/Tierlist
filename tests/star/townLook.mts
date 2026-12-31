@@ -49,7 +49,7 @@ for (const A of Object.values(AREA_TYPES)) for (const seed of [undefined, 3, 41,
   // what it costs: the picture from the end of your street and from the high street
   for (const low of [false, true]) {
     (globalThis as any).document = { createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (_, k) => (k === "getImageData" ? (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : () => undefined), set: () => true }) }) };
-    const t = buildTown(THREE, { R, plan, roads, seed: 1, step: 2, low, aniso: 4, boarded: 0, toLet: 0.05, paveM: new THREE.MeshBasicMaterial(), flagMetres: 2, reach: low ? 76 : 93, tex: () => new THREE.Texture(), paths: [], lamps: [], mouth: () => false }), m = new THREE.MeshBasicMaterial();
+    const t = buildTown(THREE, { R, turn: null, plan, roads, seed: 1, step: 2, low, aniso: 4, boarded: 0, toLet: 0.05, paveM: new THREE.MeshBasicMaterial(), flagMetres: 2, reach: low ? 76 : 93, tex: () => new THREE.Texture(), paths: [], lamps: [], mouth: () => false, verges: [] }), m = new THREE.MeshBasicMaterial();
     const meshes = t.finish({ built: m, paint: m, green: m, sign: () => m }); assert.ok(meshes.length <= 6, `${meshes.length} draws for the town`);
     const cam = new THREE.PerspectiveCamera(62, 390 / 844, 0.1, 400); let most = 0;
     for (let i = 0; i < R.pts.length; i += 6) for (const back of [0, Math.PI]) { const p = R.pts[i]; cam.position.set(p.x, 3, p.z); cam.lookAt(p.x + Math.sin(p.h + back) * 20, 1, p.z + Math.cos(p.h + back) * 20); t.update(cam); most = Math.max(most, t.drawn()); }
