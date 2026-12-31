@@ -68,6 +68,34 @@ def table(J):
     for i,t in enumerate(L):
         w=f.getlength(t);me=J['table'][i][0]==J['club'];d.rounded_rectangle([540-w/2-18,8+i*58,540+w/2+18,8+i*58+58],8,fill=(0,0,0,235));d.text((540,8+i*58+29),t,font=f,fill=(255,214,60,255) if me else (255,255,255,255),anchor='mm')
     return spr(im)
+def comment(user,text,likes=None,re_='Replying to our last one'):      # a real comment from our own channel, as the apps show it
+    q=2;w=900;f1,f2=TT(30*q,600),TT(44*q,750);ls=[];c=''
+    for t in text.split():
+        if f2.getlength((c+' '+t).strip())>(w-190)*q: ls.append(c);c=t
+        else: c=(c+' '+t).strip()
+    ls.append(c);h=92+58*len(ls)+(58 if likes else 26);im=Image.new('RGBA',((w+60)*q,(h+70)*q));d=ImageDraw.Draw(im);d.rounded_rectangle([30*q,38*q,(w+30)*q,(h+38)*q],34*q,fill=(20,8,8,120));im=im.filter(ImageFilter.GaussianBlur(12*q));d=ImageDraw.Draw(im);d.rounded_rectangle([30*q,24*q,(w+30)*q,(h+24)*q],34*q,fill=(255,255,255,255))
+    d.ellipse([58*q,54*q,136*q,132*q],fill=(98,70,190,255));d.text((97*q,93*q),user.strip('@')[0].upper(),font=TT(44*q,800),fill=(255,255,255,255),anchor='mm');d.text((160*q,70*q),user,font=f1,fill=(120,120,128,255),anchor='lm')
+    for i,t in enumerate(ls): d.text((160*q,(116+58*i)*q),t,font=f2,fill=(16,16,20,255),anchor='lm')
+    if likes:
+        y=(116+58*len(ls)+8)*q;x=176*q;r=11*q;d.ellipse([x-r*1.35,y-r,x+r*.35,y+r*.7],fill=(240,50,80,255));d.ellipse([x-r*.35,y-r,x+r*1.35,y+r*.7],fill=(240,50,80,255));d.polygon([(x-r*1.25,y+r*.15),(x+r*1.25,y+r*.15),(x,y+r*1.5)],fill=(240,50,80,255));d.text((204*q,y+3*q),f'{likes}',font=TT(31*q,700),fill=(70,70,78,255),anchor='lm')
+    return spr(im.resize((im.width//q,im.height//q),Image.LANCZOS))
+def follow():
+    im=Image.new('RGBA',(620,190));d=ImageDraw.Draw(im);d.rounded_rectangle([30,40,590,160],60,fill=(20,8,8,130));im=im.filter(ImageFilter.GaussianBlur(10));d=ImageDraw.Draw(im);d.rounded_rectangle([30,28,590,148],60,fill=(254,44,85,255));d.text((310,88),'+  FOLLOW',font=PX(66),fill=(255,)*4,anchor='mm');return spr(im)
+def followed():
+    im=Image.new('RGBA',(620,190));d=ImageDraw.Draw(im);d.rounded_rectangle([30,40,590,160],60,fill=(20,8,8,130));im=im.filter(ImageFilter.GaussianBlur(10));d=ImageDraw.Draw(im);d.rounded_rectangle([30,28,590,148],60,fill=(255,)*4);d.text((330,88),'FOLLOWING',font=PX(56),fill=(20,20,26,255),anchor='mm');d.line([(78,90),(94,108),(124,68)],fill=(30,180,90,255),width=13,joint='curve');return spr(im)
+def standings(J):      # the running table of its own competition (series.json): who has done it so far, empty places for the next clubs
+    S_=json.load(open(D+'/series.json'))[J['table_of']];R=sorted(S_['done'],key=lambda r:r[1]);me=next(i for i,r in enumerate(R) if r[0]==J['club']);n=5;a=max(0,min(me-2,len(R)-n));R_=[(i+1,*R[i]) if i<len(R) else (i+1,None,None,None) for i in range(a,a+n)]
+    q=2;w,rh=940,118;h=104+rh*n+20;im=Image.new('RGBA',((w+60)*q,(h+60)*q));d=ImageDraw.Draw(im);d.rounded_rectangle([30*q,42*q,(w+30)*q,(h+42)*q],36*q,fill=(20,6,6,150));im=im.filter(ImageFilter.GaussianBlur(14*q));d=ImageDraw.Draw(im);d.rounded_rectangle([30*q,24*q,(w+30)*q,(h+24)*q],36*q,fill=(18,16,26,255));z=50
+    while PX(z*q).getlength(S_['title'])>(w-70)*q: z-=1
+    d.text((540*q-40*q,76*q),S_['title'],font=PX(z*q),fill=(255,206,46,255),anchor='mm')
+    for i,(r,nm,y,b) in enumerate(R_):
+        y0=(128+i*rh)*q;on=nm==J['club'];d.rounded_rectangle([48*q,y0+5*q,(w+12)*q,y0+(rh-7)*q],22*q,fill=(255,206,46,255) if on else (44,40,60,255) if nm else (30,27,42,255));cl=(16,14,22,255) if on else (255,)*4 if nm else (112,106,136,255);cy=y0+(rh/2-1)*q;d.text((104*q,cy),str(r),font=PX(52*q),fill=cl,anchor='mm')
+        if nm:
+            c=Image.open(BD+b).convert('RGBA');c=c.crop(c.getchannel('A').getbbox());k=84*q/max(c.size);c=c.resize((int(c.width*k),int(c.height*k)),Image.LANCZOS);im.alpha_composite(c,(int(196*q-c.width/2),int(cy-c.height/2)))
+        else: d.text((196*q,cy),'?',font=PX(60*q),fill=cl,anchor='mm')
+        d.text((268*q,cy),nm.upper() if nm else 'YOUR CLUB?',font=PX((52 if nm else 40)*q),fill=cl,anchor='lm')
+        if nm: d.text(((w-20)*q,cy),str(y),font=PX(60*q),fill=cl,anchor='rm')
+    return spr(im.resize((im.width//q,im.height//q),Image.LANCZOS))
 class Draw:
     def __init__(s,job):
         s.j=job;J=s.J=job.J;s.wall=wall(J);s.board=board();s.bar=bar();s.hd=header(J);s.crest=shadowed(crest(J,470));s.C={};sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2;lg=Image.new('RGBA',(X,Y));kit2.brand_big(lg,cx=250,y=1700,icon=54,size=30);s.lg=spr(lg.crop(lg.getbbox()));s.lgp=lg.getbbox()[:2];s.tb=table(J) if len(J.get('table',[]))>1 else None
@@ -106,10 +134,30 @@ class Draw:
             for t0,vx,vy,sz,cl,w,a in s.cf:
                 z=p-t0
                 if z>0: px=540+vx*(1-math.exp(-z*2))/2*1.6;py=1540+vy*(1-math.exp(-z*2.2))/2.2+500*z*z*.6;o=abs(math.cos(a+w*z));c_=math.cos(a);s_=math.sin(a);cv2.fillPoly(f,[np.int32([((px+(dx*c_-dy*o*s_)*sz)*16,(py+(dx*s_+dy*o*c_)*sz)*16) for dx,dy in((-1,-.6),(1,-.6),(1,.6),(-1,.6))])],cl,cv2.LINE_AA,4)
-            g=min(1,p/.18);e=1-(1-g)**3
+            g=min(1,p/.18);e=1-(1-g)**3;tq=s.J.get('cue',{}).get('table',[1e9])[0]-.1;g*=max(0,1-max(0,v-tq)/.12)
             mid(f,s.c('r',lambda:out(s.J['line'],PX(int(min(58,58*980/PX(58).getlength(s.J['line'])))),(255,255,255,255),6)),540,840,g);ly=str(j.last);mid(f,s.c('l'+ly,lambda:out(ly,PX(190),(255,206,46,255),12)),540,1000,g,1+.9*(1-e)+.10*math.exp(-p*5)*math.cos(p*20)*(p>.18))
-            if s.tb is not None and p>1.35: q=min(1,(p-1.35)/.2);put(f,s.tb,0,430+30*(1-q)**2,q)
+            if not J_new(s.J) and s.tb is not None and p>1.35: q=min(1,(p-1.35)/.2);put(f,s.tb,0,430+30*(1-q)**2,q)
+        if J_new(s.J): s.extra(f,v)
         return f
+    def extra(s,f,v):
+        J=s.J;q=J.get('cue',{});pp=lambda p,o:(min(1,p/.1)*min(1,max(0,o)/.12),1+.35*math.exp(-p*15)*math.cos(p*26))
+        for i,cm in enumerate(J.get('comments',[])):
+            t0,t1=(cm['at'],cm['to']) if 'at' in cm else (q[cm['cue']][0]-.12,q[cm['cue']][1]+.9)
+            if t0<=v<t1: a,z=pp(v-t0+(.12 if t0<=0 else 0),t1-v);mid(f,s.c(('cm',i),lambda:comment(cm['user'],cm['text'],cm.get('likes'))),540,655,a,z)
+        if 'follow' in q:
+            t0,t1=q['follow'][0]-.05,q['follow'][1]+.9
+            if t0<=v<t1:
+                a,z=pp(v-t0,t1-v);tap=t0+(q['follow'][1]-t0)*.62;z*=1-.12*math.exp(-((v-tap)/.06)**2);mid(f,s.c('fo',follow) if v<tap else s.c('fd',followed),540,655,a,z)
+        if 'table' in q and v>=q['table'][0]-.1: p=v-q['table'][0]+.1;mid(f,s.c('tab',lambda:standings(J)),540,850,min(1,p/.1),1+.25*math.exp(-p*13)*math.cos(p*20))
+        for t0,t1,ws,loud in J.get('caps',[]):
+            if t0-.02<=v<t1 and not (v>=s.j.VE and ws[0][0].strip('!.')==str(s.j.last)):
+                z=96 if loud else 74;tx=[w.upper() for w,_ in ws];fn=PX(z);sp=fn.getlength(' ')*.9;W_=[fn.getlength(t) for t in tx];T_=sum(W_)+sp*(len(tx)-1)
+                if T_>900: z=int(z*900/T_);fn=PX(z);sp=fn.getlength(' ')*.9;W_=[fn.getlength(t) for t in tx];T_=sum(W_)+sp*(len(tx)-1)
+                x=540-T_/2;p=v-t0;pop=1+.16*math.exp(-p*18);y=1290 if v>=q.get('table',[1e9])[0]-.1 else 1150 if v>=s.j.VE else 1120;now=max([i for i,w in enumerate(ws) if v>=w[1]-.03] or [0])
+                for i,t in enumerate(tx):
+                    cl=(255,206,46,255) if i==now or loud else (255,255,255,255);mid(f,s.c(('w',t,z,cl),lambda t=t,cl=cl:out(t,PX(z),cl,9)),540+(x+W_[i]/2-540)*pop,y,1,pop);x+=W_[i]+sp
+                break
+J_new=lambda J:'table_of' in J
 def load(p): return Job(json.load(open(p)))
 if __name__=='__main__':
     j=load(sys.argv[1]);J=j.J;print(J['out'],'game',round(j.end,1),'s shown in',round(j.VE,1),'fast x%.1f'%j.K,'total',round(j.total,1),'year',j.last,'near',[round(j.real(n),2) for n in j.run['near']],flush=True)
