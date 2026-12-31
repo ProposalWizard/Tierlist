@@ -57,7 +57,7 @@ def strip(ci, fade):
 EMPTY = bytes(W * SH * 4)
 def state(T):
     for ci, (a, b, ws) in enumerate(CH):
-        if a - .05 <= T < b - (.05 if ci + 1 < len(CH) and CH[ci + 1][0] - b < .06 else 0): return ci, min(3, max(0, int((T - a + .05) * FPS)))
+        if a - .02 <= T < b - (.05 if ci + 1 < len(CH) and CH[ci + 1][0] - b < .06 else 0): return ci, min(3, max(0, int((T - a + .02) * FPS)))
 def by(T): s = state(T); return strip(*s) if s else EMPTY
 if __name__ == "__main__":
     A = sys.argv[1:]

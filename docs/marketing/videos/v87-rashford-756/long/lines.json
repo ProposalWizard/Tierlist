@@ -1,18 +1,28 @@
 [
 [
+"qN1",
+"THE ROW",
+"“If they can get him out, they should get him out.”"
+],
+[
 "H1",
 "THE ROW",
-"“If they can get him out, they should get him out.” That's Gary Neville on Marcus Rashford, just before Manchester United played Forest on Sunday."
+"That's Gary Neville on Marcus Rashford, just before Manchester United played Forest on Sunday. And a week before that, Roy Keane was even harsher."
+],
+[
+"qK1",
+"THE ROW",
+"“I think he's lost that real hunger and desire to be a top footballer.”"
 ],
 [
 "H2",
 "THE ROW",
-"Then Rashford goes and scores. Three days later he scores again, and he sets one up. So was Neville wrong?"
+"Then Rashford goes and scores. Three days later he scores again, and he sets one up. So were they wrong?"
 ],
 [
 "W0",
 "THE ROW",
-"To be fair, you can see where he's coming from. He called it a marriage that ended a couple of years ago."
+"To be fair, you can see where they're coming from."
 ],
 [
 "W1",
@@ -47,12 +57,47 @@
 [
 "M2",
 "THE GAMBLE",
-"Now, Jose Mourinho managed Rashford at United, and he said he doesn't score as many goals as a striker should. He said he's probably better from the side."
+"Now, Jose Mourinho managed Rashford at United, and he's never been sure about him there."
+],
+[
+"qM",
+"THE GAMBLE",
+"“He is not the target man, he doesn't score as many goals as a striker should do.”"
 ],
 [
 "R2",
 "THE GAMBLE",
-"Pochettino does it anyway, and Rashford sets one up for Bruno. They still lose, so hardly anybody notices."
+"Pochettino does it anyway, and Rashford sets one up for Bruno. But he misses a big chance too, and they lose three-two."
+],
+[
+"K1",
+"THE GAMBLE",
+"And on Sky, Roy Keane absolutely goes for him."
+],
+[
+"qK2",
+"THE GAMBLE",
+"“Marcus Rashford is not the man for Man United, getting them out of trouble.”"
+],
+[
+"K2",
+"THE GAMBLE",
+"Micah Richards tries to stick up for him, and it only makes it worse."
+],
+[
+"qK3",
+"THE GAMBLE",
+"“Why is he on big wages?”"
+],
+[
+"qR",
+"THE GAMBLE",
+"“Because he was a good player.”"
+],
+[
+"qK4",
+"THE GAMBLE",
+"“Yes, he was.”"
 ],
 [
 "F0",
@@ -82,7 +127,32 @@
 [
 "F5",
 "FOREST",
-"And Neville? After that, he said he doesn't think anybody he ever played with could've hit the ball like that."
+"And straight after that, listen to Neville."
+],
+[
+"qN2",
+"FOREST",
+"“I don't think anybody that I played with could have hit the ball like that.”"
+],
+[
+"K3",
+"FOREST",
+"And this is Keane, one week on from that rant."
+],
+[
+"qK5",
+"FOREST",
+"“Marcus has a great chance of being a hero for United.”"
+],
+[
+"K4",
+"FOREST",
+"He's still Roy Keane, though."
+],
+[
+"qK6",
+"FOREST",
+"“He still doesn't work hard enough.”"
 ],
 [
 "S1",
@@ -111,37 +181,47 @@
 ],
 [
 "Y1",
-"THE VERDICT",
+"THE VERDICT???",
 "So why is it working? He's spent most of his career out on the left, and now he's starting through the middle, right up against the centre-backs."
 ],
 [
 "Y2",
-"THE VERDICT",
+"THE VERDICT???",
 "He keeps running in behind them. So they have to drop off, and that opens up the space for Bruno."
 ],
 [
 "Y3",
-"THE VERDICT",
+"THE VERDICT???",
 "Bayern Munich have been linked with him for January. Pochettino got asked about it, and he said it's not on the table."
 ],
 [
 "V0",
-"THE VERDICT",
-"Even Neville's come round a bit. Now he says letting Rashford go without a replacement would be far too big a risk."
+"THE VERDICT???",
+"Even Neville's come round a bit. This is him now, on letting Rashford go without a replacement."
+],
+[
+"qN3",
+"THE VERDICT???",
+"“It would be far too big a risk.”"
 ],
 [
 "V1",
-"THE VERDICT",
-"And Rio Ferdinand says there's no way United can afford to lose him. He said they'd be stupid."
+"THE VERDICT???",
+"And Rio Ferdinand says it's not even a question."
+],
+[
+"qF",
+"THE VERDICT???",
+"“There's no way Manchester United can afford to let him go anywhere, they'd be stupid.”"
 ],
 [
 "N10",
-"THE VERDICT",
+"THE VERDICT???",
 "Now, it's only four games. But that's two goals, three assists, and United have won the last two."
 ],
 [
 "L42",
-"THE VERDICT",
-"So has Rashford proved Neville wrong, or is it just four good games? Tell me in the comments, and follow Knowitball for more."
+"THE VERDICT???",
+"So has Rashford proved Neville and Keane wrong, or is it just four good games? Tell me in the comments, and follow Knowitball for more."
 ]
 ]

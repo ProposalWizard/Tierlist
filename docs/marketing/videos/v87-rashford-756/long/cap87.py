@@ -10,6 +10,7 @@ sys.path.insert(0, H_ + "/../../v55-slip-part2/long")
 D = json.load(open(RUN + "/timings.json")); SMALL = {"a", "an", "the", "of", "to", "in", "at", "on", "and", "by", "is", "it", "but", "for", "with", "his", "their", "they", "that's", "there's"}
 CH = []                                                                # chunks: (start, end, [(word, start, end)])
 for l in D["lines"]:
+    if l["key"][0] == "q": continue                                # a pundit's words are already on screen, big
     cur = []
     ws = [(w, l["start"] + a, l["start"] + b) for w, a, b in l["words"]]
     for i, x in enumerate(ws):
@@ -19,7 +20,7 @@ for l in D["lines"]:
             carry = []
             while nxt and len(cur) > 1 and cur[-1][0].lower() in SMALL: carry.insert(0, cur.pop())       # a small word goes with what follows it
             CH.append([cur[0][1], cur[-1][2], cur]); cur = carry
-for a, b in zip(CH, CH[1:]): a[1] = min(b[0], a[1] + .45)
+for a, b in zip(CH, CH[1:]): a[1] = min(b[0], a[1] + .35)
 CH[-1][1] += .5
 import glob
 def font(n):
@@ -57,7 +58,7 @@ def strip(ci, fade):
 EMPTY = bytes(W * SH * 4)
 def state(T):
     for ci, (a, b, ws) in enumerate(CH):
-        if a - .05 <= T < b - (.05 if ci + 1 < len(CH) and CH[ci + 1][0] - b < .06 else 0): return ci, min(3, max(0, int((T - a + .05) * FPS)))
+        if a - .02 <= T < b - (.05 if ci + 1 < len(CH) and CH[ci + 1][0] - b < .06 else 0): return ci, min(3, max(0, int((T - a + .02) * FPS)))
 def by(T): s = state(T); return strip(*s) if s else EMPTY
 if __name__ == "__main__":
     A = sys.argv[1:]
