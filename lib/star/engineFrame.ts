@@ -73,7 +73,7 @@ export interface EngineFrameFigure {
    * are past him, when the run has no more use for him and he can go where his own feet take him.
    * `feint`: a step-over and no more: the foot goes round the ball and he runs on (`dir` is still the way it opens).
    */
-  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean; feint?: boolean; /** A turn on a planted foot, not a trick: from the way he is running, whichever that is. */ turn?: boolean; /** Made from the way he is running, whichever that is. */ own?: boolean; /** How fast a man you have beaten comes after you (m/s). */ chase?: number } | null;
+  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean; feint?: boolean; /** A turn on a planted foot, not a trick: from the way he is running, whichever that is. */ turn?: boolean; /** Made from the way he is running, whichever that is. */ own?: boolean; /** How much slower than its clip (an own move); and it carries on from the one before it, whose first part is the same. */ slow?: number; join?: boolean; /** How fast a man you have beaten comes after you (m/s). */ chase?: number } | null;
 }
 
 /** The marks the 2D picture lays on the grass during a dribble run, for a 3D view to lay on its own. */
@@ -90,6 +90,8 @@ export interface EngineFrameRun {
   bare?: boolean;
   /** You are running with the ball in the chance itself (lib/star/carry.ts): a press on the ball aims and kicks, any other steers. */
   carry?: boolean;
+  /** How far the picture has come in for the skill move that is on (lib/star/skillZoom.ts), 0..1. */
+  zoom?: number;
   /** You have come out of it with the ball (nobody took it off you). */
   through?: boolean;
 }
