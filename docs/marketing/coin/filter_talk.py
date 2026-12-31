@@ -52,6 +52,13 @@ def fit(gap,pool,D):      # which spare lines, in order, fill the gap best
             s=sum(D[pool[i]] for i in c);e=abs(math.log(max(.05,s)/max(.05,gap)))
             if best is None or e<best[0]: best=(e,c,s)
     return best
+def fill(gap,pool,D,own):      # as fit, but the club's own lines win over spare ones when the time is close enough
+    best=None;pool=pool[:14]
+    for r in range(0,len(pool)+1):
+        for c in itertools.combinations(range(len(pool)),r):
+            s=sum(D[pool[i]] for i in c);e=abs(math.log(max(.05,s)/max(.05,gap)));sc=max(0,e-.07)*12+e-.45*sum(pool[i] in own for i in c)+.12*sum(pool[i] not in own for i in c)
+            if best is None or sc<best[0]: best=(sc,c,s)
+    return best
 def go(k):
     """script words: {y} = the year it lands on, {2112} = any year said right and shown as a number, a line starting @name leaves a cue for the picture"""
     import filter_jobs as B
@@ -67,7 +74,10 @@ def go(k):
         for z,s in enumerate(sec['say']): ids.append(len(lines));lines.append((sec['how'] if z==0 else '',prep(s,len(lines))))
         ix.append(ids)
         if sec.get('miss'): ids.append(len(lines));lines.append((sec.get('misshow','[shouting]'),sec['miss']))
-    e0=len(lines)
+    fo=None
+    if T.get('follow'): fo=len(lines);lines.append(('',prep(T['follow'],fo)))
+    e0=len(lines);own=[];z=0
+    for a,sec in enumerate(T['sections']): own+=[i for i in ix[a] if lines[i][1] in sec.get('own',[])]
     for g,s in T['end']: lines.append((g,prep(s,len(lines))))
     RW=read(lines,T.get('seed',21));S=[r[0] for r in RW];DU=[len(s)/SR for s in S];at=[V(j.real(w[0]+.12)) for w in j.win]+[V(j.VE)];out=np.zeros(int((vt[-1]+30)*SR));cur=0;log=[];WD=[]
     def note(i,t0,q,real,loud=0):
@@ -78,9 +88,13 @@ def go(k):
             for a in range(len(w)-len(n)+1):
                 if [re.sub(r'[^a-z-]','',x[0].lower()) for x in w[a:a+len(n)]]==n: w[a:a+len(n)]=[[sh+re.sub(r'[\w-]','',w[a+len(n)-1][0]),w[a][1],w[a+len(n)-1][2]]];break
         for z,(t,a,b) in enumerate(w): WD.append([round(real(t0+a*q),3),round(real(t0+b*q),3),t,loud,z==len(w)-1])
+    mid=V(min(j.VE-1.5,(j.VE+6.5)*.5));gp=[at[0]]+[at[a]-at[a-1]-DU[ix[a-1][-1]] for a in range(1,len(at))];need=lambda a:DU[fo]+sum(DU[i] for i in ix[a][:T['sections'][a].get('must',0)])+DU[(ix[a][:-1] if T['sections'][a].get('miss') else ix[a])[-1]]
+    fa=None if fo is None else min(range(len(at)),key=lambda a:max(0,([0]+at)[a]-mid)+max(0,mid-at[a]+2)+(50 if need(a)>gp[a]*1.15 else 0))
     for a,sec in enumerate(T['sections']):
         ids=ix[a][:];miss=ids.pop() if sec.get('miss') else None;fixed=ids[:sec.get('must',0)];last=ids[-1:] if sec.get('lead') else [];pool=[i for i in ids if i not in fixed+last]
-        gap=at[a]-cur;e,c,s=fit(gap-sum(DU[i] for i in fixed+last),pool,DU);use=fixed+[pool[i] for i in c]+last;tot=sum(DU[i] for i in use);q=gap/tot
+        gap=at[a]-cur;g_=gap-sum(DU[i] for i in fixed+last)-(DU[fo] if a==fa else 0);e,c,s=(fill(g_,pool,DU,own) if own else fit(g_,pool,DU));use=fixed+[pool[i] for i in c]+last
+        if a==fa: b=min(range(len(fixed) if a==0 else 0,len(use)+(0 if last else 1)),key=lambda b:abs(cur+sum(DU[i] for i in use[:b])-mid));use=use[:b]+[fo]+use[b:]
+        tot=sum(DU[i] for i in use);q=gap/tot
         x=stretch(np.concatenate([S[i] for i in use]),q);log.append(f"{cur:.1f}-{at[a]:.1f} fit x{1/q:.2f}: "+' '.join(lines[i][1] for i in use));out[int(cur*SR):int(cur*SR)+len(x)]+=x;t=cur
         for i in use: note(i,t,q,RV);t+=DU[i]*q
         cur=at[a]
@@ -98,11 +112,11 @@ def go(k):
             def cut(i,parts):
                 nonlocal best
                 if i==len(st):
-                    e=sum((13-ln(p))**2 for p in parts)+sum(60 for p in parts[:-1] if p[-1][2][-1]!=',')+sum(400 for p in parts for q in p[:-1] if q[2][-1]==',' and len(p)>2 and p[0][2]!=q[2])+sum(150 for p in parts if ln(p)<6 and len(parts)>1)
+                    e=sum((13-ln(p))**2 for p in parts)+sum(60 for p in parts[:-1] if p[-1][2][-1]!=',')+sum(400 for p in parts for q in p[:-1] if q[2][-1]==',' and len(p)==3 and p[0][2]!=q[2])+sum(150 for p in parts if ln(p)<6 and len(parts)>1)
                     if best is None or e<best[0]: best=(e,parts)
                     return
-                for k in range(1,4):
-                    if i+k<=len(st) and (k==1 or ln(st[i:i+k])<=18): cut(i+k,parts+[st[i:i+k]])
+                for k in range(1,5):
+                    if i+k<=len(st) and (k==1 or ln(st[i:i+k])<=18 and (k<4 or [x[2].strip(',.!?').lower() for x in st[i:i+2]]==[x[2].strip(',.!?').lower() for x in st[i+2:i+4]])): cut(i+k,parts+[st[i:i+k]])
             cut(0,[]);C+=best[1];st=[]
     J['caps']=[[q[0][0],q[-1][1],[[w[2],w[0]] for w in q],q[0][3]] for q in C]
     for a,b in zip(J['caps'],J['caps'][1:]): a[1]=b[0] if b[0]-a[1]<.5 else a[1]
@@ -125,6 +139,6 @@ def mix(k):
         yl=y
     put(Q.slide(),j.VE-.18,.8);put(Q.pop(),j.VE,.75);B=B[:N];env=np.convolve(np.abs(A)[::48],np.ones(60)/60,'same');B*=1-.4*np.clip(np.interp(np.arange(N),np.arange(len(env))*48,env)*9,0,1);o=np.tanh((A+B)*1.25);p=W+k+'.wav';import wave
     with wave.open(p,'wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((o.clip(-.98,.98)*32700).astype(np.int16).tobytes())
-    out=f"{W}filter/{J['no']:02d} {J['key']} v4.mp4";subprocess.run(['ffmpeg','-y','-v','error','-i',W+k+'_silent.mp4','-i',p,'-c:v','copy','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-ac','2','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],check=True);print('MIXED',out)
+    os.makedirs(W+'series',exist_ok=True);out=f"{W}series/{J['no']:02d} {J['key']}.mp4";subprocess.run(['ffmpeg','-y','-v','error','-i',W+k+'_silent.mp4','-i',p,'-c:v','copy','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-ac','2','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],check=True);print('MIXED',out)
 if __name__=='__main__':
     for k in sys.argv[2:]: (mix if sys.argv[1]=='mix' else go)(k)

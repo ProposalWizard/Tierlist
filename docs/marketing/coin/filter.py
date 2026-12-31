@@ -35,6 +35,9 @@ def out(t,f,fill,st=8,pad=24):      # yellow or white words with the black outli
     w=int(f.getlength(t))+2*pad+2*st;h=int(f.size*1.5)+2*st;im=Image.new('RGBA',(w,h));d=ImageDraw.Draw(im)
     for dy in range(int(st*.9),-1,-1): d.text((w/2+dy*.5,h/2+dy),t,font=f,fill=(0,0,0,255),anchor='mm',stroke_width=st,stroke_fill=(0,0,0,255))
     d.text((w/2,h/2),t,font=f,fill=fill,anchor='mm');return spr(im)
+def tk(t,f,fill,st=8,pad=20):      # TikTok's text: an even black outline, no drop
+    w=int(f.getlength(t))+2*pad+2*st;h=int(f.size*1.5)+2*st;im=Image.new('RGBA',(w,h));d=ImageDraw.Draw(im);b=f.size*.36
+    d.text((pad+st,h/2+b),t,font=f,fill=fill,anchor='ls',stroke_width=st,stroke_fill=(0,0,0,255));return spr(im)
 def header(J):
     ls=J['head'];it=J.get('it');z=54
     f=TT(z,800 if it else 650,-6 if it else 0)
@@ -84,14 +87,14 @@ def follow():
 def followed():
     im=Image.new('RGBA',(620,190));d=ImageDraw.Draw(im);d.rounded_rectangle([30,40,590,160],60,fill=(20,8,8,130));im=im.filter(ImageFilter.GaussianBlur(10));d=ImageDraw.Draw(im);d.rounded_rectangle([30,28,590,148],60,fill=(255,)*4);d.text((330,88),'FOLLOWING',font=PX(56),fill=(20,20,26,255),anchor='mm');d.line([(78,90),(94,108),(124,68)],fill=(30,180,90,255),width=13,joint='curve');return spr(im)
 def standings(J):      # the running table of its own competition (series.json): who has done it so far, empty places for the next clubs
-    S_=json.load(open(D+'/series.json'))[J['table_of']];R=sorted(S_['done'],key=lambda r:r[1]);me=next(i for i,r in enumerate(R) if r[0]==J['club']);n=5;a=max(0,min(me-2,len(R)-n));R_=[(i+1,*R[i]) if i<len(R) else (i+1,None,None,None) for i in range(a,a+n)]
+    S_=json.load(open(D+'/series.json'))[J['table_of']];R=sorted(J.get('rows') or S_['done'],key=lambda r:r[1]);me=next(i for i,r in enumerate(R) if r[0]==J['club']);n=5;a=max(0,min(me-2,len(R)-n));R_=[(i+1,*R[i][:3]) if i<len(R) else (i+1,None,None,None) for i in range(a,a+n)]
     q=2;w,rh=940,118;h=104+rh*n+20;im=Image.new('RGBA',((w+60)*q,(h+60)*q));d=ImageDraw.Draw(im);d.rounded_rectangle([30*q,42*q,(w+30)*q,(h+42)*q],36*q,fill=(20,6,6,150));im=im.filter(ImageFilter.GaussianBlur(14*q));d=ImageDraw.Draw(im);d.rounded_rectangle([30*q,24*q,(w+30)*q,(h+24)*q],36*q,fill=(18,16,26,255));z=50
     while PX(z*q).getlength(S_['title'])>(w-70)*q: z-=1
     d.text((540*q-40*q,76*q),S_['title'],font=PX(z*q),fill=(255,206,46,255),anchor='mm')
     for i,(r,nm,y,b) in enumerate(R_):
         y0=(128+i*rh)*q;on=nm==J['club'];d.rounded_rectangle([48*q,y0+5*q,(w+12)*q,y0+(rh-7)*q],22*q,fill=(255,206,46,255) if on else (44,40,60,255) if nm else (30,27,42,255));cl=(16,14,22,255) if on else (255,)*4 if nm else (112,106,136,255);cy=y0+(rh/2-1)*q;d.text((104*q,cy),str(r),font=PX(52*q),fill=cl,anchor='mm')
         if nm:
-            c=Image.open(BD+b).convert('RGBA');c=c.crop(c.getchannel('A').getbbox());k=84*q/max(c.size);c=c.resize((int(c.width*k),int(c.height*k)),Image.LANCZOS);im.alpha_composite(c,(int(196*q-c.width/2),int(cy-c.height/2)))
+            c=Image.open(BD+b).convert('RGBA');c=c.crop(c.getchannel('A').getbbox());d.ellipse([(196-47)*q,cy-47*q,(196+47)*q,cy+47*q],fill=(255,255,255,255));k=min(74*q/max(c.size),82*q/math.hypot(*c.size));c=c.resize((int(c.width*k),int(c.height*k)),Image.LANCZOS);im.alpha_composite(c,(int(196*q-c.width/2),int(cy-c.height/2)))
         else: d.text((196*q,cy),'?',font=PX(60*q),fill=cl,anchor='mm')
         d.text((268*q,cy),nm.upper() if nm else 'YOUR CLUB?',font=PX((52 if nm else 40)*q),fill=cl,anchor='lm')
         if nm: d.text(((w-20)*q,cy),str(y),font=PX(60*q),fill=cl,anchor='rm')
@@ -147,15 +150,16 @@ class Draw:
         if 'follow' in q:
             t0,t1=q['follow'][0]-.05,q['follow'][1]+.9
             if t0<=v<t1:
-                a,z=pp(v-t0,t1-v);tap=t0+(q['follow'][1]-t0)*.62;z*=1-.12*math.exp(-((v-tap)/.06)**2);mid(f,s.c('fo',follow) if v<tap else s.c('fd',followed),540,655,a,z)
+                a,z=pp(v-t0,t1-v);tap=t0+(q['follow'][1]-t0)*.62;z*=1-.12*math.exp(-((v-tap)/.06)**2);mid(f,s.c('fo',follow) if v<tap else s.c('fd',followed),540,940,a,z)
         if 'table' in q and v>=q['table'][0]-.1: p=v-q['table'][0]+.1;mid(f,s.c('tab',lambda:standings(J)),540,850,min(1,p/.1),1+.25*math.exp(-p*13)*math.cos(p*20))
         for t0,t1,ws,loud in J.get('caps',[]):
             if t0-.02<=v<t1 and not (v>=s.j.VE and ws[0][0].strip('!.')==str(s.j.last)):
-                z=96 if loud else 74;tx=[w.upper() for w,_ in ws];fn=PX(z);sp=fn.getlength(' ')*.9;W_=[fn.getlength(t) for t in tx];T_=sum(W_)+sp*(len(tx)-1)
-                if T_>900: z=int(z*900/T_);fn=PX(z);sp=fn.getlength(' ')*.9;W_=[fn.getlength(t) for t in tx];T_=sum(W_)+sp*(len(tx)-1)
+                # TikTok's own caption look (Harry, 31 Dec 2026: "tiktok style"): TikTok Sans, normal case, white with a black outline; shouts bigger, in yellow
+                z=104 if loud else 76;tx=[w for w,_ in ws];fo=lambda z:TT(z,850);fn=fo(z);sp=fn.getlength(' ');W_=[fn.getlength(t) for t in tx];T_=sum(W_)+sp*(len(tx)-1)
+                if T_>880: z=int(z*880/T_);fn=fo(z);sp=fn.getlength(' ');W_=[fn.getlength(t) for t in tx];T_=sum(W_)+sp*(len(tx)-1)
                 x=540-T_/2;p=v-t0;pop=1+.16*math.exp(-p*18);y=1290 if v>=q.get('table',[1e9])[0]-.1 else 1150 if v>=s.j.VE else 1120;now=max([i for i,w in enumerate(ws) if v>=w[1]-.03] or [0])
                 for i,t in enumerate(tx):
-                    cl=(255,206,46,255) if i==now or loud else (255,255,255,255);mid(f,s.c(('w',t,z,cl),lambda t=t,cl=cl:out(t,PX(z),cl,9)),540+(x+W_[i]/2-540)*pop,y,1,pop);x+=W_[i]+sp
+                    cl=(255,214,60,255) if loud else (255,255,255,255);mid(f,s.c(('w',t,z,cl),lambda t=t,cl=cl:tk(t,fo(z),cl)),540+(x+W_[i]/2-540)*pop,y,1,pop);x+=W_[i]+sp
                 break
 J_new=lambda J:'table_of' in J
 def load(p): return Job(json.load(open(p)))

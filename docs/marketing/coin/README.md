@@ -16,4 +16,5 @@ AI face: Harry said the first test (Intone) was "too ai looking"; five other mod
 - `series.json`: one running table per competition. Add `[club, year, badge]` once a video is made; the end table reads it.
 - Job extras: `table_of`, `comments` (real ones only, likes only when real: `.recordings/coin/comments/c.json`, 326 of ours), lines starting `@c2`, `@follow`, `@table` time the pictures, `{y}` / `{2112}` say a year and show it as a number.
 - Jokes: check the story and its date first.
+- `filter_series.py` writes the jobs for a whole batch (clubs, comments, jokes in `V`); order inside a table is the order they must go out, because each end table shows the clubs before it.
 - Hub: series name is `The Filter: <table>`; shorts 592 and 595 to 620.
