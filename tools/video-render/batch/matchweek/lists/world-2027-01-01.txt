@@ -1,4 +1,5 @@
 # Premier League games: same scores and minutes as Mikey gave for matchweek 19 (mw19.txt).
+# Mikey, 31 Dec 2026: Al Nassr, Barcelona and Real Madrid scores, Real Madrid comeback, reds for Lens, Rangers, Celtic. Inter, Rangers and Lens scores were simulated and Mikey said go.
 Matchweek world-2027-01-01
 League WORLD FOOTBALL
 Week BIG GAMES
@@ -8,16 +9,22 @@ Theme newyear
 Brighton 2-3 Man United
   Man United: goal 3, goal 45+1, goal 87
   Brighton: goal 27, goal 58
-Espanyol ?-? Barcelona
+Espanyol 0-6 Barcelona
 Liverpool 3-0 Coventry
   Liverpool: goal 6, goal 30, goal 73
-Inter ?-? Sassuolo
-Rangers ?-? Celtic
+Inter 2-1 Sassuolo
+Rangers 1-1 Celtic
+  Rangers: goal 46, red 88, yellow 31, sub 72
+  Celtic: goal 61, red 88, yellow 54, sub 64, sub 77
 Arsenal 2-1 Ipswich
   Arsenal: goal 37, goal 90+3
   Ipswich: goal 67
-Real Madrid ?-? Getafe
-Lens ?-? PSG
+Real Madrid 3-2 Getafe
+  Getafe: goal 1-22, goal 23-45
+  Real Madrid: goal 65, goal 79, goal 90+4
+Lens 2-2 PSG
+  Lens: red 69, yellow 34, sub 74, sub 81
+  PSG: yellow 24, sub 62, sub 76
 Man City 0-2 Spurs
   Spurs: goal 32, goal 71
-Al Nassr ?-? Al Hilal
+Al Nassr 2-3 Al Hilal
