@@ -144,7 +144,7 @@ def switch(place, a, d, *L, off="takes", to="front"):
     return nm(f, _id("switch"))
 # The look (Harry, 31 Dec: "the cuts seem a bit flatter ... not as many cutouts relevant, same backgrounds consistently"): games/looks.json gives each game its backgrounds, one after another, and the man each number is about.
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../v87-rashford-756/long"); import look2 as L2
-L2.CUT = "/dev/shm/ft/cut/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
+L2.CUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/fulltime-cuts") + "/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
 def _stad(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30), (-44, 5, -14), 1050), ((-53, 7.5, 26), (-44, 5, -14), 1090))
 def _bg(u, c, place=None, key=None, side=False):
     k = LOOK["bg"][ORDER.index(CUR[0]) % len(LOOK["bg"])] if CUR[0] in ORDER else LOOK["bg"][0]
