@@ -51,6 +51,10 @@ const hold = (t: number): V => ({ x: Math.cos(t * 1.3) * 0.35, y: Math.sin(t * 1
   let n = 0, there = 0; for (let i = 0; i < 60; i++) { const c = fresh(i, 40); run(c, 7, (t) => ({ x: c.p.x < FIELD.mid ? -0.45 : 0.45, y: -1 })); if (c.end || c.p.y > 13 || !c.beaten) continue; n++; if (c.mates.some((m) => m.o.y > c.p.y - 2 && m.o.y < 25 && Math.abs(m.o.x - FIELD.mid) < 13 && far(m.o, c.p) > 5)) there++; }
   assert(n > 5 && there / n > 0.7, `the pull-back is on: ${there} of ${n}`);
 }
+{ // THE MAN ON THE BALL HAS HIS ROOM: none of his own runs over the ball or by his elbow, whichever way he turns
+  let n = 0, close = 0, over = 0, hit = 0; for (let i = 0; i < 60; i++) { const c = fresh(i); let m = 9; run(c, 5, wander(i + 900), (k) => { if (k < 30) return; n++; for (const q of c.mates) { const d = far(q.o, c.p); m = Math.min(m, d); if (d < 3) close++; if (far(q.o, c.ball) < 1.2) over++; } }); if (m < 1.5) hit++; }
+  assert(close / n < 0.04, `nearer than 3 m: ${((100 * close) / n).toFixed(1)}%`); assert(over / n < 0.003, `over the ball: ${over} of ${n}`); assert(hit <= 2, `by his elbow in ${hit} of 60`);
+}
 { // THE RIGHT MOVE: a feint beats a man coming in, a stop and turn one running with you, a push past one flat on his feet; a wrong one hardly ever works
   const one = (v: V, m: V, phase: "holds" | "lunge" = "holds") => { const c = newCarry({ you: { x: 34, y: 40 }, ball: { x: 34, y: 39 }, v, men: [{ x: 34.5, y: 37 }], mates: [], keeper: { x: 34, y: 1 }, test: { technique: 65, pace: 65, opp: 65 }, rng: mulberry32(2) }); c.v = { ...v }; c.men[0].v = { ...m }; c.men[0].phase = phase; return { c, m: c.men[0] }; };
   for (const [a, want, right, wrong] of [[one({ x: 0, y: -5 }, { x: 0, y: 3 }), "feint", "stepover", "knock"], [one({ x: 0, y: -5 }, { x: 0, y: 0 }, "lunge"), "feint", "bodyfeint", "dragback"], [one({ x: 0, y: -6 }, { x: 0, y: -5.5 }), "stop", "cruyff", "stepover"], [one({ x: 0, y: -6 }, { x: 0, y: -0.5 }), "push", "knock", "chop"]] as const) {

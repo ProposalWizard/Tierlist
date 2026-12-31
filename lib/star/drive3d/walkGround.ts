@@ -200,13 +200,13 @@ export function buildWalkGround(solids: Solid[], bounds: [number, number, number
     return null;
   };
 
-  const path: WalkGround["path"] = (fx, fz, tx, tz, r = BODY_R, extra) => {
+  const path: WalkGround["path"] = (fx, fz, tx, tz, r = BODY_R, extra) => pathIn(14, 0.5, 0.08, fx, fz, tx, tz, r, extra) ?? pathIn(14, 0.25, 0.03, fx, fz, tx, tz, r, extra); // (a second, finer look: a garden gate is narrow)
+  const pathIn = (PADM: number, cell: number, spare: number, fx: number, fz: number, tx: number, tz: number, r: number, extra?: Solid[]): XZ[] | null => {
     // a grid over just the piece of town between here and there (never the whole map)
-    const PADM = 14, cell = 0.5;
     const span = Math.hypot(tx - fx, tz - fz);
     if (span > 140) return null;
     const x0 = Math.min(fx, tx) - PADM, x1 = Math.max(fx, tx) + PADM, z0 = Math.min(fz, tz) - PADM, z1 = Math.max(fz, tz) + PADM;
-    const rr = r + 0.08;
+    const rr = r + spare;
     const g: WalkGrid = buildGrid(x0, x1, z0, z1, cell, (x, z) => depthX(x, z, rr, extra).d <= 0);
     const to = nearestFree(g, tx, tz, 5);
     if (!to) return null;
