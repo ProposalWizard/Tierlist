@@ -30,7 +30,7 @@ class Learner:
             p, f = limb(q[:, k], int(sd), kn); pr, fr = limb(R[k], int(sd), kn); e = (p - q[:, k, -7:-4]) - (pr - R[k, -7:-4]); c[:, k] += w[k] * (s.wt * (e ** 2).sum(-1) + .05 * s.wt * ((f - fr) ** 2).sum(-1))
         if s.o.get("sp"):                                        # the ball must spin backwards just after the first real touch (SP = weight)
             z = s.o["at"]; k = (t > z + .02) & (t < z + .2)
-            if k.any(): w = (qmat(q[:, k, -4:]) @ v[:, k, -3:, None])[..., 1, 0] * .11; c[:, k] += s.o["sp"] * (np.minimum(np.maximum(0, w + 1.6), 4) ** 2)
+            if k.any(): g = (qmat(q[:, k, -4:]) @ v[:, k, -3:, None])[..., 0]; u_ = W[k, -6:-4] / np.maximum(np.linalg.norm(W[k, -6:-4], axis=1, keepdims=True), .05); w = (g[..., 1] * u_[:, 0] - g[..., 0] * u_[:, 1]) * .11; c[:, k] += s.o["sp"] * (np.minimum(np.maximum(0, w + 1.6), 4) ** 2)   # rim speed along the way it goes, minus = backspin
         return c
     def run(s, K, iters=2, dur=None):
         m, d = s.m, s.d; mujoco.mj_resetData(m, d); d.qpos[:] = s.Q[0]; d.qvel[:] = s.V[0]; mujoco.mj_forward(m, d); P = np.zeros((KN, s.nu)); out, ctr = [], []; n = int(KN * DTK / DT) - 10; n -= n % 5; H = np.arange(n) * DT; kt = H / DTK; i0 = np.minimum(kt.astype(int), KN - 2); u = (kt - i0)[:, None]; t = 0.; s.off = np.zeros(2); s.offs = []; st = int(STEP / DT); dur = dur or s.T

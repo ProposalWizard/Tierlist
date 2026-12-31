@@ -23,3 +23,13 @@ The man: 77 kg, our 3D footballer's size, human-sized joint strength (round numb
 
 ## The look (Harry, 31 Dec 2026)
 "our physics look HORRIBLE lol, you need to perfect the skill videos first then we can fix them in ai - I don't see why we'd keep the guy looking so bad too". So: the CLEAN movement (`moves/`, filmed with `body/hero.py`) is turned into realistic footage. The physics proves a trick can work and gives the falls; it is never the look. Test: Seedance 2.6, video_edit, 720p, 30 credits for 4.3 s: it kept the footwork. "that looks way better". On screen: invented player, labelled AI. Say plainly that the final shots are animated, not the physics run.
+
+## Second set in the physics (31 Dec, first run each, seed 31)
+| Move | Tries | What the physics recorded | Fell? |
+|---|---|---|---|
+| Loose Lace | 21,312 | one touch: right outside 1.31 s, 5.2 m/s, -19 deg | no |
+| Leash | 21,312 | chop 0.98 s (ball left, 1.25 m/s, backspin), slows to 0.4, left inside 1.44 s, 5.1 m/s, -35 deg (brushes the shin first) | no |
+| Lose-Lose, right | 23,040 | chop 1.22 s, slows to 0.5, left inside 1.65 s, 4.6 m/s, -36 deg | no |
+| Lose-Lose, left | 23,040 | chop 1.23 s, slows 1.5 to 0.85, left outside 1.66 s, 5.1 m/s, +33 deg | no |
+
+He was told which exit to take. No defender in the physics, so "he reads the defender" is NOT proved.
