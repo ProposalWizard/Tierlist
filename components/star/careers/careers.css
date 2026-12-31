@@ -1,18 +1,45 @@
-/* MY CAREERS (card D1) and every message about a save. The main menu's black, gold and Anton capitals; its trophies and
+/* LOAD CAREER (card D1) and every message about a save. The main menu's black, gold and Anton capitals; its trophies and
    its painted pictures. Nothing slides or fades in when it opens: the page is there on the tap's own frame. */
-.yc-root { background: radial-gradient(120% 46% at 50% 0, #2b1a09 0, transparent 70%), #080502; display: flex; flex-direction: column; z-index: 82; }
-.yc-root button, .yc-over button { -webkit-tap-highlight-color: transparent; }
-.yc-head { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 8px 8px; min-height: 62px; }
-.yc-head h1 { margin: 0; text-align: left; font-size: 31px; line-height: 1; color: #ffd24a; }
-.yc-head small { display: block; margin-top: 4px; font: 700 14px/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f0e3c8; }
+
+/* YOUR GROUND: the one look of every screen and message about your account and your saves (Harry, 30 Dec 2026: "All of D
+   needs to match the new ui decided in C"). Settings (settings.css), Load career and every save message share this: the
+   colours, the bar, the gold and the quiet button, the card, and you at your ground behind it all. */
+:is(.kst-root, .yc-root, .yc-page, .yc-over, .yc-msg) { --line: rgba(255,214,120,.26); --panel: linear-gradient(180deg, #2a1a0c, #1a1007); --bar: linear-gradient(180deg, #2f1d0c, #1a1007);
+  --lead: linear-gradient(180deg, #46301a, #2c1c0d); --rim: inset 0 0 0 2px #e8b443, inset 0 1px 0 2px rgba(255,246,208,.4), 0 14px 30px -16px #000, 0 0 34px -14px rgba(255,190,70,.8);
+  --card: radial-gradient(90% 60% at 50% 0, rgba(255,196,80,.24), transparent), linear-gradient(180deg, #2f1d0b, #140b04); }
+/* the bar never lets the page show through */
+.kst-bar { position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 6px; min-height: 60px; padding: calc(7px + env(safe-area-inset-top)) 14px 7px 8px; background: var(--bar); box-shadow: inset 0 -1px 0 var(--line), 0 8px 18px -10px #000; }
+.kst-bar h1 { flex: 1; min-width: 0; margin: 0; font-size: 30px; line-height: 1.05; color: #ffd24a; }
+.kst-bar h1 small { display: block; font: 700 14px/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f0e3c8; }
+/* the one gold button, and the one quiet one */
+:is(.kst-root, .yc-root, .yc-over, .yc-msg) .kst-gold { flex: none; display: block; width: 100%; height: 58px; padding: 2px; border: 0; border-radius: 16px; cursor: pointer; background: linear-gradient(180deg, #fff6d0, #e9b23c 22%, #8d5a10 55%, #e8b443 80%, #9a630f); box-shadow: 0 3px 0 #8a5a12, 0 5px 0 #4a2e06, 0 14px 26px -8px rgba(0,0,0,.9); }
+.kst-gold > span { display: flex; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 0 14px; border-radius: 14px; font-family: var(--font-pitch), Impact, sans-serif; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; color: #2c1700; background: linear-gradient(180deg, #fff6cf, #ffe07a 15%, #ffcf3f 42%, #eea21b 76%, #c47a0b); box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -4px 0 rgba(130,66,0,.42); }
+:is(.kst-root, .yc-root, .yc-over, .yc-msg) .kst-gold:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5a12, 0 2px 0 #4a2e06; }
+:is(.kst-root, .yc-root, .yc-over, .yc-msg) .kst-gold-s { position: relative; z-index: 3; width: auto; height: 46px; border-radius: 13px; } .kst-gold-s > span { border-radius: 11px; font-size: 17px; }
+:is(.kst-root, .yc-root, .yc-over, .yc-msg) .kst-quiet { display: block; width: 100%; min-height: 50px; border: 0; border-radius: 14px; cursor: pointer; font-size: 16px; font-weight: 800; color: #ffe2a0; background: rgba(20,12,5,.72); box-shadow: inset 0 0 0 1px var(--line); }
+:is(.kst-root, .yc-root, .yc-over, .yc-msg) .kst-quiet:active { background: rgba(255,214,120,.16); } :is(.kst-root, .yc-root, .yc-over, .yc-msg) .kst-quiet-bad { color: #ffb4a2; background: none; box-shadow: none; }
+
+.kst-back { position: absolute; inset: 0; z-index: 0; overflow: hidden; } .kst-back .yc-pic { position: absolute; inset: 24px 0 auto; height: auto; aspect-ratio: 9 / 16; }
+/* your own 3D player (YouPicture.tsx): how tall he is and where he stands, in each place he is shown */
+.kst-back .you-pic { inset: 0; height: 100%; aspect-ratio: auto; --you-tall: 78%; --you-top: 7%; --you-x: 50%; } .kst-back .you-ground { height: 78%; }
+.kst-park { position: absolute; inset: 0; background: url(/star/menu/place/new-wide.webp) 38% 32% / 210% auto #150d06; } .kst-back .kst-park { inset: 0; background: url(/star/menu/place/new.webp) 50% 20% / cover; }
+.kst-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 26%, rgba(6,3,1,.66) 46%, #080502 66%); }
+:is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-bar { background: none; box-shadow: none; min-height: 76px; padding: 18px 20px 8px; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-bar h1 { font-size: 42px; }
+:is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back { left: 14%; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back .yc-pic { inset: 0; height: 100%; aspect-ratio: auto; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back .yc-pic > canvas { object-position: 50% 20%; }
+:is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back .you-pic { --you-tall: 104%; --you-top: 5%; --you-x: 58%; } :is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-back .you-ground { height: 100%; }
+:is(.kst-root, .yc-root, .yc-page)[data-wide] .kst-shade { background: linear-gradient(90deg, #080502 0, rgba(8,5,2,.82) 22%, rgba(8,5,2,.1) 48%, transparent), linear-gradient(0deg, rgba(8,5,2,.7), transparent 30%); }
+
+/* ── the page of careers ── */
+.yc-root { background: #080502; display: flex; flex-direction: column; z-index: 82; }
+.yc-root button, .yc-over button { -webkit-tap-highlight-color: transparent; } .yc-root button:focus-visible, .yc-over button:focus-visible { outline: 2px solid #ffe39a; outline-offset: 2px; }
 .mm-root .yc-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: #ffe7a8; cursor: pointer; }
 .mm-root .yc-back:active { background: rgba(255,214,120,.16); }
 
 /* ── one career ── */
-.yc-card { position: relative; overflow: hidden; border-radius: 20px; background: linear-gradient(180deg, #21140a, #120a04); box-shadow: inset 0 0 0 1px rgba(255,214,120,.26), 0 14px 30px -16px #000; isolation: isolate; }
-.yc-card[data-playing] { box-shadow: inset 0 0 0 2px #e8b443, 0 14px 30px -16px #000, 0 0 34px -12px rgba(255,190,70,.7); }
-.yc-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,214,120,.3); pointer-events: none; z-index: 4; }
-.yc-card[data-playing]::after { box-shadow: inset 0 0 0 2px #e8b443, inset 0 1px 0 2px rgba(255,246,208,.5); }
+.yc-card { position: relative; overflow: hidden; border-radius: 18px; background: var(--panel); box-shadow: 0 14px 30px -16px #000; isolation: isolate; }
+.yc-card[data-playing] { box-shadow: 0 14px 30px -16px #000, 0 0 34px -12px rgba(255,190,70,.8); }
+.yc-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,214,120,.45); pointer-events: none; z-index: 4; }
+.yc-card[data-playing]::after { box-shadow: inset 0 0 0 2px #e8b443, inset 0 1px 0 2px rgba(255,246,208,.4); }
 .yc-card:has(.yc-tap:active) { transform: scale(.985); }
 .yc-root .yc-tap { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; border: 0; background: none; cursor: pointer; border-radius: inherit; }
 .yc-tap:focus-visible { outline: 3px solid #ffe39a; outline-offset: -4px; }
@@ -33,7 +60,7 @@
 .yc-cups i { position: absolute; right: -5px; bottom: -3px; min-width: 16px; padding: 0 4px; border-radius: 8px; text-align: center; font: 900 11px/16px system-ui, sans-serif; color: #2a1700; background: linear-gradient(180deg, #fff3bf, #f0a91c); text-shadow: none; }
 .yc-cups b { align-self: center; margin-left: 4px; font-size: 13px; color: #ffe39a; }
 /* the one small line */
-.yc-state { display: flex; align-items: center; gap: 10px; margin-top: 8px; min-height: 22px; font-size: 13px; font-weight: 800; color: #fff; }
+.yc-state { display: flex; align-items: center; gap: 10px; margin-top: 8px; min-height: 22px; font-size: 14.5px; font-weight: 800; color: #fff; }
 .yc-state-w { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .yc-state[data-state="saved"] svg { color: #7ee08a; } .yc-state[data-state="phone"] svg { color: #ffd24a; }
 .mm-root .yc-fix { position: relative; height: 34px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 900; color: #ffe39a; text-shadow: none; background: linear-gradient(180deg, #46301a, #2c1c0d); box-shadow: inset 0 0 0 1.5px #e2ad42, inset 0 2px 0 rgba(255,236,190,.2), 0 2px 0 #120a04; white-space: nowrap; }
@@ -42,7 +69,7 @@
 .yc-spin { width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid rgba(255,214,120,.35); border-top-color: #ffd24a; animation: yc-spin 800ms linear infinite; }
 .yc-spin-l { width: 26px; height: 26px; border-width: 3px; }
 @keyframes yc-spin { to { transform: rotate(360deg); } }
-.yc-replace { margin-top: 10px; padding: 8px 15px; border-radius: 10px; font-size: 14px; font-weight: 900; color: #2c1700; text-shadow: none; background: linear-gradient(180deg, #ffe88f, #ffcf3f 45%, #e79a1a); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 0 #7c4e0d; }
+.yc-replace { margin-top: 10px; padding: 9px 16px; border-radius: 11px; font-size: 14px; font-weight: 900; color: #2c1700; text-shadow: none; background: linear-gradient(180deg, #ffe88f, #ffcf3f 45%, #e79a1a); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 0 #7c4e0d; }
 /* the gold Play on a big card: a picture of a button, the card itself is the button */
 .yc-play { position: absolute; right: 0; bottom: 38px; width: 104px; height: 50px; padding: 2px; border-radius: 14px; background: linear-gradient(180deg, #fff6d0, #e9b23c 22%, #8d5a10 55%, #e8b443 80%, #9a630f); box-shadow: 0 3px 0 #8a5a12, 0 5px 0 #4a2e06, 0 12px 22px -8px #000; text-shadow: none; }
 .yc-card:has(.yc-tap:active) .yc-play { transform: translateY(3px); box-shadow: 0 1px 0 #8a5a12, 0 2px 0 #4a2e06; }
@@ -58,34 +85,35 @@
 
 /* ── the three cards: you at your ground (YouPicture.tsx places him by these) ── */
 .yc-grounds .yc-card { --you-tall: 150%; --you-top: -3%; --you-x: 74%; }
-.yc-grounds { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(170px, 1fr)); gap: 11px; padding: 2px 14px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
+/* only the ground, all over the screen: each card has its own you */
+.yc-root[data-yc-load] > .kst-back { left: 0; } .yc-root[data-yc-load] > .kst-back .you-ground { height: 100%; }
+.yc-root[data-yc-load] > .kst-back .kst-shade { background: linear-gradient(180deg, rgba(8,5,2,.5), rgba(8,5,2,.82)); }
+.yc-grounds { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(170px, 1fr)); gap: 12px; padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
 .yc-grounds .yc-shade { background: linear-gradient(90deg, rgba(8,4,1,.86) 0, rgba(8,4,1,.62) 34%, rgba(8,4,1,.12) 62%, transparent 78%), linear-gradient(0deg, rgba(8,4,1,.5), transparent 40%); }
 .yc-grounds .yc-words { left: 16px; top: 0; bottom: 0; justify-content: center; max-width: 62%; }
-.yc-grounds .yc-card:not([data-kind="career"]) { background: radial-gradient(70% 90% at 50% 40%, rgba(255,190,70,.14), transparent), #150d06; }
+.yc-grounds .yc-card:not([data-kind="career"]) { background: radial-gradient(70% 90% at 50% 40%, rgba(255,190,70,.14), transparent), var(--panel); }
 
 /* a new career: the park at dawn, nobody on it yet (the main menu's own picture, its empty right side) */
 .yc-root .yc-park { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,4,1,.72), rgba(8,4,1,.3) 55%, rgba(8,4,1,.18)), url(/star/grounds/new.webp) 50% 40% / cover; }
 
 /* ── the messages ── */
-.yc-over { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px 18px; overflow-y: auto; background: rgba(6,3,1,.82); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.yc-msg { width: min(360px, 100%); padding: 24px 20px 14px; border: 1.5px solid transparent; border-radius: 24px; text-align: center;
-  background: radial-gradient(90% 40% at 50% 0, rgba(255,196,80,.22), transparent) padding-box, linear-gradient(180deg, #27170a 46%, #120a04) padding-box, linear-gradient(180deg, #ffe7a0, #a46d17 40%, #6a430c 70%, #e2ad42) border-box; box-shadow: 0 24px 60px -16px #000, 0 0 60px -18px rgba(255,180,60,.55); }
+/* over everything, the pointing tour (96) too: a save card and a tour bubble showed on top of each other */
+.yc-over { position: fixed; inset: 0; z-index: 98; display: grid; place-items: center; padding: 20px 18px; overflow-y: auto; background: rgba(6,3,1,.82); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.yc-msg { width: min(360px, 100%); margin: auto; padding: 22px 18px 18px; border-radius: 20px; text-align: center; background: var(--card); box-shadow: inset 0 0 0 1.5px #e2ad42, 0 24px 60px -16px #000, 0 0 50px -18px rgba(255,180,60,.6); }
 .yc-msg { position: relative; } .yc-msg .yc-x { position: absolute; right: 6px; top: 6px; width: 46px; height: 46px; border: 0; background: none; cursor: pointer; font-size: 18px; font-weight: 900; color: #ffe2a0; }
-.yc-msg[data-wide] { width: min(430px, 100%); padding: 20px 14px 10px; }
+.yc-msg[data-wide] { width: min(430px, 100%); padding: 20px 14px 14px; }
 .yc-msg-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 50%; color: #2c1700; background: radial-gradient(circle at 36% 26%, #fff6cf, #ffd24a 46%, #c8830f); box-shadow: inset 0 0 0 2px rgba(120,66,0,.3), 0 6px 16px -4px #000; }
 .yc-msg h2 { margin: 0; font-size: 30px; line-height: 1.06; color: #fff; text-wrap: balance; }
 .yc-msg p { margin: 9px auto 18px; max-width: 300px; font-size: 16px; font-weight: 700; line-height: 1.35; color: #f6e9d0; text-wrap: balance; }
 .yc-msg p small { display: block; margin-top: 3px; font-size: 14px; color: #dcc9a4; }
 .yc-msg .yc-msg-note { margin: 12px auto 0; font-size: 14px; color: #ffd9a0; }
-.yc-over .yc-gold, .yc-msg .yc-gold { display: block; width: 100%; height: 58px; padding: 2px; border: 0; border-radius: 16px; cursor: pointer; background: linear-gradient(180deg, #fff6d0, #e9b23c 22%, #8d5a10 55%, #e8b443 80%, #9a630f); box-shadow: 0 3px 0 #8a5a12, 0 5px 0 #4a2e06, 0 14px 26px -8px rgba(0,0,0,.9); }
-.yc-gold > span { display: grid; place-items: center; height: 100%; border-radius: 14px; font-family: var(--font-pitch), Impact, sans-serif; font-size: 23px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: #2c1700; background: linear-gradient(180deg, #fff6cf, #ffe07a 15%, #ffcf3f 42%, #eea21b 76%, #c47a0b); box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -4px 0 rgba(130,66,0,.42); }
-.yc-msg .yc-gold:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5a12, 0 2px 0 #4a2e06; }
-.yc-msg .yc-gold:disabled { cursor: default; filter: saturate(.55) brightness(.8); }
-.yc-msg .yc-gold-s { height: 46px; margin-top: auto; border-radius: 13px; } .yc-gold-s > span { border-radius: 11px; font-size: 17px; }
-.yc-over .yc-quiet, .yc-msg .yc-quiet { display: block; width: 100%; min-height: 46px; margin-top: 10px; border: 0; background: none; cursor: pointer; font: 800 16px/1.2 system-ui, sans-serif; color: #ffe2a0; }
-.yc-quiet + .yc-quiet { margin-top: 0 !important; }
-.yc-msg button:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; }
-.yc-menu .yc-row { display: block; width: 100%; min-height: 54px; margin-top: 9px; border: 0; border-radius: 14px; cursor: pointer; font: 800 17px/1.2 system-ui, sans-serif; color: #fff; background: linear-gradient(180deg, #46301a, #2c1c0d); box-shadow: inset 0 1px 0 rgba(255,236,190,.22), inset 0 0 0 1px rgba(255,214,120,.26), 0 3px 0 #120a04; }
+.yc-msg .kst-gold:disabled { cursor: default; filter: saturate(.55) brightness(.8); }
+.yc-msg .kst-quiet { margin-top: 12px; } .yc-msg .kst-quiet + .kst-quiet { margin-top: 9px; }
+/* you at your ground across the top of a message about one career; its sign sits on the edge of the picture */
+.yc-msg[data-art] { padding-top: 0; } .yc-art { position: relative; height: 152px; margin: 0 -18px; border-radius: 20px 20px 0 0; overflow: hidden; --you-tall: 205%; --you-top: -8%; }
+.yc-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, transparent 52%, #2a1a0b); box-shadow: inset 0 1.5px #e2ad42, inset 1.5px 0 #e2ad42, inset -1.5px 0 #e2ad42; } .yc-art + .yc-msg-icon { position: relative; margin-top: -34px; }
+.yc-art .yc-pic > canvas { object-position: 50% 24%; }
+.yc-menu .yc-row { display: block; width: 100%; min-height: 56px; margin-top: 10px; border: 0; border-radius: 16px; cursor: pointer; font: 800 17px/1.2 system-ui, sans-serif; color: #fff; background: linear-gradient(180deg, #46301a, #2c1c0d); box-shadow: inset 0 1px 0 rgba(255,236,190,.22), inset 0 0 0 1px rgba(255,214,120,.26), 0 3px 0 #120a04; }
 .yc-menu .yc-row:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(255,214,120,.26); } .yc-menu .yc-row-bad { color: #ffb4a2; }
 .yc-msg textarea { display: block; width: 100%; margin: 0 0 14px; padding: 12px; border: 0; border-radius: 14px; resize: none; font: 600 16px/1.35 system-ui, sans-serif; color: #fff; background: #0c0703; box-shadow: inset 0 0 0 1px rgba(255,214,120,.4); user-select: text; -webkit-user-select: text; }
 .yc-msg textarea::placeholder { color: #a8967a; }
@@ -95,24 +123,26 @@
 .yc-side-pic { position: relative; height: 124px; } .yc-side-pic { --you-tall: 176%; --you-top: -8%; }
 .yc-side-where { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 6px 4px; border-radius: 0; font: 800 13px/1.2 system-ui, sans-serif; color: #fff; background: rgba(8,4,1,.8); }
 .yc-side-name { padding: 9px 6px 0; font: 800 15px/1.2 system-ui, sans-serif; } .yc-side small { padding: 3px 4px 0; font: 700 14px/1.3 system-ui, sans-serif; color: #f0e3c8; } .yc-side .yc-side-when { padding-bottom: 9px; color: #ffe2a0; }
-.yc-msg .yc-side .yc-gold { width: calc(100% - 12px); margin: auto 6px 4px; }
+.yc-msg .yc-side .kst-gold { flex: none; width: calc(100% - 12px); margin: auto 6px 4px; }
 .yc-msg .yc-two-foot { margin: 11px auto 0; font-size: 14px; }
 
 /* ── earlier saves ── */
-.yc-page { position: fixed; inset: 0; z-index: 94; display: flex; flex-direction: column; background: radial-gradient(120% 46% at 50% 0, #2b1a09 0, transparent 70%), #080502; }
-.yc-list { flex: 1; overflow-y: auto; width: 100%; max-width: 620px; margin: 0 auto; padding: 4px 14px calc(24px + env(safe-area-inset-bottom)); }
-.mm-root .yc-earlier { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-bottom: 9px; padding: 13px 14px 13px 16px; border: 0; border-radius: 16px; cursor: pointer; text-align: left; color: #fff; background: linear-gradient(180deg, #2f1e0e, #1c1108); box-shadow: inset 0 0 0 1px rgba(255,214,120,.26), inset 0 1px 0 rgba(255,236,190,.15); }
+.yc-page { position: fixed; inset: 0; z-index: 94; display: flex; flex-direction: column; background: #080502; }
+.yc-list { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; } .yc-rows { display: flex; flex-direction: column; gap: 10px; min-height: 100%; max-width: 620px; margin: 0 auto; padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); }
+/* a phone: his face at the top, the saves from the bottom up (as on Account and saves) */
+:is(.yc-page, .gs-full):not([data-wide]) .yc-rows > :first-child { margin-top: auto; } :is(.yc-page, .gs-full)[data-wide] :is(.kst-bar, .yc-list) { width: 100%; max-width: 1240px; margin: 0 auto; } :is(.yc-page, .gs-full)[data-wide] .yc-rows { width: min(560px, 46%); margin: 0; padding: 6px 0 26px 24px; min-height: 0; }
+.mm-root .yc-earlier { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; width: 100%; min-height: 72px; padding: 13px 14px 13px 16px; border: 0; border-radius: 18px; cursor: pointer; text-align: left; color: #fff; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
 .yc-earlier b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; } .yc-earlier small { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; color: #e9dabb; } .yc-earlier small + small { color: #c9b48b; }
 .yc-earlier svg { flex: none; color: #ffd24a; } .mm-root .yc-earlier:active { transform: scale(.985); } .mm-root .yc-earlier:disabled { opacity: .55; cursor: default; }
 /* said for a moment, with Undo */
 .yc-said { position: fixed; z-index: 96; left: 14px; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 460px; min-height: 56px; margin: 0 auto; padding: 6px 8px 6px 18px; border-radius: 16px; font-size: 16px; font-weight: 800; color: #fff; background: #1c1108; box-shadow: inset 0 0 0 1.5px #e2ad42, 0 16px 34px -8px #000; }
 .mm-root .yc-said button { flex: none; min-width: 84px; height: 44px; border: 0; border-radius: 11px; cursor: pointer; font-size: 16px; font-weight: 900; color: #2c1700; background: linear-gradient(180deg, #ffe88f, #ffcf3f 45%, #e79a1a); }
-.yc-foot { flex: none; padding: 0 14px 12px; }
+.yc-foot { position: relative; z-index: 1; flex: none; padding: 0 14px 12px; }
 
 /* ── a computer: the three side by side ── */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .yc-head { width: 100%; max-width: 1240px; margin: 0 auto; padding: 16px 20px 12px; } .yc-head h1 { font-size: 42px; }
-  .yc-grounds { width: 100%; max-width: 1240px; margin: 0 auto; padding: 4px 24px 30px; gap: 18px; overflow: visible; }
+  .yc-root .kst-bar { width: 100%; max-width: 1240px; margin: 0 auto; }
+  .yc-grounds { width: 100%; max-width: 1240px; margin: 0 auto; padding: 6px 24px 30px; gap: 18px; overflow: visible; }
   .yc-grounds { grid-template: 1fr / repeat(3, 1fr); }
   .yc-grounds .yc-card { --you-tall: 93%; --you-top: 2%; --you-x: 50%; }
   .yc-grounds .yc-shade { background: linear-gradient(180deg, rgba(8,4,1,.25), transparent 20%, transparent 46%, rgba(8,4,1,.72) 70%, rgba(8,4,1,.95) 90%); }

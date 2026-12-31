@@ -36,6 +36,8 @@ export const AIR_HIT = {
   meet: 0.13, leave: 0.1,
   /** Missed: this far past the hit, then back to this far short of it (s of the clip). */
   over: 0.06, again: 0.12,
+  /** A header held too long: he waits in the air this long after the ball got to him, then comes down whatever you do (s). */
+  hang: 0.13,
 };
 /** Which move: `move` is the match's own pick (lib/star/aerialMoves.ts), `z` how high the ball is met (m). */
 export function airClipFor(kind: string, move: string | null | undefined, z: number): AirClip | null {
@@ -43,9 +45,11 @@ export function airClipFor(kind: string, move: string | null | undefined, z: num
   if (kind === "header") return move === "divingHeader" || (!move && z < 1.3) ? "header_diving" : "header_stand";
   return null;
 }
-/** Where in the clip he is with the ball `left` s away from him. Late on it: he waits just short of the hit. */
+/** Where in the clip he is with the ball `left` s away from him. Late on it: he comes down again. */
 export const airClipAt = (contact: number, left: number, swings = false): number => {
-  if (left >= 0 || !swings) return Math.max(0, contact - AIR_HIT.lag - Math.max(0, left));
+  if (left >= 0) return Math.max(0, contact - AIR_HIT.lag - left);
+  // a header held past the ball: no man hangs in the air. He comes down at his own pace, his arms with him (until 30 Dec 2026 he hung there, arms out, for as long as you held)
+  if (!swings) return contact - AIR_HIT.lag + Math.max(0, -left - AIR_HIT.hang);
   // let go of too late: the leg goes a little past the ball it has missed, then is drawn back for the one the match gives him, so the boot comes at it from behind, never back through it
   const e = (v: number) => { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); }, o = AIR_HIT.over, k = AIR_HIT.again;
   return contact - AIR_HIT.lag + (AIR_HIT.lag + o) * e(-left / 0.08) - (o + k) * e((-left - 0.08) / 0.26);

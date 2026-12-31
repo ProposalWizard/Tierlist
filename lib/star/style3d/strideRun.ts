@@ -12,6 +12,7 @@
  */
 import type * as THREE_NS from "three";
 import type { Person3D } from "../people3d";
+import { FULL_THIGHS } from "../three3d/stride";
 
 type T3 = typeof THREE_NS;
 type V3 = THREE_NS.Vector3;
@@ -39,21 +40,21 @@ export const GAITS: Record<string, Gait> = {
   jog: {
     speed: 3.25, steps: 2.75, down: 0.25, land: 0.33, low: 0.93, bob: 0.05, heel: 44,
     air: [[0.24, -14, 72, 12], [0.48, 16, 88, 2], [0.7, 40, 66, -4], [0.87, 35, 34, -3]],
-    lean: 17, hipTurn: 6, chestTurn: 10, arm: [14, -42], elbow: [96, 84], out: 15,
+    lean: 17, hipTurn: 6, chestTurn: 10, arm: [6, -42], elbow: [82, 84], out: 15,
   },
   run: {
     speed: 5.2, steps: 3.05, down: 0.195, land: 0.34, low: 0.925, bob: 0.056, heel: 52,
     air: [[0.22, -16, 92, 14], [0.45, 24, 108, 3], [0.68, 58, 86, -4], [0.86, 48, 40, -3]],
-    lean: 24, hipTurn: 8, chestTurn: 15, arm: [26, -56], elbow: [98, 88], out: 14,
+    lean: 24, hipTurn: 8, chestTurn: 15, arm: [14, -56], elbow: [80, 88], out: 14,
   },
   sprint: {
     speed: 7.6, steps: 3.9, down: 0.18, land: 0.36, low: 0.91, bob: 0.05, heel: 58,
     air: [[0.2, -16, 94, 14], [0.42, 24, 111, 4], [0.66, 70, 93, -4], [0.85, 59, 42, -3]],
-    lean: 30, hipTurn: 10, chestTurn: 18, arm: [38, -66], elbow: [96, 92], out: 13,
+    lean: 30, hipTurn: 10, chestTurn: 18, arm: [22, -66], elbow: [78, 92], out: 13,
   },
 };
-/** The knee passing the other one swings out this far, so thick legs clear each other; and how close together the boots land (m either side). */
-const PASS = 6.5, TRACK = 0.075;
+/** The knee passing the other one swings out this far, so thick legs clear each other (PASS_FULL: the bodies with fuller thighs, three3d/stride.ts); and how close together the boots land (m either side). */
+const PASS = 6.5, PASS_FULL = 8, TRACK = 0.075;
 const FPS = 60, D = Math.PI / 180;
 export const isOwnRun = (name: string): boolean => name in GAITS;
 
@@ -87,7 +88,7 @@ export const runFacts = (name: string): RunInfo | null => (GAITS[name] ? (facts[
 /** From his hips up (this skeleton counts them downwards). */
 const SPINE = ["Spine02", "Spine01", "Spine"];
 /** One gait on this body. `rest`: every bone's own place and turn before anything moves him. The body must stand at the middle, unturned, every scale 1 (addRunClips sees to it). */
-export function runClip(T: T3, inner: THREE_NS.Object3D, bones: Record<string, THREE_NS.Object3D>, rest: Map<THREE_NS.Object3D, [V3, Q]>, name: string): { clip: THREE_NS.AnimationClip; info: RunInfo } | null {
+export function runClip(T: T3, inner: THREE_NS.Object3D, bones: Record<string, THREE_NS.Object3D>, rest: Map<THREE_NS.Object3D, [V3, Q]>, name: string, pass = PASS): { clip: THREE_NS.AnimationClip; info: RunInfo } | null {
   const g = GAITS[name];
   if (!g || !bones.Hips?.parent) return null;
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
@@ -141,7 +142,7 @@ export function runClip(T: T3, inner: THREE_NS.Object3D, bones: Record<string, T
   for (const f of FEET) {
     const on = [0, 0.25, 0.5, 0.75, 1].map((w) => [w * g.down, ...stand(f, w)]);
     const off = on[4][3], in_ = on[0][3];
-    const air = g.air.map(([a, th, kn, toe]) => [g.down + a * (1 - g.down), th, kn, off + (in_ - off) * a + S[f].s * PASS * Math.sin(Math.PI * Math.min(1, a * 1.15)) , toe]);
+    const air = g.air.map(([a, th, kn, toe]) => [g.down + a * (1 - g.down), th, kn, off + (in_ - off) * a + S[f].s * pass * Math.sin(Math.PI * Math.min(1, a * 1.15)) , toe]);
     curves[f] = [1, 2, 3, 4].map((i) => loopCurve([...on, ...air].map((r) => [r[0], r[i]] as [number, number])));
   }
   const arms = {} as Record<Foot, { up: V3; fore: V3; h: V3 }>;
@@ -205,7 +206,7 @@ export function addRunClips(T: T3, p: Person3D, key: string): void {
     // his body is drawn wider or taller than its bones: the run is worked out on the bones, and stretches with him
     const wide = inner.scale.clone(); inner.scale.setScalar(1); inner.updateMatrixWorld(true);
     set = {};
-    for (const n of Object.keys(GAITS)) { const r = runClip(T, inner, p.bones, p.rest, n); if (r) set[n] = r; }
+    for (const n of Object.keys(GAITS)) { const r = runClip(T, inner, p.bones, p.rest, n, FULL_THIGHS.has(key.split("|")[1]) ? PASS_FULL : PASS); if (r) set[n] = r; }
     inner.scale.copy(wide);
     p.root.position.copy(at); p.root.quaternion.copy(ro); p.root.scale.copy(sc); par?.add(p.root); p.root.updateMatrixWorld(true);
     made.set(key, set);

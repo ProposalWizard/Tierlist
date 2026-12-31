@@ -1,14 +1,14 @@
 /**
- * THE MAIN MENU THAT GROWS WITH YOUR CAREER (card E1; Harry, 28 Dec 2026: "I like the idea of a changing homescreen
- * per career but it has to look amazing"). Three ways to do it, seen on /star-menu-dev until Harry picks one:
+ * THE MAIN MENU THAT GROWS WITH YOUR CAREER (cards E1 and E2; Harry, 28 Dec 2026: "I like the idea of a changing homescreen
+ * per career but it has to look amazing"; 30 Dec: "You"): your own player from behind, in a place that grows with you. (The
+ * two he did not pick, one old football that turns to gold and your name on a wall, are in git at b2f512f37.)
  *
- *   you    your player from behind, your name and number on his back, at a place that grows with you
- *   ball   one old football that turns to gold panel by panel, your club's scarf laid in front of it
- *   name   your name in the world: chalk on a wall, a bedsheet, a mural, a tifo, then lights over the ground
+ * This file is pure (tests/star/careerMenu.mts): which place, whose colours, which hair, and how the picture sits in the
+ * window. The screen is components/star/menu/career/CareerMenu.tsx, the man you3d.ts. The places, with nobody in them, are
+ * in public/star/menu/place/ (made from the old ones by tools/menu-you/).
  *
- * This file is pure (tests/star/careerMenu.mts): which picture, whose colours, which hair. The painting is paint.ts,
- * the screen components/star/menu/career/CareerMenu.tsx. The pictures are in public/star/menu/<look>/, their shirts,
- * scarves and cloth white, so any club can be painted on; frames.json holds where everything is in each.
+ * The painted man of 28 Dec (public/star/menu/you/, paint.ts) is only the careers page's stand-in for a phone with no 3D,
+ * and never on the menu: frames.json holds where everything is in his pictures.
  */
 import type { CareerState } from "../../types";
 import { hairState } from "../../barber";
@@ -17,11 +17,6 @@ import { COLOUR_WORDS, profileOf } from "../../data/clubProfiles";
 import { kitsOf } from "../../kits";
 import { menuTier, type MenuTier } from "../mainMenu";
 import FRAMES from "./frames.json";
-
-export type CareerLook = "you" | "ball" | "name";
-export const CAREER_LOOKS: { id: CareerLook; label: string }[] = [
-  { id: "you", label: "You" }, { id: "ball", label: "The ball" }, { id: "name", label: "Your name" },
-];
 
 /** Five steps of a career: new, non-league, Football League, Premier League, Golden Ball. */
 export type Stage = "new" | "non" | "lea" | "top" | "leg";
@@ -115,42 +110,37 @@ export function hairShape(c: Pick<CareerState, "hair" | "player">): HairShape {
 // ── the pictures ───────────────────────────────────────────────────────────
 
 export interface Frame { rect?: number[]; hairRect?: number[]; toWide: number[]; wide: number[] }
-export const frameOf = (look: CareerLook, s: Stage) => (FRAMES as unknown as Record<CareerLook, Record<Stage, Frame>>)[look][s];
-export const pictureOf = (look: CareerLook, s: Stage, wide: boolean) => `/star/menu/${look}/${s}${wide ? "-wide" : ""}.webp`;
+export const frameOf = (s: Stage) => (FRAMES as unknown as { you: Record<Stage, Frame> }).you[s];
+/** The place with nobody in it: tall for a phone, wide for a computer. */
+export const placeOf = (s: Stage, wide: boolean) => `/star/menu/place/${s}${wide ? "-wide" : ""}.webp`;
+/** The same with the painted man (paint.ts). */
+export const pictureOf = (s: Stage, wide: boolean) => `/star/menu/you/${s}${wide ? "-wide" : ""}.webp`;
 
-/** Where the menu may start: the lowest thing that has to be seen, down the tall picture (0 to 1). */
-const LOW: Record<CareerLook, Record<Stage, number>> = {
-  you: { new: 0.635, non: 0.635, lea: 0.635, top: 0.635, leg: 0.635 },
-  ball: { new: 0.73, non: 0.775, lea: 0.775, top: 0.775, leg: 0.775 },
-  name: { new: 0.6, non: 0.615, lea: 0.6, top: 0.625, leg: 0.745 },
-};
+/** Where the menu may start: the lowest thing that has to be seen, down the tall picture (0 to 1): under his number. */
+const LOW: Record<Stage, number> = { new: 0.635, non: 0.635, lea: 0.635, top: 0.635, leg: 0.6 };
+/** …but never so high that his head leaves the screen (a tall menu on a short phone). */
+const HEAD = -0.085;
 /** On a computer: how much bigger than the window, and the height of the picture's middle (0 to 1). */
-const WIDE: Record<CareerLook, Record<Stage, [number, number]>> = {
-  you: { new: [1.12, 0.46], non: [1.12, 0.46], lea: [1.12, 0.46], top: [1.12, 0.46], leg: [1, 0.36] },
-  ball: { new: [1, 0.5], non: [1, 0.5], lea: [1, 0.5], top: [1, 0.5], leg: [1, 0.5] },
-  name: { new: [1.15, 0.42], non: [1.2, 0.5], lea: [1.2, 0.45], top: [1.35, 0.45], leg: [1, 0.5] },
-};
+const WIDE: Record<Stage, [number, number]> = { new: [1.12, 0.46], non: [1.12, 0.46], lea: [1.12, 0.46], top: [1.12, 0.46], leg: [1, 0.36] };
+/** Where he stands across a computer's window (0 to 1). */
+const ACROSS = 0.645;
 
 export interface Place { wide: boolean; x: number; y: number; w: number; h: number }
 /** Where the picture goes in the window: filling it, with nothing that matters under the menu (menuH px tall on a phone). */
-export function placePicture(look: CareerLook, s: Stage, vw: number, vh: number, menuH: number): Place {
-  const f = frameOf(look, s);
+export function framePicture(s: Stage, vw: number, vh: number, menuH: number): Place {
+  const f = frameOf(s);
   if (vw > vh) {
-    const r = f.wide[0] / f.wide[1], [z, mid] = WIDE[look][s], at = 0.645;
-    const h = Math.max(vh * z, (2 * at * vw) / r), w = h * r;
-    return { wide: true, w, h, x: at * vw - w / 2, y: Math.min(0, Math.max(vh - h, vh / 2 - mid * h)) };
+    const r = f.wide[0] / f.wide[1], [z, mid] = WIDE[s];
+    const h = Math.max(vh * z, (2 * ACROSS * vw) / r), w = h * r;
+    return { wide: true, w, h, x: ACROSS * vw - w / 2, y: Math.min(0, Math.max(vh - h, vh / 2 - mid * h)) };
   }
   const h = Math.max(vh, (vw * 16) / 9), w = (h * 9) / 16;
-  return { wide: false, w, h, x: (vw - w) / 2, y: Math.min(0, vh - menuH - LOW[look][s] * h) };
+  // with the ball up on his right, the picture moves over and down until all of the ball is on the screen
+  return { wide: false, w, h, x: s === "leg" ? vw - w : (vw - w) / 2, y: s === "leg" ? 0 : Math.min(0, Math.max(HEAD * h, vh - menuH - LOW[s] * h)) };
 }
 /** A point of the tall picture (0 to 1 each way) in the picture that is on show. */
-export function spot(look: CareerLook, s: Stage, wide: boolean, u: number, v: number): [number, number] {
+export function spot(s: Stage, wide: boolean, u: number, v: number): [number, number] {
   if (!wide) return [u, v];
-  const [a, b, c, d] = frameOf(look, s).toWide;
+  const [a, b, c, d] = frameOf(s).toWide;
   return [a * u + b, c * v + d];
 }
-
-/** Where your name goes in the "name" pictures: left, top, right, bottom of the wall, sheet, mural, tifo or sky. */
-export const NAME_BOX: Record<Stage, [number, number, number, number]> = {
-  new: [0.195, 0.4, 0.835, 0.545], non: [0.145, 0.425, 0.865, 0.565], lea: [0.175, 0.4, 0.8, 0.56], top: [0.125, 0.375, 0.885, 0.595], leg: [0.125, 0.19, 0.875, 0.46],
-};

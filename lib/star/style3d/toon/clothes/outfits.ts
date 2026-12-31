@@ -32,6 +32,9 @@ const bodyOf = (file?: string) => { const k = /toon-(mgr\d?|p\d+)/.exec(String(f
 const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
 /** The height a collar sits at on this file (undefined: not measured). */
 export const collarLine = (file?: string): number | undefined => NECK_BASE[bodyOf(file)];
+/** The painted match shirt's edge at the back of the neck, above that line (measured in each file's own picture, 30 Dec 2026). */
+const NECK_BACK: Record<string, number> = { p1: 0.012, p2: 0.018, p4: 0.018, p5: 0.018, p6: 0.006 };
+export const collarBack = (file?: string): number => NECK_BACK[bodyOf(file)] ?? 0.012;
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;
@@ -312,7 +315,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         isWoman(meta)
-          ? shortTop("polo", LM, neckRing, { off: 0.015, hem: LM.waist - 0.005, sleeve: LM.sleeveShort - 0.05, neck: [0.068, 0.06, 0.085, -0.022, 0.055, 0.03], collar: { kind: "polo", h: 0.015, out: 0.004, fold: 0.01 }, shape: undefined })
+          ? shortTop("polo", LM, neckRing, { off: 0.015, hem: LM.waist - 0.005, sleeve: LM.sleeveShort + 0.03, neck: [0.068, 0.06, 0.085, -0.022, 0.055, 0.03], collar: { kind: "polo", h: 0.015, out: 0.004, fold: 0.01 }, shape: undefined })
           : shortTop("polo", LM, neckRing, { off: 0.018, hem: LM.waist - 0.035, sleeve: LM.sleeveShort, collar: { kind: "polo", h: 0.02, out: 0.006, fold: 0.012 }, shape: undefined }),
         trousers(LM, womanLegs(meta, [1.04, 1.3]), false, isWoman(meta) ? 1.0 : 1.03), shoes(LM),
       ];
@@ -349,7 +352,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.0 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.11, -0.03] as [number, number, number, number] } : {}) }),
+        shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.03 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.125, -0.03, 0, 0.07, 0.05] as [number, number, number, number, number, number, number] } : {}) }),
         trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03, undefined, underTop(meta, LM)), shoes(LM),
       ];
     },
@@ -382,7 +385,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.07, 1.07], [0.12, 1.11, 1.1], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }),
+        { hemSmooth: 0.16, ...longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.07, 1.07], [0.12, 1.11, 1.1], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }) },
         // (their waistband just inside the hoodie's hem: where the two crossed at the waist the hem came out in teeth)
         trousers(LM, [1.06, 1.3], false, 1.02, 1.12, LM.hem + 0.025), shoes(LM),
       ];

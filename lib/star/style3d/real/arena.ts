@@ -227,7 +227,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     return t;
   };
   const cu: Record<string, { value: any }> = {
-    uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: 1 }, uMipBias: { value: play ? PLAY_VIEW.crowdSoft : crowdMipBias(tier) }, uVivid: { value: 0 },
+    uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: 1 }, uMipBias: { value: play ? PLAY_VIEW.crowdSoft : crowdMipBias(tier) }, uVivid: { value: 0 }, uCalm: { value: 0 },
     uHome: { value: new T.Color(colours.home) }, uHome2: { value: new T.Color(colours.home2) }, uAway: { value: new T.Color(colours.away) },
   };
   // the match's own camera: people drawn for it, with a light of their own (playCrowd.ts)
@@ -245,6 +245,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     if (play) { const l = big ? { ...CROWD_LIGHT[hour], ...BIG_MATCH[hour].crowd } : CROWD_LIGHT[hour]; cu.uFloor.value.set(...l.floor); cu.uGain.value.set(...l.gain); cu.uSkin.value.set(...l.skin); cu.uToe.value = l.toe; }
   };
   const crowdMat = keep(play ? new T.MeshBasicMaterial({ map: crowdPicture(), side: T.FrontSide }) : new T.MeshStandardMaterial({ map: maps.crowd, roughness: 0.95, side: T.FrontSide }));
+  crowdMat.userData.calm = cu.uCalm; // (engineView.ts: a ball on its way to you)
   crowdMat.onBeforeCompile = (sh: any) => {
     Object.assign(sh.uniforms, cu);
     sh.vertexShader = sh.vertexShader
@@ -254,7 +255,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       .replace("#include <common>", `#include <common>\n${play ? CROWD_PLAY.fragHead : CROWD_FRAG_HEAD}`)
       .replace("#include <map_fragment>", play ? CROWD_PLAY.map : CROWD_MAP);
   };
-  crowdMat.customProgramCacheKey = () => (play ? "h-crowd-play-v2" : "h-crowd-v1");
+  crowdMat.customProgramCacheKey = () => (play ? "h-crowd-play-v3" : "h-crowd-v1");
 
   // ── LED boards ──
   const ledMats: any[] = [];

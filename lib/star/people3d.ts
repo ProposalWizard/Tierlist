@@ -46,6 +46,7 @@ import { playerStyleLook, type PlayerStyleLook } from "./style3d/toon/look";
 import { matchPlayerStyle } from "./style3d/toon/matchLook";
 import { TOON_FACE_LANDMARKS } from "./style3d/toon/faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./style3d/toon/faceFileLandmarks";
+import { sameSkinHands } from "./style3d/toon/handSkin";
 import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonHeadIsSuit, toonFileFor, toonFileIsJudged, TOON_BUILD_SCALE, TOON_SUIT_HEADS, TOON_HEM_FIX, hashId, toonBodyFor, toonHeadFor, toonYou, toonWearsSuit, toonKey, type ToonBody, type ToonHead } from "./style3d/toon/bodies";
 import { patchToonBody, toonUniforms, toonShirtLayout } from "./style3d/toon/shader";
 import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/proportions";
@@ -53,6 +54,8 @@ import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
 import { wearMould, facePull } from "./style3d/toon/mould";
+import { collarBack, collarLine } from "./style3d/toon/clothes/outfits";
+import { moveHair } from "./style3d/toon/hairMove";
 import { brownEyes, allowedCut, allowedHair, allowedHead, wholeLook, type WholeLook } from "./people/allowedLooks";
 import { yourSquadIds } from "./people/known";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
@@ -725,6 +728,7 @@ export function makePerson3d(
   }
   let meta = model.scene.userData as PersonMeta;
   if (meta.quant) dequantize(T, model, meta.quant);
+  if (toonHead) sameSkinHands(model, toonHead);
   // the suit heads are modelled in their suits; a player head is in a kit
   const suit = !!toonHead && toonHeadIsSuit(toonHead);
   if (toon) meta = { ...meta, file: String(meta.model), model: suit ? "manager" : "player" };
@@ -754,6 +758,7 @@ export function makePerson3d(
     const mask = mat.aoMap as THREE.Texture;
     mat.aoMap = null;
     Object.assign(u, toonUniforms(T, mask, meta.kit, meta.joints.neck?.[1] ?? 1.5));
+    (u as unknown as { uNeckY: { value: THREE.Vector2 } }).uNeckY.value.set(collarLine(String(meta.file ?? "")) ?? 0, collarBack(String(meta.file ?? "")));
     // the lettering placed from this head's own shoulders and collar (the old body's spot sat at the waist)
     const tk = meta.kit as PersonMeta["kit"] & { collarY?: number };
     const lay = toonShirtLayout({ shoulderY: meta.joints.LeftArm?.[1] ?? 1.4, collarY: tk.collarY ?? (meta.joints.neck?.[1] ?? 1.5) - 0.03 });
@@ -878,6 +883,7 @@ export function makePerson3d(
   }
   const person: Person3D = { ...(whole ? { whole } : {}), root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
   if (whole) wearMould(T, person, whole.face, facePull(whole.age));
+  if (toonHead) moveHair(T, person);   // (his own locs, braids or long back swing as he runs: hairMove.ts)
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);

@@ -27,6 +27,8 @@ const HEAD_CUT = 25;
 
 export type Celebration = "hop" | "twirl" | "flip" | "pump" | "slide";
 const CELEBRATIONS: Celebration[] = ["hop", "twirl", "flip", "pump", "slide"];
+/** On Home without 3D he is one picture of the real player (lib/star/still3d): only what a picture can do without looking cut out. */
+const STANDING: Celebration[] = ["hop", "pump"];
 /** How long each lasts (ms): arms are up for this long. */
 const LENGTH: Record<Celebration, number> = { hop: 1300, twirl: 1100, flip: 1000, pump: 1400, slide: 1200 };
 
@@ -65,7 +67,7 @@ export default function SpinPlayer({ career, width, height, look, kitShirt, kitT
   const twirling = useRef(false);
 
   const play = (kind?: Celebration) => {
-    const pool = CELEBRATIONS.filter((k) => k !== lastKind.current);
+    const pool = (drag ? CELEBRATIONS : STANDING).filter((k) => k !== lastKind.current);
     const k = kind ?? pool[Math.floor(Math.random() * pool.length)];
     lastKind.current = k;
     setFx((p) => ({ kind: k, n: (p?.n ?? 0) + 1 }));
@@ -145,7 +147,7 @@ export default function SpinPlayer({ career, width, height, look, kitShirt, kitT
   const bodyW = 0.42 + 0.58 * ac;
   const headW = 0.8 + 0.2 * ac;
   const back = Math.min(1, Math.max(0, (0.1 - c) / 0.2)); // 0 = front, 1 = back
-  const spin = look === "A2";
+  const spin = look === "A2" && drag;
   const kind = fx?.kind;
   const armsUp = kind === "hop" || kind === "pump" || kind === "slide" || kind === "twirl";
   const wrapClass = kind === "hop" ? "kib-hop" : kind === "flip" ? "sp-flip" : kind === "pump" ? "sp-pump" : kind === "slide" ? "sp-slide" : "kib-breathe";

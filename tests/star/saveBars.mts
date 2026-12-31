@@ -34,7 +34,7 @@ full = true; S.saveCareer(c, S.ANON_SCOPE);
 check(say()?.tone === "red", "signed out and full: red");
 check(otherDeviceWords({ device: "phone", minutesAgo: 2 }).line.startsWith("Saved there 2 minutes ago"), "other device");
 check(twoVersionsWords(true).later === "After this match" && twoVersionsWords(false).later === "Later", "a match gets the safe way out");
-for (const w of [failureWords({ id: 1, reason: "slot-taken", signedIn: true, message: "Not saved online: this slot holds a different career (X, Season 2) from another device. Open Settings → Saves." }, "phone")]) check(w.line.startsWith("This slot holds"), "the slot-taken line keeps its reason");
+for (const w of [failureWords({ id: 1, reason: "slot-taken", signedIn: true, message: "Not saved online: this slot holds a different career (X, Season 2) from another device. Open Settings → Account and saves." }, "phone")]) check(w.line.startsWith("This slot holds"), "the slot-taken line keeps its reason");
 // ── the server put an edited save back (card D3) ──
 const { correctedWords } = await import("../../lib/star/saveBarWords");
 const m1 = correctedWords(["money"], 50_000);

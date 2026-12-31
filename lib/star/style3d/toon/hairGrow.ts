@@ -57,7 +57,7 @@ function move(out: number[], x: number, y: number, z: number, nx: number, ny: nu
  * where it ends (metres over the eyes), and the hair on the head itself only lifts a little at the roots.
  */
 export const HANGS: Partial<Record<string, { from: number; to: number; lift: number }>> = {
-  h12: { from: 0.10, to: 0.0, lift: 0.12 }, h13: { from: 0.02, to: -0.12, lift: 0.1 }, h15: { from: 0.05, to: -0.10, lift: 0.22 }, h19: { from: 0.04, to: -0.03, lift: 0.14 }, h4: { from: 0.03, to: -0.08, lift: 0.25 }, h18: { from: -0.4, to: -0.5, lift: 0.14 },
+  h12: { from: 0.10, to: 0.0, lift: 0.12 }, h13: { from: 0.02, to: -0.12, lift: 0.1 }, h15: { from: 0.05, to: -0.10, lift: 0.22 }, h19: { from: 0.04, to: -0.03, lift: 0.14 }, h4: { from: 0.03, to: -0.08, lift: 0.25 }, h25: { from: 0.03, to: -0.12, lift: 0.22 }, h18: { from: -0.4, to: -0.5, lift: 0.14 },
 };
 function hang(out: number[], x: number, y: number, z: number, nx: number, ny: number, nz: number, L: number, w: number, H: { from: number; to: number; lift: number }, eyeY: number, headZ: number) {
   const t = 1 - smooth(eyeY + H.to, eyeY + H.from, y), behind = 1 - smooth(headZ - 0.03, headZ + 0.09, z), uneven = 0.85 + 0.3 * Math.abs(Math.sin(Math.atan2(x, z - headZ) * 7));
@@ -66,7 +66,7 @@ function hang(out: number[], x: number, y: number, z: number, nx: number, ny: nu
 }
 
 /** Heads whose hair is many separate curls standing on the scalp. */
-const CURLS = new Set(["h14"]);
+const CURLS = new Set(["h11", "h14", "h23"]);
 
 /** The last week a head's hair still looks good grown out (seen on the growth sheets, 28 Dec 2026): it stops there until the barber. */
 const LAST_WEEK: Partial<Record<string, number>> = { h1: 16, h10: 6, h11: 10 };

@@ -86,8 +86,10 @@ export interface EngineFrameRun {
   rings: { x: number; y: number; color: string }[];
   /** The run's own clock against real time (it slows while a man winds up). */
   rate: number;
-  /** The line is not painted on the grass (a flat green band, 2.2 m deep, that reads as a hole in the turf from behind you). */
+  /** The line is not painted on the grass (the new dribble is about the man, not the line). */
   bare?: boolean;
+  /** You are running with the ball in the chance itself (lib/star/carry.ts): a press on the ball aims and kicks, any other steers. */
+  carry?: boolean;
   /** You have come out of it with the ball (nobody took it off you). */
   through?: boolean;
 }
@@ -169,7 +171,7 @@ export interface EngineFrame {
    */
   keeperHolds?: boolean;
   /** Where a ball in the air will first land (the 2D's cross on the grass). */
-  landing: Vec2 | null;
+  landing: (Vec2 & { /** Known, never marked: your header or volley (RUL-3D-041, no circles there). */ quiet?: boolean }) | null;
   keeper: EngineFrameKeeper | null;
   figures: EngineFrameFigure[];
   /** The aim arrow (drag or run-up): from the ball to its tip, and the power 0..1. */
@@ -219,7 +221,7 @@ export interface EngineFrame {
   /** A dribble run is on (or has just ended): its marks on the grass. */
   run?: EngineFrameRun | null;
   /** A cross to you (a header or volley hit on the pitch), from just before it is struck (t < 0) until you hit it: its clock (it reaches `spot` at t = D), where it was struck, and where it is just before it gets to you. For a 3D camera; the match does not read it. */
-  air?: { t: number; D: number; spot: Vec2; from: Vec2; late: Vec2 & { z: number }; /** How high it is when it reaches you (m), and the move the match has you make (lib/star/aerialMoves.ts; none until you go up for a header). */ z?: number; move?: string | null } | null;
+  air?: { /** How this kind of ball is met (style3d/eyeView.ts). */ feel?: { side?: number; lean?: number; down?: number; jumpers?: number }; t: number; D: number; spot: Vec2; from: Vec2; late: Vec2 & { z: number }; /** How high it is when it reaches you (m), and the move the match has you make (lib/star/aerialMoves.ts; none until you go up for a header). */ z?: number; move?: string | null; /** Seen and hit from your own eyes (airControl.ts "eyes"). */ eyes?: boolean; /** The ball u seconds after it was struck. */ at?: (u: number) => Vec2 & { z: number } } | null;
   /** Whose ground it is and who has come: the stands wear these (a 3D view only; the match does not read it). */
   clubs?: { home: { shirt: string; trim: string }; away: { shirt: string; trim: string } };
 }
@@ -249,6 +251,8 @@ export interface EngineFrameObserver {
   attach?: (wrap: HTMLDivElement, canvas: HTMLCanvasElement) => void | (() => void);
   /** Called after every frame the 2D picture draws. Read only: never change what it hands you. */
   onFrame: (f: EngineFrame) => void;
+  /** Called each frame the commentary is up and no pitch is drawn: a good moment for slow work (the 2D match loads its kick screen here). */
+  onQuiet?: (clubs: EngineFrame["clubs"], /** The other side's men on the pitch (squad ids). */ them?: readonly string[]) => void;
   /**
    * Hold the match (the in-match Settings is open): no step, no draw, the
    * commentary waits. Lifting it carries on exactly where it stopped.

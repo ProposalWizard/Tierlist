@@ -59,6 +59,9 @@ import { CanTile, cardStyle, glowOf, short } from "./HomeHub";
 import { HomeFxStyles, useCountUp } from "./HomeFx";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { warmMatchSprites } from "@/lib/star/matchSpriteWarm";
+import { warmKick2d } from "@/lib/star/kick2d";
+import { matchTodFor } from "@/lib/star/style3d/matchTod";
+import { matchView3d } from "@/lib/star/matchView3d";
 import FacePic from "./FacePic";
 
 interface Props {
@@ -98,6 +101,9 @@ export default function MatchdayScreen(p: Props) {
   // while this screen shows, so KICK OFF never waits on it (matchSpriteWarm.ts).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => warmMatchSprites(career, nextFixture), [career.season, nextFixture.week, nextFixture.opponent, nextFixture.home]);
+  // (the 2D match's kick screen is 3D: fetched here, lib/star/kick2d.ts)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => (matchView3d() === "on" ? undefined : warmKick2d(matchTodFor(career.season, nextFixture.week, career.homeCity))), [career.season, nextFixture.week]);
 
   // ── The team sheets ── (moved as-is from page.tsx)
   // Between this screen and kick-off, because the eleven you are about to play

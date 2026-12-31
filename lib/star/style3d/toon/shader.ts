@@ -66,11 +66,13 @@ uniform float uShaven;    // 1 = a shaved head: no hair above his brows
 uniform float uSoftHair;  // 1 = a head sculpted by tools/heads3d: clean skin under a soft hair mask, mixed as it is (no crisp edge)
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
-uniform vec4 uShade;      // soft bands (0/1), face lift, hair sheen (0/1), -
+uniform vec4 uShade;      // soft bands (0/1, to 2 = round), face lift, hair sheen (0/1), -
+uniform vec2 uJaw;        // the shade under his jaw, close up (matchBuild.ts): the chin's height, how strong (0: none)
 uniform sampler2D uName;
 uniform float uNameOn;
 uniform vec4 uNameBox;    // the name on the back: centre x, centre y, width, height
 uniform vec4 uFrontNum;   // the small number on his right chest: x, y, size, on
+uniform vec2 uNeckY;      // the shirt's edge round the neck: the collar line's height and how far above it the edge is at the back (clothes/outfits.ts), 0 = not measured
 uniform vec4 uPattern;    // kind (0 plain, 1 stripes, 2 hoops, 3 halves, 4 sleeves), stripe width, -, -
 uniform vec3 uPat2;       // the pattern's second colour
 uniform vec4 uCloth;      // weave strength, seam darkness, skin shade (long sleeves over skin), cloth form (0 = off, as it was; the people-options test)
@@ -168,8 +170,9 @@ vec3 toonStep(float d) {
     // two soft bands: the shade side stays warm and readable, never a hard dark stripe
     // the face's lift (no dark band across it) on all bare skin with the even paint: the neck, arms and
     // hands took the shade band while the face sat in the lit one, so they read a darker, different skin
+    float tnRound = max(uShade.x - 1.0, 0.0) * (1.0 - 0.7 * max(tnFace, tnSkin));   // (over 1: that much rounder, a slope from light to shade in place of the band: your own man close up, matchBuild.ts)
     float dd = clamp(d + max(tnFace, tnSkin * uSkinFx.w) * uShade.y, 0.0, 1.0);
-    return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)}, ${TOON_SOFT.edge[1].toFixed(3)}, dd));
+    return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)} - 0.3 * tnRound, ${TOON_SOFT.edge[1].toFixed(3)} + 0.55 * tnRound, d + (dd - d) * (1.0 - 0.45 * tnRound)));
   }
   return d < ${TOON_BANDS.shadowBelow.toFixed(3)} ? vec3(0.0) : d < ${TOON_BANDS.midBelow.toFixed(3)} ? ${v3(TOON_BANDS.mid)} : ${v3(TOON_BANDS.lit)};
 }`;
@@ -298,7 +301,9 @@ const TOON_FACE = `
 
 /** After map_fragment: the kit, skin, hair, suit, number and badge. Then the
  *  accessories (people3d.ts's own, appended by patchToonBody). */
+/** Where the painted sleeve ends along the upper arm: the length measured on the file (kit.sleeveT) is the middle of its soft edge. */
 const TOON_BODY = `
+#define TN_CUFF (uKit2.z + 0.02)
 {
   vec3 r = vRest;
   vec3 c = diffuseColor.rgb;
@@ -358,6 +363,42 @@ const TOON_BODY = `
   // nothing above the chin is cloth: seen small, the shirt's part of the mask bled over the seams of the picture in thin pale lines on a shaved head
   float up0 = kit * smoothstep(uFaceF.x + 0.01, uFaceF.x + 0.025, r.y);
   kit -= up0; skin += up0;
+  // THE SHIRT'S EDGES ARE LINES (30 Dec 2026; Harry's hair clip: the white cuff smeared down the bare arm, ragged, and white specks on the shirt).
+  // The mask is a small picture: at the cuff it fades from cloth to skin over some centimetres, in steps, and what was still half cloth took the
+  // white trim. On the arm the sleeve ends at its own measured length, straight round the arm; everywhere else the mask's half-way line is the edge.
+  float tnMade = 0.0, tnNeckF = -1.0, tnSlv = 0.0;
+#ifndef TN_WORN   // (a body with clothes on, clothes/index.ts: his painted shirt is switched off, nothing here may paint it back)
+  if (uSuit < 0.5 && r.y < uFaceF.x - 0.02 + (0.06 * step(r.z, uNeck.z + 0.03) + 0.022 * step(uNeck.z + 0.03, r.z) * step(r.z, uNeck.z + 0.07)) * step(0.001, uNeckY.x)) {
+    vec3 eS = r.x > 0.0 ? uShL : uShR, eE = r.x > 0.0 ? uElL : uElR;
+    float eT = p3SegT(r, eS, eE), eD = p3SegD(r, eS, eE, 0.0, 1.0), was = kit;
+    // (a loose sleeve stands further from the bone than his side does at the armpit: what faces away from the arm's own middle is sleeve, what faces it is his side)
+    float eOut = step(0.0, dot(vRestN, r - mix(eS, eE, clamp(eT, 0.0, 1.0))));
+    float eArm = step(0.12, abs(r.x)) * step(eD, mix(0.11, mix(0.075, 0.15, eOut), smoothstep(0.5, 0.64, eT))) * step(0.05, eT);
+    tnSlv = eArm;
+    float eW = clamp(fwidth(kit), 0.02, 0.5), sharp = smoothstep(0.5 - eW, 0.5 + eW, kit);
+    float eA = clamp(fwidth(eT), 0.002, 0.03);
+    kit = mix(sharp, 1.0 - smoothstep(TN_CUFF - eA, TN_CUFF + eA, eT), eArm);
+    // (below the elbow, in short sleeves, it is all skin: a crumb of the mask at the wrist was a red fleck in a red kit)
+    float eF = step(1.0, eT) * step(0.23, abs(r.x)) * step(p3SegD(r, eE, r.x > 0.0 ? uWrL : uWrR, 0.0, 2.0), 0.11) * (1.0 - eArm);
+    c = mix(c, uSkinAvg, eF * smoothstep(0.02, 0.3, was)); kit *= 1.0 - eF; skin = mix(skin, 1.0, eF); hairM *= 1.0 - eF; was *= 1.0 - eF;
+    // (no bare skin on the body between the collar and the hem: a hole in the mask there is a white fleck)
+    kit = max(kit, (1.0 - eArm) * step(abs(r.x), 0.2) * step(uLines.x + 0.004, r.y) * step(r.y, uKit2.x - 0.035));
+    // the neck: the edge as measured round each file's own picture (4.5 cm under the collar line at the throat on every body, rising to the back with the angle), as one clean line
+    if (uNeckY.x > 0.0 && r.y > uNeckY.x - 0.09 && abs(r.x) < 0.16) {
+      vec2 nd = vec2(r.x - uNeck.x, r.z - uNeck.z - 0.012);
+      float na = clamp((1.0 - nd.y / max(length(nd), 1e-3)) / 1.15, 0.0, 1.0);
+      tnNeckF = (r.y - uNeckY.x - mix(-0.045, uNeckY.y, na)) / max(length(vRestN.xz), 0.55);   // (measured along the cloth: the band is as wide on a flat shoulder as on the nape)
+      float nw = clamp(length(fwidth(r)), 0.0008, 0.01);
+      kit = 1.0 - smoothstep(-nw, nw, tnNeckF);
+      was *= 1.0 - smoothstep(-0.03, -0.02, tnNeckF) * step(tnNeckF, nw);   // (the collar is plain cloth, not the shade painted inside the file's)
+    }
+    { float hr = eArm > 0.5 ? 0.0 : hairM / max(skin + hairM, 1e-3); hairM = (1.0 - kit) * hr; skin = (1.0 - kit) * (1.0 - hr); } tnMade = kit - was;
+    // what was painted the other thing in the file's own picture: plain cloth, or his plain skin (and the first centimetres below the cuff, where the file's shirt bled into the arm)
+    c = mix(c, vec3(0.456), clamp(tnMade, 0.0, 1.0));
+    if (tnNeckF > 0.0 && tnNeckF < 0.014) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
+    c = mix(c, uSkinAvg, skin * max(clamp(-tnMade * 3.0, 0.0, 1.0), eArm * (1.0 - smoothstep(TN_CUFF + 0.04, TN_CUFF + 0.16, eT))));
+  }
+#endif
   float lum = max(c.r, max(c.g, c.b));
   float shade = clamp(pow(max(c.g, 1e-4), 1.0 / 2.2) / 0.7, 0.25, 1.4);
   float head = smoothstep(uFaceF.x - 0.045, uFaceF.x - 0.025, r.y);
@@ -447,6 +488,7 @@ ${FI_CANVAS}
     // (sculpted hair: the scalp between the strands is painted darker, and neither the flat colour nor the shine may cover it: that was a grey plate at the front of the hairline)
     float tnRoot = mix(1.0, mix(0.48, 1.0, smoothstep(0.3, 0.8, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4))), tnDeep);
     flat_ *= tnRoot; sheen *= tnRoot * tnRoot;
+    sheen *= 1.0 - 0.8 * step(0.5, uSoftHair) * smoothstep(0.08, 0.3, dot(uHairK, vec3(0.2126, 0.7152, 0.0722)));   // (grey and fair hair shines far less than black: a white band on it read as plastic)
     col = mix(col, min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0)), hairM);
   }
 #endif
@@ -522,7 +564,7 @@ ${TOON_FACE}
   bool tL = r.x > 0.0;
   vec3 tS = tL ? uShL : uShR; vec3 tE = tL ? uElL : uElR;
   float tTu = p3SegT(r, tS, tE);
-  float onArm = step(0.12, abs(r.x)) * step(p3SegD(r, tS, tE, 0.0, 1.0), 0.11) * step(0.05, tTu);
+  float onArm = uSuit < 0.5 ? tnSlv : step(0.12, abs(r.x)) * step(p3SegD(r, tS, tE, 0.0, 1.0), 0.11) * step(0.05, tTu);
   if (uSkinFx.y > 1.5) tnRegion = r.y > uFaceF.x - 0.005 ? 1.0 : abs(r.x) < 0.12 ? 2.0 : tTu < 1.0 ? 3.0 : p3SegT(r, tE, tL ? uWrL : uWrR) < 0.97 ? 4.0 : 5.0;
   vec3 part;
   if (uSuit > 0.5) {
@@ -571,10 +613,12 @@ ${TOON_FACE}
     if (pk > 0.5) {
       float sw = uPattern.y;
       float pat = 0.0;
-      if (pk < 1.5) pat = (1.0 - onArm) * step(0.5, fract(abs(r.x) / sw));
+      // (where a sleeve's colour starts: one upright line at the shoulder on every pattern; the arm's own round shape left teeth in the stripes)
+      float pArm = step(0.17, abs(r.x)) * max(onArm, step(p3SegD(r, tS, tE, -0.3, 1.0), 0.12));
+      if (pk < 1.5) pat = (1.0 - pArm) * step(0.5, fract(abs(r.x) / sw));
       else if (pk < 2.5) pat = step(0.5, fract((uKit2.x - r.y) / sw));
-      else if (pk < 3.5) pat = step(0.0, r.x) * (1.0 - onArm) + onArm * step(0.0, -r.x);
-      else pat = max(onArm, step(0.17, abs(r.x)) * step(p3SegD(r, tS, tE, -0.3, 1.0), 0.12));
+      else if (pk < 3.5) pat = step(0.0, r.x) * (1.0 - pArm) + pArm * step(0.0, -r.x);
+      else pat = pArm;
       // a plain panel behind the name and number on the back (as striped and hooped shirts have)
       float pTop = uNameOn > 0.5 ? uNameBox.y + uNameBox.w * 0.6 : uNumBox.y + uNumBox.w * 0.34;
       float panel = (uNumOn > 0.5 && r.z < 0.0 && vRestN.z < -0.25) ? step(abs(r.x), uNumBox.z * 0.42) * step(uNumBox.y - uNumBox.w * 0.36, r.y) * step(r.y, pTop) : 0.0;
@@ -613,9 +657,9 @@ ${TOON_FACE}
     }
     // trims: a ring collar round the neck, cuffs (a band and a thin line above it), shorts hem, sock tops
     float nr = length(r.xz - uNeck.xz);
-    float trim = shirtW * (1.0 - onArm) * step(uKit2.x - 0.02, r.y) * step(nr, 0.12);
-    trim = max(trim, shirtW * onArm * step(uKit2.z - 0.055, tTu));
-    trim = max(trim, shirtW * onArm * step(uKit2.z - 0.105, tTu) * step(tTu, uKit2.z - 0.085));
+    float trim = shirtW * (1.0 - onArm) * (uNeckY.x > 0.0 ? step(-0.017, tnNeckF) : step(uKit2.x - 0.02, r.y) * step(nr, 0.12));
+    trim = max(trim, shirtW * tnSlv * step(TN_CUFF - 0.07, tTu));
+    trim = max(trim, shirtW * tnSlv * step(TN_CUFF - 0.12, tTu) * step(tTu, TN_CUFF - 0.1));
     trim = max(trim, shortsW * step(r.y, uKit2.y + 0.022));
     trim = max(trim, socksW * step(uLines.y - 0.03, r.y));
     // the shorts' side stripe: down the outside of each leg
@@ -676,8 +720,20 @@ ${TOON_FACE}
   // folds and smudges, at full strength, were blotches on a dark coat (the toon light gives the form)
   if (uSuit > 0.5) partShade = clamp(mix(1.0, partShade, 0.4), 0.8, 1.1);
   col = mix(col, part * partShade, kit);
+  // long sleeves under a short one (a keeper, a base layer): the whole arm, up under the cuff and round the elbow (the accessories below
+  // draw them as narrow tubes, and skin showed at the back of the arm)
+  if (uSuit < 0.5 && uSleeve.a > 0.5) {
+    vec3 wW = r.x > 0.0 ? uWrL : uWrR; float wT = p3SegT(r, tE, wW), wIn = step(0.0, dot(vRestN, r - mix(tE, wW, clamp(wT, 0.0, 1.0))));
+    float wFore = step(0.12, abs(r.x)) * step(-0.3, wT) * step(wT, 0.97) * step(p3SegD(r, tE, wW, 0.0, 1.0), mix(0.075, 0.13, wIn));
+    col = mix(col, uSleeve.rgb * clamp(mix(1.0, shade, 0.4), 0.8, 1.1), skin * (1.0 - kit) * max(tnSlv, wFore));
+  }
   tnSkin *= 1.0 - kit;
 ${INK_BODY}
+  // under the jaw: without the line round him his chin and his neck were one flat piece
+  if (uJaw.y > 0.0) {
+    float jd = uJaw.x + 0.35 * max(0.0, 0.15 - r.z) - r.y;
+    col *= mix(vec3(1.0), vec3(0.6, 0.5, 0.48), uJaw.y * tnSkin * (1.0 - kit) * smoothstep(-0.002, 0.007, jd) * (1.0 - smoothstep(0.02, 0.08, jd)) * step(-0.06, r.z));
+  }
   tnTone = max(tnSkin, tfEyesK);
   // the head's hair, and how light its paint is here; on a sculpted head its soft edge is toned with the skin (switched
   // half way across, the skin under a beard's edge went through the other tone curve: a red line round it on dark skin)
@@ -866,10 +922,10 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uBoot2: { value: new T.Color("#141416") }, uBoot3: { value: new T.Color("#141416") }, uBoot4: { value: new T.Color("#141416") },
     uBootK: { value: new T.Vector4(0, 0, 0, 0) },
     uKit2: { value: new T.Vector4(kit.collarY ?? neckY - 0.03, kit.shortsLoY ?? 0.65, kit.sleeveT ?? 0.75, 0) },
-    uHairCut: { value: new T.Vector4(0, 0, 0, 0) },
+    uHairCut: { value: new T.Vector4(0, 0, 0, 0) }, uNeckY: { value: new T.Vector2(0, 0) },
     uSoftHair: { value: 0 }, uShaven: { value: 0 }, uIrisBrown: { value: 0 },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },
-    uShade: { value: new T.Vector4(0, 0.35, 0, 0) },
+    uShade: { value: new T.Vector4(0, 0.35, 0, 0) }, uJaw: { value: new T.Vector2(0, 0) },
     uName: { value: blank as THREE.Texture }, uNameOn: { value: 0 },
     uNameBox: { value: new T.Vector4(0, 1.37, 0.3, 0.075) },
     uFrontNum: { value: new T.Vector4(-0.085, (kit.collarY ?? neckY - 0.03) - 0.1, 0.075, 1) },
@@ -890,7 +946,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     // the drawn face (TOON_FACEID, faceIdApply.ts): read only by a person given a FaceId
     uFiLm1: { value: new T.Vector4(0, 0.046, 1.65, 1.68) }, uFiLm2: { value: new T.Vector4(1.6, 0.19, 1.57, 1.51) }, uFiLm3: { value: new T.Vector4(0.028, 0.045, 0, 1) },
     uFiEye: { value: new T.Vector4(0.0178, 0.0085, 0.0052, 0.06) }, uFiEye2: { value: new T.Vector4(0, 0, 0.0074, 1) }, uFiEye3: { value: new T.Vector4(0, 0.3, 1, 0) }, uFiEye4: { value: new T.Vector4(0.6, 0, 0, 0) },
-    uFiBrL: { value: new T.Vector4() }, uFiBrS: { value: new T.Vector3(1, 1, 1) }, uFiBrM: { value: new T.Vector4(0.0042, 0.5, 0, 0) }, uFiBrN: { value: new T.Vector4(0, 1, 0.9, 0) },
+    uFiBrL: { value: new T.Vector4() }, uFiBrS: { value: new T.Vector3(1, 1, 1) }, uFiBrM: { value: new T.Vector4(0.0042, 0.5, 0, 0) }, uFiBrN: { value: new T.Vector4(0, 1, 0.9, 0) }, uFiBrR: { value: new T.Vector2(1, 0) },
     uFiBrowA: { value: new T.Vector4(0.0215, 0.0058, 0.0035, 0.003) }, uFiBrowB: { value: new T.Vector4(2.3, 0.02, 0.45, 0.8) },
     uFiMouth: { value: new T.Vector4(0.028, 0.0045, 0.006, 0.8) }, uFiMarks: { value: new T.Vector4(0, 0, 0, 0) }, uFiGrey: { value: 0 }, uFiSoft: { value: 0 }, uFiFringe: { value: 0 }, uFiMole: { value: new T.Vector4(0, 0, 0, 1) },
     uFiHair: { value: new T.Vector4(-1, 0, 0, 0) }, uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) }, uFiBeard3: { value: new T.Vector4(0.02, 1.51, 0, 0) },
@@ -945,7 +1001,9 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(0.9, 0.9, 1.06);\nreflectedLight.indirectDiffuse = tnSkinLight(reflectedLight.indirectDiffuse);")
       .replace("#include <opaque_fragment>", `{
   // a warm rim on the lit edge (golden hour)
-  float tnF = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+  // (at a real edge of him only: under a lifted arm the shirt is stretched flat to the camera while its smooth normal still looks away, and that lit up as a pale pink patch)
+  float tnFlat = abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) - 0.12;
+  float tnF = 1.0 - saturate(max(dot(normal, normalize(vViewPosition)), tnFlat));
   float tnRim = step(0.72, tnF) * step(0.05, tnLitEdge);
   tnRim = mix(tnRim, 0.4 * smoothstep(0.55, 1.0, tnF) * step(0.05, tnLitEdge), clamp(max(tnTone, tnSkin), 0.0, 1.0));   // (on skin a soft glow: the hard band was an orange stripe in front of the ear and down the far cheek)
   // capped: a bright lamp close by (the shop's spots) made the rim burn white through the bloom
@@ -954,6 +1012,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
   // (no light, no draw: so he stands out from the wall or the picture behind him)
   if (uRimFx.w > 0.0) {
     float rNdv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+    rNdv = max(rNdv, tnFlat);
     float rK = pow(1.0 - rNdv, 2.4) * smoothstep(-0.3, 0.55, dot(normal, normalize(uRimDirV)));
     // on skin the rim takes the skin's own colour (a flat 0.3 of white drew a pale ring round a dark jaw)
     outgoingLight += uRimFx.rgb * rK * uRimFx.w * mix(0.3 + diffuseColor.rgb, 1.3 * diffuseColor.rgb, tnTone * uSkinFx.w);

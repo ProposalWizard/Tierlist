@@ -26,6 +26,7 @@ import { BEARD_STYLES, type FaceId } from "./faceId";
 import { NEW_HEADS } from "./newHeads";
 import { faceById } from "../../people/faces";
 import { wearMould, facePull } from "./mould";
+import { apartFromSkin, BROW_GAP, HAIR_GAP } from "./apartFromSkin";
 import { growBeard } from "./beardGrow";
 import { BEARD_AXIS, BEARD_FIT, wearBeard } from "./beardShell";
 import type { FaceShape } from "./faceShape";
@@ -43,7 +44,7 @@ const BROW_LINE: Partial<Record<string, { line: [number, number, number, number]
 };
 
 /** New heads (tools/heads3d) that wear a beard: their files are clean-shaven, it is drawn and grown on (beardGrow.ts). */
-const NEW_BEARDED: readonly string[] = ["h15", "h18", "h22", "h23"];
+const NEW_BEARDED: readonly string[] = ["h6", "h15", "h18", "h22", "h23"];
 
 /** The heads whose own picture has a beard painted in (it is painted out up close; his own is put on). */
 export { TOON_PAINTED_BEARD };   // (h3, h7, h8, h9: out of the files themselves since 28 Dec 2026, tools/faces3d/bake.py)
@@ -108,22 +109,7 @@ export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" |
   if (!painted) growHair(T, p, lm, weeks + rough, f.coily ?? 0);
 }
 
-/** Lightness (L*, 0 black … 100 white) of a linear colour, and how far hair and brows must stand from the skin they lie on. */
-const lightOf = (r: number, g: number, b: number) => { const y = 0.2126 * r + 0.7152 * g + 0.0722 * b; return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y; };
-const yOf = (L: number) => (L > 8 ? ((L + 16) / 116) ** 3 : L / 903.3);
-export const HAIR_GAP = 24, BROW_GAP = 44;
-/**
- * HAIR IS NOT SKIN (25 Dec 2026; Harry: "not enough separation between faces and clothes and hair and stubble and beards").
- * A fair man's hair and a silver beard were painted almost as light as the face behind them. A colour too close to the skin
- * keeps its hue and moves away: darker, or lighter where light hair on dark skin is nearer that way (bleached, silver).
- */
-export function apartFromSkin(c: { r: number; g: number; b: number }, skin: { r: number; g: number; b: number }, gap: number): { r: number; g: number; b: number } {
-  const Ls = lightOf(skin.r, skin.g, skin.b), Lc = lightOf(c.r, c.g, c.b);
-  if (Math.abs(Lc - Ls) >= gap) return c;
-  const up = Lc > Ls && Ls + gap <= 82, to = up ? Ls + gap : Math.max(Math.min(Lc, 5), Ls - gap);
-  const k = yOf(to) / Math.max(1e-5, yOf(Lc));
-  return { r: Math.min(1, c.r * k), g: Math.min(1, c.g * k), b: Math.min(1, c.b * k) };
-}
+export { apartFromSkin, BROW_GAP, HAIR_GAP } from "./apartFromSkin";
 
 /**
  * WHAT MAY CHANGE ON A PAINTED HEAD, and by how much at most (RUL-3D-017): the outline round the face, the cheekbones, the
@@ -192,9 +178,9 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiBrowA.value.set(0, 1, 0, 0);
   // (… until his own are drawn on their line, a man with a face from people/faces.ts: a painted one is one shape for everybody)
   {
-    const line = man && !opts.exact ? BROW_LINE[NEW_HEADS[p.toonHead]?.base ?? p.toonHead] : undefined, b = faceById(f.mould)?.brow, old = Math.max(0, Math.min(1, (f.age - 0.35) / 0.5));
+    const line = man && !opts.exact ? BROW_LINE[NEW_HEADS[p.toonHead]?.base ?? p.toonHead] : undefined, his = faceById(f.mould), b = his?.brow, old = Math.max(0, Math.min(1, (f.age - 0.35) / 0.5));
     if (line && b) {
-      u.uFiBrL.value.set(...line.line); u.uFiBrS.value.set(...line.skin); u.uFiBrM.value.set(0.0055 * b[0] * (1 - 0.1 * old) * (f.young ? 0.86 : 1), b[1] + 0.25 * old, b[2], b[3]); u.uFiBrN.value.set(b[4], b[5], 0.94 - 0.14 * old, old);
+      u.uFiBrL.value.set(...line.line); u.uFiBrS.value.set(...line.skin); u.uFiBrM.value.set(0.0055 * b[0] * (1 - 0.1 * old) * (f.young ? 0.86 : 1), b[1] + 0.25 * old, b[2], b[3]); u.uFiBrN.value.set(b[4], b[5], 0.94 - 0.14 * old, old); u.uFiBrR.value.set(...(his?.rest ?? [1, 0]));
     } else u.uFiBrL.value.set(0, 0, 0, 0);
   }
   u.uFiMarks.value.set(0, opts.light ? 0 : Math.max(0, f.age), 0, 0);

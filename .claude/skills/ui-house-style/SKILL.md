@@ -41,6 +41,49 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 30 Dec 2026: no timing rings on headers and volleys (Harry)
+- **"I dont like the yellow and green circle for the headers and volleys, just let the user shoot."** No ring closing
+  on the ball, no green flash, no box telling you to tap as it closes. The ball itself is the signal. (RUL-3D-041)
+- (inferred) The same for any other first-person ball moment: never lay a timing gauge over the football.
+
+### 30 Dec 2026 — the Hall of Fame: no painted ball (Harry)
+- **"This dead 2d golden ball has to go, the whole hall of fame could look way better - need options".** A trophy on a
+  player's page is a picture of our own 3D trophy with real light on it, never a flat drawing. Three looks wait for his
+  pick on `/star-hall-dev` (FACT-UI-072).
+- (inferred, waiting for his pick) An empty Hall shows the career being played now, unlit, with one line on what turns
+  the light on. Never question marks.
+
+### 30 Dec 2026 — the kick-ups loading screen is gone (Harry)
+- **"this loading screen with the kick ups has to go aswell."** Every 3D place now loads behind a still of itself, its
+  name low left and the small ring (RUL-UI-023). No ball, no counter, no "Tap as it lands". The still never moves
+  (measured: 18.3 s to load the garden with it moving, 15.2 s without).
+### 30 Dec 2026 — every save screen matches the new Settings (Harry)
+- **"All of D needs to match the new ui decided in C".** Load career, Earlier saves, which copy, a save that won't open,
+  the save warnings, the match left half way, the save code, "Save your career" and "Your saves are full" share Settings'
+  Your ground look: his ground behind, one dark gold bar, one card, one gold button, one bordered quiet button. Written
+  once (`components/star/careers/careers.css`, FACT-DAT-028); never a second style for a save.
+- (inferred) A message about one career shows him across its top; behind cards that already show him, only the ground.
+
+### 30 Dec 2026 — the main menu: your own 3D player, and one line at the bottom (Harry)
+- **"You, but the animation has to match the opening screen or use your current players model (also has to match where
+  you are in your career)."** Never a stranger with your number on: the save's own 3D player (head, hair, skin, kit, name,
+  number, boots) stands from behind at the place his career has reached, moving. The opening's push goes on into it.
+- **"bits at the bottom shouldnt take up 2 lines."** One row, measured at 360, 375, 390 and 430 px
+  (`lib/star/menu/career/line.ts lineFits`, `tests/star/careerMenu.mts`). What does not fit goes behind More; nothing shrinks
+  under 12 px and nothing is dropped.
+- (inferred, waiting for his pick of three layouts on `/star-menu-dev`) Continue and Story mode are two cards side by side:
+  the two things a player comes for, with room for Story to grow. Load, New career, Settings and More are the line.
+- (seen) A 3D man on a photo reads as one picture when he takes the photo's light: rim from the picture's own sun, its dark
+  at the bottom, its colour and its grain. Without the rim he was a cut-out. (FACT-UI-067)
+
+### 30 Dec 2026 — Settings: picture tiles, and your ground behind account and saves (Harry)
+- **"use picture tiles but for the account and saves screen use 'your ground' version".** And: **"All of D needs to match
+  the new ui decided in C."** Every group of settings is a photograph; anything about your account or your saves has your
+  own player at his ground filling the screen, dark gold cards over it (RUL-UI-022, FACT-UI-068, `lookOf`).
+- (seen) His face must show: on a phone the cards stand on the bottom of the screen, so he has the top. With cards from
+  the top down, all that was left of him was a dark shirt. Where he fills the screen, no card shows him a second time.
+- (inferred) The big picture for the next page is painted under this one before the tap, so nothing flashes.
+
 ### 29 Dec 2026 — the content hub's Plan page is pictures (Harry)
 - **"A mix of A and B — whenever shorts relate to a video have them be like B."**
   Plan opens on big pictures with a YouTube | Shorts | Pictures switch; under a
@@ -52,7 +95,7 @@ Newest first. Each is something that was actually said.
 ### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
 - **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
   anyway)."** Account and saves is the first and biggest thing in Settings: who you are, your careers, sign out.
-- (inferred, waiting for his pick of three looks) The first page fits one phone screen (360x640 too) and never
+- (inferred; he picked the look on 30 Dec, above) The first page fits one phone screen (360x640 too) and never
   scrolls: account, four one-tap switches (sound, music, vibration, full screen), four groups (Match, Graphics, Your
   player, Help). A group opens its own page; Back puts you where you were. One switch, one gold button, one quiet button.
 - (inferred, cards E4 and M36) A test switch or team tool is never on a player's page: they are on Team tools, seen by
@@ -219,7 +262,7 @@ Newest first. Each is something that was actually said.
   lib/star/loading/pick.ts): a match → the matchday programme ("the match day
   programme": three covers built from the real fixture) or the tunnel in the
   walk-out cut scene's look ("a cut-scene vibe if you use it as loading": no
-  input); a 3D place → keepie-uppies ("keepie-uppies look good") over a real still
+  input); a 3D place → ~~keepie-uppies ("keepie-uppies look good") over~~ (gone 30 Dec, RUL-UI-023) a real still
   of that place, several lights (day, sunset, night, rain, lamp, neon); training →
   the coach's drill board; the award nights → the gala; the first load → the
   game's opening. Never the same one twice in a row.

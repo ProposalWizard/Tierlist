@@ -12,10 +12,10 @@
  * The shop stands where the house was: walk through its doors and the 3D
  * shop opens (`onShop`); the shop's own doors bring you back here.
  *
- * If this phone can't run 3D, the old drawn garden (GardenScreen) shows
- * instead, so nothing is lost.
+ * If this phone can't run 3D, a picture of it with your player standing in it
+ * shows instead, its doors as buttons (StillPlace.tsx), so nothing is lost.
  */
-import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
+import { lightMode, softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { GardenCallbacks, GardenController, GardenData, GardenSpot } from "@/lib/star/garden3d/scene";
@@ -32,8 +32,7 @@ import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
 import { carsOf, carsOnDrive, wornAt } from "@/lib/star/home3d/outfits";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import type { WalkSceneEdit } from "@/lib/star/sceneEdits/walkEdit";
-import GardenScreen from "./GardenScreen";
-import Reload3dPill from "./Reload3d";
+import StillPlace, { gardenPicture } from "./StillPlace";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 import { Stick, pill } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -154,6 +153,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    if (lightMode()) { setStatus("error"); return; } // (no 3D here: his picture in the place, at once)
     (async () => {
       try {
         const q = new URLSearchParams(window.location.search);
@@ -255,7 +255,11 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
     setTapped(c.pick(x, y)); // the old garden: tap opens the card
   };
 
-  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} casinoNote={casinoNote} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
+  if (status === "error") {
+    return <StillPlace id="garden" career={career} picture={gardenPicture(career)} title="Garden" onBack={onBack} backLabel="Back" embedded={embedded}
+      doors={[...(onHouse ? [{ id: "house", label: "Your house", go: onHouse }] : []), { id: "shop", label: "Shop", go: onShop }, ...(onStreet ? [{ id: "street", label: "High Street", go: onStreet }] : []), ...(onTraining ? [{ id: "training", label: "Training", go: onTraining }] : []), { id: "casino", label: onCasino ? "Casino" : `Casino · ${casinoNote ?? "Locked"}`, go: onCasino }]}
+      onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} />;
+  }
 
   return (
     <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: "#0d1420", color: INK, overflow: "hidden", touchAction: "none", userSelect: "none" }} data-garden3d>
@@ -306,7 +310,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
       {status === "loading" && (
         <div style={{ position: "absolute", inset: 0, background: "#0d1420" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />
       )}
-      {/* the loading screen: keepie-uppies in the garden (components/star/loading) */}
+      {/* the loading screen: a still of the garden (components/star/loading) */}
       <LoadingCurtain section="garden" loading={status === "loading"} box={embedded} />
 
       {/* garden level 1 builds nothing new, so its chip is drawn here (from level 2 the scene's own HUD draws it: levelZones.ts) */}
@@ -325,22 +329,6 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
 
       {/* a quick fade as you step into the shop */}
       <div style={{ position: "absolute", inset: 0, background: "#120e0b", opacity: leaving ? 1 : 0, pointerEvents: "none" }} />
-    </div>
-  );
-}
-
-/** The drawn garden has no doors to walk to: the same places as plain buttons, open or locked as the 3D doors are (U27, Dec 2026). */
-function FlatDoors({ onShop, onCasino, casinoNote, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "casinoNote" | "onTraining" | "onHouse" | "onStreet">) {
-  const b = (label: string, go: (() => void) | undefined, id: string) => (
-    <button key={id} type="button" data-flat-door={id} disabled={!go} onClick={go} style={{ height: 38, padding: "0 12px", borderRadius: 12, border: "1px solid rgba(250,204,21,0.35)", background: "rgba(14,12,10,0.86)", color: INK, fontWeight: 900, fontSize: 14, cursor: go ? "pointer" : "default", opacity: go ? 1 : 0.6 }}>{label}</button>
-  );
-  return (
-    <div data-flat-doors style={{ position: "fixed", left: 12, right: 12, bottom: "calc(max(18px, env(safe-area-inset-bottom)) + 52px)", zIndex: 119, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, pointerEvents: "auto" }}>
-      {onHouse && b("🏠 Your house", onHouse, "house")}
-      {b("🛍️ Shop", onShop, "shop")}
-      {onStreet && b("🛍️ High Street", onStreet, "street")}
-      {onTraining && b("⚽ Training", onTraining, "training")}
-      {onCasino ? b("🎰 Casino", onCasino, "casino") : b(`🔒 Casino · ${casinoNote ?? "Locked"}`, undefined, "casino")}
     </div>
   );
 }

@@ -3,7 +3,8 @@
  * (Mikey, 21 Oct 2026) and most players never found it. A new player is asked one time, before he makes his player; the
  * tap is also what a browser wants before it plays anything. It writes the same two switches as Settings (sfx.ts and
  * gameMusic.ts) and keeps nothing of its own: a device where either has been set is never asked, so an old player, or
- * one who used the menu's music button, does not see it. Pure except the reads. Tested in tests/star/soundAsk.mts.
+ * one who used the menu's music button, does not see it. While music is out of the game (gameMusic.ts MUSIC_IN_GAME) it
+ * asks about, and writes, the sound alone. Pure except the reads. Tested in tests/star/soundAsk.mts.
  */
 import { MUSIC_KEY } from "./gameMusic";
 import { SFX_KEY } from "./sfx";
