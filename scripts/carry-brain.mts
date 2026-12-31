@@ -48,6 +48,27 @@ const open = (c: now.Carry, m: P) => {
   return c.men.every((q) => { const u = ((q.o.x - c.ball.x) * (m.x - c.ball.x) + (q.o.y - c.ball.y) * (m.y - c.ball.y)) / (d * d), t = Math.max(0, Math.min(1, u)); return Math.hypot(c.ball.x + (m.x - c.ball.x) * t - q.o.x, c.ball.y + (m.y - c.ball.y) * t - q.o.y) > (u > 0.95 ? 1.6 : 1.3); });
 };
 
+if (process.argv[2] === "ends") { // how a run ends: a shot, a good pass, or a lost ball. BLIND runs at the goal and does nothing; PLAYER is a person: shoots from 20 m or nearer, and passes to a free man when somebody gets on top of him
+  const N = Number(process.argv[3]) || 200;
+  for (const [who, technique, pace] of [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const) for (const [men, opp] of [["Easy", 45], ["Normal", 65], ["Top", 85]] as const) {
+    const res = { blind: { shot: 0, pass: 0, lost: 0, none: 0 }, player: { shot: 0, pass: 0, lost: 0, none: 0 } };
+    for (const kind of ["blind", "player"] as const) for (let i = 0; i < N; i++) {
+      const c = start(i, [who, technique, pace, opp] as never, i * 31 + 7), th = thumb(kind === "blind" ? "straight" : "hand", i * 17 + 3), r = mulberry32(i * 5 + 1); let end: "shot" | "pass" | "lost" | "none" = "none", see = 0; const eager = 0.25 + r() * 0.5;
+      const aim = (n: number) => { c.stick = null; c.aiming = true; for (let k = 0; k < n && !c.end; k++) K.stepCarry(c, 1 / 60); return !c.end; };
+      for (let f = 0; f < 60 * 14; f++) {
+        th(c); K.stepCarry(c, 1 / 60); if (c.end) { end = "lost"; break; }
+        if (kind === "blind") { if (c.p.y < 14) { end = "shot"; break; } continue; }
+        if (c.p.y < 20) { end = aim(28) ? "shot" : "lost"; break; }
+        if (c.t > 0.6 && c.men.some((m) => m.o.y < c.p.y + 0.5 && far(m.o, c.p) < 2.8)) see += 1 / 60; else see = 0;
+        if (see > 0.3 && r() < eager / 15) { const to = c.mates.filter((m) => open(c, m.o)); if (to.length) { end = aim(28) && to.some((m) => open(c, m.o)) ? "pass" : c.end ? "lost" : "none"; if (end === "none") end = "lost"; break; } }
+      }
+      res[kind][end]++;
+    }
+    const q = (o: { shot: number; pass: number; lost: number }) => `shot ${Math.round((100 * o.shot) / N)}, good pass ${Math.round((100 * o.pass) / N)}, lost ${Math.round((100 * o.lost) / N)}`;
+    console.log(`${who.padEnd(6)} v ${men.padEnd(6)}: BLIND to the box ${Math.round((100 * res.blind.shot) / N)} | PLAYER ${q(res.player)}`);
+  }
+  process.exit(0);
+}
 if (process.argv[2] === "why") { // (when nobody is behind the first man: how far out, and how many you have beaten)
   const n: Record<string, [number, number]> = {}; for (let i = 0; i < 90; i++) { const c = start(i, LV[1], i * 31 + 7), th = thumb("hand", i * 17 + 3); for (let f = 0; f < 420 && !c.end && c.p.y > 14; f++) { th(c); K.stepCarry(c, 1 / 60); if (f % 6 || f < 40) continue;
     const g = Math.hypot(34 - c.p.x, c.p.y), on = (m: P) => ((m.x - c.p.x) * (34 - c.p.x) - (m.y - c.p.y) * c.p.y) / g, lat = (m: P) => Math.abs((m.x - c.p.x) * -c.p.y - (m.y - c.p.y) * (34 - c.p.x)) / g, f1 = c.men.filter((m) => m.o.y < c.p.y - 0.3).sort((a, b) => far(a.o, c.p) - far(b.o, c.p))[0]; if (!f1 || far(f1.o, c.p) > 6 || c.p.y < 18) continue;

@@ -36,9 +36,9 @@ export const BRAIN = {
   turn: [0.42, 0.14] as const,
   /** Why he goes in: the ball this far off you (m); you stopped (m/s); you straight at him (cos). */
   /** How long till he sees it (s, weak and top men), and how much longer against a man with feet like yours at their best. */
-  sees: [0.13, 0.03] as const, unsure: 0.12,
+  sees: [0.2, 0.01] as const, unsure: 0.12,
   /** How often he goes for it at once, and how often he only holds you up (weak and top men); the others wait to nick it as you go by. */
-  goes: [0.45, 0.12] as const, holds: [0.15, 0.4] as const,
+  goes: [0.4, 0.14] as const, holds: [0.15, 0.4] as const,
   /** The next man across sets himself first (s): he does not arrive and dive in one go. */
   sets: 0.6,
   loose: 1.45, stopped: 1.7, straight: 0.95,
@@ -53,7 +53,7 @@ export type MateJob = "short" | "behind" | "left" | "right" | "runs" | "pins" | 
 export interface CarryBrain {
   t: number; man: ManJob[]; at: Vec2[]; /** Each man's row to begin with: 0 the back line, 1 the middle, 2 up front. */ row: number[]; marks: number[];
   press: number; cover: number; /** Which side he leaves you: -1 left, 1 right. */ show: 1 | -1; showT: number;
-  line: number; seen: number; slowT: number; /** What the man on you has in mind: hold you up, nick it as you go by, or go for it at once. */ mind: "holds" | "nicks" | "goes"; bite: { i: number; t: number; x: number } | null; turnT: number[]; straightT: number; shakyT: number;
+  line: number; seen: number; slowT: number; /** What the man on you has in mind: hold you up, nick it as you go by, or go for it at once. */ mind: "holds" | "nicks" | "goes"; bite: { i: number; t: number; x: number; how: MoveIs } | null; /** How many times a man has bought one. */ fell: number; turnT: number[]; straightT: number; shakyT: number;
   mate: MateJob[]; to: Vec2[]; go: { who: number; t: number; x: number; on: boolean } ; wait: number; out: boolean; outT: number; sideS: 1 | -1; pastN: number;
   k: Vec2; kv: Vec2; /** Till your men think again (s). */ nextM: number;
 }
@@ -67,7 +67,7 @@ export function newBrain(c: { men: { o: Vec2 }[]; mates: { o: Vec2 }[]; keeper: 
   deep.forEach((d, n) => { row[d.i] = n < 4 ? 0 : n < 8 ? 1 : 2; });
   return {
     t: 0, man: c.men.map(() => "line"), at: c.men.map((m) => ({ ...m.o })), row, marks: c.men.map(() => -1), press: -1, cover: -1, show: c.p.x < FIELD.mid ? -1 : 1, showT: 0,
-    line: deep.length ? deep.slice(0, 4).reduce((s, d) => s + d.y, 0) / Math.min(4, deep.length) : 12, seen: 0, slowT: 0, mind: "nicks", bite: null, turnT: c.men.map(() => 0), straightT: 0, shakyT: 0,
+    line: deep.length ? deep.slice(0, 4).reduce((s, d) => s + d.y, 0) / Math.min(4, deep.length) : 12, seen: 0, slowT: 0, mind: "nicks", bite: null, fell: 0, turnT: c.men.map(() => 0), straightT: 0, shakyT: 0,
     mate: c.mates.map(() => "rest"), to: c.mates.map((m) => ({ ...m.o })), go: { who: -1, t: 0, x: FIELD.mid, on: false }, wait: 0.5, out: false, outT: 0, sideS: 1, pastN: 0, k: { ...c.keeper }, kv: { x: 0, y: 0 }, nextM: 0,
   };
 }
@@ -178,8 +178,13 @@ export function stepMen(c: Carry, dt: number): void {
   if (b.t <= 0 || !first || first.phase === "down" || (first.o.x - c.p.x) * g.x + (first.o.y - c.p.y) * g.y < 0.1) { if (b.t <= 0 || b.t < B.think - 0.05) { thinkMen(c, b); b.t = B.think; } }
   // A TRICK: does the man on you buy it? The better you are the more he does; the better he is the less.
   if (c.did.length !== b.seen) {
-    b.seen = c.did.length; const i = b.press, m = c.men[i];
-    if (m && c.move && !c.move.turn && gap(m.o, c.p) < 5) { if (c.rng() < clamp(0.62 - 0.55 * q + 0.4 * (c.tech / 100), 0.08, 0.9)) b.bite = { i, t: 0.25 + 0.3 * (1 - q) + c.rng() * 0.15, x: -Math.sign(c.move.to.x - c.move.from.x) || 1 }; }
+    const i = b.press, m = c.men[i], id = c.did[c.did.length - 1]; b.seen = c.did.length;
+    if (m && !c.move?.turn && gap(m.o, c.p) < 5 && c.rng() < fallsFor(c, m, id)) {
+      const how = MOVE_IS[id] ?? "feint", t = 0.25 + 0.3 * (1 - q) + c.rng() * 0.15, to = c.move?.to ?? c.head, from = c.move?.from ?? c.head;
+      b.bite = { i, t, how, x: how === "feint" ? -Math.sign(to.x - from.x) || 1 : 0 }; b.fell++;
+      if (how === "feint" && (m.phase === "wind" || m.phase === "lunge")) { m.to.x += b.bite.x * 1.2; if (m.phase === "wind") m.at = -9; } // (already on his way: he goes where you showed him)
+      if (how === "push") b.turnT[i] = Math.max(b.turnT[i], t);
+    }
   }
   if (b.bite && (b.bite.t -= dt) <= 0) b.bite = null;
   const won = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100) + mix(C.winsOpp, q), wins = clamp(won, 0.35, 1.45);
@@ -215,10 +220,12 @@ export function stepMen(c: Carry, dt: number): void {
       m.phase = !front && m.near ? "chase" : on || job === "cover" ? "holds" : "shape";
       if (on && d < m.close + 3) {
         // THE MAN ON YOU. Quick to you, then slow and side on, a little to the inside, going back with you.
-        const h = goalWay(m.eyes), near = clamp(m.gap + (b.mind === "goes" ? -0.7 : b.mind === "holds" ? 0.5 : 0), 1.2, 3.2), off = d > near + 2.4 ? Math.min(d * 0.45, 4.2) : near, side = -b.show * B.inside * (0.6 + 0.8 * q), bit = b.bite?.i === i ? b.bite.x * 1.7 : 0;
+        const h = goalWay(m.eyes), near = clamp(m.gap + (b.mind === "goes" ? -0.7 : b.mind === "holds" ? 0.5 : 0), 1.2, 3.2), off = d > near + 2.4 ? Math.min(d * 0.45, 4.2) : near, side = -b.show * B.inside * (0.6 + 0.8 * q), bite = b.bite?.i === i ? b.bite : null, bit = (bite?.x ?? 0) * 1.7;
         if (front && d < m.gap + 1.5) top *= mix(C.heels, q);                                       // going back on his heels he is slower than you
         if (!front) top *= b.turnT[i] > 0 ? 0.35 : 1;
-        legs(m.o, m.v, { x: m.eyes.x + h.x * off + (side + bit), y: m.eyes.y + h.y * off }, top, B.pressPush, B.pressPush, dt);
+        // (he was running with you and you stopped: his legs take him on)
+        if (bite?.how === "stop") pushTo(m.v, m.v.x * 0.9, m.v.y * 0.9, 3 * dt);
+        else legs(m.o, m.v, { x: m.eyes.x + h.x * off + (side + bit), y: m.eyes.y + h.y * off }, top, B.pressPush, B.pressPush, dt);
       } else {
         // EVERYBODY ELSE: to his place, as hard as it is far
         const l = gap(m.o, a), back = m.o.y > a.y + 0.8 && (c.v.y < -3.5 || m.o.y > c.p.y - 3), run = job === "recover" || job === "cover" || (back && job === "line") ? 1 : back && job === "screen" ? 0.9 : job === "high" ? 0.55 : clamp(0.45 + l * 0.09, 0.45, 0.95);
@@ -242,6 +249,25 @@ export function stepMen(c: Carry, dt: number): void {
 /** Two of a side who run together open out before they touch. */
 function apart(all: readonly { o: Vec2 }[], i: number, w: Vec2): void {
   const o = all[i].o; for (let j = 0; j < all.length; j++) if (j !== i) { const x = o.x - all[j].o.x, y = o.y - all[j].o.y, d = Math.hypot(x, y) || 1e-3; if (d < BRAIN.elbow) { const k = ((BRAIN.elbow - d) / BRAIN.elbow) * 4 / d; w.x += x * k; w.y += y * k; } }
+}
+/** What a move is to the man in front of you: it shows him something, it stops or turns, or it goes past him. */
+export type MoveIs = "feint" | "stop" | "push";
+export const MOVE_IS: Record<string, MoveIs> = {
+  bodyfeint: "feint", stepover: "feint", elastico: "feint", fakeshot: "feint", fakeflick: "feint", stepburst: "feint",
+  chop: "stop", heelchop: "stop", dragback: "stop", cruyff: "stop",
+  knock: "push", ballroll: "push", croqueta: "push", roulette: "push", rainbow: "push",
+};
+/** What he is doing now, so what would beat him: diving in (a feint), running with you (a stop and turn), flat on his feet (a push past), or none of them (null: he is set, side on). */
+export function beatenBy(c: Pick<Carry, "p" | "v" | "brain" | "men">, m: CarryMan): MoveIs | null {
+  const x = c.p.x - m.o.x, y = c.p.y - m.o.y, d = Math.hypot(x, y) || 1e-3, v = Math.hypot(m.v.x, m.v.y), sp = Math.hypot(c.v.x, c.v.y), at = (m.v.x * x + m.v.y * y) / d;
+  if (m.phase === "wind" || m.phase === "lunge" || at > 1.8) return "feint";
+  if (v > 3 && sp > 3 && (m.v.x * c.v.x + m.v.y * c.v.y) / (v * sp) > 0.6) return "stop";
+  return v < 1.8 ? "push" : null;
+}
+/** The chance he buys this move (0 .. 1): more the better you are and the weaker he is; much more if it is the right one for what he is doing, hardly at all if it is the wrong one. `id`: skillMoves.ts, or "knock". */
+export function fallsFor(c: Pick<Carry, "p" | "v" | "brain" | "men" | "opp" | "tech">, m: CarryMan, id: string): number {
+  const base = clamp(0.62 - 0.55 * c.opp + 0.4 * (c.tech / 100), 0.08, 0.9), want = beatenBy(c, m), is = MOVE_IS[id] ?? "feint";
+  return clamp(want === null ? base * 0.8 : is === want ? base + 0.3 : base * 0.35, 0.03, 0.95);
 }
 const pushTo = (v: Vec2, x: number, y: number, a: number) => { const dx = x - v.x, dy = y - v.y, l = Math.hypot(dx, dy), k = l > a ? a / l : 1; v.x += dx * k; v.y += dy * k; };
 
