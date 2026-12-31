@@ -18,7 +18,7 @@ const med = (a: number[]) => [...a].sort((p, q) => p - q)[a.length >> 1]?.toFixe
 const start = pool.map((c) => c.sc.ball.y), ahead = pool.map((c) => Math.min(...c.sc.defenders.filter((d) => d.y < c.sc.ball.y).map((d) => Math.hypot(d.x - c.sc.ball.x, d.y - c.sc.ball.y))));
 console.log(`${pool.length} of ${all.length} chances; ball ${med(start)} m out (middle one), nearest man in front ${med(ahead)} m`);
 for (const bot of (process.env.BOTS ?? "straight,plain,flick,hand").split(",")) for (const [who, technique, pace] of [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const) for (const [men, opp] of [["Easy", 45], ["Normal", 65], ["Top", 85]] as const) {
-  let past = 0, shot = 0, near = 0, went = 0, dive = 0, ran = 0, keep = 0; const on: number[] = [], sp: number[] = [], gap: number[] = [];
+  let past = 0, shot = 0, near = 0, went = 0, dive = 0, ran = 0, keep = 0, two = 0, all = 0; const on: number[] = [], sp: number[] = [], gap: number[] = [];
   for (let i = 0; i < N; i++) {
     const sc = JSON.parse(JSON.stringify(pool[i % pool.length].sc)); fillTeams(sc, mulberry32(700 + i));
     const c = newCarry({ you: sc.player, ball: sc.ball, men: sc.defenders, mates: carryMates(sc), keeper: sc.keeper, test: { technique, pace, opp }, rng: mulberry32(i * 31 + 7) });
@@ -39,11 +39,11 @@ for (const bot of (process.env.BOTS ?? "straight,plain,flick,hand").split(",")) 
       }
       late.push(w); const u = late[Math.max(0, late.length - (bot === "hand" ? 22 : 13))], l = Math.hypot(u.x, u.y); c.stick = c.t < 0.2 ? null : { x: u.x / l, y: u.y / l };
       const was = c.men.map((q) => q.phase);
-      stepCarry(c, 1 / 60); c.men.forEach((q, j) => { if (q.phase === "lunge" && was[j] !== "lunge") went++; }); sp.push(Math.hypot(c.v.x, c.v.y)); gap.push(Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y));
+      stepCarry(c, 1 / 60); c.men.forEach((q, j) => { if (q.phase === "lunge" && was[j] !== "lunge") went++; }); all++; if (c.men.filter((q) => Math.hypot(q.o.x - c.p.x, q.o.y - c.p.y) < 3.5).length > 1) two++; sp.push(Math.hypot(c.v.x, c.v.y)); gap.push(Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y));
       if (c.p.y < 14) { shot++; break; }
     }
     if (c.men.some((q) => q.near)) near++; if (c.end) { if (c.end.by < 0) keep++; else if (c.men[c.end.by].phase === "lunge") dive++; else ran++; }
     if (by >= 0 && (!c.end || c.t - by > 0.5)) past++; on.push(c.t);
   }
-  console.log(`${bot} ${who.padEnd(6)} v ${men.padEnd(6)}: past the first man ${Math.round((past / N) * 100)}/100, to the box ${Math.round((shot / N) * 100)}, on the ball ${med(on)} s, ${med(sp)} m/s, ball ${med(gap)} m off (most ${Math.max(...gap).toFixed(1)}); ${(went / N).toFixed(1)} tackles tried a run; lost to a tackle ${Math.round((dive / N) * 100)}, ran into a man or lost the ball ${Math.round((ran / N) * 100)}, keeper ${Math.round((keep / N) * 100)}`);
+  console.log(`${bot} ${who.padEnd(6)} v ${men.padEnd(6)}: past the first man ${Math.round((past / N) * 100)}/100, to the box ${Math.round((shot / N) * 100)}, on the ball ${med(on)} s, ${med(sp)} m/s, ball ${med(gap)} m off (most ${Math.max(...gap).toFixed(1)}); two men within 3.5 m ${Math.round((two / all) * 100)}% of the time; ${(went / N).toFixed(1)} tackles tried a run; lost to a tackle ${Math.round((dive / N) * 100)}, ran into a man or lost the ball ${Math.round((ran / N) * 100)}, keeper ${Math.round((keep / N) * 100)}`);
 }

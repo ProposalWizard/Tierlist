@@ -45,7 +45,7 @@ export const CARRY = {
   /** A man near enough, and in front enough (degrees), for a move and not only a touch. */
   near: 4.6, front: 80,
   /** The ball is his from this near (m), at technique 0 and 100: the better you are the closer you keep it; a man who only stands there needs it there this long (s). */
-  wins: [1.35, 0.6] as const, winsOpp: [-0.6, 0.85] as const, stands: 0.5, standsS: 0.14,
+  wins: [1.35, 0.6] as const, winsOpp: [-0.6, 1.05] as const, stands: 0.5, standsS: 0.14,
   /** Going in, he plants and drops first (s, weak and top men): you can see it coming, and he goes for where the ball was going then. */
   windS: [0.32, 0.16] as const,
   lungeS: 0.34, lungeV: 7.6, downS: 0.95,
@@ -55,7 +55,7 @@ export const CARRY = {
   /** How much of where you are going he sees as he goes in, and how quick he is going back on his heels against his run (weak and top men). */
   reads: [0.45, 1] as const, heels: [0.5, 1] as const,
   /** One man at a time: the next one waits this far off you (m) till the first is beaten; a beaten man comes after you for this long (s), then goes back to his shape. */
-  coverM: 9, chaseS: 1.6,
+  coverM: 9, room: 6.5, chaseS: 1.6,
   /** Nobody takes it off a player who has not touched the screen yet, for this long (s); how far off they stay till then (m), and how long after it before one can go in (s). */
   patience: 1.2, offM: 4.2, thenS: 0.3,
   /** On his spot a man shuffles this far either side of it (m), this quickly (rad/s). */
@@ -121,8 +121,8 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
     men: o.men.map((m) => {
       const bold = rng();                                       // 0 holds you up .. 1 dives in
       return {
-        o: m, home: { ...m }, v: { x: 0, y: 0 }, close: 7 + rng() * 9, pace: 4.9 + q * 3 + (rng() - 0.5) * 0.9, gap: 3.1 - bold * 1.5, react: 0.36 - 0.17 * q + (rng() - 0.5) * 0.08,
-        reach: 1.5 + bold * 1.3, wait: (1 - bold) * (0.5 + rng() * 0.6), eyes: { ...o.you }, sees: { ...v }, phase: "shape" as const, t: 0, to: { ...m }, at: -9, near: false, past: false, touch: 0,
+        o: m, home: { ...m }, v: { x: 0, y: 0 }, close: 7 + rng() * 9, pace: 4.7 + q * 3.7 + (rng() - 0.5) * 0.6, gap: 2.9 - bold * 1.4, react: 0.36 - 0.17 * q + (rng() - 0.5) * 0.08,
+        reach: 1.5 + bold * 1.3, wait: (1 - bold) * (0.5 + rng() * 0.6) * (1.3 - q), eyes: { ...o.you }, sees: { ...v }, phase: "shape" as const, t: 0, to: { ...m }, at: -9, near: false, past: false, touch: 0,
       };
     }),
     mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
@@ -275,7 +275,7 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── them ──
   if (c.move || c.burstT > C.burstS - 0.3 || Math.abs(angle(c.way, c.head)) > 28) { c.plain = 0; c.way = { ...c.head }; } else c.plain = Math.min(1, c.plain + dt / C.readS);
-  const won = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100) + mix(C.winsOpp, c.opp), wins = clamp(won, 0.35, 1.4), beaten = c.men.some((m) => m.near && !m.past && m.o.y < c.p.y + 0.6 && m.phase !== "chase" && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 7);
+  const won = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100) + mix(C.winsOpp, c.opp), wins = clamp(won, 0.35, 1.45), beaten = c.men.some((m) => m.near && !m.past && m.o.y < c.p.y + 0.6 && m.phase !== "chase" && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 7);
   const goal = unit({ x: CX - c.p.x, y: -c.p.y - 0.5 });
   const line = c.men.map((m, i) => ({ i, d: Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) + (m.o.y > c.p.y + 0.5 ? 5 : 0) })).filter((m) => c.men[m.i].phase !== "down").sort((a, b) => a.d - b.d);
   const first = line[0]?.i, second = line[1]?.i;
@@ -310,7 +310,7 @@ export function stepCarry(c: Carry, real: number): void {
         // beaten: after you for a moment, then back to his shape. A man who was never near you gets goalside of the play, not at you
         if (m.phase !== "chase") { m.phase = "chase"; m.t = 0; }
         const after = m.near && m.t < C.chaseS;
-        to = after ? { x: c.p.x + goal.x * 1.2 + (i % 2 ? 1.4 : -1.4), y: c.p.y + goal.y * 1.2 } : { x: m.home.x + (CX - m.home.x) * 0.3, y: Math.max(4, c.p.y - 4) }; sp *= after ? 0.98 : 0.78;
+        to = after ? { x: c.p.x + goal.x * 1.2 + (i % 2 ? 2.2 : -2.2), y: c.p.y + 1.6 } : { x: m.home.x + (CX - m.home.x) * 0.3, y: Math.max(4, c.p.y - 4) }; sp *= after ? 0.98 : 0.78;
       }
       else if (i === first && d < m.close) {
         m.phase = "holds";
@@ -319,12 +319,14 @@ export function stepCarry(c: Carry, real: number): void {
         if (d < m.gap + 1.5) sp *= mix(C.heels, c.opp);                                          // going back on his heels, he is slower than you
       } else if (i === second && d < 16) { m.phase = "holds"; const off = beaten ? C.coverM : 5; to = { x: m.eyes.x + goal.x * off, y: m.eyes.y + goal.y * off }; }                                 // the cover
       else { m.phase = "shape"; to = { x: m.home.x + (c.p.x - m.home.x) * 0.22, y: Math.max(3, Math.min(m.home.y, c.p.y - 5)) }; sp *= 0.8; }
+      // one at a time: while the first has you, anybody else near drops off and leaves you the room beside him
+      if (front && i !== first && d < C.room) { const w = unit(r), k = C.room - d; to = { x: m.o.x + w.x * k, y: m.o.y + Math.min(w.y, -0.3) * k }; sp = m.pace; }
       // nobody stands still: on his spot he shuffles from side to side of it, squared up to the ball
       if (m.phase !== "chase") { const w = unit({ x: c.ball.x - m.o.x, y: c.ball.y - m.o.y }), s = Math.sin(c.t * C.shuffle + i * 1.9) * C.sway * (i === first ? 0.25 : 1); to = { x: to.x - w.y * s, y: to.y + w.x * s }; }
       const g = { x: to.x - m.o.x, y: to.y - m.o.y }, l = len(g), k = Math.min(sp, l * 4) / Math.max(l, 1e-6);
       toward(m.v, { x: g.x * k, y: g.y * k }, 9.5 * dt);
       m.wait -= db < m.reach + 1.2 ? dt : 0;
-      if (c.live && db < m.reach && m.wait <= 0 && !c.men.some((q) => q !== m && (q.phase === "wind" || q.phase === "lunge"))) { m.phase = "wind"; m.t = 0; m.at = c.t; m.to = guess(c, m, mix(C.windS, c.opp), db); m.wait = 0.8; }
+      if (c.live && i === first && db < m.reach && m.wait <= 0 && !c.men.some((q) => q !== m && (q.phase === "wind" || q.phase === "lunge"))) { m.phase = "wind"; m.t = 0; m.at = c.t; m.to = guess(c, m, mix(C.windS, c.opp), db); m.wait = 0.8; }
       m.touch = c.live && db < C.stands ? m.touch + dt : 0;
       if (m.touch > C.standsS) { c.end = { by: i }; return; }                     // run into him
     }
