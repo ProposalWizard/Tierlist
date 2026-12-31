@@ -98,6 +98,8 @@ export interface FootOpts {
 
 export interface Foot {
   mode: () => FootMode;
+  /** Your right hand (what you carry hangs there). */
+  hand: () => any | null;
   ready: () => boolean;
   /** One fixed step of you (walking or riding). `go`, `turn`: the bike's thumb. */
   step: (dt: number, input: { go: number; turn: number }) => void;
@@ -287,6 +289,15 @@ export function buildFoot(o: FootOpts): Foot {
     const { buildGrid } = await import("../tapWalk");
     const ids = [...Array.from({ length: budget.cast }, (_, i) => `street-cast-${i}`), ...Array.from({ length: budget.peds }, (_, i) => `street-ped-${i}`)];
     const looks: any[] = PR.castScene(ids.map((id) => ({ id, role: "fan" as const, club: o.club || "Arsenal" })));
+    // the walkers: men with a head of hair and women, in colours the sun picks up, as the garden's people are
+    const WALK = [
+      { id: "street-walk-6", kind: "hoodie", top: "#2f5fa8", trousers: "#33383f", shoes: "#d9d6cc" }, { id: "street-walk-8", kind: "tee", top: "#c98a2c", trousers: "#34507a", shoes: "#f2f2ef" },
+      { id: "street-walk-4", kind: "hoodie", top: "#b8392f", trousers: "#2e3138", shoes: "#cfccc2" }, { id: "street-walk-7", kind: "shirt", top: "#c9d7ea", trousers: "#c9a878", shoes: "#3b2416" },
+    ] as const;
+    const HER = [{ id: "street-her-a", woman: "w8", colours: { top: "#d8487a", trousers: "#34507a", shoes: "#f2f2ef" } }, { id: "street-her-b", woman: "w10", colours: { top: "#f0c23c", trousers: "#2a3550", shoes: "#e8e4dc" } }] as const;
+    const women = Math.floor(budget.peds / 2), men = budget.peds - women;
+    ids.length = budget.cast; for (let i = 0; i < men; i++) ids.push(`street-ped-${i}`);
+    looks.length = budget.cast; for (let i = 0; i < men; i++) looks.push(PR.personLook(WALK[i % WALK.length].id, "fan", { club: o.club || "Arsenal" }));
     const heads = Array.from(new Set([...P3.toonHeadsFor([{ you: true }]), ...looks.map((l) => l.head)]));
     const [charG, animG, footG]: any[] = await Promise.all([P3.loadPeople3d(o.loader, "player", people3dLook(), heads as any), P3.loadPeople3d(o.loader, "anims", people3dLook()), FA.loadAnims3d(o.loader, "football")]);
     if (disposed || o.isDead?.()) return;
@@ -300,8 +311,12 @@ export function buildFoot(o: FootOpts): Foot {
     };
     // you
     {
-      const p: Person3D = P3.makePerson3d(T, SK, charG, animG, { outline: o.outlines ? 0.006 : 0, castShadow: o.shadows, you: true } as any);
-      P3.dressPerson3d(T, p, { skin: "#c68642", hair: "#2b1b12", kit: o.kit, number: null } as any);
+      // the match man's build, no line round him (toon/matchBuild.ts): the same man as on Home and on the pitch
+      const { MATCH_BUILD_OPTS, wearMatchBuild } = await import("../style3d/toon/matchBuild");
+      const p: Person3D = P3.makePerson3d(T, SK, charG, animG, { ...MATCH_BUILD_OPTS, castShadow: o.shadows, you: true } as any);
+      wearMatchBuild(T, p);
+      // trainers out here: his boots are for the pitch
+      P3.dressPerson3d(T, p, { skin: "#c68642", hair: "#2b1b12", kit: o.kit, number: null, accessories: [{ slot: "boots", color: "#ecebe4" }] } as any);
       P3.relaxHands(T, p);
       FA.addClips(T, p, footG);
       const play = new FA.ClipPlayer(T, p.actions);
@@ -321,7 +336,7 @@ export function buildFoot(o: FootOpts): Foot {
       const L = looks[i];
       const p: Person3D = P3.makePerson3d(T, SK, charG, animG, { outline: 0, castShadow: false, who: L.id, toonHead: L.head, toonBody: L.build } as any);
       P3.dressPerson3d(T, p, { ...L.dress, kit: { ...(L.kit ?? {}), shirt: MUTED[i % MUTED.length], trim: "#e8e4dc", shorts: "#262a31", socks: "#262a31" }, number: null } as any);
-      if (CL && CAS) { const wear = CAS.offPitchWear(L.id, "family", o.kit); try { CL.dressCloth(T, p, wear.kind as any, L.id, { colours: wear.colours, whiteBalance: CL.HOME_WB } as any); } catch { /* painted */ } }
+      if (CL && CAS) { const w = i >= budget.cast ? WALK[(i - budget.cast) % WALK.length] : null, wear: any = w ? { kind: w.kind, colours: { top: w.top, trousers: w.trousers, shoes: w.shoes } } : CAS.offPitchWear(L.id, "family", o.kit); try { CL.dressCloth(T, p, wear.kind as any, L.id, { colours: wear.colours, whiteBalance: CL.HOME_WB } as any); } catch { /* painted */ } }
       if (o.tier !== "low") {
         try {
           const FI = await import("../style3d/toon/faceIdApply"); const FACE = await import("../style3d/toon/face");
@@ -339,6 +354,20 @@ export function buildFoot(o: FootOpts): Foot {
       p.root.visible = false; n.state = "hidden" as any;
       group.add(p.root);
       all.push(n);
+    }
+    for (let i = 0; i < women; i++) {
+      try {
+        const W3 = await import("../people/women3d"), { womanLook } = await import("../people/women"), FI = await import("../style3d/toon/faceIdApply");
+        const h = HER[i % HER.length], look: any = womanLook(i < HER.length ? h.id : `${h.id}${i}`, "neighbour", { age: 28 + i * 9, only: [h.woman], outfit: "casual" });
+        look.clothColours = { ...look.clothColours, ...h.colours };
+        const w = await W3.makeOwnBody3d(T, SK, o.loader, animG, look, { outline: 0, castShadow: false, detail: FI.FACE_DETAIL[o.tier] });
+        if (disposed) return;
+        const p = w.person; P3.relaxHands(T, p); FA.addClips(T, p, footG);
+        const n = new Npc(T, p, { id: `street-ped-w${i}`, loco: locoFor(p) });
+        n.update(0, { grid: buildGrid(0, 1, 0, 1, 1, () => true), book: new SlotBook(), bodies: () => [] } as any);
+        bases.set(n, captureBase(T, p)); p.root.visible = false; n.state = "hidden" as any; group.add(p.root);
+        all.splice(budget.cast + i * 2, 0, n); kidRigs.push({ n, update: (dt) => w.update(dt) });
+      } catch (e) { console.warn("drive: a walker could not load", e); }
     }
     const { cullSkinned } = await import("../three3d/cullPeople");
     for (const n of all) cullSkinned(T, n.root);
@@ -365,7 +394,7 @@ export function buildFoot(o: FootOpts): Foot {
         cullSkinned(T, n.root);
         kidCast.push(n); kidRigs.push({ n, update: (dt) => w.update(dt) });
       }
-    } catch (e) { console.warn("drive: the street's kids could not load; grown-ups stand in", e); kidCast = []; kidRigs = []; }
+    } catch (e) { console.warn("drive: the street's kids could not load; grown-ups stand in", e); kidCast = []; kidRigs = kidRigs.filter((k) => !k.n.id.includes("kid")); }
     cast = [...all.slice(0, budget.cast), ...kidCast];
     // pedestrians: up and down your street's pavements
     const lines = o.pavements.filter((l) => l.length >= 4);
@@ -976,7 +1005,7 @@ export function buildFoot(o: FootOpts): Foot {
   };
 
   return {
-    mode: () => mode, ready: () => ready, step, frame, cam: camFn, pos, ui, marks, getOut, getIn, bike: bikeCmd,
+    mode: () => mode, hand: () => you?.p.bones.RightHand ?? null, ready: () => ready, step, frame, cam: camFn, pos, ui, marks, getOut, getIn, bike: bikeCmd,
     stick: (x, y) => { sx = x; sy = y; },
     tap: tapFn,
     cycleCam: () => { cam = cam === "shoulder" ? "first" : cam === "first" ? "wide" : "shoulder"; camSince = 0.3; },

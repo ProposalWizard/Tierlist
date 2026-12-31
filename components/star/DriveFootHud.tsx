@@ -28,7 +28,7 @@ export default function DriveFootHud({ foot, c, bayOpen, thumbDown }: { foot: Fo
       {/* bottom right: how you get about */}
       {!talking && !tapPlay && foot.ready && (
         <div data-foot-buttons style={{ position: "absolute", right: 12, bottom: bayOpen ? 168 : m && m.stage === "result" ? 150 : 86, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
-          {foot.mode === "car" && foot.canGetOut && <button data-foot-out onPointerDown={stop} onClick={() => c?.getOut()} style={pill("rgba(8,10,16,.82)", "#f8fafc")}>🚶 Get out</button>}
+          {foot.mode === "car" && foot.canGetOut && <button data-foot-out onPointerDown={stop} onClick={() => c?.getOut()} style={{ ...pill("rgba(8,10,16,.6)", "#f8fafc"), fontSize: 12, padding: "8px 11px" }}>🚶 Get out</button>}
           {foot.mode === "foot" && foot.nearCar && <button data-foot-in onPointerDown={stop} onClick={() => c?.getIn()} style={pill("#facc15", "#111")}>🚗 Get in</button>}
           {foot.mode === "foot" && <button data-foot-bike onPointerDown={stop} onClick={() => c?.bike()} style={pill(foot.nearBike ? "#facc15" : "rgba(8,10,16,.82)", foot.nearBike ? "#111" : "#f8fafc")}>🚲 {foot.nearBike ? "Ride" : "Bike"}</button>}
           {foot.mode === "bike" && <button data-foot-bike onPointerDown={stop} onClick={() => c?.bike()} disabled={!foot.canStepOff} style={{ ...pill("rgba(8,10,16,.82)", "#f8fafc"), opacity: foot.canStepOff ? 1 : 0.45 }}>🚶 Step off</button>}
@@ -37,8 +37,10 @@ export default function DriveFootHud({ foot, c, bayOpen, thumbDown }: { foot: Fo
 
       {/* what the stick does, the first time you are out */}
       {foot.mode === "foot" && !m && !thumbDown && !foot.walkingTo && !bayOpen && !foot.toast && (
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.92)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
-          Drag to walk · push further to jog · tap to walk there
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: "17%", display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+          <div style={{ padding: "8px 14px", borderRadius: 14, background: "rgba(8,10,16,.55)", color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: 1.45, textAlign: "center" }}>
+            Drag to walk, further to jog<br />Tap to walk there
+          </div>
         </div>
       )}
 
