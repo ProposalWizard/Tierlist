@@ -2,7 +2,7 @@
 import { dayOf, type Gift, giftDue, giftsOn, type Gifted, type LookId } from "../../lib/toss/gifts";
 import { SECRETS } from "../../lib/toss/secrets";
 import { paidFor, shell } from "./shell";
-import { ALL_OPEN, GATE, LEVELS, WORLDS, worldOf } from "../../lib/toss/worlds";
+import { ALL_OPEN, EVERY_LEVEL, GATE, LEVELS, WORLDS, worldOf } from "../../lib/toss/worlds";
 export type Three = [boolean, boolean, boolean];
 export interface Save extends Gifted { v: 1; /** the balls you own, and the one you play with */ balls: LookId[]; ball: LookId; /** helps you hold (lib/toss/gifts.ts) */ line: number; magnet: number; /** days skipped while testing */ ahead: number; stars: Record<string, Three>; /** levels whose three dares have been read out */ met: string[]; at: string; muted: boolean; /** the hidden things you have hit (lib/toss/secrets.ts) */ found: string[]; kicks: number; pulled: boolean }
 const KEY = "mind-the-window:v1";
@@ -25,7 +25,7 @@ export const starsAll = (s: Save) => NUMBERED.reduce((n, l) => n + starsOf(s, l.
 export const nearly = (s: Save) => (starsAll(s) + s.found.length * 3) / (NUMBERED.length * 3 + SECRETS.length * 3);
 /** A level opens once the one before it has been done; a world opens with a few stars from the one before. */
 export function isOpen(s: Save, i: number): boolean {
-  const l = LEVELS[i]; if (!l) return false; const w = worldOf(l); if (!paidFor(w)) return false; if (i === 0 || starsOf(s, l.id).some(Boolean) || s.met?.includes(l.id)) return true; /* been there before: it stays open when the order changes */ const first = WORLDS[w].levels[0] === l;
+  const l = LEVELS[i]; if (!l) return false; const w = worldOf(l); if (!paidFor(w)) return false; if (EVERY_LEVEL || i === 0 || starsOf(s, l.id).some(Boolean) || s.met?.includes(l.id)) return true; /* been there before: it stays open when the order changes */ const first = WORLDS[w].levels[0] === l;
   if (WORLDS[w].secret && first) return ALL_OPEN || nearly(s) >= 1;
   if (ALL_OPEN && w > 0 && !WORLDS[w].secret) return true; return first ? starsIn(s, w - 1) >= GATE : starsOf(s, LEVELS[i - 1].id).some(Boolean);
 }
