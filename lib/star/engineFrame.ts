@@ -231,6 +231,11 @@ export interface EngineFrameLeadIn {
   ball: Vec2;
   keeper: Vec2 | null;
   at: Record<string, Vec2>;
+  /** How far in it is (s), and the whole of it, for a camera that plans its move (lib/star/leadIn.ts leadTrack). Read only. */
+  t: number;
+  track: ReturnType<typeof import("./leadIn").leadTrack>;
+  /** You run on with the ball when it reaches you (lib/star/carry.ts), instead of standing over it. */
+  runs?: boolean;
 }
 
 export interface EngineFrameOrders {

@@ -1,0 +1,119 @@
+/**
+ * THE MATCH CAMERA FROM ONE MOMENT TO THE NEXT (Harry, 31 Dec 2026: "the animations look all over the place, from the live
+ * start to the play"). gameCam.ts says where the camera should be in each part of a chance; this puts the parts together:
+ * the build-up, running with the ball, the aim, the strike and the flight are one camera that never jumps.
+ *
+ *  - CarryCam: the view of your run with the ball. It takes over from the picture as it is, and hands it back as it is.
+ *  - CamJoint: whatever else changes the camera in one frame (the distance, the room to pull back, the posts coming in) is
+ *    never seen as a jump: the picture stays where it was and glides over.
+ *
+ * Pure: no three.js. tests/star/liveStartCam.mts plays the starts through it.
+ */
+import { CX } from "../pitch";
+import { bcProject, type BcCamera, type BcPoint } from "./broadcastCam";
+import { camZoom, ZOOM_HOME } from "./camZoom";
+import { camFromSpec, toGlass, type CamSpec } from "./gameCam";
+
+const RAD = Math.PI / 180, clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), smooth = (u: number) => { const k = clamp(u, 0, 1); return k * k * (3 - 2 * k); };
+
+/**
+ * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera, far enough back to see everybody (Harry,
+ * 30 Dec 2026: "think the dribbling camera is still too zoomed in"), and round to the side the ball is on. ONE distance for
+ * the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of the
+ * picture. His own camera distance (camZoom.ts) moves it in or out from here.
+ */
+export const CARRY_CAM = {
+  share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.115, elev: [27, 48], sideDeg: 7, goalDeg: 9, inS: 0.9, turnS: 0.7, lens: 3, fast: 6.6, fov: 48,
+  /** It gets to you this late sideways and up the pitch (s), and looks this far ahead of your pace so it does not trail you. */
+  sideS: 0.3, upS: 0.22,
+};
+export interface CarryIn { t: number; W: number; H: number; you: BcPoint; ball: BcPoint; rate: number; running: boolean }
+
+export class CarryCam {
+  private s = { t: -1, w: 0, yaw: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0 };
+  private from: CamSpec | null = null;
+  get on(): boolean { return this.from !== null; }
+  stop(): void { this.from = null; }
+  /** This frame's view; `shown` is the picture as it is when the run starts (null: a new picture), `pace` how fast it was moving (m/s). */
+  update(i: CarryIn, shown: CamSpec | null, pace = { x: 0, y: 0 }): CamSpec {
+    const C = CARRY_CAM, s = this.s, fresh = !this.from, dt = fresh ? 0 : clamp(i.t - s.t, 0, 0.1), { W, H, you } = i, cdt = dt * i.rate;
+    s.t = i.t;
+    if (fresh) { this.from = { ...(shown ?? { x: you.x, y: you.y, yaw: 0, elevDeg: 30, fov: C.fov, share: C.share, nx: 0, fr: C.fr }) }; s.w = shown ? 0 : 1; s.v = 0; s.lens = 0; s.x = you.x; s.y = you.y; s.cx = this.from.x; s.cy = this.from.y; s.vx = pace.x; s.vy = pace.y; }
+    s.w = Math.min(1, s.w + dt / C.inS);
+    const z = camZoom() - ZOOM_HOME, share = C.share * (z < 0 ? 1 - z * C.closer : 1 / (1 + z * C.wider));
+    const ease = (to: number, was: number, S: number) => (fresh ? to : was + (to - was) * (1 - Math.exp(-cdt / S)));
+    const spring = (v: number, d: number, to: number, S: number): [number, number] => { if (dt <= 0) return [v, d]; const om = 2 / S, x = om * dt, e = Math.exp(-x), k = v - to, n = (d + om * k) * dt; return [to + (k + n) * e, (d - om * n) * e]; };
+    // where you are: on a spring that knows your pace, so it neither trails you nor starts with a jerk
+    const vx = cdt > 0 ? clamp((you.x - s.x) / dt, -12, 12) : 0, vy = cdt > 0 ? clamp((you.y - s.y) / dt, -12, 12) : 0;
+    if (dt > 0) s.v = ease(Math.min(12, Math.hypot(vx, vy) / Math.max(0.2, i.rate)), s.v, 0.25);
+    s.x = you.x; s.y = you.y;
+    [s.cx, s.vx] = spring(s.cx, s.vx, you.x + vx * C.sideS * 0.5, C.sideS); [s.cy, s.vy] = spring(s.cy, s.vy, you.y + vy * C.upS * 0.8, C.upS);
+    const back = 12, side = i.ball.x < you.x ? 1 : -1, goal = Math.atan2(CX - you.x, you.y + back) / RAD, half = Math.min(C.goalDeg, (Math.atan(Math.tan((C.fov * RAD) / 2) * W / H) / RAD) * 0.6);
+    s.yaw = ease(clamp(side * C.sideDeg, goal - half, goal + half) * RAD, s.yaw, C.turnS);
+    s.lens = ease(i.running ? C.lens * clamp((s.v - C.fast) / 1.4, 0, 1) : 0, s.lens, 0.4);
+    const f = this.from!, spec = (elevDeg: number): CamSpec => ({ x: s.cx, y: s.cy, yaw: s.yaw, share, elevDeg, fr: C.fr, fov: C.fov + s.lens, nx: 0 });
+    // the steeper it looks, the higher in the picture the goal is
+    let lo = C.elev[0], hi = C.elev[1];
+    for (let n = 0; n < 9; n++) { const m = (lo + hi) / 2, g = toGlass(camFromSpec(spec(m), W, H), W, H, { x: CX, y: 0, z: 2.44 }); if (g.Y / H > C.goalFr) lo = m; else hi = m; }
+    s.elev = ease((lo + hi) / 2, s.elev, 0.3);
+    const w = smooth(s.w), q = spec(s.elev), m = (a: number, b: number) => a + (b - a) * w;
+    let d = q.yaw - f.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    return { ...q, yaw: f.yaw + d * w, share: Math.exp(m(Math.log(f.share), Math.log(q.share))), elevDeg: m(f.elevDeg, q.elevDeg), fr: m(f.fr, q.fr), fov: m(f.fov, q.fov), nx: m(f.nx, 0) };
+  }
+}
+
+/** A camera as the joint sees it: its foot on the grass, its turn, its angle, its lens, its distance (by its log). */
+const nums = (c: BcCamera & { elevDeg: number }): number[] => [c.tx, c.tz, Math.atan2(c.ax, c.az), c.elev, c.fov, Math.log(c.D)];
+export const JOINT = {
+  /** A step in one frame bigger than this, over what the camera was doing already, is a jump: where it stands (m), its turn and angle (degrees), its lens (degrees). */
+  m: 0.16, deg: 0.7, fov: 0.8,
+  /** Further than this (m) is somewhere else: a cut, not a sweep over the pitch. */
+  cut: 24,
+  /** It glides over in about this long (s). */
+  S: 0.5,
+};
+export class CamJoint {
+  private raw: number[] | null = null; private vel: number[] = [];
+  private off = [0, 0, 0, 0, 0, 0]; private offV = [0, 0, 0, 0, 0, 0]; private t = 0; private hot = false; private pend = 0;
+  reset(): void { this.raw = null; this.off.fill(0); this.offV.fill(0); this.hot = false; this.pend = 0; }
+  /** The camera to draw for `c`. `cut`: a new picture, nothing to join. `free`: his own fingers are moving it. */
+  step<T extends BcCamera & { elevDeg: number }>(c: T, t: number, cut: boolean, free = false): T {
+    const dt = clamp(t - this.t, 0, 0.1), gap = t - this.t; this.t = t;
+    const n = nums(c), was = this.raw, turn = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+    if (cut || !was || gap > 0.6 || gap < 0) { this.reset(); this.raw = n; this.vel = n.map(() => 0); return c; }
+    if (dt <= 0) return this.hot ? this.put(c, n) : c;
+    const d = n.map((v, k) => (k === 2 ? turn(v - was[k]) : v - was[k])), extra = d.map((v, k) => v - this.vel[k] * dt);
+    const at = (v: number[]) => { const D = Math.exp(v[5]), g = D * Math.cos(v[3]); return [v[0] + Math.sin(v[2]) * g, D * Math.sin(v[3]), v[1] + Math.cos(v[2]) * g]; };
+    const A = at(n), B = at(was.map((v, k) => v + this.vel[k] * dt)), k30 = Math.max(1, dt * 30), hop = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]), jump = hop > JOINT.m * k30 || Math.hypot(extra[2], extra[3]) / RAD > JOINT.deg * k30 || Math.abs(extra[4]) > JOINT.fov * k30;
+    if (hop > JOINT.cut) { this.reset(); this.raw = n; this.vel = n.map(() => 0); return c; }
+    // the frame after a jump: whatever pace it has now is made up for too
+    if (this.pend && (hop < JOINT.m * 3 * k30 || this.pend > 2)) { for (let k = 0; k < 6; k++) { const v = d[k] / dt; this.offV[k] += this.vel[k] - v; this.vel[k] = v; } this.pend = 0; }
+    else if (jump && !free) { for (let k = 0; k < 6; k++) { this.off[k] -= extra[k]; } this.hot = true; this.pend++; } // it goes on as it was going; the difference is made up from here
+    else this.vel = d.map((v) => v / dt);
+    this.raw = n;
+    if (!this.hot) return c;
+    const om = 2 / JOINT.S, x = om * dt, e = Math.exp(-x);
+    let left = 0;
+    for (let k = 0; k < 6; k++) { const m = (this.offV[k] + om * this.off[k]) * dt; this.offV[k] = (this.offV[k] - om * m) * e; this.off[k] = (this.off[k] + m) * e; left = Math.max(left, Math.abs(this.off[k])); }
+    if (left < 1e-4) { this.off.fill(0); this.offV.fill(0); this.hot = false; return c; }
+    return this.put(c, n);
+  }
+  private put<T extends BcCamera & { elevDeg: number }>(c: T, n: number[]): T {
+    const o = n.map((v, k) => v + this.off[k]);
+    return { ...c, tx: o[0], tz: o[1], ax: Math.sin(o[2]), az: Math.cos(o[2]), elev: o[3], elevDeg: o[3] / RAD, fov: o[4], D: Math.exp(o[5]) };
+  }
+}
+
+/** The last word in a build-up and a run: the ball and the man on it are inside the glass, whatever else the camera is doing. It slides, softly, and never turns or comes in. */
+export function keepIn<T extends BcCamera>(c: T, W: number, H: number, pts: readonly BcPoint[], edge = { nx: 0.86, give: 0.1, top: 0.08, bottom: 0.93, giveF: 0.05 }): T {
+  let out = c;
+  const soft = (v: number, a: number, b: number, r: number) => (v < a ? a - r * (1 - Math.exp(-(a - v) / r)) : v > b ? b + r * (1 - Math.exp(-(v - b) / r)) : v);
+  for (let k = 0; k < 2; k++) for (const p of pts) {
+    const q = bcProject(out, W, H, p); if (!(q.depth > 1)) continue;
+    const dn = q.nx - soft(q.nx, -edge.nx, edge.nx, edge.give), df = q.fr - soft(q.fr, edge.top, edge.bottom, edge.giveF);
+    if (!dn && !df) continue;
+    const tan = Math.tan((out.fov * RAD) / 2) * q.depth, side = dn * tan * (W / H), up = (2 * df * tan) / Math.max(0.3, Math.sin(out.elev));
+    out = { ...out, tx: out.tx - out.az * side - out.ax * up, tz: out.tz + out.ax * side - out.az * up };
+  }
+  return out;
+}
