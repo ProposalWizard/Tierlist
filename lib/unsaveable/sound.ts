@@ -44,6 +44,11 @@ export class NightSound extends Sound {
     const c = this.air; if (!this.on || !c) return; const t = c.currentTime;
     for (const [at, f, v] of [[0, 92, 0.5], [0.02, 1900, 0.05], [0.13, 74, 0.34]]) { const o = c.createOscillator(), g = c.createGain(); o.type = f > 500 ? "square" : "sine"; o.frequency.setValueAtTime(f, t + at); o.frequency.exponentialRampToValueAtTime(f * 0.45, t + at + 0.16); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + (f > 500 ? 0.03 : 0.28)); o.connect(g).connect(c.destination); o.start(t + at); o.stop(t + at + 0.3); }
   }
+  /** Read the Game's ball on things: a post rings, a van or a bin booms, the floor is a dull pat. */
+  knock(what: "post" | "thud" | "bounce", vol: number) {
+    const c = this.air; if (!this.on || !c) return; const t = c.currentTime, set = what === "post" ? [[1180, 0.3, 0.5], [2130, 0.16, 0.34], [3370, 0.07, 0.2]] : what === "thud" ? [[128, 0.7, 0.22], [236, 0.25, 0.1]] : [[172, 0.5, 0.09]];
+    for (const [f, v, len] of set) { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (what === "post" ? 0.995 : 0.5), t + len); g.gain.setValueAtTime(v * vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.02); }
+  }
   rewind() {
     const c = this.air; if (!this.on || !c) return; const t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise(0.6); f.type = "bandpass"; f.Q.value = 2.2; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(3600, t + 0.4); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.55);
   }

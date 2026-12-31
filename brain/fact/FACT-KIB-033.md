@@ -1,0 +1,30 @@
+---
+id: FACT-KIB-033
+type: fact
+client: kib
+tags: [engine, ui, team, rule, client-kib]
+status: superseded
+superseded_by: FACT-KIB-034
+date: 2026-12-27
+source: "tools/mb/README.md:1-22"
+summary: Mo and Barry (/mb, team and testers only) is Leo's two-player platformer, online by room code; an original game, own rules in lib/mb, never the match engine. Seven looks to pick from (Garden is the default), swipes instead of buttons, two worlds, bells whose top needs a special way up.
+---
+Replaces FACT-KIB-032, FACT-KIB-031 and FACT-KIB-026 (its rounds 1 to 7 are the history). Still true: never add Nintendo's characters, levels, art, music or name. Each phone moves only its own player; enemies, lifts and bosses are sums of the level clock, and everything that happens is a short mark that is safe to repeat (`duo.ts`). Change a level: run `tests/mb/levels.mts` and `tests/mb/worlds.mts`. Bump `VERSION` in duo.ts when the rules, levels or messages change (11 now). Saved in the browser only. The voice has a second route through the room line (`relay.ts`).
+
+Round 8 (27 Dec 2026, Mikey's playtest of the live version):
+- Loading: the live game stood still for about 10 seconds going into a world. Places are now built in slices and their looks compiled in the background under a moving cover (`Engine.wait`, `View.fetch/ready`). On a machine with no graphics card the longest standstill went from 4.3 s to about 0.15 s. A new look must be a uniform in `clay.ts`, never a new shader.
+- The gift pot and the pairs game are one game now, Pilfer's Gate (`gate.ts`, `Huts.tsx`; the trellis and the turns are gone): 18 panels, 7 item pairs (6 of one thing at most), 2 each of two thieves; the same thief twice loses everything; the door leaves with what you have; both players get every item.
+- Items go into a bag (`Tally.bag`, `BagBar.tsx`) and one press on the map puts one on.
+- Wider view, and arms with elbows that stay outside the body.
+
+Round 9 (27 Dec 2026, Mikey: "get it to Mario Wii level", "no controls ui or anything. no buttons!"):
+- The look: characters, enemies, places, items and maps are sculpted in Blender and shown as glossy, finished pictures and shapes (`tools/mb/art/README.md`). As smooth as the look it replaced: measured frame by frame with `tools/mb/smooth.mjs`. Changed art files need `MADE` raised in `art.ts` / `sculpt.ts`, because phones keep them for a year.
+- Phone controls: the left side is a faint floating stick (still to 5 points, full run at 34, an amount, not on or off); the right side is swipe up jump, swipe down slam or duck, sideways spin, tap throws, hold carries the friend, flick up on letting go throws, both thumbs tapped is the puff. All numbers in `FEEL` in `lib/mb/thumbs.ts`; run `tests/mb/thumbs.mts` after changing any. The old buttons and an invisible stick are switches in Settings.
+- Throwing a friend no longer makes the thrower do a spinning jump as well.
+
+Round 10 (27 Dec 2026, Leo: "i personally hate this look", "level design still isnt good and fun"):
+- Looks: `lib/mb/packs.ts`, saved per device. The pixel looks use our own drawings only.
+- "Stop when I let go" in Settings: no skid, physics unchanged. Off by default.
+- Wall jump works whichever way you push, for 0.2 s after leaving the wall, and pushing back at the wall is ignored for 0.45 s after the kick (`WALL_NEAR`, `WALL_LATE`, `WALL_KICK` in `sim.ts`).
+- You are only out once you are below the picture. You can crawl. Items leave a pot upwards or downwards depending on how it was hit, then slide.
+- Every story place has a new piece in the middle and its own way to the top of the bell. Prove with `worlds.mts N:top` and `round9.mts`.

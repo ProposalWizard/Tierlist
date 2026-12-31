@@ -9,7 +9,7 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 | Tool | Its one job | What lives there |
 |---|---|---|
 | **Frame.io** | Every cut we make, and every note on it | Harry's Account > Harry + other clients > Knowitball > `<Week>/<NNN Name>/` Long, Short, Thumbnails. Versions stack. Harry's notes are comments. |
-| **The content hub** (since 25 Dec 2026, instead of Notion) | The plan, scripts, calendar, posting, numbers and the swipe file | hub.knowitball.workers.dev, for every Claude too (skill `content-hub`, FACT-KIB-024). Harry, 25 Dec: "drop notion but then rebuild all of notions capabilities in here". |
+| **The content hub** (since 25 Dec 2026, instead of Notion) | The plan, scripts, calendar, posting, numbers and the swipe file | hub.knowitball.workers.dev, for every Claude too (skill `content-hub`, FACT-KIB-051). Harry, 25 Dec: "drop notion but then rebuild all of notions capabilities in here". |
 | **Slack** | Talking, plus the bot | Channels for content, game, schedule. The bot is an extra team member (plan: separate chat). |
 | **Google Drive** (the 4th) | Until 25 Dec: saved videos we want to make. Now that is the hub's swipe file | What is still in the "Reference vault" folder can be saved to the swipe file by its link. |
 

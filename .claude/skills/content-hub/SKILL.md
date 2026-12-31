@@ -3,7 +3,7 @@ name: content-hub
 description: Knowitball's content hub (hub.knowitball.workers.dev), the one place for every video from idea to results - plan, scripts, whiteboards, versions with notes, calendar, posting, numbers, swipe file. Load WHENEVER a video, short, long or static is started, written, uploaded, reviewed, scheduled, posted or measured, a new video number is needed, a TikTok or Short is worth saving, or someone says "the hub", "what's on today", "put it on the hub".
 ---
 
-Standing rules: search the Brain first (FACT-KIB-024 the hub, FACT-KIB-025 the numbers), cite codes.
+Standing rules: search the Brain first (FACT-KIB-051 the hub, FACT-KIB-048 the numbers), cite codes.
 
 # The content hub
 
