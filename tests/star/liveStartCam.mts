@@ -4,6 +4,7 @@
  * then the run with the ball or the aim, then the strike.
  *  1. the ball and the man who has it are inside the picture on every frame, and so are you from the moment the
  *     pass to you is hit (a header or a volley you see from your own eyes from then: there, as the ball reaches you);
+ *     a second into a run with the ball both posts are in the picture and stay there, wherever it goes (the goal you aim at);
  *  2. one move: no jerk in the build-up, none when the play is handed to you, none when you strike it.
  * Before: the ball was out on 7% of frames, and the camera jumped 5 to 8 m at the hand-over and at the strike of a run.
  *
@@ -75,7 +76,7 @@ for (const { c, run, i } of [...A, ...B, ...C]) {
     const us = f.figures.filter((g: any) => g.team === "us").map((g: any) => ({ g, d: Math.hypot(g.x - f.ball.x, g.y - f.ball.y) })).sort((a: any, b: any) => a.d - b.d)[0];
     const you = f.figures.find((g: any) => g.sid === "you");
     const yp = bcProject(k, W, H, { x: you.x, y: you.y, z: 0 }), y2 = bcProject(k, W, H, { x: you.x, y: you.y, z: 1.8 });
-    const r: any = { stage, t: t - 10, ball: q.depth > 1 && Math.abs(q.nx) < 1 && q.fr > 0 && q.fr < 1, bx: q.nx, bf: q.fr, held: us && us.d < 1.7 ? see(us.g) : null, you: see(you), share: yp.fr - y2.fr, yf: yp.fr, pos: p.pos, yaw: Math.atan2(k.ax, k.az) * 57.3, el: k.elevDeg, fov: k.fov };
+    const r: any = { stage, goal: [-3.66, 3.66].every((x) => { const g = bcProject(k, W, H, { x: 34 + x, y: 0, z: 0 }); return g.depth > 1 && Math.abs(g.nx) < 1 && g.fr > 0; }), t: t - 10, ball: q.depth > 1 && Math.abs(q.nx) < 1 && q.fr > 0 && q.fr < 1, bx: q.nx, bf: q.fr, held: us && us.d < 1.7 ? see(us.g) : null, you: see(you), share: yp.fr - y2.fr, yf: yp.fr, pos: p.pos, yaw: Math.atan2(k.ax, k.az) * 57.3, el: k.elevDeg, fov: k.fov };
     if (prev) { r.slide = Math.hypot(...p.pos.map((v: number, j: number) => v - prev.pos[j])); let d = r.yaw - prev.yaw; d = ((d + 540) % 360) - 180; r.turn = Math.abs(d) + Math.abs(r.el - prev.el); r.vel = p.pos.map((v: number, j: number) => v - prev.pos[j]); r.dyaw = d; r.dfov = Math.abs(r.fov - prev.fov); r.jerk = prev.vel ? Math.hypot(...r.vel.map((v: number, j: number) => v - prev.vel[j])) : 0; r.dbx = Math.hypot((r.bx - prev.bx) / 2 * W, (r.bf - prev.bf) * H); }
     prev = r; rows.push(r); t += DT;
   };
@@ -99,7 +100,7 @@ for (const { c, run, i } of [...A, ...B, ...C]) {
   for (let j = 0; j < 24 && b.y > 0.5; j++) { b.x += dx / l * v * DT; b.y -= b.y > 0 ? (sc.ball.y / l) * v * DT : 0; go({ phase: "flight", ball: { ...b, z: 0.4 + j * 0.03, vx: dx / l * v, vy: -sc.ball.y / l * v, vz: 0, live: true } }, "shot"); }
   const lead = rows.filter((r) => r.stage === "lead"), pl = rows.filter((r) => r.stage === "play"), sh = rows.filter((r) => r.stage === "shot");
   const max = (a: any[], k: string) => Math.max(0, ...a.map((r) => r[k] ?? 0));
-  const R = { run, kind: sc.kind, n: lead.length, ballOut: lead.filter((r) => !r.ball).length, holdOut: lead.filter((r) => r.held === false).length, held: lead.filter((r) => r.held !== null).length, youWay: lead.filter((r) => r.t > track.lastPass && !r.you).length, youAtEnd: lead.slice(-20).filter((r) => !r.you).length,
+  const R = { run, goalOut: run ? pl.slice(30).filter((r) => !r.goal).length : 0, kind: sc.kind, n: lead.length, ballOut: lead.filter((r) => !r.ball).length, holdOut: lead.filter((r) => r.held === false).length, held: lead.filter((r) => r.held !== null).length, youWay: lead.filter((r) => r.t > track.lastPass && !r.you).length, youAtEnd: lead.slice(-20).filter((r) => !r.you).length,
     turn: max(lead, "turn"), slide: max(lead, "slide"), jerk: max(lead.slice(2), "jerk"), hJump: Math.max(...pl.slice(0, 2).map((r) => r.jerk)), hTurn: max(pl.slice(0, 2), "turn"), hFov: max(pl.slice(0, 2), "dfov"), hPx: max(pl.slice(0,1), "dbx"), sJump: Math.max(...sh.slice(0, 2).map((r) => r.jerk)), sTurn: max(sh.slice(0, 2), "turn"), sSlide: max(sh, "slide"), playOut: pl.filter((r) => !r.ball || !r.you).length, shotOut: sh.filter((r) => !r.ball).length, share0: lead[0].share, minShare: Math.min(...lead.map((r) => r.share)), endShare: pl[pl.length - 1].share };
   const k = run ? "run" : air.includes(sc.kind) ? "air" : "stand"; (tot[k] ??= []).push(R);
 }
@@ -110,6 +111,7 @@ for (const [k, a] of Object.entries<any[]>(tot)) {
   ok(a.length > 0, `${k}: no starts`);
   ok(s("ballOut") === 0, `${k}: the ball leaves the picture in a build-up`); ok(s("holdOut") === 0, `${k}: the man on the ball leaves the picture`); ok(s("playOut") === 0 && s("shotOut") === 0, `${k}: the ball or you leave the picture once it is yours`);
   ok(k === "air" || s("youWay") === 0, `${k}: you are out of the picture while the pass to you is on its way (${s("youWay")} frames)`);
+  ok(s("goalOut") === 0, `${k}: a second into your run a post is out of the picture (${s("goalOut")} frames): nothing to aim at`);
   ok(a.filter((r) => r.youAtEnd > 6).length === 0, `${k}: you are not in the picture as the ball reaches you`);
   ok(m("turn") < 2.6, `${k}: turn ${m("turn")}`); ok(m("slide") < 2.4, `${k}: slide ${m("slide")}`); ok(m("jerk") < 0.35, `${k}: jerk ${m("jerk")}`); ok(m("hJump") < 0.25, `${k}: hand-over ${m("hJump")}`); ok(m("sJump") < 0.25, `${k}: strike ${m("sJump")}`);
 }

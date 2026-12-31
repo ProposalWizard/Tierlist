@@ -1,4 +1,5 @@
 "use client";
+import { setActiveFoot } from "@/lib/star/kickFoot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
@@ -26,12 +27,13 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
   // 3D while here, the phone's own choice back after
   useEffect(() => {
     const had = matchView3dStored(), prev = matchView3d();
-    return () => { setMatchView3d(prev); setCarryTest(null); if (!had) { try { localStorage.removeItem(MATCH_VIEW_3D_KEY); } catch { /* private window */ } } };
+    return () => { setMatchView3d(prev); setCarryTest(null); setActiveFoot(undefined); if (!had) { try { localStorage.removeItem(MATCH_VIEW_3D_KEY); } catch { /* private window */ } } };
   }, []);
   useEffect(() => { setMatchView3d(three ? "on" : "off"); setReady(true); }, [three]);
   useEffect(() => {
     setVisitSalt(0);
     setPool(servedChances({ count: 300, seed: 29 }).filter((c) => ["long_range", "through_ball"].includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && c.sc.ball.y >= 23 && fhrWantsBuildUp(c.sc.kind, c.moment)));
+    setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined);
     const n = Number(new URLSearchParams(window.location.search).get("n")); if (n > 0) setAt(n); // (a film starts at a chance of its own)
   }, []);
   const [, technique, pace] = WHO[who], opp = MEN[men][1];

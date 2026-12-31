@@ -10,3 +10,11 @@ AI face: Harry said the first test (Intone) was "too ai looking"; five other mod
 - `filter_talk.py go f01` reads one unbroken commentary (clone G, eleven_v4, RUL-KIB-023; no low voice or whisper notes), picks the lines that fit each stretch, and bends it with the picture's speed. Then `filter.py jobs/f01.json` draws and `filter_talk.py mix f01` mixes. No dip over 0.12 s allowed.
 - The job needs a `talk` block (see `jobs/f01.json`), a drop from `pick.py` (17 to 29 s, 2 or 3 near misses), `fast` about 2.2, `slow` .38.
 - f02 to f20 still have the old separate lines: move them over once Harry likes f01. `filter_sound.py` go() is the old way.
+
+## The series (Harry, 31 Dec 2026)
+"the video is based on comments with lot's of likes so we pop up a comment saying do x team (can use real ones when we have) then we need captions - around 50% through the video has to say make sure to follow if you haven't, and then at the end we need the current league 'table' ... we can make this a series and yeah maybe some niche jokes about recent things"
+- `series.json`: one running table per competition. Add `[club, year, badge]` once a video is made; the end table reads it.
+- Job extras: `table_of`, `comments` (real ones only, likes only when real: `.recordings/coin/comments/c.json`, 326 of ours), lines starting `@c2`, `@follow`, `@table` time the pictures, `{y}` / `{2112}` say a year and show it as a number.
+- Jokes: check the story and its date first.
+- `filter_series.py` writes the jobs for a whole batch (clubs, comments, jokes in `V`); order inside a table is the order they must go out, because each end table shows the clubs before it.
+- Hub: series name is `The Filter: <table>`; shorts 592 and 595 to 620.

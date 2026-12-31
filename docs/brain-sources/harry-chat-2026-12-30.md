@@ -17,3 +17,7 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (23:20) "also the streets/houses don't look like the nee 3d"
 
 (31 Dec, 00:08) "the guy on the home screen is looking odd again, skinny and not like our models, looking weird when moving arms and stuff too"
+
+(31 Dec, 04:05) "majority of these test screens are old, don't work or aren;'t showing movement/ what we've discussed"
+
+(31 Dec, ~04:15, after playing the 3D links) "also HUGE problem with the 3d and most likely game in general, your player is chasing the ball around on the highlights before it get's to you, the dribble camera is also too high still, and also it feels impossible to actually dribble, the pitch feels super small, the animations for turning are bad, it needs to have a slightly more physics based feel but also be relevant to your stats, this is a great base but this is one we can really make feel great"

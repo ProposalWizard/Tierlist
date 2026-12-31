@@ -9,7 +9,7 @@
  *
  * Pure: no three.js. tests/star/liveStartCam.mts plays the starts through it.
  */
-import { CX } from "../pitch";
+import { CX, GOAL_W } from "../pitch";
 import { bcProject, type BcCamera, type BcPoint } from "./broadcastCam";
 import { camZoom, ZOOM_HOME } from "./camZoom";
 import { camFromSpec, toGlass, type CamSpec } from "./gameCam";
@@ -18,19 +18,21 @@ const RAD = Math.PI / 180, clamp = (v: number, a: number, b: number) => Math.max
 
 /**
  * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera, far enough back to see everybody (Harry,
- * 30 Dec 2026: "think the dribbling camera is still too zoomed in"), and round to the side the ball is on. ONE distance for
- * the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of the
- * picture. His own camera distance (camZoom.ts) moves it in or out from here.
+ * 30 Dec 2026: "think the dribbling camera is still too zoomed in"), and round to the side the ball is on, but never so far that a post goes out of the picture: the goal is there to aim at
+ * wherever the run takes you (turnS: how quickly it comes round; aimS: while time is slow, as you pull back). ONE distance for
+ * the whole run: it does not come in for a man or for a pull. LOW and well behind you (31 Dec 2026: "the dribble camera is also
+ * too high still", "the pitch feels super small"): about 33 degrees down at you (it was 46), through a longer lens so that the
+ * goal is a quarter of the way down the picture (goalFr) and the crowd stays above it. His own camera distance (camZoom.ts) moves it in or out from here.
  */
 export const CARRY_CAM = {
-  share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.115, elev: [27, 48], sideDeg: 7, goalDeg: 9, inS: 0.9, turnS: 0.7, lens: 3, fast: 6.6, fov: 48,
+  share: 0.09, closer: 0.5, wider: 0.6, fr: 0.77, goalFr: 0.24, elev: [8, 48], sideDeg: 7, inS: 0.9, turnS: 0.3, aimS: 0.22, goalEdge: 0.75, goalMax: 48, lens: 2, fast: 6.6, fov: 32,
   /** It gets to you this late sideways and up the pitch (s), and looks this far ahead of your pace so it does not trail you. */
   sideS: 0.3, upS: 0.22,
 };
 export interface CarryIn { t: number; W: number; H: number; you: BcPoint; ball: BcPoint; rate: number; running: boolean }
 
 export class CarryCam {
-  private s = { t: -1, w: 0, yaw: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0 };
+  private s = { t: -1, w: 0, yaw: 0, yawV: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0 };
   private from: CamSpec | null = null;
   get on(): boolean { return this.from !== null; }
   stop(): void { this.from = null; }
@@ -48,8 +50,14 @@ export class CarryCam {
     if (dt > 0) s.v = ease(Math.min(12, Math.hypot(vx, vy) / Math.max(0.2, i.rate)), s.v, 0.25);
     s.x = you.x; s.y = you.y;
     [s.cx, s.vx] = spring(s.cx, s.vx, you.x + vx * C.sideS * 0.5, C.sideS); [s.cy, s.vy] = spring(s.cy, s.vy, you.y + vy * C.upS * 0.8, C.upS);
-    const back = 12, side = i.ball.x < you.x ? 1 : -1, goal = Math.atan2(CX - you.x, you.y + back) / RAD, half = Math.min(C.goalDeg, (Math.atan(Math.tan((C.fov * RAD) / 2) * W / H) / RAD) * 0.6);
-    s.yaw = ease(clamp(side * C.sideDeg, goal - half, goal + half) * RAD, s.yaw, C.turnS);
+    // round to the ball's side, as far as both posts stay in the picture
+    const post = (yaw: number, x: number) => toGlass(camFromSpec({ x: s.cx, y: s.cy, yaw, share, elevDeg: s.elev, fr: C.fr, fov: C.fov + s.lens, nx: 0 }, W, H), W, H, { x: CX + x, y: 0, z: 0 }).X / W;
+    const lens = 2 * Math.atan(Math.tan((C.fov * RAD) / 2) * W / H);
+    let mid = s.yaw; for (let n = 0; n < 4; n++) mid = clamp(mid + clamp((post(mid, 0) - 0.5) * lens, -0.5, 0.5), -C.goalMax * RAD, C.goalMax * RAD);
+    const want = (i.ball.x < you.x ? 1 : -1) * C.sideDeg * RAD, inside = (k: number) => [-GOAL_W / 2, GOAL_W / 2].every((x) => Math.abs(post(mid + (want - mid) * k, x) - 0.5) < C.goalEdge / 2);
+    let a0 = 0, a1 = 1; if (inside(1)) a0 = 1; else for (let n = 0; n < 8; n++) { const m = (a0 + a1) / 2; if (inside(m)) a0 = m; else a1 = m; }
+    const to = mid + (want - mid) * a0;
+    if (fresh) { s.yaw = to; s.yawV = 0; } else [s.yaw, s.yawV] = spring(s.yaw, s.yawV, to, i.rate > 0.6 ? C.turnS : C.aimS);
     s.lens = ease(i.running ? C.lens * clamp((s.v - C.fast) / 1.4, 0, 1) : 0, s.lens, 0.4);
     const f = this.from!, spec = (elevDeg: number): CamSpec => ({ x: s.cx, y: s.cy, yaw: s.yaw, share, elevDeg, fr: C.fr, fov: C.fov + s.lens, nx: 0 });
     // the steeper it looks, the higher in the picture the goal is

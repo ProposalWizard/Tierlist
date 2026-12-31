@@ -28,8 +28,9 @@ export interface RoadNet {
   /** Graph points (x, z pairs) and how many there are. */
   nodes: number[];
   nodeCount: number;
-  /** Is (x, z) on a road, with the car's half-width `m` kept inside the kerb? If not: the nearest spot that is. */
-  clamp: (x: number, z: number, m?: number) => { x: number; z: number; hit: boolean; nx: number; nz: number };
+  /** Is (x, z) on a road, with the car's half-width `m` kept inside the kerb? If not: the nearest spot that is.
+   *  (nx, nz): the way back in from the kerb (0, 0 when on the road). (tx, tz): the way that road runs here. */
+  clamp: (x: number, z: number, m?: number) => { x: number; z: number; hit: boolean; nx: number; nz: number; tx: number; tz: number };
   nearestNode: (x: number, z: number, maxR?: number) => number;
   /** The shortest way by road from one spot to another: x, z pairs (from first), and its length. Null: no way. */
   path: (fx: number, fz: number, tx: number, tz: number) => { pts: number[]; length: number } | null;
@@ -149,7 +150,7 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
 
   const clamp: RoadNet["clamp"] = (x, z, m = carHalf) => {
     // the piece you are deepest inside (or nearest the edge of)
-    let best = Infinity, px = x, pz = z, room = 0;
+    let best = Infinity, px = x, pz = z, room = 0, bi = -1;
     const scan = (l: number[] | undefined) => {
       if (!l) return;
       for (const i of l) {
@@ -159,21 +160,23 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
         const qx = s.ax + dx * t, qz = s.az + dz * t;
         const allow = Math.max(0.6, s.half - m);
         const over = Math.hypot(x - qx, z - qz) - allow;
-        if (over < best) { best = over; px = qx; pz = qz; room = allow; }
+        if (over < best) { best = over; px = qx; pz = qz; room = allow; bi = i; }
       }
     };
     const gx = Math.floor(x / SC), gz = Math.floor(z / SC);
     scan(sg.get(key(gx, gz)));
     if (best > 0) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (a || b) scan(sg.get(key(gx + a, gz + b)));
-    if (best <= 0) return { x, z, hit: false, nx: 0, nz: 0 };
+    let tx = 0, tz = 0;
+    if (bi >= 0) { const s = segs[bi], L = Math.hypot(s.bx - s.ax, s.bz - s.az); if (L > 1e-6) { tx = (s.bx - s.ax) / L; tz = (s.bz - s.az) / L; } }
+    if (best <= 0) return { x, z, hit: false, nx: 0, nz: 0, tx, tz };
     if (!isFinite(best)) {
       // far off every road (should not happen: you can never leave one): the nearest graph point
       const n = nearestNode(x, z, 1e9);
-      return { x: nodes[n * 2], z: nodes[n * 2 + 1], hit: true, nx: 0, nz: 0 };
+      return { x: nodes[n * 2], z: nodes[n * 2 + 1], hit: true, nx: 0, nz: 0, tx, tz };
     }
     const d = Math.hypot(x - px, z - pz) || 1;
     const ux = (x - px) / d, uz = (z - pz) / d;
-    return { x: px + ux * room, z: pz + uz * room, hit: true, nx: -ux, nz: -uz };
+    return { x: px + ux * room, z: pz + uz * room, hit: true, nx: -ux, nz: -uz, tx, tz };
   };
 
   const nearestNode: RoadNet["nearestNode"] = (x, z, maxR = 60) => {

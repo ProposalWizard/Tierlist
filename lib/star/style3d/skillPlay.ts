@@ -16,6 +16,7 @@ import type { EngineFrame, EngineFrameFigure, EngineFrameRun } from "../engineFr
 import { isSold, skillMove, SOLD_PLAY } from "../skillMoves";
 import { addClips, type ClipPlayer } from "../three3d/footballAnims";
 import type { Person3D } from "../people3d";
+import { CARRY_KICK } from "./carryKick";
 import { dropOff, seenFrom } from "./keepApart";
 import { clipToSide, loadSkillSet, MIRROR, nudgeAt, skillBallAt, type SkillInfo, type SkillSet } from "./skillClips";
 
@@ -281,7 +282,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
 
   // ── the ball ──
   const drawn = new T.Vector3(), off = new T.Vector3();
-  let have = false, src = "2d", offT = 1, offS = 1;
+  let have = false, src = "2d", offT = 1, offS = 1, rush = 0;
 
   return {
     /** Once a frame, before the men. The clips load when a run begins (under 250 KB, once). */
@@ -296,7 +297,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       if (!run) { plays.clear(); me = null; }
     },
     /** One man, one frame. True: he is posed, turned and stood (b.x, b.y, b.yaw); there is nothing else to do. */
-    step(b: SkillBody, fig: EngineFrameFigure, dt: number): boolean {
+    step(b: SkillBody, fig: EngineFrameFigure, dt: number, pulling = false): boolean {
       if (!run) return false;
       if (fig.sid === "you") me = b;
       const mine = fig.sid === "you", his = !mine && /^td\d+$/.test(fig.sid);
@@ -318,13 +319,22 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
         if (P.out > S.fadeOut) { done.set(b, P.n); plays.delete(b); }
         return false;
       }
-      const turned = carry(b, P, fig, dt, Math.PI, true);
+      // you are pulling the ball back: the rest of his touches a little quicker than time is, then straight into the kick
+      const last = P.info.touches.length ? P.info.touches[P.info.touches.length - 1][0] : P.info.go;
+      if (pulling && P.t > last + 0.03) { P.out = 0; P.turned = hipsAt(b, P.clip, P.t).yaw; b.state = ""; return false; }
+      const turned = carry(b, P, fig, pulling ? (dt * CARRY_KICK.finish) / Math.max(0.1, run.rate) : dt, Math.PI, true);
       if (P.t >= Math.min(P.leave.t + 0.02, P.info.duration - 0.02) - 1e-6) { P.out = 0; P.turned = turned; handBack(b, P.leave.foot, Math.hypot(b.vx, b.vy) > 5); }
       return true;
     },
     /** Before the ball is drawn: `at` (three's metres) moves to where his boots have sent it. `size`: how much bigger than life it is. */
     ball(at: THREE.Vector3, b: SkillBody | undefined, dt: number, size: number) {
-      if (!run) { have = false; src = "2d"; offT = offS; return; }
+      if (!run) {
+        // struck in the middle of a trick: from his boot to where the match has it, before it goes
+        if (have && src !== "2d" && drawn.distanceTo(at) < 2) { src = "2d"; offT = 0; offS = 0.08; off.copy(drawn).sub(at); }
+        if (have && offT < offS) { rush ||= Math.max(1, (offS - offT) / 0.07); offT += dt * rush; at.addScaledVector(off, 1 - smooth(offT / offS)); } else have = false;
+        src = "2d"; return;
+      }
+      rush = 0;
       const mv = b && plays.get(b), P = mv && mv.out < 0 ? mv : null;
       if (P && b) {
         const more = 0.11 * size - set!.ballR, w = skillBallAt(P.info, P.t), n = nudgeAt(P.info, b.p.toonHead, P.t, more), S = across(b);
@@ -338,7 +348,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
         if (have && drawn.distanceTo(at) < 4) off.copy(drawn).sub(at); else offT = offS;
         if (offT < offS) offS = Math.max(offS, (1.5 * off.length()) / SKILL_PLAY.ballGain); // 1.5: smooth()'s steepest
       }
-      if (offT < offS) { offT += dt; at.addScaledVector(off, 1 - smooth(offT / offS)); }
+      if (offT < offS) { offT += dt * Math.max(0.5, Math.min(1, run.rate)); at.addScaledVector(off, 1 - smooth(offT / offS)); }
       drawn.copy(at); have = true;
     },
     /** For the test and the filming: what is on. */

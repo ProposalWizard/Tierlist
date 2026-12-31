@@ -1,5 +1,5 @@
 /** The pages of a profile. Each loads on its own, and all of them are fetched quietly once the first page is up. */
-import { AtSign, Bookmark, CalendarDays, ChartColumn, Film, ListChecks, PackageCheck, SquarePlay, type LucideIcon } from "lucide-react";
+import { AtSign, Bookmark, CalendarDays, ChartColumn, Film, Layers, ListChecks, PackageCheck, SquarePlay, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { cameFrom } from "../lib/back";
 import { soon } from "../lib/soon";
@@ -8,6 +8,7 @@ const page = (get: () => Promise<{ default: ComponentType }>) => soon(get), vide
 export const PAGES = {
   plan: page(() => import("../screens/plan/Plan")), video: page(video), doc: page(() => import("../screens/script/PageScreen")), board: page(() => import("../screens/boards/BoardScreen")),
   edits: page(() => import("../screens/edits/Edits")), ready: page(() => import("../screens/ready/Ready")),
+  series: page(() => import("../screens/series/Series")),
   swipe: page(() => import("../screens/swipe/Swipe")), calendar: page(() => import("../screens/calendar/Calendar")), library: page(() => import("../screens/library/Library")),
   results: page(() => import("../screens/results/Results")), accounts: page(() => import("../screens/accounts/Accounts")), settings: page(() => import("../screens/settings/Settings")),
 };
@@ -17,6 +18,7 @@ export const AppPage = page(() => import("../screens/app/GetApp"));
 export interface Tab { path: string; label: string; short?: string; icon: LucideIcon; /** Other places that belong to it. */ also?: RegExp; low?: boolean; /** Behind More on a phone. */ more?: boolean }
 export const TABS: Tab[] = [
   { path: "/plan", label: "Plan", icon: ListChecks, also: /^\/(page|board)\// },
+  { path: "/series", label: "Series", icon: Layers, more: true },
   { path: "/edits", label: "Edits", icon: SquarePlay },
   { path: "/ready", label: "Ready to upload", short: "Ready", icon: PackageCheck },
   { path: "/calendar", label: "Calendar", icon: CalendarDays },
