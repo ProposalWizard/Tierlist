@@ -12,6 +12,8 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 31 Dec | CRITICISM | "nice just double check on the goals/3d recreations when making sometimes smth like the ball not veing on the pen spot happened" | The six full-time films (long 031 to 036). Every goal is now placed from the official match report (foot, zone, corner), measured with `ft.py goals` and looked at with `goalcheck.py` (strike, flight, net). The check also found an own goal drawn as a normal goal and a free-kick that was open play. | `docs/marketing/videos/_shared/fulltime/` |
+| 31 Dec | RULE | "from now on I want to do vids like the poch one today for every prem game/ big game internationally too ... getting a vid like this out at full time ensures that we get views" · "remember to do research like you did for poch for each and take into account previous performers" | A story film per big game, built before kick-off with a gap for the match | same |
 | 13 Dec | RESULT | "Xabi video has 700 views but only 2.5% ctr again consistently this is happening (same ctr as dele and Haaland)" | v54 long | `v54-city-chelsea-live/` |
 | 12 Dec | CRITICISM | "the music is so chill and boring too, make it more interesting and action like" | v54 long v5 | `v54-city-chelsea-live/build.py` |
 | 12 Dec | CRITICISM | "I can't believe you've added back in mistakes from previous edits" | v54 long v5 | `v54-city-chelsea-live/build.py` |
