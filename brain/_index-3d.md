@@ -33,4 +33,4 @@ RUL-3D-043 | Streets and houses must look like the new 3D; the garden is the sta
 RUL-3D-044 | The player on the home screen is the same build as the match men, never skinny, and his arms move naturally. | rule,three-d
 RUL-3D-045 | Before the ball reaches you, your player never chases it: he finds space, holds it, and makes one run onto the pass (2D and 3D). | three-d,rule
 RUL-3D-046 | The dribble must be possible and feel great: slight real weight in turns, your stats felt, good turning animations, a lower camera, a pitch that feels big. | rule,three-d
-RUL-3D-047 | On the dribble every flick is a move you can see, each direction has its own moves that take turns, and never the same one twice running. | rule,three-d
+RUL-3D-048 | On the dribbling link every flick must do a skill move you can see, never only 1 skill move over and over: each direction has its own, they take turns and chain. | rule,three-d
