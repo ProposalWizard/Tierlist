@@ -41,6 +41,8 @@ export const BRAIN = {
   goes: [0.45, 0.5] as const, holds: [0.15, 0.4] as const,
   /** Nobody goes in on you before this (s), whatever you do: he gets to you first, then holds you up. (Run right into him and it is his.) */
   first: 1.4,
+  /** The more he is above you (his level less your technique, 0 .. 1), the longer he stays in front: this much more room (m), this much quicker across (share), and this much less when it is you who is better. */
+  edge: [2.6, 0.7, 0.1] as const,
   /** You are past one: the rest do not come one after another, they drop off in front of you this far (m) and shut the way, till you are this near goal (m, and more for the bold ones) or you slow down (m/s). There is the next duel. */
   offs: 6.4, till: 22, bold: 5, slows: 4.2, roomOff: 6.2,
   /** The next man across sets himself first (s): he does not arrive and dive in one go. */
@@ -224,8 +226,9 @@ export function stepMen(c: Carry, dt: number): void {
       m.phase = !front && m.near ? "chase" : on || job === "cover" ? "holds" : "shape";
       if (on && d < m.close + 3) {
         // THE MAN ON YOU. Quick to you, then slow and side on, a little to the inside, going back with you.
-        const h = goalWay(m.eyes), drops = c.beaten > 0 && c.p.y > B.till + ((m.close - 7) / 9) * B.bold && sp0 > B.slows && front, near = drops ? B.offs : clamp(m.gap + (c.t < B.first ? 0.8 : b.mind === "goes" ? -0.7 : b.mind === "holds" ? 0.5 : 0), 1.2, 3.4), off = !drops && d > near + 2.4 ? Math.min(d * 0.45, 4.2) : near, side = -b.show * B.inside * (0.6 + 0.8 * q), bite = b.bite?.i === i ? b.bite : null, bit = (bite?.x ?? 0) * 1.7;
+        const h = goalWay(m.eyes), over = clamp(q - c.tech / 100, 0, 1), under = clamp(c.tech / 100 - q, 0, 1), drops = c.beaten > 0 && c.p.y > B.till + ((m.close - 7) / 9) * B.bold && sp0 > B.slows && front, near = drops ? B.offs : clamp(m.gap + (c.t < B.first ? 0.8 : b.mind === "goes" ? -0.7 : b.mind === "holds" ? 0.5 : 0) + over * B.edge[0], 1.2, 4), off = !drops && d > near + 2.4 ? Math.min(d * 0.45, 4.2) : near, side = -b.show * B.inside * (0.6 + 0.8 * q), bite = b.bite?.i === i ? b.bite : null, bit = (bite?.x ?? 0) * 1.7;
         if (front && !drops && d < m.gap + 1.5) top *= mix(C.heels, q);                                       // going back on his heels he is slower than you
+        else if (front) top *= 1 + over * B.edge[1] - under * B.edge[2];
         if (!front) top *= b.turnT[i] > 0 ? 0.35 : 1;
         // (he was running with you and you stopped: his legs take him on)
         if (bite?.how === "stop") pushTo(m.v, m.v.x * 0.9, m.v.y * 0.9, 3 * dt);
