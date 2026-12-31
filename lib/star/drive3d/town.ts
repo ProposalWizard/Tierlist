@@ -91,7 +91,7 @@ export interface TownOptions {
   /** Stretches of the lane's verge (x, z, the way it runs). */
   verges: [number, number, number][];
 }
-export interface Town { /** every tree and bush of the drive (a bag of cards), drawn like the houses: only those in the picture, in one draw */ trees3: (bin: { p: number[]; n: number[]; c: number[]; uv: number[] }, mat: any, shadow: boolean) => any; /** its meshes, drawn with your street's own materials */ finish: (M: ReturnType<Street["mats"]>) => any[]; solids: Solid[]; trees: number[]; /** what is drawn now, triangles */ drawn: () => number; update: (camera: any) => void; dispose: () => void }
+export interface Town { /** how high the paving is here (0 off it) */ step(x: number, z: number): number; /** every tree and bush of the drive (a bag of cards), drawn like the houses: only those in the picture, in one draw */ trees3: (bin: { p: number[]; n: number[]; c: number[]; uv: number[] }, mat: any, shadow: boolean) => any; /** its meshes, drawn with your street's own materials */ finish: (M: ReturnType<Street["mats"]>) => any[]; solids: Solid[]; trees: number[]; /** what is drawn now, triangles */ drawn: () => number; update: (camera: any) => void; dispose: () => void }
 
 const KINDS: FrontKind[] = ["bays", "cottage", "terrace", "villa", "thirties"];
 
@@ -119,13 +119,23 @@ export function buildTown(T: any, o: TownOptions): Town {
       P.parts.push({ x, y: 3.6, z, r: extra ? 20 : part ? 11.5 : 8.6, lists: L.map((q) => Uint32Array.from(q, (i) => i + base)) });
     });
   };
-  const stone = (pos: number[], nor: number[], uv: number[]) => { const b = stones.n, n = pos.length / 3; if (!n) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { x0 = Math.min(x0, pos[i * 3]); x1 = Math.max(x1, pos[i * 3]); z0 = Math.min(z0, pos[i * 3 + 2]); z1 = Math.max(z1, pos[i * 3 + 2]); } stones.pos.push(...pos); stones.nor.push(...nor); stones.uv.push(...uv); stones.parts.push({ x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2 + 0.3, lists: [Uint32Array.from({ length: n }, (_, i) => b + i)] }); };
+  /** Where the raised paving is, in half metres: worked out the first time somebody walks. */
+  const raised: number[][] = []; let high: Set<number> | null = null; const HC = 0.5, hk = (a: number, b: number) => (a + 4096) * 8192 + b + 4096;
+  const step = (x: number, z: number) => {
+    if (!high) { high = new Set(); for (const p of raised) for (let i = 0; i < p.length; i += 9) {
+      if (p[i + 1] < 0.1 || p[i + 4] < 0.1 || p[i + 7] < 0.1) continue; // (a kerb's face)
+      const [ax, , az, bx, , bz, cx, , cz] = p.slice(i, i + 9), D = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(D) < 1e-6) continue; const e = 0.06;
+      for (let gx = Math.floor(Math.min(ax, bx, cx) / HC); gx <= Math.floor(Math.max(ax, bx, cx) / HC); gx++) for (let gz = Math.floor(Math.min(az, bz, cz) / HC); gz <= Math.floor(Math.max(az, bz, cz) / HC); gz++) { const qx = (gx + 0.5) * HC, qz = (gz + 0.5) * HC, u = ((qx - ax) * (cz - az) - (cx - ax) * (qz - az)) / D, v = ((bx - ax) * (qz - az) - (qx - ax) * (bz - az)) / D; if (u > -e && v > -e && u + v < 1 + e) high.add(hk(gx, gz)); }
+    } raised.length = 0; }
+    return high.has(hk(Math.floor(x / HC), Math.floor(z / HC))) ? 0.12 : 0;
+  };
+  const stone = (pos: number[], nor: number[], uv: number[]) => { if (pos.length && pos[1] > 0.1) raised.push(pos); const b = stones.n, n = pos.length / 3; if (!n) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { x0 = Math.min(x0, pos[i * 3]); x1 = Math.max(x1, pos[i * 3]); z0 = Math.min(z0, pos[i * 3 + 2]); z1 = Math.max(z1, pos[i * 3 + 2]); } stones.pos.push(...pos); stones.nor.push(...nor); stones.uv.push(...uv); stones.parts.push({ x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2 + 0.3, lists: [Uint32Array.from({ length: n }, (_, i) => b + i)] }); };
 
   // ── the houses ──
   let last = -1, v = o.seed % 5;
   o.plan.lots.forEach((l, n) => {
     let m: Model;
-    if (l.shop) { v = (v + 1) % SHOPS.length; m = model(`shop${v}`, { kind: "shop", shop: v }, v + 1); }
+    if (l.shop) { v = (v + 1) % SHOPS.length; m = model(`shop${v}-${l.ends ?? 3}`, { kind: "shop", shop: v, ends: l.ends ?? 3 }, v + 1); }
     else {
       // never the same front next door; the one opposite is two along
       let k = (l.i * 2 + (l.side > 0 ? 3 : 0) + (l.garden ? 0 : n)) % KINDS.length; if (k === last) k = (k + 1) % KINDS.length; last = k;
@@ -198,7 +208,7 @@ export function buildTown(T: any, o: TownOptions): Town {
 
   const planes = new Float64Array(24), F = new T.Frustum(), V = new T.Matrix4(), woods = new Pool(T, "card"), all = [...pools, stones, shade, woods], near = o.low ? 24 : 34, mid = o.low ? 46 : 62;
   return {
-    finish, solids, trees, drawn: () => all.reduce((n, p) => n + (p.mesh?.visible ? p.drawn : 0), 0),
+    finish, solids, trees, step, drawn: () => all.reduce((n, p) => n + (p.mesh?.visible ? p.drawn : 0), 0),
     trees3(bin, mat, shadow) {
       const cells = new Map<string, number[]>(); for (let i = 0; i < bin.p.length; i += 9) { const k = `${Math.floor(bin.p[i] / 14)},${Math.floor(bin.p[i + 2] / 14)}`, l = cells.get(k); if (l) l.push(i / 3); else cells.set(k, [i / 3]); }
       woods.pos = bin.p; woods.nor = bin.n; woods.col = bin.c; woods.uv = bin.uv;
