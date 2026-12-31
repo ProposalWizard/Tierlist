@@ -73,7 +73,7 @@ const MISSING = "The video file is missing. Upload it again as a new version.";
 
 /** What was approved, the way YouTube wants it. */
 function wanted(g: Going) {
-  const snippet = { title: g.text.title, description: g.text.text, tags: g.target.words.tags ?? [], categoryId: g.options.category || "17" };
+  const snippet = { title: g.text.title, description: g.text.text, tags: g.target.words.tags ?? [], categoryId: g.options.category || "17", /* Everything here is spoken in English, and YouTube's automatic dubbing goes wrong when it has to guess. */ defaultLanguage: "en", defaultAudioLanguage: "en" };
   return { file: `${g.version.files[0] ?? ""}${g.options.notify === false ? "/quiet" : ""}`, snippet, words: hashed(JSON.stringify(snippet)).slice(0, 16), ai: g.options.ai === true, see: g.options.visibility ?? ("public" as const), cover: g.video.coverId, list: g.options.playlist?.trim() || null };
 }
 type Wanted = ReturnType<typeof wanted>;
