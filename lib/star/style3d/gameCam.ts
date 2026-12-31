@@ -703,10 +703,10 @@ export const LEAD_PLAN = {
   followS: 0.5, fixS: 0.3,
   /** It starts for you this long before the ball to you is struck (s), and is there this long before it reaches you. */
   earlyS: 1.1, thereS: 0.25,
-  /** The room it keeps: across (of half the picture), from the top and the bottom. You are in for this much of the ball's way to you, at the end. */
-  nx: 0.78, top: 0.15, bottom: 0.86, youFor: 0.55,
-  /** It never steps back further than this size of man. */
-  minShare: 0.05,
+  /** The room it keeps: across (of half the picture), from the top and the bottom. You are in from this long before the ball to you is struck (s). */
+  nx: 0.78, top: 0.15, bottom: 0.86, youS: 0.5,
+  /** It never steps back further than this size of man; for you and a long ball to you together, this. */
+  minShare: 0.05, youShare: 0.026,
 };
 /** `v` smoothed over `sig` samples; past its ends it is the end itself. */
 function blur(v: number[], sig: number): number[] {
@@ -719,7 +719,7 @@ export function planLead(L: LeadTrack, open: (b: BcPoint) => CamSpec, end: CamSp
   const n = Math.max(2, Math.ceil(L.durS * P.hz) + 1), tail = Math.ceil(P.hz * 0.6), T = (i: number) => Math.min(L.durS, i / P.hz), N = n + tail;
   const ball = Array.from({ length: N }, (_, i) => L.ballAt(T(i)));
   const fx = blur(ball.map((b) => b.x), P.followS * P.hz), fy = blur(ball.map((b) => b.y), P.followS * P.hz);
-  const from = Math.max(0, Math.min(L.lastPass - P.earlyS, L.durS - 1.6)), there = Math.max(from + 0.5, L.durS - P.thereS), youIn = L.lastPass + (L.durS - L.lastPass) * (1 - P.youFor);
+  const from = Math.max(0, Math.min(L.lastPass - P.earlyS, L.durS - 1.6)), there = Math.max(from + 0.5, L.durS - P.thereS), youIn = L.lastPass - P.youS;
   const base = fx.map((x, i) => mixSpec(open({ x, y: fy[i] }), end, smooth((T(i) - from) / (there - from))));
   const youAlso: boolean[] = [];
   const must = ball.map((b, i): BcPoint[] => {
@@ -741,8 +741,8 @@ export function planLead(L: LeadTrack, open: (b: BcPoint) => CamSpec, end: CamSp
     const holds = (share: number) => { const q = box({ ...s, share }, must[i]); return !!q && q.r - q.l <= 2 * P.nx && q.b - q.t <= P.bottom - P.top; };
     if (i >= n || holds(s.share)) return 0;
     // too far apart to have everybody: you wait, the ball and the man on it do not
-    if (youAlso[i] && !holds(P.minShare)) { must[i].length -= 2; if (holds(s.share)) return 0; }
-    let lo = Math.min(P.minShare, s.share), hi = s.share;
+    if (youAlso[i] && !holds(P.youShare)) { must[i].length -= 2; if (holds(s.share)) return 0; }
+    let lo = Math.min(youAlso[i] ? P.youShare : P.minShare, s.share), hi = s.share;
     for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (holds(m)) lo = m; else hi = m; }
     return Math.log(lo / s.share);
   });
@@ -901,7 +901,7 @@ export class GameDirector {
 
   /** The build-up, on its one planned move (planLead). Where it ends, and how fast it was going, is where the chance's camera carries on from. */
   private leadUpdate(i: DirectorIn, track: LeadTrack, t: number, end: CamSpec, dt: number): CamSpec {
-    if (!this.plan || this.plan.track !== track || this.plan.W !== i.W || this.plan.H !== i.H) this.plan = { track, W: i.W, H: i.H, at: planLead(track, (b) => this.leadSpec(i, { ...b, z: 0, vx: 0, vy: 0, vz: 0, live: false }), end, i.W, i.H) };
+    if (!this.plan || this.plan.track !== track || this.plan.W !== i.W || this.plan.H !== i.H) this.plan = { track, W: i.W, H: i.H, at: planLead(track, (b) => this.leadSpec(i, { ...b, z: 0, vx: 0, vy: 0, vz: 0, live: false }), end, i.W, i.H, i.kind === "header" || i.kind === "volley" ? { ...LEAD_PLAN, youS: -0.45 * (track.durS - track.lastPass) } : LEAD_PLAN) }; // (out of the air you see it from your own eyes from just before it is struck)
     const w = toV(this.plan.at(t)), was = this.cur;
     if (was) while (w[2] - was[2] > Math.PI) w[2] -= 2 * Math.PI;
     if (was) while (w[2] - was[2] < -Math.PI) w[2] += 2 * Math.PI;

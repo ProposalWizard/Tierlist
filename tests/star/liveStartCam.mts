@@ -2,7 +2,8 @@
  * THE LIVE START (Harry, 31 Dec 2026: "the animations look all over the place, from the live start to the play"). Real chances
  * with their real build-ups, played through the match camera (gameCam.ts planLead, playCam.ts) a frame at a time: the build-up,
  * then the run with the ball or the aim, then the strike.
- *  1. the ball and the man who has it are inside the picture on every frame, and you are in it as the ball reaches you;
+ *  1. the ball and the man who has it are inside the picture on every frame, and so are you from the moment the
+ *     pass to you is hit (a header or a volley you see from your own eyes from then: there, as the ball reaches you);
  *  2. one move: no jerk in the build-up, none when the play is handed to you, none when you strike it.
  * Before: the ball was out on 7% of frames, and the camera jumped 5 to 8 m at the hand-over and at the strike of a run.
  *
@@ -98,7 +99,7 @@ for (const { c, run, i } of [...A, ...B, ...C]) {
   for (let j = 0; j < 24 && b.y > 0.5; j++) { b.x += dx / l * v * DT; b.y -= b.y > 0 ? (sc.ball.y / l) * v * DT : 0; go({ phase: "flight", ball: { ...b, z: 0.4 + j * 0.03, vx: dx / l * v, vy: -sc.ball.y / l * v, vz: 0, live: true } }, "shot"); }
   const lead = rows.filter((r) => r.stage === "lead"), pl = rows.filter((r) => r.stage === "play"), sh = rows.filter((r) => r.stage === "shot");
   const max = (a: any[], k: string) => Math.max(0, ...a.map((r) => r[k] ?? 0));
-  const R = { run, kind: sc.kind, n: lead.length, ballOut: lead.filter((r) => !r.ball).length, holdOut: lead.filter((r) => r.held === false).length, held: lead.filter((r) => r.held !== null).length, youAtEnd: lead.slice(-20).filter((r) => !r.you).length,
+  const R = { run, kind: sc.kind, n: lead.length, ballOut: lead.filter((r) => !r.ball).length, holdOut: lead.filter((r) => r.held === false).length, held: lead.filter((r) => r.held !== null).length, youWay: lead.filter((r) => r.t > track.lastPass && !r.you).length, youAtEnd: lead.slice(-20).filter((r) => !r.you).length,
     turn: max(lead, "turn"), slide: max(lead, "slide"), jerk: max(lead.slice(2), "jerk"), hJump: Math.max(...pl.slice(0, 2).map((r) => r.jerk)), hTurn: max(pl.slice(0, 2), "turn"), hFov: max(pl.slice(0, 2), "dfov"), hPx: max(pl.slice(0,1), "dbx"), sJump: Math.max(...sh.slice(0, 2).map((r) => r.jerk)), sTurn: max(sh.slice(0, 2), "turn"), sSlide: max(sh, "slide"), playOut: pl.filter((r) => !r.ball || !r.you).length, shotOut: sh.filter((r) => !r.ball).length, share0: lead[0].share, minShare: Math.min(...lead.map((r) => r.share)), endShare: pl[pl.length - 1].share };
   const k = run ? "run" : air.includes(sc.kind) ? "air" : "stand"; (tot[k] ??= []).push(R);
 }
@@ -108,6 +109,7 @@ for (const [k, a] of Object.entries<any[]>(tot)) {
   console.log(`${k}: ${a.length} starts, ${s("n")} frames | ball out ${s("ballOut")}, holder out ${s("holdOut")} | a frame: turn ${m("turn").toFixed(2)} deg, slide ${m("slide").toFixed(2)} m, jerk ${m("jerk").toFixed(2)} m | hand-over jolt ${m("hJump").toFixed(2)} m | strike jolt ${m("sJump").toFixed(2)} m`);
   ok(a.length > 0, `${k}: no starts`);
   ok(s("ballOut") === 0, `${k}: the ball leaves the picture in a build-up`); ok(s("holdOut") === 0, `${k}: the man on the ball leaves the picture`); ok(s("playOut") === 0 && s("shotOut") === 0, `${k}: the ball or you leave the picture once it is yours`);
+  ok(k === "air" || s("youWay") === 0, `${k}: you are out of the picture while the pass to you is on its way (${s("youWay")} frames)`);
   ok(a.filter((r) => r.youAtEnd > 6).length === 0, `${k}: you are not in the picture as the ball reaches you`);
   ok(m("turn") < 2.6, `${k}: turn ${m("turn")}`); ok(m("slide") < 2.4, `${k}: slide ${m("slide")}`); ok(m("jerk") < 0.35, `${k}: jerk ${m("jerk")}`); ok(m("hJump") < 0.25, `${k}: hand-over ${m("hJump")}`); ok(m("sJump") < 0.25, `${k}: strike ${m("sJump")}`);
 }
