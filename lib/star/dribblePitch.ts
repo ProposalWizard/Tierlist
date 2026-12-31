@@ -88,10 +88,16 @@ export function aimFromBig(ball: P, dir: P, k: number): P {
 /** Runs the big-pitch step of a run with the ball: the match's own men are put on the big pitch for it, and back after. */
 export function onBig<T>(k: number, spots: readonly P[], fn: () => T, sides?: (x0: number, x1: number) => void): T {
   if (k === 1) return fn();
-  sides?.(CX - 34 * k, CX + 34 * k); const was = { ...FIELD }; Object.assign(FIELD, { left: CX - 34 * k, right: CX + 34 * k, box: toBig({ x: CX, y: FIELD.box }, k).y }); // (the brains' own lines: carryBrain.ts)
-  const all = Array.from(new Set(spots));
-  for (const p of all) Object.assign(p, toBig(p, k));
-  try { return fn(); } finally { for (const p of all as (P & { startX?: number; targetX?: number })[]) { const dives = p.startX === p.x; Object.assign(p, fromBig(p, k)); if (dives) p.startX = p.targetX = p.x; } sides?.(0, 68); Object.assign(FIELD, was); }
+  const all = Array.from(new Set(spots)) as (P & { startX?: number; targetX?: number })[], was = { ...FIELD };
+  try {
+    // the brains' own lines too (carryBrain.ts)
+    sides?.(CX - 34 * k, CX + 34 * k); Object.assign(FIELD, { left: CX - 34 * k, right: CX + 34 * k, box: toBig({ x: CX, y: FIELD.box }, k).y });
+    for (const p of all) Object.assign(p, toBig(p, k));
+    return fn();
+  } finally {
+    Object.assign(FIELD, was); sides?.(0, 68); // whatever happened in there, the real pitch is back first
+    for (const p of all) { const dives = p.startX === p.x; Object.assign(p, fromBig(p, k)); if (dives) p.startX = p.targetX = p.x; } // (where a keeper's dive is measured from)
+  }
 }
 
 /**

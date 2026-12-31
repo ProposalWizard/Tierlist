@@ -5,9 +5,10 @@
  * they are, and nobody in a build-up runs faster than a man or waits longer than before.
  */
 import { buildScenario, initDefenders, launch, stepBall, stepDefenders, stepKeeper, stepReactions, type ScenarioKind } from "../../lib/star/canvasEngine";
-import { aimFromBig, aimToBig, ballToBig, BigPicture, bigGround, DRIBBLE_PITCH, fromBig, leadOnBig, toBig } from "../../lib/star/dribblePitch";
+import { aimFromBig, aimToBig, ballToBig, BigPicture, bigGround, DRIBBLE_PITCH, fromBig, leadOnBig, onBig, toBig } from "../../lib/star/dribblePitch";
 import type { EngineFrame } from "../../lib/star/engineFrame";
 import type { LeadIn } from "../../lib/star/leadIn";
+import { FIELD } from "../../lib/star/carryBrain";
 import { POST_L, POST_R } from "../../lib/star/pitch";
 import { mulberry32 } from "../../lib/star/season";
 
@@ -84,6 +85,11 @@ const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.lengt
 console.log(`100 shots: ${JSON.stringify(count)}`);
 console.log(`  ${crossed} crossed the line, at most ${(worstLine * 100).toFixed(1)} cm from the match's own spot, ${disagree} on another side of a post; at the goal's frame ${(worstPost * 100).toFixed(1)} cm; of ${touches} touches, a keeper's ${(worstHand * 100).toFixed(1)} cm, a man's ${(worstBlock * 100).toFixed(1)} cm off`);
 console.log(`  it looks ${mean(fast).toFixed(2)} x as fast as the match's (most ${Math.max(...fast).toFixed(2)}); worst jump ${(Math.max(0, worstJump) * 100).toFixed(1)} cm; bend against straight ${mean(bends).toFixed(2)} m`);
+{ // the men's step runs between the big pitch's lines, and the real pitch is back after it, even when it breaks
+  const was = JSON.stringify(FIELD), me = { x: 20, y: 40 }, k = 1.35; let sides = [0, 68], inside = "";
+  const run = (breaks: boolean) => { try { onBig(k, [me], () => { inside = JSON.stringify(FIELD); if (breaks) throw new Error("broken step"); }, (a, b) => { sides = [a, b]; }); } catch { /* wanted */ } };
+  for (const breaks of [false, true]) { run(breaks); ok(JSON.parse(inside).right > 79 && JSON.parse(inside).box > 18, "the brains do not have the big pitch's lines"); ok(JSON.stringify(FIELD) === was && sides[0] === 0 && sides[1] === 68 && gap(me, { x: 20, y: 40 }) < 1e-4, `the pitch is left big after a step${breaks ? " that broke" : ""}`); }
+}
 ok(crossed >= 25, `only ${crossed} crossed the line`);
 ok(disagree === 0, `${disagree} shots are in for one and out for the other`);
 ok(worstLine < 0.05, `a ball crosses the line ${worstLine.toFixed(2)} m from where the match has it`);

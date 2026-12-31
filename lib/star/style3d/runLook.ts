@@ -3,13 +3,13 @@
  * THE BALL AT YOUR FEET, FELT (Harry, 31 Dec 2026: dribbling should have "a slightly different look and feel"; RUL-3D-049).
  * Three small things while you run with it, all gone when you strike it or lose it: the corners of the picture a touch darker,
  * the crowd a touch quieter flat out, and a few blades of grass off your studs. No lines, no blur, nothing over the pitch.
- * One draw of 14 flecks while any are in the air, none otherwise; no flecks and no quiet crowd with reduced motion.
+ * One draw of 14 flecks while any are in the air, none otherwise; no flecks with reduced motion.
  */
 const LOOK = {
   /** The corners: how dark on the run and flat out, and how long it takes to come and go (s). */
-  edge: 0.16, edgeFast: 0.34, s: 0.25,
-  /** The crowd: how quiet flat out (1 = as for a ball in the air). */
-  crowd: 0.3,
+  edge: 0.1, edgeFast: 0.22, s: 0.25,
+  /** The crowd: how quiet on the run and flat out (1 = as for a ball in the air). A low camera has more of it in the picture. */
+  crowd: 0.12, crowdFast: 0.22,
   /** Pace (m/s) where flat out starts and is full. */
   from: 6.4, full: 8.2,
   flecks: 14, each: 3, turn: 6, strideM: 1.9, lifeS: 0.42,
@@ -43,7 +43,7 @@ export function runLook(T: any, root: any, box: HTMLElement, calm: boolean) {
       for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; if (b.t > LOOK.lifeS) { bits.splice(i, 1); continue; } b.vy -= 9.8 * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y = Math.max(0.02, b.y + b.vy * dt); }
       mesh.visible = bits.length > 0; mesh.count = bits.length;
       if (bits.length) { bits.forEach((b, i) => { E.set(b.r + b.t * 9, b.r * 2, b.t * 7); const k = 1 - (b.t / LOOK.lifeS) ** 3; mesh.setMatrixAt(i, M.compose(P.set(b.x, b.y, b.z), Q.setFromEuler(E), S.set(k, k, k))); }); mesh.instanceMatrix.needsUpdate = true; }
-      return calm ? 0 : LOOK.crowd * u;
+      return you ? LOOK.crowd + (LOOK.crowdFast - LOOK.crowd) * u : 0;
     },
     dispose() { edge.remove(); mesh.removeFromParent(); geo.dispose(); mat.dispose(); mesh.dispose?.(); },
   };
