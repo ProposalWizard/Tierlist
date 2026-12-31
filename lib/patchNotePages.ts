@@ -20,6 +20,14 @@
  * A version with no entry here just shows the Text view, as before.
  */
 export const PATCH_NOTE_PAGES: Record<string, string> = {
+  "0.175": "pages/0.175/index.html",
+  "0.174": "pages/0.174/index.html",
+  "0.173": "pages/0.173/index.html",
+  "0.172": "pages/0.172/index.html",
+  "0.171": "pages/0.171/index.html",
+  "0.170": "pages/0.170/index.html",
+  "0.169": "pages/0.169/index.html",
+  "0.168": "pages/0.168/index.html",
   "0.167": "pages/0.167/index.html",
   "0.158": "pages/0.158/index.html",
   "0.166": "pages/0.166/index.html",

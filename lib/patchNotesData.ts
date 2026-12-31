@@ -27,122 +27,339 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
-      "version": "0.167",
-      "title": "Harry's patch notes: three new games, and the 3D rebuild",
+      "version": "0.175",
+      "title": "Harry's patch notes: 30-31 Dec, your own eyes, and gardens",
       "author": "Harry",
-      "publishedAt": "2026-12-31T04:42:00.000Z",
-      "updatedAt": "2026-12-31T04:42:00.000Z",
+      "publishedAt": "2026-12-31T05:44:00.000Z",
+      "updatedAt": "2026-12-31T05:44:00.000Z",
       "updates": [],
       "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
-      "summary": "Everything since 25 December. Some of it is live. Most of it, the 3D match, stories and new people, is built but not live yet.",
-      "stats": [
+      "summary": "30-31 Dec. Play the ball from inside your own head, and walk five gardens. Built, not live yet.",
+      "stats": [],
+      "sections": [
         {
-          "value": "155",
-          "label": "changes now live"
-        },
-        {
-          "value": "976",
-          "label": "changes built, not live yet"
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "Headers and volleys",
+              "detail": "No circle. Tap the ball when you like."
+            },
+            {
+              "title": "Eight kinds of ball",
+              "detail": "Each met differently: height, side, the tilt of your head."
+            },
+            {
+              "title": "Live starts",
+              "detail": "One camera move, and you are drawn where the match has you."
+            },
+            {
+              "title": "Dribbling",
+              "detail": "Beaten men drop off behind you."
+            },
+            {
+              "title": "Gardens 2 to 5",
+              "detail": "Stables, show ring, racecourse, balloon field."
+            }
+          ]
         }
-      ],
+      ]
+    },
+    {
+      "version": "0.174",
+      "title": "Harry's patch notes: 29-30 Dec, the big fix list",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:43:00.000Z",
+      "updatedAt": "2026-12-31T05:43:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "29-30 Dec. Two long lists worked through: hundreds of small things. Built, not live yet.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "Settings",
+              "detail": "A new page in three looks, using your own player."
+            },
+            {
+              "title": "Honest money and skills",
+              "detail": "Fairer casino, drills that grow the right skill, ratings that level out."
+            },
+            {
+              "title": "Small phones",
+              "detail": "Menus and cards fit, and sideways works."
+            },
+            {
+              "title": "Without 3D",
+              "detail": "Ready-made pictures, and a gym you can still use."
+            },
+            {
+              "title": "Safer saves",
+              "detail": "An online save that will not open is kept, never thrown away."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.173",
+      "title": "Harry's patch notes: 28-30 Dec, new faces, hair and clothes",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:42:00.000Z",
+      "updatedAt": "2026-12-31T05:42:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "28-30 Dec. Everybody in the 3D world got a new head, hair and clothes. Built, not live yet.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "48 new people",
+              "detail": "One person keeps one face everywhere."
+            },
+            {
+              "title": "Hair",
+              "detail": "It grows, it moves, and the barber has a picture for every cut."
+            },
+            {
+              "title": "Clothes",
+              "detail": "Hoodies, collars, scarves and sleeves refitted."
+            },
+            {
+              "title": "Women's bodies",
+              "detail": "Fuller shapes, clothes that follow them sitting down."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.172",
+      "title": "Harry's patch notes: 28 Dec, the 3D match rebuilt",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:41:00.000Z",
+      "updatedAt": "2026-12-31T05:41:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "28 Dec. Kicking, running and the camera in the 3D match. Built, not live yet.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "The kick screen",
+              "detail": "Just the ball and the goal. It keeps its size."
+            },
+            {
+              "title": "A new run",
+              "detail": "Our own jog, run and sprint, one touch a stride with the ball."
+            },
+            {
+              "title": "Crosses and headers",
+              "detail": "The man who crosses kicks it. No close header loses the goal."
+            },
+            {
+              "title": "Solid players",
+              "detail": "Softer shading, clean edges, whole advert boards, real net."
+            },
+            {
+              "title": "Old test pages removed",
+              "detail": "Four match test pages whose idea is now in the game."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.171",
+      "title": "Harry's patch notes: 28 Dec, opening, menus and settings",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:40:00.000Z",
+      "updatedAt": "2026-12-31T05:40:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "28 Dec. The first five minutes of the game, rebuilt. Built, not live yet.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "A new opening",
+              "detail": "Its own music and sound, trophy lift and roar rebuilt, more to unlock."
+            },
+            {
+              "title": "Trailer and one kick",
+              "detail": "The closed beta pages, with one penalty you can try."
+            },
+            {
+              "title": "Saves",
+              "detail": "Load, replace and back up careers."
+            },
+            {
+              "title": "Livelier matches",
+              "detail": "About 25 shots and 2.8 goals a match."
+            },
+            {
+              "title": "Real players",
+              "detail": "2,370 more looks judged from their own portraits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.170",
+      "title": "Harry's patch notes: 25-31 Dec, the video factory",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:39:00.000Z",
+      "updatedAt": "2026-12-31T05:39:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "25-31 Dec. The content hub and the videos we made with it. Built, not live yet.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "Content hub as an app",
+              "detail": "Install it on a phone or computer. Watch and download links."
+            },
+            {
+              "title": "Real videos",
+              "detail": "The v78 film, Rashford built to three minutes, the Real Doomsday short."
+            },
+            {
+              "title": "Full-time videos",
+              "detail": "One kit: scripts and every goal drawn from the match report."
+            },
+            {
+              "title": "The Filter series",
+              "detail": "A locked template, captions and ten scripts."
+            },
+            {
+              "title": "Skill moves film",
+              "detail": "Five moves practised by a footballer with real weight."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.169",
+      "title": "Harry's patch notes: 25 Dec, stories and talks in 3D",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:38:00.000Z",
+      "updatedAt": "2026-12-31T05:38:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "25 Dec. A story mode with its own matches, and talks you stand inside. Built, not live yet.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "Story mode",
+              "detail": "Its own scenes, level map and matches."
+            },
+            {
+              "title": "Talks face to face",
+              "detail": "Filmed from in front, nobody walks through somebody."
+            },
+            {
+              "title": "People stand like people",
+              "detail": "Arms folded, hands on hips, their own clothes."
+            },
+            {
+              "title": "Still off in your career",
+              "detail": "Switched off until Harry says the talks are good enough."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.168",
+      "title": "Harry's patch notes: 25-30 Dec, Mo and Barry grows up",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:37:00.000Z",
+      "updatedAt": "2026-12-31T05:37:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "25-30 Dec. The two-player platform game became eight worlds for up to four. Live now.",
+      "stats": [],
       "sections": [
         {
           "kind": "added",
           "title": "Check these",
           "items": [
             {
-              "title": "Three new games",
-              "detail": "Home, the team-only row: Stadium Royale, Read the Game, Mind the Window."
+              "title": "Up to four players",
+              "detail": "Lobby, map, gate and every level, with voice chat."
+            },
+            {
+              "title": "Eight worlds, 64 places",
+              "detail": "Each with its own ground, creatures and one big moment."
+            },
+            {
+              "title": "No buttons on a phone",
+              "detail": "Slide on the left, swipe on the right."
+            },
+            {
+              "title": "A proper ending",
+              "detail": "A night party, fireworks and The End."
+            },
+            {
+              "title": "A clean new look to try",
+              "detail": "A second look for every level, behind a switch."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.167",
+      "title": "Harry's patch notes: 25-26 Dec, three new games go live",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T05:36:00.000Z",
+      "updatedAt": "2026-12-31T05:36:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "25-26 Dec. Three new games and a career for one man. Live now.",
+      "stats": [],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Stadium Royale",
+              "detail": "Build a club from a park pitch to a level 10 ground, and raid 30 other clubs."
+            },
+            {
+              "title": "Read the Game",
+              "detail": "A daily football IQ test: five different rounds, real goals first."
+            },
+            {
+              "title": "Mind the Window",
+              "detail": "Kick a ball into things. The Playground, the Street, then the Rooftops."
             },
             {
               "title": "Pro Career",
-              "detail": "/pro-career: one man, 17 to retirement, play a mate live."
-            },
-            {
-              "title": "Mo and Barry",
-              "detail": "/mb: eight worlds, up to four players."
-            },
-            {
-              "title": "The content hub",
-              "detail": "hub.knowitball.workers.dev: get it as an app."
-            }
-          ]
-        },
-        {
-          "kind": "changed",
-          "title": "Built, not live yet",
-          "items": [
-            {
-              "title": "3D match, from your own eyes",
-              "detail": "Headers and volleys: just tap the ball, no circle. The kick rebuilt. Beaten men drop off."
-            },
-            {
-              "title": "Story mode and story matches",
-              "detail": "A separate story with its own matches, a level map, and talks filmed face to face in 3D."
-            },
-            {
-              "title": "Talks in your career",
-              "detail": "Speech bubbles, faces, a canteen you stand in. Switched off until you say yes."
-            },
-            {
-              "title": "New faces and hair",
-              "detail": "48 new people. Hair moves. Clothes refitted."
-            },
-            {
-              "title": "The garden and levels 2 to 5",
-              "detail": "Stables, show ring, racecourse, balloon field."
-            },
-            {
-              "title": "Home",
-              "detail": "Your player is the same build as the match men and wears your watch, chain, glasses and cap."
-            },
-            {
-              "title": "Sign-in, settings and menus",
-              "detail": "New title screen, guest play ready (still off), backups, a new Settings page."
-            },
-            {
-              "title": "A very long fix list",
-              "detail": "Casino fairer, pay in pounds, every nation a real flag, simming pays by skill, refresh keeps your talks."
-            }
-          ]
-        },
-        {
-          "kind": "known",
-          "title": "Known issues",
-          "items": [
-            {
-              "title": "The dribble: his feet still slide when he changes direction.",
-              "detail": ""
-            },
-            {
-              "title": "The chain still floats at the shoulders.",
-              "detail": ""
-            },
-            {
-              "title": "The casino, homes, compound, plane and airport do not have the new look yet.",
-              "detail": ""
-            },
-            {
-              "title": "The whole town and its side missions are stopped for now.",
-              "detail": ""
-            },
-            {
-              "title": "Not checked: most of this has not been watched through a full season on a real phone.",
-              "detail": ""
-            }
-          ]
-        },
-        {
-          "kind": "next",
-          "title": "Next",
-          "items": [
-            {
-              "title": "Decide which of the ready work goes live.",
-              "detail": ""
-            },
-            {
-              "title": "Decide which admin and test pages to keep (a new decisions page).",
-              "detail": ""
+              "detail": "One man from 17 to retirement, and play a mate live."
             }
           ]
         }
