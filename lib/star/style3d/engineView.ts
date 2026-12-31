@@ -1303,7 +1303,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const pullsOnRun = (b: Body | undefined, f: EngineFrame): boolean => !!f.run?.carry && f.phase === "tdDribble" && (f.run.rate < 0.34 || f.run.rate < (b?.lastRate ?? 1) - 1e-6);
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     const pulling = fig.sid === "you" && pullsOnRun(b, f);
-    if (skills.step(b, fig, dt, pulling)) return; // a skill move on a dribble run (skillPlay.ts)
+    if (skills.step(b, fig, dt, pulling)) { sell(b); return; } // a skill move on a dribble run (skillPlay.ts)
     if (fig.sid === "you" && upForIt(b, f, fig, dt)) return;
     const u = sp / (b.k * figNow() * legs);
     const onceActive = () => {
@@ -1627,7 +1627,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
   const lowQ = new THREE.Quaternion();
+  /** Your move on the run, sold with the shoulders (skillPlay.ts SHOW): through the back, the head staying more upright than they do. */
+  const sell = (b: Body) => {
+    const s = skills.show(b); if (!s) return;
+    for (const n of ["Spine", "Spine01", "Spine02"]) { lean1(b.p, n, [0, 1, 0], s[1] / 3); lean1(b.p, n, [1, 0, 0], s[0] / 3); lean1(b.p, n, [0, 0, 1], -s[2] / 3); }
+    lean1(b.p, "neck", [0, 0, 1], s[2] * 0.45); lean1(b.p, "neck", [1, 0, 0], -s[0] * 0.4);
+  };
   const weigh = (b: Body, f: EngineFrame, dt: number) => {
+    if (b.sid === "you") sell(b);
     // (in a step round on the spot his eyes and chest go first)
     const free = LOCO.has(b.state) || b.state === "idle" || b.state === "ready_shuffle" || JOCKEY.has(b.state) || !!b.turn;
     const bl = f.ball, far = bl ? Math.hypot(bl.x - b.x, bl.y - b.y) : 0;
@@ -2715,8 +2722,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const r = b.p.root;
     return { state: b.state, turns, at, hips: b.p.bones.Hips.position.toArray(), root: [r.position.x, r.position.y, r.position.z, 2 * Math.atan2(r.quaternion.y, r.quaternion.w), r.scale.x], ball: ball.position.toArray(), toon: b.p.toonHead, clip: b.windup ?? b.kickStyle?.clip ?? null, t: b.p.actions[b.state.replace(/^\w+:/, "")]?.time ?? null, contact: info(b.windup ?? b.kickStyle?.clip ?? "")?.contact ?? null, kickIn: lastFrame?.figures.find((g) => g.sid === sid)?.kickIn ?? null };
   };
+  /** Dev/test: every man just now: his loop, how fast it runs, his pace, and how far apart his feet are along the grass (m, at his drawn size). */
+  const gaitsNow = () => Array.from(bodies, ([sid, b]) => {
+    const l = b.p.bones.LeftFoot, r = b.p.bones.RightFoot; if (!b.p.root.visible || !l || !r) return null;
+    b.p.root.updateMatrixWorld(true); const p = l.getWorldPosition(new THREE.Vector3()), q = r.getWorldPosition(new THREE.Vector3());
+    return { sid, state: b.state, ts: +(b.p.actions[b.state.replace("once:", "")]?.timeScale ?? 0).toFixed(2), sp: +Math.hypot(b.vx, b.vy).toFixed(1), apart: +Math.hypot(p.x - q.x, p.z - q.z).toFixed(2), x: +b.x.toFixed(1), y: +b.y.toFixed(1) };
+  }).filter(Boolean);
   // dev/test: what the touch handling holds right now (scripts/star-sandbox/switch3d.mjs)
-  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, pose: poseNow, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
+  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, pose: poseNow, gaits: gaitsNow, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
   const pinchDist = () => { const a = Array.from(pinch.pts.values()); return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   const onPinchDown = (e: PointerEvent) => {
     if (!visible || e.pointerType !== "touch" || lastFrame?.run?.carry) return;
