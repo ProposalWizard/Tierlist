@@ -11,7 +11,7 @@
  * goes down-right and y goes down-left. A building sits on squares
  * x to x+w-1 and y to y+h-1.
  */
-export const LAND = 44;
+export const LAND = 64;
 /** One square in the 3D world's units. */
 export const SQUARE = 2;
 
@@ -73,7 +73,7 @@ export interface ClubState {
 
 /** What is under a finger. x and y are squares and can be off the map; id is the building you see there, roof included. */
 export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null }
-export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 0 = the whole open land fits, 1 = one man with a pie */ zoom: number }
+export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 1 = one man with a pie, 0 = most of a small club. Below 0 it goes on out until all your land is in the picture */ zoom: number }
 /** The most men and footballs an attack can show at once. Any more are left out. */
 export const RAID_MOST = { men: 150, balls: 100 } as const;
 /** An attack at one moment. Squares with fractions, as in project(); `up` is in world units. */
@@ -107,7 +107,7 @@ export interface ClubView {
   /** How high the top of a building is, for bubbles and bars: project(cx, cy, top(id)). */
   top(id: string): number;
   /** A picture of it on its own for the build menu, as an image address. */
-  picture(kind: Kind, level: number): Promise<string>;
+  picture(kind: Kind, level: number, kit?: [string, string]): Promise<string>;
   /** The building lifts and glows. null = nothing chosen. */
   select(id: string | null): void;
   /** Draw a building where it might go, green or red squares under it. `of` = the one being moved (hidden meanwhile). null = stop. */
@@ -127,6 +127,8 @@ export interface ClubView {
   collect(id: string, what: "cash" | "talent" | "player", to?: { x: number; y: number }): void;
   /** Dust, a bounce and confetti: a building has gone up or up a level. */
   celebrate(id: string): void;
+  /** The open land has just grown: confetti all over it, and the mat rolls out to its new edge. Call it before setState. */
+  grew(): void;
   /** Every frame of an attack; null = back to your own club. Your own people are out of the picture meanwhile. */
   raid(r: RaidPicture | null): void;
   /** A football thumped this building: a small shake and a puff of dust. */

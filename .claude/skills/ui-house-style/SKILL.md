@@ -247,6 +247,13 @@ Newest first. Each is something that was actually said.
   style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
   wide as a phone allows (358 of 390 px measured; it was 208 before).
 
+### 31 Dec 2026 — Stadium Royale: a real workbench, not an AI look; and it starts small (Harry)
+
+- *"right now the stadium royale feels super flat"*, then *"stadium royale looks SOOO ai rn … completely revamp to give it that dopamine inducing but artistic revamp"*. Clean toy buildings with glossy navy panels and glowing buttons read as AI. Thrown out.
+- *"A or C is best but niether don't feel liek AI … go far out from the norm- can even use models from golden ball"*. Built: the club stands on a baize mat on a workbench, every building is a real scanned object (alarm clock, croissant, wellies, cannon), and the menus are matchday paper (tickets, stickers, a scoreboard). One physical idea carried through everything beats polish.
+- *"okay it looks alot better but the area is too small imo, like why is everything so squished … buying more land to match bigger team size is good"* and *"well it doesn't have to start big it can scale"*. Built: land is bought in ten named pieces (22 to 64 squares), models fill 86% of their squares, and a new building is offered a spot with a gap round it. Leave air between things; let size be something the player earns.
+- What sells it is standing in the world (a For sale board on the mat's edge) and is also the first card in Build.
+
 ### 30 Dec 2026 — Mind the Window stays simple; the ball lands where physics puts it (Harry)
 - **"Not sure I like the overengineered height stuff, breaks the simplicity a bit, also the 100% thing."** One control in the whole
   game: pull back, let go. The ball in the corner (where to strike it) and the power ring round the ball are gone; the dots

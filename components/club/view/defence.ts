@@ -1,7 +1,7 @@
 /** What the defences do in an attack: the keeper's throwing arm, and the floodlights lit. */
 import * as THREE from "three";
 import type { Thing } from "@/lib/club/view-api";
-import { wx } from "./land";
+import { wx, sit } from "./land";
 import type { Model } from "./set";
 
 interface Own extends Model { man: number[]; arm: number[]; rest: Float32Array; k: number }
@@ -34,7 +34,8 @@ export class Beams {
     this.pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), look(true), 24); this.star = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), look(false), 24); this.pool.renderOrder = 2; this.star.renderOrder = 5; for (const m of [this.pool, this.star]) { m.frustumCulled = false; this.group.add(m); } this.group.visible = false;
   }
   lay(built: Map<string, { t: Thing; m: Model }>, shut: Map<string, unknown>) {
-    let n = 0; const o = this.o; this.dark = shut.size; built.forEach(({ t, m }, id) => { if (t.kind !== "floodlight" || shut.has(id) || n >= 24) return; const x = wx(t.x + t.w / 2), z = wx(t.y + t.h / 2), l = m.lamps[0]; if (!l) return; o.position.set(x, 0.22, z); o.scale.setScalar(l[3] * 1.35); o.updateMatrix(); this.pool.setMatrixAt(n, o.matrix); o.position.set(x + 0.2, l[1] + 0.55, z + 0.2); o.scale.setScalar(2.2 + l[3] * 0.16); o.updateMatrix(); this.star.setMatrixAt(n++, o.matrix); });
+    let n = 0; const o = this.o; this.dark = shut.size; built.forEach(({ t, m }, id) => { if (t.kind !== "floodlight" || shut.has(id) || n >= 24) return; const x = wx(t.x + t.w / 2), z = wx(t.y + t.h / 2), q = m.lamps[0]; if (!q) return; const l = q.map((v) => v * sit(t.kind)); o.position.set(x, 0.22, z); o.scale.setScalar(l[3] * 1.35); o.updateMatrix(); this.pool.setMatrixAt(n, o.matrix); o.position.set(x + 0.2, l[1] + 0.55, z + 0.2); o.scale.setScalar(2.2 + l[3] * 0.16); o.updateMatrix(); this.star.setMatrixAt(n++, o.matrix); });
+    built.forEach(({ t, m }, id) => { if (t.kind !== "stadium" || shut.has(id)) return; for (const q of m.lamps) { const l = q.map((v) => v * sit(t.kind)); if (l[1] < 5 || n >= 24) continue; const x = wx(t.x + t.w / 2) + l[0], z = wx(t.y + t.h / 2) + l[2]; o.position.set(x * 0.35 + wx(t.x + t.w / 2) * 0.65, 0.3, z * 0.35 + wx(t.y + t.h / 2) * 0.65); o.scale.setScalar(6); o.updateMatrix(); this.pool.setMatrixAt(n, o.matrix); o.position.set(x, l[1] + 0.4, z); o.scale.setScalar(4.4); o.updateMatrix(); this.star.setMatrixAt(n++, o.matrix); } });
     for (const m of [this.pool, this.star]) { m.count = n; m.instanceMatrix.needsUpdate = true; } this.group.visible = n > 0;
   }
   dispose() { for (const m of [this.pool, this.star]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } }

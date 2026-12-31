@@ -15,8 +15,17 @@ export type Group = "cash" | "talent" | "team" | "defend" | "looks";
 
 const S = 1, M = 60, H = 3600;
 
-/** How many squares wide the open part of the land is at each stadium level, 1 to 10. */
-export const OPEN = [22, 28, 34, 40, 42, 42, 42, 42, 42, 42];
+/**
+ * YOUR LAND, piece by piece: what the next piece is called, how many squares wide the club is once you have it,
+ * what it costs and the stadium it needs. It starts small on purpose: getting bigger is something you buy.
+ */
+export const LANDS: { name: string; wide: number; cost: number; needs: number }[] = [
+  { name: "The park", wide: 22, cost: 0, needs: 1 }, { name: "The allotments", wide: 28, cost: 300, needs: 2 }, { name: "The rec", wide: 34, cost: 8000, needs: 3 }, { name: "The scrapyard", wide: 40, cost: 30000, needs: 4 },
+  { name: "The old railway", wide: 44, cost: 55000, needs: 4 }, { name: "The farmer's field", wide: 48, cost: 90000, needs: 5 }, { name: "The gasworks", wide: 52, cost: 170000, needs: 6 }, { name: "The riverbank", wide: 56, cost: 300000, needs: 7 },
+  { name: "The airfield", wide: 60, cost: 480000, needs: 8 }, { name: "The whole town", wide: 64, cost: 700000, needs: 9 },
+];
+/** How wide the other clubs' grounds are, by the level of their stadium. */
+export const THEIR_LAND = [22, 28, 34, 40, 42, 42, 42, 42, 42, 42];
 export const TOP_STADIUM = 10;
 /** What the ground is at each level, as people would say it. */
 export const STADIUM_NAMES = ["The park pitch", "Railings and a stand", "The tin-roof terrace", "Two proper stands", "Four stands and gates", "The old First Division ground", "Double decker", "Glass all the way round", "The glowing bowl", "The biggest stadium in the world"];
@@ -48,7 +57,7 @@ const EIGHT = [1, 1, 2, 2, 3, 4, 5, 7], TEAM = [1, 2, 2, 3, 4, 5, 6, 8], LATE = 
 
 export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   stadium: {
-    name: "Stadium", group: "looks", about: "The heart of the club. Every level opens more land and more to build.",
+    name: "Stadium", group: "looks", about: "The heart of the club. Every level opens more to build, and more land you can buy.",
     coin: "cash", cost: [0, 600, 38000, 150000, 280000, 580000, 1000000, 1600000, 2200000, 3000000], secs: [0, 60 * S, 6 * H, 18 * H, 24 * H, 36 * H, 48 * H, 60 * H, 72 * H, 96 * H], needs: [1, 1, 2, 3, 4, 5, 6, 7, 8, 9], limit: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
   turnstiles: {
@@ -155,9 +164,9 @@ export const REGROW = { every: 8 * H, most: 10 };
 
 export interface PlayerDef { name: string; about: string; size: number; cost: number; secs: number; level: number }
 export const PLAYERS: Record<PlayerId, PlayerDef> = {
-  sunday: { name: "Sunday Leaguer", about: "Cheap, keen, and brings four mates.", size: 1, cost: 25, secs: 12, level: 1 },
-  winger: { name: "Winger", about: "Quick, and never without his two mates. Goes for the cash.", size: 1, cost: 60, secs: 25, level: 2 },
-  centrehalf: { name: "Big Centre-Half", about: "Goes in first and takes the knocks.", size: 4, cost: 320, secs: 90, level: 3 },
+  sunday: { name: "Sunday Leaguer", about: "Cheap, keen, and brings four mates.", size: 1, cost: 25, secs: 0.3, level: 1 },
+  winger: { name: "Winger", about: "Quick, and never without his two mates. Goes for the cash.", size: 1, cost: 60, secs: 0.3, level: 2 },
+  centrehalf: { name: "Big Centre-Half", about: "Goes in first and takes the knocks.", size: 4, cost: 320, secs: 0.8, level: 3 },
 };
 export const PLAYER_IDS = Object.keys(PLAYERS) as PlayerId[];
 
@@ -178,6 +187,12 @@ export const KICKS: Record<PlayerId, KickDef> = {
   /** Trudges at the defences, stands right up against them and leathers it. */
   centrehalf: { hp: 420, speed: 1.9, range: 1.2, every: 16, hurt: 26, pace: 1.3, high: 0.2, wants: ["cannon", "sprinkler", "keeper"], more: 1.6, how: "Cannons first" },
 };
+/**
+ * THE CAPTAIN. One man, yours from stadium 2, sent on like anybody else. Once a day out he claps his hands (you press him):
+ * everyone still on runs and kicks faster for a while and he gets his breath back. He gets better for talent.
+ */
+export const CAPTAIN = { opens: 2, cost: [0, 2500, 9000, 24000, 52000, 100000, 180000, 300000, 420000], up: 1.16, kick: { hp: 460, speed: 3.4, range: 2, every: 9, hurt: 17, pace: 1.3, high: 0.8, more: 1, how: "Leads from the front" } as KickDef,
+  /** tenths of a second it lasts, how much faster they run, how much of the wait between kicks is left, how much of his breath he gets back */ rally: { lasts: 70, run: 1.55, wait: 0.5, heal: 0.4 }, rest: { fine: 0, beaten: 2 * M } };
 /** How many come along when you sign one. They count as one in the rules and in the changing rooms. */
 export const MATES: Record<PlayerId, number> = { sunday: 5, winger: 3, centrehalf: 1 };
 /** What it takes to shut each building at level 1. */
@@ -188,8 +203,8 @@ export const GUARDS: Partial<Record<BuildingId, { range: number; every: number; 
 export const LIT = { range: 6, further: (level: number) => 1.18 + level * 0.02, wait: (level: number) => 0.82 - level * 0.03 };
 /** Kicking through a wall is worth it if the way round is this many squares longer. */
 export const ROUND = 9;
-/** Seconds a man puts his feet up: after a good day, and after being beaten. */
-export const REST = { fine: 60, beaten: 180 };
+/** Seconds a man puts his feet up: after a good day (none: you can always go again), and after being beaten. Waiting is for building, never for playing. */
+export const REST = { fine: 0, beaten: 20 };
 /** Going back to a club you have beaten on all three counts brings home this much of the usual. */
 export const AGAIN = 0.35;
 /** Clubs that come to you while you are away: how soon the next one can, after a day they got something and after one they did not. */
@@ -199,3 +214,22 @@ export const THEIRS: Record<PlayerId, number>[] = [{ sunday: 0, winger: 0, centr
   { sunday: 20, winger: 13, centrehalf: 5 }, { sunday: 23, winger: 15, centrehalf: 6 }, { sunday: 26, winger: 17, centrehalf: 7 }, { sunday: 29, winger: 19, centrehalf: 8 }];
 /** What you take is gone from them for a while: this long until a cleaned-out club is worth a full visit again. */
 export const REFILL = 20 * H;
+
+/* ---------- the league ---------- */
+/** Cups are won away and by seeing visitors off, and a few are lost on a bad day. `at` = cups to be in it. */
+export const DIVISIONS = [["Sunday League", 0], ["District League", 15], ["County League", 45], ["Regional League", 95], ["National League", 165], ["Third Division", 255], ["Second Division", 365], ["First Division", 500], ["Top Division", 660], ["Champions", 850]].map(([name, at]) => ({ name: name as string, at: at as number }));
+/** Cups for each new star at a club on the ladder; for one you already had; for a day with none; for seeing somebody off; for being got at. */
+export const CUPS = { fresh: (foe: number) => 5 + Math.floor(foe / 2), again: 1, none: -4, held: 6, got: -5 };
+/** Gold tickets the first time you reach a division. */
+export const RISE = (division: number) => 2 + division * 2;
+/** The kit bag: this many stars away fill it, then it is a day until the next one starts. It holds this much of what your club can keep. */
+export const BAG = { stars: 5, every: 20 * H, share: 0.1, tickets: 2 };
+
+/* ---------- home matches ---------- */
+/** A match at your place: this often, once you have won away. The gate is this many hours of what your cash buildings make, by goals scored 0 to 3. */
+export const MATCH = { every: 4 * H, chances: 3, hours: [0.4, 0.6, 0.8, 1.1], least: 150, tickets: 1 };
+
+/* ---------- your club ---------- */
+/** What it is called until you say otherwise, and the colours you can play in. All made up. */
+export const CLUB_NAMES = ["Kingsway", "Northgate", "Riverside", "Foxhill", "Ashford Lane", "Millbrook", "Station Road", "Eastfield", "Oakmoor", "Harrow Green"];
+export const CLUB_KITS: [string, string][] = [["#d3222a", "#ffffff"], ["#1f63d6", "#ffffff"], ["#5fb8f0", "#ffffff"], ["#f2b90c", "#141414"], ["#f0651a", "#141a2c"], ["#14843f", "#ffffff"], ["#6b2fb3", "#ffffff"], ["#161a22", "#f2f2f2"], ["#7c1230", "#8fc8ee"], ["#e2518f", "#1c1c28"]];

@@ -7,8 +7,8 @@ from things import CREAM, WHITE, TIMBER, DARK, BRICK, STONE, GREEN, STEEL, GOLD,
 PW, PD = 15.4, 10.2; NIGHT = "#3d5166"
 def pitch(m, a="#6fa03a", b="#5c8c2f", worn=0., x=0, z=0, stripes=12):
     with m.at(x, 0, z):
-        m.box(0, 0, 0, PW + 1.8, .1, PD + 1.8, "lawn", b, .04, 1.4)
-        for i in range(stripes): w = PW / stripes; m.flat(-PW / 2 + (i + .5) * w, .108, 0, w, PD, "lawn", a if i % 2 else b, 1.3, vary=.01)
+        m.box(0, 0, 0, PW + 1.8, .1, PD + 1.8, "cloth", b, .04, 1.4)
+        for i in range(stripes): w = PW / stripes; m.flat(-PW / 2 + (i + .5) * w, .108, 0, w, PD, "cloth", a if i % 2 else b, 1.3, vary=.01)
         if worn: 
             for q in (-1, 1): m.poly([(q * (PW / 2 - 1.1) + math.cos(t) * 1.25, math.sin(t) * 2.1) for t in np.linspace(0, 6.283, 13)[:-1]], .10, .012, "soil", "#a3875a")
             m.poly([(math.cos(t) * 1.7 + .2 * math.sin(3 * t), math.sin(t) * 1.3) for t in np.linspace(0, 6.283, 15)[:-1]], .10, .012, "soil", "#a38a5c")
@@ -47,17 +47,8 @@ def lattice(m, x0, x1, y, z, h=.55, n=None, col=WHITE, ax="x"):
     m.stick(q(0, 0), q(1, 0), .05, col=col, n=5); m.stick(q(0, h), q(1, h), .05, col=col, n=5)
     for i in range(n): m.stick(q(i / n, 0), q((i + .5) / n, h), .032, col=col, n=4); m.stick(q((i + .5) / n, h), q((i + 1) / n, 0), .032, col=col, n=4)
 def lights(m, x, z, h=9., face=0, n=3):
-    m.box(x, 0, z, 1.0, .4, 1.0, "stone", "#aca28f", .05, 9)
-    for a, b in ((-.3, -.3), (.3, -.3), (.3, .3), (-.3, .3)): m.stick((x + a, .3, z + b), (x + a * .5, h, z + b * .5), .07, col="#5b6c76", n=5)
-    k = int(h / .95)
-    for i in range(k):
-        y0, y1 = .3 + (h - .3) * i / k, .3 + (h - .3) * (i + 1) / k; q0, q1 = .3 - .15 * i / k, .3 - .15 * (i + 1) / k; c = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-        for j in range(4): a, b = c[j], c[(j + 1) % 4]; m.stick((x + a[0] * q0, y0, z + a[1] * q0), (x + b[0] * q1, y1, z + b[1] * q1), .028, col="#5b6c76", n=3)
-    with m.at(x, h, z, face):
-        m.box(0, -.1, .12, 2.2, .52 * n + .1, .1, "paint", DARK, .03, 9)
-        for j in range(n):
-            for i in range(4): m.box(-.78 + i * .52, j * .52, .24, .42, .42, .16, "paint", "#fff3cf", .05, 9, glow=1)
-    m.lamps.append([x, h + .6, z, 9])
+    """Desk lamps, bent over the pitch."""
+    m.thing("lamp", x, 0, z, h * 1.45, face + 0, "#ffffff"); m.lamps.append([x, h + .6, z, 9])
 def stand(m, w, rows, seats=KIT1, alt=KIT2, roof="tin", wall=("brick", BRICK), y0=.7, sit=.2, over=.75, rcol=KIT1, word=None, posts=True, glass=False, aisles=None, rise=.42, gable=True, clear=1.7, tread=.62, masts=False, stripe=None):
     """A whole stand, its front rail at z=0, looking at +z."""
     al = aisles or max(2, round(w / 4)); ty, tz = deck(m, w - .3, rows, -.25, y0, tread, rise, seats, alt, aisles=al, sit=sit); D = -tz + .55; H = ty + clear
@@ -98,7 +89,9 @@ def boards(m, x, z, w, ry=0, h=.55):
         for i in range(n): m.box(-w / 2 + (i + .5) * w / n, .08, 0, w / n - .05, h, .08, "paint", [KIT1, "#fff8ea", KIT2, GOLD][i % 4], .02, 9, vary=0)
 def score(m, x, z, ry, h=2.6, k=1.):
     with m.at(x, 0, z, ry, k=k): [m.stick((s, 0, 0), (s, h, 0), .08, "plank", "#8f6540") for s in (-1.1, 1.1)]; m.box(0, h - .2, 0, 3.2, 1.7, .2, "plank", DARK, .04, 9); m.sign("HOME END", 0, h + .95, 2.7, .5, .1, back=None); m.sign("123", 0, h, 2.6, .85, .1, back="#11161b", ink="#ffd95a"); m.roof(0, h + 1.5, 0, 3.3, .4, .35, "plank", KIT1, .15, .07)
-def slab(m, col="#c6baa3", mat="paving"): m.box(0, 0, 0, 23.7, .07, 23.7, mat, col, .05, 1.8)
+def slab(m, col="#b98955", mat="plank"):
+    """A shallow wooden tray with brass corners."""
+    m.box(0, 0, 0, 23.8, .07, 23.8, mat, col, .05, 1.8); [m.box(s * 11.8, 0, 0, .24, .34, 23.8, mat, "#8a5a34", .05, 3) or m.box(0, 0, s * 11.8, 23.8, .34, .24, mat, "#8a5a34", .05, 3) for s in (-1, 1)]; [m.box(a * 11.5, .02, b * 11.5, .9, .37, .9, "paint", GOLD, .05, 9, gloss=.95) for a in (-1, 1) for b in (-1, 1)]
 
 def l1():
     m = Model(1); pitch(m, "#86a548", "#7b9b40", 1, 0, 0)

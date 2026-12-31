@@ -63,7 +63,7 @@ export const createStandIn: CreateClubView = (canvas) => {
       for (const m of r.men) { const b = mesh(m.act === "off" ? 0x888888 : m.kind === "sunday" ? 0xd3222a : m.kind === "winger" ? 0xffe14d : 0x7a1015), w = m.kind === "centrehalf" ? 0.5 : 0.3; b.scale.set(w, w * 3, w); b.position.set(m.x * Q, w * 1.5, m.y * Q); raiders.add(b); } for (const k of r.balls) { const b = mesh(0xffffff); b.scale.set(0.2, 0.2, 0.2); b.position.set(k.x * Q, k.up, k.y * Q); raiders.add(b); }
     },
     hit: (id) => { const k = things.get(id); if (k) k.bump = 0.4; },
-    collect: (id) => { const k = things.get(id); if (k) k.bump = 0.7; }, celebrate: (id) => { const k = things.get(id); if (k) k.bump = 1; },
+    collect: (id) => { const k = things.get(id); if (k) k.bump = 0.7; }, grew() {}, celebrate: (id) => { const k = things.get(id); if (k) k.bump = 1; },
     dispose() { gl.dispose(); },
   };
 };

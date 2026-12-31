@@ -4,8 +4,8 @@
  *   npx tsx tests/club/econ.mts --log    every move of the first visit
  * The people are made up: they act every few seconds, collect, build what they can, and save for the stadium.
  */
-import { BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, TOP_STADIUM, type BuildingId } from "../../lib/club/data";
-import { act, advance, buildersOf, canPay, holds, newClub, nextTime, openLand, priceOf, reachable, spotFor, stadiumLevel, stadiumOf, standing, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Action, type Club } from "../../lib/club/rules";
+import { BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, LANDS, TOP_STADIUM, type BuildingId } from "../../lib/club/data";
+import { act, advance, buildersOf, canPay, holds, newClub, nextTime, openLand, priceOf, reachable, spotFor, stadiumLevel, stadiumOf, standing, waiting, whyNotClear, whyNotLand, nextLand, whyNotPlace, whyNotTrain, whyNotUpgrade, type Action, type Club } from "../../lib/club/rules";
 import { STADIUM_WANTS } from "../../lib/club/data";
 import { ready } from "../../lib/club/goals";
 
@@ -26,6 +26,7 @@ function choose(c: Club, t: number, leaving: boolean): Action | null {
   const s = stadiumOf(c), lv = s.level; if (!whyNotUpgrade(c, s)) return { do: "upgrade", id: s.id };
   const saving = lv < TOP_STADIUM && !s.job && standing(c) >= STADIUM_WANTS[lv] && holds(c, "cash") >= BUILDINGS.stadium.cost[lv]; // nearly there: stop spending cash
   const fine = (p: { cash?: number }) => !saving || !p.cash || p.cash <= BUILDINGS.stadium.cost[lv] * 0.06;
+  if (!whyNotLand(c) && fine({ cash: nextLand(c)!.cost * (reachable(c, c.obstacles.find((o) => reachable(c, o)) ?? { x: -1, y: -1, type: "tree", id: 0 }) && lv > c.land + 2 ? 0 : 0.4) })) return { do: "land" };
   if (buildersOf(c).free) {
     const { from, to } = openLand(c), types = [...ORDER, ...BUILDING_IDS.filter((k) => k !== "stadium" && k !== "wall")] /* walls are for taste: nobody has to buy them */;
     for (const type of types) if (!whyNotPlace(c, type) && fine(priceOf(c, type, 1))) { const at = spotFor(c, type, (from + to) / 2 + 3, (from + to) / 2 + 3); if (at) return { do: "place", type, ...at }; }
@@ -35,7 +36,7 @@ function choose(c: Club, t: number, leaving: boolean): Action | null {
     const time = (b: Club["buildings"][number]) => BUILDINGS[b.type].secs[b.level];
     if (leaving) { const big = c.obstacles.find((k) => CLEAR[k.type].secs >= 6 * 3600 && !whyNotClear(c, k)), long = up.filter((b) => time(b) >= 6 * 3600 && time(b) <= 10 * 3600).sort((a, b) => cost(a) - cost(b))[0]; if (long) return { do: "upgrade", id: long.id }; if (big) return { do: "clear", id: big.id }; up.sort((a, b) => time(b) - time(a)); } else up.sort((a, b) => cost(a) - cost(b)); if (up[0]) return { do: "upgrade", id: up[0].id };
     const o = c.obstacles.find((k) => CLEAR[k.type].secs < 3600 && !whyNotClear(c, k) && fine({ cash: CLEAR[k.type].cost })); if (o) return { do: "clear", id: o.id };
-  } else if (!whyNotPlace(c, "hut")) { const at = spotFor(c, "hut", 18, 30); if (at) return { do: "place", type: "hut", ...at }; }
+  } else if (!whyNotPlace(c, "hut")) { const at = spotFor(c, "hut", 28, 40); if (at) return { do: "place", type: "hut", ...at }; }
   for (const b of c.buildings) if (b.batch && !b.job && t < b.batch.end && (leaving ? "long" : "short") !== b.batch.size && (leaving || b.batch.end - t > BUILDINGS[b.type].batch!.short.secs * 1000)) return { do: "batch", id: b.id, size: leaving ? "long" : "short" };
   const pitch = c.buildings.find((b) => b.type === "training" && b.level > 0);
   if (pitch && c.talent > 400) for (const p of ["centrehalf", "winger", "sunday"] as const) if (!whyNotTrain(c, pitch, p)) return { do: "train", id: pitch.id, player: p };
@@ -76,6 +77,7 @@ export function stuck(): string[] {
   const out: string[] = []; const base = BASE_HOLDS;
   for (let lv = 1; lv <= TOP_STADIUM; lv++) for (const coin of ["cash", "talent"] as const) {
     const [store] = BUILDING_IDS.filter((b) => BUILDINGS[b].store?.coin === coin), d = BUILDINGS[store]; let top = 0; d.needs.forEach((n, i) => { if (n <= lv) top = i + 1; }); const most = base[lv - 1] + d.limit[lv - 1] * d.store!.adds[top - 1];
+    if (coin === "cash") for (const l of LANDS) if (l.needs === lv && l.cost > most) out.push(`${l.name} costs ${l.cost}, stadium ${lv} can hold ${most}`);
     for (const b of BUILDING_IDS) BUILDINGS[b].cost.forEach((n, i) => { if (BUILDINGS[b].coin === coin && BUILDINGS[b].needs[i] === lv && n > most) out.push(`${b} level ${i + 1} costs ${n} ${coin}, stadium ${lv} can hold ${most}`); });
   }
   return out;

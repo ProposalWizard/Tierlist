@@ -2,7 +2,7 @@
  * THE LADDER: made-up clubs to visit, each a ground built from the same buildings as yours. One star opens the next.
  * They get harder by where things stand, not only by bigger numbers: `trick` says what each ground teaches (never shown).
  */
-import { FOOT, LAND, OPEN, type BuildingId, type ClearId } from "./data";
+import { FOOT, LAND, THEIR_LAND, type BuildingId, type ClearId } from "./data";
 import type { ClubState } from "./view-api";
 
 export interface Stand { id: number; type: BuildingId; x: number; y: number; level: number }
@@ -15,15 +15,17 @@ export interface Foe { name: string; kit: [string, string]; land: LandLook; tric
 type Line = [x0: number, y0: number, x1: number, y1: number, level: number];
 /** Every square of the runs that nothing else stands on. */
 const lay = (list: [BuildingId, number, number, number][], walls: Line[]) => { const full = new Set(list.flatMap(([t, x, y]) => Array.from({ length: FOOT[t][0] * FOOT[t][1] }, (_, i) => (y + Math.floor(i / FOOT[t][0])) * LAND + x + (i % FOOT[t][0])))), out: [BuildingId, number, number, number][] = []; for (const [x0, y0, x1, y1, level] of walls) for (let i = 0, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), x = x0, y = y0; i <= n; i++, x += Math.sign(x1 - x0), y += Math.sign(y1 - y0)) if (!full.has(y * LAND + x)) { full.add(y * LAND + x); out.push(["wall", x, y, level]); } return out; };
+/** The maps below are drawn on a sheet 44 squares wide; it lies in the middle of the land. */
+const IN = (LAND - 44) / 2;
 const foe = (name: string, kit: [string, string], land: LandLook, trick: string, stadium: number, cash: number, talent: number, list: [BuildingId, number, number, number][], walls: Line[] = []): Foe =>
-  ({ name, kit, land, trick, ground: { cash, talent, open: OPEN[stadium - 1], buildings: [...list, ...lay(list, walls)].map(([type, x, y, level], i) => ({ id: i + 1, type, x, y, level })) } });
+  ({ name, kit, land, trick, ground: { cash, talent, open: THEIR_LAND[stadium - 1], buildings: [...list, ...lay(list, walls)].map(([type, x, y, level], i) => ({ id: i + 1, type, x: x + IN, y: y + IN, level })) } });
 
 export const FOES: Foe[] = [
   foe("The Dog and Whistle", ["#2f6fd0", "#ffffff"], "summer", "Nobody is guarding anything. Send them all.", 1, 320, 200, [
     ["stadium", 13, 12, 1], ["turnstiles", 27, 17, 1], ["pies", 17, 27, 1], ["hut", 29, 28, 1], ["changing", 22, 28, 1]]),
   foe("Mudlark Athletic", ["#f08a1d", "#1b1b1b"], "coast", "Two cannons behind the front gate. Come in at the back.", 1, 520, 420, [
     ["stadium", 14, 12, 1], ["cannon", 22, 26, 1], ["cannon", 28, 21, 1], ["turnstiles", 29, 27, 1], ["pies", 24, 29, 1], ["scout", 11, 14, 1], ["vault", 11, 19, 1], ["changing", 12, 26, 1], ["hut", 30, 12, 1]]),
-  foe("Gasworks Town", ["#8e2fbf", "#ffd23f"], "town", "Two cannons watch each other, and a sprinkler slows you in the middle. Split them.", 2, 1500, 1300, [
+  foe("Gasworks Town", ["#7d1f3a", "#ffd23f"], "town", "Two cannons watch each other, and a sprinkler slows you in the middle. Split them.", 2, 1500, 1300, [
     ["stadium", 14, 13, 2], ["cannon", 27, 21, 3], ["cannon", 20, 27, 3], ["sprinkler", 26, 26, 2], ["shop", 30, 28, 2], ["turnstiles", 23, 29, 2], ["turnstiles", 30, 23, 2], ["pies", 30, 15, 2], ["scout", 9, 19, 2], ["vault", 9, 14, 2], ["training", 13, 29, 1], ["hut", 10, 26, 1], ["statue", 28, 11, 1]]),
   foe("Allotment Rovers", ["#3f9b46", "#ffffff"], "spring", "All the money is on one side, the cannon on the other.", 2, 2500, 2400, [
     ["stadium", 12, 13, 2], ["cannon", 11, 28, 4], ["sprinkler", 15, 28, 2], ["changing", 8, 30, 2], ["turnstiles", 29, 12, 2], ["turnstiles", 29, 16, 2], ["pies", 29, 20, 2], ["shop", 28, 26, 1], ["scout", 20, 29, 2], ["scout", 20, 9, 2], ["vault", 8, 9, 2], ["tickets", 25, 30, 1], ["hut", 33, 30, 1]]),
@@ -78,7 +80,7 @@ export const FOES: Foe[] = [
     ["stadium", 24, 6, 8], ["cannon", 20, 14, 6], ["cannon", 20, 30, 6], ["cannon", 10, 22, 6], ["cannon", 32, 24, 6], ["sprinkler", 20, 20, 5], ["sprinkler", 20, 24, 5], ["sprinkler", 17, 22, 5], ["sprinkler", 23, 22, 5], ["turnstiles", 14, 14, 7], ["turnstiles", 28, 30, 7], ["pies", 14, 30, 6], ["pies", 32, 20, 6], ["shop", 7, 8, 6], ["shop", 33, 33, 6], ["scout", 6, 14, 7], ["scout", 36, 28, 7], ["vault", 7, 33, 7], ["vault", 12, 36, 6], ["tickets", 26, 35, 7], ["changing", 20, 35, 6], ["academy", 6, 26, 6], ["academy", 12, 6, 6], ["training", 26, 25, 6], ["turnstiles", 36, 16, 7], ["scout", 6, 20, 7], ["hut", 19, 11, 1], ["statue", 29, 20, 3], ["floodlight", 20, 17, 5]]),
   foe("Copperhead", ["#d96c1e", "#2a0f0a"], "desert", "The easy way in leads past every cannon. The hard way passes one.", 4, 270000, 260000, [
     ["stadium", 8, 7, 8], ["cannon", 22, 9, 5], ["cannon", 26, 14, 5], ["cannon", 30, 19, 5], ["cannon", 33, 25, 5], ["sprinkler", 25, 10, 3], ["sprinkler", 29, 15, 3], ["sprinkler", 33, 20, 3], ["turnstiles", 36, 33, 7], ["turnstiles", 30, 36, 7], ["pies", 36, 37, 6], ["shop", 31, 30, 6], ["shop", 24, 33, 6], ["scout", 9, 22, 7], ["scout", 9, 26, 7], ["vault", 9, 30, 7], ["vault", 13, 34, 7], ["tickets", 18, 36, 7], ["tickets", 7, 36, 6], ["changing", 15, 22, 6], ["changing", 15, 28, 6], ["academy", 34, 8, 6], ["training", 22, 22, 6], ["turnstiles", 28, 7, 7], ["scout", 34, 14, 7], ["academy", 20, 27, 6], ["hut", 22, 15, 1], ["statue", 24, 19, 3], ["keeper", 27, 18, 3], ["floodlight", 30, 22, 2]]),
-  foe("King's Folly", ["#6a1fb0", "#f7d23e"], "winter", "Three rings. Each wave opens the way for the next.", 4, 330000, 320000, [
+  foe("King's Folly", ["#143c7c", "#f7d23e"], "winter", "Three rings. Each wave opens the way for the next.", 4, 330000, 320000, [
     ["stadium", 16, 16, 8], ["cannon", 13, 13, 7], ["cannon", 29, 13, 7], ["cannon", 13, 29, 7], ["cannon", 29, 29, 7], ["sprinkler", 21, 13, 5], ["sprinkler", 13, 21, 5], ["sprinkler", 29, 21, 5], ["sprinkler", 21, 29, 5], ["turnstiles", 18, 9, 7], ["turnstiles", 25, 9, 7], ["pies", 9, 18, 7], ["pies", 9, 25, 7], ["shop", 33, 16, 6], ["shop", 33, 23, 6], ["scout", 18, 33, 7], ["scout", 25, 33, 7], ["vault", 8, 8, 7], ["vault", 34, 8, 7], ["tickets", 8, 34, 7], ["tickets", 34, 34, 7], ["changing", 8, 29, 6], ["changing", 29, 34, 6], ["academy", 33, 28, 6], ["academy", 6, 12, 6], ["training", 12, 34, 6], ["turnstiles", 29, 8, 7], ["scout", 24, 37, 7], ["hut", 5, 22, 1], ["statue", 22, 6, 3], ["keeper", 24, 29, 3]], [
     [12, 12, 19, 12, 3], [23, 12, 31, 12, 3], [12, 31, 19, 31, 3], [23, 31, 31, 31, 3], [12, 12, 12, 31, 3], [31, 12, 31, 31, 3]]),
   foe("The Old Boys", ["#c9a227", "#111111"], "summer", "Everything the others knew, in one ground.", 4, 410000, 390000, [

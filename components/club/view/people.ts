@@ -27,10 +27,11 @@ export class People {
     const head = "attribute vec4 aCol, aExt; attribute vec3 iShirt, iLegs, iSkin, iHair, iSock; attribute vec2 iMove;";
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85 });
     m.onBeforeCompile = (s) => {
+      s.uniforms.uNight = u.uNight;
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${head} varying vec3 vC; varying float vS;`).replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nvec3 tn = objectNormal;")
         .replace("#include <defaultnormal_vertex>", `vec3 transformed = position; ${swing.replace("NORMALTURN", "objectNormal = vec3(tn.x, c * tn.y - s * tn.z, s * tn.y + c * tn.z);")}\n#include <defaultnormal_vertex>`).replace("#include <begin_vertex>", `vS = aExt.y / 255.; vec3 k = aCol.rgb;
           vC = k.r > .9 && k.g < .1 && k.b < .1 ? iShirt : k.g > .9 && k.r < .1 ? iLegs : k.b > .9 && k.r < .1 ? iSkin : k.b > .9 && k.g < .1 ? iHair : k.r > .9 && k.g > .9 && k.b < .1 ? iSock : pow(k, vec3(2.2));`);
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vC; varying float vS;").replace("#include <map_fragment>", "diffuseColor.rgb = vC;").replace("#include <aomap_fragment>", "reflectedLight.indirectDiffuse *= vS; reflectedLight.indirectSpecular *= vS;");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vC; varying float vS;").replace("#include <common>", "#include <common>\nuniform float uNight;").replace("#include <map_fragment>", "diffuseColor.rgb = vC;").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vC * uNight * .5;").replace("#include <aomap_fragment>", "reflectedLight.indirectDiffuse *= vS; reflectedLight.indirectSpecular *= vS;");
     };
     m.customProgramCacheKey = () => "club-people";
     const d = new THREE.ShaderMaterial({ uniforms: { uSun: u.uSun, uNight: u.uNight }, transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: THREE.MultiplyBlending, premultipliedAlpha: true,

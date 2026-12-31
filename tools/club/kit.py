@@ -14,15 +14,25 @@ def rgb(c): return (255, 255, 255) if c in (KIT1, KIT2) else tuple(int(c[i:i + 2
 def rot(ax, a):
     c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); m = np.eye(4); i, j = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}[ax]; m[i, i] = m[j, j] = c; m[i, j] = -s; m[j, i] = s; return m
 def move(x, y, z): m = np.eye(4); m[:3, 3] = (x, y, z); return m
+_BOX = {}
+def things_box():
+    if not _BOX: _BOX.update(np.load(__file__.replace("kit.py", "objects.npz")))
+    return _BOX
 class Model:
     feat = 0  # how thick the next shape is, when its length would lie about it: thin and tiny things are left out from far away
-    def __init__(self, seed=1): self.P, self.N, self.U, self.C, self.X, self.F = [], [], [], [], [], []; self.n = 0; self.M = np.eye(4); self.r = np.random.default_rng(seed); self.fans = []; self.lamps = []; self.shuts = []; self.big = []
+    def __init__(self, seed=1): self.P, self.N, self.U, self.C, self.X, self.F = [], [], [], [], [], []; self.n = 0; self.M = np.eye(4); self.r = np.random.default_rng(seed); self.fans = []; self.lamps = []; self.shuts = []; self.big = []; self.refs = []
     @contextlib.contextmanager
     def at(self, x=0, y=0, z=0, ry=0, rx=0, rz=0, k=1):
         old = self.M; self.M = old @ move(x, y, z) @ rot("y", ry) @ rot("x", rx) @ rot("z", rz) @ np.diag([k, k, k, 1.]); yield self; self.M = old
     def add(self, P, N, U, F, mat, col, glow=0, gloss=0, vary=.05):
         P = np.asarray(P, float) @ self.M[:3, :3].T + self.M[:3, 3]; N = np.asarray(N, float) @ self.M[:3, :3].T; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; n = len(P); c = np.array(rgb(col), float) * (1 + self.r.uniform(-vary, vary) * (col not in (KIT1, KIT2))); kit = {KIT1: 1, KIT2: 2}.get(col, 0)
         self.P.append(P); self.N.append(N); self.U.append(np.asarray(U, float)); self.C.append(np.tile([*np.clip(c, 0, 255), glow * 255], (n, 1))); self.X.append(np.tile([MAT[mat], 255, kit, gloss * 255], (n, 1))); self.F.append(np.asarray(F, int) + self.n); self.n += n; self.big.append(self.feat or float(np.ptp(P, 0).max())); self.feat = 0
+    def thing(self, name, x=0, y=0, z=0, k=1, ry=0, tint="#ffffff", rx=0, rz=0, shine=None):
+        """A real thing from objects.npz, k units across its longest side, standing at x,y,z and facing +z. tint colours it (a kit colour works on white things)."""
+        o = things_box(); P, N, U, F, L, M, A = (o[f"{name}.{a}"] for a in "PNUFLMA"); n = len(P); kit = {KIT1: 1, KIT2: 2}.get(tint, 0)
+        with self.at(x, y, z, ry, rx, rz, k): Q = P.astype(float) @ self.M[:3, :3].T + self.M[:3, 3]; self.refs.append(dict(n=name, m=[round(float(v), 4) for v in self.M[:3].ravel()], k=kit, c=rgb(tint), s=-1 if shine is None else int(shine * 255), f=int(np.linalg.norm(self.M[:3, 0]) > .9))); W = N.astype(float) @ self.M[:3, :3].T
+        self.P.append(Q); self.N.append(W / (np.linalg.norm(W, axis=1)[:, None] + 1e-9)); self.U.append(U.astype(float) * 8); self.C.append(np.tile([*rgb(tint), 0], (n, 1)).astype(float)); m = M.astype(float) if shine is None else np.full(n, shine * 255.)
+        self.X.append(np.stack([32. + L, A.astype(float), np.full(n, float(kit)), m], 1)); self.F.append(F.astype(int) + self.n); self.n += n; self.big.append(9. if k > .9 else .1); return self
     # ── shapes
     def box(self, x, y, z, w, h, d, mat="paint", col="#ffffff", b=.05, cut=1.5, glow=0, gloss=0, skip="", ry=0, rx=0, rz=0, vary=.05, uv=None):
         """Centre x,z; y is its foot. b = how far the edges are rounded."""
@@ -220,12 +230,14 @@ class Model:
                 if hit is not None: got += c * .13
                 elif d[1] < -.02: t = -o.y / d[1]; got += c * (.42 if t < 0 or t > 1.2 else .3 + .1 * t)
                 else: got += c * (.8 + .25 * d[1])
-            return got / tot
-        X[:, 1] = np.clip([look(p, n) for p, n in zip(P, N)], 0, 1) * 255
+            return got / max(tot, 1e-6)
+        X = X.astype(float); X[:, 1] *= np.clip([1 if x >= 32 else look(p, n) for p, n, x in zip(P, N, X[:, 0])], 0, 1)
         # what it takes from the grass round its feet
         w, d = foot; E = 1.6; nx, nz = int((2 * w + 2 * E) / .5), int((2 * d + 2 * E) / .5); gx, gz = np.linspace(-w - E, w + E, nx + 1), np.linspace(-d - E, d + E, nz + 1); up = np.array([0, 1., 0]); A = np.zeros((nz + 1, nx + 1))
         U2 = D[D[:, 1] > .05]
         for j, z in enumerate(gz):
             for i, x in enumerate(gx): A[j, i] = sum(v[1] for v in U2 if tree.ray_cast(Vector((x, .01, z)), Vector(v), 6.)[0] is not None) / U2[:, 1].sum()
         edge = np.minimum(1, np.minimum.outer(np.minimum(gz + d + E, d + E - gz), np.minimum(gx + w + E, w + E - gx)) / .9); A = 1 - (1 - A) * np.clip(edge, 0, 1)
-        return dict(P=P, N=N, U=U, C=C, X=X, F=F, shade=A, box=(w + E, d + E), top=float(P[:, 1].max()), fans=self.fans, lamps=self.lamps, shuts=self.shuts, F2=np.concatenate([f for f, b in zip(self.F, self.big) if b > .42]))
+        own = X[:, 0] < 32; new = np.cumsum(own) - 1; cut = lambda F: new[F[own[F[:, 0]]]] if len(F) else F  # the real things travel on their own (refs)
+        F2 = np.concatenate([f for f, b in zip(self.F, self.big) if b > .42] or [np.zeros((0, 3), int)]); top = float(P[:, 1].max()); lo, hi = P.min(0), P.max(0); P, N, U, C, X, F, F2 = P[own], N[own], U[own], C[own], X[own], cut(F), cut(F2)
+        return dict(refs=self.refs, P=P, N=N, U=U, C=C, X=X, F=F, shade=A, box=(w + E, d + E), top=top, fans=self.fans, lamps=self.lamps, shuts=self.shuts, F2=F2)

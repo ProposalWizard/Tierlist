@@ -22,7 +22,7 @@ const spot = (id) => page.evaluate((id) => { const g = window.club, v = g.test.v
 const cam = () => page.evaluate(() => window.club.test.view.camera.get()), jump = (s) => page.evaluate((s) => window.club.skip(s / 3600), s), ok = (m) => console.log(`ok  ${m}`);
 
 await page.goto(url); await page.waitForFunction(() => window.club?.get().up, null, { timeout: 90000 }); await wait(1300); await snap("01-first");
-assert.equal((await S()).lesson, "turnstiles"); await press('[data-aim="build"]'); assert.equal((await S()).sheet, "build"); await wait(500); await snap("02-build-menu");
+assert.equal((await S()).lesson, "attack"); await press('[data-aim="build"]'); assert.equal((await S()).sheet, "build"); await wait(500); await snap("02-build-menu");
 await press('[data-aim="buy-turnstiles"]'); await wait(500); let s = await S(); assert(s.placing?.ok); await snap("03-placing");
 
 // Carry it: the building follows the finger, the camera stays still.
@@ -43,17 +43,20 @@ for (let i = 0; i < 90; i++) {
 }
 s = await S(); await snap("05-last"); console.log("    lessons:", seen.join(", ")); assert.equal(s.lesson, null, `stuck on ${s.lesson}`); ok(`every lesson done by following the hand (${((Date.now() - t0) / 1000).toFixed(0)} s here)`);
 await wait(200); await snap("07-stadium-going-up"); await jump(61); await wait(700); assert.equal((await S()).stadium, 2); await wait(900); await snap("08-stadium-2"); ok("stadium 2");
-await wait(4800); await page.evaluate(() => window.club.pick(null)); await snap("09-more-land");
+await wait(4800); await page.evaluate(() => window.club.pick(null)); await snap("09-stadium-2-later");
+// The first piece of land: the board at the edge, the card, bought at once, and the camera draws back.
+const land = () => page.evaluate(() => ({ land: window.club.test.club.land, cash: window.club.test.club.cash, sheet: window.club.get().sheet })); await page.evaluate(() => { const g = window.club; g.test.put({ cash: Math.max(g.test.club.cash, 450) }); g.test.view.camera.set({ zoom: -9 }); }); await wait(900); for (let i = 0; i < 4 && await page.locator(".cb-moment button").count(); i++) { await press(".cb-moment button"); await wait(500); }
+const L0 = await land(); assert.equal(L0.land, 0); await press(".cb-sale"); await wait(300); assert.equal((await land()).sheet, "land"); await snap("09a-for-sale"); await press(".cb-land"); await wait(350); await snap("09b-confetti"); const L1 = await land(); assert.equal(L1.land, 1); assert(L1.cash < L0.cash && L1.sheet === null); await wait(2000); await snap("09c-more-land"); ok("the For sale board sells the first piece of land");
 
 // Drag, glide, bounds.
-before = await cam(); await drag([200, 450], [120, 300], { steps: 7 }); now = await cam(); assert(Math.hypot(now.x - before.x, now.y - before.y) > 1); await wait(700); ok("dragging the land moves the camera"); for (let i = 0; i < 6; i++) await drag([60, 140], [330, 540], { steps: 5 }); await wait(900); now = await cam(); assert(now.x > 0 && now.y > 0, "went off the land"); await snap("10-edge"); ok("the camera stops at the edge of the land");
+before = await cam(); await page.evaluate(() => window.club.test.view.camera.set({ zoom: 0.2 })); before = await cam(); await drag([200, 450], [120, 300], { steps: 7 }); now = await cam(); assert(Math.hypot(now.x - before.x, now.y - before.y) > 1); await wait(700); ok("dragging the land moves the camera"); for (let i = 0; i < 6; i++) await drag([60, 140], [330, 540], { steps: 5 }); await wait(900); now = await cam(); assert(now.x > 0 && now.y > 0, "went off the land"); await snap("10-edge"); ok("the camera stops at the edge of the land");
 await page.evaluate(() => { const v = window.club.test.view, b = [...window.club.test.club.buildings].filter((k) => !["stadium", "hut", "cannon"].includes(k.type)).sort((a, b) => b.x + b.y - a.x - a.y)[0]; v.camera.set({ x: b.x + 1, y: b.y + 1, zoom: 0.4 }); }); await wait(300);
 // Hold and drag.
 s = await S(); const scout = [...s.kinds].filter((k) => !["stadium", "hut", "cannon"].includes(k.type)).sort((a, b) => b.x + b.y - a.x - a.y)[0]; /* the one nearest the camera, so nothing stands in front of it */ a = await spot(scout.id); await drag(a, [a[0] - 60, a[1] + 60], { hold: 420 }); p2 = (await S()).placing; assert.equal(p2?.of, scout.id, "holding did not pick it up"); await snap("11-moving"); if (p2.ok) { await press('[data-aim="tick"]'); s = await S(); const m = s.kinds.find((k) => k.id === scout.id); assert(m.x !== scout.x || m.y !== scout.y); ok("hold, drag, tick: moved"); } else { await press(".cb-x"); ok("hold and drag picked it up (no room there)"); }
 // Tap for its panel.
 await page.evaluate(() => { const g = window.club; for (const b of g.test.club.buildings) if (b.type === "pies") g.pick(b.id); }); await wait(250); await snap("12-panel-pies"); await page.evaluate(() => window.club.pick(null));
 await page.evaluate(() => { const g = window.club, o = g.test.club.obstacles.find((k) => k.type === "skip"); g.pick(o.id); }); await wait(200); await snap("13-panel-skip"); await page.evaluate(() => window.club.pick(null));
-await press(".cb-side:nth-child(2)"); await wait(250); await snap("14-goals"); await page.locator(".cb-shade").tap({ position: { x: 100, y: 60 } }); assert.equal((await S()).sheet, null);
+await press(".cb-goal"); await wait(250); await snap("14-goals"); await page.locator(".cb-shade").tap({ position: { x: 100, y: 60 } }); assert.equal((await S()).sheet, null);
 // Away for eight hours, and after a reload.
 await page.evaluate(() => window.club.put?.call); const money = await S(); await jump(8 * 3600); await wait(500); assert((await S()).away); await snap("15-away"); await press(".cb-away .cb-go"); await wait(1500); s = await S(); assert(s.cash > money.cash); await snap("16-collected"); ok("eight hours away, then collect it all");
 const kept = await S(); await page.reload(); await page.waitForFunction(() => window.club?.get().up, null, { timeout: 90000 }); s = await S(); assert.equal(s.kinds.length, kept.kinds.length); assert(s.cash >= kept.cash); await wait(500); assert((await page.evaluate(() => window.club.test.view.stats().draws)) > 25, "the land came back empty"); await snap("16b-back"); ok("still there after closing the page");

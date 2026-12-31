@@ -4,7 +4,7 @@
  *
  * Time is whole milliseconds of GAME time (lib/club/clock.ts turns a phone's clock into it).
  */
-import { AGAIN, REFILL, THEIRS, VISIT, BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, FOOT, HUT_TICKETS, LAND, OPEN, PLAYERS, PLAYER_IDS, REGROW, REST, STADIUM_WANTS, START, TICKET_SECS, TOP_STADIUM, type BuildingId, type ClearId, type Coin, type PlayerId, type Price } from "./data";
+import { AGAIN, BAG, CAPTAIN, CLUB_KITS, CLUB_NAMES, CUPS, DIVISIONS, MATCH, RISE, REFILL, THEIRS, VISIT, BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, FOOT, HUT_TICKETS, LAND, LANDS, PLAYERS, PLAYER_IDS, REGROW, REST, STADIUM_WANTS, START, TICKET_SECS, TOP_STADIUM, type BuildingId, type ClearId, type Coin, type PlayerId, type Price } from "./data";
 import { GOALS } from "./goals";
 import { FOES, type Ground } from "./foes";
 import { invade, play, type Outcome, type Send } from "./raid";
@@ -13,7 +13,7 @@ import { invade, play, type Outcome, type Send } from "./raid";
  * A PLAYER'S CLUB MUST SURVIVE EVERY UPDATE. Adding or changing anything in Club: raise this by one and add the step
  * that turns the old shape into the new one to STEPS in saves.ts. tests/club/saves holds one real save of every version.
  */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 6;
 export type Size = "short" | "long";
 export interface Job { start: number; end: number }
 export interface Baking extends Job { size: Size; pay: number }
@@ -38,6 +38,8 @@ export interface Club {
   players: Record<PlayerId, number>;
   /** Goals whose reward has been taken. */
   claimed: string[];
+  /** How many pieces of land you have bought (LANDS). */
+  land: number;
   /** Things counted for goals. */
   tally: { cleared: number; cash: number; talent: number; moved: number };
   regrowAt: number;
@@ -53,6 +55,16 @@ export interface Club {
   nextVisit: number;
   /** Clubs you owe one: going back to them pays in full. */
   owed: Record<string, true>;
+  /** What it is called, and which colours (CLUB_KITS). */
+  name: string; kit: number;
+  /** The captain: how good, and when he is up for it again. */
+  captain: { level: number; end: number };
+  /** Cups in hand, and the best division whose tickets have been taken. */
+  cups: number; rose: number;
+  /** The kit bag: stars in it, and when the next one starts. */
+  bag: { stars: number; from: number };
+  /** Home matches: when the next can kick off, how many played, how many won. */
+  match: { next: number; played: number; won: number };
 }
 export interface Visit { foe: number; at: number; ground: Ground; squad: Record<PlayerId, number>; log: Send[]; end: number; stars: number; cash: number; talent: number; beaten: number }
 
@@ -64,10 +76,20 @@ export type Action =
   | { do: "batch"; id: number; size: Size }
   | { do: "train"; id: number; player: PlayerId }
   | { do: "clear"; id: number }
+  /** Buy the next piece of land. */
+  | { do: "land" }
   | { do: "finish"; id: number }
   | { do: "claim"; goal: string }
   /** An away day that has been played: who went on when, and the step it ended. */
   | { do: "raid"; foe: number; log: Send[]; end: number }
+  /** A new name, new colours. */
+  | { do: "name"; name: string } | { do: "kit"; kit: number }
+  /** The captain gets better. */
+  | { do: "captain" }
+  /** Tickets for reaching a new division; the full kit bag. */
+  | { do: "rise" } | { do: "bag" }
+  /** A home match has been played: goals you scored, 0 to 3. */
+  | { do: "match"; goals: number }
   /** You have been away for a while: did anybody come? */
   | { do: "knock" };
 
@@ -77,13 +99,28 @@ export type Happening =
   | { what: "trained"; id: number; player: PlayerId; at: number }
   | { what: "rested"; player: PlayerId; n: number; at: number }
   | { what: "grew"; id: number; at: number };
-export type No = "money" | "tickets" | "builders" | "limit" | "stadium" | "space" | "busy" | "empty" | "full" | "room" | "top" | "wants" | "locked" | "done" | "what";
-export type Result = { ok: true; club: Club; id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit; happened: Happening[] } | { ok: false; why: No; club: Club; happened: Happening[] };
+export type No = "money" | "land" | "tickets" | "builders" | "limit" | "stadium" | "space" | "busy" | "empty" | "full" | "room" | "top" | "wants" | "locked" | "done" | "what";
+export type Result = { ok: true; club: Club; id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit; won?: Won; happened: Happening[] } | { ok: false; why: No; club: Club; happened: Happening[] };
 
 /** What an away day brought home. */
-export interface Trip extends Outcome { foe: number; cash: number; talent: number; tickets: number; /** some cash was left behind for want of room */ full: boolean; best: number }
+export interface Trip extends Outcome { foe: number; cash: number; talent: number; tickets: number; /** some cash was left behind for want of room */ full: boolean; best: number; /** cups won or lost */ cups: number }
+/** What a home match or a kit bag brought. */
+export interface Won { cash: number; talent: number; tickets: number; theirs?: number }
 
 /* ---------- asking ---------- */
+export const captainLevel = (c: Club) => (stadiumLevel(c) >= CAPTAIN.opens ? Math.max(1, c.captain.level) : 0);
+export const captainReady = (c: Club, t: number) => captainLevel(c) > 0 && c.captain.end <= t;
+export function whyNotCaptain(c: Club): No | null { const l = captainLevel(c); return !l ? "locked" : l >= CAPTAIN.cost.length ? "top" : l >= stadiumLevel(c) ? "stadium" : c.talent < CAPTAIN.cost[l] ? "money" : null; }
+export const divisionOf = (cups: number) => { let n = 0; while (n + 1 < DIVISIONS.length && cups >= DIVISIONS[n + 1].at) n++; return n; };
+/** How far through this division, 0 to 1. */
+export const climb = (cups: number) => { const n = divisionOf(cups), a = DIVISIONS[n], b = DIVISIONS[n + 1]; return b ? (cups - a.at) / (b.at - a.at) : 1; };
+export const bagHolds = (c: Club): Won => ({ cash: Math.floor(holds(c, "cash") * BAG.share), talent: Math.floor(holds(c, "talent") * BAG.share), tickets: BAG.tickets });
+/** Nobody comes to watch until you have won somewhere. */
+export const hasMatches = (c: Club) => (c.stars[0] ?? 0) > 0;
+export const matchReady = (c: Club, t: number) => hasMatches(c) && c.match.next <= t;
+export const gate = (c: Club, goals: number) => Math.max(MATCH.least, Math.floor(c.buildings.reduce((n, b) => n + (BUILDINGS[b.type].flow?.coin === "cash" ? hourly(c, b) : 0), 0) * MATCH.hours[goals]));
+/** Who is coming to play, and how many they will score: known before kick-off, so shutting the page changes nothing. */
+export const visitors = (c: Club) => { const top = Math.min(FOES.length, openFoes(c) + 2); return { foe: Math.floor(roll(c.seed, 7001 + c.match.played * 3) * top), goals: [0, 0, 1, 1, 1, 2][Math.floor(roll(c.seed, 7002 + c.match.played * 3) * 6)] }; };
 /** Clubs you may visit: one star opens the next. */
 export const openFoes = (c: Club) => { let n = 1; while (n < FOES.length && (c.stars[n - 1] ?? 0) > 0) n++; return n; };
 /** How full their till is just now, 0 to 1. */
@@ -95,7 +132,10 @@ export const visitable = (c: Club) => stadiumLevel(c) >= 2 && c.buildings.some((
 export const groundOf = (c: Club): Ground => ({ home: 1.6, open: openLand(c).to - openLand(c).from, cash: Math.floor(c.cash * VISIT.takes), talent: Math.floor(c.talent * VISIT.takes), buildings: c.buildings.filter((b) => b.level > 0).map((b) => ({ id: b.id, type: b.type, x: b.x, y: b.y, level: b.level })), clutter: c.obstacles.map((o) => [o.type, o.x, o.y]) });
 export const stadiumOf = (c: Club) => c.buildings.find((b) => b.type === "stadium")!;
 export const stadiumLevel = (c: Club) => stadiumOf(c).level;
-export const openLand = (c: Club) => { const w = OPEN[stadiumLevel(c) - 1], a = (LAND - w) / 2; return { from: a, to: a + w }; };
+/** The next piece of land for sale, or null when it is all yours. */
+export const nextLand = (c: Club) => LANDS[c.land + 1] ?? null;
+export function whyNotLand(c: Club): No | null { const n = nextLand(c); return !n ? "top" : n.needs > stadiumLevel(c) ? "stadium" : c.cash < n.cost ? "money" : null; }
+export const openLand = (c: Club) => { const w = LANDS[c.land].wide, a = (LAND - w) / 2; return { from: a, to: a + w }; };
 export const byId = (c: Club, id: number) => c.buildings.find((b) => b.id === id);
 export const countOf = (c: Club, type: BuildingId) => c.buildings.filter((b) => b.type === type).length;
 export const limitOf = (c: Club, type: BuildingId) => BUILDINGS[type].limit[stadiumLevel(c) - 1];
@@ -141,11 +181,11 @@ export function clashes(c: Club, type: BuildingId, x: number, y: number, id = -1
   for (let i = x; i < x + me.w; i++) for (let j = y; j < y + me.h; j++) if (i < from || j < from || i >= to || j >= to || taken.some((r) => i >= r.x && i < r.x + r.w && j >= r.y && j < r.y + r.h)) bad.push([i, j]);
   return bad;
 }
-/** The free spot nearest to where you are looking; one that pays better wins if it is not far off. */
+/** The free spot nearest to where you are looking; one that pays better wins if it is not far off, and so does one with a path's width all round. */
 export function spotFor(c: Club, type: BuildingId, x: number, y: number): { x: number; y: number } | null {
-  const { from, to } = openLand(c), [w, h] = FOOT[type]; let best: { x: number; y: number } | null = null, score = Infinity;
+  const { from, to } = openLand(c), [w, h] = FOOT[type], near = type === "wall" ? [] : c.buildings.filter((b) => b.type !== "wall").map((b) => rect(b.type, b.x, b.y)); let best: { x: number; y: number } | null = null, score = Infinity;
   for (let i = from; i <= to - w; i++) for (let j = from; j <= to - h; j++) {
-    const s = Math.hypot(i + w / 2 - x, j + h / 2 - y) - boostAt(c, type, i, j) * 20;
+    const s = Math.hypot(i + w / 2 - x, j + h / 2 - y) - boostAt(c, type, i, j) * 20 + (near.length ? [7, 2.5][Math.max(0, Math.min(...near.map((r) => gap({ x: i, y: j, w, h }, r))))] ?? 0 : 0);
     if (s < score && !clashes(c, type, i, j).length) { score = s; best = { x: i, y: j }; }
   }
   return best;
@@ -177,7 +217,7 @@ export function whyNotTrain(c: Club, b: Building, player: PlayerId): No | null {
   if (squadSize(c) + p.size > squadRoom(c)) return "room"; return c.talent < p.cost ? "money" : null;
 }
 export function whyNotClear(c: Club, o: Obstacle): No | null {
-  if (o.job) return "busy"; if (!reachable(c, o)) return "stadium"; if (c.cash < CLEAR[o.type].cost) return "money"; return buildersOf(c).free ? null : "builders";
+  if (o.job) return "busy"; if (!reachable(c, o)) return "land"; if (c.cash < CLEAR[o.type].cost) return "money"; return buildersOf(c).free ? null : "builders";
 }
 
 /* ---------- doing ---------- */
@@ -233,7 +273,7 @@ const whole = (...n: number[]) => n.every((v) => Number.isInteger(v) && Math.abs
 /** The one door every change goes through. Runs the club on to t, checks the action, does it. */
 export function act(club: Club, a: Action, time: number): Result {
   const run = advance(club, time), happened = run.happened, c = copy(run.club), t = c.t;
-  const no = (why: No): Result => ({ ok: false, why, club: run.club, happened }), yes = (more: { id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit } = {}): Result => ({ ok: true, club: c, happened, ...more });
+  const no = (why: No): Result => ({ ok: false, why, club: run.club, happened }), yes = (more: { id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit; won?: Won } = {}): Result => ({ ok: true, club: c, happened, ...more });
   if (a.do === "place") {
     const why = whyNotPlace(c, a.type); if (why) return no(why); if (!whole(a.x, a.y) || clashes(c, a.type, a.x, a.y).length) return no("space");
     const level = wallLevel(c); pay(c, priceOf(c, a.type, 1)); const id = c.nextId++; if (a.type === "wall") { c.buildings.push({ id, type: "wall", x: a.x, y: a.y, level }); return yes({ id }); } c.buildings.push({ id, type: a.type, x: a.x, y: a.y, level: 0, job: { start: t, end: t + BUILDINGS[a.type].secs[0] * 1000 } }); return yes({ id });
@@ -242,18 +282,32 @@ export function act(club: Club, a: Action, time: number): Result {
     const g = GOALS.find((k) => k.id === a.goal); if (!g) return no("what"); if (c.claimed.includes(g.id)) return no("done"); if (g.have(c) < g.want) return no("wants");
     c.claimed.push(g.id); c.tickets += g.tickets; return yes({ got: g.tickets });
   }
+  if (a.do === "land") { const why = whyNotLand(c); if (why) return no(why); c.cash -= nextLand(c)!.cost; c.land++; return yes(); }
+  if (a.do === "name") { const name = String(a.name).replace(/[^A-Za-z0-9\u00c0-\u017f '&.-]/g, "").replace(/\s+/g, " ").trim().slice(0, 18); if (!name) return no("what"); c.name = name; return yes(); }
+  if (a.do === "kit") { if (!CLUB_KITS[a.kit]) return no("what"); c.kit = a.kit; return yes(); }
+  if (a.do === "captain") { const why = whyNotCaptain(c); if (why) return no(why); const l = captainLevel(c); c.talent -= CAPTAIN.cost[l]; c.captain.level = l + 1; return yes(); }
+  if (a.do === "rise") { const d = divisionOf(c.cups); if (d <= c.rose) return no("wants"); let tickets = 0; for (let i = c.rose + 1; i <= d; i++) tickets += RISE(i); c.rose = d; c.tickets += tickets; return yes({ won: { cash: 0, talent: 0, tickets } }); }
+  if (a.do === "bag") {
+    if (c.bag.stars < BAG.stars || t < c.bag.from) return no("wants"); const b = bagHolds(c), cash = Math.max(0, Math.min(b.cash, holds(c, "cash") - c.cash)), talent = Math.max(0, Math.min(b.talent, holds(c, "talent") - c.talent));
+    c.cash += cash; c.talent += talent; c.tickets += b.tickets; c.tally.cash += cash; c.tally.talent += talent; c.bag = { stars: 0, from: t + BAG.every * 1000 }; return yes({ won: { cash, talent, tickets: b.tickets } });
+  }
+  if (a.do === "match") {
+    if (!Number.isInteger(a.goals) || a.goals < 0 || a.goals > MATCH.chances) return no("what"); if (!matchReady(c, t)) return no("busy"); const theirs = visitors(c).goals, cash = Math.max(0, Math.min(gate(c, a.goals), holds(c, "cash") - c.cash)), tickets = a.goals > theirs ? MATCH.tickets : 0;
+    c.cash += cash; c.tally.cash += cash; c.tickets += tickets; c.match = { next: t + MATCH.every * 1000, played: c.match.played + 1, won: c.match.won + (a.goals > theirs ? 1 : 0) }; return yes({ won: { cash, talent: 0, tickets, theirs } });
+  }
   if (a.do === "knock") {
     const lv = stadiumLevel(c); if (!visitable(c) || t < c.nextVisit) return no("what"); const luck = (n: number) => roll(c.seed, Math.floor(c.nextVisit / 1000) + c.nextId * 31 + n), open = openFoes(c), foe = Math.max(0, open - 1 - Math.floor(luck(9) * Math.min(4, open))), k = c.visits.length ? 0.5 + luck(8) * 0.4 : 0.5; // the first ever is a gentle one
     const squad = Object.fromEntries(PLAYER_IDS.map((p) => [p, Math.round(THEIRS[lv - 1][p] * k)])) as Record<PlayerId, number>, ground = groundOf(c), out = invade(ground, squad, luck), s = out.score, visit: Visit = { foe, at: t, ground, squad, log: out.log, end: out.steps, stars: s.stars, cash: s.stars ? s.cash : 0, talent: s.stars ? s.talent : 0, beaten: PLAYER_IDS.reduce((n, p) => n + out.beaten[p], 0) };
-    c.cash -= visit.cash; c.talent -= visit.talent; if (s.stars) c.owed[foe] = true; else c.tickets++; c.visits = [visit, ...c.visits].slice(0, VISIT.keeps); c.nextVisit = t + (s.stars ? VISIT.sorry : VISIT.after) * 1000; return yes({ visit });
+    c.cash -= visit.cash; c.talent -= visit.talent; if (s.stars) c.owed[foe] = true; else c.tickets++; c.cups = Math.max(0, c.cups + (s.stars ? CUPS.got : CUPS.held)); c.visits = [visit, ...c.visits].slice(0, VISIT.keeps); c.nextVisit = t + (s.stars ? VISIT.sorry : VISIT.after) * 1000; return yes({ visit });
   }
   if (a.do === "raid") {
-    if (!Number.isInteger(a.foe) || a.foe < 0 || a.foe >= openFoes(c)) return no("locked"); const out = play(FOES[a.foe].ground, c.players, a.log, a.end); if (!out) return no("what");
+    if (!Number.isInteger(a.foe) || a.foe < 0 || a.foe >= openFoes(c)) return no("locked"); const out = play(FOES[a.foe].ground, c.players, a.log, a.end, captainReady(c, t) ? captainLevel(c) : 0); if (!out) return no("what");
     const room = (coin: Coin, n: number) => Math.max(0, Math.min(pot(c, a.foe, n, t), holds(c, coin) - c[coin])), cash = room("cash", out.score.cash), talent = room("talent", out.score.talent), was = c.stars[a.foe] ?? 0, tickets = Math.max(0, out.score.stars - was), full = cash < pot(c, a.foe, out.score.cash, t), g = FOES[a.foe].ground;
     c.purse[a.foe] = { left: purse(c, a.foe, t) * (1 - (out.score.cash / Math.max(1, g.cash) + out.score.talent / Math.max(1, g.talent)) / 2), at: t }; delete c.owed[a.foe];
     c.cash += cash; c.talent += talent; c.tickets += tickets; c.tally.cash += cash; c.tally.talent += talent; c.stars[a.foe] = Math.max(was, out.score.stars);
-    for (const p of PLAYER_IDS) { c.players[p] -= out.sent[p]; for (const [n, secs] of [[out.sent[p] - out.beaten[p], REST.fine], [out.beaten[p], REST.beaten]]) if (n) c.resting.push({ player: p, n, end: t + secs * 1000 }); }
-    return yes({ trip: { ...out, foe: a.foe, cash, talent, tickets, full, best: Math.max(was, out.score.stars) } });
+    const s = out.score.stars, had = c.cups, fresh = Math.max(0, s - was); c.cups = Math.max(0, had + (s ? fresh * CUPS.fresh(a.foe) + (s - fresh) * CUPS.again : CUPS.none)); if (t >= c.bag.from) c.bag.stars = Math.min(BAG.stars, c.bag.stars + s); if (out.captain) c.captain.end = t + CAPTAIN.rest[out.captain] * 1000;
+    for (const p of PLAYER_IDS) { c.players[p] -= out.sent[p]; for (const [n, secs] of [[out.sent[p] - out.beaten[p], REST.fine], [out.beaten[p], REST.beaten]]) if (n && secs) c.resting.push({ player: p, n, end: t + secs * 1000 }); else c.players[p] += n; }
+    return yes({ trip: { ...out, foe: a.foe, cash, talent, tickets, full, best: Math.max(was, out.score.stars), cups: c.cups - had } });
   }
   if (a.do === "clear") {
     const o = c.obstacles.find((k) => k.id === a.id); if (!o) return no("what"); const why = whyNotClear(c, o); if (why) return no(why);
@@ -279,18 +333,18 @@ export function act(club: Club, a: Action, time: number): Result {
 
 /** A brand-new club at time t: the park pitch, one builder, and a lot of rubbish to clear. */
 export function newClub(t: number, seed: number): Club {
-  const from = (LAND - OPEN[0]) / 2, to = from + OPEN[0];
-  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, ...START, players: { sunday: 0, winger: 0, centrehalf: 0 }, resting: [], stars: {}, purse: {}, visits: [], nextVisit: 0, owed: {}, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
+  const w0 = LANDS[0].wide, w1 = LANDS[1].wide, from = (LAND - w0) / 2, to = from + w0;
+  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, land: 0, ...START, players: { sunday: 3, winger: 0, centrehalf: 0 }, resting: [], stars: {}, purse: {}, visits: [], nextVisit: 0, owed: {}, name: CLUB_NAMES[Math.floor(roll(seed, 4242) * CLUB_NAMES.length)], kit: 0, captain: { level: 0, end: 0 }, cups: 0, rose: 0, bag: { stars: 0, from: 0 }, match: { next: 0, played: 0, won: 0 }, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
     // The pitch sits at the back of the land, so nothing you build stands in front of it by accident.
     buildings: [{ id: 1, type: "stadium", x: from + 2, y: from + 2, level: 1 }, { id: 2, type: "hut", x: from + 1, y: to - 4, level: 1 }] };
   // Inside the fence: a handful of small things round the edges. Outside: thicker, and the big jobs.
   let n = 0;
-  const put = (type: ClearId, within: boolean) => { for (let i = 0; i < 80; i++) { const r = rect(type, Math.floor(roll(seed, ++n) * (LAND - FOOT[type][0] + 1)), Math.floor(roll(seed, ++n) * (LAND - FOOT[type][1] + 1))), room = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }; if (within ? inside(r, from, to) && !inside(room, from, to) && empty(c, room) : gap(r, { x: from, y: from, w: OPEN[0], h: OPEN[0] }) >= 0 && empty(c, r)) { c.obstacles.push({ id: c.nextId++, type, x: r.x, y: r.y }); return; } } };
+  const put = (type: ClearId, within: boolean) => { for (let i = 0; i < 80; i++) { const r = rect(type, Math.floor(roll(seed, ++n) * (LAND - FOOT[type][0] + 1)), Math.floor(roll(seed, ++n) * (LAND - FOOT[type][1] + 1))), room = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }; if (within ? inside(r, from, to) && !inside(room, from, to) && empty(c, room) : gap(r, { x: from, y: from, w: w0, h: w0 }) >= 0 && empty(c, r)) { c.obstacles.push({ id: c.nextId++, type, x: r.x, y: r.y }); return; } } };
   for (const type of ["tree", "bush", "tree", "skip", "rocks", "tree", "bush"] as ClearId[]) put(type, true);
-  // Two allotments always lie on the land stadium 2 opens: a night's work each.
-  const ring = { from: (LAND - OPEN[1]) / 2, to: (LAND + OPEN[1]) / 2 }; for (let i = 0, got = 0; i < 400 && got < 2; i++) { const r = rect("allotment", ring.from + Math.floor(roll(seed, ++n) * OPEN[1]), ring.from + Math.floor(roll(seed, ++n) * OPEN[1])); if (inside(r, ring.from, ring.to) && empty(c, r) && (r.x + r.w <= from + 1 || r.y + r.h <= from + 1 || r.x >= to - 1 || r.y >= to - 1)) { c.obstacles.push({ id: c.nextId++, type: "allotment", x: r.x, y: r.y }); got++; } }
-  const wild: [ClearId, number][] = [["allotment", 5], ["scrap", 7], ["skip", 5], ["rocks", 9], ["tree", 46], ["bush", 24]];
+  // Two allotments always lie on the first land you buy: a night's work each.
+  const ring = { from: (LAND - w1) / 2, to: (LAND + w1) / 2 }; for (let i = 0, got = 0; i < 400 && got < 2; i++) { const r = rect("allotment", ring.from + Math.floor(roll(seed, ++n) * w1), ring.from + Math.floor(roll(seed, ++n) * w1)); if (inside(r, ring.from, ring.to) && empty(c, r) && (r.x + r.w <= from + 1 || r.y + r.h <= from + 1 || r.x >= to - 1 || r.y >= to - 1)) { c.obstacles.push({ id: c.nextId++, type: "allotment", x: r.x, y: r.y }); got++; } }
+  const wild: [ClearId, number][] = [["allotment", 8], ["scrap", 12], ["skip", 9], ["rocks", 16], ["tree", 72], ["bush", 40]];
   for (const [type, many] of wild) for (let i = 0; i < many; i++) put(type, false);
   return c;
 }
-export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.purse && Array.isArray(k.visits) && Number.isFinite(k.nextVisit) && !!k.owed && !!k.tally; };
+export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && !!LANDS[k.land] && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.purse && Array.isArray(k.visits) && Number.isFinite(k.nextVisit) && typeof k.name === "string" && !!CLUB_KITS[k.kit] && !!k.captain && Number.isFinite(k.cups) && !!k.bag && !!k.match && !!k.owed && !!k.tally; };
