@@ -24,18 +24,40 @@ def caps():
         if p[0]==q[0] and q[1]-p[2]<.5: p[2]=q[1]
     return out
 CAP=caps()
+# full screen, no blur (Harry, 31 Dec: "can't you just resize it for phone instead of the blurriness?"): each shot is cropped to fill 9:16,
+# two or three people are stacked. Windows are (centre x, centre y, height) on the 1920x1080 film, kept between the top bar and its own captions.
+# layouts: a list of (window cx, cy, height on the film, left, top, width, height on the phone)
+TALL=1920
+def quote(face_x,text_x): return [(face_x,575,750,0,0,1080,1000),(text_x,540,760,0,1000,1080,920)]
+DUO=[(500,620,600,0,0,1080,960),(1470,620,600,0,960,1080,960)]
+TRIO=[(960,570,700,0,0,1080,1000),(440,610,600,0,1000,540,920),(1580,610,600,540,1000,540,920)]
+ONE=lambda x,y=575,h=750:[(x,y,h,0,0,1080,1920)]
+COUNT=[(480,575,750,0,0,1080,1440),(1350,334,288,0,1440,1080,480)]
+SHOTS=[(0,quote(1470,530)),(4,DUO),(19.2,ONE(800)),(21.13,ONE(1300)),(24.83,TRIO),(139,ONE(800)),(145,ONE(990)),(148.3,quote(490,1420)),(156,quote(1460,530)),(161.27,ONE(1460)),(163.4,quote(1460,530)),(193,COUNT),(250,TRIO)]
+CRED='Photos: Sky Sports, ESPN, Getty Images, Imago'
+def cut(fr,cx,cy,h,W_,H_):
+    w=h*W_/H_;w=min(w,1920);x0=int(min(max(0,cx-w/2),1920-w));y0=int(min(max(198,cy-h/2),922-h))
+    o=cv2.resize(fr[y0:y0+int(h),x0:x0+int(w)],(W_,H_),interpolation=cv2.INTER_LANCZOS4);return cv2.addWeighted(o,1.35,cv2.GaussianBlur(o,(0,0),2),-.35,0)
 def frame(fr,i,t):
-    a,b,x,w,pv=S[i]
-    bg=cv2.resize(fr[135:880,(1920-420)//2:(1920+420)//2],(54,96),interpolation=cv2.INTER_AREA);f=(cv2.resize(cv2.GaussianBlur(bg,(0,0),2),(X,Y),interpolation=cv2.INTER_CUBIC)*.42).astype(np.uint8)
-    cr=fr[135:880,x:x+w];h=int(745*X/w);h=min(h,900);fg=cv2.resize(fr[135:880,x:x+w],(X,int(745*X/w)),interpolation=cv2.INTER_CUBIC);y=max(440,860-fg.shape[0]//2);f[y:y+fg.shape[0]]=fg[:Y-y]
-    for n,l in enumerate(HEAD): F.mid(f,c(('h',n),lambda:txt(l,86 if n==0 else 80,(255,255,255,255) if n==0 else (255,214,60,255),900)),540,306+n*104)
+    pv=S[i][4];L=next(l for a,l in reversed(SHOTS) if t>=a)
+    f=np.zeros((TALL,X,3),np.uint8)
+    if t>255: fr=c('end_fr',lambda:grab(253.2))      # the film's own end has big words over it: hold the three of them
+    for cx,cy,h,x0,y0,w,hh in L: f[y0:y0+hh,x0:x0+w]=cut(fr,cx,cy,h,w,hh)
+    for cx,cy,h,x0,y0,w,hh in L:
+        if y0: f[y0-3:y0+3,x0:x0+w]=0
+        if x0: f[y0:y0+hh,x0-3:x0+3]=0
+    q=len(L)==2 and L[1][0] in(530,1420)      # a pundit's words are already on screen
+    if t<3.5 or t>=250:
+        y=800 if q else 990 if len(L)==3 else 300
+        for n,l in enumerate(HEAD): F.mid(f,c(('h',n),lambda:txt(l,86 if n==0 else 80,(255,255,255,255) if n==0 else (255,214,60,255),900)),540,y-50+n*104)
     for j,s,e,tx in CAP:
-        if j==i and s-.02<=t<e+.08:
-            z=78
+        if not q and j==i and s-.02<=t<e+.08:
+            z=82
             while F.TT(z,850).getlength(tx)>880: z-=2
-            F.mid(f,c(('c',tx),lambda:txt(tx,z,(255,255,255,255))),540,min(1370,y+fg.shape[0]+90));break
-    if pv: F.mid(f,c('ai',lambda:txt('His real words, read by an AI voice',34,(220,220,225,255),700)),540,min(1455,y+fg.shape[0]+175))
-    if i==len(S)-1 and t>255.1: F.mid(f,c('end',lambda:txt('Full video on our channel',56,(255,214,60,255))),540,1480 if y+fg.shape[0]<1250 else 1420)
+            F.mid(f,c(('c',tx),lambda:txt(tx,z,(255,255,255,255))),540,1300);break
+    if pv: F.mid(f,c('ai',lambda:txt('His real words, read by an AI voice',34,(235,235,240,255),700)),540,968 if q else 1400)
+    F.mid(f,c('cr',lambda:txt(CRED,24,(200,200,205,255),600)),540,28)
+    if i==len(S)-1 and t>255.1: F.mid(f,c('end',lambda:txt('Full video on our channel',60,(255,214,60,255))),540,1400)
     return f
 def grab(t):
     p=cv2.VideoCapture(R+'long.mp4');p.set(cv2.CAP_PROP_POS_MSEC,t*1000);return p.read()[1]
@@ -56,4 +78,4 @@ if __name__=='__main__':
     fc=';'.join(fl)+';'+''.join(f'[a{i}]' for i in range(len(S)))+f'concat=n={len(S)}:v=0:a=1,loudnorm=I=-14:TP=-1.5[a]'
     subprocess.run(['ffmpeg','-y','-v','error','-i',R+'long.mp4','-i',R+'out/silent.mp4','-filter_complex',fc,'-map','1:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart','-shortest',R+'out/rashford-short.mp4'],check=True)
     # cover: the three faces and the question, nothing about how it ended
-    f=frame(grab(25.6),2,0);cv2.imwrite(R+'out/cover.jpg',f,[1,94]);print('DONE')
+    f=frame(grab(251.5),len(S)-1,251.5-0.001) if False else None;CAP.clear();f=frame(grab(251.5),len(S)-1,251.5);cv2.imwrite(R+'out/cover.jpg',f,[1,94]);print('DONE')
