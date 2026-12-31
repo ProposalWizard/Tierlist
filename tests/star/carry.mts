@@ -32,7 +32,18 @@ assert(lost > 3, "you can lose it");
   c.aiming = true; for (let k = 0; k < 6; k++) stepCarry(c, 1 / 60);
   assert(c.rate < 0.4, `slow in a tenth of a second: ${c.rate}`);
 }
-{ const { c } = fresh(4); c.did.push("chop"); for (let k = 0; k < 50; k++) assert.notEqual(pickMove(c, 80, 3), "chop"); }
+{ const { c } = fresh(4); c.did.push("chop"); for (let k = 0; k < 50; k++) assert.notEqual(pickMove(c, 80), "chop"); }
+{ // every flick is a move you can see, man near or not; each way has at least three, taking turns; a second one follows on
+  for (const technique of [40, 65, 90]) for (const deg of [0, 40, -40, 90, -90, 170]) {
+    const c = newCarry({ you: { x: 34, y: 80 }, ball: { x: 34, y: 79.2 }, v: { x: 0, y: -5 }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique, pace: 65, opp: 65 }, rng: mulberry32(5) });
+    c.stick = { x: 0, y: -1 }; for (let k = 0; k < 40; k++) stepCarry(c, 1 / 60);
+    for (let i = 0; i < 6; i++) { const h = c.head, a = (deg * Math.PI) / 180; c.stick = null; flickCarry(c, { x: h.x * Math.cos(a) - h.y * Math.sin(a), y: h.x * Math.sin(a) + h.y * Math.cos(a) }); for (let k = 0; k < 75; k++) stepCarry(c, 1 / 60); }
+    const seen = c.did.filter((d) => d !== "knock"); assert.equal(c.did.length, 6, `${deg}: every flick does something`); assert(new Set(seen).size >= 3, `${technique} ${deg}: ${c.did}`);
+    for (let i = 1; i < 6; i++) assert.notEqual(c.did[i], c.did[i - 1]); assert(c.did.length - seen.length <= 2);
+  }
+  const c = fresh(5).c; for (let k = 0; k < 40; k++) stepCarry(c, 1 / 60); c.men.length = 0; const n = c.did.length;
+  flickCarry(c, { x: 0.7, y: -0.7 }); for (let k = 0; k < 8; k++) stepCarry(c, 1 / 60); flickCarry(c, { x: -0.7, y: -0.7 }); for (let k = 0; k < 40; k++) stepCarry(c, 1 / 60); assert.equal(c.did.length, n + 2, "one into the next");
+}
 // HE HAS A WEIGHT, and the ball is only his when a boot meets it. On his own on the grass:
 const alone = (technique: number, pace: number) => newCarry({ you: { x: 34, y: 70 }, ball: { x: 34, y: 69 }, v: { x: 0, y: -5 }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique, pace, opp: 65 }, rng: mulberry32(5) });
 const go = (c: ReturnType<typeof alone>, s: { x: number; y: number }, t: number, f?: () => void) => { c.stick = s; for (let k = 0; k < t * 60; k++) { stepCarry(c, 1 / 60); f?.(); } };

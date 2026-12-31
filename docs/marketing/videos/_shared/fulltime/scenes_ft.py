@@ -1,5 +1,5 @@
 """Full-time videos: the parts every game is built from, on top of the Pochettino film's scenes (v86). A game = games/<g>.json (words) + games/<g>.py (SHOTS made of these parts)."""
-import os, functools
+import os, sys, functools
 from PIL import ImageOps
 _S = open(os.path.dirname(os.path.abspath(__file__)) + "/../../v86-poch-turnaround/long/scenes86.py").read(); exec(compile(_S, "scenes86.py", "exec"))
 GAME = os.environ["FT"]; PH = "/dev/shm/ft/"; _PJ = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/photos.json")); CRED = {k: v["credit"] for k, v in _PJ.items()}
@@ -23,8 +23,11 @@ for i in "012": F.KITS["brightonaway" + i] = dict(F.KITS["brighton" + i], shirt=
 def _t(c, w): return w if isinstance(w, (int, float)) else (c.w(w[0]) + w[1] if isinstance(w, tuple) else c.w(w) - .1)
 def labels(im, u, c, L):
     """(text, when, x, y, size, colour): when = seconds, a word, or (word, + seconds)."""
-    for i, (t, w, x, y, s, *col) in enumerate(L): TEXTS.add(t); at(im, u, _t(c, w), t, x, y, s, (col or [CREAM])[0], name="lb%d" % i)
-def nm(f, n): f.__name__ = "s_" + n; return f
+    for i, (t, w, x, y, s, *col) in enumerate(L): TEXTS.add(t); at(im, u, _t(c, w), t, x + (SH[0] if x == 960 else 0), y, s, (col or [CREAM])[0], name="lb%d" % i)
+CUR = [""]; SH = [0]
+def nm(f, n):
+    def g(u, c): CUR[0] = n; SH[0] = 0; r = f(u, c); g.__dict__.update(f.__dict__); return r
+    g.__name__ = "s_" + n; return g
 _n = [0]
 def _id(p): _n[0] += 1; return p + str(_n[0])
 def P(i, *L, fx=.5, fy=.3, z=(1.0, 1.08), sc=None):
@@ -51,12 +54,15 @@ def _strike(t, left, px, pz, yaw):
     J = A.shotup(t, 0, 0, 0); f = np.array([ST[0], .11, ST[2]])
     if left: J = {(k[:-1] + ("R" if k[-1] == "L" else "L") if k[-1] in "LR" else k): v * np.array([1, 1, -1]) for k, v in J.items()}; f = f * np.array([1, 1, -1])
     o = A.put({"p": f}, 0, 0, yaw)["p"]; return A.put(J, px - o[0], pz - o[2], yaw)
+def _go(t, px=-12.):
+    """After the strike they run on, slowing down (31 Dec: frozen men looked like lag)."""
+    q = max(0., t - A.TC - .75); return min(t, A.TC + .75) + (.62 if px < -8 else .22) * min(q, 3.2) * (1 - .1 * min(q, 3.2))
 def G(place, man, gk, bug, side, when, how, *L, minute=None, wall=None, foe=None, mate=True, view=None):
     """A goal in 3D. how = "R BOX BR": foot, zone, corner, from the match report. bug = (A, sa, B, sb) before it; side 0/1 = who scores."""
     foot, zone, corner = how.split(); px, zz = ZONE[zone]; gy, gz = CORNER[corner]; pen, fk = zone == "PEN", zone == "FK"; GOALS.append(dict(how=how, bug=bug, side=side, minute=minute, start=(px, zz), end=(gy, gz)))
     view = view or ("behind" if zone in ("FK", "OUT") else "side"); yaw = 0 if pen or fk else -math.degrees(math.atan2(gz - zz, -px)) * .8; foe = foe or None; club = man[:-1]
     def f(u, c):
-        T = .5 if pen else .35 + math.hypot(px, zz) / 42; tk = max(.4, min(_t(c, when), c.D - T - 1.0)); t = max(.2 if pen or fk else .45, A.TC + (u - tk)); J = _strike(min(t, A.TC + .75), foot == "L", px, zz, yaw)
+        T = .5 if pen else .35 + math.hypot(px, zz) / 42; tk = max(.4, min(_t(c, when), c.D - T - 1.0)); t = max(.2 if pen or fk else .45, A.TC + (u - tk)); J = _strike(_go(t, px), foot == "L", px, zz, yaw)
         f.tk = (tk, T); p0 = (px, .11, zz); p1 = (.12, gy, gz)
         if t >= A.TC: (b, sp), tr = ball_kick(t, A.TC, p0, p1, T, (1.3 if fk else .1 if gy < 1 else .35), 1.5 if fk else 0 if pen else .4)
         elif pen or fk: (b, sp), tr = (np.array(p0), None), None
@@ -66,19 +72,44 @@ def G(place, man, gk, bug, side, when, how, *L, minute=None, wall=None, foe=None
         men = [(J, man, "s")]
         if pen: men += [(idle(x, z, 0 if i % 2 else 10, u, i), (club if i % 2 else foe) + str(i % 3), "o%d" % i) for i, (x, z) in enumerate([(-17.6, -11.), (-17.4, -9.2), (-20.9, -4.0), (-21.2, 1.6), (-17.8, 8.8), (-17.5, 10.8)])]
         elif foe:
-            k = min(t, A.TC + .75); men.append((A.run(max(.1, k + .3), px - 11.6, zz - 2.3 * s, 0, v=5.6), foe + "1", "ch"))                                        # the man chasing him
+            k = _go(t, px); men.append((A.run(max(.1, k + .3), px - 11.6, zz - 2.3 * s, 0, v=5.6), foe + "1", "ch"))                                        # the man chasing him
             if not near: men += [(idle(px * .55, line(px * .55) - 2.0 * s, 180, u, 2), foe + "0", "d0"), (idle(px * .32, line(px * .32) + 2.3 * s if abs(line(px * .32)) < 5 else 0., 180, u, 3), foe + "2", "d1")]
             else: men.append((idle(px * .8, zz - 4.2 * s, 150, u, 2), foe + "0", "d0"))
-        if mate and not pen and not fk: men.append((A.run(max(.1, min(t, A.TC + .75)), px - 7.0, zz - 7.0 * s, 0, v=5.2), club + "2", "mt"))
+        if mate and not pen and not fk: men.append((A.run(max(.1, _go(t, px)), px - 7.0, zz - 7.0 * s, 0, v=5.2), club + "2", "mt"))
         if wall:
             y = math.atan2(gz * .4 - zz, -px); wx, wz = px + 9.15 * math.cos(y), zz + 9.15 * math.sin(y); men += [(idle(wx, wz + .62 * (i - 1.5), 180, u, i), wall + str(i % 3), "w%d" % i) for i in range(4)]
-        C = cm(u, tk + T, *E, cy=570); im = pic(place, C, men, balls=[(b, sp)], trail=tr, t=u, cheer=sstep(tk + T, tk + T + .5, u), far=[(A.keeper(t, A.TC + (.12 if pen else .16), (gz * .62 if not pen else -gz * .8) if abs(gz) > 1 else 1.2), gk)])
+        C = cm(u, tk + T, *E, cy=570); im = pic(place, C, men, balls=[(b, sp)], trail=tr, t=u, **(dict(ap=0.0) if pen else {}), cheer=sstep(tk + T, tk + T + .5, u), far=[(A.keeper(t, A.TC + (.12 if pen else .16), (gz * .62 if not pen else -gz * .8) if abs(gz) > 1 else 1.2), gk)])
         q = list(bug)
         if goal: q[1 + 2 * side] += 1
         score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6)
         if minute: at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn")
         labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("goal"))
+def _feed(place, n1, n2, t1n, t2n, gk, foe, bug, side, P1, E, end, w1, dt, how, eyes, minute, *L, head=False, T=.42):
+    """One man makes it, the other finishes it: n1 plays it from P1 at w1, n2 meets it at E dt later (left foot, right foot or his head), it goes in at end."""
+    P1, E, end = (np.array(x, float) for x in (P1, E, end))
+    def f(u, c):
+        t1 = max(.45, _t(c, w1)); t2 = t1 + dt; y1 = -math.degrees(math.atan2(E[2] - P1[2], E[0] - P1[0])); y2 = -math.degrees(math.atan2(end[2] - E[2], end[0] - E[0])) * .8; a, b_ = A.TC + (u - t1), A.TC + (u - t2)
+        J1 = _strike(_go(max(.2, a), P1[0]), False, P1[0], P1[2], y1)
+        if head:
+            q = min(1, max(0, (u - t1) / dt)); hop = .42 * math.sin(math.pi * min(1, max(0, (u - t2 + .28) / .56))); x = E[0] - .32 - 3.2 * (1 - q); J2 = A.pose_at(A.run_p(u, 1.5, .8), x, E[2] - .05, 0) if u < t2 - .28 else A.pose_at(A.ps(A.STAND, pitch=10 + 22 * min(1, max(0, (u - t2 + .1) / .2)), nod=10, aLf=40, aLab=50, aRf=40, aRab=50, Lk=30, Rk=45), E[0] - .32, E[2] - .05, 0); J2 = {k: v + np.array([0, hop, 0]) for k, v in J2.items()}
+        else: J2 = _strike(_go(max(.2, b_), E[0]), how == "L", E[0], E[2], y2)
+        if u < t1: d = 5. * (t1 - u) * .55; yr = math.radians(y1); b, tr = P1 - d * np.array([math.cos(yr), 0, -math.sin(yr)]), None
+        elif u < t2: b, tr = fly(P1, E, (u - t1) / dt, 1.6 if head else .05), None
+        else: (b, _), tr = ball_kick(b_, A.TC, E, end, T, .05, 0)
+        goal = u > t2 + T; C = cm(u, t2 + T + .3, *eyes, cy=570); im = pic(place, C, [(J1, n1, "p"), (J2, n2, "s"), (idle(E[0] - .6, E[2] + 1.9, 180, u), foe + "0", "d0"), (idle((P1[0] + E[0]) / 2 + 1.6, (P1[2] + E[2]) / 2 + 1.2, 190, u, 2), foe + "1", "d1"), (A.run(max(.1, min(u, t2 + .5)), P1[0] - 9, P1[2] + 3.2, 0, v=5.0), foe + "2", "d2")], balls=[(b, (0, 0, -20 * u))], trail=tr, t=u, cheer=sstep(t2 + T, t2 + T + .5, u), far=[(A.keeper(u, t2 + .08, -.9 if end[2] < 0 else .9), gk)])
+        if u < t2: tag(im, C, "p", t1n)
+        if u > t1 - .1: tag(im, C, "s", t2n)
+        q = list(bug); q[1 + 2 * side] += int(goal); score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6); at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn"); labels(im, u, c, L); illus16(im); return im
+    return f
+def feed(place, *a, **k):
+    """One man makes it, another finishes it (see _feed): for goals with an assist, and headers."""
+    P1, E, end = a[8:11]; GOALS_FED.append(dict(minute=a[14], start=E, end=end)); return nm(_feed(place, *a, **k), _id("feed"))
+GOALS_FED = []
+def HD(place, club, foe, bug, side, w, crosser, scorer, corner, minute, *L, wing=-1, gk="kgreen", dt=.8):
+    """A header from a cross (wing -1 = his left, +1 = his right). w = the moment he heads it."""
+    gy, gz = CORNER[corner]; w1 = (w[0], w[1] - dt) if isinstance(w, tuple) else (w, -dt - .1) if isinstance(w, str) else w - dt; m = wing
+    return feed(place, club + "2", club + "1", crosser, scorer, gk, foe, bug, side, (-8.5, .11, 17.5 * m), (-8.0, 2.05, -.4 * m), (.5, max(.5, gy), gz), w1, dt, "H", (((-22, 3.0, 27 * m), (-6.5, 1.0, 17.5 * m), 1050), ((-19, 2.7, 11 * m), (-5, 1.3, -.2 * m), 1250)), minute, *L, head=True, T=.35)
 def brk(place, a, d, *L, x=-52., v=6.6, n=2, mates=1):
     """A break at speed: a man with the ball, a team-mate outside him, defenders chasing."""
     def f(u, c):
@@ -111,11 +142,25 @@ def switch(place, a, d, *L, off="takes", to="front"):
         if k > .02: ln(im, C, [tuple(p0), tuple((p0 + p) / 2), tuple(p)], YEL, 8)
         labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("switch"))
-def _bg(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30), (-44, 5, -14), 1050), ((-53, 7.5, 26), (-44, 5, -14), 1090))
+# The look (Harry, 31 Dec: "the cuts seem a bit flatter ... not as many cutouts relevant, same backgrounds consistently"): games/looks.json gives each game its backgrounds, one after another, and the man each number is about.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../v87-rashford-756/long"); import look2 as L2
+L2.CUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/fulltime-cuts") + "/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
+def _stad(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30), (-44, 5, -14), 1050), ((-53, 7.5, 26), (-44, 5, -14), 1090))
+def _bg(u, c, place=None, key=None, side=False):
+    k = LOOK["bg"][ORDER.index(CUR[0]) % len(LOOK["bg"])] if CUR[0] in ORDER else LOOK["bg"][0]
+    if k.startswith("duo|"): _, i, *q = k.split("|"); _ph(f"p{i}.jpg"); k = "|".join(["duo", f"{PH}p{i}.jpg", *q])
+    im = L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
+    if m:
+        i, h = (m, 800) if isinstance(m, int) else m
+        if side: SH[0] = -300; L2.man(im, f"p{i}", u, 1500, h, -1)
+        else: L2.man(im, f"p{i}", u, W / 2, h - 60, -1, drift=0)
+        cr = CRED.get(str(i), ""); cr and L2.cred(im, cr)
+    return im
+ORDER = []
 def bars(head, rows, *L, place=None, split=50, who="THE BALL"):
     """How much of the ball: one bar a game, (name, per cent, result, when)."""
     def f(u, c):
-        im = _bg(u, c, place); TEXTS.add(head); at(im, u, .05, head, W / 2, 215, 60, CREAM, name="hd"); d = ImageDraw.Draw(im); n = len(rows); gap = min(118, 500 // n)
+        im = _bg(u, c, place, head); TEXTS.add(head); at(im, u, .05, head, W / 2, 215, 60, CREAM, name="hd"); d = ImageDraw.Draw(im); n = len(rows); gap = min(118, 500 // n)
         for i, (a, pc, res, w) in enumerate(rows):
             t = _t(c, w)
             if u < t: continue
@@ -136,9 +181,9 @@ def bars_g(head, rows, *L, top=12, place=None):
 def tiles(groups, *L, place=None):
     """Every game as a tile. groups = (heading, "WWDL...", when, y)."""
     def f(u, c):
-        im = _bg(u, c, place); d = ImageDraw.Draw(im)
+        im = _bg(u, c, place, groups[0][0] if len(groups) == 1 else None, True); d = ImageDraw.Draw(im)
         for g, (hd, s, w, y) in enumerate(groups):
-            t = _t(c, w); TEXTS.add(hd); at(im, u, t, hd, W / 2, y, 50, CREAM, name="g%d" % g); n = len(s); sz = min(110, 1450 // n - 12); x = W / 2 - n * (sz + 12) / 2 + 6
+            t = _t(c, w); TEXTS.add(hd); at(im, u, t, hd, W / 2 + SH[0], y, 50, CREAM, name="g%d" % g); n = len(s); sz = min(110, (1080 if SH[0] else 1450) // n - 12); x = W / 2 + SH[0] - n * (sz + 12) / 2 + 6
             for i, r in enumerate(s):
                 q = u - t - .15 - .06 * i
                 if q < 0: continue
@@ -149,17 +194,17 @@ def tiles(groups, *L, place=None):
 def versus(a, an, b, bn, *L, wa=0.1, wb=1.0, place=None, title=None, big_=300):
     """Two numbers against each other."""
     def f(u, c):
-        im = _bg(u, c, place)
+        im = _bg(u, c, place, title); wide = LOOK["men"].get(title)
         if title: TEXTS.add(title); at(im, u, .05, title, W / 2, 225, 56, CREAM, name="ti")
-        for x, t, n, w, col in ((560, a, an, wa, YEL), (1360, b, bn, wb, WHITE)):
+        for x, t, n, w, col in ((420 if wide else 560, a, an, wa, YEL), (1500 if wide else 1360, b, bn, wb, WHITE)):
             q = min(_t(c, w), c.D - 1.5)
             if u > q: v = int(round(n * eout(min(1, (u - q) / .7)))); _count(im, u, v); big(im, str(v), x, 470, big_, col, "v%d" % x); TEXTS.add(t); at(im, u, q + .1, t, x, 690, 54, CREAM, name="w%d" % x)
         labels(im, u, c, L); return im
     return nm(f, _id("versus"))
 def number(n, *L, w=.1, y=430, size=330, i=None, place=None, x=W / 2, fx=.5, fy=.3):
     def f(u, c):
-        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1, 1.06, CRED.get(str(i), "")) if i is not None else _bg(u, c, place); q = min(_t(c, w), c.D - 1.5)
-        if u > q: v = int(round(n * eout(min(1, (u - q) / .8)))); _count(im, u, v); big(im, str(v), x, y, size, YEL, "nn")
+        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1, 1.06, CRED.get(str(i), "")) if i is not None else _bg(u, c, place, next((l[0] for l in L if l[0] in LOOK["men"]), None), True); q = min(_t(c, w), c.D - 1.5)
+        if u > q: v = int(round(n * eout(min(1, (u - q) / .8)))); _count(im, u, v); big(im, str(v), x + SH[0], y, size, YEL, "nn")
         labels(im, u, c, L); return im
     return nm(f, _id("number"))
 def clock(head, us, them, *L, half2=1.2, place=None, y=640, late=None, early=None):
@@ -181,7 +226,7 @@ def table(head, rows, *L, place=None, hot=(), y0=300, gap=98):
         reg("label:table", (470, y0, 1450, y0 + gap * len(rows))); labels(im, u, c, L); return im
     return nm(f, _id("table"))
 def ground_(place, *L):
-    def f(u, c): im = _bg(u, c, place); labels(im, u, c, L); return im
+    def f(u, c): im = _stad(u, c, place); labels(im, u, c, L); return im
     return nm(f, _id("ground"))
 def post_(place, man, gk, bug, when, *L, x=-14., z=3.):
     """A shot against the post: it comes back out."""
@@ -192,7 +237,7 @@ def post_(place, man, gk, bug, when, *L, x=-14., z=3.):
         C = cm(u, c.D, ((x + 3.5, 1.6, z + 8.0), (x + 1.5, 1.0, z * .7), 1050), ((x + 5.5, 1.6, z + 8.6), (x * .5, .9, z * .6), 1040), cy=570); im = pic(place, C, [(J, man, "s")], balls=[(b, sp)], trail=tr, t=u, far=[(A.keeper(t, A.TC + .08, 1.5), gk)]); score(im, u + 1, *bug, x=SAFE[0] + 20, y=190, big=1.6); labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("post"))
 def wait_(u, c):
-    im = _bg(u, c); at(im, u, .05, "THE GAME GOES IN HERE", W / 2, 430, 110, YEL, name="gh"); at(im, u, .3, "ADDED AT FULL TIME", W / 2, 580, 60, CREAM, name="gh2"); return im
+    im = _stad(u, c); at(im, u, .05, "THE GAME GOES IN HERE", W / 2, 430, 110, YEL, name="gh"); at(im, u, .3, "ADDED AT FULL TIME", W / 2, 580, 60, CREAM, name="gh2"); return im
 def end(i, q, *L, fx=.5, fy=.3):
     TEXTS.add(q)
     def f(u, c):
@@ -201,6 +246,7 @@ def end(i, q, *L, fx=.5, fy=.3):
 STATE = json.load(open(f"/dev/shm/ft/{GAME}/run/state.json")); OPEN = {}; TODAY = []
 _G = os.path.dirname(os.path.abspath(__file__)) + f"/games/{GAME}"; exec(open(os.path.dirname(_G) + "/facts.py").read()); exec(open(_G + ".py").read())
 if os.path.exists(_G + "_today.py") and not STATE["preview"]: exec(open(_G + "_today.py").read())
+ORDER += [n for n in (x[1].__name__[2:] for x in SHOTS + TODAY) if n.rstrip("0123456789") in ("number", "versus", "tiles", "bars", "gbar", "table", "clock")]
 def build_list():
     """SHOTS: (line, scene, word to start on or None, seconds off it). OPEN[result] = the first scene; TODAY = the match, made at full time."""
     out = []; B = S5.B

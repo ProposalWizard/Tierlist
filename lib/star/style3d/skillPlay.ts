@@ -31,6 +31,8 @@ export interface SkillBody {
   x: number; y: number; vx: number; vy: number; yaw: number;
   pinUntil?: number;
   turn?: unknown;
+  /** Just out of a sharp turn: he comes the rest of the way round no faster than a man can, for this long (s). */
+  roundT?: number;
   /** He steps aside this much this frame (m): keepApart.ts. */
   aside?: { x: number; y: number };
 }
@@ -43,6 +45,8 @@ export const SKILL_PLAY = {
   /** The ball eases from one path to the other over this long at least: into the move, and back out (s); and never
    *  gains on the path it is joining by more than this (m/s), so a long way back is a knock ahead and not a shot. */
   ballIn: 0.1, ballOut: 0.26, ballGain: 9,
+  /** A plain turn: how fast the clip runs, how long the run loop takes to come up out of it, and how long he is still coming round (s). */
+  turnRate: 0.85, turnOut: 0.26, turnSlow: 0.4,
   /** A step-over and no more: how fast, and how long the foot that went round is down before he runs on (s). */
   feintRate: 1.2, feintStay: 0.07,
   /** How quickly the move squares up to the goal if he was running across (per second). */
@@ -107,7 +111,7 @@ interface Playing {
   /** Sold and running after you: the loop he is in. */
   state: string;
   /** A plain turn: it is made from the way he was running, not from straight up the pitch. */
-  turn?: boolean;
+  turn?: boolean; own?: boolean;
 }
 
 export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAsync(url: string): Promise<unknown> }, info: (loop: string) => LoopInfo, given?: SkillSet) {
@@ -193,11 +197,11 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     // you run up the pitch (to a lower y), so a lower x is on your left; he comes down it, and goes to his own left as made
     const clip = !set ? null : sold ? (skill.dir > 0 ? skill.id : skill.id + MIRROR) : clipToSide(set, skill.id, skill.dir < 0 ? 1 : -1);
     if (!set || (!move && !sold) || !clip || !set.info[clip] || !b.p.actions[clip]) return false;
-    const t = from ?? (move ? move.from : SOLD_PLAY.from), info = set.info[clip], rate = skill.feint ? SKILL_PLAY.feintRate : move ? move.rate : SOLD_PLAY.rate, h = hipsAt(b, clip, t);
+    const t = from ?? (move ? move.from : SOLD_PLAY.from), info = set.info[clip], rate = skill.feint ? SKILL_PLAY.feintRate : move ? move.rate * (skill.turn ? SKILL_PLAY.turnRate : 1) : SOLD_PLAY.rate, h = hipsAt(b, clip, t);
     if (!b.play.play(clip, { fade: SKILL_PLAY.fadeIn, from: t, once: true })) return false;
     plays.set(b, {
       ...(was ?? { age: 0, out: -1, turned: 0, state: "", x: b.x, y: b.y, vx: b.vx, vy: b.vy, yaw: b.yaw }),
-      n: skill.n, id: skill.id, turn: skill.turn, sold, clip, info, t, rate, ...leadIn(info, t, rate), leave: leaveAt(info, skill.feint), hx: h.x, hz: h.z,
+      n: skill.n, id: skill.id, turn: skill.turn, own: skill.own || skill.turn, sold, clip, info, t, rate, ...leadIn(info, t, rate), leave: leaveAt(info, skill.feint), hx: h.x, hz: h.z,
     });
     b.state = `skill:${clip}`;
     b.turn = undefined;
@@ -205,11 +209,11 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   };
 
   /** The run loop, picked up on the boot he has just put down. */
-  const handBack = (b: SkillBody, foot: "L" | "R", fast: boolean) => {
+  const handBack = (b: SkillBody, foot: "L" | "R", fast: boolean, turn?: boolean) => {
     const loop = (fast ? ["sprint", "run", "jog"] : ["run", "jog"]).find((n) => b.play.has(n));
     if (!loop) { b.state = ""; return; }
     const c = b.p.actions[loop].getClip().duration;
-    b.play.play(loop, { fade: SKILL_PLAY.fadeOut, from: ((info(loop)?.plants?.[foot]?.[0]?.[0] ?? 0) + 0.02) % c });
+    b.play.play(loop, { fade: turn ? SKILL_PLAY.turnOut : SKILL_PLAY.fadeOut, from: ((info(loop)?.plants?.[foot]?.[0]?.[0] ?? 0) + 0.02) % c });
     b.state = loop;
   };
 
@@ -316,16 +320,16 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       b.pinUntil = now + S.fadeOut + 0.1;                     // his hips stay over his spot: this moves the spot
       if (P.out >= 0) {
         // out of it: the run loop is up, and as the move fades his root takes over the turn it had given him
-        const w0 = Math.max(0, 1 - P.out / S.fadeOut), w1 = Math.max(0, 1 - (P.out += dt) / S.fadeOut);
+        const F = P.turn ? S.turnOut : S.fadeOut, w0 = Math.max(0, 1 - P.out / F), w1 = Math.max(0, 1 - (P.out += dt) / F);
         b.yaw += P.turned * (w0 - w1);
-        if (P.out > S.fadeOut) { done.set(b, P.n); plays.delete(b); }
+        if (P.out > F) { done.set(b, P.n); plays.delete(b); }
         return false;
       }
       // you are pulling the ball back: the rest of his touches a little quicker than time is, then straight into the kick
       const last = P.info.touches.length ? P.info.touches[P.info.touches.length - 1][0] : P.info.go;
       if (pulling && P.t > last + 0.03) { P.out = 0; P.turned = hipsAt(b, P.clip, P.t).yaw; b.state = ""; return false; }
-      const turned = carry(b, P, fig, pulling ? (dt * CARRY_KICK.finish) / Math.max(0.1, run.rate) : dt, P.turn ? P.yaw : Math.PI, true);
-      if (P.t >= Math.min(P.leave.t + 0.02, P.info.duration - 0.02) - 1e-6) { P.out = 0; P.turned = turned; handBack(b, P.leave.foot, Math.hypot(b.vx, b.vy) > 5); }
+      const turned = carry(b, P, fig, pulling ? (dt * CARRY_KICK.finish) / Math.max(0.1, run.rate) : dt, P.own ? P.yaw : Math.PI, true);
+      if (P.t >= Math.min(P.leave.t + 0.02, P.info.duration - 0.02) - 1e-6) { P.out = 0; P.turned = turned; if (P.turn) b.roundT = S.turnSlow; handBack(b, P.leave.foot, Math.hypot(b.vx, b.vy) > 5, P.turn); }
       return true;
     },
     /** Before the ball is drawn: `at` (three's metres) moves to where his boots have sent it. `size`: how much bigger than life it is. */

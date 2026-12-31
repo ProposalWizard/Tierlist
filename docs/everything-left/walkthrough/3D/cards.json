@@ -42,6 +42,7 @@
     "Better stats get you past more men"
    ],
    "todo": [
+    "You mostly get one skill move: more are being built now",
     "A defender throws his arms straight out when you turn him: being fixed",
     "Only a computer player has tested how hard it is, so your feel matters most",
     "It is not in normal matches yet"
@@ -278,25 +279,28 @@
   {
    "id": "10",
    "g": "kick",
-   "title": "No circles on headers and volleys",
+   "title": "Hitting headers and volleys",
    "state": "look",
-   "said": "I dont like the yellow and green circle for the headers and volleys, just let the user shoot",
+   "said": "that volley/header is kind of impossible to hit, feel like we need to tweak until you can actually perfectly hit the ball",
    "ok": [
-    "The circles are gone in 3D and 2D"
+    "Time slows as the ball reaches you, so you can pick your spot",
+    "About three times longer to hit it perfectly",
+    "Better in the air means even longer",
+    "No circles at all"
    ],
    "todo": [
-    "Without a circle, the moment to tap may be harder to read"
+    "Tested by a computer player, not a real thumb"
    ],
-   "q": "Is it clear when to hit it without a circle?",
+   "q": "Can you hit it perfectly now?",
    "options": [
     "Yes",
-    "I need a small hint",
-    "Not tried yet"
+    "Still too hard",
+    "Too easy now"
    ],
    "pic": null,
    "note": null,
-   "clip": null,
-   "clipNote": null,
+   "clip": "clips/volley-slow-hit.mp4",
+   "clipNote": "A perfect volley at real speed",
    "go": "/star-play-dev?match=volley",
    "where": "One volley after another"
   },
@@ -355,16 +359,16 @@
   {
    "id": "13",
    "g": "kick",
-   "title": "Headers score a little more often",
+   "title": "More volleys go in now",
    "state": "you",
    "said": null,
    "ok": [
-    "Without the circle, headers go in slightly more"
+    "An average player scores about 33 volleys in 100, up from 19. Headers go from 16 to 19"
    ],
    "todo": [
-    "Left as it is until you say"
+    "These come from a computer player, so yours will differ"
    ],
-   "q": "Make headers harder?",
+   "q": "Is that too many goals?",
    "options": [
     "Leave it",
     "Make them a bit harder",
@@ -374,8 +378,8 @@
    "note": null,
    "clip": null,
    "clipNote": null,
-   "go": "/star-play-dev?match=header",
-   "where": "One header after another"
+   "go": "/star-play-dev?match=volley",
+   "where": "One volley after another"
   },
   {
    "id": "14",
