@@ -27,6 +27,128 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.167",
+      "title": "Harry's patch notes: three new games, and the 3D rebuild",
+      "author": "Harry",
+      "publishedAt": "2026-12-31T04:42:00.000Z",
+      "updatedAt": "2026-12-31T04:42:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
+      "summary": "Everything since 25 December. Some of it is live. Most of it, the 3D match, stories and new people, is built but not live yet.",
+      "stats": [
+        {
+          "value": "155",
+          "label": "changes now live"
+        },
+        {
+          "value": "976",
+          "label": "changes built, not live yet"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Three new games",
+              "detail": "Home, the team-only row: Stadium Royale, Read the Game, Mind the Window."
+            },
+            {
+              "title": "Pro Career",
+              "detail": "/pro-career: one man, 17 to retirement, play a mate live."
+            },
+            {
+              "title": "Mo and Barry",
+              "detail": "/mb: eight worlds, up to four players."
+            },
+            {
+              "title": "The content hub",
+              "detail": "hub.knowitball.workers.dev: get it as an app."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Built, not live yet",
+          "items": [
+            {
+              "title": "3D match, from your own eyes",
+              "detail": "Headers and volleys: just tap the ball, no circle. The kick rebuilt. Beaten men drop off."
+            },
+            {
+              "title": "Story mode and story matches",
+              "detail": "A separate story with its own matches, a level map, and talks filmed face to face in 3D."
+            },
+            {
+              "title": "Talks in your career",
+              "detail": "Speech bubbles, faces, a canteen you stand in. Switched off until you say yes."
+            },
+            {
+              "title": "New faces and hair",
+              "detail": "48 new people. Hair moves. Clothes refitted."
+            },
+            {
+              "title": "The garden and levels 2 to 5",
+              "detail": "Stables, show ring, racecourse, balloon field."
+            },
+            {
+              "title": "Home",
+              "detail": "Your player is the same build as the match men and wears your watch, chain, glasses and cap."
+            },
+            {
+              "title": "Sign-in, settings and menus",
+              "detail": "New title screen, guest play ready (still off), backups, a new Settings page."
+            },
+            {
+              "title": "A very long fix list",
+              "detail": "Casino fairer, pay in pounds, every nation a real flag, simming pays by skill, refresh keeps your talks."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "The dribble: his feet still slide when he changes direction.",
+              "detail": ""
+            },
+            {
+              "title": "The chain still floats at the shoulders.",
+              "detail": ""
+            },
+            {
+              "title": "The casino, homes, compound, plane and airport do not have the new look yet.",
+              "detail": ""
+            },
+            {
+              "title": "The whole town and its side missions are stopped for now.",
+              "detail": ""
+            },
+            {
+              "title": "Not checked: most of this has not been watched through a full season on a real phone.",
+              "detail": ""
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Decide which of the ready work goes live.",
+              "detail": ""
+            },
+            {
+              "title": "Decide which admin and test pages to keep (a new decisions page).",
+              "detail": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.158",
       "title": "Harry's patch notes: One website for every video",
       "author": "Harry",
