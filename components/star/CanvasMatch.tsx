@@ -62,7 +62,7 @@ import { mulberry32 } from "@/lib/star/season";
 import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
-import { thumbDown, thumbMove, thumbUp, THUMB, type Thumb } from "@/lib/star/carryThumb";
+import { swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb } from "@/lib/star/carryThumb";
 import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
@@ -168,7 +168,7 @@ import { ballOf, BALL_COLUMN, leadWithBall } from "@/lib/star/style3d/ballTypes"
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
-import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { airControlMode, eyesRate, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
 import { clearOf } from "@/lib/star/clearOf";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
@@ -6864,6 +6864,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   };
   /** Before the cross is struck when no build-up played: a moment to see who has it. */
   const AIR_LAB_PRE_S = 0.5;
+  /** Time slows as a cross reaches you, until you hit it (airControl.ts eyesRate). Only the clock: the ball's path is the same. */
+  const airRateNow = (): number => {
+    const sc = scenarioRef.current;
+    if (phaseRef.current !== "aim" || ballRef.current || !isAirKind(sc.kind) || airModeNow(sc) !== "eyes" || (airInRef.current?.sc === sc && airInRef.current.out)) return 1;
+    const lab = airLabNow(sc);
+    return lab ? eyesRate(lab.t, lab.D, airAerialNow() ?? 60) : 1;
+  };
   /** What the overlay (AirControlLab) needs this frame: the ball and its meeting spot on the glass, the goal, the clock. */
   const airLabFrame = (): AirLabFrame | null => {
     const sc = scenarioRef.current;
@@ -6881,7 +6888,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const at = (p: { x: number; y: number }, z = 0) => see3d?.(p.x, p.y, z) ?? flat(p, z);
     const s0 = at(spot), s1 = at({ x: spot.x + 1, y: spot.y });
     return {
-      t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current, ground: !!ballOf(sc) && meetZ === 0,
+      rate: airRateNow(), t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current, ground: !!ballOf(sc) && meetZ === 0,
       ball: at(lab.at, lab.at.z), ballGround: at(lab.at),
       meet: at(spot, meetZ), meetPitch: { x: spot.x, y: spot.y },
       postL: at({ x: CX - GOAL_W / 2, y: 0 }), postR: at({ x: CX + GOAL_W / 2, y: 0 }),
@@ -7164,6 +7171,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current ?? b, d = pitchFromPointer(b.x + (a.x - o.x), b.y + (a.y - o.y));
     if (kind === "move") { dragRef.current = d; return true; }
     k.aim = null; c.aiming = false; draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null;
+    const sx = a.x - a.path[0].x, sy = a.y - a.path[0].y;
+    if (e.type !== "pointercancel" && swipeOnBall(now - k.press, sx, sy, Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480))) { flickCarry(c, glassToPitch(sx, sy)); return true; } // a swipe that began on the ball is a move, not a kick
     const power = powerFromDrag(d, sc.ball);
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
@@ -7757,8 +7766,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // it says), so its clock runs on real time up to LEAD_REPLAY_MAX_DT a frame.
       // Under 20 fps (a phone in Match view 3D) the old 0.05 clamp played a 6.5 s
       // build-up in about 13 s at 10 fps. The match's own steps keep the clamp.
-      const replayDt = Math.min(Math.max(0, dt), LEAD_REPLAY_MAX_DT);
+      const airRate = airRateNow();
+      const replayDt = Math.min(Math.max(0, dt), LEAD_REPLAY_MAX_DT) * airRate;
       dt = Math.min(dt, 0.05); // clamp big frame gaps
+      dt *= airRate;
       // Big moments: the last half-second of your shot that is going in, slowed.
       // The new ball steps in fixed 1/180 s steps, so the flight is step for step the same.
       if (bigSlowNow()) dt *= BIG_SLOW_RATE;

@@ -16,6 +16,13 @@ export const THUMB = {
   /** How much of the last path is kept (ms). */
   keep: 300,
 };
+/** A finger that landed on the ball: a pull and let go is a kick, but one this quick is nobody aiming, it is a swipe at him: a move. Straight back towards you is how you shoot, so there only the very quickest (ms). */
+export const BALL_SWIPE = { ms: 260, backMs: 170, back: 35 };
+export function swipeOnBall(ms: number, dx: number, dy: number, w: number): boolean {
+  if (Math.hypot(dx, dy) < THUMB.tap * w) return false;
+  const back = Math.abs((Math.atan2(dx, dy) * 180) / Math.PI) < BALL_SWIPE.back;
+  return ms <= (back ? BALL_SWIPE.backMs : BALL_SWIPE.ms);
+}
 /** While it is down. `hist`: where it has been, newest last; `c`: the middle of the stick. */
 export function flickOf(hist: ThumbAt[], c: { x: number; y: number }, w: number): { x: number; y: number } | null {
   const e = hist[hist.length - 1], T = THUMB;

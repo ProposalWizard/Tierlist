@@ -30,7 +30,7 @@ export const CARRY = {
   /** A TURN ON A PLANTED FOOT: his way asked this far round (degrees; the second: right round) at more than this pace (m/s), held this long (s). The outside boot goes down, the ball is cut, he pushes off. Not again for `turnAgain` s. */
   turnAt: [66, 122] as const, turnV: 3.4, turnHeld: 0.05, turnAgain: 0.5,
   /** A flick he cannot do yet waits this long (s). Open grass: nobody this near (m). */
-  waits: 0.7, open: 8,
+  waits: 0.7, open: 8, same: 0.22,
   /** No thumb on the glass: he eases down to this share of his run, the ball close. */
   coast: 0.55,
   burstS: 0.95, burstCost: 0.12, refill: 0.06,
@@ -184,6 +184,8 @@ export function pickMove(c: Pick<Carry, "did" | "tech" | "rng">, turn: number): 
 /** A flick, in pitch directions. True: he does it, now or as soon as his feet are free (a second one in the middle of a move follows on from it). */
 export function flickCarry(c: Carry, d: Vec2): boolean {
   if (c.end || c.aiming || len(d) < 0.01) return false;
+  // the swipe itself had begun to turn him (a sharp steer): the same wish, so the move takes its place
+  if (c.move?.turn && c.move.t < CARRY.same && Math.abs(angle(c.move.to, d)) < 60) { const h = c.move.from; c.did.pop(); c.move = null; c.head = { ...h }; startMove(c, d, Math.abs(angle(h, d))); return true; }
   if (c.move || c.coolT > 0 || !c.touches || Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) > CARRY.reach) { c.next = { d: unit(d), t: CARRY.waits, turn: Math.abs(angle(c.was[0].h, d)) }; return true; }
   startMove(c, d, Math.abs(angle(c.was[0].h, d))); return true;
 }
