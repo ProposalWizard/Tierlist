@@ -94,11 +94,11 @@
    "said": "the animations look all over the place, from the live start",
    "ok": [
     "Found the cause: your player was drawn up to 38 metres from where the match had him",
-    "Fixed on my copy and all its tests pass"
+    "Fixed, and on the test link now"
    ],
    "todo": [
-    "Not on the link yet",
-    "I still have to watch three starts at full speed"
+    "The ball sometimes travels with nobody near it",
+    "I have checked three starts in pictures, not at full speed"
    ],
    "q": "What matters most at the start of a play?",
    "options": [
@@ -111,7 +111,7 @@
    "clip": null,
    "clipNote": null,
    "go": "/star-play-dev?match=3d",
-   "where": "This link still has the old fault"
+   "where": "Watch how each move starts"
   },
   {
    "id": "4",
@@ -282,7 +282,7 @@
     "The circles are gone in 3D and 2D"
    ],
    "todo": [
-    "I have not seen the 2D one on screen yet"
+    "Without a circle, the moment to tap may be harder to read"
    ],
    "q": "Is it clear when to hit it without a circle?",
    "options": [
@@ -407,13 +407,13 @@
    "id": "15",
    "g": "people",
    "title": "Your player on Home",
-   "state": "work",
+   "state": "look",
    "said": "skinny and not like our models, looking weird when moving arms",
    "ok": [
     "Same build as in matches, and no outline"
    ],
    "todo": [
-    "Not checked on the real Home screen yet"
+    "The arms have not been checked in every pose, such as arms up"
    ],
    "q": "Is this him?",
    "options": [
@@ -421,14 +421,14 @@
     "Still too thin",
     "Something else is off"
    ],
-   "pic": "img/home-build-before-now.jpg",
-   "note": "Before on top, now underneath",
+   "pic": "img/home-real-screen.jpg",
+   "note": "The real Home screen now",
    "clip": "clips/home-player-round-and-cheer.mp4",
    "clipNote": "On a test page with Home behind him",
    "go": "/star-dev",
    "where": "Home, once you have a career",
-   "w": 1392,
-   "h": 1130
+   "w": 780,
+   "h": 1688
   },
   {
    "id": "16",
@@ -471,8 +471,7 @@
    ],
    "todo": [
     "White specks on the canteen tabard",
-    "A slight point at the back of coats and hoodies",
-    "Newest women's fixes are not on the link yet"
+    "A slight point at the back of coats and hoodies"
    ],
    "q": "Good enough for now?",
    "options": [
