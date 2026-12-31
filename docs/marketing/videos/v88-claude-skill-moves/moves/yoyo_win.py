@@ -9,15 +9,15 @@ from clips import arm, hang, chest, leg
 from banana_win import foot, toe_leg, swing, runarms, guard, clamp, G
 
 NAME, LABEL, DUR = "yoyo_win", "", 3.0
-ON, RAKE, OFF, DIE, PUSH = 0.90, 1.00, 1.08, 1.71, 1.80             # sole on, rake starts, ball away, the ball has braked, the outside push
+ON, RAKE, OFF, DIE, PUSH = 0.98, 0.98, 1.012, 1.71, 1.80           # the chop lands, ball away, the ball has braked, the outside push
 TOUCHES = [(ON, OFF, "R"), (PUSH, PUSH, "R")]
-V0, V1, A = 2.4, 0.25, (2.4 - 0.25) / (1.71 - 1.08)                 # m/s off the sole, left after braking, the brake (3.4 m/s2: grass on a skidding ball)
-BX, Z0, Z1 = -0.10, 1.12, 1.15
+V0, V1, A = 2.0, 0.40, (2.0 - 0.40) / (DIE - OFF)                   # m/s off the sole, left after braking (spin.py: a chop down 55 deg behind the top gives 2.2 m/s and backspin)
+BX, Z0, Z1 = -0.10, 1.12, 1.18
 N = np.array([-0.42, 0.907]); N = N / np.linalg.norm(N)             # the way the outside push goes
 
 def _z(t):                                                          # how far up the pitch, until the push
     if t < ON: u = t / ON; return 0.66 + (Z0 - 0.66) * (2 * u - u * u)
-    if t < OFF: return Z0 + (Z1 - Z0) * ease((t - RAKE) / (OFF - RAKE))
+    if t < OFF: return Z0 + (Z1 - Z0) * (t - RAKE) / (OFF - RAKE)
     q = min(t, DIE) - OFF; z = Z1 + V0 * q - A * q * q / 2
     if t > DIE: q = t - DIE; z += V1 * q - 0.5 * q * q
     return z
@@ -25,7 +25,7 @@ QB = np.array([BX, _z(PUSH)])
 def ball(t):
     if t <= PUSH: return np.array([BX, _z(t)])
     q = t - PUSH; return QB + N * (6.2 * q - 1.0 * q * q)
-C, S0 = 2 * math.pi * 0.11, -7.0                                    # one turn of the ball in metres; the backspin off the sole, turns a second
+C, S0 = 2 * math.pi * 0.11, -3.0                                    # one turn of the ball in metres; the backspin off the sole, turns a second
 def SPIN(t):
     """Turns so far. Rolls, is spun backwards by the sole, the grass kills the spin while the ball skids, then it just rolls."""
     n = (_z(min(t, ON)) - _z(0)) / C
@@ -36,9 +36,8 @@ def SPIN(t):
     return n
 
 def sole(t):
-    """The ball of the foot on the ball: from the top-back, dragged back and down off it."""
-    a = math.radians(K([(ON, 24), (RAKE, 26), (OFF, 64)], t)); r = 0.153
-    return (BX + 0.01, 0.11 + r * math.cos(a), _z(t) - r * math.sin(a))
+    """The ball of the foot chops down on the back of the ball, 55 degrees round from the top: 3.5 m/s down, 1 m/s forward."""
+    q = t - ON; return (BX + 0.01, max(0.045, 0.11 + 0.153 * math.cos(math.radians(55)) - 3.2 * q), Z0 - 0.153 * math.sin(math.radians(55)) + 0.6 * q)
 def attacker(rig, t):
     if t < 1.86: fl, pl, tl = foot(t, [(0.30, 0.62, (0.14, 0.84), 0.07), (1.26, 1.58, (0.17, 1.70), 0.10)], (0.12, 0.02))
     elif t < 2.30: fl, pl, tl = swing(t, [(1.86, (0.19, G, 1.865), 0.0), (1.96, (0.19, G, 1.87), 0.55), (2.02, (0.14, 0.09, 1.92), 0.95), (2.10, (-0.14, 0.23, 2.06), 1.10), (2.18, (-0.34, 0.24, 2.50), 0.75), (2.25, (-0.39, 0.14, 3.24), 0.10), (2.30, (-0.38, 0.089, 3.596), -0.25)], "L")
@@ -48,8 +47,8 @@ def attacker(rig, t):
     elif t < 2.04:
         q = QB - N * 0.153; yr = K([(1.56, 0), (1.72, 0.55), (PUSH, 0.70), (1.88, 0.55), (2.02, 0.0)], t); pole = K([(1.56, (-0.12, 0, 1)), (PUSH, (0.45, 0, 1)), (2.02, (-0.12, 0, 1))], t)
         if t < ON or t > OFF:
-            fr, pr, tr = swing(t, [(0.60, (-0.15, G, 0.585), 0.51), (0.68, (-0.15, 0.13, 0.66), 0.55), (0.79, (-0.12, 0.29, 0.93), 0.0), (ON, sole(ON), -0.38)] if t < ON else
-                               [(OFF, sole(OFF), 0.18), (1.13, (-0.11, 0.10, 0.84), 0.40), (1.20, (-0.14, 0.08, 0.68), 0.45), (1.28, (-0.15, G, 0.62), 0.25), (1.40, (-0.15, G, 0.62), 0.70), (1.56, (-0.15, G, 0.63), 1.15), (1.64, (-0.17, 0.17, 1.02), 0.95), (1.73, (-0.09, 0.12, 1.50), 0.40),
+            fr, pr, tr = swing(t, [(0.60, (-0.15, G, 0.585), 0.51), (0.68, (-0.15, 0.13, 0.66), 0.55), (0.80, (-0.12, 0.33, 0.88), 0.0), (0.92, sole(0.92), -0.15), (ON, sole(ON), -0.05)] if t < ON else
+                               [(OFF, sole(OFF), 0.05), (1.11, (-0.11, 0.11, 0.90), 0.35), (1.20, (-0.14, 0.08, 0.68), 0.45), (1.28, (-0.15, G, 0.62), 0.25), (1.40, (-0.15, G, 0.62), 0.70), (1.56, (-0.15, G, 0.63), 1.15), (1.64, (-0.17, 0.17, 1.02), 0.95), (1.73, (-0.09, 0.12, 1.50), 0.40),
                                 (PUSH, (q[0], 0.085, q[1]), 0.12), (1.86, (q[0] - 0.13, 0.11, q[1] + 0.20), 0.05), (1.95, (-0.44, 0.10, 2.36), -0.10), (2.04, (-0.58, G, 2.62), 0.0)], "R", yr)
         else: fr, pr, tr = swing(t, [(ON, sole(t), 0), (OFF, sole(t), 0)], "R"); pr = K([(ON, -0.38), (RAKE, -0.42), (OFF, 0.18)], t); fr = toe_leg(sole(t), pr, "R")
     else: fr, pr, tr = foot(t, [(2.24, 2.54, (-1.08, 4.70), 0.22), (2.80, 3.10, (-1.55, 7.30), 0.24)], tuple(toe_leg((-0.58, G, 2.62), 0, "R")[[0, 2]]), heel=0.8, land_pitch=-0.12); fr[0] -= 0.10 * math.sin(math.pi * clamp((t - 2.24) / 0.30))

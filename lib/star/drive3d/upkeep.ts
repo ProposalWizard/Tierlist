@@ -116,6 +116,8 @@ export interface DressCtx {
   /** Your street, and the high street / lane / compound road, as stretches of the drive's road (s from, s to). */
   street: [number, number][];
   lane: [number, number][];
+  /** Kerbs of streets that are not the drive's own (side +1 = on the left going along the run). */
+  moreKerbs?: { run: [number, number][]; side: 1 | -1 }[];
   /** Is a side street's mouth within r of (x, z)? (nothing is put across one) */
   mouth: (x: number, z: number, r: number) => boolean;
   /** The houses of your street: x, z, turn (their front faces the road), and which one is yours. */
@@ -185,7 +187,7 @@ export function dressStreets(c: DressCtx): void {
     let run: [number, number][] = [];
     const flush = () => {
       if (run.length >= 3) {
-        if (L.kerbs) { if (!c.low) c.kit?.kerb(run, { road: side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: c.step === 3 ? 0.3 : 0.38 }); }
+        if (L.kerbs) { if (!c.low) c.kit?.kerb(run, { road: side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: 0.22, far: true }); }
         else { c.kit?.path(run, { kind: "gutter", width: 0.5, smooth: false, tint: c.step === 0 ? "#bdb6a4" : "#ffffff" }); if (c.step === 0) c.kit?.edge(run, { side: side === 1 ? 1 : -1, width: 0.35, tint: "#9aa57a" }); }
       }
       run = [];
@@ -196,6 +198,11 @@ export function dressStreets(c: DressCtx): void {
       run.push([p.x, p.z]);
     }
     flush();
+  }
+  // the street behind your gate has the same kerbs (./roadSkin.ts)
+  for (const k of c.moreKerbs ?? []) if (k.run.length >= 3) {
+    if (L.kerbs) { if (!c.low) c.kit?.kerb(k.run, { road: k.side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: 0.22, far: true }); }
+    else c.kit?.path(k.run, { kind: "gutter", width: 0.5, smooth: false, tint: c.step === 0 ? "#bdb6a4" : "#ffffff" });
   }
   // muddy, rutted verges on the lane (run down)
   if (L.muddyVerge > 0) for (const [a, b] of c.lane) for (const side of [1, -1]) {
@@ -298,11 +305,8 @@ export function dressStreets(c: DressCtx): void {
     const at = (lx: number, out: number) => front(x, z, ry, lx, out);
     if (mine) {
       if (c.kit3) {
-        // your front door in the club's colour, a flag by the path in its colours (the house is re-skinned per club)
+        // your front door in the club's colour (the house is re-skinned per club)
         const [dx, dz] = at(1.98, 0.03); box(1.5, 2.1, 0.05, dx, 1.29, dz, ry, c.kit3.shirt);
-        const [fx, fz] = at(-3.4, 4.4); box(0.06, 2.4, 0.06, fx, 1.2, fz, ry, "#e9e6df");
-        const [gx, gz] = at(-3.0, 4.4); box(0.75, 0.48, 0.03, gx, 2.1, gz, ry, c.kit3.shirt); box(0.75, 0.12, 0.035, gx, 1.92, gz, ry, c.kit3.trim);
-        solid({ k: "circle", x: fx, z: fz, r: 0.1 });
       }
       continue;
     }
@@ -345,8 +349,10 @@ export function dressStreets(c: DressCtx): void {
     } else if (k < L.shopBoarded + L.shopShutters + L.awnings) {
       // a canvas awning, sloping out over the pavement, its valance in white
       const cols = ["#b8322b", "#1f5c46", "#24486e", "#d39a2c", "#6b2f5c"], col = cols[Math.floor(r() * cols.length)];
+      // (sides and a rail, so it hangs from the shop and is not a board in the air)
       const [x, z] = P(0.62); box(w, 0.05, 1.3, x, 3.05, z, ry, col, { x: 0.38 });
       const [x2, z2] = P(1.24); box(w, 0.22, 0.03, x2, 2.7, z2, ry, "#f1efe8");
+      for (const m of [-1, 1]) { const ex = Math.cos(ry) * m * w / 2, ez = -Math.sin(ry) * m * w / 2; const [x4, z4] = P(0.62); box(0.04, 0.5, 1.2, x4 + ex, 2.98, z4 + ez, ry, col); }
       if (c.step === 3) { const [x3, z3] = P(0.7); box(0.9, 0.42, 0.42, x3 + Math.cos(ry) * (w / 2 - 0.4), PAVE_Y + 0.21, z3 - Math.sin(ry) * (w / 2 - 0.4), ry, "#8e8b84"); c.bushes.push(x3 + Math.cos(ry) * (w / 2 - 0.4), z3 - Math.sin(ry) * (w / 2 - 0.4), 0.8); }
     }
   }
@@ -363,9 +369,9 @@ export function lampPost(box: PropBox, step: UpkeepStep, rnd: () => number, lp: 
     // a black heritage post on a plinth, a bigger lantern, a basket of flowers on every other one
     box(0.3, 0.5, 0.3, lp.x, 0.25, lp.z, lp.h, "#1d2227");
     box(0.15, 5.2, 0.15, lp.x, 2.6, lp.z, lp.h, "#1d2227");
-    box(0.9, 0.09, 0.1, arm.x, 5.15, arm.z, lp.h + Math.PI / 2, "#1d2227");
-    box(0.5, 0.18, 0.3, arm.x - Math.cos(lp.h) * side * 0.3, 5.02, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, "#fff3cf");
-    box(0.56, 0.06, 0.36, arm.x - Math.cos(lp.h) * side * 0.3, 5.14, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, "#1d2227");
+    box(0.9, 0.09, 0.1, arm.x, 5.15, arm.z, lp.h, "#1d2227");
+    box(0.5, 0.18, 0.3, arm.x - Math.cos(lp.h) * side * 0.3, 5.05, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, "#fff3cf");
+    box(0.56, 0.06, 0.36, arm.x - Math.cos(lp.h) * side * 0.3, 5.17, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, "#1d2227");
     if (k < 0.5) { box(0.46, 0.34, 0.46, lp.x, 3.6, lp.z, lp.h + 0.6, "#4f8a3a"); box(0.36, 0.14, 0.36, lp.x, 3.84, lp.z, lp.h, "#d65a8a"); }
     return;
   }
@@ -376,9 +382,11 @@ export function lampPost(box: PropBox, step: UpkeepStep, rnd: () => number, lp: 
     return;
   }
   box(0.12, 5.2, 0.12, lp.x, 2.6, lp.z, lp.h, post);
-  box(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h + Math.PI / 2, post);
+  // the arm reaches out over the road (it lay along it, so the lamp hung in the air beside the post)
+  box(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h, post);
+  box(0.5, 0.07, 0.24, arm.x - Math.cos(lp.h) * side * 0.3, 5.16, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, post);
   const dark = k < L.leaningLamps + L.darkLamps;
   // a dark lamp: its glass smashed, the head grey; a third of them lost their head altogether
   if (dark && k2 < 0.33) return;
-  box(0.42, 0.12, 0.2, arm.x - Math.cos(lp.h) * side * 0.3, 5.07, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, dark ? "#3b3d40" : "#f3efd8");
+  box(0.42, 0.07, 0.18, arm.x - Math.cos(lp.h) * side * 0.3, 5.09, arm.z + Math.sin(lp.h) * side * 0.3, lp.h, dark ? "#3b3d40" : "#f3efd8");
 }

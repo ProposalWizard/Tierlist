@@ -23,11 +23,13 @@
  "table": [
   [
    "Arsenal",
-   2107
+   2107,
+   1
   ],
   [
    "Liverpool",
-   2128
+   2128,
+   2
   ]
  ],
  "mid": [
@@ -42,12 +44,12 @@
   ],
   [
    10.68,
-   "Nooo! Every time!",
+   "NOOO! Every single time!",
    "near"
   ],
   [
    14.34,
-   "That was going in!",
+   "That was going IN!",
    "near"
   ],
   [

@@ -126,6 +126,8 @@ export interface DriveSoundFrame {
   cheer: boolean;
   flash: boolean;
   race: boolean;
+  /** A kerb knocked (0..1), free driving. */
+  kerb: number;
   /** The team-mate's car: 0 none … 1 right beside you, and his speed. */
   mate: number;
   mateV: number;
@@ -141,7 +143,7 @@ export const LAT_SCRUB = 1.8;
 const BASE: DriveSoundFrame = {
   v: 0, hold: false, accel: 0, lat: 0, road: "street", rain: 0, cabin: false, engineOn: true, fade: 0,
   indicator: false, hazards: false, ringing: false, answered: false, blocked: false, honk: false, cheer: false, flash: false,
-  race: false, mate: 0, mateV: 0, lift: 0, doorOpen: false, door: false, out: false,
+  race: false, kerb: 0, mate: 0, mateV: 0, lift: 0, doorOpen: false, door: false, out: false,
 };
 
 /** The frame for the drive (./drive.ts). */
@@ -184,7 +186,7 @@ export function arrivalFrame(A: ArrivalSession, lift: number, doorAfter: number)
 }
 
 export type DriveCue =
-  | "honk" | "cheer" | "flash" | "rev" | "blocked" | "pickup"
+  | "honk" | "cheer" | "flash" | "rev" | "blocked" | "pickup" | "kerb"
   | "barrier" | "barrier-stop" | "engine-off" | "door-open" | "door" | "steps";
 
 /** The one-shot sounds due between two frames (each fires once, on the frame its moment starts). Pure. */
@@ -199,6 +201,7 @@ export function cuesBetween(prev: DriveSoundFrame | null, next: DriveSoundFrame)
   if (rose("race")) out.push("rev");
   if (rose("blocked")) out.push("blocked");
   if (rose("answered")) out.push("pickup");
+  if (next.kerb > 0.1 && p.kerb <= 0.1) out.push("kerb");
   if (next.lift > 0.02 && p.lift <= 0.02) out.push("barrier");
   if (next.lift >= 0.995 && p.lift < 0.995) out.push("barrier-stop");
   if (p.engineOn && !next.engineOn && next.road === "compound") out.push("engine-off");
@@ -591,6 +594,7 @@ function oneShot(g: Graph, c: DriveCue, now: number) {
       tone(g, now + 0.3, "sine", 900, 400, 0.05, 0.16);
       burst(g, now + 0.37, 0.015, "highpass", 4000, 0.7, 0.14);
       break;
+    case "kerb": tone(g, now, "sine", 120, 55, 0.13, 0.26); burst(g, now, 0.07, "lowpass", 700, 0.8, 0.2); burst(g, now + 0.05, 0.05, "bandpass", 1500, 1.5, 0.05); break;
     case "pickup": burst(g, now, 0.02, "bandpass", 1800, 2, 0.12); tone(g, now + 0.01, "sine", 1200, 1200, 0.06, 0.04); break;
     case "barrier": {
       // the arm's motor: a geared whirr rising as it lifts (about a second and a half)

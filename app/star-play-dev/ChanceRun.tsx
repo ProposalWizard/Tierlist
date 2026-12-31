@@ -49,7 +49,7 @@ export default function ChanceRun({ kind }: { kind: RunKind }) {
     <div className="star-root" data-chance-run={kind} style={{ position: "fixed", inset: 0, zIndex: 70, background: "#0d1420", overflow: "auto", padding: "8px 12px" }}>
       <div style={{ width: "min(100%, 440px)", margin: "0 auto" }}>
         {chance && (
-          <Match3DLayer key={`3d-${at}`} wide>
+          <Match3DLayer key={kind} wide>
             <EnginePlay key={at} seed={11 + at} bare openOn={openOn} leadIn={leadIn} settings={DEFAULT_PLAY_SETTINGS} onChanceResolved={() => setOver(true)} />
           </Match3DLayer>
         )}

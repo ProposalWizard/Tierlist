@@ -7,18 +7,19 @@ X,Y,FPS=1080,1920,60;Y0=2027
 class Job:
     def __init__(s,J):
         s.J=J;s.run=S.run(J['seed']);s.R=s.run['R'];s.end=s.run['end'];s.step=J.get('step',1)
-        # the speed ramp: real speed for the question, fast forward through the seasons, back to normal for a near miss, slow for the drop
-        n=int(s.end*200)+1;tau=np.arange(n)/200;W=np.zeros(n);sm=lambda a,b,r:np.clip((tau-a)/r+.5,0,1)*np.clip((b-tau)/r+.5,0,1);W=np.maximum(W,sm(-1,J['intro'],.5))
-        for q in s.run['near']: W=np.maximum(W,sm(q-.45,q+.75,.35))
-        W=np.maximum(W,sm(s.end-1.5,s.end+9,.5));L=sm(s.end-.55,s.end+9,.3)
-        def real(K): v=1+(K-1)*(1-W);v=v*(1-L)+.42*L;return v,np.concatenate([[0],np.cumsum(1/v[:-1]/200)])
-        lo,hi=1,9
-        for _ in range(30): K=(lo+hi)/2;lo,hi=(K,hi) if real(K)[1][-1]>J['length'] else (lo,K)
-        s.K=hi;s.v,s.rt=real(hi);s.tau=tau;s.VE=float(s.rt[-1]);s.total=s.VE+J['tail'];s.NF=int(s.total*FPS);s.last=s.year(s.end)
+        s.rate=J.get('rate',S.RATE)
+        # the speed ramp: real speed for the question, fast through the seasons, SLOW whenever it nearly goes in, slowest for the drop (Harry, 31 Dec 2026)
+        n=int(s.end*200)+1;tau=np.arange(n)/200;sm=lambda a,b,r:np.clip((tau-a)/r+.5,0,1)*np.clip((b-tau)/r+.5,0,1);W=sm(-1,J['intro'],.5);SL=sm(s.end-.75,s.end+9,.3);s.win=[]
+        for q in s.run['near']:
+            i=int(q*FPS);e=i
+            while e<len(s.R)-1 and e-i<54 and s.R[e][1]+S.CL*abs(math.sin(s.R[e][2]))>S.TOPY+10: e+=1
+            w=(q-.22,max(q+.30,min(e/FPS+.05,q+.75)));s.win.append(w);SL=np.maximum(SL,sm(*w,.2));W=np.maximum(W,sm(w[0]-.3,w[1]+.25,.35))
+        s.K=J['fast'];v=1+(s.K-1)*(1-W);s.v=v*(1-SL)+J.get('slow',.38)*SL;s.rt=np.concatenate([[0],np.cumsum(1/s.v[:-1]/200)])
+        s.tau=tau;s.VE=float(s.rt[-1]);s.total=s.VE+J['tail'];s.NF=int(s.total*FPS);s.last=s.year(s.end)
     def sim(s,v): return float(np.interp(v,s.rt,s.tau)) if v<s.VE else s.end+(v-s.VE)
     def speed(s,v): return float(np.interp(v,s.rt,s.v)) if v<s.VE else 1.
     def real(s,t): return float(np.interp(t,s.tau,s.rt)) if t<s.end else s.VE+t-s.end
-    def year(s,t): return Y0+s.step*int(max(0,min(t,s.end)-.75)*S.RATE/s.step)+(s.J.get('off',0))
+    def year(s,t): return Y0+s.step*int(max(0,min(t,s.end)-.75)*s.rate/s.step)+(s.J.get('off',0))
 F_=lambda n,z:ImageFont.truetype(FT+n,z);PX=lambda z:F_('Poppins-ExtraBold.ttf',z)
 def TT(z,w=700,sl=0): f=F_('TikTokSans.ttf',z);f.set_variation_by_axes([{b'Weight':w,b'Slant':sl}.get(a['name'],a['default']) for a in f.get_variation_axes()]);return f
 def spr(im): a=np.asarray(im,np.float32);return a[...,:3][...,::-1]*(a[...,3:]/255),a[...,3:]/255
@@ -63,7 +64,7 @@ def wall(J):      # his cream wall, with the club's colours washed over it and t
 def shadowed(b,bl=16,dy=14,al=120): im=Image.new('RGBA',(b.width+80,b.height+90));s=Image.new('RGBA',im.size);s.paste((30,16,8,al),(40,36+dy),b.getchannel('A'));im.alpha_composite(s.filter(ImageFilter.GaussianBlur(bl)));im.alpha_composite(b,(40,36));return spr(im)
 ORDW=lambda n:f"{n}{'th' if 10<=n%100<=20 else {1:'st',2:'nd',3:'rd'}.get(n%10,'th')}"
 def table(J):
-    f=TT(38,800);L=[f"{ORDW(i+1)} - {n} - {y}" for i,(n,y) in enumerate(J['table'])];im=Image.new('RGBA',(X,len(L)*60+30));d=ImageDraw.Draw(im)
+    f=TT(38,800);L=[f"{ORDW(r)} - {n} - {y}" for n,y,r in J['table']];im=Image.new('RGBA',(X,len(L)*60+30));d=ImageDraw.Draw(im)
     for i,t in enumerate(L):
         w=f.getlength(t);me=J['table'][i][0]==J['club'];d.rounded_rectangle([540-w/2-18,8+i*58,540+w/2+18,8+i*58+58],8,fill=(0,0,0,235));d.text((540,8+i*58+29),t,font=f,fill=(255,214,60,255) if me else (255,255,255,255),anchor='mm')
     return spr(im)
@@ -91,7 +92,7 @@ class Draw:
         if y>S.TOPY-S.CL and y<2150: b=rot(s.bar,an);put(f,b,x-b[1].shape[1]/2,y-b[1].shape[0]/2)
         put(f,s.lg,*s.lgp);put(f,s.hd,0,254)
         if not E:
-            ys='????' if t<.75 else str(j.year(t));mid(f,s.c(ys,lambda:out(ys,PX(88),(255,206,46,255))),540,470,1,1+.05*(sp<2)*math.exp(-((t-.75)*S.RATE%1)*4))
+            ys='????' if t<.75 else str(j.year(t));mid(f,s.c(ys,lambda:out(ys,PX(88),(255,206,46,255))),540,470,1,1+.05*(sp<2)*math.exp(-((t-.75)*j.rate%1)*4))
             if sp>1.8: a=min(1,(sp-1.8)/.8);mid(f,s.c('ff',lambda:out('>> x%d'%round(j.K),PX(44),(255,255,255,255),5)),930,470,a*(.75+.25*math.sin(v*14)))
         else:
             p=v-j.VE
@@ -115,6 +116,10 @@ if __name__=='__main__':
     if 'info' in sys.argv: sys.exit()
     d=Draw(j)
     if 'still' in sys.argv: cv2.imwrite('/tmp/filter.jpg',np.hstack([cv2.resize(d.frame(min(j.NF-1,int((float(t) if float(t)>=0 else j.VE-float(t))*FPS))),(360,640),interpolation=3) for t in sys.argv[sys.argv.index('still')+1:]]));sys.exit()
-    p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-threads','1',WK+J['out']+'_silent.mp4'],stdin=subprocess.PIPE)
-    for k in range(j.NF): p.stdin.write(d.frame(k).tobytes())
-    p.stdin.close();p.wait();print('DRAWN',J['out'])
+    from multiprocessing import Process
+    def part(i,n=4):
+        p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-threads','1',WK+J['out']+f'_{i}.mp4'],stdin=subprocess.PIPE)
+        for k in range(j.NF*i//n,j.NF*(i+1)//n): p.stdin.write(d.frame(k).tobytes())
+        p.stdin.close();p.wait()
+    P=[Process(target=part,args=(i,)) for i in range(4)];[p.start() for p in P];[p.join() for p in P]
+    open(WK+J['out']+'.txt','w').write(''.join(f"file '{J['out']}_{i}.mp4'\n" for i in range(4)));subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',WK+J['out']+'.txt','-c','copy',WK+J['out']+'_silent.mp4'],check=True);[os.remove(WK+J['out']+f'_{i}.mp4') for i in range(4)];print('DRAWN',J['out'])
