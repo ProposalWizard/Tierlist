@@ -27,9 +27,7 @@ jobs:
         run: |
           xcodebuild -version
           cd mobile-toss/ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | grep -E "error|warning: .*App/|BUILD|\*\*" ; exit ${PIPESTATUS[0]} > build.log 2>&1 && tail -3 build.log || {
-            # A new account with no phone registered cannot have a development profile: build it unsigned, and the export below signs it for the store.
-            grep "error:" build.log | sort -u; xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | grep -E "error|warning: .*App/|BUILD|\*\*" ; exit ${PIPESTATUS[0]} | tail -5; }
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | grep -E "error|warning: .*App/|BUILD|\*\*" ; exit ${PIPESTATUS[0]}
       - name: Open it on a simulated iPhone and take pictures
         run: |
           APP=$(find mobile-toss/ios/App/build/Build/Products -maxdepth 2 -name "*.app" | head -1); echo "$APP"
@@ -74,8 +72,11 @@ jobs:
           printf '%s' "$KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$RUNNER_TEMP/key.p8"; grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/key.p8" || { echo "::error::The saved key is missing its BEGIN PRIVATE KEY line"; exit 1; }; trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
           cd mobile-toss/ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive
+          mkdir -p build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive > build/log.txt 2>&1 || {
+            # A new account with no phone registered cannot have a development profile: build it unsigned, and the export below signs it for the store.
+            grep "error:" build/log.txt | sort -u; echo "Trying again unsigned"; xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive > build/log.txt 2>&1 || { tail -40 build/log.txt; exit 1; }; }
           cat > build/how.plist <<P
-          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TEAM</string></dict></plist>
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string></dict></plist>
           P
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/out -exportOptionsPlist build/how.plist "${AUTH[@]}"
