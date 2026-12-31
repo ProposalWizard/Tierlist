@@ -12,7 +12,9 @@ Mikey, 31 Dec 2026: "just do each position ... base it off of the team of the ye
 ## Second version: nominee by nominee, with their year (31 Dec 2026)
 Mikey: "shows all 9 nominees individually one at a time with their stats and their trophies and things like that for 2026, so the year 2026." Waiting for Mikey's verdict.
 - `nominees_<pos>.py` is the data (sources written at its top), `nominees.py <pos>` renders in three parts at once (about a minute), page `tally/nominee.html`, cover `thumb.py st-nominees`.
-- One page a man, 4.4 s: name, badge, flag, goals/assists/games counting up, trophies won in the calendar year with pictures, three facts. Opens with all nine (2 s), ends on the vote grid with goals and assists.
+- **Mikey, 31 Dec 2026, after version 1:** "go through each player 25% quicker, and the ending should cut off once you see the players within 2 seconds maximum". So 3.3 s a man (animations sped up to match) and exactly 2.0 s of ending; 33.7 s in all. The highlight lines must be 2026 facts, or name their season ("2025/26"), never a season's goal count.
+- Checked 31 Dec: goals of all nine agree with a second source (Yahoo/foot.mundo; footballrankings.app + Wikipedia internationals for Dembélé, Lautaro, Álvarez).
+- One page a man: name, badge, flag, goals/assists/games counting up, trophies won in the calendar year with pictures, three facts. Opens with all nine (2 s), ends on the vote grid with goals and assists.
 - Stats: save each man's public FotMob player page as `<name>.html`, run `year_stats.py` there: it adds up every 2026 match (club and country, no club friendlies). Check goal totals against published year lists. FotMob assists can differ from a league's own (MLS says Messi 17, FotMob 13).
 - Trophies: calendar year only. Watch super cups: Paris won January's Trophée des Champions and lost August's; City lost the Community Shield. A man who left mid-season is not given his old club's cup.
 - `badges/intermiami.png` is a placeholder "IM"; use `intermiami_real.png`. Trophy names: `|` breaks the line.

@@ -8,7 +8,7 @@ men=[]
 for k,name,short,b,fl,col,(g,a,n),tro,did in MEN:
     im=Image.open(C+('mia/m.png' if k=='lionelmessi' else f'cut/{k}.webp')).convert('RGBA');im.crop(im.getbbox()).save(C+f'full/{k}.png');f=M[k]
     men.append(dict(n=k,name=name,short=short,cut=p(C+f'full/{k}.png'),img=p(C+f'cut26/{k}.png'),f=f,cf=f,badge=p(H+f'/../badges/{b}.png'),flag=p(H+f'/../flags/{fl}.png'),col=col,goals=g,assists=a,games=n,trophies=[dict(img=p(TR.get(t,H+f'/../trophies/{t}.png')),name=x) for t,x in tro],did=did))
-D=dict(font=p(R+'.recordings/fonts/Poppins-ExtraBold.ttf'),brand=p(H+'/../ucl/brand.png'),men=men,t0=2.0,per=4.4);D['dur']=D['t0']+D['per']*len(men)+4.6
+D=dict(font=p(R+'.recordings/fonts/Poppins-ExtraBold.ttf'),brand=p(H+'/../ucl/brand.png'),men=men,t0=2.0,per=3.3,speed=4/3);D['dur']=D['t0']+D['per']*len(men)+2.0      # Mikey, 31 Dec 2026: 25% quicker a man (was 4.4 s), and the end cuts within 2 s of the nine showing
 dp=H+f'/out/nominees_{PK}.json';json.dump(D,open(dp,'w'));env=dict(os.environ,HTML='nominee.html');V=H+f'/out/nom_{PK}_v.mp4'
 if A:env['STILLS']=A[1];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
 # three parts side by side, then joined
@@ -30,11 +30,11 @@ for i in range(9):add(.22+i*.06,tick(480+i*45,.07,.3))
 add(.02,thump)
 for i,m in enumerate(men):
     s=D['t0']+i*D['per'];add(s-.26,whoosh(.55,.7));add(s+.05,thump)
-    for j in range(16):add(s+.5+.75*(j/16)**1.7,tick(620+j*22,.03,.16))        # numbers counting up
-    for j in range(len(m['trophies'])):add(s+1.3+j*.17,bell(988*2**(j*2/12),.32))
-    for j in range(len(m['did'])):add(s+1.85+j*.24,tick(740+j*110,.1,.32))
+    for j in range(16):add(s+(.5+.75*(j/16)**1.7)/D['speed'],tick(620+j*22,.03,.16))        # numbers counting up
+    for j in range(len(m['trophies'])):add(s+(1.3+j*.17)/D['speed'],bell(988*2**(j*2/12),.32))
+    for j in range(len(m['did'])):add(s+(1.85+j*.24)/D['speed'],tick(740+j*110,.1,.32))
 s=D['t0']+len(men)*D['per'];add(s-.26,whoosh(.55,.7));add(s+.05,thump)
-for i in range(9):add(s+.2+i*.07,tick(480+i*45,.08,.32))
-add(s+1.15,bell(880,.35))
+for i in range(9):add(s+.08+i*.035,tick(480+i*45,.08,.32))
+add(s+.5,bell(880,.35))
 y=np.clip(y/np.abs(y).max()*.85,-1,1);w=wave.open(V+'.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
 out=H+f'/out/b-toty-{PK}-nominees.mp4';subprocess.run(['ffmpeg','-v','error','-y','-i',V,'-i',V+'.wav','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11,volume=3.2dB,alimiter=limit=0.82:level=0,aresample=44100','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out,D['dur'])
