@@ -47,6 +47,8 @@ export const SKILL_PLAY = {
   ballIn: 0.1, ballOut: 0.26, ballGain: 9,
   /** A plain turn: how fast the clip runs, how long the run loop takes to come up out of it, and how long he is still coming round (s). */
   turnRate: 0.85, turnOut: 0.26, turnSlow: 0.4,
+  /** Running with the ball in the match (seen small, from behind): the clip starts nearer its beginning and runs this much slower, so each part of it is seen; a plain turn only this much. */
+  ownRate: 0.68, ownFrom: 0.4, ownTurn: 0.85,
   /** A step-over and no more: how fast, and how long the foot that went round is down before he runs on (s). */
   feintRate: 1.2, feintStay: 0.07,
   /** How quickly the move squares up to the goal if he was running across (per second). */
@@ -57,6 +59,25 @@ export const SKILL_PLAY = {
 
 const CX = 34;
 const wrap = (d: number) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+/**
+ * HOW EACH MOVE IS SOLD WITH THE BODY, on top of its clip: how far over he is at each part of it. Seen from behind at a
+ * phone's size a boot is a few dots; his shoulders are not. [share of the move, forward (degrees; minus: leaning back),
+ * shoulders turned the way he goes, tipped the way he goes (minus: the wrong way first)].
+ */
+const SHOW: Record<string, readonly (readonly [number, number, number, number])[]> = {
+  bodyfeint: [[0, 0, 0, 0], [0.4, 8, -26, -30], [0.6, 6, -10, -12], [0.85, 10, 22, 24], [1.2, 0, 0, 0]],
+  stepover: [[0, 0, 0, 0], [0.35, 12, -14, -20], [0.55, 14, -10, -18], [0.85, 8, 16, 18], [1.2, 0, 0, 0]],
+  stepburst: [[0, 0, 0, 0], [0.35, -8, -10, -16], [0.6, 6, 0, 0], [0.9, 28, 0, 6], [1.2, 0, 0, 0]],
+  elastico: [[0, 0, 0, 0], [0.28, 4, -22, -26], [0.62, 8, 24, 28], [0.9, 10, 10, 16], [1.2, 0, 0, 0]],
+  ballroll: [[0, 0, 0, 0], [0.3, -14, 0, 14], [0.65, -10, 0, 18], [0.95, 18, 0, 0], [1.2, 0, 0, 0]],
+  croqueta: [[0, 0, 0, 0], [0.25, 10, 0, -24], [0.65, 10, 0, 26], [0.95, 8, 0, 10], [1.2, 0, 0, 0]],
+  fakeshot: [[0, 0, 0, 0], [0.45, -18, -30, -10], [0.68, 16, 10, 0], [0.9, 12, 20, 20], [1.2, 0, 0, 0]],
+  chop: [[0, 0, 0, 0], [0.3, 20, -12, -20], [0.7, 14, 14, 22], [1.2, 0, 0, 0]],
+  heelchop: [[0, 0, 0, 0], [0.4, 22, 22, -14], [0.75, 6, 16, 24], [1.2, 0, 0, 0]],
+  dragback: [[0, 0, 0, 0], [0.4, -24, 0, 0], [0.75, 4, 14, 18], [1.2, 0, 0, 0]],
+  cruyff: [[0, 0, 0, 0], [0.45, -10, -30, -16], [0.75, 18, 16, 20], [1.2, 0, 0, 0]],
+  roulette: [[0, 0, 0, 0], [0.3, -12, 0, -16], [0.65, -12, 0, 16], [0.95, 12, 0, 0], [1.2, 0, 0, 0]],
+};
 const smooth = (u: number) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 
 /** The dashes of the line to reach (m): how long, how wide, and one every so far. */
@@ -92,7 +113,7 @@ function leadIn(i: SkillInfo, from: number, rate: number) {
 }
 
 interface Playing {
-  n: number; id: string; clip: string; info: SkillInfo;
+  n: number; id: string; dir: number; clip: string; info: SkillInfo;
   /** A man who has been sold (not the one with the ball). */
   sold: boolean;
   /** The clip's own clock, how fast it runs, and when the run loop takes over. */
@@ -197,11 +218,11 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     // you run up the pitch (to a lower y), so a lower x is on your left; he comes down it, and goes to his own left as made
     const clip = !set ? null : sold ? (skill.dir > 0 ? skill.id : skill.id + MIRROR) : clipToSide(set, skill.id, skill.dir < 0 ? 1 : -1);
     if (!set || (!move && !sold) || !clip || !set.info[clip] || !b.p.actions[clip]) return false;
-    const t = from ?? (move ? move.from : SOLD_PLAY.from), info = set.info[clip], rate = skill.feint ? SKILL_PLAY.feintRate : move ? move.rate * (skill.turn ? SKILL_PLAY.turnRate : 1) : SOLD_PLAY.rate, h = hipsAt(b, clip, t);
+    const t = from ?? (move ? move.from * (skill.own ? SKILL_PLAY.ownFrom : 1) : SOLD_PLAY.from), info = set.info[clip], rate = skill.feint ? SKILL_PLAY.feintRate : move ? move.rate * (skill.turn ? SKILL_PLAY.turnRate : skill.own ? SKILL_PLAY.ownRate : 1) : SOLD_PLAY.rate, h = hipsAt(b, clip, t);
     if (!b.play.play(clip, { fade: SKILL_PLAY.fadeIn, from: t, once: true })) return false;
     plays.set(b, {
       ...(was ?? { age: 0, out: -1, turned: 0, state: "", x: b.x, y: b.y, vx: b.vx, vy: b.vy, yaw: b.yaw }),
-      n: skill.n, id: skill.id, turn: skill.turn, own: skill.own || skill.turn, sold, clip, info, t, rate, ...leadIn(info, t, rate), leave: leaveAt(info, skill.feint), hx: h.x, hz: h.z,
+      n: skill.n, id: skill.id, dir: skill.dir, turn: skill.turn, own: skill.own || skill.turn, sold, clip, info, t, rate, ...leadIn(info, t, rate), leave: leaveAt(info, skill.feint), hx: h.x, hz: h.z,
     });
     b.state = `skill:${clip}`;
     b.turn = undefined;
@@ -356,6 +377,14 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       }
       if (offT < offS) { offT += dt * Math.max(0.5, Math.min(1, run.rate)); at.addScaledVector(off, 1 - smooth(offT / offS)); }
       drawn.copy(at); have = true;
+    },
+    /** Your own move in the match: how far over he is just now, [forward, turned to his left, tipped to his left] in degrees; null: no move. */
+    show(b: SkillBody): [number, number, number] | null {
+      const P = plays.get(b), S = P?.own ? SHOW[P.id] : null; if (!P || !S) return null;
+      const begun = (skillMove(P.id)?.from ?? 0) * SKILL_PLAY.ownFrom, u = (P.t - begun) / Math.max(0.1, P.leave.t - begun) + (P.out > 0 ? P.out / 0.9 : 0);
+      const i = S.findIndex((k) => k[0] >= u); if (i < 0) return null; if (!i) return [0, 0, 0];
+      const p = S[i - 1], q = S[i], w = smooth((u - p[0]) / (q[0] - p[0])), at = (n: number) => p[n] + (q[n] - p[n]) * w, side = P.dir > 0 ? -1 : 1, size = P.turn ? 0.6 : 1;
+      return [at(1) * size, at(2) * side * size, at(3) * side * size];
     },
     /** For the test and the filming: what is on. */
     now: (b: SkillBody) => { const P = plays.get(b); return P ? { clip: P.clip, t: P.t, out: P.out } : null; },

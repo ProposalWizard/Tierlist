@@ -24,6 +24,7 @@ def shade(BAGS, SC, q, out):
     """Groups are the part of the name before the dot: they darken each other. Glass and lamps throw no shade."""
     SC.render.engine = "CYCLES"; SC.render.threads_mode = "FIXED"; SC.render.threads = int(os.environ.get("THREADS", "2")); SC.cycles.samples = int(200 * q); t0 = time.time(); OBJ = {}; AO = {}
     mat = bpy.data.materials.new("w"); mat.use_nodes = True; mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.4, .4, .4, 1)
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True) # a new file has a cube in the middle, which throws shade
     for n, b in BAGS.items(): OBJ[n] = to_blender(b, mat, SC); OBJ[n].hide_render = True
     bpy.ops.mesh.primitive_plane_add(size=16); FL = bpy.context.object; fm = bpy.data.materials.new("floor"); fm.use_nodes = True; fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.3, .3, .3, 1); FL.data.materials.append(fm)
     w = bpy.data.worlds.new("w"); SC.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); clear = lambda n: n.split("@")[1] in ("pane", "glow")
