@@ -5146,5 +5146,17 @@
   "bytes": 490992,
   "sha256": "c1aef05812d75c7d",
   "ok": true
+ },
+ "board/b-mwsimworld-2027-01-01.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-mwsimworld-2027-01-01-e2736d.mp4",
+  "bytes": 25889413,
+  "sha256": "b4082addff6aa8ac",
+  "ok": true
+ },
+ "thumbnails/board/b-mwsimworld-2027-01-01.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-mwsimworld-2027-01-01-e6d763.jpg",
+  "bytes": 434101,
+  "sha256": "8b2a5b303798f74f",
+  "ok": true
  }
 }
