@@ -78,13 +78,38 @@ def G(place, man, gk, bug, side, when, how, *L, minute=None, wall=None, foe=None
         if mate and not pen and not fk: men.append((A.run(max(.1, _go(t, px)), px - 7.0, zz - 7.0 * s, 0, v=5.2), club + "2", "mt"))
         if wall:
             y = math.atan2(gz * .4 - zz, -px); wx, wz = px + 9.15 * math.cos(y), zz + 9.15 * math.sin(y); men += [(idle(wx, wz + .62 * (i - 1.5), 180, u, i), wall + str(i % 3), "w%d" % i) for i in range(4)]
-        C = cm(u, tk + T, *E, cy=570); im = pic(place, C, men, balls=[(b, sp)], trail=tr, t=u, cheer=sstep(tk + T, tk + T + .5, u), far=[(A.keeper(t, A.TC + (.12 if pen else .16), (gz * .62 if not pen else -gz * .8) if abs(gz) > 1 else 1.2), gk)])
+        C = cm(u, tk + T, *E, cy=570); im = pic(place, C, men, balls=[(b, sp)], trail=tr, t=u, **(dict(ap=0.0) if pen else {}), cheer=sstep(tk + T, tk + T + .5, u), far=[(A.keeper(t, A.TC + (.12 if pen else .16), (gz * .62 if not pen else -gz * .8) if abs(gz) > 1 else 1.2), gk)])
         q = list(bug)
         if goal: q[1 + 2 * side] += 1
         score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6)
         if minute: at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn")
         labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("goal"))
+def _feed(place, n1, n2, t1n, t2n, gk, foe, bug, side, P1, E, end, w1, dt, how, eyes, minute, *L, head=False, T=.42):
+    """One man makes it, the other finishes it: n1 plays it from P1 at w1, n2 meets it at E dt later (left foot, right foot or his head), it goes in at end."""
+    P1, E, end = (np.array(x, float) for x in (P1, E, end))
+    def f(u, c):
+        t1 = max(.45, _t(c, w1)); t2 = t1 + dt; y1 = -math.degrees(math.atan2(E[2] - P1[2], E[0] - P1[0])); y2 = -math.degrees(math.atan2(end[2] - E[2], end[0] - E[0])) * .8; a, b_ = A.TC + (u - t1), A.TC + (u - t2)
+        J1 = _strike(_go(max(.2, a), P1[0]), False, P1[0], P1[2], y1)
+        if head:
+            q = min(1, max(0, (u - t1) / dt)); hop = .42 * math.sin(math.pi * min(1, max(0, (u - t2 + .28) / .56))); x = E[0] - .32 - 3.2 * (1 - q); J2 = A.pose_at(A.run_p(u, 1.5, .8), x, E[2] - .05, 0) if u < t2 - .28 else A.pose_at(A.ps(A.STAND, pitch=10 + 22 * min(1, max(0, (u - t2 + .1) / .2)), nod=10, aLf=40, aLab=50, aRf=40, aRab=50, Lk=30, Rk=45), E[0] - .32, E[2] - .05, 0); J2 = {k: v + np.array([0, hop, 0]) for k, v in J2.items()}
+        else: J2 = _strike(_go(max(.2, b_), E[0]), how == "L", E[0], E[2], y2)
+        if u < t1: d = 5. * (t1 - u) * .55; yr = math.radians(y1); b, tr = P1 - d * np.array([math.cos(yr), 0, -math.sin(yr)]), None
+        elif u < t2: b, tr = fly(P1, E, (u - t1) / dt, 1.6 if head else .05), None
+        else: (b, _), tr = ball_kick(b_, A.TC, E, end, T, .05, 0)
+        goal = u > t2 + T; C = cm(u, t2 + T + .3, *eyes, cy=570); im = pic(place, C, [(J1, n1, "p"), (J2, n2, "s"), (idle(E[0] - .6, E[2] + 1.9, 180, u), foe + "0", "d0"), (idle((P1[0] + E[0]) / 2 + 1.6, (P1[2] + E[2]) / 2 + 1.2, 190, u, 2), foe + "1", "d1"), (A.run(max(.1, min(u, t2 + .5)), P1[0] - 9, P1[2] + 3.2, 0, v=5.0), foe + "2", "d2")], balls=[(b, (0, 0, -20 * u))], trail=tr, t=u, cheer=sstep(t2 + T, t2 + T + .5, u), far=[(A.keeper(u, t2 + .08, -.9 if end[2] < 0 else .9), gk)])
+        if u < t2: tag(im, C, "p", t1n)
+        if u > t1 - .1: tag(im, C, "s", t2n)
+        q = list(bug); q[1 + 2 * side] += int(goal); score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6); at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn"); labels(im, u, c, L); illus16(im); return im
+    return f
+def feed(place, *a, **k):
+    """One man makes it, another finishes it (see _feed): for goals with an assist, and headers."""
+    P1, E, end = a[8:11]; GOALS_FED.append(dict(minute=a[14], start=E, end=end)); return nm(_feed(place, *a, **k), _id("feed"))
+GOALS_FED = []
+def HD(place, club, foe, bug, side, w, crosser, scorer, corner, minute, *L, wing=-1, gk="kgreen", dt=.8):
+    """A header from a cross (wing -1 = his left, +1 = his right). w = the moment he heads it."""
+    gy, gz = CORNER[corner]; w1 = (w[0], w[1] - dt) if isinstance(w, tuple) else (w, -dt - .1) if isinstance(w, str) else w - dt; m = wing
+    return feed(place, club + "2", club + "1", crosser, scorer, gk, foe, bug, side, (-8.5, .11, 17.5 * m), (-8.0, 2.05, -.4 * m), (.5, max(.5, gy), gz), w1, dt, "H", (((-22, 3.0, 27 * m), (-6.5, 1.0, 17.5 * m), 1050), ((-19, 2.7, 11 * m), (-5, 1.3, -.2 * m), 1250)), minute, *L, head=True, T=.35)
 def brk(place, a, d, *L, x=-52., v=6.6, n=2, mates=1):
     """A break at speed: a man with the ball, a team-mate outside him, defenders chasing."""
     def f(u, c):
@@ -119,7 +144,7 @@ def switch(place, a, d, *L, off="takes", to="front"):
     return nm(f, _id("switch"))
 # The look (Harry, 31 Dec: "the cuts seem a bit flatter ... not as many cutouts relevant, same backgrounds consistently"): games/looks.json gives each game its backgrounds, one after another, and the man each number is about.
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../v87-rashford-756/long"); import look2 as L2
-L2.CUT = "/dev/shm/ft/cut/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
+L2.CUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/fulltime-cuts") + "/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
 def _stad(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30), (-44, 5, -14), 1050), ((-53, 7.5, 26), (-44, 5, -14), 1090))
 def _bg(u, c, place=None, key=None, side=False):
     k = LOOK["bg"][ORDER.index(CUR[0]) % len(LOOK["bg"])] if CUR[0] in ORDER else LOOK["bg"][0]
@@ -127,8 +152,8 @@ def _bg(u, c, place=None, key=None, side=False):
     im = L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
     if m:
         i, h = (m, 800) if isinstance(m, int) else m
-        if side: SH[0] = -300; L2.man(im, str(i), u, 1500, h, -1)
-        else: L2.man(im, str(i), u, W / 2, h - 60, -1, drift=0)
+        if side: SH[0] = -300; L2.man(im, f"p{i}", u, 1500, h, -1)
+        else: L2.man(im, f"p{i}", u, W / 2, h - 60, -1, drift=0)
         cr = CRED.get(str(i), ""); cr and L2.cred(im, cr)
     return im
 ORDER = []
@@ -158,7 +183,7 @@ def tiles(groups, *L, place=None):
     def f(u, c):
         im = _bg(u, c, place, groups[0][0] if len(groups) == 1 else None, True); d = ImageDraw.Draw(im)
         for g, (hd, s, w, y) in enumerate(groups):
-            t = _t(c, w); TEXTS.add(hd); at(im, u, t, hd, W / 2 + SH[0], y, 50, CREAM, name="g%d" % g); n = len(s); sz = min(110, 1450 // n - 12); x = W / 2 + SH[0] - n * (sz + 12) / 2 + 6
+            t = _t(c, w); TEXTS.add(hd); at(im, u, t, hd, W / 2 + SH[0], y, 50, CREAM, name="g%d" % g); n = len(s); sz = min(110, (1080 if SH[0] else 1450) // n - 12); x = W / 2 + SH[0] - n * (sz + 12) / 2 + 6
             for i, r in enumerate(s):
                 q = u - t - .15 - .06 * i
                 if q < 0: continue
