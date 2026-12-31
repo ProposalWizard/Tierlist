@@ -55,7 +55,7 @@ export class Stage {
   private goTo(ex: number, eh: number, ez: number, lx: number, lh: number, lz: number, fov: number, k: number, dt: number) { this.eye2.set(ex * U, eh * U, ez * U); this.look2.set(lx * U, lh * U, lz * U); const a = this.cut ? 1 : 1 - Math.exp(-k * dt); this.eye.lerp(this.eye2, a); this.look.lerp(this.look2, a); this.fov += (fov - this.fov) * a; this.cut = false; }
   /** One picture. */
   frame(dt: number, shot: Shot, s: GetIn | null, m: Match | null, us: Footballer[], them: Footballer[], t: number, aiming: { ang: number; pull: number } | null) {
-    this.time += dt; this.u.uTime.value = this.time; const tall = this.H / this.W, P = this.place, M = this.men; if (!P || !M) return; P.near(shot !== "walk"); P.step(s, dt, shot !== "in" && shot !== "far"); if (this.smoke.busy) this.smoke.step(dt);
+    this.time += dt; this.u.uTime.value = this.time; const tall = this.H / this.W, P = this.place, M = this.men; if (!P || !M) return; P.near(shot !== "walk"); P.arch.visible = shot === "in" || shot === "far" || shot === "walk"; P.step(s, dt, shot !== "in" && shot !== "far"); if (this.smoke.busy) this.smoke.step(dt);
     if (shot === "far") { M.getin(s!, this.time); const a = Math.sin(this.time * 0.18) * 0.16; this.goTo(Math.sin(a) * 60, 78, -40 + Math.cos(a) * 58, 0, 0, -47, 48, 3, dt); }
     else if (shot === "in") { M.getin(s!, this.time); const l = s!.lead ?? s!.got[0] ?? s!.men[0], y = Math.min(l.y, 48), wide = tall > 1.9 ? 1 : 0.96, h = 29 * wide; this.goTo(l.x * 0.66, h, -y + 14.6, l.x * 0.66, 0, -y - 4.4, 38, 4.2, dt); }
     else if (shot === "walk") { M.walk(us, them, t); this.goTo(0.9, 5 + t * 0.9, -48 - t * 4.5, 0, 0.6, -66 - t * 2, 52, this.cut ? 1 : 6, dt); }

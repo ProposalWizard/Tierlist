@@ -11,6 +11,8 @@ import { Shape, U } from "./shape";
 export const OURS = 58, THEIR = 101, WIDE = HALF_W + 1.2;
 const WALL = 1.25, CREAM = "#efe4cd", CAP = "#fffaf0", INK = "#26303c";
 export class Place {
+  /** Over the tunnel mouth. Away once they play: the camera sits right behind it when they defend. */
+  arch!: THREE.Object3D;
   readonly group = new THREE.Group(); private gates: { arm: THREE.Group; bar: THREE.Mesh; lamp: THREE.MeshBasicMaterial; at: [number, number] }[] = []; private doors: { leaf: THREE.Mesh; k: number; cap: THREE.Mesh; lamp: THREE.MeshBasicMaterial; line: THREE.MeshBasicMaterial; at: number }[] = []; private water: { pad: THREE.Mesh; mat: THREE.ShaderMaterial; head: THREE.Mesh; jets: THREE.InstancedMesh }[] = []; private torch: THREE.Mesh[] = []; private o = new THREE.Object3D(); private time = 0; readonly nets: { mesh: THREE.LineSegments; posts: THREE.Object3D; rest: Float32Array; hit: number; at: THREE.Vector3; world: number; dir: number }[] = []; private free: (() => void)[] = [];
   constructor(readonly g: Ground, private set: ClubSet, private mat: THREE.Material, private leaf: THREE.Material, private leafD: THREE.Material) { this.build(); }
   private add(g: THREE.BufferGeometry, m: THREE.Material = this.mat, cast = true) { const q = new THREE.Mesh(g, m); q.castShadow = cast; q.receiveShadow = true; this.group.add(q); this.free.push(() => g.dispose()); return q; }
@@ -28,7 +30,7 @@ export class Place {
     // a lintel with their colours over each way in, flat enough to see under
     for (const x of [g.turnstiles[0].gate, [5.6, 12, 9.4, 12].map((v, i) => (i % 2 ? v : g.turnstiles[0].gate[0] < 0 ? v : -v))]) { const a = Math.min(x[0], x[2]), b = Math.max(x[0], x[2]); for (const q of [a, b]) { s.box(q, 0, -12, 0.62, 2.0, 0.62, "#ffffff", { ...kit, round: 0.06 }); s.box(q, 2, -12, 0.74, 0.16, 0.74, CAP, { skin: "stone" }); s.ball(q, 2.32, -12, 0.2, "#fff2c4", { glow: 0.85, foot: 0 }); } }
     // the tunnel: two walls, and the mouth to the pitch
-    for (const x of [-2, 2]) { s.box(x, 0, -52, 0.6, 2.7, 0.6, "#ffffff", kit); s.box(x, 0, -46, 0.6, 2.7, 0.6, "#ffffff", kit); } s.box(0, 2.62, -52, 5, 0.42, 0.62, "#ffffff", { kit: 2, round: 0.08 }); 
+    for (const x of [-2, 2]) { s.box(x, 0, -52, 0.6, 2.7, 0.6, "#ffffff", kit); s.box(x, 0, -46, 0.6, 2.7, 0.6, "#ffffff", kit); } this.arch = this.add(new Shape().box(0, 2.62, -52, 5, 0.42, 0.62, "#ffffff", { kit: 2, round: 0.08 }).done()); 
     // dressing-room benches and pegs
     const side = g.start[0] < 0 ? 1 : -1; s.box(-12.3 * side, 0, -40.4, 0.6, 0.42, 8, "#a5713f", { skin: "plank" }); for (let i = 0; i < 5; i++) { s.box(-12.62 * side, 0.62, -(37.2 + i * 1.6), 0.1, 0.5, 0.62, "#ffffff", { kit: i % 2 ? 2 : 1, round: 0.04 }); }
     for (const b of [...g.stewards.map((q) => q.bench), ...g.sprinklers.map((q) => q.bench), ...g.turnstiles.map((q) => q.bench)]) { s.box(b[0], 0.26, -b[1], 1.5, 0.12, 0.5, "#b98248", { skin: "plank", foot: 0 }); for (const e of [-0.55, 0.55]) s.box(b[0] + e, 0, -b[1], 0.1, 0.28, 0.42, INK); }
