@@ -70,9 +70,9 @@ export default function OfficeScreen() {
   });
 
   return (
-    <main className="fixed inset-0 z-50 bg-[#0d1420] text-white">
+    <main className="fixed inset-0 z-[60] bg-[#0d1420] text-white">
       <div ref={box} className="h-full w-full" />
-      <Link href="/admin/hub" className="absolute left-3 top-3 rounded-lg bg-black/60 px-4 py-2 text-sm font-bold">← Hub</Link>
+      <Link href="/hq" className="absolute left-3 top-3 rounded-lg bg-black/60 px-4 py-2 text-sm font-bold">← HQ</Link>
       {(!ready || error) && <p className="absolute inset-x-0 top-16 text-center text-sm">{failed ? "This device could not open the 3D office. The Screens wall on the hub shows the same things." : error ?? "Opening the office…"}</p>}
       <div className="absolute bottom-6 left-4 flex select-none flex-col gap-2">
         <button aria-label="Walk forward" className="h-16 w-16 touch-none rounded-full bg-black/55 text-2xl" {...hold(1)}>▲</button>

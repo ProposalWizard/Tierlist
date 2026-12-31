@@ -9,7 +9,7 @@ FACT-TEAM-006 | Nine Team room bots. Patch, Bug, Health, Today and Jobs post as 
 FACT-TEAM-007 | The Team room's AI bots (Claude, Harry bot, Mikey bot, Leo bot) only answer, are off until ANTHROPIC_API_KEY is set in Vercel, and stop at 20 pounds a calendar month. | team,style
 FACT-TEAM-008 | [SUPERSEDED] Live share (Admin → Videos) can talk back, "Claude, …" gets an answer out loud in the browser; the Claude chat waits silently and reads the whole session once, when "plan" is said or the share stops. | admin,process,style,team
 FACT-TEAM-009 | Live share starts on the Admin home, keeps running between pages, answers out loud, and hands spoken changes to one Claude chat, which makes them and puts them live only after "push it live". | admin,process,deploy,style,team
-FACT-TEAM-010 | Game hub (/admin/hub) shows game areas, who is on what and yes/no questions; each person's own Claude connects with a private address made on that page. No new tables. | data,admin,team
+FACT-TEAM-010 | Game hub (/hq, its own place, not part of admin or Marketing) shows game areas, who is on what and yes/no questions; each person's own Claude connects with a private address made on that page. No new tables. | data,admin,client-kib,team
 PRO-TEAM-001 | Push means merge Harry into main after tsc, both guards, the tests and npm run build pass, once the team reviewed the patch notes. | team,process,deploy
 PRO-TEAM-002 | [SUPERSEDED] Patch notes order: stills on the page, push, publish; then film the gameplay clips; never hold the push for a video. | process,rule,deploy
 PRO-TEAM-003 | Pictures as they come in: builders save each still at once, and the lead sends each new still to Harry with a caption. | process

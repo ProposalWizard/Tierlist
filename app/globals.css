@@ -134,3 +134,8 @@ body[data-kib-app] [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* HQ (/hq) is its own place: no admin side tab on it (Harry, 31 Dec 2026). */
+body:has([data-hq]) [data-admin-nav] {
+  display: none !important;
+}

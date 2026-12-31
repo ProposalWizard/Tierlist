@@ -8,7 +8,7 @@ import { handle, TOOLS, type HubStore } from "../../lib/hub/mcp";
 assert.equal(areaOf("lib/star/canvasEngine.ts"), "match");
 assert.equal(areaOf("lib/star/garden3d/scene.ts"), "3d");
 assert.equal(areaOf("lib/star/cups.ts"), "career");
-assert.equal(areaOf("app/admin/hub/page.tsx"), "admin");
+assert.equal(areaOf("app/admin/team/page.tsx"), "admin");
 assert.equal(areaOf("brain/x.md"), null);
 
 const tasks: TaskRow[] = [];

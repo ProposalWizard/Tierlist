@@ -26,17 +26,17 @@ export default function ScreenWall({ screens }: { screens: Screen[] }) {
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-black uppercase tracking-wide opacity-60">Screens</h2>
+        <h2 className="text-2xl font-black">Screens</h2>
         <div className="flex gap-1">
           {(["All", "Game", "Videos"] as const).map((f) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1 text-xs font-bold ${filter === f ? "bg-green-600 text-white" : "bg-gray-500/10"}`}>{f}</button>
+            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1 text-xs font-bold ${filter === f ? "bg-white text-[#0a0c10]" : "bg-white/10"}`}>{f}</button>
           ))}
         </div>
       </div>
       {shown.length === 0 && <p className="text-sm opacity-60">Nothing up yet. Ask your Claude to &quot;show it on the hub&quot;.</p>}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((s) => (
-          <button key={s.url} onClick={() => setOpen(s)} className="overflow-hidden rounded-xl border border-gray-500/30 bg-gray-500/5 text-left">
+          <button key={s.url} onClick={() => setOpen(s)} className="overflow-hidden rounded-2xl bg-white/[0.06] text-left">
             {s.video ? <video src={s.url} muted loop autoPlay playsInline className="aspect-video w-full bg-black object-contain" />
               : <img src={s.url} alt={s.title} loading="lazy" className="aspect-video w-full bg-black object-contain" />}
             <p className="truncate px-2 pt-1 text-sm font-bold">{s.title}</p>

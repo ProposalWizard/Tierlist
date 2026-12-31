@@ -113,8 +113,6 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/star", "Game home", "Every admin and test page of a game, grouped and searchable", "studio", "studio", "Harry", "live", "none", "team"),
   P("/admin/videos", "Videos", "How to hand Claude a screen recording to break down", "studio", "studio", "Harry", "live", "none", "team"),
   P("/admin/team", "Team board", "What Harry, Mikey and Leo are doing: pushes, pull requests, live deploy, patch notes", "studio", "studio", "Harry", "live", "none", "admin"),
-  P("/admin/hub", "Game dev", "Game areas, who is on what, yes/no questions and your Claude connector", "marketing", "marketing", "Harry", "live", "shared", "admin"),
-  P("/admin/hub/office", "The office", "Walk round a 3D office: screens of work in progress, who is at which desk", "studio", "studio", "Harry", "live", "shared", "admin"),
   P("/admin/patch-notes", "Patch notes", "Every patch note, newest first", "studio", "studio", "Shared", "live", "none", "admin"),
   P("/admin/app-plan", "App plan", "The app plan and its open questions", "studio", "studio", "Harry", "live", "none", "admin"),
   P("/admin/research", "Research", "Every research write-up we have made, one card each", "studio", "research", "Harry", "live", "none", "team"),

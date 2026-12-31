@@ -405,7 +405,7 @@ The body must be fitted to the game skeleton or the clips will not play on it. `
 
 ---
 
-**Team office (`/admin/hub/office`).** A walkable admin page, `lib/hub/office.ts`: shop player model dressed by `dressInKit`, sit/walk/idle clips, no game code. It only draws the hub's data.
+**Team office (`/hq/office`).** A walkable admin page, `lib/hub/office.ts`: shop player model dressed by `dressInKit`, sit/walk/idle clips, no game code. It only draws the hub's data.
 
 ## 5. Rules that bite
 

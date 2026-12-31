@@ -5,5 +5,5 @@ import OfficeScreen from "./OfficeScreen";
 export const metadata: Metadata = { title: "The office", robots: { index: false, follow: false } };
 
 export default function Page() {
-  return (<><OfficeScreen /><PageGuide page="/admin/hub/office" corner="top-right" /></>);
+  return (<><OfficeScreen /><PageGuide page="/hq/office" corner="top-right" /></>);
 }

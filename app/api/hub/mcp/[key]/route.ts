@@ -1,6 +1,6 @@
 /**
  * The game hub's Claude connector. The address carries a private key made on
- * /admin/hub; a wrong key is a 404. POST only (no stream, no session).
+ * /hq; a wrong key is a 404. POST only (no stream, no session).
  */
 import { NextResponse } from "next/server";
 import { handle, type Rpc } from "@/lib/hub/mcp";

@@ -20,7 +20,7 @@ export function useHub() {
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
-      const r = await fetch("/api/admin/hub", { cache: "no-store" });
+      const r = await fetch("/api/hq", { cache: "no-store" });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setData(j); setError(null);
@@ -28,7 +28,7 @@ export function useHub() {
   }, []);
   useEffect(() => { load(); return startSlowPoll(load); }, [load]);
   const post = useCallback(async (body: object) => {
-    const r = await fetch("/api/admin/hub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch("/api/hq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setError(j.error || "That did not work."); return null; }
     return j;
