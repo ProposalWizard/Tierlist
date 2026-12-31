@@ -19,6 +19,7 @@ PRO-TEAM-006 | Builders check light: ONE quick check per change (loads, no conso
 PRO-TEAM-007 | Ship patch notes alone: node scripts/patch-notes/ship.mjs <versions> --pr makes a patch-notes-only PR to main; feature code waits for Harry's push. | process,deploy
 PRO-TEAM-008 | Patch notes order: stills on the page, ship the notes with ship.mjs, publish; push the feature when Harry says; then film clips. | process,deploy
 PRO-TEAM-009 | Before shipping a patch note, run scripts/patch-notes/squeeze-media.sh <version> (clips CRF 30, stills JPEG ~80%); the patch-notes folder must stay under Vercel's 250 MB route cap. | process,rule
+PRO-TEAM-010 | Every video (short, long or picture) goes through the Knowitball Hub connector: add it, mark who is working on it, keep its note to four lines (Why, Now, Next, Files), put each new cut up as a new version; nothing is posted without a person's yes. | process
 RUL-3D-018 | "The 3D roadmap: Unreal with Blender as the workshop for people and movement, Unreal films for fixed story scenes, and a full Unreal or Unity game as the final destination, decided by a small test." | three-d,process,team
 RUL-3D-019 | [SUPERSEDED] "3D match camera distance: aim from the middle view so you see the whole chance, then move in close as the ball is played; no switch." | three-d,team
 RUL-3D-020 | "No paid 3D models or animations: use free ones whose licence allows a commercial game, or make our own. Do not look at or suggest paid packs." | three-d,ui,team
@@ -73,8 +74,9 @@ RUL-TEAM-032 | Tell Harry when the connector for Supabase is needed, before star
 RUL-TEAM-033 | Put all images and videos into this chat, even with the test pages. | ui,process,team
 RUL-TEAM-034 | One topic, one patch note (Leo's chats): a job keeps ONE patch note that is updated each round (updatedAt, updateNote, a new updates line, a new round section on its page, newest first) until the job is finished; only the next job gets a new number. | team,process
 RUL-TEAM-035 | "Segmented patch notes" is a named OPTION (the live board page), asked for by that name; normal patch notes stay the default. | process,team
-RUL-TEAM-036 | Harry's Everything Left walkthrough: every task that changes a screen gets its own page named after the task code (A1, B2), a tab per screen, each with Phone and Computer pictures. | team
+RUL-TEAM-036 | In Leo's chats, no patch notes on the admin page; the write-up is a private artifact linked in the chat. | admin,team,process,style
 RUL-TEAM-037 | A change asked for in a live share goes live with the quick checks: the guards, the type check and the tests that use a changed file; every test runs once when the share is over. | team
 RUL-TEAM-038 | Finished work goes onto Harry the same hour and unfinished work is copied to GitHub every 15 minutes; make builders' folders only with save-work.mjs new. | team
 RUL-TEAM-039 | Nothing goes live while one is red: run every automatic check (npm run test:star) before every go-live, and fix the game or the out-of-date check, never skip one. | rule,team
+RUL-TEAM-040 | Harry's Everything Left walkthrough: every task that changes a screen gets its own page named after the task code (A1, B2), a tab per screen, each with Phone and Computer pictures. | team
 RUL-UI-020 | "Between levels story mode shows a level map in the Mini Soccer Star / Candy Crush style: one winding road, numbered matches with up to three stars, one big Play. No rest screen, no energy bar, no menu of what to do with your days." | team

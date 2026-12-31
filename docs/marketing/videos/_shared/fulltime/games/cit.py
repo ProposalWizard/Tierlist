@@ -6,7 +6,7 @@ SHOTS = [
  ("A1", G("grey", "city1", "kgreen", (CITY, 0, "SUNDERLAND", 0), 0, "free-kick", "R FK TR", minute="ENZO 9'", wall="sunderland")),
  ("A1", G("grey", "sunderland2", "kgreen", (CITY, 1, "SUNDERLAND", 0), 1, "later", "R BOX BR", minute="BROBBEY 12'", foe="city"), "three", -.6),
  ("A2", tiles([("HALF-TIME SCORES", "WWWWWWWWDDDDLLLLLL", .1, 330)], ("BEHIND 6 TIMES IN 18", "six", 960, 620, 76, YEL))),
- ("A3", P(156, ("“ALMOST 80% OF THE GOALS WE CONCEDE", "almost", 960, 690, 50), ("ARE IN THE FIRST 20 MINUTES”", "first", 960, 780, 50, YEL), fx=.4)),
+ ("A3", P(156, ("“ALMOST 80% OF THE", "almost", 400, 560, 54), ("GOALS WE CONCEDE", "goals", 400, 650, 54), ("ARE IN THE FIRST", "first", 400, 760, 54, YEL), ("20 MINUTES”", "twenty", 400, 850, 54, YEL), fx=.4)),
  ("A4", clock("GOALS CITY HAVE LET IN", [], _city_against, ("7 OF 22", "seven", 960, 400, 90, YEL), half2=.9)),
  ("B1", P(154, ("BOURNEMOUTH: 0-1 DOWN", "down", 960, 700, 60), ("UNTIL THE 84TH MINUTE", "eighty-fourth", 960, 800, 56, YEL))),
  ("B1", HD("grey", "city", "bournemouth", (CITY, 0, "BOURNEMOUTH", 1), 0, "scores", "CHERKI", "GUEHI", "C", "84'", dt=.7), "guehi", -.55),

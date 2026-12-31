@@ -36,9 +36,13 @@ export const BRAIN = {
   turn: [0.42, 0.14] as const,
   /** Why he goes in: the ball this far off you (m); you stopped (m/s); you straight at him (cos). */
   /** How long till he sees it (s, weak and top men), and how much longer against a man with feet like yours at their best. */
-  sees: [0.2, 0.01] as const, unsure: 0.12,
+  sees: [0.18, -0.06] as const, unsure: 0.12,
   /** How often he goes for it at once, and how often he only holds you up (weak and top men); the others wait to nick it as you go by. */
-  goes: [0.4, 0.14] as const, holds: [0.15, 0.4] as const,
+  goes: [0.45, 0.5] as const, holds: [0.15, 0.4] as const,
+  /** Nobody goes in on you before this (s), whatever you do: he gets to you first, then holds you up. (Run right into him and it is his.) */
+  first: 1.4,
+  /** You are past one: the rest do not come one after another, they drop off in front of you this far (m) and shut the way, till you are this near goal (m, and more for the bold ones) or you slow down (m/s). There is the next duel. */
+  offs: 6.4, till: 22, bold: 5, slows: 4.2, roomOff: 6.2,
   /** The next man across sets himself first (s): he does not arrive and dive in one go. */
   sets: 0.6,
   loose: 1.45, stopped: 1.7, straight: 0.95,
@@ -159,7 +163,7 @@ function thinkMen(c: Carry, b: CarryBrain): void {
   // ROOM: one man takes you on; the others keep off till he is beaten or you have stood about
   const two = b.slowT > B.dawdleS;
   for (let i = 0; i < n; i++) if (i !== best) {
-    const a = b.at[i], x = a.x - c.p.x, y = a.y - c.p.y, d = Math.hypot(x, y) || 1, r = i === cb && two ? 2.2 : B.room;
+    const a = b.at[i], x = a.x - c.p.x, y = a.y - c.p.y, d = Math.hypot(x, y) || 1, r = i === cb && two ? 2.2 : c.beaten && c.men[i].o.y < c.p.y ? B.roomOff : B.room;
     if (d < r) { a.x = c.p.x + (x / d) * r; a.y = c.p.y + (y / d) * r; }
     a.x = clamp(a.x, FIELD.left + 1, FIELD.right - 1); a.y = Math.max(2.5, a.y);
   }
@@ -220,8 +224,8 @@ export function stepMen(c: Carry, dt: number): void {
       m.phase = !front && m.near ? "chase" : on || job === "cover" ? "holds" : "shape";
       if (on && d < m.close + 3) {
         // THE MAN ON YOU. Quick to you, then slow and side on, a little to the inside, going back with you.
-        const h = goalWay(m.eyes), near = clamp(m.gap + (b.mind === "goes" ? -0.7 : b.mind === "holds" ? 0.5 : 0), 1.2, 3.2), off = d > near + 2.4 ? Math.min(d * 0.45, 4.2) : near, side = -b.show * B.inside * (0.6 + 0.8 * q), bite = b.bite?.i === i ? b.bite : null, bit = (bite?.x ?? 0) * 1.7;
-        if (front && d < m.gap + 1.5) top *= mix(C.heels, q);                                       // going back on his heels he is slower than you
+        const h = goalWay(m.eyes), drops = c.beaten > 0 && c.p.y > B.till + ((m.close - 7) / 9) * B.bold && sp0 > B.slows && front, near = drops ? B.offs : clamp(m.gap + (c.t < B.first ? 0.8 : b.mind === "goes" ? -0.7 : b.mind === "holds" ? 0.5 : 0), 1.2, 3.4), off = !drops && d > near + 2.4 ? Math.min(d * 0.45, 4.2) : near, side = -b.show * B.inside * (0.6 + 0.8 * q), bite = b.bite?.i === i ? b.bite : null, bit = (bite?.x ?? 0) * 1.7;
+        if (front && !drops && d < m.gap + 1.5) top *= mix(C.heels, q);                                       // going back on his heels he is slower than you
         if (!front) top *= b.turnT[i] > 0 ? 0.35 : 1;
         // (he was running with you and you stopped: his legs take him on)
         if (bite?.how === "stop") pushTo(m.v, m.v.x * 0.9, m.v.y * 0.9, 3 * dt);
@@ -238,7 +242,9 @@ export function stepMen(c: Carry, dt: number): void {
         legs(m.o, m.v, { x: a.x - by * s, y: a.y + bx * s }, top, B.push, B.cut, dt, w);
       }
       if (c.live && (on || (i === b.cover && b.slowT > B.dawdleS)) && goesIn(c, b, m, db, d, front, sp0, dt)) { m.phase = "wind"; m.t = 0; m.at = c.t; m.to = guess(c, m, mix(C.windS, q), db); m.wait = 0.8; }
-      m.touch = c.live && db < C.stands ? m.touch + dt : 0;
+      // (early on only if it is you who runs into him, not him who arrives)
+      const into = c.t > B.first || (front && (rx * c.v.x + ry * c.v.y) / (d * (sp0 || 1)) > 0.93 && sp0 > 3);
+      m.touch = c.live && into && db < C.stands ? m.touch + dt : 0;
       if (m.touch > C.standsS) { c.end = { by: i }; return; }                     // run into him
     }
     m.o.x += m.v.x * dt; m.o.y = Math.max(0.6, m.o.y + m.v.y * dt);
@@ -278,7 +284,7 @@ function goesIn(c: Carry, b: CarryBrain, m: CarryMan, db: number, d: number, fro
   const at = sp > 1 ? ((m.o.x - c.p.x) * c.v.x + (m.o.y - c.p.y) * c.v.y) / (d * sp) : 0;
   b.straightT = near && front && at > B.straight ? b.straightT + dt : Math.max(0, b.straightT - dt * 2);
   if (c.men.some((o) => o !== m && (o.phase === "wind" || o.phase === "lunge"))) return false;
-  if (b.bite || db > m.reach + 0.5) { b.shakyT = 0; return false; }
+  if (b.bite || c.t < B.first || db > m.reach + 0.5) { b.shakyT = 0; return false; }
   const g = goalWay(c.p), loose = gap(c.ball, c.p) > B.loose, turned = c.head.x * g.x + c.head.y * g.y < -0.2, slow = sp < B.stopped && !c.move, by = front && at < 0.75 && at > -0.2 && sp > 3 && (b.mind !== "holds" || db < 1.5);
   const why = b.mind === "goes" || loose || turned || slow || b.straightT > 0.12 || by || c.p.y < FIELD.box + 2;
   b.shakyT = why ? b.shakyT + dt : 0;

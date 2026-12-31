@@ -27,3 +27,5 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (31 Dec, ~15:30) "yeah also a joystick is needed for the dribbling, I also think ot should just be a slighlty different look and feel in dribbling mode, higher fov, bigger pitch(only for dribbling to give more space) and the football logic of the defenders and yout players needs to be top"
 
 (31 Dec, ~16:20) "yeah maybe different skill moves have different inputs like using the right stick on fifa, a stop and turn would be down left, rainbow flick, down up, these would decided by your skill rating etc"
+
+(31 Dec, ~16:45, the dribble camera) "camera still looks a bit high, zoomed, maybe it should zoom slow if your doing a skill"

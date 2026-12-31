@@ -193,6 +193,8 @@ const nextConfig = {
         has: [{ type: "query", key: "v" }],
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // Mo and Barry's art carries its version (?v=, lib/mb/art.ts and sculpt.ts): fetched once, then kept.
+      { source: "/mb/art/:path*", has: [{ type: "query", key: "v" }], headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: "/play/:id*",
         headers: [
