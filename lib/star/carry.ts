@@ -37,7 +37,7 @@ export const CARRY = {
   /** While you aim the clock runs at this. */
   aimRate: 0.3,
   /** The ball runs this far to one side of him (m), the side away from the goal's middle, so he never hides it. */
-  side: 0.32,
+  side: 0.44,
   /** THE BALL ROLLS. A boot meets it every `step` s at a walk and at full pace, if it is within `reach` (m); it is pushed this far ahead of where he will be then (m, at a walk; more for each m/s, at technique 0 and 100), and grass slows it (m/s each second). */
   step: [0.34, 0.25] as const, reach: 1.4, ahead: 0.42, perV: [0.085, 0.03] as const, grass: 6.5,
   /** How far wrong a touch can be (m), at technique 0 and 100, for each radian he is turning and a little always: a heavy one runs away from him. */
