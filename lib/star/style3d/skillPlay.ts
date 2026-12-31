@@ -47,8 +47,10 @@ export const SKILL_PLAY = {
   ballIn: 0.1, ballOut: 0.26, ballGain: 9,
   /** A plain turn: how fast the clip runs, how long the run loop takes to come up out of it, and how long he is still coming round (s). */
   turnRate: 0.85, turnOut: 0.26, turnSlow: 0.4,
-  /** Running with the ball in the match (seen small, from behind): the clip starts nearer its beginning and runs this much slower, so each part of it is seen; a plain turn only this much. */
-  ownRate: 0.68, ownFrom: 0.4, ownTurn: 0.85,
+  /** Running with the ball in the match (seen small, from behind): the clip starts nearer its beginning (and runs slower: carry.ts `long`). One that turns into its bigger brother carries on from where it was, up to here (s, the clips' own time: carry.ts ALIKE). */
+  ownFrom: 0.4, joinAt: 0.2, joinSole: 0.15,
+  /** Nobody leans further than this from upright and stays on his feet (degrees): what a clip and SHOW add up to is held to it. */
+  leanMost: 32,
   /** A step-over and no more: how fast, and how long the foot that went round is down before he runs on (s). */
   feintRate: 1.2, feintStay: 0.07,
   /** How quickly the move squares up to the goal if he was running across (per second). */
@@ -66,10 +68,12 @@ const wrap = (d: number) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -
  */
 const SHOW: Record<string, readonly (readonly [number, number, number, number])[]> = {
   bodyfeint: [[0, 0, 0, 0], [0.4, 8, -26, -30], [0.6, 6, -10, -12], [0.85, 10, 22, 24], [1.2, 0, 0, 0]],
-  stepover: [[0, 0, 0, 0], [0.35, 12, -14, -20], [0.55, 14, -10, -18], [0.85, 8, 16, 18], [1.2, 0, 0, 0]],
+  stepover: [[0, 0, 0, 0], [0.35, -4, -12, -10], [0.55, -2, -10, -8], [0.85, 4, 14, 14], [1.2, 0, 0, 0]],
+  stopgo: [[0, 0, 0, 0], [0.2, -14, 0, 0], [0.5, -12, 0, 0], [0.9, 16, 0, 0], [1.2, 0, 0, 0]],
+  rainbow: [[0, 0, 0, 0], [0.3, -4, 0, 0], [0.85, 4, 0, 0], [1.2, 0, 0, 0]],
   stepburst: [[0, 0, 0, 0], [0.35, -8, -10, -16], [0.6, 6, 0, 0], [0.9, 28, 0, 6], [1.2, 0, 0, 0]],
-  elastico: [[0, 0, 0, 0], [0.28, 4, -22, -26], [0.62, 8, 24, 28], [0.9, 10, 10, 16], [1.2, 0, 0, 0]],
-  ballroll: [[0, 0, 0, 0], [0.3, -14, 0, 14], [0.65, -10, 0, 18], [0.95, 18, 0, 0], [1.2, 0, 0, 0]],
+  elastico: [[0, 0, 0, 0], [0.28, 0, -22, -14], [0.62, 0, 24, 14], [0.9, 4, 10, 10], [1.2, 0, 0, 0]],
+  ballroll: [[0, 0, 0, 0], [0.3, -6, 0, -12], [0.65, -4, 0, 14], [0.95, 12, 0, 6], [1.2, 0, 0, 0]],
   croqueta: [[0, 0, 0, 0], [0.25, 10, 0, -24], [0.65, 10, 0, 26], [0.95, 8, 0, 10], [1.2, 0, 0, 0]],
   fakeshot: [[0, 0, 0, 0], [0.45, -18, -30, -10], [0.68, 16, 10, 0], [0.9, 12, 20, 20], [1.2, 0, 0, 0]],
   chop: [[0, 0, 0, 0], [0.3, 20, -12, -20], [0.7, 14, 14, 22], [1.2, 0, 0, 0]],
@@ -218,7 +222,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     // you run up the pitch (to a lower y), so a lower x is on your left; he comes down it, and goes to his own left as made
     const clip = !set ? null : sold ? (skill.dir > 0 ? skill.id : skill.id + MIRROR) : clipToSide(set, skill.id, skill.dir < 0 ? 1 : -1);
     if (!set || (!move && !sold) || !clip || !set.info[clip] || !b.p.actions[clip]) return false;
-    const t = from ?? (move ? move.from * (skill.own ? SKILL_PLAY.ownFrom : 1) : SOLD_PLAY.from), info = set.info[clip], rate = skill.feint ? SKILL_PLAY.feintRate : move ? move.rate * (skill.turn ? SKILL_PLAY.turnRate : skill.own ? SKILL_PLAY.ownRate : 1) : SOLD_PLAY.rate, h = hipsAt(b, clip, t);
+    const t = from ?? (move ? move.from * (skill.own ? SKILL_PLAY.ownFrom : 1) : SOLD_PLAY.from), info = set.info[clip], rate = skill.feint ? SKILL_PLAY.feintRate : move ? move.rate * (skill.turn ? SKILL_PLAY.turnRate : skill.own ? 1 / (skill.slow ?? 1.5) : 1) : SOLD_PLAY.rate, h = hipsAt(b, clip, t);
     if (!b.play.play(clip, { fade: SKILL_PLAY.fadeIn, from: t, once: true })) return false;
     plays.set(b, {
       ...(was ?? { age: 0, out: -1, turned: 0, state: "", x: b.x, y: b.y, vx: b.vx, vy: b.vy, yaw: b.yaw }),
@@ -335,7 +339,10 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       }
       if (his) return soldStep(b, fig, dt);
       const S = SKILL_PLAY;
-      if (fig.skill && fig.skill.n !== (plays.get(b)?.n ?? done.get(b)) && !start(b, fig.skill)) done.set(b, fig.skill.n);
+      if (fig.skill && fig.skill.n !== (plays.get(b)?.n ?? done.get(b))) {
+        const was = plays.get(b), at = fig.skill.join && was && was.out < 0 ? Math.min(was.t, /^step/.test(fig.skill.id) ? S.joinAt : S.joinSole) : undefined;
+        if (!start(b, fig.skill, at)) done.set(b, fig.skill.n);
+      }
       const P = plays.get(b);
       if (!P) return false;
       b.pinUntil = now + S.fadeOut + 0.1;                     // his hips stay over his spot: this moves the spot
@@ -383,7 +390,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       const P = plays.get(b), S = P?.own ? SHOW[P.id] : null; if (!P || !S) return null;
       const begun = (skillMove(P.id)?.from ?? 0) * SKILL_PLAY.ownFrom, u = (P.t - begun) / Math.max(0.1, P.leave.t - begun) + (P.out > 0 ? P.out / 0.9 : 0);
       const i = S.findIndex((k) => k[0] >= u); if (i < 0) return null; if (!i) return [0, 0, 0];
-      const p = S[i - 1], q = S[i], w = smooth((u - p[0]) / (q[0] - p[0])), at = (n: number) => p[n] + (q[n] - p[n]) * w, side = P.dir > 0 ? -1 : 1, size = P.turn ? 0.6 : 1;
+      const p = S[i - 1], q = S[i], w = smooth((u - p[0]) / (q[0] - p[0])), at = (n: number) => p[n] + (q[n] - p[n]) * w, side = P.dir > 0 ? -1 : 1, size = P.turn ? 0.7 : 1.3;
       return [at(1) * size, at(2) * side * size, at(3) * side * size];
     },
     /** For the test and the filming: what is on. */

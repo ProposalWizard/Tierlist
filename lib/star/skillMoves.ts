@@ -47,6 +47,8 @@ export const SKILL_MOVES: SkillMove[] = [
   { id: "heelchop", name: "Heel chop", technique: 81, flick: "cut", from: 0.05, rate: 1.3, line: "Step past the ball, chop it behind you with the heel." },
   { id: "elastico", name: "Elastico", technique: 84, flick: "sell", from: 0.03, rate: 1.2, line: "Out and back in one touch. He has already gone." },
   { id: "roulette", name: "Roulette", technique: 88, flick: "out", from: 0.09, rate: 1.7, line: "Sole, spin, sole: he meets your back." },
+  { id: "rainbow", name: "Rainbow flick", technique: 92, flick: null, from: 0.075, rate: 1.35, line: "Up your heel and over his head." },
+  { id: "stopgo", name: "Stop and go", technique: 93, flick: null, from: 0.075, rate: 1.35, line: "Kill it dead, then away again." },
 ];
 
 /**

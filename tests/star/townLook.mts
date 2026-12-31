@@ -56,6 +56,11 @@ for (const A of Object.values(AREA_TYPES)) for (const seed of [undefined, 3, 41,
     (globalThis as any).document = { createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (_, k) => (k === "getImageData" ? (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : () => undefined), set: () => true }) }) };
     const t = buildTown(THREE, { R, turn: null, plan, roads, seed: 1, step: 2, low, aniso: 4, boarded: 0, toLet: 0.05, paveM: new THREE.MeshBasicMaterial(), flagMetres: 2, reach: low ? 76 : 93, tex: () => new THREE.Texture(), paths: [], lamps: [], mouth: () => false, verges: [] }), m = new THREE.MeshBasicMaterial();
     const meshes = t.finish({ built: m, paint: m, green: m, sign: () => m }); assert.ok(meshes.length <= 6, `${meshes.length} draws for the town`);
+    { // on foot: every garden has a way in
+      const { buildWalkGround } = await import("../../lib/star/drive3d/walkGround"); const g = buildWalkGround(t.solids, [-200, -80, 200, 420]); let ok = 0, n = 0;
+      for (const l of plan.lots) if (l.garden) { const a = inBox(l, 0, HALF_DEEP + 6.6), from = g.nearestClear(a[0], a[1], 0.32, 3); if (!from) continue;
+        for (let x = -5.5; x < 5.6; x += 1.1) for (const z of [0.9, 1.8]) { const b = inBox(l, x, HALF_DEEP + z); if (g.blocked(b[0], b[1], 0.42)) continue; n++; const p = g.path(from[0], from[1], b[0], b[1]); if (p && Math.hypot(p[p.length - 1][0] - b[0], p[p.length - 1][1] - b[1]) < 1) ok++; } }
+      assert.ok(n > 1000 && ok / n > 0.99, `only ${ok} of ${n} spots in front gardens can be walked to`); console.log(`  he can walk to ${ok} of ${n} spots in front gardens`); }
     const cam = new THREE.PerspectiveCamera(62, 390 / 844, 0.1, 400); let most = 0;
     for (let i = 0; i < R.pts.length; i += 6) for (const back of [0, Math.PI]) { const p = R.pts[i]; cam.position.set(p.x, 3, p.z); cam.lookAt(p.x + Math.sin(p.h + back) * 20, 1, p.z + Math.cos(p.h + back) * 20); t.update(cam); most = Math.max(most, t.drawn()); }
     console.log(`${low ? "low" : "medium"}: the town's most in one picture ${most} triangles, ${meshes.length} draws`);

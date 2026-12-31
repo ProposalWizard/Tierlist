@@ -32,14 +32,15 @@ const SELF = /(realGoals|noStatsbomb)\.mts$/;
   // Sim rebuild piece 1 (21 Oct 2026): no number may be sourced to it either.
   // No source line in the game, its tests, its scripts or its patch notes may
   // name it (the old 360 tables too). History lives in SESSION_LOG.md,
-  // data/opendata/LICENCES.md, the brain and the dated plans under docs/.
+  // data/opendata/LICENCES.md, the brain (and lib/teamRoom/brainBundle.json, its built copy)
+  // and the dated plans under docs/.
   const named: string[] = [];
   const word = /stats\s*bomb|\bsb[- ]?360\b/i;
   const scan = (d: string) => {
     for (const f of readdirSync(d)) {
       const p = join(d, f);
       if (statSync(p).isDirectory()) { if (f !== "node_modules" && !f.startsWith(".") && p !== join("scripts", "brain")) scan(p); continue; }
-      if (!/\.(ts|tsx|mts|js|mjs|py|json|html|md)$/.test(f) || SELF.test(p)) continue;
+      if (!/\.(ts|tsx|mts|js|mjs|py|json|html|md)$/.test(f) || SELF.test(p) || p.endsWith("brainBundle.json")) continue;
       readFileSync(p, "utf8").split("\n").forEach((line, i) => { if (word.test(line)) named.push(`${p}:${i + 1}`); });
     }
   };
