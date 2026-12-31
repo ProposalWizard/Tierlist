@@ -3421,7 +3421,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (ball.parent) { ball.parent.updateMatrixWorld(true); ball.parent.worldToLocal(v); }
         }
         const rb = f.phase === "tdDribble" && ownRun ? bodies.get("you") : undefined, ra = rb && LOCO.has(rb.state) ? rb.p.actions[rb.state] : undefined;
-        if (rb && ra && Math.hypot(rb.x - fb0.x, rb.y - fb0.y) < 3) {
+        if (rb && ra && fb0.z < 0.1 && Math.hypot(rb.x - fb0.x, rb.y - fb0.y) < 3) { // (not a ball in the air over them: a rainbow flick)
           // your run: a touch every stride (onTheBall.ts), off the right boot
           const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = legOf(rb) / 0.756, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
           if (pace > 0.8) carry.u = ((((ra.time - (info(rb.state)?.plants?.R?.[0]?.[0] ?? 0)) / T + ON_BALL.early) % 1) + 1) % 1;
