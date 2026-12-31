@@ -32,6 +32,8 @@ if (process.argv[1]?.includes("skillInputs")) {
   const med = (a: number[], q = 0.5) => a.sort((x, y) => x - y)[Math.floor(a.length * q)];
   console.log(`right ${right}/${all}; from the thumb setting off to his first step asked for: ${med(lat)} ms (9 in 10: ${med(lat, 0.9)}); the bigger move asked for, against the lift: ${med(after)} ms (9 in 10: ${med(after, 0.9)})`, miss);
   assert(right / all >= 0.95);
+  // a phone that lags: a point only every 50 ms
+  { let ok = 0; for (let k = 0; k < 520; k++) { const i = INPUTS[k % INPUTS.length], h = human(i, -1, r).path; let t = -99; const few = h.filter((p, j) => (j === 0 || j === h.length - 1 || p.t - t >= 50) && ((t = p.t), true)), g = live(few); if (g[g.length - 1]?.r.input === i) ok++; } console.log(`a point every 50 ms: ${ok}/520 right`); assert(ok >= 440); }
   // across the picture: forward is the way he runs
   assert.equal(runWay({ x: 0.7, y: -0.72 }), 0); assert.equal(runWay({ x: 1, y: -0.1 }), 90); assert.equal(runWay({ x: -1, y: -0.1 }), -90); assert.equal(runWay({ x: 0.1, y: 1 }), 180);
   for (const run of [90, -90, 180]) { let ok = 0; for (let k = 0; k < 200; k++) { const i = INPUTS[k % INPUTS.length], g = live(human(i, -1, r, run).path, run); if (g[g.length - 1]?.r.input === i) ok++; } assert(ok >= 188, `${run}: ${ok}`); }
