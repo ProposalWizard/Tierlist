@@ -97,7 +97,7 @@ export function poseBench(T: Three, p: Person3D, pose: BenchPose) {
 export type Cover = (T: Three, p: Person3D, at: THREE.Vector3, w: { head: number; arm: number }) => THREE.Vector3 | null;
 
 export interface BenchItem {
-  id: "helmet" | "cap" | "beanie" | "glasses" | "watch" | "headphones" | "phone";
+  id: "helmet" | "cap" | "beanie" | "glasses" | "watch" | "headphones" | "chain" | "phone";
   label: string;
   /** Put it on (bind pose, before posing); returns its objects and how to take it off. `perPose`: put on after posing. */
   put(T: Three, p: Person3D): { objects: THREE.Object3D[]; remove(): void } | null;
@@ -168,6 +168,7 @@ export function benchItems(hold: Parameters<typeof phoneItem>[0]): BenchItem[] {
     { id: "glasses", label: "Sunglasses", look: "head", put(T, p) { const r = wearAccessories(T, p, [look("shades")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
     { id: "watch", label: "Watch", look: "wrist", put(T, p) { const r = wearAccessories(T, p, [look("gold")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
     { id: "headphones", label: "Headphones", look: "neck", put(T, p) { const r = wearAccessories(T, p, [look("headphones")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
+    { id: "chain", label: "Chain", look: "neck", put(T, p) { const r = wearAccessories(T, p, [look("silver", 4)]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
     phoneItem(hold),
   ];
 }
