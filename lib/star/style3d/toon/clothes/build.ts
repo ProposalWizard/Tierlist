@@ -303,7 +303,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
-    if (gm.shape?.torso?.hang) { const top = L("LeftArm")[1] - 0.12; o.evenSkin(40, (i) => o.pos[i * 3 + 1] < top, { is: (b) => (rig.part[b] ?? "").startsWith("leg"), low: L("Hips")[1] + 0.02, keep: 0.5, top, bend: 0.09 }); }
+    if (gm.shape?.torso?.hang) { const top = L("LeftArm")[1] - 0.12; o.evenSkin(40, (i) => o.pos[i * 3 + 1] < top, { is: (b) => (rig.part[b] ?? "").startsWith("leg"), low: L("Hips")[1] + 0.02, keep: (up) => 0.95 - 0.65 * ss(0, 0.16, up), top, bend: 0.09 }); }
     if (gm.hemSmooth) {
       // his shirt's hem is a pleat in the body, pressed flat: the cloth slides there till it is open, then goes back out to the size it had (a soft
       // average of how far out it was, by height and direction)
@@ -571,7 +571,7 @@ class Out {
    *  normals over their welded neighbours. Edges stay put so the cut line keeps its shape. */
   /** The bones each point follows, evened out along the cloth (a tabard hangs as one sheet: with each point on the leg or the hip right under it,
    *  it broke at her belly and tore between her legs when she stood on one hip). `only`: the points that change. */
-  evenSkin(iters: number, only: (i: number) => boolean, /** and how much of a leg's swing the cloth takes (the rest stays with her hips) */ leg?: { is: (bone: number) => boolean; low: number; keep: number; top: number; bend: number }) {
+  evenSkin(iters: number, only: (i: number) => boolean, /** and how much of a leg's swing the cloth takes, by its height over the hem (the rest stays with her hips) */ leg?: { is: (bone: number) => boolean; low: number; keep: (up: number) => number; top: number; bend: number }) {
     const at = new Map<string, number>(), id: number[] = []; for (let i = 0; i < this.n; i++) { let k = at.get(this.wid[i]); if (k === undefined) { k = at.size; at.set(this.wid[i], k); } id[i] = k; }
     const slot = new Map<number, number>(); for (const b of this.si) if (!slot.has(b)) slot.set(b, slot.size);
     const N = at.size, B = slot.size, bones = Array.from(slot.keys()), nb = Array.from({ length: N }, () => new Set<number>()), move = new Uint8Array(N); let W = new Float64Array(N * B);
@@ -580,8 +580,9 @@ class Out {
     for (let it = 0; it < iters; it++) { const M = W.slice(); for (let k = 0; k < N; k++) if (move[k] && nb[k].size) for (let q = 0; q < B; q++) { let t = 0; nb[k].forEach((o) => { t += W[o * B + q]; }); M[k * B + q] = 0.4 * W[k * B + q] + 0.6 * (t / nb[k].size); } W = M; }
     if (leg) {
       const sum = new Float64Array(B); for (let i = 0; i < this.n; i++) if (this.pos[i * 3 + 1] < leg.low) for (let q = 0; q < B; q++) if (!leg.is(bones[q])) sum[q] += W[id[i] * B + q];
+      const up = new Float64Array(N), hem = this.pos.reduce((t, v, i) => (i % 3 === 1 ? Math.min(t, v) : t), 9); for (let i = 0; i < this.n; i++) up[id[i]] = this.pos[i * 3 + 1] - hem;
       const hip = sum.indexOf(Math.max(...Array.from(sum)));
-      for (let k = 0; k < N; k++) if (move[k]) for (let q = 0; q < B; q++) if (leg.is(bones[q])) { const w = W[k * B + q] * (1 - leg.keep); W[k * B + q] -= w; W[k * B + hip] += w; }
+      for (let k = 0; k < N; k++) if (move[k]) for (let q = 0; q < B; q++) if (leg.is(bones[q])) { const w = W[k * B + q] * (1 - leg.keep(up[k])); W[k * B + q] -= w; W[k * B + hip] += w; }
     }
     if (leg) {
       // (her back and hip bones: by height alone, over a hand's breadth, so the cloth bends in one curve however fine the body is there)
