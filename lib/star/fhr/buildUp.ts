@@ -101,6 +101,8 @@ export const FHR_TOP_SPEED = LEAD_MAX_RUN;
 export const FHR_SPACE_M = 1.6;
 /** The checks call two men "through each other" below this (m). */
 export const FHR_OVERLAP_M = 1.0;
+/** Nobody comes this near you (m) in your last seconds before it is yours, but the man marking you (RUL-3D-045's run is yours alone). */
+export const YOUR_ROOM = { m: 1.2, s: 1.5 };
 /** Tries with the next seed before the best one is kept. */
 export const FHR_TRIES = 24;
 /** …and for each fallback (without the regain, without the covering defender). */
@@ -1950,6 +1952,15 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
   if (problems.length >= giveUpAt) return null;
   const overlap = minGap(all, Math.max(...all.map((p) => p.path.length - 1)), durS, spell && loser ? { a: loser.key, b: owners[0], until: Math.round((spell.tackleT + 0.5) * HZ) } : null);
   if (overlap.d < FHR_OVERLAP_M) problems.push(`${overlap.a} and ${overlap.b} ${overlap.d.toFixed(2)} m apart at ${(overlap.i / HZ).toFixed(1)} s`);
+  // Your run onto it is clear: nobody within YOUR_ROOM but the man marking you (their nearest at the end).
+  if (!called) {
+    const gets = [...acts].reverse().find((a) => a.type === "pass")?.t1 ?? durS, i0 = idx(Math.max(0, gets - YOUR_ROOM.s)), end = (p: Person) => dist(p.path[N], you.path[N]);
+    const marks = people.filter((p) => p.side === "opp").sort((a, b) => end(a) - end(b))[0];
+    for (const p of all) {
+      if (p === you || p === marks) continue;
+      for (let i = i0; i <= N; i++) if (dist(p.path[i], you.path[i]) < YOUR_ROOM.m) { problems.push(`${p.key} runs into you at ${(i / HZ).toFixed(1)} s`); break; }
+    }
+  }
   // Nobody between the keeper and his goal (unless the drawing has him there at the end).
   for (const p of all) {
     if (p === keeper) continue;

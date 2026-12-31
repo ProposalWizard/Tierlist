@@ -90,7 +90,7 @@ import { bcPose } from "./broadcastCam";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { CamJoint, CarryCam, keepIn } from "./playCam";
+import { CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
@@ -2284,7 +2284,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         t: f.t, phase: f.phase, kind: f.kind, W, H, dragPx,
         ground, ball: f.ball, grabAt: f.grabAt, men: spots(null), keeper: f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null,
         foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
-        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper, t: lead.t, track: lead.track } : null,
+        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper, t: lead.t, track: lead.track, runEnd: lead.runs ? () => { const b = lead.ball, y = lead.track.youAt(lead.track.durS) ?? b; return carryStart(y, b, W, H); } : undefined } : null,
         air: f.air ?? null,
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
         run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,
