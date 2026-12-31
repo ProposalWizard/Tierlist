@@ -37,12 +37,13 @@
    "state": "work",
    "said": "it feels impossible to actually dribble, the pitch feels super small, the animations for turning are bad",
    "ok": [
-    "The run and the kick join up, with his foot on the ball",
-    "Lower camera, so there is more pitch in front of you"
+    "He has weight now: he plants a foot to turn sharply, and the ball rolls between touches",
+    "One defender takes you on at a time, with more grass to run into",
+    "Better stats get you past more men"
    ],
    "todo": [
-    "Turning still has no weight, and his stats barely matter yet",
-    "Two defenders can still arrive at once",
+    "A defender throws his arms straight out when you turn him: being fixed",
+    "Only a computer player has tested how hard it is, so your feel matters most",
     "It is not in normal matches yet"
    ],
    "q": "When it is right, where should the new dribble go?",
@@ -53,8 +54,8 @@
    ],
    "pic": null,
    "note": null,
-   "clip": "clips/dribble-low-camera.mp4",
-   "clipNote": "A run and a shot, with the new lower camera",
+   "clip": "clips/dribble-new-feel.mp4",
+   "clipNote": "A sharp turn, a bend, then turning back. Three short clips",
    "go": "/star-dribble-dev",
    "where": "Run at a defender, then shoot"
   },
