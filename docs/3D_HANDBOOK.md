@@ -405,6 +405,8 @@ The body must be fitted to the game skeleton or the clips will not play on it. `
 
 ---
 
+**Team office (`/admin/hub/office`).** A walkable admin page, `lib/hub/office.ts`: shop player model dressed by `dressInKit`, sit/walk/idle clips, no game code. It only draws the hub's data.
+
 ## 5. Rules that bite
 
 1. **Every new look gets a toggle: New | Old. Old stays playable and frozen.** New is the default once Harry says it is settled. Add the row to `LOOK_ROWS` and `PREVIEW_ROWS` in `lib/star/gameVersions.ts`. New things go in Preview first. `tests/star/gameVersions.mts` checks it. Never restyle `sceneOld.ts` or `components/star/legacy/`. Never delete an old option unasked.

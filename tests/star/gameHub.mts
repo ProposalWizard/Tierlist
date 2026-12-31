@@ -1,5 +1,6 @@
 /** Game hub: areas, the job list, and the connector's messages. No database, no network. */
 import assert from "node:assert/strict";
+import { parseScreen, roomOf, screenFile } from "../../lib/hub/screens";
 import { areaOf } from "../../lib/hub/areas";
 import { openJobs, questions, type Now, type TaskRow } from "../../lib/hub/jobs";
 import { handle, TOOLS, type HubStore } from "../../lib/hub/mcp";
@@ -20,6 +21,7 @@ const store: HubStore = {
   nows: async () => (now ? { Harry: now } : {}),
   setNow: async (n) => { now = n; },
   insert: async (r) => { tasks.push({ id: tasks.length + 1, done_at: null, created_at: "2026-12-30T00:00:00Z", ...r }); },
+  newScreen: async (area, title, ext) => ({ uploadUrl: `https://x/${screenFile(area, title, ext, 1)}` }),
   setDone: async (id, at) => { tasks.find((t) => t.id === id)!.done_at = at; },
 };
 type Reply = { result: { isError?: boolean; content: { text: string }[]; tools: unknown[] } };
@@ -39,4 +41,9 @@ assert.deepEqual(openJobs(tasks, await store.pushed()).filter((j) => j.ref === "
 await call("ask_yes", { question: "Push it?" });
 assert.deepEqual(questions(tasks).map((q) => [q.from, q.text, q.answer]), [["Harry", "Push it?", null]]);
 assert.ok(!openJobs(tasks, []).some((j) => j.title.includes("Push it?")));
+const f = screenFile("3d", "New garden!", "png", 1000);
+assert.deepEqual([parseScreen("Leo", f, "u")?.title, parseScreen("Leo", f, "u")?.area, roomOf("3d"), roomOf("money")], ["New garden", "3d", "3d", "career"]);
+assert.equal(parseScreen("Leo", "cover.png", "u"), null);
+assert.ok((await call("show_screen", { title: "Keeper", area: "match", format: "png" })).result.content[0].text.includes("content-type: image/png"));
+assert.ok((await call("show_screen", { title: "x", area: "nope", format: "png" })).result.isError);
 console.log("gameHub: all checks passed");

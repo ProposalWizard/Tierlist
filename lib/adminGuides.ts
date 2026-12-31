@@ -1396,6 +1396,8 @@ export const ADMIN_GUIDES = {
     what: "One screen for game development: what changed in each area this week, what each person's Claude is doing, their jobs, and yes/no questions their Claude has asked.",
     buttons: [
       { group: "Game hub", items: [
+        ["Walk the office", "Opens the 3D office, showing the same jobs, people and screens."],
+        ["All / Game / Videos", "Filters the Screens wall. Tap a screen to see it big."],
         ["Yes / No", "Answers your own Claude's question. Claude reads the answer next time you ask it what's new."],
         ["3 to do (under a name)", "Opens that person's job list. The same jobs as the Team board."],
         ["Make my address", "Makes your private connector address. Paste it into Claude: Settings, Connectors, Add custom connector. Pressing again cancels the old one."],
@@ -1405,6 +1407,20 @@ export const ADMIN_GUIDES = {
     saving: ["Jobs and answers save to the team's shared to-do list.", "Your connector key is kept (scrambled) on your own account."],
     inGame: ["Nothing: this is a team tool."],
     dev: "app/admin/hub/* · app/api/admin/hub · app/api/hub/mcp/[key] · lib/hub/ · tests/star/gameHub.mts",
+  },
+  "/admin/hub/office": {
+    title: "The office",
+    what: "A 3D office you walk round. Four rooms with their latest screens on the walls, a desk for each person who is working, and a meeting room with the job board.",
+    buttons: [
+      { group: "The office", items: [
+        ["▲ / ▼", "Hold to walk. On a computer: W A S D or the arrows. Drag to look round. Tap a wall screen to see it big."],
+        ["Hand it out", "Shows when you stand by the meeting table. Adds the job to that person's list."],
+        ["← Hub", "Back to the flat screen."],
+      ] },
+    ],
+    saving: ["A job handed out saves to the team's shared to-do list.", "Where you are walking is sent live to the others and never saved."],
+    inGame: ["Nothing: this is a team tool."],
+    dev: "app/admin/hub/office/* · lib/hub/office.ts · lib/hub/screens.ts",
   },
   "/admin/team": {
     title: "Team board",

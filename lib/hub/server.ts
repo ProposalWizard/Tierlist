@@ -10,6 +10,8 @@ import { fetchTeamJobs, type TeamJob } from "@/lib/teamRoom/jobs";
 import { areaViews, type Change } from "./areas";
 import { asPerson, type Now } from "./jobs";
 import type { HubStore } from "./mcp";
+import { KEEP_PER_PERSON, parseScreen, screenFile, type Screen } from "./screens";
+import { TEAM_PEOPLE } from "@/lib/teamRoom/config";
 import type { TeamPerson } from "@/lib/teamRoom/config";
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -79,6 +81,21 @@ const pushedJobs = async (): Promise<TeamJob[]> => (await fetchTeamJobs({
   repo: repo(),
 })).jobs;
 
+const BUCKET = "tierlist-images";
+const byNewest = { limit: 100, sortBy: { column: "name", order: "desc" } };
+
+/** Each person's newest screens, newest first. */
+export async function screens(): Promise<Screen[]> {
+  const bucket = createServiceClient().storage.from(BUCKET);
+  const lists = await Promise.all(TEAM_PEOPLE.map(async (p) => {
+    const { data } = await bucket.list(`hub/${p}`, byNewest);
+    return (data ?? []).slice(0, KEEP_PER_PERSON)
+      .map((f) => parseScreen(p, f.name, bucket.getPublicUrl(`hub/${p}/${f.name}`).data.publicUrl))
+      .filter((s): s is Screen => !!s);
+  }));
+  return lists.flat().sort((a, b) => b.at.localeCompare(a.at));
+}
+
 function storeFor(me: TeamPerson, userId: string): HubStore {
   const sb = createServiceClient();
   return {
@@ -96,6 +113,16 @@ function storeFor(me: TeamPerson, userId: string): HubStore {
       if (error) throw new Error("Could not update the hub.");
     },
     async insert(row) { const { error } = await sb.from("team_tasks").insert(row); if (error) throw new Error("Could not save that."); },
+    async newScreen(area, title, ext) {
+      const bucket = sb.storage.from(BUCKET);
+      // Only this person's own hub folder is ever tidied.
+      const { data: had } = await bucket.list(`hub/${me}`, byNewest);
+      const old = (had ?? []).slice(KEEP_PER_PERSON - 1).map((f) => `hub/${me}/${f.name}`);
+      if (old.length) await bucket.remove(old);
+      const { data, error } = await bucket.createSignedUploadUrl(`hub/${me}/${screenFile(area, title, ext, Date.now())}`);
+      if (error || !data) throw new Error("Could not make an upload address.");
+      return { uploadUrl: data.signedUrl };
+    },
     async setDone(id, done_at) { const { error } = await sb.from("team_tasks").update({ done_at }).eq("id", id); if (error) throw new Error("Could not tick it."); },
   };
 }

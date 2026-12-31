@@ -6,7 +6,7 @@ export interface TaskRow { id: number; owner: string; made_by: string; title: st
 export interface HubJob { ref: string; owner: TeamPerson; title: string; prompt: string | null; from: string }
 export interface Question { id: number; from: string; text: string; answer: "yes" | "no" | null; at: string }
 /** What a person's chat last said it was doing. */
-export interface Now { ref: string | null; title: string; note: string; at: string }
+export interface Now { ref: string | null; title: string; note: string; at: string; area?: string | null }
 
 const ASK = /^\[(yes\?|yes|no)\] /;
 export const askTitle = (text: string) => `[yes?] ${text}`.slice(0, 200);

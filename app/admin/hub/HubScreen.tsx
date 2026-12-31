@@ -1,49 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { startSlowPoll } from "@/lib/slowPoll";
-import type { AreaView } from "@/lib/hub/areas";
-import type { HubJob, Now, Question } from "@/lib/hub/jobs";
+import Link from "next/link";
+import { useState } from "react";
+import { ago, useHub } from "./useHub";
+import ScreenWall from "./ScreenWall";
 
-interface Data { me: string; working: Record<string, Now>; jobs: HubJob[]; questions: Question[]; areas: AreaView[]; problem: string | null }
 const PEOPLE = ["Harry", "Mikey", "Leo"];
 
-function ago(iso: string | null) {
-  if (!iso) return "nothing this week";
-  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
-  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
-}
 const card = "rounded-xl border border-white/10 bg-white/5 p-3";
 const h2 = "mb-2 text-xs font-black uppercase tracking-wide opacity-60";
 
 export default function HubScreen() {
-  const [data, setData] = useState<Data | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error, load, post } = useHub();
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const r = await fetch("/api/admin/hub", { cache: "no-store" });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error);
-      setData(j); setError(null);
-    } catch (e) { setError((e as Error).message || "Could not load the hub."); }
-  }, []);
-  useEffect(() => { load(); return startSlowPoll(load); }, [load]);
-
-  const post = async (body: object) => {
-    const r = await fetch("/api/admin/hub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) { setError(j.error || "That did not work."); return null; }
-    return j;
-  };
 
   if (!data) return <main className="p-4 text-sm">{error ?? "Loading…"}</main>;
   const waiting = data.questions.filter((q) => q.answer === null);
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-4 pb-24">
-      <h1 className="text-2xl font-black">Game hub</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-black">Game hub</h1>
+        <Link href="/admin/hub/office" className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-white">Walk the office</Link>
+      </div>
       {(error || data.problem) && <p className="text-sm text-amber-400">{error || data.problem}</p>}
 
       <section>
@@ -59,6 +38,8 @@ export default function HubScreen() {
           </div>
         ))}
       </section>
+
+      <ScreenWall screens={data.screens} />
 
       <section>
         <h2 className={h2}>Who is on what</h2>

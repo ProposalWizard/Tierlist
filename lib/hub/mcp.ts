@@ -5,6 +5,7 @@
  */
 import { asPerson, askTitle, openJobs, questions, type Now, type TaskRow } from "./jobs";
 import type { AreaView } from "./areas";
+import { SCREEN_AREAS, SCREEN_TYPES } from "./screens";
 import type { TeamJob } from "../teamRoom/jobs";
 import { markerTitle } from "../teamRoom/jobs";
 import { TEAM_PEOPLE, type TeamPerson } from "../teamRoom/config";
@@ -18,6 +19,8 @@ export interface HubStore {
   setNow(now: Now | null): Promise<void>;
   insert(row: { owner: TeamPerson; made_by: TeamPerson; title: string; done_at?: string | null }): Promise<void>;
   setDone(id: number, done_at: string): Promise<void>;
+  /** A one-use address to send a picture or clip to. */
+  newScreen(area: string, title: string, ext: string): Promise<{ uploadUrl: string }>;
 }
 
 const str = (description: string) => ({ type: "string", description });
@@ -28,8 +31,10 @@ export const TOOLS = [
   tool("overview", "Start here. Game areas changed this week, who is working on what, your jobs and your yes/no answers."),
   tool("list_jobs", "Every job still to do, for everyone."),
   tool("add_job", "Add a job to someone's list.", { owner: str("Harry, Mikey or Leo"), title: str("Plain English, 200 characters at most") }, ["owner", "title"]),
-  tool("start_job", "Say you are starting one of your own jobs. Shows on the hub.", { ref: str("The job's ref from list_jobs"), note: str("One short line: what you are doing") }, ["ref"]),
+  tool("start_job", "Say you are starting one of your own jobs. Shows on the hub.", { ref: str("The job's ref from list_jobs"), note: str("One short line: what you are doing"), area: str(`Which room you sit in: ${SCREEN_AREAS.join(", ")}`) }, ["ref"]),
   tool("update", "One short progress line on the hub.", { note: str("Where it stands") }, ["note"]),
+  tool("show_screen", "Put a picture or short clip of what you are working on up on the hub wall and in the office. Do this whenever there is something new to see. Returns the command that sends the file.",
+    { title: str("What it shows, a few words"), area: str(SCREEN_AREAS.join(", ")), format: str("jpg, png, webp or mp4") }, ["title", "area", "format"]),
   tool("finish_job", "Tick off one of your own jobs.", { ref: str("The job's ref") }, ["ref"]),
   tool("ask_yes", "Put a yes/no question to your person. Only they can answer, on the hub screen. Read the answer with overview.", { question: str("Plain English") }, ["question"]),
 ];
@@ -65,13 +70,21 @@ async function call(store: HubStore, name: string, args: Record<string, unknown>
     case "start_job": {
       const { job } = await mine(text("ref", 100));
       const note = typeof args.note === "string" ? args.note.trim().slice(0, 300) : "";
-      await store.setNow({ ref: job.ref, title: job.title, note, at: now() });
+      const area = SCREEN_AREAS.includes(String(args.area)) ? String(args.area) : null;
+      await store.setNow({ ref: job.ref, title: job.title, note, at: now(), area });
       return { started: job.title, instructions: job.prompt };
     }
     case "update": {
       const had = (await store.nows())[store.me];
-      await store.setNow({ ref: had?.ref ?? null, title: had?.title ?? "", note: text("note", 300), at: now() });
+      await store.setNow({ ref: had?.ref ?? null, title: had?.title ?? "", note: text("note", 300), at: now(), area: had?.area ?? null });
       return "Shown on the hub.";
+    }
+    case "show_screen": {
+      const area = String(args.area ?? ""), ext = String(args.format ?? "").toLowerCase();
+      if (!SCREEN_AREAS.includes(area)) throw new Error(`area must be one of ${SCREEN_AREAS.join(", ")}.`);
+      if (!SCREEN_TYPES[ext]) throw new Error("format must be jpg, png, webp or mp4.");
+      const { uploadUrl } = await store.newScreen(area, text("title", 60), ext);
+      return `Send the file (keep it small: under 2 MB), replacing FILE:\ncurl -X PUT -H "content-type: ${SCREEN_TYPES[ext]}" --data-binary @FILE "${uploadUrl}"`;
     }
     case "finish_job": {
       const ref = text("ref", 100);
