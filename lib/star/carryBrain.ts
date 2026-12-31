@@ -45,10 +45,14 @@ export const BRAIN = {
   edge: [2.6, 0.7, 0.1] as const,
   /** You are past one: the rest do not come one after another, they drop off in front of you this far (m) and shut the way, till you are this near goal (m, and more for the bold ones) or you slow down (m/s). There is the next duel. */
   offs: 6.4, till: 22, bold: 5, slows: 4.2, roomOff: 6.2,
+  /** Walked into, he is moved no faster than this (m/s). */
+  gives: 2.5,
   /** The next man across sets himself first (s): he does not arrive and dive in one go. */
   sets: 0.6,
   loose: 1.45, stopped: 1.7, straight: 0.95,
   /** Your men: never nearer each other than this (m), never this near the way you are going (m, up to `lane` m ahead). */
+  /** The man on the ball: this much room from his own (m), seen this far ahead (s), and how hard they get out of it (m/s). */
+  yours: 3.2, seesYou: 1.4, givesWay: 6,
   spread: 7.5, clear: 4, lane: 14, free: 3,
   /** The keeper: how fast he shuffles and comes out (m/s), how far he leaves between you and him when he does (m). */
   shuffle: 2.6, rush: 5.4, stand: 3.2,
@@ -199,7 +203,7 @@ export function stepMen(c: Carry, dt: number): void {
     const e = 1 - Math.exp(-dt / m.react);
     m.sees.x += (c.v.x - m.sees.x) * e; m.sees.y += (c.v.y - m.sees.y) * e;
     m.eyes.x += (c.p.x + c.v.x * 0.12 - m.eyes.x) * e; m.eyes.y += (c.p.y + c.v.y * 0.12 - m.eyes.y) * e;
-    const rx = m.o.x - c.p.x, ry = m.o.y - c.p.y, d = Math.hypot(rx, ry) || 1e-3, db = gap(m.o, c.ball), front = m.o.y < c.p.y - 0.3, on = i === b.press;
+    const rx = m.o.x - c.p.x, ry = m.o.y - c.p.y, d = Math.hypot(rx, ry) || 1e-3, db = gap(m.o, c.ball) + (c.air && c.air.z > (m.phase === "lunge" ? C.shin : C.tall) ? 9 : 0), front = m.o.y < c.p.y - 0.3, on = i === b.press;
     if (front && d < (c.live ? 4.5 : 6)) m.near = true;
     if (m.near && !m.past && m.o.y > c.p.y + 0.6) { m.past = true; c.beaten++; c.pastT ??= c.t; b.turnT[i] = mix(B.turn, q); }
     b.turnT[i] = Math.max(0, b.turnT[i] - dt);
@@ -252,7 +256,8 @@ export function stepMen(c: Carry, dt: number): void {
     }
     m.o.x += m.v.x * dt; m.o.y = Math.max(0.6, m.o.y + m.v.y * dt);
     const x = m.o.x - c.p.x, y = m.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3;
-    if (n < C.body) { m.o.x = c.p.x + (x / n) * C.body; m.o.y = c.p.y + (y / n) * C.body; const into = (c.v.x * x + c.v.y * y) / n; if (into > 0) { c.v.x -= (x / n) * into * 0.5; c.v.y -= (y / n) * into * 0.5; } }
+    if (n < C.body) { const lack = C.body - n, his = Math.min(lack, B.gives * dt), k = lack - his; m.o.x += (x / n) * his; m.o.y += (y / n) * his; c.p.x -= (x / n) * k; c.p.y -= (y / n) * k; // (you walk into him: he gives a step, you are held up for the rest)
+      const into = (c.v.x * x + c.v.y * y) / n; if (into > 0) { c.v.x -= (x / n) * into * 0.5; c.v.y -= (y / n) * into * 0.5; } }
   }
 }
 /** Two of a side who run together open out before they touch. */
@@ -263,7 +268,7 @@ function apart(all: readonly { o: Vec2 }[], i: number, w: Vec2): void {
 export type MoveIs = "feint" | "stop" | "push";
 export const MOVE_IS: Record<string, MoveIs> = {
   bodyfeint: "feint", stepover: "feint", elastico: "feint", fakeshot: "feint", fakeflick: "feint", stepburst: "feint",
-  chop: "stop", heelchop: "stop", dragback: "stop", cruyff: "stop",
+  stopgo: "stop", chop: "stop", heelchop: "stop", dragback: "stop", cruyff: "stop",
   knock: "push", ballroll: "push", croqueta: "push", roulette: "push", rainbow: "push",
 };
 /** What he is doing now, so what would beat him: diving in (a feint), running with you (a stop and turn), flat on his feet (a push past), or none of them (null: he is set, side on). */
@@ -385,13 +390,29 @@ function thinkMates(c: Carry, b: CarryBrain, live: number): void {
   for (const t of b.to) { t.x = cx(t.x); t.y = Math.max(off, t.y); }
 }
 
+/** THE MAN ON THE BALL HAS HIS ROOM: nobody of his own comes nearer than `yours` m or runs over the ball. Seen `sees` s ahead; whose way goes through you goes round behind you. Changes `t` (where he goes) and `w` (out of it, m/s). */
+function roundYou(c: Carry, m: { o: Vec2; v: Vec2 }, t: Vec2, w: Vec2): void {
+  const B = BRAIN, R = B.yours, sp = Math.hypot(c.v.x, c.v.y), hx = sp > 1.5 ? c.v.x / sp : c.head.x, hy = sp > 1.5 ? c.v.y / sp : c.head.y;
+  const rx = m.o.x - c.p.x, ry = m.o.y - c.p.y, d = Math.hypot(rx, ry) || 1e-3, on = rx * hx + ry * hy, out = rx * -hy + ry * hx;
+  // his way there, with you going on: does it come through your room?
+  const x = t.x - m.o.x, y = t.y - m.o.y, l = Math.hypot(x, y) || 1e-3, pace = Math.min(6, l * 1.5), vx = (x / l) * pace - c.v.x, vy = (y / l) * pace - c.v.y, v2 = vx * vx + vy * vy || 1e-3, k = clamp(-(rx * vx + ry * vy) / v2, 0, B.seesYou), near = Math.hypot(rx + vx * k, ry + vy * k);
+  const tx = t.x - c.p.x, ty = t.y - c.p.y, over = Math.sign(tx * -hy + ty * hx) !== Math.sign(out);
+  if (near < R + 0.6 && d < 14 && (over || on < 0)) {
+    // behind you, on the side he is on till he is behind, then across
+    const side = Math.sign(out) || 1, back = on > -R * 0.7, wide = back ? side * (R + 0.8) : over ? -side * R : side * (R + 0.8);
+    t.x = c.p.x + c.v.x * 0.4 - hx * (R + 1) - hy * wide; t.y = c.p.y + c.v.y * 0.4 - hy * (R + 1) + hx * wide;
+  }
+  // and out of it: away from where the two of you will be nearest, harder the nearer it is
+  const ux = m.v.x - c.v.x, uy = m.v.y - c.v.y, u2 = ux * ux + uy * uy || 1e-3, j = clamp(-(rx * ux + ry * uy) / u2, 0, 0.9), nx = rx + ux * j, ny = ry + uy * j, n = Math.hypot(nx, ny), q = clamp((R + 0.9 - Math.min(n, d)) / 1.6, 0, 1.6);
+  if (q > 0) { let ax = nx + rx * 0.35, ay = ny + ry * 0.35; const e = Math.hypot(ax, ay); if (e < 0.3) { ax = -hx; ay = -hy; } else { ax /= e; ay /= e; } w.x += ax * q * B.givesWay; w.y += ay * q * B.givesWay; }
+}
 export function stepMates(c: Carry, dt: number): void {
   const b = c.brain, B = BRAIN; b.nextM -= dt;
   if (b.nextM <= 0) { thinkMates(c, b, B.think * 1.3); b.nextM = B.think * 1.3; }
   const off = offsideAt(c) + 0.6;
   for (let i = 0; i < c.mates.length; i++) {
-    const m = c.mates[i], job = b.mate[i], t = b.to[i], l = gap(m.o, t), run = (job === "runs" && b.go.on) || job === "cutback" || job === "near" || job === "far" ? 1.08 : job === "rest" || job === "restB" ? clamp(0.3 + l * 0.05, 0.3, 0.75) : clamp(0.45 + l * 0.09, 0.45, 1);
-    const w = { x: 0, y: 0 }; apart(c.mates, i, w);
+    const m = c.mates[i], job = b.mate[i], w = { x: 0, y: 0 }, t = { ...b.to[i] }; roundYou(c, m, t, w); const l = gap(m.o, t), run = (job === "runs" && b.go.on) || job === "cutback" || job === "near" || job === "far" ? 1.08 : job === "rest" || job === "restB" ? clamp(0.3 + l * 0.05, 0.3, 0.75) : clamp(0.45 + l * 0.09, 0.45, 1);
+    apart(c.mates, i, w);
     const past = m.o.y < off, s = Math.sin(c.t * 1.1 + i * 2.3) * 0.5;
     legs(m.o, m.v, { x: t.x + s, y: past ? Math.max(t.y, off + 1.2) : t.y }, m.pace * (past ? 1 : run), B.push, B.cut, dt, w);
     m.o.x = clamp(m.o.x + m.v.x * dt, FIELD.left + 0.6, FIELD.right - 0.6); m.o.y += m.v.y * dt;

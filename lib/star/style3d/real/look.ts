@@ -31,6 +31,7 @@ import { storyGround, type StoryArena } from "../../storyMode/match/ground";
 import { makeHPost, type HPost } from "./post";
 import { currentGovernor, type GovRung } from "../../three3d/governor";
 import { dressHBall, type HBall } from "./ball";
+import { bigGround } from "../../dribblePitch";
 import { bakedLightNow, type BakedLight } from "../../look/bakedLight";
 import { lookLut, lookParams, lookTuneHook, lookVersion, type LookParams } from "../../look/params";
 import { shadowCacheOff } from "../../three3d/shadowCache";
@@ -88,6 +89,8 @@ export interface RealLookOptions {
   colours?: ArenaColours;
   /** The near goal stays its own object, so it can change size (play3d/tricks.ts). */
   looseGoal?: boolean;
+  /** A bigger pitch, and its stadium round it (lib/star/dribblePitch.ts): 1 or absent, the real one. */
+  grow?: number;
   /** play3d's ball group, to dress. */
   ball?: any;
   /**
@@ -297,7 +300,8 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   root.add(rim, rim.target);
 
   // ── pitch, stadium, ball ──
-  const pitch: RealPitch = buildRealPitch(T, maps, { lines: o.lines !== false, stripes: o.lines !== false, w: withArena ? 104 : 600, l: withArena ? 141 : 600, flat, play: o.play && withArena });
+  const big = o.grow && o.grow !== 1 ? bigGround(o.grow) : undefined;
+  const pitch: RealPitch = buildRealPitch(T, maps, { lines: o.lines !== false, stripes: o.lines !== false, w: withArena ? (big ? big.halfW * 2 + 36 : 104) : 600, l: withArena ? (big ? big.len + 36 : 141) : 600, ground: big, flat, play: o.play && withArena });
   root.add(pitch.mesh);
   // 3D quality look New (12 Oct 2026): the pitch, crowd and boards filtered at 8x on Medium, 4x on Low.
   // Sharp mown stripes and lines at a slant for a texture fetch, not a higher pixel ratio. Round 2: set
@@ -313,7 +317,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   // slow phone must not get there because of these turns. The drills and test pages build as before.
   const turn = (): Promise<unknown> | void => { if (o.play && performance.now() - born < 3000) return new Promise((r) => setTimeout(r, 0)); };
   await turn();
-  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play, big: bigLook ? place.size : undefined }) : null;
+  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, ground: big, merge: (bgu as any)?.mergeGeometries, play: o.play, big: bigLook ? place.size : undefined }) : null;
   if (arena) root.add(arena.group);
   await turn();
   if (arena && o.vivid) arena.setVivid?.(true);
@@ -457,7 +461,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     // Patched NOW, its pictures arriving in the background (lag pass 3, 9 Oct 2026): patched
     // after the first frames, every shader in the stadium was built twice, the second time mid-play.
     baked = bakedLightNow(T, "stadium", tod);
-    if (baked) { baked.apply(scene); applyDials(); }
+    if (baked) { if (big) baked.spread(big.halfW / 34, big.len / 105); baked.apply(scene); applyDials(); }
   }
   let frameN = 0;
   let last: { scene: any; camera: any } | null = null;

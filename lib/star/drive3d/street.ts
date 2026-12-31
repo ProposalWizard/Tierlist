@@ -419,7 +419,7 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     for (const d of doors) { if (Math.abs(d - gate) < 0.7) continue; pave(Math.min(d, gate) - 0.5, Math.max(d, gate) + 0.5, 0.75, 1.65, L); }
     const side = (a: number, b: number) => {
       if (b - a < 0.5) return; const m = (a + b) / 2, len = b - a, [wx, wz] = world(m, EDGE); if (o.mouth(wx, wz, 2.4)) { if (len > 3) { side(a, m); side(m, b); } return; }
-      solids.push(boxSolid(wx, wz, len / 2, 0.3, L.ry));
+      { const deep = style === 2 ? 0 : 0.25, [sx, sz] = world(m, EDGE - deep); solids.push(boxSolid(sx, sz, len / 2 - 0.12, 0.3 + deep, L.ry)); } // (the hedge behind the wall is solid too; the gate keeps a clear way in)
       if (style === 2) { // white pickets
         for (const y of [0.3, 0.72]) P.box(len, 0.07, 0.04, m, y, EDGE, WHITE); for (let x = a + 0.08; x < b; x += low ? 0.36 : 0.17) P.quad([x - 0.045, 0.06, EDGE + 0.04], [x + 0.045, 0.06, EDGE + 0.04], [x + 0.045, 0.95, EDGE + 0.04], [x - 0.045, 0.95, EDGE + 0.04], WHITE); return;
       }
@@ -430,7 +430,7 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     if (L.car) { side(-half + 0.05 - SHIFT, gate - gw); side(gate + gw, 2.95 - SHIFT); } else { side(-half + 0.05, gate - gw); side(gate + gw, half - 0.05); }
     if (!low && !L.car && !L.mine && style !== 2) { P.box(1.0, 0.06, 0.04, gate, 0.85, EDGE, IRON); P.box(1.0, 0.06, 0.04, gate, 0.2, EDGE, IRON); for (let x = -0.45; x < 0.5; x += low ? 0.3 : 0.15) P.box(0.03, 0.8, 0.03, gate + x, 0.5, EDGE, IRON); }
     // between you and next door
-    if (r() < 0.8 && !low) hedge(half - 0.28 - DX, half + 0.28 - DX, 1.1, 1.05, 2.9, true);
+    if (r() < 0.8 && !low) { hedge(half - 0.28 - DX, half + 0.28 - DX, 1.1, 1.05, 2.9, true); const [x, z] = world(half - DX, 1.1); solids.push(boxSolid(x, z, 0.3, 1.47, L.ry)); }
     // under the windows, and round the edges
     const gap = (a: number, b: number) => doors.every((d) => b < d - 0.75 || a > d + 0.75), bz = L.kind === "bays" || L.kind === "villa" || L.kind === "thirties" ? 1.15 : 0.45;
     for (const [a, b] of L.kind === "terrace" ? [[-5.8, -3.9], [-1.6, 0.2], [2.5, 4.3]] : [[-4.9, -2], [2, 4.9]]) if (gap(a, b)) bed(a, b, bz, 0.7);
