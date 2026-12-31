@@ -15,3 +15,5 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (23:15) "ooo the animations look all over the place, from the live start to the play to the kicking after the dribble"
 
 (23:20) "also the streets/houses don't look like the nee 3d"
+
+(31 Dec, 00:08) "the guy on the home screen is looking odd again, skinny and not like our models, looking weird when moving arms and stuff too"
