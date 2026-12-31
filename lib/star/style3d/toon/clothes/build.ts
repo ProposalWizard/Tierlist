@@ -56,6 +56,8 @@ export interface GarmentSpec {
   armSmooth?: number;
   /** How far up from its hem a top is smoothed over what is modelled into the body there (his shirt's hem and the seat of his shorts showed on a hoodie's back as a line and a slit), metres. */
   hemSmooth?: number;
+  /** A top that hangs over the trousers on a heavier woman: its points follow her hips and legs as one sheet (Out.evenSkin), so its hem lies on her thighs when she sits. */
+  drape?: boolean;
   /** a long sleeve is one even taper from the upper arm to the cuff, whatever is modelled under it (a kit's short sleeve left a step) */
   taper?: boolean;
   /**
@@ -303,7 +305,11 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
-    if (gm.shape?.torso?.hang) { const top = L("LeftArm")[1] - 0.12; o.evenSkin(40, (i) => o.pos[i * 3 + 1] < top, { is: (b) => (rig.part[b] ?? "").startsWith("leg"), low: L("Hips")[1] + 0.02, keep: (up) => 0.95 - 0.65 * ss(0, 0.16, up), top, bend: 0.09 }); }
+    if (gm.drape) {
+      const top = L("LeftArm")[1] - 0.12, is = (w: string) => (b: number) => (rig.part[b] ?? "").startsWith(w), arm = is("arm");
+      o.evenSkin(40, (i) => { let a = 0; for (let q = 0; q < 4; q++) if (arm(o.si[i * 4 + q])) a += o.sw[i * 4 + q]; return o.pos[i * 3 + 1] < top && a < 0.3; },
+        { is: is("leg"), arm, low: L("Hips")[1] + 0.02, keep: (up) => 0.95 - 0.65 * ss(0, 0.16, up), top, bend: 0.09 });
+    }
     if (gm.hemSmooth) {
       // his shirt's hem is a pleat in the body, pressed flat: the cloth slides there till it is open, then goes back out to the size it had (a soft
       // average of how far out it was, by height and direction)
@@ -571,7 +577,7 @@ class Out {
    *  normals over their welded neighbours. Edges stay put so the cut line keeps its shape. */
   /** The bones each point follows, evened out along the cloth (a tabard hangs as one sheet: with each point on the leg or the hip right under it,
    *  it broke at her belly and tore between her legs when she stood on one hip). `only`: the points that change. */
-  evenSkin(iters: number, only: (i: number) => boolean, /** and how much of a leg's swing the cloth takes, by its height over the hem (the rest stays with her hips) */ leg?: { is: (bone: number) => boolean; low: number; keep: (up: number) => number; top: number; bend: number }) {
+  evenSkin(iters: number, only: (i: number) => boolean, /** and how much of a leg's swing the cloth takes, by its height over the hem (the rest stays with her hips) */ leg?: { is: (bone: number) => boolean; arm: (bone: number) => boolean; low: number; keep: (up: number) => number; top: number; bend: number }) {
     const at = new Map<string, number>(), id: number[] = []; for (let i = 0; i < this.n; i++) { let k = at.get(this.wid[i]); if (k === undefined) { k = at.size; at.set(this.wid[i], k); } id[i] = k; }
     const slot = new Map<number, number>(); for (const b of this.si) if (!slot.has(b)) slot.set(b, slot.size);
     const N = at.size, B = slot.size, bones = Array.from(slot.keys()), nb = Array.from({ length: N }, () => new Set<number>()), move = new Uint8Array(N); let W = new Float64Array(N * B);
@@ -588,7 +594,7 @@ class Out {
       // (her back and hip bones: by height alone, over a hand's breadth, so the cloth bends in one curve however fine the body is there)
       const H = 0.02, y = new Float64Array(N); for (let i = 0; i < this.n; i++) y[id[i]] = this.pos[i * 3 + 1];
       const y0 = y.reduce((a, b) => Math.min(a, b), 9), bins = Math.ceil((y.reduce((a, b) => Math.max(a, b), -9) - y0) / H) + 2, raw = new Float64Array(bins * B), all = new Float64Array(bins * B);
-      for (let k = 0; k < N; k++) { const b = Math.floor((y[k] - y0) / H); for (let q = 0; q < B; q++) if (!leg.is(bones[q])) raw[b * B + q] += W[k * B + q]; }
+      for (let k = 0; k < N; k++) { let a = 0; for (let q = 0; q < B; q++) if (leg.arm(bones[q])) a += W[k * B + q]; if (a >= 0.3) continue; const b = Math.floor((y[k] - y0) / H); for (let q = 0; q < B; q++) if (!leg.is(bones[q])) raw[b * B + q] += W[k * B + q]; }
       for (let b = 0; b < bins; b++) { const S = raw.subarray(b * B, b * B + B).reduce((t, x) => t + x, 0) || 1; for (let q = 0; q < B; q++) raw[b * B + q] /= S; }
       for (let b = 0; b < bins; b++) for (let c = 0; c < bins; c++) { const g = Math.exp(-(((b - c) * H / leg.bend) ** 2) / 2); for (let q = 0; q < B; q++) all[b * B + q] += raw[c * B + q] * g; }
       for (let k = 0; k < N; k++) if (move[k]) {

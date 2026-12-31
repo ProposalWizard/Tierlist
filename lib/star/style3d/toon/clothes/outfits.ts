@@ -92,14 +92,20 @@ const SOCK = 0.05;
 const shoes = (LM: LMs): GarmentSpec => ({ name: "shoes", offset: 0.005, lip: 0.003,
   fields: (pt, arm, _a, leg) => (leg > 0.5 && arm < 0.5 ? { neck: pt.y - LM.shoeTop - SOCK, sleeve: NONE, hem: NONE, leg: -pt.y - 0.001 } : OFF),
   relax: [2, 6], shape: { shoe: true } });
-const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; sleeve?: false }): GarmentSpec => ({
-  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, shape: o.shape, taper: o.sleeve !== false,
+/** A heavier woman's top worn over her trousers falls from her bust and belly in one sheet, as her tabard does (31 Dec 2026: it was drawn in under
+ *  each of them, and sitting down it stood out in a spike at her side and hung in a point between her legs). A coat or hoodie keeps its own cut. */
+const drapes = (LM: LMs, o: { hem: number; shape: GarmentSpec["shape"] }): Pick<GarmentSpec, "shape" | "drape"> =>
+  !LM.ease || o.hem >= LM.tuck - 0.002 ? { shape: o.shape } : { drape: true, shape: o.shape ?? { torso: { knots: [[0, 1, 1], [1, 1, 1]], hang: true } } };
+/** Her shirt and polo are worn out, over her trousers: tucked in at a line under her belly the hem was a ragged edge with a spike. (The shirt under a coat, `sleeve: false`, stays in.) */
+const worn = <O extends { hem: number; sleeve?: number | false }>(LM: LMs, o: O): O => (LM.ease && o.sleeve !== false && o.hem > LM.waist - 0.04 ? { ...o, hem: LM.waist - 0.04 } : o);
+const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; sleeve?: false }): GarmentSpec => (o = worn(LM, o), {
+  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, ...drapes(LM, o), taper: o.sleeve !== false,
   // (the body under it has its kit's short sleeve modelled in: without this a long sleeve had a step at the elbow, "a t-shirt over it", 25 Dec 2026)
   armSmooth: 40,
   fields: (pt, arm, armS) => ({ neck: ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035), sleeve: arm > 0.5 ? (armS - (o.wrist ?? LM.wrist)) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
-const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: number; sleeve: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; neck?: [number, number, number, number, number?, number?, number?] }): GarmentSpec => ({
-  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.004, relax: [3, 10], collar: o.collar, shape: o.shape,
+const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: number; sleeve: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; neck?: [number, number, number, number, number?, number?, number?] }): GarmentSpec => (o = worn(LM, o), {
+  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.004, relax: [3, 10], collar: o.collar, ...drapes(LM, o),
   fields: (pt, arm, armS) => ({ neck: o.neck ? ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035) : ring(pt, 0.075, 0.066, 0.095, -0.028), sleeve: arm > 0.5 ? (armS - o.sleeve) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
 

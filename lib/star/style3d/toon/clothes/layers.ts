@@ -139,7 +139,7 @@ function dropStrays(under: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Ar
 }
 
 /** The clothes she has on already, laid inside a piece worn over them (a tabard over a tee and trousers). New geometry; the shared one is left alone. */
-export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry, ink: THREE.BufferGeometry, over: THREE.BufferGeometry, gap = LAYER_GAP, fade = LAYER_FADE): { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry } {
+export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry, ink: THREE.BufferGeometry, over: THREE.BufferGeometry, gap = LAYER_GAP, fade = LAYER_FADE, cut = 0): { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry } {
   const g = new T.BufferGeometry();
   for (const [n, a] of Object.entries(cloth.attributes)) g.setAttribute(n, n === "position" || n === "skinIndex" || n === "skinWeight" ? (a as THREE.BufferAttribute).clone() : a);
   g.setIndex(cloth.index);
@@ -157,6 +157,12 @@ export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry
   tuck(g, over, O, covered, gap, fade);
   // (pressed in under a close tabard the two came to lie on one line: the inner one is laid inside the other again)
   if (inner >= 0) tuck(g, g, outerOf(g, outer), new Uint8Array(covered.length), 0.004, 0.012, (k) => Math.round(G!.getX(k)) === inner);
+  // (the last `cut` metres of her top under it are taken away where the piece covers them: with her thighs up that hem came out as a white line)
+  if (cut && G && top !== undefined && g.index) {
+    const Q = over.getAttribute("position"), I = g.index.array, keep: number[] = []; let end = 9; for (let k = 0; k < Q.count; k++) end = Math.min(end, Q.getY(k));
+    for (let t = 0; t < I.length; t += 3) { const v = [I[t], I[t + 1], I[t + 2]]; if (!v.every((k) => Math.round(G.getX(k)) === top && covered[k] === 1 && P0.getY(k) < end + cut)) keep.push(...v); }
+    g.setIndex(keep);
+  }
   i.setIndex(inkWithout(ink.index!.array, covered));
   return { cloth: g, ink: i };
 }
