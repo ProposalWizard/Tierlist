@@ -1,0 +1,928 @@
+{
+ "groups": [
+  {
+   "k": "match",
+   "name": "The match in 3D"
+  },
+  {
+   "k": "kick",
+   "name": "Hitting the ball"
+  },
+  {
+   "k": "people",
+   "name": "People"
+  },
+  {
+   "k": "places",
+   "name": "Places"
+  },
+  {
+   "k": "street",
+   "name": "Driving and streets"
+  },
+  {
+   "k": "story",
+   "name": "Stories"
+  },
+  {
+   "k": "rest",
+   "name": "Everything else"
+  }
+ ],
+ "cards": [
+  {
+   "id": "1",
+   "g": "match",
+   "title": "The new dribble",
+   "state": "work",
+   "said": "it's too slow, too predictable, the rest of the team disappears",
+   "ok": [
+    "Quicker, with more than one move",
+    "Team-mates stay in the picture",
+    "You can shoot straight out of it"
+   ],
+   "todo": [
+    "His feet still slide when he changes direction",
+    "Players can still overlap around the shot",
+    "It is not in normal matches yet"
+   ],
+   "q": "When it is right, where should the new dribble go?",
+   "options": [
+    "Normal matches and training",
+    "Training only first",
+    "Not sure yet"
+   ],
+   "pic": "img/dribble-whats-wrong.jpg",
+   "note": "What was wrong when you said it looked all over the place",
+   "clip": "clips/dribble-joined-b.mp4",
+   "clipNote": "A half-finished version from last night. The newest fixes are not in it",
+   "go": "/star-dribble-dev",
+   "where": "First tab. This link still has the older dribble",
+   "w": 1500,
+   "h": 573
+  },
+  {
+   "id": "2",
+   "g": "match",
+   "title": "Dribble camera",
+   "state": "work",
+   "said": "think the dribbling camera is still too zoomed in",
+   "ok": [
+    "Moved further back than before"
+   ],
+   "todo": [
+    "You have not seen the newest distance on a phone yet"
+   ],
+   "q": "How is the distance now?",
+   "options": [
+    "About right",
+    "Still too close",
+    "Now too far"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-dribble-dev",
+   "where": "First tab"
+  },
+  {
+   "id": "3",
+   "g": "match",
+   "title": "The start of a play",
+   "state": "work",
+   "said": "the animations look all over the place, from the live start",
+   "ok": [
+    "Found the cause: your player was drawn up to 38 metres from where the match had him",
+    "Fixed, and on the test link now"
+   ],
+   "todo": [
+    "The ball sometimes travels with nobody near it",
+    "I have checked three starts in pictures, not at full speed"
+   ],
+   "q": "What matters most at the start of a play?",
+   "options": [
+    "Seeing me and the ball",
+    "Seeing the whole move",
+    "Getting to my chance quicker"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-play-dev?match=3d",
+   "where": "Watch how each move starts"
+  },
+  {
+   "id": "4",
+   "g": "match",
+   "title": "From dribble into the kick",
+   "state": "work",
+   "said": "the kicking after the dribble",
+   "ok": [
+    "The kick no longer waits: the ball goes about a tenth of a second after you let go"
+   ],
+   "todo": [
+    "He is half out of the picture while you aim",
+    "The picture jumps when he strikes it"
+   ],
+   "q": "Try it when the new link is up: does it flow?",
+   "options": [
+    "Yes, it flows",
+    "Still jumpy",
+    "Not tried yet"
+   ],
+   "pic": "img/dribble-move-then-shot.jpg",
+   "note": "An earlier version: the move, then the shot",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-dribble-dev",
+   "where": "First tab",
+   "w": 1500,
+   "h": 607
+  },
+  {
+   "id": "5",
+   "g": "match",
+   "title": "Players facing the ball",
+   "state": "look",
+   "said": "make sure the player is always somewhat facing the ball",
+   "ok": [
+    "Players now turn towards the ball while they wait"
+   ],
+   "todo": [
+    "Not watched through a full match"
+   ],
+   "q": "Keep it?",
+   "options": [
+    "Keep it",
+    "Change it",
+    "Not seen it yet"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": "clips/facing-old-new.mp4",
+   "clipNote": "Before on the left, now on the right",
+   "go": "/star-play-dev?match=3d",
+   "where": "Any chance"
+  },
+  {
+   "id": "6",
+   "g": "match",
+   "title": "Defenders you have beaten",
+   "state": "look",
+   "said": null,
+   "ok": [
+    "They drop off you after you go past",
+    "A defender can lunge and win the ball"
+   ],
+   "todo": [
+    "Not watched through a full match"
+   ],
+   "q": "Keep it?",
+   "options": [
+    "Keep it",
+    "Change it",
+    "Not seen it yet"
+   ],
+   "pic": "img/beaten-men-before-after.jpg",
+   "note": "Before on top, after underneath",
+   "clip": "clips/beaten-men-drop-off.mp4",
+   "clipNote": "Beaten players dropping off",
+   "go": "/star-play-dev?match=3d",
+   "where": "Dribble past a defender",
+   "w": 1500,
+   "h": 1309
+  },
+  {
+   "id": "7",
+   "g": "match",
+   "title": "Is the 3D match on for players?",
+   "state": "you",
+   "said": "we wanna find the perfect angle",
+   "ok": [
+    "It plays, start to finish, on top of the same football as 2D"
+   ],
+   "todo": [
+    "It is off for everyone unless they turn it on in Settings"
+   ],
+   "q": "When should 3D be on for players?",
+   "options": [
+    "When I say it is right",
+    "On for all, 2D as the choice",
+    "Keep 2D as the main one"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-play-dev?match=3d",
+   "where": "A 3D match"
+  },
+  {
+   "id": "8",
+   "g": "match",
+   "title": "How football-smart the others are",
+   "state": "you",
+   "said": null,
+   "ok": [
+    "Compared with real coaching ideas, in our own words"
+   ],
+   "todo": [
+    "Nothing built: this changes how matches play"
+   ],
+   "q": "Should defenders attack corners, and follow runs?",
+   "options": [
+    "Yes, build it",
+    "Show me one first",
+    "Leave it"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": null,
+   "where": null
+  },
+  {
+   "id": "9",
+   "g": "kick",
+   "title": "Eight kinds of ball coming to you",
+   "state": "look",
+   "said": "bouncing ball, high, low, if it's a cross tracking the ball until you have to hit it",
+   "ok": [
+    "All eight are built, from your eyes",
+    "Harder ones come more often higher up"
+   ],
+   "todo": [
+    "Only checked on test pages, not over a season"
+   ],
+   "q": "Do the eight feel different enough?",
+   "options": [
+    "Yes",
+    "Make them more different",
+    "Not tried yet"
+   ],
+   "pic": "img/eight-ball-types-on-the-way.jpg",
+   "note": "All eight on their way to you. Taken before the circles were removed",
+   "clip": "clips/first-person-volley-goal.mp4",
+   "clipNote": "A volley from your eyes. Taken before the circles were removed",
+   "go": "/star-aerials-dev",
+   "where": "Pick a ball",
+   "w": 900,
+   "h": 1002
+  },
+  {
+   "id": "10",
+   "g": "kick",
+   "title": "No circles on headers and volleys",
+   "state": "look",
+   "said": "I dont like the yellow and green circle for the headers and volleys, just let the user shoot",
+   "ok": [
+    "The circles are gone in 3D and 2D"
+   ],
+   "todo": [
+    "Without a circle, the moment to tap may be harder to read"
+   ],
+   "q": "Is it clear when to hit it without a circle?",
+   "options": [
+    "Yes",
+    "I need a small hint",
+    "Not tried yet"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-aerials-dev",
+   "where": "A header and a volley"
+  },
+  {
+   "id": "11",
+   "g": "kick",
+   "title": "The other circles",
+   "state": "you",
+   "said": null,
+   "ok": [
+    "Penalties and free kicks still have a countdown ring",
+    "A pass to run on to still has a ring"
+   ],
+   "todo": [
+    "Waiting for your choice"
+   ],
+   "q": "Should those rings go too?",
+   "options": [
+    "Remove them all",
+    "Keep them",
+    "Show me pictures first"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": null,
+   "where": null
+  },
+  {
+   "id": "12",
+   "g": "kick",
+   "title": "Wider view and turning your head",
+   "state": "look",
+   "said": "slightly higher fov and the ability to turn your head a certain amount each way",
+   "ok": [
+    "The view is wider",
+    "Your head can turn, and a better Vision skill turns it further"
+   ],
+   "todo": [
+    "Not tried on a real phone by me"
+   ],
+   "q": "How is the view?",
+   "options": [
+    "Good",
+    "Still too close",
+    "Too wide"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": "clips/kick-look.mp4",
+   "clipNote": "An early film of the kick view, 28 December",
+   "go": "/star-aerials-dev",
+   "where": "Any ball"
+  },
+  {
+   "id": "13",
+   "g": "kick",
+   "title": "Headers score a little more often",
+   "state": "you",
+   "said": null,
+   "ok": [
+    "Without the circle, headers go in slightly more"
+   ],
+   "todo": [
+    "Left as it is until you say"
+   ],
+   "q": "Make headers harder?",
+   "options": [
+    "Leave it",
+    "Make them a bit harder",
+    "Decide after I have played"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-aerials-dev",
+   "where": "A few headers"
+  },
+  {
+   "id": "14",
+   "g": "people",
+   "title": "Faces and hair",
+   "state": "look",
+   "said": "there should NEVER be people like this",
+   "ok": [
+    "48 new people: 24 players, 10 staff and 14 women",
+    "Hair grows over time, and long hair moves"
+   ],
+   "todo": [
+    "Dark scraps at the collar on three haircuts",
+    "More haircuts are on the later list"
+   ],
+   "q": "Do they look like one game now?",
+   "options": [
+    "Yes",
+    "Better, not there yet",
+    "No"
+   ],
+   "pic": "img/now-5-heads.jpg",
+   "note": "Fourteen of the new men",
+   "clip": "clips/faces-hair-moves.mp4",
+   "clipNote": "Long hair moving",
+   "go": "/star-people-dev",
+   "where": "Look at each one",
+   "w": 1500,
+   "h": 814
+  },
+  {
+   "id": "15",
+   "g": "people",
+   "title": "Your player on Home",
+   "state": "look",
+   "said": "skinny and not like our models, looking weird when moving arms",
+   "ok": [
+    "Same build as in matches, and no outline"
+   ],
+   "todo": [
+    "The arms have not been checked in every pose, such as arms up"
+   ],
+   "q": "Is this him?",
+   "options": [
+    "Yes",
+    "Still too thin",
+    "Something else is off"
+   ],
+   "pic": "img/home-real-screen.jpg",
+   "note": "The real Home screen now",
+   "clip": "clips/home-player-round-and-cheer.mp4",
+   "clipNote": "On a test page with Home behind him",
+   "go": "/star-dev",
+   "where": "Home, once you have a career",
+   "w": 780,
+   "h": 1688
+  },
+  {
+   "id": "16",
+   "g": "people",
+   "title": "Glasses, headphones, hats and chains",
+   "state": "work",
+   "said": "this hat is gonna be the death of me man",
+   "ok": [
+    "Glasses and headphones now sit properly in my test pictures"
+   ],
+   "todo": [
+    "The chain still floats at the shoulders",
+    "The cap and watch are not redone yet",
+    "Nothing is on the link yet"
+   ],
+   "q": "Which one bothers you most?",
+   "options": [
+    "Hats",
+    "Chains",
+    "Glasses and headphones"
+   ],
+   "pic": "img/accessories-whats-wrong.jpg",
+   "note": "The four faults being fixed",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-shop3d-dev",
+   "where": "Try things on",
+   "w": 1500,
+   "h": 442
+  },
+  {
+   "id": "17",
+   "g": "people",
+   "title": "Clothes",
+   "state": "look",
+   "said": "clothes",
+   "ok": [
+    "Men's and women's clothes refitted, sitting and standing",
+    "All eight women's outfits checked"
+   ],
+   "todo": [
+    "White specks on the canteen tabard",
+    "A slight point at the back of coats and hoodies"
+   ],
+   "q": "Good enough for now?",
+   "options": [
+    "Yes, move on",
+    "Fix those marks first",
+    "Change something else"
+   ],
+   "pic": "img/clothes-11-tabard-in-the-canteen-sitting-walking.jpg",
+   "note": "The canteen lady, sitting and walking",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-people-women-dev",
+   "where": "Each outfit",
+   "w": 1500,
+   "h": 1346
+  },
+  {
+   "id": "18",
+   "g": "people",
+   "title": "People seen from a distance",
+   "state": "look",
+   "said": null,
+   "ok": [
+    "People a few steps away keep their faces"
+   ],
+   "todo": [
+    "Checked in still pictures, not in motion"
+   ],
+   "q": "Keep it?",
+   "options": [
+    "Keep it",
+    "Change it",
+    "Not seen it yet"
+   ],
+   "pic": "img/now-3-people-from-a-distance.jpg",
+   "note": "Before on top, now underneath",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-garden3d-dev",
+   "where": "Walk towards someone",
+   "w": 1500,
+   "h": 682
+  },
+  {
+   "id": "19",
+   "g": "people",
+   "title": "Mum and Cass",
+   "state": "you",
+   "said": null,
+   "ok": [
+    "Both can use the new heads"
+   ],
+   "todo": [
+    "They still have their old ones, waiting for you"
+   ],
+   "q": "Old faces or new faces for Mum and Cass?",
+   "options": [
+    "New faces",
+    "Keep the old ones",
+    "Show me more"
+   ],
+   "pic": "img/women-story-still.jpg",
+   "note": "Old faces on the left, new on the right",
+   "clip": null,
+   "clipNote": null,
+   "go": null,
+   "where": null,
+   "w": 1500,
+   "h": 787
+  },
+  {
+   "id": "20",
+   "g": "people",
+   "title": "16 looks 16, 30 looks 30",
+   "state": "you",
+   "said": "it's weird if 16 year olds look the same as 30 year olds",
+   "ok": [
+    "Younger players have younger faces and less beard"
+   ],
+   "todo": [
+    "A 16-year-old is only 4 cm shorter than a 30-year-old"
+   ],
+   "q": "Make the young ones smaller?",
+   "options": [
+    "Yes, a bit",
+    "No, faces are enough",
+    "Show me both"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-people-dev",
+   "where": "Compare ages"
+  },
+  {
+   "id": "21",
+   "g": "places",
+   "title": "The garden",
+   "state": "look",
+   "said": "the garden step up is huge",
+   "ok": [
+    "New look, brighter, with the new people in it",
+    "Levels 2 to 5 have it too"
+   ],
+   "todo": [
+    "Leaves look flat from one side",
+    "It has not been tried on a real phone by me"
+   ],
+   "q": "Is this the look for every place?",
+   "options": [
+    "Yes",
+    "Nearly",
+    "No"
+   ],
+   "pic": "img/garden-new-people.jpg",
+   "note": "The first garden, in the evening",
+   "clip": "clips/garden-walk-shades.mp4",
+   "clipNote": "Walking in the garden",
+   "go": "/star-garden3d-dev",
+   "where": "Walk about",
+   "w": 780,
+   "h": 1688
+  },
+  {
+   "id": "22",
+   "g": "places",
+   "title": "Garden levels 2 to 5",
+   "state": "look",
+   "said": null,
+   "ok": [
+    "Stables, show ring, racecourse and balloon field"
+   ],
+   "todo": [
+    "Pictures are from 25 December, before the new people",
+    "The horse is a bit small"
+   ],
+   "q": "Keep these four?",
+   "options": [
+    "Keep them all",
+    "Change some",
+    "Not seen them yet"
+   ],
+   "pic": "img/gardens-2-5.jpg",
+   "note": "Levels 2, 3, 4 and 5",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-garden-levels-dev",
+   "where": "Pick a level",
+   "w": 1400,
+   "h": 1148
+  },
+  {
+   "id": "23",
+   "g": "places",
+   "title": "Cars in the shop",
+   "state": "look",
+   "said": "that shop also has crazy bloom on the cars",
+   "ok": [
+    "Calmer light, real glass, better paint"
+   ],
+   "todo": [
+    "The big car's back window is murky",
+    "Two cars are about a tenth too tall"
+   ],
+   "q": "Happy with the cars?",
+   "options": [
+    "Yes",
+    "Fix those two things",
+    "Change something else"
+   ],
+   "pic": "img/cars-in-shop.jpg",
+   "note": "Four of the cars",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-shop3d-dev",
+   "where": "The cars",
+   "w": 1500,
+   "h": 1019
+  },
+  {
+   "id": "24",
+   "g": "places",
+   "title": "Loading pictures",
+   "state": "look",
+   "said": "this loading screen with the kick ups has to go",
+   "ok": [
+    "Kick-ups are gone. You see the place you are going to"
+   ],
+   "todo": [
+    "Not seen in the running game yet"
+   ],
+   "q": "Keep it?",
+   "options": [
+    "Keep it",
+    "Change it",
+    "Not seen it yet"
+   ],
+   "pic": "img/now-loading-places.jpg",
+   "note": "One picture for each place",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-loading-dev",
+   "where": "Each picture",
+   "w": 1500,
+   "h": 536
+  },
+  {
+   "id": "25",
+   "g": "places",
+   "title": "Casino, homes, compound, plane, airport",
+   "state": "later",
+   "said": "casino needs a lot of work texturally and to look interesting",
+   "ok": [
+    "Some first fixes are in the casino"
+   ],
+   "todo": [
+    "None of these has the full new look yet"
+   ],
+   "q": "Which should come first?",
+   "options": [
+    "Casino",
+    "Homes",
+    "Compound",
+    "Plane and airport"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-3d-area-dev",
+   "where": "Every 3D place in one list"
+  },
+  {
+   "id": "26",
+   "g": "street",
+   "title": "The street's new look",
+   "state": "you",
+   "said": "the streets/houses don't look like the new 3d",
+   "ok": [
+    "One street is done in the garden's look"
+   ],
+   "todo": [
+    "The rest of the town still has the old look"
+   ],
+   "q": "Use this look for the whole town?",
+   "options": [
+    "Yes",
+    "Change it first",
+    "Not sure yet"
+   ],
+   "pic": "img/street-garden-look.jpg",
+   "note": "Before on the left, then three views of it now",
+   "clip": "clips/street-drive-new-look.mp4",
+   "clipNote": "Driving down it",
+   "go": "/star-drive3d-dev",
+   "where": "Drive off",
+   "w": 1500,
+   "h": 837
+  },
+  {
+   "id": "27",
+   "g": "street",
+   "title": "First side mission: your boots",
+   "state": "work",
+   "said": "yes start small with the driving and slowly build out",
+   "ok": [
+    "You can play it: race home for your boots before kick-off"
+   ],
+   "todo": [
+    "A lamp post blocks the view at the start",
+    "Your player there still has the old body",
+    "Runs slower on weaker phones"
+   ],
+   "q": "Is this the right kind of mission?",
+   "options": [
+    "Yes, more like this",
+    "Make it more exciting",
+    "Different idea"
+   ],
+   "pic": "img/boots-mission-first.jpg",
+   "note": "The first version",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-drive3d-dev",
+   "where": "The mission is not on this link yet, only the driving",
+   "w": 1500,
+   "h": 812
+  },
+  {
+   "id": "28",
+   "g": "street",
+   "title": "The whole town and ten side missions",
+   "state": "later",
+   "said": "amazing huge cities gta 6 style",
+   "ok": [
+    "Planned step by step"
+   ],
+   "todo": [
+    "Stopped for now, so current work gets finished"
+   ],
+   "q": "After the test version, is this next?",
+   "options": [
+    "Yes, next",
+    "Something else first"
+   ],
+   "pic": "img/towns.jpg",
+   "note": "Old look: the six town styles from 25 December",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-drive3d-dev",
+   "where": "Drive about",
+   "w": 1500,
+   "h": 1098
+  },
+  {
+   "id": "29",
+   "g": "story",
+   "title": "Story mode: Half Each",
+   "state": "off",
+   "said": "It has to be a movie-level amazing plot",
+   "ok": [
+    "A separate mode with its own story, scenes and matches",
+    "You can play it on the test page"
+   ],
+   "todo": [
+    "These pictures are from 25 December, before the new people",
+    "It needs new films and voices",
+    "Switched off for players"
+   ],
+   "q": "What does story mode need most?",
+   "options": [
+    "Better pictures and people",
+    "A stronger plot",
+    "More to play"
+   ],
+   "pic": "img/story-opening.jpg",
+   "note": "The opening at the Rec",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-story-mode-dev",
+   "where": "Start at the first scene",
+   "w": 720,
+   "h": 1558
+  },
+  {
+   "id": "30",
+   "g": "story",
+   "title": "Stories in your career",
+   "state": "off",
+   "said": "fewer amazing stories",
+   "ok": [
+    "Talks happen in 3D, with speech bubbles on a phone",
+    "Every line rewritten"
+   ],
+   "todo": [
+    "Switched off until you say they are good enough"
+   ],
+   "q": "Turn them on in the test version?",
+   "options": [
+    "Yes, so I can judge them",
+    "Not yet"
+   ],
+   "pic": "img/talk-canteen.jpg",
+   "note": "The old talk screen, then the new one",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-stories-dev",
+   "where": "Pick any story",
+   "w": 1500,
+   "h": 554
+  },
+  {
+   "id": "31",
+   "g": "story",
+   "title": "Simple mode: just the football",
+   "state": "look",
+   "said": "simple mode toggle",
+   "ok": [
+    "One switch in Settings stops the stories and random events",
+    "It is explained the first time one happens"
+   ],
+   "todo": [
+    "Rewards for Simple mode players are not built"
+   ],
+   "q": "What should Simple mode players get instead?",
+   "options": [
+    "The same rewards by playing",
+    "Fewer rewards",
+    "Not sure"
+   ],
+   "pic": "img/simple-both.jpg",
+   "note": "Off on the left, on on the right",
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-settings-dev",
+   "where": "The Simple mode row",
+   "w": 900,
+   "h": 962
+  },
+  {
+   "id": "32",
+   "g": "rest",
+   "title": "Speed and phones",
+   "state": "work",
+   "said": "think about how this affects lag",
+   "ok": [
+    "The first download is 1,388 KB. The limit is 1,400",
+    "3D files are kept under a set size for every place"
+   ],
+   "todo": [
+    "The street is slower on the lowest setting",
+    "Nobody has tested it on a range of real phones"
+   ],
+   "q": "Which phone will you test on?",
+   "options": [
+    "iPhone",
+    "Android",
+    "Both"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": "/star-3d-bench-dev",
+   "where": "The frame counter"
+  },
+  {
+   "id": "33",
+   "g": "rest",
+   "title": "The Unreal test",
+   "state": "you",
+   "said": "a test of a full rebuild could be a good idea as well",
+   "ok": [
+    "The first steps for your MacBook are written"
+   ],
+   "todo": [
+    "Waiting for your picture from step 2"
+   ],
+   "q": "Do you still want this test?",
+   "options": [
+    "Yes, after the test version",
+    "Yes, now",
+    "Drop it"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": null,
+   "clipNote": null,
+   "go": null,
+   "where": null
+  }
+ ]
+}

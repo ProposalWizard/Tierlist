@@ -1,0 +1,65 @@
+{
+ "no": 2,
+ "key": "liverpool-down",
+ "out": "f02",
+ "club": "Liverpool",
+ "badge": "364.png",
+ "col": [
+  200,
+  16,
+  46
+ ],
+ "head": [
+  "WHEN WILL LIVERPOOL GET RELEGATED",
+  "FROM THE PREMIER LEAGUE?"
+ ],
+ "it": 0,
+ "line": "Liverpool get relegated in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "relegated",
+ "seed": 2035,
+ "table": [
+  [
+   "Arsenal",
+   2107
+  ],
+  [
+   "Liverpool",
+   2128
+  ]
+ ],
+ "mid": [
+  "Van Dijk's on a zimmer frame by now.",
+  "Liverpool fans, are you all right?"
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Liverpool get relegated from the Premier League?",
+   "intro"
+  ],
+  [
+   10.68,
+   "Nooo! Every time!",
+   "near"
+  ],
+  [
+   14.34,
+   "That was going in!",
+   "near"
+  ],
+  [
+   15.62,
+   "No way! Liverpool go down in twenty-one twenty-eight!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2128
+}

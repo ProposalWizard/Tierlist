@@ -30,6 +30,7 @@ uniform vec4 uFiBrL;   // the middle line of this head's painted brows: height a
 uniform vec3 uFiBrS;   // the skin round this file's painted brows, against its own average
 uniform vec4 uFiBrM;   // his own brows drawn on that line: half thickness (m), soft edge, arch, outer end up
 uniform vec4 uFiBrN;   // … higher (m), how far out (scale), how solid, grey hairs in them
+uniform vec2 uFiBrR;   // … at rest: how much of the painted frown he keeps, the inner ends up (m)
 uniform vec4 uFiMole;  // mole x, mole y, mouth dy, brow density
 uniform vec4 uFiBeard; // cheeks, chin, moustache, density
 uniform vec4 uFiBeard2; // cheek line, strap, soul patch, length
@@ -86,7 +87,7 @@ export const FI_CANVAS = /* glsl */ `
     off_ *= max(smoothstep(0.02, 0.12, mk.b), 1.0 - smoothstep(0.8, 0.97, bl0));
     c = mix(c, uSkinAvg * uFiBrS, off_); hairM *= 1.0 - off_; skin = mix(skin, 1.0, off_); mk.b *= 1.0 - off_; fiBrow *= 1.0 - off_;
     // his: from beside the nose, thickest a third of the way out, down to a fine end
-    float t = (fiAx - 0.0165) / (0.0585 * uFiBrN.y), yb = by0 + uFiBrN.x + uFiBrM.z * (1.0 - 4.0 * (t - 0.55) * (t - 0.55)) + uFiBrM.w * (t - 0.4) * 1.6;
+    float t = (fiAx - 0.0165) / (0.0585 * uFiBrN.y), yb = mix(uFiBrL.x + 0.0012 - 0.0030 * bu * bu, by0, uFiBrR.x) + uFiBrR.y * (1.0 - smoothstep(0.0, 0.5, t)) + uFiBrN.x + uFiBrM.z * (1.0 - 4.0 * (t - 0.55) * (t - 0.55)) + uFiBrM.w * (t - 0.4) * 1.6;
     float w = uFiBrM.x * mix(1.0, 0.3, smoothstep(0.35, 1.0, t)) * mix(0.72, 1.0, smoothstep(0.0, 0.22, t));
     // the hairs: a broken edge, up and out at the nose, lying along it further on; gone when he is small on the screen
     float hs = fiNoise(vec2((fiAx * 1.0 - (r.y - yb) * mix(0.5, 1.6, clamp(t, 0.0, 1.0))) / 0.0011, (r.y - yb) / 0.0052 + 7.0)) - 0.5;

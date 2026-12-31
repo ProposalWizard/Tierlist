@@ -1,0 +1,81 @@
+{
+ "no": 13,
+ "key": "coventry-win",
+ "out": "f13",
+ "club": "Coventry",
+ "badge": "388.png",
+ "col": [
+  80,
+  170,
+  220
+ ],
+ "head": [
+  "When Will COVENTRY CITY",
+  "Next WIN PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Coventry win the league in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 789,
+ "table": [
+  [
+   "Blackburn",
+   2093
+  ],
+  [
+   "Man United",
+   2098
+  ],
+  [
+   "Leicester",
+   2104
+  ],
+  [
+   "Watford",
+   2105
+  ],
+  [
+   "Coventry",
+   2112
+  ],
+  [
+   "Leeds",
+   2160
+  ]
+ ],
+ "mid": [
+  "Sky Blues fans, get comfortable.",
+  "Nobody panic, it's a long season."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Coventry City next win the Premier League?",
+   "intro"
+  ],
+  [
+   8.61,
+   "That was going in!",
+   "near"
+  ],
+  [
+   12.08,
+   "Oh, come on!",
+   "near"
+  ],
+  [
+   15.62,
+   "Twenty-one twelve! Coventry City are champions!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2112
+}

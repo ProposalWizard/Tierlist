@@ -1,0 +1,74 @@
+{
+ "no": 15,
+ "key": "psg-ucl",
+ "out": "f15",
+ "club": "PSG",
+ "badge": "160.png",
+ "col": [
+  0,
+  65,
+  112
+ ],
+ "head": [
+  "When Will PSG Next",
+  "Win The CHAMPIONS LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "PSG win the UCL in",
+ "intro": 2.9,
+ "length": 17.5,
+ "tail": 5.0,
+ "group": "ucl",
+ "seed": 2682,
+ "table": [
+  [
+   "Galatasaray",
+   2093
+  ],
+  [
+   "Spurs",
+   2147
+  ],
+  [
+   "PSG",
+   2161
+  ]
+ ],
+ "mid": [
+  "They waited ages for the first one.",
+  "Mbappé's watching this on his sofa."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will P S G win the Champions League?",
+   "intro"
+  ],
+  [
+   9.66,
+   "How has that not gone in?",
+   "near"
+  ],
+  [
+   13.55,
+   "Nooo! Every time!",
+   "near"
+  ],
+  [
+   16.4,
+   "That was going in!",
+   "near"
+  ],
+  [
+   17.62,
+   "Twenty-one sixty-one! P S G have done it!",
+   "end"
+  ],
+  [
+   null,
+   "Who should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2161
+}

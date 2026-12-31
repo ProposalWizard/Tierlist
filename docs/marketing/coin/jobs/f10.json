@@ -1,0 +1,77 @@
+{
+ "no": 10,
+ "key": "united-win",
+ "out": "f10",
+ "club": "Man United",
+ "badge": "360.png",
+ "col": [
+  218,
+  41,
+  28
+ ],
+ "head": [
+  "WHEN WILL MANCHESTER UNITED",
+  "NEXT WIN THE PREMIER LEAGUE??"
+ ],
+ "it": 0,
+ "line": "United win the league in",
+ "intro": 2.9,
+ "length": 17.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 3469,
+ "table": [
+  [
+   "Blackburn",
+   2093
+  ],
+  [
+   "Man United",
+   2098
+  ],
+  [
+   "Leicester",
+   2104
+  ],
+  [
+   "Watford",
+   2105
+  ],
+  [
+   "Leeds",
+   2160
+  ]
+ ],
+ "mid": [
+  "This is our year. No, this is our year.",
+  "United fans, keep breathing."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Manchester United next win the Premier League?",
+   "intro"
+  ],
+  [
+   5.66,
+   "Nooo! Every time!",
+   "near"
+  ],
+  [
+   16.32,
+   "That was going in!",
+   "near"
+  ],
+  [
+   17.62,
+   "Twenty ninety-eight! Manchester United are champions!",
+   "end"
+  ],
+  [
+   null,
+   "Drop your club in the comments.",
+   "close"
+  ]
+ ],
+ "last": 2098
+}
