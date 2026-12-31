@@ -1,6 +1,6 @@
 # The film on a fresh machine (31 Dec 2026: a new container wiped `.recordings`)
 About 5 minutes of set-up, then `run.sh`. All from the repo root:
-1. `npm ci --ignore-scripts`; fonts Outfit-VF.ttf and Poppins (ExtraBold, Bold, SemiBold, Medium) from github.com/google/fonts into `.recordings/fonts`.
+1. `npm ci --ignore-scripts`; fonts Outfit-VF.ttf and Poppins (ExtraBold, ExtraBoldItalic, Black, BlackItalic, Bold, SemiBold, Medium) from github.com/google/fonts into `.recordings/fonts`.
 2. `python3 docs/marketing/brand/socials.py` (the logo on the wheel).
 3. In `ucl-imperialism/match3d/moves`: `python3 clips/build_clips.py`, `node build-page.mjs`, then `node film-moves.mjs --measure …/clipdb.json --extra=…/extra-clips.glb` (its README, First run).
 4. Copy `ucl-imperialism/moves-www/index.html` into `.recordings/pl-past-present/moves-www/`, then `node build-look3d.mjs` here. It stops when a game line it patches has changed.
