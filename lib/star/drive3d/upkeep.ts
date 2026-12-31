@@ -187,7 +187,7 @@ export function dressStreets(c: DressCtx): void {
     let run: [number, number][] = [];
     const flush = () => {
       if (run.length >= 3) {
-        if (L.kerbs) { if (!c.low) c.kit?.kerb(run, { road: side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: c.step === 3 ? 0.3 : 0.38 }); }
+        if (L.kerbs) { if (!c.low) c.kit?.kerb(run, { road: side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: 0.22, far: true }); }
         else { c.kit?.path(run, { kind: "gutter", width: 0.5, smooth: false, tint: c.step === 0 ? "#bdb6a4" : "#ffffff" }); if (c.step === 0) c.kit?.edge(run, { side: side === 1 ? 1 : -1, width: 0.35, tint: "#9aa57a" }); }
       }
       run = [];
@@ -201,7 +201,7 @@ export function dressStreets(c: DressCtx): void {
   }
   // the street behind your gate has the same kerbs (./roadSkin.ts)
   for (const k of c.moreKerbs ?? []) if (k.run.length >= 3) {
-    if (L.kerbs) { if (!c.low) c.kit?.kerb(k.run, { road: k.side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: c.step === 3 ? 0.3 : 0.38 }); }
+    if (L.kerbs) { if (!c.low) c.kit?.kerb(k.run, { road: k.side === 1 ? -1 : 1, colour: L.kerbColour, w: 0.16, h: 0.14, gutter: 0.22, far: true }); }
     else c.kit?.path(k.run, { kind: "gutter", width: 0.5, smooth: false, tint: c.step === 0 ? "#bdb6a4" : "#ffffff" });
   }
   // muddy, rutted verges on the lane (run down)

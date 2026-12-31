@@ -107,6 +107,14 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
       for (const w of rows) for (const [m, d] of [[m0, w.v * 8], [m1, end - w.v * 8]] as const) if (m && d < 5) { w.half += 1.7 * (1 - d / 5) ** 2; w.plain = true; }
     }
     if (isBehind) {
+      // it swings gently into line with yours over its last 34 m (it used to come in a little to one side, so the lines
+      // had a kink beside your car)
+      { const end = rows[rows.length - 1].v * 8; for (const w of rows) {
+        const d = end - w.v * 8; if (d > 34) continue;
+        const q = d / 34, k = q * q * (3 - 2 * q), al = (w.x - S.x) * fx + (w.z - S.z) * fz, off = (w.x - S.x) * fz - (w.z - S.z) * fx;
+        w.x = S.x + fx * al + fz * off * k; w.z = S.z + fz * al - fx * off * k;
+        const nx = w.nx * k + fz * (1 - k), nz = w.nz * k - fx * (1 - k), L = Math.hypot(nx, nz) || 1; w.nx = nx / L; w.nz = nz / L;
+      } }
       // the last 16 m: as wide, as high and with its dashes in step with yours
       const end = rows[rows.length - 1].v;
       for (const w of rows) { const d = (end - w.v) * 8, t = Math.max(0, 1 - d / 16); w.half += (ROAD_HALF - w.half) * t; w.pave += (paveW - w.pave) * t; w.y *= 1 - t; w.v -= end; if (d < 6) w.plain = false; }
@@ -118,7 +126,7 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
       for (const side of [1, -1] as const) {
         for (let i = 0; i + 1 < pv.length; i++) quad(out.pave, null, pv[i], pv[i + 1], side * 1e-3, side * Math.max(1.5, pv[i].pave), 0, 0, 0.12);
         // real kerb stones on the first few metres (they are heavy); beyond, the pavement's own edge down to the road
-        for (let i = 0; i + 1 < pv.length; i++) { const E = (w: Row, y: number) => [w.x + w.nx * side * w.half, y, w.z + w.nz * side * w.half]; const n = [-pv[i].nx * side, 0, -pv[i].nz * side], q = [E(pv[i], 0), E(pv[i + 1], 0), E(pv[i + 1], 0.12), E(pv[i], 0.12)]; for (const k of side > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { out.pave.pos.push(...q[k]); out.pave.nrm.push(...n); } }
+        for (let i = 0; i + 1 < pv.length; i++) { const E = (w: Row, y: number) => [w.x + w.nx * side * w.half, y, w.z + w.nz * side * w.half]; const n = [-pv[i].nx * side, 0, -pv[i].nz * side], q = [E(pv[i], 0), E(pv[i + 1], 0), E(pv[i + 1], 0.12), E(pv[i], 0.12)]; for (const k of side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { out.pave.pos.push(...q[k]); out.pave.nrm.push(...n); } }
         out.kerbs.push({ side, run: bit.slice(-6).map((w) => [w.x + w.nx * side * (w.half - 0.02), w.z + w.nz * side * (w.half - 0.02)]) });
       }
     }
