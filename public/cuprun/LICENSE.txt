@@ -1,0 +1,3 @@
+fonts/anton.woff2: Anton, by Vernon Adams and The Anton Project Authors. SIL Open Font License 1.1.
+fonts/barlow-600.woff2: Barlow SemiBold, by The Barlow Project Authors. SIL Open Font License 1.1.
+paper.webp, worn.webp: made for this game in code.
