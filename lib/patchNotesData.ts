@@ -225,12 +225,12 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "updatedAt": "2026-12-31T05:39:00.000Z",
       "updates": [],
       "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
-      "summary": "25-31 Dec. The content hub and the videos we made with it. Built, not live yet.",
+      "summary": "25-31 Dec. The content hub and the videos we made with it. Hub and videos, not part of the game site.",
       "stats": [],
       "sections": [
         {
           "kind": "added",
-          "title": "Built, not live yet",
+          "title": "What we made",
           "items": [
             {
               "title": "Content hub as an app",
