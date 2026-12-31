@@ -19,7 +19,8 @@ import { shoot, type LabOptions } from "../../tests/star/shotLab";
 
 const arg = (k: string, d: number) => Number(process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1] ?? d);
 const N = arg("n", 200), SHOTS = arg("shots", 800);
-const THUMB = { timeSd: 0.085, aimSd: 0.3, powSd: 0.1 };
+// --sd: the thumb's timing error (0.13 s with no ring, 0.085 s with one); --early / --late: the window (EYES_WINDOW). --types: only the last table.
+const THUMB = { timeSd: arg("sd", 0.13), aimSd: 0.3, powSd: 0.1 }, WIN = process.argv.some((a) => a.startsWith("--early=")) ? { early: arg("early", 1), late: arg("late", 1) } : undefined;
 const SHOOT = new Set(["one_on_one", "tight_angle", "long_range", "header", "volley"]);
 
 function goes(sc: Scenario, seed: number, skill: number): boolean {
@@ -28,7 +29,7 @@ function goes(sc: Scenario, seed: number, skill: number): boolean {
     const kind = sc.kind as AirKind; let st: AirStrikeOut | null = null;
     o.thumbFor = (s, r) => {
       const far = s.keeper.x < CX ? 1 : -1, side = r() < 0.75 ? far : -far, inset = 0.35 + r() * 0.6, targetX = side > 0 ? POST_R - inset : POST_L + inset;
-      st = botStrike("eyes", kind, s.ball, targetX, skill, mulberry32((seed ^ 0x51ab) >>> 0), THUMB);
+      st = botStrike("eyes", kind, s.ball, targetX, skill, mulberry32((seed ^ 0x51ab) >>> 0), THUMB, WIN);
       return { aimErrDeg: 0, power: st.aim.power, contact: { cx: st.contact.cx, cy: st.contact.cy }, intent: "placed", targetX, aimX: s.ball.x + (st.aim.dir.x / -st.aim.dir.y) * s.ball.y };
     };
     o.afterLaunch = (ball, s) => { const c = st!.contact; applyAirborne(ball, s, { kind, lift: c.lift, cx: c.cx, cy: c.cy, tech: skill, aerial: skill }); };
@@ -40,7 +41,7 @@ const nameOf = (m: MadeChance) => (m.how === "real" ? `real ${m.sc.kind}` : ball
 RMH.setRealMomentPool(RMH.buildRealMomentPool(JSON.parse(readFileSync("data/realmoments/tracked.json", "utf8")), JSON.parse(readFileSync("data/realmoments/tracks.json", "utf8"))));
 const DIV: [string, number, number][] = [["National League", 55, 45], ["League Two", 60, 52], ["League One", 65, 58], ["Championship", 71, 66], ["Premier League", 79, 76]];
 console.log(`${N} matches a division, a striker, the same seeds before and after`);
-DIV.forEach(([name, level, skill], column) => {
+if (!process.argv.includes("--types")) DIV.forEach(([name, level, skill], column) => {
   for (const on of [false, true]) {
     const n: Record<string, number> = {}, per: number[] = []; let all = 0, still = 0, air = 0, airGoals = 0;
     const memory = new PictureMemory(`${name}${on}`, false);

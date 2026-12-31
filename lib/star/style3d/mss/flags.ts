@@ -73,7 +73,7 @@ export const mssKickBall = {
   /** It has been struck there (cx, cy as onContact has them); the ball leaves `leaveS` after `at`. The swing starts here. */
   tap: null as null | { cx: number; cy: number; at: number; leaveS: number },
   /** Your head, turned (degrees, + = right and up): where the finger asks it to be. The pitch eases to it. `hold`: a finger is on the ball, so the picture stays still. */
-  look: { yaw: 0, pitch: 0, hold: false },
+  look: { yaw: 0, pitch: 0, hold: false } as { yaw: number; pitch: number; hold: boolean; /** When you tapped, on the ball's own clock (eyeView.ts EyeBall.go). */ go?: number },
   /** Test pages only: play the kick screen with this Vision. */
   vision: null as number | null,
   /** Straight to the ball, no move down from the aim (the 2D match has no 3D aim to come from). */

@@ -40,7 +40,7 @@ import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp 
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
 import { cullWhole } from "../three3d/cullPeople";
-import { eyeBall, eyeCam, eyeClear, eyeFade, EDGE } from "./eyeView";
+import { eyeBall, eyeCam, eyeClear, eyeFade, eyeSees, EDGE } from "./eyeView";
 import { fadeMan } from "./fadeMan";
 import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
 import { smallBodies, MATCH_FIT } from "../world3d/farBodies";
@@ -85,14 +85,15 @@ import { BLEND, blendFor, facesNow, feelStep, JOCKEY, leadFor, leapAt, leapTo, L
 import { kickStyleFor, type KickStyle } from "./kickStyle";
 import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
-import { SIZE3D } from "./size3d";
+import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
+import { CamJoint, CarryCam, keepIn } from "./playCam";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
-import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
+import { ballIsYours, joinsKick, shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
 
 /** The small arrows for team-mates off the screen: at most this many, and only for men within this many metres. */
@@ -1199,7 +1200,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const bl = f.ball, wait = f.phase === "aim" && f.air?.eyes && f.air.feel?.jumpers ? f.air : null;
     if (mo && wait && wait.D - wait.t > 0 && wait.D - wait.t < 1.2) { // a corner to your head: the men round you go up with you, each where he stands
       const near = f.figures.map((g) => ({ sid: g.sid, b: bodies.get(g.sid) })).filter((q) => q.sid !== "you" && q.b?.init && !q.b.dive && q.sid !== "keeper").map((q) => ({ sid: q.sid, d: Math.hypot(q.b!.x - wait.spot.x, q.b!.y - wait.spot.y) }));
-      near.sort((a, b) => a.d - b.d).slice(0, wait.feel!.jumpers).forEach((q, i) => { if (q.d < 6) reach.set(q.sid, { soon: wait.D - wait.t + [0, 0.07, -0.05][i % 3], z: 2.1, air: true, up: true }); });
+      near.sort((a, b) => (eyeSeen.has(b.sid) ? 1 : 0) - (eyeSeen.has(a.sid) ? 1 : 0) || a.d - b.d).slice(0, wait.feel!.jumpers).forEach((q, i) => { if (q.d < (eyeSeen.has(q.sid) ? EDGE.jump : 6)) reach.set(q.sid, { soon: wait.D - wait.t + [0, 0.07, -0.05][i % 3], z: 2.1, air: true, up: true }); });
     }
     if (!mo || !bl?.live || bl.inNet || f.phase !== "flight" || f.goalSide) return;
     // a ball struck at the goal: your own men step out of its way
@@ -2171,38 +2172,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** The strip under the score at the top of the picture, px (EngineView.setTopBar). */
   let topBar = 0;
   let crowdSeen: import("three").Object3D | null = null;
-  /**
-   * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera (gameCam.ts RUN_CAM, which decides how it follows),
-   * far enough back to see everybody (Harry, 30 Dec 2026: "think the dribbling camera is still too zoomed in"), and round to the side the
-   * ball is on. ONE distance for the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of
-   * the picture. His own camera distance (camZoom.ts) moves it in or out from here. On and off softly, so the build-up before and the shot after join up.
-   */
-  const RAD = Math.PI / 180, CARRY_CAM = { share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.115, elev: [27, 48], sideDeg: 7, goalDeg: 9, inS: 0.7, turnS: 0.7, lens: 3, fast: 6.6 };
-  const carryIn = { w: 0, yaw: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, t: -1 };
-  const carryCam = (f: EngineFrame, s: CamSpec, W: number, H: number): CamSpec => {
-    const C = CARRY_CAM, on = !!f.run?.carry, dt = carryIn.t < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - carryIn.t));
-    carryIn.t = f.t;
-    if (camCut && !on) carryIn.w = 0;
-    const fresh = carryIn.w === 0;
-    carryIn.w = Math.max(0, Math.min(1, carryIn.w + (on ? dt : -dt) / C.inS));
-    const z = camZoom() - ZOOM_HOME, share = C.share * (z < 0 ? 1 - z * C.closer : 1 / (1 + z * C.wider));
-    const spec = (elevDeg: number): CamSpec => ({ ...s, yaw: carryIn.yaw, share, elevDeg, fr: C.fr, fov: s.fov + carryIn.lens });
-    if (on && f.ball) {
-      const you = f.figures.find((g) => g.sid === "you") ?? f.ball, back = 12, side = f.ball.x < you.x ? 1 : -1, rate = f.run!.rate ?? 1, ease = (to: number, from: number, S: number) => (fresh ? to : from + (to - from) * (1 - Math.exp(-dt * rate / S)));
-      const goal = Math.atan2(CX - you.x, you.y + back) / RAD, half = Math.min(C.goalDeg, (Math.atan(Math.tan(s.fov * RAD / 2) * W / H) / RAD) * 0.6);
-      carryIn.yaw = ease(Math.max(goal - half, Math.min(goal + half, side * C.sideDeg)) * RAD, carryIn.yaw, C.turnS);
-      if (dt > 0 && !fresh) carryIn.v = ease(Math.min(12, Math.hypot(you.x - carryIn.x, you.y - carryIn.y) / dt / Math.max(0.2, rate)), carryIn.v, 0.25);
-      carryIn.x = you.x; carryIn.y = you.y;
-      carryIn.lens = ease(f.phase === "tdDribble" ? C.lens * Math.max(0, Math.min(1, (carryIn.v - C.fast) / 1.4)) : 0, carryIn.lens, 0.4);
-      // the steeper it looks, the higher in the picture the goal is
-      let lo = C.elev[0], hi = C.elev[1];
-      for (let n = 0; n < 9; n++) { const m = (lo + hi) / 2, g = toGlass(camFromSpec(spec(m), W, H), W, H, { x: CX, y: 0, z: 2.44 }); if (g.Y / H > C.goalFr) lo = m; else hi = m; }
-      carryIn.elev = ease((lo + hi) / 2, carryIn.elev, 0.3);
-    }
-    if (carryIn.w <= 0) return s;
-    const w = carryIn.w * carryIn.w * (3 - 2 * carryIn.w), m = (a: number, b: number) => a + (b - a) * w, q = spec(carryIn.elev);
-    return { ...s, yaw: m(s.yaw, q.yaw), share: m(s.share, q.share), elevDeg: m(s.elevDeg, q.elevDeg), fr: m(s.fr, q.fr), fov: m(s.fov, q.fov) };
-  };
+  /** Running with the ball, and the joints between one part of a chance and the next (playCam.ts). */
+  const carryCam = new CarryCam(), joint = new CamJoint();
+  let camAt = -1;
   let quietCrowd: import("three").Object3D | null = null, quiet = 0;
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
@@ -2228,16 +2200,23 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // while the build-up plays, the chance's own camera is worked out from where the CHANCE has everybody
       const lead = f.leadIn ?? null;
       const spots = (at: Record<string, { x: number; y: number }> | null) => f.figures.map((g) => ({ sid: g.sid, team: g.team, x: at?.[g.sid]?.x ?? g.x, y: at?.[g.sid]?.y ?? g.y }));
-      const run = director.update({
+      const you = f.figures.find((g) => g.sid === "you") ?? f.ball;
+      let spec: CamSpec | null;
+      if (f.run?.carry && you && f.ball) {
+        const dt = camAt < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - camAt));
+        director.tick(f.t);
+        if (camCut) carryCam.stop();
+        spec = carryCam.update({ t: f.t, W, H, you, ball: f.ball, rate: f.run.rate ?? 1, running: f.phase === "tdDribble" }, camCut || f.t - camAt > 0.6 ? null : director.now, director.pace);
+        director.hold(spec, dt);
+      } else { carryCam.stop(); spec = director.update({
         t: f.t, phase: f.phase, kind: f.kind, W, H, dragPx,
         ground, ball: f.ball, grabAt: f.grabAt, men: spots(null), keeper: f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null,
         foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
-        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper } : null,
+        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper, t: lead.t, track: lead.track } : null,
         air: f.air ?? null,
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
         run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,
-      });
-      const spec = run && carryCam(f, run, W, H);
+      }); }
       if (spec) def = camFromSpec(spec, W, H);
     }
     // the whole scenario the 2D draws (match2dCam.ts): the far end of the zoom, seen from the camera's own side; the only camera of a replay
@@ -2247,14 +2226,22 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     if (key !== m2.key) { if (tv.init) gov.hush(performance.now()); m2.key = key; }
     // room to drag back (match2dCam.ts keepDragRoom): the ball's spot while you aim, held through the kick
-    if (f.ball && (f.phase === "aim" || f.phase === "runup" || f.phase === "contact")) m2.aimBall = f.leadIn ? { ...f.leadIn.ball } : f.air ? { ...f.air.spot } : f.grabAt ? { ...f.grabAt } : { x: f.ball.x, y: f.ball.y };
+    if (f.ball && (f.phase === "aim" || f.phase === "runup" || f.phase === "contact" || (f.run?.carry && f.phase === "tdDribble"))) m2.aimBall = f.leadIn ? { ...f.leadIn.ball } : f.air ? { ...f.air.spot } : f.grabAt ? { ...f.grabAt } : { x: f.ball.x, y: f.ball.y };
     // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the game camera, 1 = the whole
     // scenario, -1 = closest. It only moves the camera; it keeps between chances.
     const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
     const cz = gameCam && zoom > 0 && director.now ? pullBack(f.phase === "flight" || f.phase === "result" ? director.play ?? director.now : director.now, far, zoom, W, H, ground, f.phase === "flight" || f.phase === "result", f.phase === "flight" ? f.ball : null) : zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
     const elevDeg = cz.elevDeg + camHeightTest() - (gameCam ? sDraw?.tilt ?? 0 : 0); // the camera-height test slider (0 in the game)
     const c0 = { ...cz, elevDeg, elev: (elevDeg * Math.PI) / 180 };
-    const cKept = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
+    const cRoom = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
+    // one camera from the build-up to the net: nothing above is ever seen as a jump, and the ball and the man on it stay in the picture
+    let cKept = cRoom;
+    if (gameCam) {
+      cKept = joint.step(cRoom, f.t, camCut, pinch.on);
+      const held = f.leadIn ? f.leadIn.track.holderAt(f.leadIn.t) : f.run?.carry ? f.figures.find((g) => g.sid === "you") ?? null : null;
+      if (f.ball && (f.leadIn || f.run?.carry)) cKept = keepIn(cKept, W, H, [{ x: f.ball.x, y: f.ball.y, z: Math.max(0.1, f.ball.z) }, ...(held ? [{ x: held.x, y: held.y, z: 0 }, { x: held.x, y: held.y, z: MAN_HEIGHT_M }] : [])]);
+      camAt = f.t;
+    }
     let turnDt = 0;
     // THE CAMERA SWIPE (match2dCam.ts ORBIT): turned round the ball while the chance lasts; a new chance,
     // or the end of this one, eases it back to 0
@@ -2837,7 +2824,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
    * (or the full-time screen) starts every man on his new mark, standing, as the camera cuts to it.
    */
   let prevPhase: string | null = null;
-  /** From your own eyes: men drawn a little to the side (m), see eyeClear. */
+  /** From your own eyes: men drawn a little to the side (m), see eyeClear; and the men you see as you hit it (a corner: those are the ones who go up with you). */
+  const eyeSeen = new Set<string>();
   const eyeSide = new Map<string, { x: number; y: number }>();
   let chanceCut = false;
   /** Seconds since this chance's first picture. */
@@ -2934,11 +2922,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const e = f.air, br = BALL_R * SIZE3D.ball;
         const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm);
         eyeSide.clear(); f.figures.forEach((g, i) => { const b = by[i]; if (b && g.sid !== "you") eyeSide.set(g.sid, b); });
+        eyeSeen.clear(); if (e.feel?.jumpers) eyeSees(f.figures.map((g, i) => ({ x: g.x + (by[i]?.x ?? 0), y: g.y + (by[i]?.y ?? 0) })), { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm).forEach((q, i) => { if (q) eyeSeen.add(f.figures[i].sid); });
       } else if (eyeSide.size) eyeSide.forEach((b, id) => { const d = Math.hypot(b.x, b.y), q = f.phase === "aim" || d < 0.01 ? 0 : Math.max(0, 1 - (EDGE.back * dt) / d); b.x *= q; b.y *= q; if (!q) eyeSide.delete(id); }); // (at a jog, never a slide)
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
       chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
       opened = prevPhase === null || chanceCut ? 0 : opened + dt;
-      camCut = f.phase === "aim" && prevPhase !== "aim" && prevPhase !== "flight" && prevPhase !== "contact" && prevPhase !== "runup";
+      camCut = (f.phase === "aim" || (f.phase === "tdDribble" && !!f.run?.carry && prevPhase !== "tdDribble")) && prevPhase !== "aim" && prevPhase !== "flight" && prevPhase !== "contact" && prevPhase !== "runup";
       prevPhase = f.phase;
       if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = f.air ? { ...f.air.spot } : { x: f.ball.x, y: f.ball.y };
       else if (f.phase !== "contact") takerBall = null;
@@ -2982,7 +2971,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // out again from the tap, so the kick itself is seen from the play distance
       // a ball that comes to you, from your own eyes (eyeView.ts): straight there, on the man who has it
       const ea = mssFlags().kickScreen && gameCam && f.phase === "aim" && f.air?.eyes && f.air.at ? f.air : null;
-      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at!, feel: ea.feel } : null, eb = eye ? eyeBall(eye) : null;
+      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at!, feel: ea.feel, go: mssKickBall.look.go } : null, eb = eye ? eyeBall(eye) : null;
       if (eye && eb) {
         if (!mssEye.on) kick.yaw = kick.pitch = 0;
         const br = BALL_R * SIZE3D.ball;
@@ -3107,10 +3096,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // a cross to you: you wait at the spot you meet it, you do not run about under the flying ball
         const ball = f.air ? f.air.spot : f.ball;
         const yb = g === you ? ball ?? (f.phase === "contact" && animFix ? takerBall : null) : null;
-        const taker = g === you && yb && animFix && mo ? takerSpot(g, f, yb) : null;
-        if (taker) at = taker;
+        // (in a build-up you are where the match has you, on your own run: the ball is not yours yet. Until 31 Dec 2026 you were drawn beside it all the way, from man to man)
+        const waits = !ballIsYours(f), join = !waits ? 1 : g === you && f.leadIn ? joinsKick(f.leadIn) : 0;
+        const taker = g === you && yb && animFix && mo && join > 0 ? takerSpot(g, f, waits ? f.leadIn!.ball : yb) : null;
+        if (taker) at = { x: at.x + (taker.x - at.x) * join, y: at.y + (taker.y - at.y) * join };
         // open play: the 2D picture lets the ball be you; here you stand over it, just off its left
-        else if (g === you && !g.drawn && ball) {
+        else if (g === you && !g.drawn && ball && !waits) {
           const b0 = bodies.get("you");
           const onBall = f.phase === "aim" || f.phase === "contact" || f.phase === "runup";
           if (!animFix) at = onBall || !b0 ? { x: ball.x - 0.55, y: ball.y + 0.42 } : { x: b0.x, y: b0.y };
@@ -3312,7 +3303,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       placeGoldTrail(f);
       if (mssDraws() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
-      cross.visible = !!f.landing;
+      cross.visible = !!f.landing && !f.landing.quiet;
       cross.children[1].visible = true;
       const rb = f.phase === "aim" && fb0 && fb0.z < 0.3 ? fb0 : null; // (not on the strike screen: the only thing to tap there is the ball at the bottom)
       if (!f.landing && gameCam && rb && !f.leadIn && !mssEye.on) {
