@@ -726,11 +726,10 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const FAR_M: Record<Quality3d, number> = { low: 9, medium: 11, high: 22 };
   let farB: import("./farBodies").FarBodies | null = null;
   if (CP) {
-    const { farBodies } = await import("./farBodies");
+    const { farBodies, FAR_FIT } = await import("./farBodies"); await (await import("../three3d/thinBody")).thinReady;
     const { cullSkinned } = await import("../three3d/cullPeople");
     for (const n of people) cullSkinned(THREE, n.root);
-    // the coarse set's cube: 1/22 of a man's height on Low, 1/32 Medium, 1/46 High
-    farB = farBodies(THREE, npcs.map((n) => ({ root: n.root, where: () => n.bodyXZ() })), { far: FAR_M[tier], cellOfHeight: tier === "low" ? 22 : tier === "medium" ? 32 : 46 });
+    farB = farBodies(THREE, npcs.map((n) => ({ root: n.root, where: () => n.bodyXZ() })), { far: FAR_M[tier], fit: FAR_FIT });
   }
   const blobs = new Map<Npc, any>(people.map((n) => [n, blob(0.9, n === you ? 0.8 : 0.7)]));
   // the soft patch under each person's feet (three3d/contactShadows.ts, audit fix 1): the gym has it from its area,

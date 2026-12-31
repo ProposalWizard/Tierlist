@@ -24,7 +24,7 @@
  */
 import type * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { cageRadius, faceFrontMax, headSide, type HeadFit, type V3 } from "./measure";
+import { cageRadius, faceFront, faceFrontMax, headSide, type HeadFit, type V3 } from "./measure";
 import type { Press } from "./cover";
 
 type Three = typeof import("three");
@@ -344,9 +344,9 @@ export interface CrownSpec {
 // widths; ours 1.36), its top on the skull (baked hair is pressed), and a shorter peak. Round 2: the peak 4.9° down
 // and 1.14 face heights long (real 3.5 to 4.1°, 1.01 to 1.13; ours was 12° and 1.26, its sides bent down too far).
 export const CAP: CrownSpec = {
-  id: "cap", n: 2.6, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.5)), 1 / 2.5),
-  thk: 0.03, frontUp: 0.004, backUp: 0.005, clear: 0.004, coverEars: false, hScale: 1.0, maxH: 1.3,
-  frontUpFH: 0.2, skullK: 1.24, peak: 0.38, pitch: -0.05, curve: 0.12,
+  id: "cap", n: 2.4, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.15)), 1 / 2.15),
+  thk: 0.03, frontUp: 0.004, backUp: 0.005, clear: 0.004, coverEars: false, hScale: 0.86, maxH: 1.1,
+  frontUpFH: 0.15, skullK: 1.24, peak: 0.38, pitch: -0.05, curve: 0.12,
 };
 export const BEANIE: CrownSpec = {
   id: "beanie", n: 2.2, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.2)), 1 / 2.2),
@@ -368,7 +368,7 @@ function crownAt(T: Three, sp: CrownSpec, az: number, u: number, k = 1, bump = 0
 }
 
 /** Where a crown item goes on this head: the band on the skull, sized by its width, depth and height. */
-export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
+export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec, skullBack?: (y: number) => number | null): CrownFit {
   const c = new T.Vector3(...mm(h.c));
   const eL = new T.Vector3(...mm(h.earL)), eR = new T.Vector3(...mm(h.earR)), nose = new T.Vector3(...mm(h.nose));
   const eyeY = h.eye[1] / 1000;
@@ -398,7 +398,9 @@ export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
     rB = cageRadius(h, d.x, d.y, d.z);
     el = Math.asin(Math.max(-0.95, Math.min(0.95, yB / rB)));
   }
-  const zB = -Math.cos(el) * rB - sp.clear;
+  let zB = -Math.cos(el) * rB - sp.clear;
+  // (the cage is coarse and holds the ears' and the hair's reach: behind it stood up to 6 cm off the skull. The head's own points there decide)
+  const own = skullBack?.(c.y + yB); if (own != null) zB = Math.max(zB, own - c.z - sp.clear - 0.004);
   const a = Math.atan2(yF - yB, zF - zB);
   const D = Math.hypot(zF - zB, yF - yB) / 2;
   const oL = new T.Vector3(0, (yF + yB) / 2, (zF + zB) / 2);
@@ -416,6 +418,8 @@ export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
     W = Math.max(W, (side + sp.clear) / Math.pow(1 - Math.pow(q, sp.n), 1 / sp.n));
   }
   if (sp.coverEars) for (const e of [eL, eR]) W = Math.max(W, Math.abs(L(e).x) + 0.004);
+  // (locs or a big fringe down the sides are hair, not skull: they are pressed in under it, or the cap was a third wider than his head)
+  else W = Math.min(W, Math.abs(eL.x - eR.x) / 2);
   // (all of that is where the LINING goes: the outer wall is the wall's thickness further out)
   W /= 1 - sp.thk;
   const Dw = D / (1 - sp.thk);
@@ -504,8 +508,8 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
 export interface CrownColours { main: string; second: string; detail: string; shine: number }
 
 /** The cap or the beanie, modelled, placed on this head (bind space). */
-export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColours): { geo: THREE.BufferGeometry; fit: CrownFit; rigid: RigidInfo } | null {
-  const f = fitCrown(T, h, sp);
+export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColours, skullBack?: (y: number) => number | null): { geo: THREE.BufferGeometry; fit: CrownFit; rigid: RigidInfo } | null {
+  const f = fitCrown(T, h, sp, skullBack);
   const NA = 64, NE = 16;
   const kIn = 1 - sp.thk;
   const parts: { g: THREE.BufferGeometry; rigid: boolean }[] = [];
@@ -573,6 +577,8 @@ export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColour
     parts.push({ g: paint(T, tube(T, low, 0.022, true, 5), col.second, 0), rigid: true });
     // the pompom
     const pom = new T.IcosahedronGeometry(0.2, 2); pom.translate(0, 1.1, 0);
+    // (it sits ON the crown: its underside hung through it, into a tall head)
+    { const q = pom.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) if (q.getY(i) < 0.985) q.setY(i, 0.985); }
     parts.push({ g: paint(T, pom, col.detail, 0), rigid: true });
   }
   const merged = mergeParts(parts);
@@ -590,7 +596,7 @@ export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColour
 // ═══════════════════════════════════════════════════════════════════════
 
 /** The glasses as modelled at scale 1 (metres, a 13.4 cm wide front). */
-export const GLASSES = { lensW: 0.05, lensH: 0.03, bridge: 0.014, frame: 0.0034, rimD: 0.0045, half: 0.0674, armH: 0.0045, armT: 0.0024, clear: 0.0145 } as const;
+export const GLASSES = { lensW: 0.054, lensH: 0.033, bridge: 0.012, frame: 0.0034, rimD: 0.0045, half: 0.0702, armH: 0.0045, armT: 0.0024, clear: 0.002, wrap: 0.24 } as const;
 
 export interface GlassesColours { frame: string; lens: string; arm: string; shine: number }
 
@@ -604,24 +610,33 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
   const G = GLASSES;
   const cx = h.c[0] / 1000, cz = h.c[2] / 1000;
   const ey = h.eye[1] / 1000;
-  const temples = Math.max(headSide(h, eyeY, ey + 0.004, h.eye[2] / 1000 - 0.03), headSide(h, eyeY, ey + 0.004, h.eye[2] / 1000 - 0.045));
-  const s = Math.max(0.85, Math.min(1.45, (temples + 0.004) / G.half));
+  const temples = Math.max(...[0.004, 0.012].flatMap((y) => [0.02, 0.03, 0.045].map((z) => headSide(h, eyeY, ey + y, h.eye[2] / 1000 - z))));
+  const s = Math.max(0.85, Math.min(1.45, (temples + 0.0105) / G.half));
   const lensX = (G.bridge / 2 + G.frame + G.lensW / 2) * s, lw = G.lensW * s, lh = G.lensH * s;
-  const ly = ey + 0.003;
-  // the face behind each lens and its frame (brow, cheek, nose side): the lens plane 10 mm in front of all of it
-  const zBox = faceFrontMax(h, eyeY, cx + lensX - lw / 2 - G.frame * s - 0.004, cx + lensX + lw / 2 + G.frame * s + 0.004, ly - lh / 2 - G.frame * s - 0.008, ly + lh / 2 + G.frame * s + 0.01);
-  const zNose = faceFrontMax(h, eyeY, cx, cx + 0.008, ly - 0.004, ly + 0.012);
-  if (zBox === null) return null;
-  const zl = Math.max(zBox + G.clear, (zNose ?? zBox) + 0.0085);
+  const ly = ey - 0.003;
+  // the front leans as real ones do, the top against the brow, the bottom by the cheek: of all leans the one that brings the lenses nearest his
+  // eyes with G.clear to spare over the brow, cheek and nose side behind them
+  const pts: [number, number][] = [], hw = lw / 2 + G.frame * s, hh = lh / 2 + G.frame * s, mw = hw + 0.004, mh = hh + 0.004;
+  // (a face carried more by the neck moves more under them as the head turns: a little more room there)
+  const clear = G.clear + 0.06 * Math.max(0, (h.fw.find(([b]) => b === "neck")?.[1] ?? 0) - 0.2);
+  for (let x = -mw; x <= mw + 1e-6; x += mw / 6) {
+    let was: number | null = null;   // (under the measured heights: as far out as the last one)
+    for (let y = mh; y >= -mh - 1e-6; y -= mh / 5) { const z = faceFront(h, eyeY, cx + lensX + x, ly + y) ?? was; if (z != null) { was = z; pts.push([y, z + clear + Math.max(-hw, Math.min(hw, x)) * G.wrap]); } }
+  }
+  for (let y = -0.004; y <= 0.012; y += 0.004) { const z = faceFront(h, eyeY, cx, ly + y); if (z != null) pts.push([y, z + 0.003 + (clear - G.clear)]); }
+  if (!pts.length) return null;
+  let lean = 0, zl = Infinity;
+  for (let k = -4; k <= 4; k++) { const m = k * 0.03, z = Math.max(...pts.map(([y, q]) => q - y * m)); if (z < zl - 1e-5) { zl = z; lean = m; } }
+  const tilt = Math.atan(lean);
   const o = new T.Vector3(cx, ly, zl);
   const parts: { g: THREE.BufferGeometry; rigid: boolean }[] = [];
   // ── the front, modelled at scale 1 round (0,0,0), then scaled and moved ──
   const front: THREE.BufferGeometry[] = [];
   const LX = G.bridge / 2 + G.frame + G.lensW / 2;
   for (const sd of [-1, 1]) {
-    const lens = roundedPlate(T, G.lensW, G.lensH, 0.011, 0.0022); lens.rotateY(sd * 0.06); lens.translate(sd * LX, 0, 0);
+    const lens = roundedPlate(T, G.lensW, G.lensH, 0.011, 0.0022); lens.rotateY(sd * G.wrap); lens.translate(sd * LX, 0, 0);
     front.push(paint(T, lens, col.lens, 1, 0));
-    const rim = roundedRing(T, G.lensW + G.frame * 2, G.lensH + G.frame * 2, 0.012, G.frame, G.rimD); rim.rotateY(sd * 0.06); rim.translate(sd * LX, 0, G.rimD / 2 - 0.0011);
+    const rim = roundedRing(T, G.lensW + G.frame * 2, G.lensH + G.frame * 2, 0.012, G.frame, G.rimD); rim.rotateY(sd * G.wrap); rim.translate(sd * LX, 0, G.rimD / 2 - 0.0011);
     front.push(paint(T, rim, col.frame, col.shine, 0.3));
     // the hinge block on the outer corner
     const hinge = new T.BoxGeometry(0.004, G.armH + 0.0016, 0.007); hinge.translate(sd * (G.half - 0.0015), 0.006, -0.0025);
@@ -631,15 +646,15 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
   front.push(paint(T, bridge, col.frame, col.shine, 0.25));
   const fg = mergeGeometries(front.map((g) => (g.index ? g.toNonIndexed() : g)), false)!;
   front.forEach((g) => g.dispose());
-  fg.applyMatrix4(new T.Matrix4().makeScale(s, s, s).premultiply(new T.Matrix4().makeTranslation(o.x, o.y, o.z)));
+  fg.applyMatrix4(new T.Matrix4().makeScale(s, s, s).premultiply(new T.Matrix4().makeRotationX(tilt)).premultiply(new T.Matrix4().makeTranslation(o.x, o.y, o.z)));
   parts.push({ g: fg, rigid: true });
   // ── the arms (25 Dec 2026, Harry: "glasses not on ears"): off the hinge along the temple, over the notch where the top of
   //    the ear meets the head, and down behind it. They used to swing out round the whole ear and stop in the air ──
   const armY = ly + 0.006 * s;
   const tip = Math.min(h.earL[2], h.earR[2]) / 1000, k = Math.min(1, (h.earL[0] - h.earR[0]) / 246);     // (a smaller head has smaller ears)
-  const ef = earFront ?? tip + 0.049 * k, yTop = eyeY + 0.034 * k;
+  const ef = earFront ?? tip + 0.049 * k, yTop = eyeY + 0.026 * k, zb = tip - 0.02 * k;   // (the ear's front, the arm's height over it, and just behind it)
   for (const sd of [-1, 1]) {
-    const hx = G.half * s + G.armT / 2, hz = zl - 0.0035, z1 = ef + 0.005;
+    const hx = G.half * s + G.armT / 2, hz = zl - 0.0035 - 0.022 * G.wrap * s + (armY - ly) * lean, z1 = ef + 0.005;
     // the swing on the hinge: the arm's inner face 12.5 mm off the temple (it swells that much as the head turns) all the way to the ear
     let ang = 0;
     for (let q = 1; q <= 12; q++) {
@@ -647,14 +662,14 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
       ang = Math.max(ang, Math.atan2(headSide(h, eyeY, armY + ((yTop - armY) * q) / 12, z) + 0.0125 + G.armT / 2 - hx, hz - z));
     }
     const x1 = hx + Math.tan(ang) * (hz - z1), P = (x: number, y: number, z: number) => new T.Vector3(cx + sd * x, y, z);
-    // (what goes on down behind the ear cannot be seen, and there it was inside the ear: the arm ends resting on its top)
-    const xOut = (z: number) => Math.max(x1, headSide(h, eyeY, yTop + 0.005, z) + 0.006 + G.armT / 2);
-    const path = [P(hx, armY, hz), P((hx + x1) / 2, (armY + yTop) / 2 - 0.001, (hz + z1) / 2), P(x1, yTop, z1), P(xOut(ef - 0.004 * k), yTop + 0.007, ef - 0.001 * k), P(xOut(ef - 0.006 * k), yTop + 0.01, ef - 0.006 * k)];
+    // over the top of the ear, close by the head, then down behind it
+    const by = (y: number, z: number) => headSide(h, eyeY, y, z) + 0.007 + G.armT / 2;
+    const path = [P(hx, armY, hz), P((hx + x1) / 2, (armY + yTop) / 2 + 0.001, (hz + z1) / 2), P(x1, yTop, z1), P((x1 + by(yTop, tip + 0.01)) / 2, yTop + 0.001, (z1 + tip) / 2), P(by(yTop, tip), yTop, tip), P(by(yTop - 0.006 * k, zb), yTop - 0.006 * k, zb), P(by(yTop - 0.03 * k, zb - 0.008), yTop - 0.03 * k, zb - 0.008)];
     parts.push({ g: paint(T, flatBar(T, path, G.armH, G.armT), col.arm, col.shine, 0.2), rigid: false });
   }
   const merged = mergeParts(parts);
   if (!merged) return null;
-  return { geo: merged.geo, rigid: { id: "glasses", s, o: [o.x, o.y, o.z], tilt: 0, parts: merged.ranges } };
+  return { geo: merged.geo, rigid: { id: "glasses", s, o: [o.x, o.y, o.z], tilt, parts: merged.ranges } };
 }
 
 /** A flat bar along a path: `h` tall (world up), `t` thick. */

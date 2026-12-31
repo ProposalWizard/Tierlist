@@ -17,28 +17,37 @@
  *
  * The files come from tools/star-pass-art/export_live3d.py and share
  * Blender's coordinates, so the podium and the reward line up as exported.
+ * No 3D on this phone: its picture instead (E8).
  * three.js loads only when a 3D podium is on the page, and nothing is drawn
  * while it is scrolled off screen.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
 
 import type { Live3D } from "@/lib/star/starPassRewards";
+import { gentleRenderer } from "@/lib/star/three3d/gentleContext";
 import { TIER_PROFILES, quality3dTier } from "@/lib/star/three3d/quality";
 import { withMeshopt } from "@/lib/star/three3d/meshopt";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { loadModel3d } from "@/lib/star/three3d/ktx2";
 
 const REST = -0.2; // how it stands before and after its one turn (radians; 0 = as in its picture)
 const LENS_FOV = 28.7; // a 70 mm lens on a 36 mm sensor, as the Blender pictures use
 
+/** The prize as it stands, drawn ahead from this same 3D (scripts/still3d/bake.mjs --prizes): shown where there is no 3D. */
+export const prizeStill = (cfg: Pick<Live3D, "item">) => `/star/still3d/prize-${cfg.item.split("/").pop()!.replace(/^reward-|\.glb$/g, "")}.webp`;
+
 export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const [flat, setFlat] = useState(false);
   // Rebuild only when the settings really change, not on every new object.
   const cfgKey = JSON.stringify(cfg);
 
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    setFlat(lightMode());
+    if (lightMode()) return;
     let disposed = false;
     let stop = () => {};
 
@@ -52,7 +61,7 @@ export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: bool
       // Settings → Look → "3D quality": High exactly as before (2x, antialias, shadow)
       const tier = quality3dTier();
       const prof = TIER_PROFILES[tier];
-      const renderer = new THREE.WebGLRenderer({ antialias: prof.antialias, alpha: true });
+      const renderer = gentleRenderer(THREE, { antialias: prof.antialias, alpha: true });
       renderer.setPixelRatio(Math.min(tier === "high" ? 2 : prof.maxPixelRatio, window.devicePixelRatio || 1));
       renderer.setSize(w, h);
       renderer.toneMapping = THREE.AgXToneMapping;
@@ -277,13 +286,15 @@ export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: bool
         pmrem.dispose();
         canvas.remove();
       };
-    })().catch((e) => console.error("Podium3D failed", e));
+    })().catch((e) => { console.error("Podium3D failed", e); if (!disposed) setFlat(true); });
 
     return () => { disposed = true; stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfgKey]);
 
   return (
-    <div ref={wrap} style={{ width: cfg.w, height: cfg.h, filter: dim ? "saturate(.85) brightness(.85)" : undefined }} />
+    <div ref={wrap} style={{ width: cfg.w, height: cfg.h, filter: dim ? "saturate(.85) brightness(.85)" : undefined }}>
+      {flat && <img src={prizeStill(cfg)} alt="" draggable={false} data-still="prize" style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}
+    </div>
   );
 }

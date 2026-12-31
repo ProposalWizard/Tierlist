@@ -30,6 +30,11 @@ const OFF = { neck: 1, sleeve: 1, hem: 1, leg: 1 };
 /** A body file's name in the table: a head of tools/heads3d stands on its base head's body. */
 const bodyOf = (file?: string) => { const k = /toon-(mgr\d?|p\d+)/.exec(String(file ?? ""))?.[1] ?? "", b = NEW_HEADS[k.replace("p", "h")]?.base; return b ? b.replace("h", "p") : k; };
 const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
+/** The height a collar sits at on this file (undefined: not measured). */
+export const collarLine = (file?: string): number | undefined => NECK_BASE[bodyOf(file)];
+/** The painted match shirt's edge at the back of the neck, above that line (measured in each file's own picture, 30 Dec 2026). */
+const NECK_BACK: Record<string, number> = { p1: 0.012, p2: 0.018, p4: 0.018, p5: 0.018, p6: 0.006 };
+export const collarBack = (file?: string): number => NECK_BACK[bodyOf(file)] ?? 0.012;
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;
@@ -38,7 +43,7 @@ export function landmarks(meta: PersonMeta) {
   const collarY = NECK_BASE[bodyOf((meta as PersonMeta & { file?: string }).file)] ?? mk.collarY ?? neck[1] - 0.03;
   const upperArm = Math.hypot(...([0, 1, 2].map((k) => j("LeftForeArm")[k] - sh[k]) as V3));
   const LM = {
-    neck, hips, collarY, upperArm, chestY: sh[1] - 0.09,
+    neck, hips, collarY, upperArm, ease: (meta as PersonMeta & { heavier?: boolean }).heavier ? 0.3 : undefined, level: isWoman(meta), chestY: sh[1] - 0.09,
     sleeveShort: (mk.sleeveT ?? 0.62) + 0.04,
     wrist: 1.86,
     hem: hips[1] - 0.025,
@@ -81,20 +86,26 @@ type Ring = ReturnType<typeof landmarks>["neckRing"];
 /** `top`: where the waistband sits (default just above the waist line); lower under a top that hangs over them. */
 const trousers = (LM: LMs, k: [number, number], straight = false, seat = 1.06, cuff?: number, top = LM.waist + 0.01): GarmentSpec => ({ name: "trousers", offset: 0.004, lip: 0.004,
   fields: (pt, arm, _a, leg) => ({ neck: arm > 0.5 ? 1 : pt.y - top, sleeve: NONE, hem: NONE, leg: leg > 0.35 ? LM.ankle - pt.y : NONE }),
-  relax: [4, 10], shape: { legs: { top: k[0], hem: k[1], straight, cuff }, torso: { knots: [[0, seat, seat], [1, seat, seat]], hold: true } } });
+  level: LM.level, relax: [4, 10], shape: { legs: { top: k[0], hem: k[1], straight, cuff, ease: LM.ease }, torso: { knots: [[0, seat, seat], [1, seat, seat]], hold: true } } });
 /** The sock showing over a shoe: under a short trouser leg his bare ankle showed. */
 const SOCK = 0.05;
 const shoes = (LM: LMs): GarmentSpec => ({ name: "shoes", offset: 0.005, lip: 0.003,
   fields: (pt, arm, _a, leg) => (leg > 0.5 && arm < 0.5 ? { neck: pt.y - LM.shoeTop - SOCK, sleeve: NONE, hem: NONE, leg: -pt.y - 0.001 } : OFF),
   relax: [2, 6], shape: { shoe: true } });
-const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; sleeve?: false }): GarmentSpec => ({
-  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, shape: o.shape, taper: o.sleeve !== false,
+/** A heavier woman's top worn over her trousers falls from her bust and belly in one sheet, as her tabard does (31 Dec 2026: it was drawn in under
+ *  each of them, and sitting down it stood out in a spike at her side and hung in a point between her legs). A coat or hoodie keeps its own cut. */
+const drapes = (LM: LMs, o: { hem: number; shape: GarmentSpec["shape"] }): Pick<GarmentSpec, "shape" | "drape"> =>
+  !LM.ease || o.hem >= LM.tuck - 0.002 ? { shape: o.shape } : { drape: true, shape: o.shape ?? { torso: { knots: [[0, 1, 1], [1, 1, 1]], hang: true } } };
+/** Her shirt and polo are worn out, over her trousers: tucked in at a line under her belly the hem was a ragged edge with a spike. (The shirt under a coat, `sleeve: false`, stays in.) */
+const worn = <O extends { hem: number; sleeve?: number | false }>(LM: LMs, o: O): O => (LM.ease && o.sleeve !== false && o.hem > LM.waist - 0.04 ? { ...o, hem: LM.waist - 0.04 } : o);
+const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; sleeve?: false }): GarmentSpec => (o = worn(LM, o), {
+  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, ...drapes(LM, o), taper: o.sleeve !== false,
   // (the body under it has its kit's short sleeve modelled in: without this a long sleeve had a step at the elbow, "a t-shirt over it", 25 Dec 2026)
   armSmooth: 40,
   fields: (pt, arm, armS) => ({ neck: ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035), sleeve: arm > 0.5 ? (armS - (o.wrist ?? LM.wrist)) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
-const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: number; sleeve: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; neck?: [number, number, number, number, number?, number?, number?] }): GarmentSpec => ({
-  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.004, relax: [3, 10], collar: o.collar, shape: o.shape,
+const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: number; sleeve: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; neck?: [number, number, number, number, number?, number?, number?] }): GarmentSpec => (o = worn(LM, o), {
+  name, over: o.hem < LM.tuck - 0.002, offset: o.off, lip: 0.004, relax: [3, 10], collar: o.collar, ...drapes(LM, o),
   fields: (pt, arm, armS) => ({ neck: o.neck ? ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035) : ring(pt, 0.075, 0.066, 0.095, -0.028), sleeve: arm > 0.5 ? (armS - o.sleeve) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
 
@@ -112,6 +123,9 @@ const ownBody = (meta: PersonMeta) => isWoman(meta) || !!(meta as PersonMeta & {
  *  came out in teeth: w2 and the kids, 3 Dec 2026). The men's are unchanged. */
 const underTop = (meta: PersonMeta, LM: LMs) => (ownBody(meta) ? LM.waist - 0.025 : undefined);
 const womanTop = (meta: PersonMeta, off: number) => (isWoman(meta) ? Math.min(off, 0.011) : off);
+/** A suit coat's hem: 13 cm under the hip joint; on her, just above where her legs part (8 to 10 cm under it). Lower, it was cut out of two
+ *  legs, not one skirt, and hung torn behind (30 Dec 2026). Her coat's V is wider too: her front has no points down the breastbone to cut at. */
+export const coatHem = (meta: PersonMeta, hipsY: number) => hipsY - (!isWoman(meta) ? 0.13 : meta.joints.LeftUpLeg[0] > 0.08 ? 0.04 : 0.07);   // (the fuller body parts higher, behind)
 const womanLegs = (meta: PersonMeta, k: [number, number]): [number, number] => (isWoman(meta) ? [Math.min(k[0], 1.02), Math.min(k[1], 1.1)] : k);
 
 const C = (T: { r: number; g: number; b: number } | undefined, fb: [number, number, number]) => ({ r: T?.r ?? fb[0], g: T?.g ?? fb[1], b: T?.b ?? fb[2] });
@@ -286,7 +300,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       return [
         { ...longTop("shirt", LM, neckRing, { sleeve: false, off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", tuck: true, h: 0.026, out: 0.004, fold: 0.012 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
           relax: [0, 8], armSmooth: 40, ...(variant === "suit-open" ? {} : { tie: { top: LM.collarY - 0.022, bottom: LM.collarY - 0.274 - 0.03, w: 0.022, under: LM.collarY - 0.274 } }) },
-        { ...longTop("coat", LM, neckRing, { sleeve: false, off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, 0.11], hem: LM.hips[1] - 0.13, collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - 0.06, hold: true } } }), armSmooth: 40 },
+        { ...longTop("coat", LM, neckRing, { sleeve: false, off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, isWoman(meta) ? 0.155 : 0.11], hem: coatHem(meta, LM.hips[1]), collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - (isWoman(meta) ? 0.035 : 0.06), hold: true } } }), armSmooth: 40 },
         trousers(LM, [1.05, 1.35], true, 1.03), shoes(LM),
       ];
     },
@@ -307,7 +321,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         isWoman(meta)
-          ? shortTop("polo", LM, neckRing, { off: 0.015, hem: LM.waist - 0.005, sleeve: LM.sleeveShort - 0.05, neck: [0.068, 0.06, 0.085, -0.022, 0.055, 0.03], collar: { kind: "polo", h: 0.015, out: 0.004, fold: 0.01 }, shape: undefined })
+          ? shortTop("polo", LM, neckRing, { off: 0.015, hem: LM.waist - 0.005, sleeve: LM.sleeveShort + 0.03, neck: [0.068, 0.06, 0.085, -0.022, 0.055, 0.03], collar: { kind: "polo", h: 0.015, out: 0.004, fold: 0.01 }, shape: undefined })
           : shortTop("polo", LM, neckRing, { off: 0.018, hem: LM.waist - 0.035, sleeve: LM.sleeveShort, collar: { kind: "polo", h: 0.02, out: 0.006, fold: 0.012 }, shape: undefined }),
         trousers(LM, womanLegs(meta, [1.04, 1.3]), false, isWoman(meta) ? 1.0 : 1.03), shoes(LM),
       ];
@@ -344,7 +358,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.0 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.11, -0.03] as [number, number, number, number] } : {}) }),
+        shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.03 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.125, -0.03, 0, 0.07, 0.05] as [number, number, number, number, number, number, number] } : {}) }),
         trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03, undefined, underTop(meta, LM)), shoes(LM),
       ];
     },
@@ -377,7 +391,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.07, 1.07], [0.12, 1.11, 1.1], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }),
+        { hemSmooth: 0.16, ...longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.07, 1.07], [0.12, 1.11, 1.1], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }) },
         // (their waistband just inside the hoodie's hem: where the two crossed at the waist the hem came out in teeth)
         trousers(LM, [1.06, 1.3], false, 1.02, 1.12, LM.hem + 0.025), shoes(LM),
       ];

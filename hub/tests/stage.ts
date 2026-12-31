@@ -62,7 +62,8 @@ for (const kind of ["post.step", "post.hold", "post.tidy", "account.sync"]) { co
 export type Stage = Awaited<ReturnType<typeof stage>>;
 export async function stage(o: { size?: number } = {}) {
   const { P, siteAt } = await servers(), w = world(), bucket = new Bucket(); P.ctx.save = {}; P.ctx.log.length = 0; for (const k of Object.keys(P.ctx.how)) delete P.ctx.how[k]; P.ctx.now = () => w.clock.now; strayed = []; heard.length = 0;
-  const env = { HUB_SECRET: "a-secret-only-for-tests-0123456789", SITE: siteAt, PRETEND: P.base, MEDIA: bucket, DIRECTORY: { idFromName: (n: string) => n, get: () => ({ appSealed: async (n: string) => (KEYS[n] ? seal("a-secret-only-for-tests-0123456789", `app/${n}`, KEYS[n]) : null) }) } } as unknown as Env; media = (req, url) => serveMedia(req, env, url);
+  const env = { HUB_SECRET: "a-secret-only-for-tests-0123456789", SITE: siteAt, PRETEND: P.base, MEDIA: bucket, DIRECTORY: { idFromName: (n: string) => n, get: () => ({ appSealed: async (n: string) => (KEYS[n] ? seal("a-secret-only-for-tests-0123456789", `app/${n}`, KEYS[n]) : null) }) } } as unknown as Env; // The links were made on the test's own day, so whether one has run out goes by that clock too. By the real one these tests stopped working three days after the day they play on.
+  media = (req, url) => { const was = Date.now; Date.now = () => w.clock.now; try { return serveMedia(req, env, url); } finally { Date.now = was; } };
   /** Requests to the platforms so far, over all lives of the hub. */
   let sent = 0, deaths = 0, lag = 0, plan: (Trouble & { from: number }) | null = null, fell: ((v: "died") => void) | null = null;
   function engine() {

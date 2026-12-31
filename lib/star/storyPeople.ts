@@ -4,7 +4,7 @@
  * (lib/star/headshot3d) from the same 3D people as everywhere else.
  *
  *   a team-mate   his own face (squad id: the same man as on every card) in your kit
- *   the gaffer    the man from the office (signing3dScene.ts "signing-manager", managerFace.ts)
+ *   the gaffer    the man from the office (signing3dScene.ts "signing-manager", managerFace.ts managerLook3d)
  *   the physio    a plain dark kit
  *   the chairman, your agent   a suit
  *
@@ -13,25 +13,30 @@
 import type { CareerState } from "./types";
 import { storyMate, type BeatPerson } from "./story";
 import { headshotLookFor, type HeadshotLook } from "./headshot3d/look";
-import { toonBodyFor, toonGreyHairFor, toonHeadFor, toonSkinFor } from "./style3d/toon/bodies";
-import { allowedHair, DARK_MAX_GREY } from "./people/allowedLooks";
-import { managerLook } from "./managerFace";
+import { toonBodyFor } from "./style3d/toon/bodies";
+import { toonSkinHex } from "./people/paint";
+import { faceForId } from "./people/faces";
+import { managerLook, managerLook3d } from "./managerFace";
 import { kitsOf } from "./kits";
 
 const PHYSIO_KIT = { shirt: "#1f2a44", trim: "#dfe5ee", shorts: "#1f2a44" };
 
+const inSuit = (coat: string, shirt: string, tie: string) => ({ coat, trousers: coat, shirt, tie });
+/** The manager of this name, in his suit and your club's tie: the man from the office (managerFace.ts managerLook3d). */
+export function gafferLook(name: string, kit: { shirt: string; trim: string }): HeadshotLook {
+  const m = managerLook(name), l = managerLook3d({ ...m, bald: m.hair === "bald", beard: m.beard !== "none" }, name);
+  return { shirt: kit.shirt, trim: kit.trim, shorts: kit.trim, body: toonBodyFor("signing-manager"), head: l.head, skin: m.skin, hair: l.hair, cut: Object.values(l.hairCut).join(","), browDark: 0.2, face: l.face, suit: inSuit("#1f2a44", "#f4f4f2", kit.shirt) };
+}
+
 export function storyPersonLook(c: CareerState, who: BeatPerson): { id: string; look: HeadshotLook } {
   const kit = kitsOf(c.player.club, c.clubKits?.[c.player.club]).home;
-  const his = toonHeadFor("signing-manager", true), boss: "m2" | "m3" = his === "m2" ? "m2" : "m3";   // (this picture has no clothes but the ones a suit head is modelled in)
-  const suit = { body: toonBodyFor(`story-${who}`), shirt: kit.shirt, trim: kit.trim, shorts: kit.trim };
-  if (who === "gaffer") {
-    const m = managerLook(c.manager?.name ?? "The manager");
-    return { id: "story-gaffer", look: { ...suit, body: toonBodyFor("signing-manager"), head: boss, skin: m.skin, hair: allowedHair(boss, m.hairColour, 0).hair ?? m.hairColour, grey: Math.min(m.grey, DARK_MAX_GREY) } };
-  }
+  // (three men in suits, three different heads: the gaffer his own (managerFace.ts), the chairman receding, the agent slicked back)
+  const base = { shirt: kit.shirt, trim: kit.trim, shorts: kit.trim };
+  if (who === "gaffer") return { id: "story-gaffer", look: gafferLook(c.manager?.name ?? "The manager", kit) };
   if (who === "chairman" || who === "agent") {
-    // two suited heads: the chairman and your agent have the one the gaffer hasn't (dark hair on both: people/allowedLooks.ts)
-    const id = `story-${who}`;
-    return { id, look: { ...suit, head: boss === "m2" ? "m3" : "m2", skin: toonSkinFor(id), hair: toonGreyHairFor(id), grey: who === "agent" ? 0 : DARK_MAX_GREY } };
+    const id = `story-${who}`, old = who === "chairman";
+    return { id, look: { ...base, body: toonBodyFor(id), head: old ? "h21" : "h17", skin: toonSkinHex(old ? 1 : 2), hair: old ? "#8d8f92" : "#2b1b12", browDark: old ? 0.35 : 0, face: faceForId(id, "white", old ? 64 : 41),
+      suit: old ? inSuit("#2b2d33", "#eef0f2", kit.shirt) : inSuit("#2c5fb8", "#f3f0ec", "#1d2430") } };
   }
   if (who === "physio") return { id: "story-physio", look: headshotLookFor({ id: "story-physio", kit: PHYSIO_KIT }) };
   const m = storyMate(c);

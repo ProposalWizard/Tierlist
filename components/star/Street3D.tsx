@@ -7,8 +7,8 @@
  * Back to the garden, the eye button, and a small card at each door:
  *
  *   KNOWITBALL   → the 3D shop (its own front doors bring you back out here)
- *   KIB MOTORS   → the shop's Cars aisle
- *   THE DRIP     → the shop's Drip aisle
+ *   KIB MOTORS   → the menu shop at Cars (the button says so, U18)
+ *   THE DRIP     → the menu shop at Drip (the button says so, U18)
  *   BARBER       → the barber's shop (components/star/Barber3D.tsx): the chair, a style, a cut
  *
  * Walking through an open door goes in (as the garden's doors do); the card's button does the same.
@@ -26,7 +26,8 @@ import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/th
 import { parseQuality3d, quality3dTier } from "@/lib/star/three3d/quality";
 import { isAbandonedScene } from "@/lib/star/three3d/perf";
 import { Stick, pill } from "./Shop3D";
-import Reload3dPill from "./Reload3d";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
+import StillPlace from "./StillPlace";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import ViewToggle3D from "./ViewToggle3D";
 import ClockPill, { useLiveClock } from "./ClockPill";
@@ -39,8 +40,8 @@ const BG = "#0d1420";
 /** The card at each door: an icon and what the button says. */
 export const DOOR_CARD: Record<StreetDoor, { icon: string; label: string }> = {
   shop: { icon: "🛍️", label: "Shop" },
-  cars: { icon: "🚗", label: "Cars" },
-  drip: { icon: "🧥", label: "Drip" },
+  cars: { icon: "🚗", label: "Car shop menu" },
+  drip: { icon: "🧥", label: "Drip shop menu" },
   barber: { icon: "💈", label: "Barber" },
 };
 
@@ -102,6 +103,7 @@ export default function Street3D({ career, arrive = "gate", onBack, backLabel = 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    if (lightMode()) { setState("failed"); return; } // (no 3D here: his picture in the place, at once)
     let gone = false;
     let wait = 0;
     setState("loading");
@@ -154,15 +156,10 @@ export default function Street3D({ career, arrive = "gate", onBack, backLabel = 
   const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
 
   if (state === "failed") {
-    return (
-      <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: BG, color: INK, display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif" }} data-street3d="failed">
-        <div style={{ textAlign: "center", padding: 24 }}>
-          <div style={{ fontSize: 18, fontWeight: 900 }}>The street could not open its 3D on this phone</div>
-          <button onClick={onBack} style={{ ...pill, marginTop: 16, cursor: "pointer" }}>&#8249; {backLabel}</button>
-        </div>
-        <Reload3dPill onReload={() => { healReset(heal.current); setState("loading"); setBuild((n) => n + 1); }} />
-      </div>
-    );
+    const door = (id: StreetDoor, label: string) => ({ id, label, go: () => doorRef.current(id) });
+    return <StillPlace id="street" career={career} picture="street" title="High Street" onBack={onBack} backLabel={backLabel} embedded={embedded}
+      doors={[door("shop", "Shop"), door("cars", "Cars"), door("drip", "Clothes"), /* (his haircuts are cut in 3D) */ { id: "barber", label: "Barber: needs full 3D" }]}
+      onReload={() => { healReset(heal.current); setState("loading"); setBuild((n) => n + 1); }} />;
   }
 
   const card: React.CSSProperties = {

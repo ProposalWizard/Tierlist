@@ -1,8 +1,8 @@
 import { makeInitialCareer, creditMatchResult, simulateMissedFixture } from "../../lib/star/careerFlow";
-import { PREMIER_LEAGUE_CLUBS, LEAGUE_ONE_CLUBS } from "../../lib/star/clubs";
+import { PREMIER_LEAGUE_CLUBS, LEAGUE_ONE_CLUBS, NATIONAL_LEAGUE_CLUBS } from "../../lib/star/clubs";
 import {
   periodDue, decide, applyDecision, syncIntl, intlOf, managerTarget, squadBar, managerAfterClubMatch,
-  awayOnDuty, callUpChanceFor, SQUAD_AT, START_AT,
+  awayOnDuty, callUpChanceFor, leagueTooLow, managerLine, SQUAD_AT, START_AT,
 } from "../../lib/star/intl/career";
 import { selectionFor } from "../../lib/star/selection";
 import { nextFixtureFor } from "../../lib/star/competitions";
@@ -47,6 +47,18 @@ function stats(over: Partial<MatchStats>): MatchStats {
   for (let i = 0; i < 20; i++) m = managerAfterClubMatch(m, 7.5);
   check(intlOf(m).manager > SQUAD_AT, `20 good games as a 4.5★ England striker put you in the squad (${intlOf(m).manager})`);
   check(callUpChanceFor({ ...m, injury: { weeksRemaining: 2, note: "x" } } as CareerState) === 0, "an injured player is never picked");
+}
+
+// ── A big nation picks from League One and up, a small one anywhere (P16) ────
+{
+  const at = (nationality: string, clubs: readonly string[], division: "national_league" | "league_one") => {
+    const c = syncIntl(makeInitialCareer({ firstName: "Test", lastName: "Player", age: 24, position: "ST", club: clubs[0], nationality, startYear: 2027 } as StarPlayer, [...clubs], division));
+    return { ...c, starRating: 5, status: "1st Team", intl: { ...intlOf(c), manager: 95 } } as CareerState;
+  };
+  const nl = at("England", NATIONAL_LEAGUE_CLUBS, "national_league"), l1 = at("England", LEAGUE_ONE_CLUBS, "league_one"), smr = at("San Marino", NATIONAL_LEAGUE_CLUBS, "national_league");
+  check(leagueTooLow(nl) && callUpChanceFor(nl) === 0 && /League One/.test(managerLine(nl)), "England never pick a National League player, and say why");
+  check(!leagueTooLow(l1) && callUpChanceFor(l1) > 0.9, "England pick a League One player who is good enough");
+  check(!leagueTooLow(smr) && callUpChanceFor(smr) > 0.9, "San Marino pick from anywhere");
 }
 
 // ── A season: every window your nation plays in comes due once ──────────────

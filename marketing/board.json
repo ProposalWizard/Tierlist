@@ -1806,23 +1806,29 @@
  {
   "id": "v55-slip-part2",
   "title": "008 · Why Is Bellingham Always On The Floor? (The Slip, Part 2)",
-  "stage": "edit",
+  "stage": "posted",
   "owner": "Claude",
-  "updated": "2026-12-27T08:01:55Z",
-  "postOn": null,
+  "updated": "2026-12-30T15:20:00Z",
+  "postOn": "2026-12-30",
   "line": "Long (3:53, 16:9) follow-up to the Cunha slip (226K): why the best players go to ground, Bellingham, Terry's Moscow slip. Opens on the Alavés red card.",
   "script": "docs/marketing/videos/v55-slip-part2/script.md",
   "cover": null,
   "video": null,
   "seconds": 234,
-  "links": [],
+  "links": [
+   {
+    "label": "YouTube",
+    "url": "https://www.youtube.com/watch?v=wyv8XCOmicI"
+   }
+  ],
   "log": [
    "2026-12-14 Script, 16:9 build, v1 render with the AI guide voice (3:35); saturation gate: go, change the hook; thumbnail lab top 3 to Frame.io.",
    "2026-12-17 v2 rendered (3:53, -14 LUFS): hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff, 3 empty beats and 2 label overlaps fixed. Guide-voice cut is the finished fallback; upload copy in upload.md. Harry records the voice 09:30-10:00 UK (teleprompter, ~15 min); drop_in.py swaps it in (~30 min).",
    "2026-12-24 Hook 1 locked. Re-scripted as a case (script-v6.md, about 4 min), picture v6 being rebuilt.",
    "2026-12-25 v6 cut done (3:37), new teleprompter ready. Waiting on Harry: voiceover, 38 lines.",
    "2026-12-25 Date in the new plan: 2026-12-26 (moves if a job on Harry's list moves)",
-   "2026-12-27 26 Dec missed: waiting for Harry's voice. Goes out the day it is in."
+   "2026-12-27 26 Dec missed: waiting for Harry's voice. Goes out the day it is in.",
+   "2026-12-30 Out on YouTube 15:16: thumbnail and title matched to the Cunha video"
   ]
  },
  {

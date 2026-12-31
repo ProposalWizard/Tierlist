@@ -6,6 +6,7 @@
  */
 import type { ActorLook, CastMember, Role } from "../cutscene/types";
 import { presetLook, type PeoplePreset, type PersonLookResult } from "../people/presets";
+import { allowedOwnHair } from "../people/allowedLooks";
 import { WOMAN_HAIR_INFO, womanLook, type WomanHair, type WomanLookOptions, type WomanRole } from "../people/women";
 import type { FaceName } from "../life/talkFeel";
 import type { FaceId } from "../style3d/toon/faceId";
@@ -27,6 +28,8 @@ export type ClubId = keyof typeof CLUB;
 
 export interface Wear { cloth: ClothKind; colours?: ClothColours; kit?: { club: ClubId; number?: number }; on?: Extra[] }
 interface Man { man: Partial<PeoplePreset> & Pick<PeoplePreset, "heritage" | "texture" | "head" | "build" | "skin" | "hair" | "age">; face?: Partial<Omit<FaceId, "shape">> & { shape?: Partial<FaceId["shape"]> } }
+/** Mum, Cass and the reporter keep the face they have had from the start, not a new woman's (30 Dec 2026, until Harry picks). */
+const OLD_FACE = ["w1"] as const;
 interface Woman { woman: WomanRole; opts: WomanLookOptions; hair: WomanHair; colour: string; face?: Man["face"] }
 type Who = (Man | Woman) & { role: Role; wear: (s: WearScene) => Wear };
 /** What the clothes depend on. */
@@ -72,25 +75,25 @@ export const PEOPLE: Record<string, Who> = {
     },
   },
   dad: {
-    role: "family", man: { heritage: "white", texture: "wavy", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 48 },
+    role: "family", man: { heritage: "white", texture: "wavy", head: "h15", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 48 },
     face: { underEye: 0.6, beardStyle: "full", beardCheek: 1, beardChin: 1, beardMous: 1, beardDensity: 1, beardLen: 0.5, iris: "#6b4424", eyeUp: 0.0089, eyeLow: 0.0056, eyeW: 0.0176, hood: 0.5, socket: 0.45, shape: { skullW: 0.03, skullH: -0.01, faceW: -0.035, taper: 0, chinW: 0.05, full: -0.001 } },
     wear: () => ({ ...suit("#2b3341", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#2b3341", shirt: "#7d8794", long: 0.45 }] }),
   },
   mum: {
-    role: "family", woman: "mum", opts: { age: 46, heritage: "white", outfit: "tabard" }, hair: "manBun", colour: "#2b1b12",
+    role: "family", woman: "mum", opts: { age: 46, heritage: "white", outfit: "tabard", only: OLD_FACE }, hair: "manBun", colour: "#2b1b12",
     wear: () => ({ cloth: "tee", colours: { top: "#1b1c20", trousers: "#1b1c20", shoes: "#e9e7e1" } }),
   },
   cass: {
-    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
+    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie", only: OLD_FACE }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
     wear: () => ({ cloth: "hoodie", colours: { top: "#4f5c3c", trousers: "#22314f", shoes: "#2a2c31" }, on: [{ kind: "coat", color: "#4f5c3c", hood: true, zipped: true, trim: "#c2a57a", long: 0.2 }, { kind: "lanyard", color: "#3f7fb0" }] }),
   },
   len: {
     role: "mentor", man: { heritage: "white", texture: "straight", head: "h6", build: "c1", skin: 1, hair: "fair", grey: 1, cut: "as", age: 71 },
-    face: { age: 1, underEye: 0.9, iris: "#8292a0", hood: 0.8 },
+    face: { age: 1, underEye: 0.9, iris: "#8292a0", brow: "#8d8e90", hood: 0.8, beardStyle: "full", beardMous: 1, beardCheek: 1, beardChin: 1, beardDensity: 1, beardLen: 0.5 },
     wear: () => ({ ...suit("#b7a078", "#e4dcc8", "#6d4a3a", "#5a4c3c", "#3a2a1e"), on: [{ kind: "coat", color: "#b7a078", shirt: "#e4dcc8", belt: "#a68f66", long: 0.48 }, { kind: "flat-cap", color: "#7a6a52" }, { kind: "glasses" }] }),
   },
   vic: {
-    role: "manager", man: { heritage: "black", texture: "coily", head: "m2", build: "c2", skin: 6, hair: "black", grey: 0.1, cut: "as", age: 55 },
+    role: "manager", man: { heritage: "black", texture: "coily", head: "h22", build: "c2", skin: 6, hair: "black", grey: 0.1, cut: "as", age: 55 },
     face: { age: 0.7, iris: "#2a170c" },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#1c1e23", trim: CLUB.city.shirt, trousers: "#1c1e23", shoes: BLACK }, kit: { club: "city" }, on: [{ kind: "coat", color: "#1c1e23", zipped: true, trim: CLUB.city.shirt, long: 0.24 }] }),
   },
@@ -105,17 +108,17 @@ export const PEOPLE: Record<string, Who> = {
     wear: (s) => ({ ...(onPitch(s) ? kit("city", NUMBER.garrity) : CITY_TOP), on: [{ kind: "strap", color: "#23262c" }] }),
   },
   nicky: {
-    role: "agent", man: { heritage: "white", texture: "straight", head: "h4", build: "c1", skin: 2, hair: "black", cut: "as", age: 41 },
+    role: "agent", man: { heritage: "white", texture: "straight", head: "h17", build: "c1", skin: 2, hair: "black", cut: "as", age: 41 },
     face: { eyeShape: "narrow", age: 0.2 },
     wear: () => ({ ...suit("#2c5fb8", "#f3f0ec", "#f3f0ec", "#2c5fb8", "#6b3f22"), on: [{ kind: "collar", color: "#2c5fb8", shirt: "#f3f0ec" }, { kind: "sunglasses-up" }] }),
   },
   clive: {
-    role: "chairman", man: { heritage: "white", texture: "straight", head: "h6", build: "c3", skin: 0, hair: "fair", grey: 0.95, cut: "clean", age: 66 },
+    role: "chairman", man: { heritage: "white", texture: "straight", head: "h21", build: "c3", skin: 0, hair: "fair", grey: 0.95, cut: "clean", age: 66 },
     face: { brow: "#6f7074" },
     wear: () => ({ ...suit("#b58a58", "#eef0f2", CLUB.city.shirt, "#2a2c33"), on: [{ kind: "coat", color: "#b58a58", shirt: "#eef0f2", tie: CLUB.city.shirt }] }),
   },
   tull: {
-    role: "manager", man: { heritage: "white", texture: "straight", head: "m2", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 57 },
+    role: "manager", man: { heritage: "white", texture: "straight", head: "h6", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 57 },
     face: { beardStyle: "full", beardMous: 1, beardCheek: 1, beardChin: 1, beardDensity: 1, beardLen: 0.7, age: 0.7 },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#131417", trim: "#131417", trousers: "#1b1c20", shoes: BLACK }, on: [{ kind: "coat", color: "#131417", zipped: true, padded: true, long: 0.5 }] }),
   },
@@ -133,7 +136,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "press", colours: { top: "#c9d9ec", trousers: "#2a2f3a", shoes: "#2a1d15" } }),
   },
   rep2: {
-    role: "journalist", woman: "reporter", opts: { age: 44, heritage: "white", outfit: "work" }, hair: "manBun", colour: "#5a3a22",
+    role: "journalist", woman: "reporter", opts: { age: 44, heritage: "white", outfit: "work", only: OLD_FACE }, hair: "manBun", colour: "#5a3a22",
     wear: () => ({ cloth: "press", colours: { top: "#efe6d2", trousers: "#33363d", shoes: "#2a1d15" } }),
   },
   ref: {
@@ -167,7 +170,8 @@ function personOf(id: string): PersonLookResult {
   let L: PersonLookResult;
   if ("woman" in p) {
     const W = womanLook(`story-${id}`, p.woman, p.opts);
-    L = { ...W, womanHair: p.hair, hairStyle: WOMAN_HAIR_INFO[p.hair].word, hairColour: p.colour, faceId: mended({ ...W.faceId, brow: p.colour }, p.face), dress: { ...W.dress, hair: p.colour } } as PersonLookResult;
+    const hair = allowedOwnHair(W.woman, p.hair);   // (a new woman's hair is part of her head: her own)
+    L = { ...W, womanHair: hair, hairStyle: WOMAN_HAIR_INFO[hair].word, hairColour: p.colour, faceId: mended({ ...W.faceId, brow: p.colour }, p.face), dress: { ...W.dress, hair: p.colour } } as PersonLookResult;
   } else {
     const full: PeoplePreset = { id: `story-${id}`, name: id, outfit: "casual", roles: ["staff"], grey: 0, cut: "as", coat: "navy", shirt: "white", tie: "open", ...p.man };
     const M = presetLook(full, `story-${id}`, "staff", { exact: true });

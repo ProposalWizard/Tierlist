@@ -73,7 +73,15 @@ export const mssKickBall = {
   /** It has been struck there (cx, cy as onContact has them); the ball leaves `leaveS` after `at`. The swing starts here. */
   tap: null as null | { cx: number; cy: number; at: number; leaveS: number },
   /** Your head, turned (degrees, + = right and up): where the finger asks it to be. The pitch eases to it. `hold`: a finger is on the ball, so the picture stays still. */
-  look: { yaw: 0, pitch: 0, hold: false },
+  look: { yaw: 0, pitch: 0, hold: false } as { yaw: number; pitch: number; hold: boolean; /** When you tapped, on the ball's own clock (eyeView.ts EyeBall.go). */ go?: number },
   /** Test pages only: play the kick screen with this Vision. */
   vision: null as number | null,
+  /** Straight to the ball, no move down from the aim (the 2D match has no 3D aim to come from). */
+  cut: false,
 };
+
+/** The 2D match's kick screen (lib/star/kick2d.ts). `on`: the test page (/star-mss-dev?kick2d=1), which has no commentary to load in. `log`: what drawing it cost (ms), and in which part of the match. */
+export const kick2d = { on: false, log: [] as { what: string; at: string; ms: number }[], /** Each 3D view it made, held weakly: one that is still there after it was put away is stuck in memory. */ views: [] as { deref(): object | undefined }[] };
+/** A ball that comes to you, seen by you (eyeView.ts): where the 3D pitch drew it this frame (its middle and radius, client px). `on`: that view is up. */
+export const mssEye = { on: false, x: 0, y: 0, r: 0 };
+if (typeof window !== "undefined") { const w = window as unknown as { __eyeBall?: () => typeof mssEye; __kick2d?: unknown }; w.__eyeBall = () => mssEye; w.__kick2d = kick2d.log; (w as { __kick2dViews?: unknown }).__kick2dViews = () => kick2d.views.map((v) => !!v.deref()); } // (measuring)

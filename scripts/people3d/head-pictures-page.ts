@@ -23,7 +23,7 @@ const PX = 1024;
 const SHOWN: Partial<Record<ToonHead, [SkinTone, HairColour]>> = {
   h1: ["olive", "black"], h2: ["fair", "brown"], h4: ["light", "brown"], h5: ["porcelain", "black"], h6: ["fair", "fair"],
   h11: ["deep", "black"], h12: ["brown", "black"], h13: ["olive", "black"], h14: ["light", "brown"], h15: ["fair", "brown"],
-  h16: ["dark", "black"], h17: ["light", "black"], h18: ["light", "brown"], h19: ["deep", "black"], h23: ["olive", "black"],
+  h16: ["dark", "black"], h17: ["light", "black"], h18: ["light", "brown"], h19: ["deep", "black"], h23: ["olive", "black"], h24: ["dark", "black"], h25: ["light", "brown"],
 };
 /** Hair tied up at the back cannot be seen from straight in front: these two turn (degrees) until the knot shows. */
 const TURNED: Partial<Record<ToonHead, number>> = { h18: 40, h19: 34 };

@@ -64,6 +64,7 @@ for (const i of SHOP_ITEMS) {
     else check(ownedWearables({ ownedItems: own(b) }).length === 1 && /wear/.test(line), `${i.name}: you wear it`);
   }
   if (i.category === "property") check((HOME_REST_STEPS[b] ?? 0) > 0 && cells.some((c) => c.small === "energy a rest day"), `${i.name} rests you more, and says so`);
+  else if (b === "jet") check(cells.some((c) => c.small === "energy a rest day"), "the jet rests you more, and says so (V14)");
   else check(!cells.some((c) => /energy/.test(c.small)), `${i.name} is no home: no rest`);
 }
 const shows: [string, keyof ReturnType<typeof homeStuffOf>][] = [["tv", "tv"], ["console", "console"], ["gaming-pc", "pc"], ["music", "speakers"], ["tablet", "tablet"], ["art", "art"], ["jet", "jet"], ["bike", "bike"], ["suit", "suit"]];

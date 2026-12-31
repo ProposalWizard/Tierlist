@@ -482,7 +482,7 @@ export function kitsFor(
  * two shades of the same colour.
  */
 const KEEPER_OPTIONS: Kit[] = [
-  { shirt: "#FBBF24", trim: "#92400E" },   // gold
+  { shirt: "#FBBF24", trim: "#1F2937" },   // gold, charcoal shorts (brown came out as orange as his skin in the 3D match: he looked to have none on)
   { shirt: "#84CC16", trim: "#3F6212" },   // lime
   { shirt: "#E879F9", trim: "#86198F" },   // magenta
   { shirt: "#2DD4BF", trim: "#115E59" },   // teal

@@ -30,6 +30,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import InfiniteMatch from "@/components/star/InfiniteMatch";
+import NormalMatch from "./NormalMatch";
+import ChanceRun, { isRunKind, type RunKind } from "./ChanceRun";
+import StartedCareer from "./StartedCareer";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Btn, Pill, Note } from "@/components/admin/broadcast/BroadcastPage";
 import "./play-area.css";
@@ -47,7 +50,7 @@ import {
   powerCurveOverride, setPowerCurveOverride, fullPowerSpeed,
 } from "@/lib/star/strikePower";
 
-type Screen = "home" | "match";
+type Screen = "home" | "match" | "normal" | "career" | RunKind;
 
 export default function PlayAreaPage() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -56,7 +59,7 @@ export default function PlayAreaPage() {
   // hydrate to something different from what it rendered.
   const [settings, setSettings] = useState<PlaySettings>(DEFAULT_PLAY_SETTINGS);
   const [ready, setReady] = useState(false);
-  useEffect(() => { setSettings(loadPlaySettings()); setReady(true); }, []);
+  useEffect(() => { setSettings(loadPlaySettings()); const m = new URLSearchParams(window.location.search).get("match"); if (m === "3d") setScreen("normal"); else if (m === "career" || isRunKind(m)) setScreen(m); setReady(true); }, []);
   // v0.15's compare switches (lib/star/compareSwitches.ts): this device's
   // test screens only — never the real game.
   const [compare, setCompare] = useState<Record<CompareSwitch, boolean> | null>(null);
@@ -86,6 +89,11 @@ export default function PlayAreaPage() {
       <PageGuide page="/star-play-dev" />
     </BroadcastPage>
   );
+
+  // ?match=3d: one normal match in 3D, full screen, no tools (Harry, 30 Dec 2026)
+  if (screen === "normal") return <NormalMatch />;
+  if (screen === "career") return <StartedCareer />;
+  if (isRunKind(screen)) return <ChanceRun kind={screen} />;
 
   // The match screen: the frame's bar on top, Infinite Match itself untouched
   // underneath. The bar is not pinned: Infinite Match's own Edit / Save /

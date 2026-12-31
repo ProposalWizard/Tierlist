@@ -28,7 +28,7 @@ export default function SimpleModeCard({ career, onKeep, onFootball }: { career:
         <div className="dd-card2">
           <div className="dd-anton">Things happen between matches</div>
           <p>Your phone goes. Somebody&apos;s at the door. Some of it gets you something, and some of it goes on for years.</p>
-          <p>Only here for the football? Turn on Simple mode. It&apos;s in Settings, so you can change your mind.</p>
+          <p>Only here for the football? Pick that. You can change it in Settings, under Match.</p>
           <div className="btns">
             <button type="button" className="dd-main" data-simple="keep" onClick={() => pick(false)}>Let things happen</button>
             <button type="button" className="dd-ghost" data-simple="football" onClick={() => pick(true)}>Just the football</button>

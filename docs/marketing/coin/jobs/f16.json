@@ -1,0 +1,87 @@
+{
+ "no": 16,
+ "key": "derby-win",
+ "out": "f16",
+ "club": "Derby",
+ "badge": "374.png",
+ "col": [
+  40,
+  40,
+  48
+ ],
+ "head": [
+  "When will DERBY COUNTY next",
+  "WIN the PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Derby win the league in",
+ "intro": 2.9,
+ "length": 14.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 1318,
+ "table": [
+  [
+   "Blackburn",
+   2093,
+   1
+  ],
+  [
+   "Man United",
+   2098,
+   2
+  ],
+  [
+   "Leicester",
+   2104,
+   3
+  ],
+  [
+   "Watford",
+   2105,
+   4
+  ],
+  [
+   "Coventry",
+   2112,
+   5
+  ],
+  [
+   "Derby",
+   2144,
+   6
+  ]
+ ],
+ "mid": [
+  "They got eleven points in a season once.",
+  "It can only get better than that."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Derby County next win the Premier League?",
+   "intro"
+  ],
+  [
+   8.59,
+   "Oh COME ON!",
+   "near"
+  ],
+  [
+   13.47,
+   "Are you JOKING?!",
+   "near"
+  ],
+  [
+   14.62,
+   "Twenty-one forty-four! Derby County are champions!",
+   "end"
+  ],
+  [
+   null,
+   "Drop your club in the comments.",
+   "close"
+  ]
+ ],
+ "last": 2144
+}

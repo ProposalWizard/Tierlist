@@ -2,7 +2,7 @@
 
 /**
  * THE TITLE PICTURE of the front door: the app icon at the opening's last pose, with its confetti. Drawn by the main
- * menu with no save (MainMenu.tsx) and by the sign-in screen (SignInScreen.tsx, card C1). Styles: mainMenu.css.
+ * menu with no save (until 30 Dec 2026) and by the sign-in screen (SignInScreen.tsx, card C1). Styles: mainMenu.css.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./mainMenu.css";

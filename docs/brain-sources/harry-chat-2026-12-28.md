@@ -11,3 +11,23 @@ Page answers unless marked. His words are in quotes.
 - 29 Dec, D1: pick "Your grounds"; note: "your grounds but change the name and make it so it's your 3d character at that time in the save".
 - 29 Dec, C4: "Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul anyway)".
 - 29 Dec, A1: "the trailer and one kick have huge potential, one kick has to be up to date though".
+- 30 Dec, chat, on the beanie, glasses and watch fit: "Leave to other chat".
+- 30 Dec, chat, on the A to M page: "I don't like how I can't really tell if you've made the changes to previous notes and my previous notes aren't split from my new notes". Asked whether the A1 note (one kick up to date) was done and shown on the page. Done: each card shows the last note and what was done; new notes go in an empty box; "My notes" lists them all.
+- 30 Dec, chat: "update the artifact with any current changes before we review".
+- 30 Dec, A1 note: "the trailer and one kick are good , the gate one could work with some changes, remove trial letter - have either trailer or one kick randomly pop up (trailer needs to be more based on the 2d game + the newer animations)".
+- 30 Dec, B1: "Yes, keep it as it is"; note: "music needs changing for the opening".
+- 30 Dec, B4: "Keep it"; note: "doesnt need click to skip as well as click to start. only one is necesarry click to start should stay".
+- 30 Dec, B6: "Change it"; note: "leave the music out of the game for now. save this idea for now because we might come back to add it in later on but for now no music."
+- 30 Dec, C4: "use picture tiles but for the account and saves screen use 'your ground' version".
+- 30 Dec, D1: pick "Load career". D7: "what is a broken save? in what case would you need to have a broken save have the save copied?" (answered on the card). C1, D4, D6, D8 to D12: "Keep it".
+- 30 Dec, chat: "read feedback as it comes in and start making changes".
+- 30 Dec, chat: "All of D needs to match the new ui decided in C".
+- 30 Dec, E1: pick "You"; note: "You , but the animation has to match the opening screen or use your current players model (also has to match where you are in your career.)".
+- 30 Dec, E2: "come back to main menu look once weve changed some things about the game with the story mode as well. bits at the bottom shouldnt take up 2 lines. mock up some new designs". E3: "Keep it".
+- 30 Dec, E4: "Update to new settings that we did in C".
+- 30 Dec, E5: "This dead 2d golden ball has to go, the whole hall of fame could look way better - need options".
+- 30 Dec, E6: "make it look better, more like the actual game looks." E7: "Keep it".
+- 30 Dec, E8: "there has to be a fix on our side and the game can't look trash as soon as 3d is off. it's a good warning but it will put people off playing."
+- 30 Dec, F1: "give me all 211 flags and i can confirm which ones need to be kept flagged".
+- 30 Dec, F2: "i'd prefer a screen where you can actually see your model with changes as you".
+- 30 Dec, chat: "the whole of F needs completely revamping to match the flow and look of the opening we picked, right now this dead ai slop green fest is horrible, give us options (the picture tile screens was good.)"

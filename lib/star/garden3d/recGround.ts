@@ -186,7 +186,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
     lamp(i, at, half, color, k) { u.uLp.value[i]?.set(at[0], at[1], at[2], half); const c = new T.Color(color); u.uLc.value[i]?.set(c.r * k, c.g * k, c.b * k); },
     mirror(you, hoodie) {
       const out: any[] = []; mesh.renderOrder = -5; you.root.updateMatrixWorld(true);
-      const from: any[] = []; you.root.traverse((x: any) => { if (x.isSkinnedMesh && x.visible && x !== you.outline && x.name !== "ClothInk") from.push(x); });
+      const from: any[] = []; you.root.traverse((x: any) => { if (x.isSkinnedMesh && x.visible && x !== you.outline && !/Ink$/.test(x.name)) from.push(x); });
       for (const x of from) {
         const was = x.material, mat = was.clone(), key = was.customProgramCacheKey?.() ?? ""; mat.defines = was.defines ? { ...was.defines } : undefined;
         // drawn straight after the ground and before everything that stands on it; never under anything, and nothing is hidden by it
@@ -203,7 +203,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
           sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruRn;\nuniform vec3 ruPool;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
         };
         mat.customProgramCacheKey = () => `${key}-rec-mirror`;
-        const q = layers(x.geometry, hoodie), m = new T.SkinnedMesh(thinSkin(T, x, 0.05, q?.keep, q?.hidden) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
+        const q = layers(x.geometry, hoodie), m = new T.SkinnedMesh(thinSkin(T, x, 0.013, q?.keep, q?.hidden, 0.006, { hair: 0.014, chest: 0.006, hand: 0.012 }) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
         m.position.copy(x.position); m.quaternion.copy(x.quaternion); m.scale.copy(x.scale); x.parent.add(m); m.bind(x.skeleton, x.bindMatrix); out.push(m);
       }
       return out;

@@ -13,6 +13,7 @@
  * "+6 fame" here while Style said +0.5). It is now the real share of your
  * fame (lifestyleLevels.ts's fameFromOwned), the same number Style shows.
  */
+import { bootPace } from "@/lib/star/bootPace";
 import type { CareerState } from "@/lib/star/types";
 import { KIB_CANS, baseIdOf } from "@/lib/star/shopData";
 import { isWornOut, ownedFame } from "@/lib/star/fame";
@@ -50,7 +51,7 @@ export default function ShopItemsCard({ career, onOpenShop, showCans = true, glo
             {boot.extraTouch && worn && <span className="rounded bg-fuchsia-500/30 px-1 text-[8.5px] font-black text-fuchsia-200">TOUCH</span>}
           </div>
           <div className="text-[10.5px] font-bold text-white">
-            {worn ? <><Pop value={boot.matches}>{boot.matches}</Pop> match{boot.matches === 1 ? "" : "es"} left · Pow +{boot.power} · Tec +{boot.technique}</> : "Worn out — no boost"}
+            {worn ? <><Pop value={boot.matches}>{boot.matches}</Pop> match{boot.matches === 1 ? "" : "es"} left · Pow +{boot.power} · Tec +{boot.technique} · Spd +{bootPace(boot)}</> : "Worn out — no boost"}
           </div>
         </div>
       </div>

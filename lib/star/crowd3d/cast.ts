@@ -8,6 +8,7 @@
  * of a handful of people baked once at load, in the spot's colour group.
  */
 import { guardRand } from "../guardOfHonour";
+import type { WomanBody } from "../people/women";
 import type { Quality3d } from "../three3d/quality";
 
 export type CrowdKind = "man" | "woman" | "kid";
@@ -41,9 +42,9 @@ export interface CrowdBudget {
   /** Body files a crowd may add to what the scene already loads (each is one more picture on the chip:
    *  5.3 MB plain, about 1.3 MB as a phone's packed twin): new men's heads, women's and kids' bodies. */
   newHeads: number;
-  women: readonly ("w1" | "w2")[];
+  women: readonly WomanBody[];
   kids: readonly ("k1")[];
-  /** Real people further than this from the camera draw their coarse triangles (world3d/farBodies.ts). */
+  /** Real people further than this from the camera draw their lighter triangles (world3d/farBodies.ts). */
   coarseM: number;
 }
 export const CROWD_BUDGET: Record<Quality3d, CrowdBudget> = {

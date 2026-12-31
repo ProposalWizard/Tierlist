@@ -4,15 +4,20 @@ import { Join, Title, TopLine } from "./LockParts";
 import type { LockProps } from "./words";
 
 /**
- * 3. THE TRAILER. The game as a film: a poster, then four moments of a career played
+ * 3. THE TRAILER. The game as a film: a poster, then the moments of a career played
  * like the stories people have just come from (bars along the top, tap to skip), and
- * the poster again, which stays. Every moment is filmed in the real game. Silent. With
- * less motion asked for, it shows the pictures and you tap through them yourself.
+ * the poster again, which stays. Every moment is filmed in the real game: chance, strike
+ * and goal are one shot in the match seen from above, bend is a free kick there, and walk,
+ * trophy, award and the end of goal are the 3D scenes. Silent. With less motion asked for,
+ * it shows the pictures and you tap through them yourself.
  */
 export const SCENES = [
   { id: "poster", when: "Start at 16", line: "Chase one ball", film: false },
   { id: "walk", when: "Match day", line: "Walk out", film: true },
-  { id: "goal", when: "Under the lights", line: "Score", film: true },
+  { id: "chance", when: "Your chance", line: "Drag to aim", film: true },
+  { id: "strike", when: "Your kick", line: "Tap the ball", film: true },
+  { id: "goal", when: "In the corner", line: "Goal", film: true },
+  { id: "bend", when: "Free kick", line: "Bend it round the wall", film: true },
   { id: "trophy", when: "The final", line: "Lift it", film: true },
   { id: "award", when: "The big night", line: "Win it", film: true },
   { id: "poster", when: "Your career", line: "Starts here", film: false },

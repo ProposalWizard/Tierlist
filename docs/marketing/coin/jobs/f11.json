@@ -1,0 +1,67 @@
+{
+ "no": 11,
+ "key": "galatasaray-ucl",
+ "out": "f11",
+ "club": "Galatasaray",
+ "badge": "432.png",
+ "col": [
+  168,
+  20,
+  50
+ ],
+ "head": [
+  "When Will GALATASARAY",
+  "Next Win the UCL"
+ ],
+ "it": 0,
+ "line": "Galatasaray win the UCL in",
+ "intro": 2.9,
+ "length": 14.5,
+ "tail": 5.0,
+ "group": "ucl",
+ "seed": 2617,
+ "table": [
+  [
+   "Galatasaray",
+   2093,
+   1
+  ],
+  [
+   "Spurs",
+   2147,
+   2
+  ]
+ ],
+ "mid": [
+  "Imagine the noise in Istanbul.",
+  "The flares are ready, just in case."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Galatasaray win the Champions League?",
+   "intro"
+  ],
+  [
+   9.35,
+   "Are you JOKING?!",
+   "near"
+  ],
+  [
+   13.5,
+   "It was RIGHT there!",
+   "near"
+  ],
+  [
+   14.62,
+   "Yes! Galatasaray win it in twenty ninety-three!",
+   "end"
+  ],
+  [
+   null,
+   "Who should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2093
+}

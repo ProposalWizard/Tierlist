@@ -24,6 +24,7 @@ import {
 } from "./people3d";
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, setBoneWorldQuat, type HandAxes } from "./signing3dRig";
+import { gentleRenderer } from "./three3d/gentleContext";
 import { rememberGpu } from "./three3d/perf";
 import { loadCrestTexture } from "./crestTexture";
 import { withMeshopt } from "./three3d/meshopt";
@@ -77,7 +78,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   // ── 3D quality: one tier, chosen before the renderer ──
   const tier: Quality3d = opts.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
-  const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+  const renderer = gentleRenderer(T, { antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
   renderer.setPixelRatio(Math.min(prof.maxPixelRatio, window.devicePixelRatio || 1));
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -344,7 +345,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
     ...Object.entries(opts.crests ?? {}).map(([r, url]) => loadCrest(Number(r), url)),
   ]).then(() => Promise.all([
     loadPeople3d(loader, "anims"),
-    loadPeople3d(loader, "manager", BODY),
+    loadPeople3d(loader, "manager", BODY, toonHeadsFor([{ who: "bdor-host", suit: true }])),
     ...models.map((m) => loadPeople3d(loader, m, BODY, heads)),
   ]));
   const bodyOf = (m: PlayerModel): GLTF => bodies[models.indexOf(m)];

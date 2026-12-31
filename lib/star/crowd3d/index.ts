@@ -21,7 +21,8 @@
 import type * as THREE from "three";
 import type { Quality3d } from "../three3d/quality";
 import { TOON_PLAYER_HEADS, TOON_SUIT_HEADS, type ToonHead } from "../style3d/toon/bodies";
-import { farBodies } from "../world3d/farBodies";
+import { FAR_FIT, farBodies } from "../world3d/farBodies";
+import { thinReady } from "../three3d/thinBody";
 import { withMeshopt } from "../three3d/meshopt";
 import { cullSkinned, cullWhole } from "../three3d/cullPeople";
 import { guardRand } from "../guardOfHonour";
@@ -77,8 +78,7 @@ export interface CrowdOptions {
   nearMenOnly?: boolean;
   /** Fans in plain club tops, some with a scarf (people.ts CrowdLookIn.plain): a stand the camera comes close to. */
   plainTops?: boolean;
-  /** The far real people's coarse body keeps a proper head (farBodies headCells): a stand the camera looks at
-   *  from 6 to 15 m. About 1,000 triangles more a man. */
+  /** (Not needed since 30 Dec 2026: every far person keeps a proper head, world3d/farBodies.ts. Kept for its callers.) */
   faces?: boolean;
   /** The moments (s, on update's clock) this crowd erupts: everyone leaps for a couple of seconds, most with both
    *  arms up (cast.ts erupt). Two more pictures per look. */
@@ -125,7 +125,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   const mix0 = o.mix ?? (o.dress === "fan" ? { women: 0.25, kids: 0.12 } : { women: 0.4, kids: 0 });
   const mix = { women: B.women.length ? mix0.women : 0, kids: B.kids.length ? mix0.kids : 0 };
   // the men's heads: the scene's own first, then up to newHeads more (each new head file is a picture on the chip)
-  const prefer = o.dress === "smart" ? [...TOON_SUIT_HEADS, ...TOON_PLAYER_HEADS] : [...TOON_PLAYER_HEADS];
+  const prefer = o.dress === "smart" ? Array.from(new Set([...TOON_SUIT_HEADS, ...TOON_PLAYER_HEADS])) : [...TOON_PLAYER_HEADS];
   const own = (o.heads ?? []).filter((h) => prefer.includes(h));
   const heads = [...own, ...prefer.filter((h) => !own.includes(h)).slice(0, (o.newHeads ?? B.newHeads) + (own.length ? 0 : 1))];
   const groups = o.dress === "smart" || !o.groups.length ? [null] : o.groups;
@@ -254,7 +254,8 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   // draw, since the scene's own people can share a body's geometry with a crowd man
   const fullOf = new Map<any, number>();
   for (const n of near) n.cp.p.root.traverse((m: any) => { if (m.isMesh && m.geometry?.attributes?.position) { const g = m.geometry; fullOf.set(m, Number.isFinite(g.drawRange.count) ? g.drawRange.count : g.index ? g.index.count : g.attributes.position.count); } });
-  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: B.coarseM, cellOfHeight: 26, ...(o.faces ? { headCells: 110 } : {}) });
+  await thinReady;
+  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: B.coarseM, fit: FAR_FIT });
   fullOf.forEach((full, m) => {
     const back = () => m.geometry.setDrawRange(0, full);
     const pa = m.onAfterRender, ps = m.onAfterShadow;

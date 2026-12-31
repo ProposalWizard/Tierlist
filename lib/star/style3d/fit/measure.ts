@@ -59,7 +59,7 @@ export interface HeadFit {
    *  folded, the larger kept), y from eyeY − RELIEF_DOWN to eyeY + RELIEF_UP every RELIEF_STEP (rows by y).
    *  −999: nothing there. Read off the triangles, not the points. */
   relief: number[];
-  /** The side of the head (|x − c.x|, mm, both sides folded) at three heights (eyeY + 0, 1, 2 × SIDE_STEP) and z from
+  /** The side of the head (|x − c.x|, mm, both sides folded) at four heights (eyeY + 0, 1, 2, 3 × SIDE_STEP: the arm of a pair of glasses rests above the third, where big hair bulges) and z from
    *  c.z + SIDE_Z0 back every SIDE_STEP (rows by height). 0: nothing there. */
   side: number[];
 }
@@ -187,7 +187,7 @@ function measureHead(s: BodySource): HeadFit {
   // grid of height and depth: glasses' arms, ear pieces)
   const RX = Math.round(RELIEF_X / RELIEF_STEP) + 1, RY = Math.round((RELIEF_DOWN + RELIEF_UP) / RELIEF_STEP) + 1;
   const relief = new Array(RX * RY).fill(-999);
-  const side = new Array(3 * SIDE_N).fill(0);
+  const side = new Array(4 * SIDE_N).fill(0);
   const inHead = new Uint8Array(s.pos.length / 3);
   for (const i of pts) inHead[i] = 1;
   /** Over one triangle, a grid in two of its axes (a, b), the third (h) at each grid point inside it. */
@@ -214,7 +214,7 @@ function measureHead(s: BodySource): HeadFit {
       scan(fA, fB, fC, 0, 1, 2, 0, eyeY - RELIEF_DOWN / 1000, st, RX, RY, (kx, ky, z) => { if (z > c[2]) relief[ky * RX + kx] = Math.max(relief[ky * RX + kx], mm(z - c[2])); });
       // the side: depth (c.z + SIDE_Z0 backwards) and height (eyeY + 0, 10, 20 mm), |x| the outermost
       const gA: V3 = [fA[0], A[1], c[2] + SIDE_Z0 / 1000 - A[2]], gB: V3 = [fB[0], B[1], c[2] + SIDE_Z0 / 1000 - B[2]], gC: V3 = [fC[0], C[1], c[2] + SIDE_Z0 / 1000 - C[2]];
-      scan(gA, gB, gC, 2, 1, 0, 0, eyeY, sst, SIDE_N, 3, (kz, ky, x) => { if (x > 0) side[ky * SIDE_N + kz] = Math.max(side[ky * SIDE_N + kz], mm(x)); });
+      scan(gA, gB, gC, 2, 1, 0, 0, eyeY, sst, SIDE_N, 4, (kz, ky, x) => { if (x > 0) side[ky * SIDE_N + kz] = Math.max(side[ky * SIDE_N + kz], mm(x)); });
     }
   }
   // how each part of the head is carried (the bones and their shares): an item that sits on a part takes that
@@ -438,8 +438,8 @@ export function headSide(h: HeadFit, eyeY: number, y: number, z: number): number
   let m = 0;
   // the cells round the point (the arm passes between them)
   for (const yy of [Math.floor(fy), Math.ceil(fy)]) for (const zi of [Math.floor(fz), Math.ceil(fz)]) {
-    if (yy < 0 || yy > 2 || zi < 0 || zi >= SIDE_N) continue;
-    m = Math.max(m, h.side[yy * SIDE_N + zi]);
+    if (yy < 0 || yy > 3 || zi < 0 || zi >= SIDE_N) continue;
+    m = Math.max(m, h.side[yy * SIDE_N + zi] ?? 0);
   }
   return m / 1000;
 }

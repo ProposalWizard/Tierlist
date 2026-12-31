@@ -30,14 +30,15 @@ for (const job of jobs) {
   const step = async (blind = false) => page.evaluate(([ms, b]: [number, boolean]) => { const w = window as any; for (let k = 0; k < 2; k++) { w.__vt += ms / 2000; w.__frameStep(ms / 2, b || k === 0); } }, [1000 / FPS, blind]);
   const snap = async () => { await step(); await page.screenshot({ path: `${dir}/${String(n++).padStart(4, "0")}.jpg`, type: "jpeg", quality: 93 }); };
   const thumb = (x: number, y: number, o: number) => page.evaluate(([a, b, c]: number[]) => { const d = document.getElementById("thumb")!; d.style.left = `${a}px`; d.style.top = `${b}px`; d.style.opacity = String(c); }, [x, y, o]);
-  for (let k = 0; k < 40; k++) await step(true); // the picture settles
+  const moving = wins[leg(l, 0).id]?.[legOfStar(l, l.stars[s]) === 0 ? s : 0]?.wait ?? 0; for (let k = 0; k < (moving ? 0 : 40); k++) await step(true); // the picture settles (not when something moves: its clock is already running)
   let spin = "0,0"; const marks: Record<string, number> = {}, legs = legsOf(l), when = legOfStar(l, l.stars[s]);
   await page.evaluate(() => { (window as any).__heard.length = 0; (window as any).__v0 = (window as any).__vt; });
   for (let q = 0; q < legs; q++) {
-    const g = leg(l, q), w = wins[g.id]![q === when ? s : 0]!, K: Kick = opt.kick && !q ? (([power, yaw, sx = 0, sy = 0]) => ({ power, yaw, sx, sy }))(opt.kick.split(",").map(Number)) : w.kick; let hold = w.wait * STEP - 0.45;
+    const g = leg(l, q), w = wins[g.id]![q === when ? s : 0]!, K: Kick = opt.kick && !q ? (([power, yaw, sx = 0, sy = 0]) => ({ power, yaw, sx, sy }))(opt.kick.split(",").map(Number)) : w.kick; let hold = (w.wait - 0.5) * STEP - 13 / FPS;
     if (q) { const secs = l.then![q - 1].secs ?? 1.5; for (let t = 0; t < secs; t += 1 / FPS) { await snap(); hold -= 1 / FPS; } }
     if (g.spin && `${K.sx},${K.sy}` !== spin) { const b = (await page.locator(".mw-spin").boundingBox())!; await page.mouse.click(b.x + b.width * (0.5 + K.sx * 0.36), b.y + b.height * (0.5 - K.sy * 0.36)); spin = `${K.sx},${K.sy}`; }
-    for (; hold > 0.02; hold -= 1 / FPS) await (hold > 1.2 && !q ? step(true) : snap());
+    if (!q && w.wait) { const show = Math.min(18, Math.floor(hold * FPS)), blind = hold - show / FPS; if (blind > 0) await page.evaluate((b: number) => { const x = window as any; x.__vt += b; for (let t = b * 1000; t > 1e-6; t -= 1000 / 60) x.__frameStep(Math.min(t, 1000 / 60), true); }, blind); hold = show / FPS; }
+    for (; hold > 0.02; hold -= 1 / FPS) await snap();
     if (!q && !w.wait) for (let k = 0; k < 5; k++) await snap();
     const { dx, dy } = unpull(g, K), x = W / 2 + 26, y = H * 0.66, M = 11; await thumb(x, y, 1); await page.mouse.move(x, y); await page.mouse.down();
     for (let k = 1; k <= M; k++) { const e = 1 - (1 - k / M) ** 2.2; await page.mouse.move(x + dx * H * e, y + dy * H * e); await thumb(x + dx * H * e, y + dy * H * e, 1); await snap(); }

@@ -30,7 +30,7 @@ const { MeshoptDecoder, MeshoptEncoder } = req("meshoptimizer");
 /** Which head (faceLandmarks.ts) each file wears. */
 const HEADS = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`star/people3d/toon-p${n}.glb`, `h${n}`])),
-  "star/people3d/toon-mgr.glb": "m1", "star/people3d/toon-mgr2.glb": "m2", "star/people3d/toon-mgr3.glb": "m3",
+  "star/people3d/toon-mgr.glb": "m1",
   "star/women3d/toon-w1.glb": "w1", "star/women3d/toon-w2.glb": "w2", "star/women3d/toon-w3.glb": "w3",
   "star/kids3d/toon-k1.glb": "k1", "star/kids3d/toon-k2.glb": "k2",
 };

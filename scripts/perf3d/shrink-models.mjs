@@ -108,7 +108,6 @@ const POLICY = {
   "star/people3d/toon-p5.glb": PEOPLE.old,
   "star/people3d/toon-p6.glb": PEOPLE.old,
   "star/people3d/toon-mgr.glb": PEOPLE.old,
-  "star/people3d/toon-mgr2.glb": PEOPLE.old,
   // Bodies being judged (B5b, 20 Oct 2026; tools/bodies, ?bodies= on a test page): B and B2/B3 with today's face
   "star/people3d/toon-q1.glb": PEOPLE.old,
   "star/people3d/toon-f2.glb": PEOPLE.old,
@@ -155,10 +154,12 @@ for (const f of fs.existsSync(path.join(PUB, "star/people3d/hair")) ? fs.readdir
   if (f.endsWith(".glb")) POLICY[`star/people3d/hair/${f}`] = { q: /^(NORMAL|TEXCOORD_\d+)$/, keepWeights: true };
 }
 // New head shapes (tools/hair3d/reshape_heads.mjs, 20 Nov 2026): Style A bodies like the others.
-for (const f of ["toon-p7", "toon-p8", "toon-p9", "toon-mgr3", "toon-p10", "toon-p11", "toon-p12", "toon-p13", "toon-p14", "toon-p15", "toon-p16", "toon-p17", "toon-p18", "toon-p19", "toon-p21", "toon-p22", "toon-p23"]) POLICY[`star/people3d/${f}.glb`] = PEOPLE.old;
+for (const f of ["toon-p7", "toon-p8", "toon-p9", "toon-p10", "toon-p11", "toon-p12", "toon-p13", "toon-p14", "toon-p15", "toon-p16", "toon-p17", "toon-p18", "toon-p19", "toon-p21", "toon-p22", "toon-p23", "toon-p24", "toon-p25"]) POLICY[`star/people3d/${f}.glb`] = PEOPLE.old;
 // Women (job M, tools/women3d/, 28 Nov 2026): Style A bodies like the others, and their hair like the toon hair
 // (skinned on her own skeleton by hair.ts: positions float, weights as written).
 for (const f of ["toon-w1", "toon-w2", "toon-w3"]) POLICY[`star/women3d/${f}.glb`] = PEOPLE.old;
+// (the new women are packed by their own maker, tools/heads3d/pack_woman.mjs, and tools/women3d/repack.mjs packs the first three)
+for (const f of fs.existsSync(path.join(PUB, "star/women3d")) ? fs.readdirSync(path.join(PUB, "star/women3d")) : []) if (/^toon-w\d+\.glb$/.test(f)) POLICY[`star/women3d/${f}`] = { skip: "packed by its own maker" };
 for (const f of fs.existsSync(path.join(PUB, "star/women3d/hair")) ? fs.readdirSync(path.join(PUB, "star/women3d/hair")) : []) {
   if (f.endsWith(".glb")) POLICY[`star/women3d/hair/${f}`] = { q: /^(NORMAL|TEXCOORD_\d+)$/, keepWeights: true };
 }
@@ -178,6 +179,7 @@ for (const f of ["boot-hf", "boot-classic-hf", "boot-speed-hf"]) POLICY[`star/sh
 // Round 3 (9 Oct 2026, look H): the other five cars (simplified to ~23k triangles, textures 1024 first;
 // fitted at load by fitCar, nothing reads their vertices).
 for (const f of ["car-hatch-hf", "car-suv-hf", "car-sports-hf", "car-classic-hf", "car-super-hf"]) POLICY[`star/shop3d/items/${f}.glb`] = { q: /.*/, webp: true };
+for (const c of ["suv", "sports", "classic", "super"]) POLICY[`star/shop3d/items/car-${c}-mid.glb`] = { q: /.*/, webp: true }; // the garage's middle copies
 // Round 3: the counter's watches and jewellery (~3-4.5k triangles: small on the wall) and four more boots (~21k), same steps.
 for (const f of ["watch-smart-hf", "watch-gold-hf", "watch-luxury-hf", "jewel-silver-hf", "jewel-diamond-hf"]) POLICY[`star/shop3d/items/${f}.glb`] = { q: /.*/, webp: true };
 for (const f of ["boot-starter-hf", "boot-control-hf", "boot-elite-hf", "boot-maestro-hf"]) POLICY[`star/shop3d/items/${f}.glb`] = { q: /.*/, webp: true };

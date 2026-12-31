@@ -1105,7 +1105,14 @@ export function weeksOfWallet(price: number, weeklyWage: number): number {
  * sessions a week cost more than you earned), climbing back to 2 weeks as
  * you get rich (basicCanWeeks).
  */
-export const KIB_CAN_WAGE_WEEKS = { basic: 2, premium: 1, elite: 2 } as const;
+export const KIB_CAN_WAGE_WEEKS = { basic: 2 } as const;
+
+/**
+ * A BETTER CAN ALWAYS COSTS MORE (O51, 30 Dec 2026). A Premium and an Elite
+ * can are priced off the Basic one, so no wage can turn the order round. Before,
+ * they were a flat 1 and 2 weeks: from £5,000 a week a Basic cost twice a Premium.
+ */
+export const KIB_CAN_OVER_BASIC = { basic: 1, premium: 1.25, elite: 1.5 } as const;
 
 /** Wages at which a Basic can is 1 week's pay, and 2 weeks' pay. */
 export const BASIC_CAN_CHEAP_WAGE = 100;

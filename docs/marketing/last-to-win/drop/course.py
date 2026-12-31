@@ -41,6 +41,8 @@ def layout(rg):
     a(dict(k='spin',c=(540,11960),n=2,l=92,w=11,s=2.2))
     a(dict(k='seg',a=(385,12080),b=(385,END+400),r=11,e=.2,f=.1));a(dict(k='seg',a=(695,12080),b=(695,END+400),r=11,e=.2,f=.1))
     return P
+import os
+if os.environ.get("DROPV")=="2": from course2 import layout,ZONES      # the second course
 def run(seed,maxt=60,rec=True):
     rg=random.Random(seed);S=pymunk.Space();S.gravity=(0,980);S.damping=.90;S.iterations=12;P=layout(rg);st=S.static_body;K=[];ev=[];T=[0.]
     def shp(s,e,f=.3,g=0): s.elasticity=e;s.friction=f;s.collision_type=2;S.add(s);s.pid=g;return s

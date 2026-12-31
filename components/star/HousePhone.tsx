@@ -29,7 +29,7 @@
  * no reduced motion); everywhere else the flat phone opens, as before.
  * Test page for the look: /star-phone3d-dev.
  */
-import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
+import { softwareDrawing, webglAvailable } from "@/lib/star/three3d/webglProbe";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { HomeController } from "@/lib/star/home3d/scene";
@@ -52,7 +52,6 @@ const HOUSE_AFTER = 2500;
 /** Kickabout: the glass flat, in the middle of the picture. */
 const FLAT = `translate(${(STAGE.w - SCREEN.w) / 2}px, ${(STAGE.h - SCREEN.h) / 2}px)`;
 
-let webgl: boolean | undefined;
 let handDecoded = false;
 /** When the phone was last up and left for another screen (Sponsors, Settings…): coming back puts it straight in your hand. */
 let leftUpAt = 0;
@@ -82,14 +81,7 @@ function phone3dNow(): boolean {
     if (autoLowOnce) return false;
   }
   if (softwareDrawing()) return false; // slow software drawing: the flat phone (1 Dec 2026)
-  if (webgl === undefined) {
-    try {
-      const g = document.createElement("canvas").getContext("webgl2");
-      webgl = !!g;
-      g?.getExtension("WEBGL_lose_context")?.loseContext();
-    } catch { webgl = false; }
-  }
-  return webgl;
+  return webglAvailable();
 }
 
 /** In idle time on Home or in the house: the hand picture, the room picture and the WebGL check, so the first tap is instant. */
@@ -109,7 +101,7 @@ export interface PhoneGlass {
   onApp: (id: string | null) => void;
 }
 
-export default function HousePhone({ career, up, phone, house, onHome, onPutAway, onPhone, notice }: {
+export default function HousePhone({ career, up, phone, house, onHome, onPutAway, onPhone, notice, outside = false }: {
   career: CareerState;
   /** The phone is in your hand (phase "media"); false: you are in the house (phase "home-3d"). */
   up: boolean;
@@ -123,6 +115,8 @@ export default function HousePhone({ career, up, phone, house, onHome, onPutAway
   onPutAway: () => void;
   /** In the house: take the phone out. Absent: no pill (the phone is not open yet). */
   onPhone?: () => void;
+  /** Taken out in the garden (U10): BACK goes back there, so the house behind is never loaded. */
+  outside?: boolean;
   /** A line to show over the phone (a locked app). */
   notice?: string | null;
 }) {
@@ -168,7 +162,7 @@ export default function HousePhone({ career, up, phone, house, onHome, onPutAway
   // The house behind the phone loads once the phone has been up a while (HOUSE_AFTER), in idle time:
   // a quick look at the phone and back Home never pays for building the house. BACK loads it at once.
   useEffect(() => {
-    if (houseOn || scene !== "phone") return;
+    if (houseOn || outside || scene !== "phone") return;
     let id = 0;
     const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const t = window.setTimeout(() => {
@@ -176,7 +170,7 @@ export default function HousePhone({ career, up, phone, house, onHome, onPutAway
       else setHouseOn(true);
     }, HOUSE_AFTER);
     return () => { clearTimeout(t); if (id) w.cancelIdleCallback?.(id); };
-  }, [houseOn, scene]);
+  }, [houseOn, outside, scene]);
 
   // in the house: get the hand ready for the first Phone tap
   useEffect(() => {

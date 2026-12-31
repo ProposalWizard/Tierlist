@@ -94,10 +94,10 @@ for (let i = 0; i < 200; i++) {
 }
 check(new Set(Array.from({ length: 200 }, (_, i) => { const l = personLook(`v${i}`, "player"); return `${l.head}|${l.face}`; })).size >= 40, "200 players: fewer than 40 head-and-face pairs");
 {
-  // the kit hair head (h3) and the suit hair head (m2): their files' own faces (extras.face, kit.collarY)
+  // the kit hair head (h3) and the suit head (m1): their files' own faces (extras.face, kit.collarY)
   const frames = [
     faceFrame(TOON_FACE_LANDMARKS.h3!, { chinY: 1.5328, eyeY: 1.676, browY: 1.6945, frontZ: 0.1931 }, 1.5067),
-    faceFrame(TOON_FACE_LANDMARKS.m2!, { chinY: 1.5096, eyeY: 1.6626, browY: 1.6827, frontZ: 0.2132 }, 1.4296),
+    faceFrame(TOON_FACE_LANDMARKS.m1!, { chinY: 1.4784, eyeY: 1.6359, browY: 1.6592, frontZ: 0.2151 }, 1.3984),
   ];
   let most = 0, moved = 0;
   for (const F of frames) for (const f of TOON_FACE_IDS) for (let ix = -4; ix <= 4; ix++) for (let iy = 0; iy <= 16; iy++) for (let iz = -5; iz <= 11; iz++) {

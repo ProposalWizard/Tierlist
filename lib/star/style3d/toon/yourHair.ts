@@ -75,23 +75,30 @@ export async function wearHairOn(T: any, p: Person3D, style: ToonHair | null): P
  * built is kept here, and when your look changes (setToonYou({ hairLook })) each one on the same head is repainted
  * (the scalp and beard) and its modelled hair swapped, without building him again. A body on another head keeps its
  * look until the place builds him again. Bodies no longer in a scene are dropped.
+ * Held weakly (29 Dec 2026): a list that held them kept every body of yours ever built, about 6 MB a match, for ever.
  */
-const LIVE = new Set<{ T: any; p: Person3D }>();
+const Weak = (globalThis as unknown as { WeakRef?: new (p: Person3D) => { deref(): Person3D | undefined } }).WeakRef;
+type Kept = { deref(): Person3D | undefined };
+const LIVE = new Set<{ T: any; at: Kept }>();
+const keepWeakly = (p: Person3D): Kept => (Weak ? new Weak(p) : { deref: () => p });
 let listening = false;
 export function registerYou(T: any, p: Person3D): void {
-  LIVE.add({ T, p });
+  LIVE.forEach((e) => { if (!e.at.deref()) LIVE.delete(e); });
+  LIVE.add({ T, at: keepWeakly(p) });
   if (listening) return;
   listening = true;
   subscribeToonYou(() => {
     const look = toonYou().hairLook;
     for (const e of Array.from(LIVE)) {
-      let top: any = e.p.root;
+      const p = e.at.deref();
+      if (!p) { LIVE.delete(e); continue; }
+      let top: any = p.root;
       while (top?.parent) top = top.parent;
       if (!top?.isScene) { LIVE.delete(e); continue; }
-      if (!look || look.head !== e.p.toonHead) continue;
-      (e.p.u as any).uHairCut?.value.set(0, allowedCut(look.head, look.cut).beard, 0, 0);
-      refreshYourBeard(e.T, e.p);
-      void wearYourHair(e.T, e.p, look.mesh).catch(() => null);
+      if (!look || look.head !== p.toonHead) continue;
+      (p.u as any).uHairCut?.value.set(0, allowedCut(look.head, look.cut).beard, 0, 0);
+      refreshYourBeard(e.T, p);
+      void wearYourHair(e.T, p, look.mesh).catch(() => null);
     }
   });
 }

@@ -7,9 +7,8 @@
  * (lib/star/world3d/testScene.ts, place "gym"; the same room, the 13 exercises and the team-mate as
  * /star-world3d-dev?place=gym), dressed from the career: your club's gym kit, your number, a real team-mate.
  *
- * Saved: the gym's own numbers (career.gym, lib/star/gym/progress.ts gymExercise). Nothing else: the gym
- * effect flag (progress.ts GYM_CAREER_EFFECT) is "off", so no Power, Pace or energy changes and no week
- * action is taken; the HUD says so in small words. With the flag on, gymExercise takes the week's action.
+ * Saved: the gym's own numbers (career.gym, lib/star/gym/progress.ts gymExercise). A visit is one of the
+ * week's things and its small slow gains (lib/star/gym/effect.ts) show in the HUD in small words.
  *
  * HOME GYMS (28 Nov 2026): `home` set = your house's gym of that level (lib/star/gym/homeGym.ts): only its
  * machines, inside its own walls in the house's look, no team-mate, the same saved numbers and limits
@@ -28,11 +27,12 @@ import type { WorldController, WorldOptions, WorldStatus } from "@/lib/star/worl
 import { GymHud, type GymHudHandle } from "./GymHud";
 import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import { Stick } from "./Shop3D";
-import Reload3dPill from "./Reload3d";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
+import GymLight from "./GymLight";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { kitsOf } from "@/lib/star/kits";
 import { gapOf, gymExercise } from "@/lib/star/gym/progress";
-import { gymEffectMode } from "@/lib/star/gym/effect";
+import { gymEffectMode, gymSkillBonus } from "@/lib/star/gym/effect";
 import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { parseQuality3d } from "@/lib/star/three3d/quality";
 import type { HomeTier } from "@/lib/star/home3d/homes";
@@ -74,6 +74,7 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   const saveRef = useRef(onCareer);
   saveRef.current = onCareer;
   const effectOff = gymEffectMode() === "off";
+  const gains = gymSkillBonus(career).lasting;
   // a home gym runs the career clock like the house does (stopped while loading and during a set)
   const live = useLiveClock(career, home ? onTime : undefined, { paused: !home || state !== "ready" || gymOn });
   const liveRef = useRef(live.clock);
@@ -124,6 +125,7 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    if (lightMode()) { setState("failed"); return; } // (no 3D here: his picture in the place, at once)
     let gone = false;
     let wait = 0;
     setState("loading");
@@ -172,15 +174,9 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   useEffect(() => { if (!stickUp) ctrl.current?.setStick(0, 0); }, [stickUp]);
 
   if (state === "failed") {
-    return (
-      <div style={{ position: "fixed", inset: 0, zIndex: 80, background: BG, color: "#f8fafc", display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif" }} data-gym3d="failed">
-        <div style={{ textAlign: "center", padding: 24 }}>
-          <div style={{ fontSize: 18, fontWeight: 900 }}>The gym could not open its 3D on this phone</div>
-          <button onClick={onBack} style={{ ...PILL, marginTop: 16, cursor: "pointer" }}>&#8249; {backLabel}</button>
-        </div>
-        <Reload3dPill onReload={() => { heal.current = newHealState(); setBuild((n) => n + 1); }} />
-      </div>
-    );
+    const again = () => { heal.current = newHealState(); setBuild((n) => n + 1); };
+    return <GymLight career={career} home={home} onBack={onBack} backLabel={backLabel} onReload={lightMode() ? undefined : again} onExercise={(r) => options.onExercise?.(r) ?? null}
+      note={effectOff ? "Gym effects are switched off while we test" : `In matches: Power +${gains.power}, Pace +${gains.pace}`} />;
   }
 
   return (
@@ -191,7 +187,7 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
 
       {state === "ready" && (
         <GymHud ref={hud} inGame fitness={status?.fitness} body={null}
-          note={effectOff ? "Gym effects are switched off while we test" : undefined}
+          note={effectOff ? "Gym effects are switched off while we test" : `In matches: Power +${gains.power}, Pace +${gains.pace}`}
           onHold={(on) => ctrl.current?.gymHold(on)} onAct={(id) => ctrl.current?.act(id)} />
       )}
 

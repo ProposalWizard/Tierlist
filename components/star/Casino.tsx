@@ -1,19 +1,19 @@
 "use client";
 import { noteCasinoBet } from "@/lib/star/casinoScandal";
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { CareerState, Horse } from "@/lib/star/types";
 import { shuffle } from "@/lib/shuffle";
 import {
-  BET_COMPETITIONS, oddsFor, entrantsFor, canPlaceCompetitionBet, type BetCompetition, type CompetitionBet, type BetEntrant,
+  BET_COMPETITIONS, oddsFor, entrantsFor, canPlaceCompetitionBet, isOwnClub, type BetCompetition, type CompetitionBet, type BetEntrant,
 } from "@/lib/star/competitionBetting";
 import { getTuning } from "@/lib/star/tuningStore";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
-import { horseRacePrize, horseUpkeep } from "@/lib/star/horse";
+import { horseRacePrize, horseUpkeep, HORSES_FOR_SALE } from "@/lib/star/horse";
 // The rules live in one place, shared with the server (Harry, 8 Oct 2026:
 // "move the casino to the server"). Signed in, the server rolls; signed out
 // (or before star_casino.sql has run), the phone rolls exactly as before.
 import {
-  type Card, type RouletteChoice, ROULETTE_ORDER, isRed, SLOTS_SYMBOLS,
+  type Card, type RouletteChoice, ROULETTE_ORDER, isRed, SLOTS_SYMBOLS, SLOTS_PAYS_TEXT, BET_STEPS, stepAtOrBelow, minBetFor, firstBetFor,
   handValue,
   raceWinOdds as ruleRaceOdds, dealRaceRatings, finishOf, ownHorseScores,
 } from "@/lib/star/casinoRules";
@@ -65,58 +65,11 @@ interface Props {
 /** The casino's games, by id (the 3D casino's stations use the same ids). */
 export type CasinoGameId = "blackjack" | "roulette" | "slots" | "horses" | "bets" | "goalie";
 
-// Horses available for purchase (same as former HorseRacing.tsx STABLE).
-// Prices rescaled 14 Sep 2026 — same ×2000 personal-money multiplier as the
-// shop catalogue (shopDefaults.ts), so a racehorse still costs the same
-// number of weeks' wage as it always did.
-const PURCHASABLE_HORSES: { horse: Omit<Horse, "energy" | "racesRun" | "racesWon" | "earnings">; price: number }[] = [
-  { horse: { name: "Clover Lad", breed: "Cob", speed: 55, stamina: 58 }, price: 60000 },
-  { horse: { name: "Midnight Dash", breed: "Thoroughbred", speed: 68, stamina: 62 }, price: 120000 },
-  { horse: { name: "Golden Arrow", breed: "Arabian", speed: 78, stamina: 72 }, price: 240000 },
-  { horse: { name: "Thunderhoof", breed: "Champion", speed: 88, stamina: 84 }, price: 480000 },
-];
-
 // every name invented, none real (lib/star/horseNames.ts, checked by tests/star/gardenLevels.mts)
 import { HORSE_NAMES } from "@/lib/star/horseNames";
 export { HORSE_NAMES };
 
 const MY_HORSE_RACE_COST = 40;
-
-/**
- * BET AMOUNTS — A REAL STEP TABLE, NOT ±1.
- *
- * Requested directly, with the exact sequence given: every press used to
- * move the bet by a single star, which is fine for deciding between 4 and 5
- * but useless for getting from 1 to anything worth calling a bet — a real
- * session's bankroll runs into the thousands, and pressing a button that
- * many times to get there is not a control, it's a chore. This is the given
- * sequence verbatim: 1-10 by small steps, 10-1000 in round hundreds, then
- * increasingly coarse steps up to a million, the same shape a real casino's
- * chip denominations use.
- *
- * Rescaled 14 Sep 2026, same ×2000 personal-money multiplier as the shop
- * catalogue and every other personal-spending number this session — the
- * bank this bets against (`career.money`, via `bankStart`) moved to the
- * same real-money scale, so the chip ladder needed to move with it or every
- * step below "500,000" would have gone meaningless overnight.
- */
-export const BET_STEPS: number[] = [
-  2000, 4000, 10000, 20000, 50000, 100000, 200000, 300000, 400000, 500000, 600000, 800000,
-  1000000, 1200000, 1400000, 1600000, 1800000, 2000000,
-  2500000, 3000000, 3500000, 4000000, 5000000, 6000000, 7000000, 8000000, 10000000, 12000000,
-  14000000, 16000000, 18000000, 20000000,
-  25000000, 30000000, 35000000, 40000000, 50000000, 60000000, 70000000, 80000000, 100000000,
-  120000000, 140000000, 160000000, 180000000, 200000000,
-  500000000, 1000000000, 2000000000,
-];
-
-/** The nearest step at or below `n` — for clamping a saved/previous bet down
- *  to whatever the current bank can actually afford. */
-export function stepAtOrBelow(n: number): number {
-  let best = BET_STEPS[0];
-  for (const s of BET_STEPS) { if (s <= n) best = s; else break; }
-  return best;
-}
 
 const BET_STORAGE_KEY = "star-casino-bet";
 
@@ -127,7 +80,7 @@ export default function CasinoMenu(props: Props) {
 function CasinoInner({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRenameHorse, onPlaceBet, onGoalieGo, startGame }: Props) {
   const [game, setGameRaw] = useState<"menu" | CasinoGameId>(startGame ?? "menu");
   const [bank, setBank] = useState(bankStart);
-  const [bet, changeBet] = useCasinoBet(bank, bankStart);
+  const [bet, changeBet, minBet] = useCasinoBet(bank, bankStart, career.contract.wage);
   // Opened on one game (the 3D casino): leaving it hands the bank back
   // instead of showing the menu.
   const setGame = (g: "menu" | CasinoGameId) => { if (g === "menu" && startGame) onExit(bank); else setGameRaw(g); };
@@ -135,7 +88,7 @@ function CasinoInner({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRen
   // Ask once per visit whether this account's bets go to the server.
   useEffect(() => { resetCasinoMode(); void casinoMode(); }, []);
 
-  return <BackLabelCtx.Provider value={startGame ? "Back" : "Menu"}>{body()}</BackLabelCtx.Provider>;
+  return <MinBetCtx.Provider value={minBet}><BackLabelCtx.Provider value={startGame ? "Back" : "Menu"}>{body()}</BackLabelCtx.Provider></MinBetCtx.Provider>;
   function body() {
   if (game === "blackjack") {
     return <Blackjack bank={bank} bet={bet} onSetBank={setBank} onExit={() => setGame("menu")} onChangeBet={changeBet} />;
@@ -195,47 +148,42 @@ function CasinoInner({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRen
 /** The back button inside a game: "Menu" in the casino menu, "Back" when
  *  the game was opened straight from the 3D room (it goes back to the room). */
 export const BackLabelCtx = createContext("Menu");
+/** The smallest bet this player can place: the bet bar's down button stops there. */
+const MinBetCtx = createContext(0);
 
 /**
- * The bet, on the BET_STEPS ladder: remembered between visits (the same way
- * the match speed button is), never above the bank. Shared by the flat games
- * and the 3D room's tables (components/star/Casino3DTable.tsx).
+ * The bet, on the BET_STEPS ladder (lib/star/casinoRules.ts): remembered
+ * between visits, never above the bank, never under what your wage makes the
+ * smallest bet. Shared by the flat games and the 3D room's tables
+ * (components/star/Casino3DTable.tsx).
  */
-export function useCasinoBet(bank: number, bankStart: number): [number, (direction: 1 | -1) => void] {
-  const [bet, setBet] = useState(BET_STEPS[0]);
-  // Persisted the same way the match speed button is (star-match-speed):
-  // read once on mount, written back on every change, so it holds across
-  // casino visits — "if I left it on ten star money as the bet, the next
-  // time I came to do a bet it would still be on ten."
+export function useCasinoBet(bank: number, bankStart: number, wage: number): [number, (direction: 1 | -1) => void, number] {
+  const min = minBetFor(wage);
+  const [bet, setBet] = useState(() => Math.max(min, stepAtOrBelow(Math.min(firstBetFor(wage), Math.max(1, bankStart)))));
   useEffect(() => {
     try {
       const saved = Number(localStorage.getItem(BET_STORAGE_KEY));
-      if (BET_STEPS.includes(saved)) setBet(stepAtOrBelow(Math.min(saved, bankStart)));
+      if (BET_STEPS.includes(saved)) setBet(Math.max(min, stepAtOrBelow(Math.min(saved, bankStart))));
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const changeBet = useCallback((direction: 1 | -1) => {
     setBet((b) => {
-      const i = BET_STEPS.indexOf(b);
-      // A bet that predates this table (or was clamped to a non-step value
-      // by the bank cap below) may not sit exactly on a step — fall back to
-      // the nearest one below it first, so a press always moves from a real
-      // rung rather than getting stuck between two of them.
-      const cur = i >= 0 ? i : BET_STEPS.indexOf(stepAtOrBelow(b));
+      const cur = BET_STEPS.indexOf(stepAtOrBelow(b));
       const next = Math.max(0, Math.min(BET_STEPS.length - 1, cur + direction));
-      const value = Math.min(BET_STEPS[next], Math.max(1, bank));
+      const value = Math.max(min, stepAtOrBelow(Math.min(BET_STEPS[next], Math.max(1, bank))));
       try { localStorage.setItem(BET_STORAGE_KEY, String(value)); } catch { /* ignore */ }
       return value;
     });
-  }, [bank]);
-  return [bet, changeBet];
+  }, [bank, min]);
+  return [bet, changeBet, min];
 }
 
 const GAMES: { id: "blackjack" | "roulette" | "slots" | "horses" | "bets" | "goalie"; icon: string; label: string; sub: string; color: string }[] = [
   { id: "blackjack", icon: "🃏", label: "BLACK JACK", sub: "Beat the dealer to 21 · pays 2×", color: "#10b981" },
   { id: "roulette", icon: "🎡", label: "ROULETTE", sub: "Red, black, odd, even or one number", color: "#ef4444" },
-  { id: "slots", icon: "🎰", label: "SLOTS", sub: "Three sevens pays 20×", color: "#f59e0b" },
+  { id: "slots", icon: "🎰", label: "SLOTS", sub: "Three sevens pays 30×", color: "#f59e0b" },
   { id: "horses", icon: "🐎", label: "HORSE RACING", sub: "Back a horse, or race your own", color: "#a16207" },
   { id: "bets", icon: "🏆", label: "COMPETITION BETS", sub: "Who wins the league and the cups", color: "#6366f1" },
   { id: "goalie", icon: "🧤", label: "GOALIE MODE", sub: "One paid go a week, then play for fun", color: "#0ea5e9" },
@@ -295,8 +243,10 @@ interface CasinoGameProps {
  * Menu, the game's name and your bank (which counts, and floats each win or
  * stake off it), the bet stepper, and the win/loss juice.
  */
-function CasinoFrame({ bank, bet, onExit, onChangeBet, title, icon, fx, note, children }: CasinoGameProps & {
+function CasinoFrame({ bank, bet, onExit, onChangeBet, title, icon, fx, note, children, wide }: CasinoGameProps & {
   title: string; icon: string; fx?: CasinoFx; children?: React.ReactNode;
+  /** Uses the width of a computer screen (Bets). */
+  wide?: boolean;
   /** A problem reaching the server's casino (nothing was charged). */
   note?: string | null;
 }) {
@@ -320,6 +270,7 @@ function CasinoFrame({ bank, bet, onExit, onChangeBet, title, icon, fx, note, ch
       icon={icon}
       onBack={onExit}
       backLabel={backLabel}
+      className={wide ? "md:max-w-4xl" : ""}
       right={<WalletPill value={bank} format={formatMoney} spent={delta.n} spentText={delta.text} spentColor={delta.up ? "#6ee7b7" : "#fca5a5"} />}
     >
       <BetBar bet={bet} bank={bank} onChangeBet={onChangeBet} />
@@ -336,6 +287,7 @@ function CasinoFrame({ bank, bet, onExit, onChangeBet, title, icon, fx, note, ch
 }
 
 function BetBar({ bet, bank, onChangeBet }: { bet: number; bank: number; onChangeBet: (d: 1 | -1) => void }) {
+  const min = useContext(MinBetCtx);
   return (
     <div
       className="mb-3 flex items-center gap-2 rounded-2xl px-3 py-2"
@@ -343,7 +295,7 @@ function BetBar({ bet, bank, onChangeBet }: { bet: number; bank: number; onChang
     >
       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-200/80">Your bet</span>
       <div className="ml-auto flex items-center gap-2">
-        <PressButton variant="secondary" size="none" aria-label="Lower bet" onClick={() => onChangeBet(-1)} className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-black text-red-300">▼</PressButton>
+        <PressButton variant="secondary" size="none" aria-label="Lower bet" disabled={bet <= min} onClick={() => onChangeBet(-1)} className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-black text-red-300">▼</PressButton>
         <span className="min-w-[78px] text-center text-[17px] font-black tabular-nums text-yellow-200" style={{ textShadow: "0 0 12px rgba(253,224,71,.4)" }}>
           <Pop value={bet}>{MONEY_SIGN}{formatMoney(bet)}</Pop>
         </span>
@@ -673,10 +625,10 @@ function HorseRacingGame(props: HorseRacingProps) {
             {!myHorse ? (
               <>
                 <div className="mb-3 rounded-2xl bg-white/[0.06] p-3 text-center text-[11px] font-bold leading-snug text-white/85 ring-1 ring-white/10">
-                  Buy a racehorse and enter it in races to win a real prize for finishing 1st, 2nd or 3rd — no betting involved. Racing tires your horse (energy comes back as the season plays out), and owning one costs real weekly upkeep whether it races or not.
+                  A racehorse wins prize money for 1st, 2nd and 3rd. It meets horses of its own class. Let it rest between races and it pays for itself in the end. It costs money to keep every week.
                 </div>
                 <div className="space-y-2">
-                  {PURCHASABLE_HORSES.map((s) => {
+                  {HORSES_FOR_SALE.map((s) => {
                     const canAfford = props.bank >= s.price;
                     return (
                       <div key={s.horse.name} className="flex items-center gap-3 rounded-2xl bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-3 ring-1 ring-white/10">
@@ -789,7 +741,7 @@ function HorseRacingGame(props: HorseRacingProps) {
                   {busy ? "…" : myHorse.energy >= MY_HORSE_RACE_COST ? `Enter Race (-${MY_HORSE_RACE_COST} energy)` : "Too tired — rest needed"}
                 </PressButton>
                 {myHorse.energy < MY_HORSE_RACE_COST && (
-                  <div className="mt-2 text-[10px] text-center text-white/75">Your horse regains 20 energy after each match you play.</div>
+                  <div className="mt-2 text-[10px] text-center text-white/75">It gets 20 energy back after each match you play. A rested horse runs faster.</div>
                 )}
               </>
             )}
@@ -817,7 +769,10 @@ interface CompetitionBettingProps extends CasinoGameProps {
 function CompetitionBetting(props: CompetitionBettingProps) {
   const [tab, setTab] = useState<BetCompetition>("league");
   const [placed, setPlaced] = useState<{ club: string; odds: number } | null>(null);
-  const book: BetEntrant[] = oddsFor(entrantsFor(tab, props.career), tab);
+  // 172 clubs in the FA Cup: priced once a tab, not on every press of the bet buttons
+  const book: BetEntrant[] = useMemo(() => oddsFor(entrantsFor(tab, props.career), tab), [tab, props.career]);
+  const [find, setFind] = useState("");
+  const shown = find.trim() ? book.filter((e) => e.name.toLowerCase().includes(find.trim().toLowerCase())) : book;
   const pending = (props.career.competitionBets ?? []).filter(b => b.season === props.career.season);
   // Reported directly: betting with no cutoff let a bet get placed on the
   // last day of the season, once a title was already effectively decided —
@@ -827,7 +782,7 @@ function CompetitionBetting(props: CompetitionBettingProps) {
   const bettingOpen = canPlaceCompetitionBet(props.career);
 
   const place = (entry: BetEntrant) => {
-    if (!bettingOpen || props.bank < props.bet) return;
+    if (!bettingOpen || props.bank < props.bet || isOwnClub(props.career, entry.name)) return;
     noteCasinoBet();
     props.onSetBank(props.bank - props.bet);
     props.onPlaceBet({
@@ -838,14 +793,14 @@ function CompetitionBetting(props: CompetitionBettingProps) {
   };
 
   return (
-    <CasinoFrame {...props} title="Bets" icon="🏆">
+    <CasinoFrame {...props} title="Bets" icon="🏆" wide>
 
         <div className="grid grid-cols-5 gap-1 mb-3">
           {BET_COMPETITIONS.map(c => (
             <button
               key={c.id}
-              onClick={() => setTab(c.id)}
-              className={`kib-press rounded-xl py-2 text-[9px] font-black uppercase leading-tight transition ${
+              onClick={() => { setTab(c.id); setFind(""); }}
+              className={`kib-press rounded-xl py-2 text-[9px] md:py-3 md:text-[13px] font-black uppercase leading-tight transition ${
                 tab === c.id ? "bg-gradient-to-b from-emerald-400 to-emerald-700 shadow-lg shadow-emerald-900/50" : "bg-white/[0.07] text-white/70 ring-1 ring-white/10"
               }`}
             >
@@ -867,25 +822,8 @@ function CompetitionBetting(props: CompetitionBettingProps) {
           </div>
         )}
 
-        <div className="max-h-80 overflow-y-auto rounded-2xl ring-1 ring-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ background: "var(--sk-card, linear-gradient(180deg, rgba(31,41,55,.92), rgba(12,17,28,.96)))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.1), 0 10px 24px -12px rgba(0,0,0,.8)" }}>
-          {book.map(entry => (
-            <button
-              key={entry.name}
-              onClick={() => place(entry)}
-              disabled={!bettingOpen || props.bank < props.bet}
-              className="kib-press flex w-full items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5 text-left last:border-b-0 hover:bg-white/[0.05] disabled:opacity-40"
-            >
-              <span className="font-bold text-white text-sm truncate">{entry.name}</span>
-              <span className="shrink-0 rounded-lg bg-gradient-to-b from-yellow-300/25 to-amber-600/20 px-2 py-0.5 text-sm font-black tabular-nums text-yellow-200 ring-1 ring-yellow-300/30">{entry.odds.toFixed(2)}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-2 text-[10px] text-center text-white/65">
-          Tap a club to bet {MONEY_SIGN}{formatMoney(props.bet)} on them to win the {BET_COMPETITIONS.find(c => c.id === tab)?.label}.
-        </div>
-
         {pending.length > 0 && (
-          <div className="mt-4">
+          <div className="mb-3">
             <div className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-white/60">
               Your bets this season
             </div>
@@ -910,6 +848,35 @@ function CompetitionBetting(props: CompetitionBettingProps) {
             </div>
           </div>
         )}
+        <div className="mb-2 flex items-center gap-3">
+          <div className="min-w-0 flex-1 text-[12px] font-bold text-white/80 md:text-[14px]">
+            Pick a club to bet {MONEY_SIGN}{formatMoney(props.bet)} on it to win the {BET_COMPETITIONS.find(c => c.id === tab)?.label}.
+          </div>
+          {book.length > 40 && (
+            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a club" aria-label="Find a club"
+              className="h-10 w-36 shrink-0 rounded-xl bg-white/[0.08] px-3 text-[14px] font-bold text-white ring-1 ring-white/15 placeholder:text-white/50 md:w-56" />
+          )}
+        </div>
+        <div className="grid grid-cols-1 gap-x-3 rounded-2xl p-1 ring-1 ring-white/10 md:grid-cols-3" style={{ background: "var(--sk-card, linear-gradient(180deg, rgba(31,41,55,.92), rgba(12,17,28,.96)))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.1), 0 10px 24px -12px rgba(0,0,0,.8)" }}>
+          {shown.map(entry => {
+            const mine = isOwnClub(props.career, entry.name);
+            return (
+            <button
+              key={entry.name}
+              onClick={() => place(entry)}
+              disabled={mine || !bettingOpen || props.bank < props.bet}
+              data-own-club={mine || undefined}
+              className={`kib-press flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left hover:bg-white/[0.08] ${mine ? "" : "disabled:opacity-40"}`}
+            >
+              <span className={`truncate text-sm font-bold ${mine ? "text-white/60" : "text-white"}`}>{entry.name}</span>
+              {mine
+                ? <span className="shrink-0 text-[12px] font-black text-red-300">Your club: no bets</span>
+                : <span className="shrink-0 rounded-lg bg-gradient-to-b from-yellow-300/25 to-amber-600/20 px-2 py-0.5 text-sm font-black tabular-nums text-yellow-200 ring-1 ring-yellow-300/30">{entry.odds.toFixed(2)}</span>}
+            </button>
+            );
+          })}
+        </div>
+
     </CasinoFrame>
   );
 }
@@ -1402,7 +1369,7 @@ function Slots(props: CasinoGameProps) {
             <div className={`kit-win-pop relative mt-3 text-center text-xl font-black ${message.includes("WIN") ? "text-emerald-300" : "text-red-400"}`}>{message}</div>
           )}
           <div className="relative mt-3 text-center text-[10px] font-bold text-yellow-200">
-            777 = 20x • ⭐⭐⭐ = 10x • Any triple = 5x • Any pair = 1x
+            {SLOTS_PAYS_TEXT}
           </div>
         </div>
         </ShakeX>

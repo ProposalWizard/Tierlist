@@ -3,15 +3,17 @@ import os,sys,json,math,numpy as np;D=os.path.dirname(os.path.abspath(__file__))
 from mathutils import Vector,Quaternion
 seed=int(os.environ.get('MSEED','22'));WK=D+'/../../../../.recordings/last-to-win/marbles';R=np.load(f'{WK}/run_{seed}.npz');P,G=R['P'],R['G'];FIRST=float(R['first']);HARR,HOP=[float(x) for x in R['half']];n_=int(FIRST*60)
 # a proper photo finish: the second marble closes up over the last two seconds, down the open side of the track (ball, metres, start, end before the line)
-NUDGE={17:(14,.60,2.6,.15)}.get(seed)
+NUDGE={17:(14,.60,2.6,.15),27:(2,.66,1.45,.12)}.get(seed)
 if NUDGE:
     P=P.copy();G=G.copy();_q,_d,_a,_b=NUDGE;_u=np.clip(((np.arange(len(P))+1)/60-(FIRST-_a))/(_a-_b),0,1);_u=_u*_u*(3-2*_u)*_d;P[:,_q,:3]+=_u[:,None]*np.asarray(K.T[-1],float)[None];G[:,_q]+=_u[:len(G)]
     _o=P[:,int(R["G"][n_-1].argmax()),:3]-P[:,_q,:3];_y=np.sqrt(np.maximum(0,1.02-_o[:,0]**2-_o[:,2]**2))-np.abs(_o[:,1]);_y=np.where(_u>0,np.maximum(0,_y),0);_y=np.array([_y[max(0,i-9):i+10].max() for i in range(len(_y))]);_y=np.convolve(np.pad(_y,9,mode='edge'),np.ones(19)/19,'valid')      # and a little wider, so the two never overlap
     P[:,_q,1]-=np.sign(_o[int(FIRST*60)-1,1])*_y
 CROSS=next(i for i in range(n_-90,len(G)) if G[i].max()>K.LEN-12.5)/60 if False else FIRST
 RANK=[int(q) for q in np.argsort(-G[n_-1])];CAST=['ARSENAL','MAN CITY','LIVERPOOL','CHELSEA','BRIGHTON','MAN UNITED','SPURS','VILLA','LEEDS','NEWCASTLE','PALACE','HULL','BRENTFORD','BOURNEMOUTH','EVERTON','FOREST','FULHAM','COVENTRY','SUNDERLAND','IPSWICH'];NAME=[None]*20
+# a race where the first one to finish gets relegated (Harry, 30 Dec 2026: "make a united relegated marble race"): stormy night, red table, their own words
+DOWN=seed in(27,)
 # who is which ball, run by run: the balls that lead get the clubs with the best known chants. Anyone left over fills the gaps.
-BALL={17:{18:'LIVERPOOL',14:'ARSENAL',10:'CHELSEA',0:'NEWCASTLE',13:'SPURS',11:'MAN CITY',19:'EVERTON',5:'PALACE',15:'VILLA',16:'LEEDS',17:'BRIGHTON',3:'MAN UNITED'}}.get(seed)      # Harry, 28 Dec 2026: no United in the top five in this one
+BALL={27:{8:'MAN UNITED',2:'LIVERPOOL',16:'ARSENAL',13:'SPURS',15:'CHELSEA',4:'EVERTON',14:'MAN CITY',11:'NEWCASTLE',5:'PALACE',12:'LEEDS'},17:{18:'LIVERPOOL',14:'ARSENAL',10:'CHELSEA',0:'NEWCASTLE',13:'SPURS',11:'MAN CITY',19:'EVERTON',5:'PALACE',15:'VILLA',16:'LEEDS',17:'BRIGHTON',3:'MAN UNITED'}}.get(seed)      # Harry, 28 Dec 2026: no United in the top five in this one
 if BALL:
     _r=[c for c in CAST if c not in BALL.values()];CAST=[BALL[q] if q in BALL else _r.pop(0) for q in RANK]
 for k,q in enumerate(RANK): NAME[q]=CAST[k]
@@ -47,7 +49,20 @@ for _s,_k in BYS:
     if _t>SHOTS[-1][0]+.8: SHOTS.append((_t,_k))
 # straight down on the line only once the front marble is about to roll into that picture
 TOPT=SM0-.25 if seed==22 else max(SM0-.25,float(np.argmax(G.max(1)>K.LEN-4.9-4.3))/60)
+# how far to the side the front three are: the camera leans that way, so they never hang on the edge of the picture
+def _lat():
+    o=np.zeros(len(G))
+    for k in range(0,len(G),3):
+        q=np.argsort(-G[k])[:3];g=np.clip(G[k][q],0,K.LEN);i=np.minimum(K.N-1,(g/.5).round().astype(int));o[k:k+3]=((P[k,q,:3]-K.C3[i])*K.RT[i]).sum(1).mean()
+    return gs(o,16)
+LAT=_lat() if DOWN else None
 def camera(v):
+    cp,tg,ln,rl=_camera(v)
+    if LAT is None: return cp,tg,ln,rl
+    t=rt(v);kd=SHOTS[max(k for k,(a,_) in enumerate(SHOTS) if t>=a)][1]
+    if kd in('grid','side','over','half') or (kd=='goal' and t>=TOPT): return cp,tg,ln,rl
+    a=float(lerp(LAT[:,None],t)[0]);s=float(lerp(FOC[:,None],t)[0]);r=Vector(K.RT[int(min(K.N-1,max(0,s/.5)))])*a;return cp+r*.35,tg+r*.8,ln,rl
+def _camera(v):
     t=rt(v);i=max(k for k,(a,_) in enumerate(SHOTS) if t>=a);a,kd=SHOTS[i];b=SHOTS[i+1][0] if i+1<len(SHOTS) else FIRST+4;u=(t-a)/(b-a);s=float(lerp(FOC[:,None],t)[0]);e=u*u*(3-2*u)
     if kd=='grid': return pt(12.6-1.4*e,1.4,4.2-1.0*e),pt(3.0+1.6*e,0,.5),24,0
     if kd=='chase': return pt(s-10.5+1.2*e,-.6,7.0),pt(s+2.6,0,.1),20,0

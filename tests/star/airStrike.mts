@@ -15,10 +15,15 @@ ok("the move the match picked is the move he makes", () => {
   assert.equal(airClipFor("header", "divingHeader", 1.8), "header_diving"); assert.equal(airClipFor("header", "jumpHeader", 1), "header_stand"); assert.equal(airClipFor("corner", null, 1), null);
 });
 ok("the clock only goes forward, and lands on the hit as the ball goes", () => {
-  let t = -1; for (let l = 0.5; l >= -0.3; l -= 0.02) { const q = airClipAt(0.54, l); assert.ok(q >= t - 1e-9); t = q; }
+  let t = -1; for (let l = 0.5; l >= -0.12; l -= 0.02) { const q = airClipAt(0.54, l); assert.ok(q >= t - 1e-9); t = q; }
   assert.ok(Math.abs(t - airHitAt(0.54, 0.2, 0.2)) < 1e-9, "no jump into the hold");
   for (let h = 0.2; h >= 0; h -= 0.02) { const q = airHitAt(0.54, h, 0.2); assert.ok(q >= t - 1e-9); t = q; }
   assert.ok(Math.abs(airHitAt(0.54, 0, 0.2) - 0.54) < 1e-9); assert.equal(airHitAt(0.54, 0, 0), 0.54);
+});
+ok("a header held too long: he comes down, he does not hang there", () => {
+  const cc = 0.5, k = cc - AIR_HIT.lag; assert.equal(airClipAt(cc, -0.1), k);
+  assert.ok(airLift("header_stand", airClipAt(cc, -0.6) - cc) === 0, "down again 0.6 s after the ball got to him");
+  let t = k; for (let l = 0; l >= -1; l -= 1 / 48) { const q = airClipAt(cc, l); assert.ok(q >= t - 1e-9 && q - t < 0.022, "at a man's own pace"); t = q; }
 });
 ok("up and down again, never below what he may", () => {
   for (const c of all) { assert.equal(airLift(c, -1), 0); assert.equal(airLift(c, 0), 1); assert.equal(airLift(c, 1), 0); for (let z = 0; z < 4; z += 0.1) { const u = airStand(c, { x: 0, y: 0, z }, 1, 1).up; assert.ok(u <= AIR_MOVES[c].up + 1e-9 && u >= -AIR_MOVES[c].down - 1e-9); } }

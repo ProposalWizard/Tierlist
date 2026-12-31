@@ -236,6 +236,7 @@ export default function VersusScreen({ matchday, date, weather, competition, not
           <PressButton
             variant="secondary"
             size="sm"
+            data-reach
             onClick={onBack}
             className="absolute left-2 top-2 z-10 normal-case tracking-normal"
           >
@@ -650,7 +651,7 @@ function Man({ p, kit, keeper, bottom, index = 0, chip = 34 }: {
           face and the name below it clear the opposing face by ~35px at a
           typical phone width, nowhere near enough to touch. */}
       <div className="order-3 flex w-full items-center justify-center gap-0.5 px-0.5">
-        <span className="truncate text-[9px] font-black leading-tight text-white" style={TEXT_OUTLINE}>
+        <span data-pitch-name className="truncate text-[9px] font-black leading-tight text-white" style={TEXT_OUTLINE}>
           {p.short}
         </span>
         {flag && (

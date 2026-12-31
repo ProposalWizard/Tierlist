@@ -170,6 +170,20 @@ export function leadInEntities(sc: Scenario): LeadEntity[] {
   return out;
 }
 
+/**
+ * The whole build-up as a camera needs it (the 3D view's: style3d/gameCam.ts LeadTrack): read only, the same functions the
+ * match plays it from. The man who has the ball is your side's nearest within a stride and a half of it, or nobody.
+ */
+export function leadTrack(lead: LeadIn, keys: readonly string[]) {
+  const ours = [...keys.filter((k) => k !== "keeper" && !k.startsWith("def") && !k.startsWith("opp")), ...Array.from({ length: lead.extraMates ?? 0 }, (_, i) => `extra${i}`)].filter((k, i, a) => a.indexOf(k) === i);
+  const n = lead.passStart?.length ?? 0;
+  return {
+    durS: lead.durS, lastPass: n ? lead.passStart![n - 1] : Math.max(0, lead.durS - 1),
+    ballAt: (t: number) => lead.ballAt(t), youAt: (t: number) => lead.posAt("you", t),
+    holderAt: (t: number): Vec2 | null => { const b = lead.ballAt(t); let best: Vec2 | null = null, d = 1.7; for (const k of ours) { const p = lead.posAt(k, t); if (!p) continue; const e = Math.hypot(p.x - b.x, p.y - b.y); if (e < d) { d = e; best = p; } } return best; },
+  };
+}
+
 /** How long the camera takes to glide onto the chance's own frame (before it locks).
  *  B20 tried 1.8 and 2.2 s (B1's "settle earlier"): the ball left the glass in
  *  2.4% / 6.1% of build-ups (0.9% at 1.5 s), so it stays 1.5 s. */

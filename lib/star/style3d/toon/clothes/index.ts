@@ -21,7 +21,7 @@ import type { Person3D } from "../../../people3d";
 import { people3dOutline } from "../../../people3d";
 import { bareFace, keepBeard } from "../beardShell";
 import { buildClothes, rigOf, type GarmentSpec, type Built } from "./build";
-import { OUTFITS, type ClothKind } from "./outfits";
+import { coatHem, OUTFITS, type ClothKind } from "./outfits";
 
 export type { ClothKind } from "./outfits";
 export { homeSetCloth, offPitchWear, type OffPitchWear } from "./casual";
@@ -114,9 +114,9 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
     prev(sh, r);
     // bare calves (the gym's ankle socks): the old long sock's painted top edge, a ring under the knee, is skin too
     const calf = bare ? "if (r.y > uLines.z + 0.012 && r.y < uLines.y + 0.03 && abs(r.x) < 0.3) { c = uSkinAvg; diffuseColor.rgb = c; skin = 1.0; kit = 0.0; }\n  " : "";
-    sh.fragmentShader = sh.fragmentShader.replace("float tnCollar = 0.0", "if (r.y > uLines.z + 0.012 && kit > 0.02) { c = mix(c, uSkinAvg, kit); diffuseColor.rgb = c; skin = min(1.0, skin + kit); kit = 0.0; }\n  if (r.y < uKit2.x + 0.012 && r.y > uKit2.x - 0.08 && abs(r.x) < 0.17 && r.z < uNeck.z + 0.04) { c = uSkinAvg; diffuseColor.rgb = c; skin = 1.0; kit = 0.0; hairM = 0.0; }\n  " + calf + "float tnCollar = 0.0");
+    sh.fragmentShader = "#define TN_WORN\n" + sh.fragmentShader.replace("float tnCollar = 0.0", "if (r.y > uLines.z + 0.012 && kit > 0.02) { c = mix(c, uSkinAvg, kit); diffuseColor.rgb = c; skin = min(1.0, skin + kit); kit = 0.0; }\n  if (r.y < uKit2.x + 0.012 && r.y > uKit2.x - 0.08 && abs(r.x) < 0.17 && r.z < uNeck.z + 0.04) { c = uSkinAvg; diffuseColor.rgb = c; skin = 1.0; kit = 0.0; hairM = 0.0; }\n  " + calf + "float tnCollar = 0.0");
   };
-  bm.customProgramCacheKey = () => `${prevKey()}-cloth2${bare ? "-calf" : ""}`;
+  bm.customProgramCacheKey = () => `${prevKey()}-cloth3${bare ? "-calf" : ""}`;
   bm.needsUpdate = true;
   return true;
 }
@@ -170,6 +170,7 @@ function recolour(T: Three, slots: ClothSlot[], names: string[], kind: ClothKind
     if (role === "top") s.trim = c.trim ? C(c.trim) : C(hexOf).multiplyScalar(0.82);
     else if (role === "trousers") s.trim = C(hexOf).multiplyScalar(0.78);
     else if (role === "inner") s.trim = C(hexOf).multiplyScalar(0.86);
+    else if (role === "shoes" && s.trim2 && 0.3 * s.color.r + 0.59 * s.color.g + 0.11 * s.color.b > 0.45) s.trim2 = new T.Color(0.42, 0.42, 0.43); // (a pale shoe: a pale sock, as outfits.ts shoeSlot; it kept the black boot's, torn bits of black at the ankle)
     if (s.trim2 && role === "inner") s.trim2 = C(hexOf);
   });
 }
@@ -281,7 +282,7 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
     out.push(placket(0, collarY - 0.02, collarY - 0.13, 3));
   } else if (kind === "suit") {
     // the coat's fronts: the closing line below the V, two buttons, two pocket flaps, a breast pocket
-    const top = collarY - 0.25, bot = hipsY - 0.13, h = top - bot;
+    const top = collarY - 0.25, bot = coatHem(meta, hipsY), h = top - bot;
     out.push({ tex: detail(T, `coat3-${dark(1)}-${h.toFixed(3)}`, 0.46, h, (x, X, Y, px) => {
       // (the join is a shadow line with the cloth's edge turned to the light beside it: a pale line alone read as a tear with the shirt behind it)
       x.strokeStyle = dark(1, 1.9); x.lineWidth = 0.005 * px;

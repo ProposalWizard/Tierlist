@@ -117,9 +117,9 @@ export function layUnder(under: THREE.BufferGeometry, over: THREE.BufferGeometry
 }
 
 /** The whole of it: laid inside, looked at again where the push landed it under another fold, and the last few strays drawn in to their neighbours. */
-export function tuck(under: THREE.BufferGeometry, over: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Array, gap = LAYER_GAP, fade = LAYER_FADE): void {
+export function tuck(under: THREE.BufferGeometry, over: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Array, gap = LAYER_GAP, fade = LAYER_FADE, only?: (i: number) => boolean): void {
   const moved = new Uint8Array(covered.length);
-  layUnder(under, over, O, gap, fade, undefined, covered, undefined, moved);
+  layUnder(under, over, O, gap, fade, only, covered, undefined, moved);
   for (let k = 0; k < 3; k++) layUnder(under, over, O, gap, fade, (i) => moved[i] > 0, covered, undefined, moved);
   dropStrays(under, O, covered);
 }
@@ -139,13 +139,30 @@ function dropStrays(under: THREE.BufferGeometry, O: OuterCloth, covered: Uint8Ar
 }
 
 /** The clothes she has on already, laid inside a piece worn over them (a tabard over a tee and trousers). New geometry; the shared one is left alone. */
-export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry, ink: THREE.BufferGeometry, over: THREE.BufferGeometry, gap = LAYER_GAP, fade = LAYER_FADE): { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry } {
+export function wearUnder(T: typeof import("three"), cloth: THREE.BufferGeometry, ink: THREE.BufferGeometry, over: THREE.BufferGeometry, gap = LAYER_GAP, fade = LAYER_FADE, cut = 0): { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry } {
   const g = new T.BufferGeometry();
   for (const [n, a] of Object.entries(cloth.attributes)) g.setAttribute(n, n === "position" || n === "skinIndex" || n === "skinWeight" ? (a as THREE.BufferAttribute).clone() : a);
   g.setIndex(cloth.index);
   const O = outerOf(over), covered: Uint8Array = new Uint8Array(cloth.getAttribute("position").count), i = new T.BufferGeometry();
   for (const [n, a] of Object.entries(g.attributes)) i.setAttribute(n, a);
+  // (which of her own two garments lies inside the other, before anything is pressed: a top over trousers, or tucked into them)
+  const G = cloth.getAttribute("aGarment") as THREE.BufferAttribute | undefined, P0 = cloth.getAttribute("position"), N0 = cloth.getAttribute("normal"), low = new Map<number, number>();
+  if (G) for (let k = 0; k < G.count; k++) { const q = Math.round(G.getX(k)); low.set(q, Math.min(low.get(q) ?? 9, P0.getY(k))); }
+  const by = Array.from(low).sort((a, b) => b[1] - a[1]), top = by.find(([, y]) => y > 0.3)?.[0], legs = by.find(([, y]) => y <= 0.3 && y > 0.02)?.[0];
+  let inner = -1, outer = -1;
+  if (G && top !== undefined && legs !== undefined) {
+    const share = (u: number, o: number) => { const on = outerOf(cloth, o); let n = 0, m = 0; for (let k = 0; k < G.count; k++) if (Math.round(G.getX(k)) === u) { const h = on.near(P0.getX(k), P0.getY(k), P0.getZ(k), N0.getX(k), N0.getY(k), N0.getZ(k)); if (h && pastEdge(h, P0.getX(k), P0.getY(k), P0.getZ(k)) < 0.002) { n++; if (h.d < 0) m++; } } return n ? m / n : 0; };
+    if (share(legs, top) >= share(top, legs)) { inner = legs; outer = top; } else { inner = top; outer = legs; }
+  }
   tuck(g, over, O, covered, gap, fade);
+  // (pressed in under a close tabard the two came to lie on one line: the inner one is laid inside the other again)
+  if (inner >= 0) tuck(g, g, outerOf(g, outer), new Uint8Array(covered.length), 0.004, 0.012, (k) => Math.round(G!.getX(k)) === inner);
+  // (the last `cut` metres of her top under it are taken away where the piece covers them: with her thighs up that hem came out as a white line)
+  if (cut && G && top !== undefined && g.index) {
+    const Q = over.getAttribute("position"), I = g.index.array, keep: number[] = []; let end = 9; for (let k = 0; k < Q.count; k++) end = Math.min(end, Q.getY(k));
+    for (let t = 0; t < I.length; t += 3) { const v = [I[t], I[t + 1], I[t + 2]]; if (!v.every((k) => Math.round(G.getX(k)) === top && covered[k] === 1 && P0.getY(k) < end + cut)) keep.push(...v); }
+    g.setIndex(keep);
+  }
   i.setIndex(inkWithout(ink.index!.array, covered));
   return { cloth: g, ink: i };
 }
@@ -155,4 +172,28 @@ export function inkWithout(index: ArrayLike<number>, covered: Uint8Array): numbe
   const keep: number[] = [];
   for (let t = 0; t < index.length; t += 3) if (covered[index[t]] !== 1 && covered[index[t + 1]] !== 1 && covered[index[t + 2]] !== 1) keep.push(index[t], index[t + 1], index[t + 2]);
   return keep;
+}
+
+/**
+ * A PIECE LAID ON CLOTH (a hood's pouch, a scarf's ends): puts a point `th` metres outside the cloth nearest to it and
+ * gives it that cloth's bones, so it moves with it. `at`: the cloth's points that count.
+ */
+export function layOn(pos: ArrayLike<number>, nor: ArrayLike<number>, si: ArrayLike<number>, sw: ArrayLike<number>, at: number[]) {
+  return (p: number[], th: number): { p: number[]; skin: [number, number][] } => {
+    const cur = p.slice(), bones = new Map<number, number>(), K = Math.min(10, at.length);
+    for (let pass = 0; pass < 3; pass++) {
+      const near: { i: number; d: number }[] = at.map((i) => ({ i, d: Math.hypot(pos[i * 3] - cur[0], pos[i * 3 + 1] - cur[1], pos[i * 3 + 2] - cur[2]) }));
+      near.sort((a, b) => a.d - b.d); near.length = K;
+      const n = [0, 0, 0], reach = (near[K - 1]?.d ?? 0) * 1.02 + 1e-5; let gap = 0, W = 0; bones.clear();
+      for (const { i, d } of near) {
+        const w = (1 - d / reach) ** 2 + 1e-4; let g = 0; W += w;
+        for (let q = 0; q < 3; q++) { n[q] += nor[i * 3 + q] * w; g += (cur[q] - pos[i * 3 + q]) * nor[i * 3 + q]; }
+        gap += g * w;
+        for (let q = 0; q < 4; q++) { const s = sw[i * 4 + q]; if (s) bones.set(si[i * 4 + q], (bones.get(si[i * 4 + q]) ?? 0) + s * w); }
+      }
+      const l = Math.hypot(n[0], n[1], n[2]) || 1; for (let q = 0; q < 3; q++) cur[q] += (n[q] / l) * (th - gap / (W || 1));
+    }
+    const top = Array.from(bones).sort((a, b) => b[1] - a[1]).slice(0, 4), t = top.reduce((a, [, w]) => a + w, 0) || 1;
+    return { p: cur, skin: Array.from({ length: 4 }, (_, q) => [top[q]?.[0] ?? 0, (top[q]?.[1] ?? 0) / t] as [number, number]) };
+  };
 }

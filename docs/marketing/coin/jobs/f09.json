@@ -1,0 +1,77 @@
+{
+ "no": 9,
+ "key": "leeds-win",
+ "out": "f09",
+ "club": "Leeds",
+ "badge": "357.png",
+ "col": [
+  29,
+  66,
+  138
+ ],
+ "head": [
+  "When will LEEDS WIN",
+  "THE PREMIER LEAGUE!?"
+ ],
+ "it": 0,
+ "line": "Leeds win the league in",
+ "intro": 2.9,
+ "length": 17.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 1883,
+ "table": [
+  [
+   "Blackburn",
+   2093,
+   1
+  ],
+  [
+   "Leicester",
+   2104,
+   2
+  ],
+  [
+   "Watford",
+   2105,
+   3
+  ],
+  [
+   "Leeds",
+   2160,
+   4
+  ]
+ ],
+ "mid": [
+  "Marching on together. Very slowly.",
+  "Leeds fans, get comfortable."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Leeds next win the Premier League?",
+   "intro"
+  ],
+  [
+   12.79,
+   "OHHH! So close!",
+   "near"
+  ],
+  [
+   16.48,
+   "NO! That was IN!",
+   "near"
+  ],
+  [
+   17.62,
+   "Twenty-one sixty! Leeds have DONE it!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2160
+}

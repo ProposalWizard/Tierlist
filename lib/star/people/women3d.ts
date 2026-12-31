@@ -33,9 +33,15 @@ import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/sho
 import { WOMEN_FACE_LANDMARKS } from "./womenLandmarks";
 import { KIDS_FACE_LANDMARKS } from "./kidsLandmarks";
 import { allowedOwnHair } from "./allowedLooks";
-import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type WomanLookResult } from "./women";
+import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type NewWomanBody, type WomanLookResult } from "./women";
+import { NEW_WOMEN } from "./newWomenFaces";
+import { heavierFigure } from "./womenFigure";
+import { joinBody } from "./womenJoin";
+import { growHair, hairLength } from "../style3d/toon/hairGrow";
+import { markOwnHair, markOwnHairAgain, wearOwnHair, womanHairWeeks } from "./womenHair";
+import { WOMAN_WHO } from "./womenWho";
 import { KID_FILES, kidHairFile, isKidLook, type KidBody, type KidLookResult } from "./kids";
-import { applyArmFix, ARM_FIX } from "./armFix";
+import { applyArmFix, armBody, ARM_FIX } from "./armFix";
 import { CLIP_HOOKS } from "../three3d/footballAnims";
 
 // every clip file added to her (addClips: the football set's sit, hug, handshake …) gets her body's arm fix too
@@ -43,7 +49,7 @@ let hooked = false;
 function hookArmFix(): void {
   if (hooked) return;
   hooked = true;
-  CLIP_HOOKS.push((T, p, c) => { const m = String(p.meta.file); if (ARM_FIX[m]) applyArmFix(T, c, m); });
+  CLIP_HOOKS.push((T, p, c) => { const m = String(p.meta.file); if (ARM_FIX[armBody(m)]) applyArmFix(T, c, m); });
 }
 import { addWomanOverlays, keepWholeBody, type WomanOverlays } from "./womenWear";
 
@@ -66,7 +72,15 @@ export type OwnBody = WomanBody | KidBody;
 export type OwnLook = WomanLookResult | KidLookResult;
 export function ownBodyOf(look: OwnLook): { body: OwnBody; file: string; hairFile: string; hairLike: import("../style3d/toon/hairStyles").ToonHair; eyeScale: number } {
   if (isKidLook(look)) return { body: look.kid, file: KID_FILES[look.kid], hairFile: kidHairFile(allowedOwnHair(look.kid, look.kidHair), look.kid), hairLike: look.kidHair === "own" ? "crew" : look.kidHair, eyeScale: look.kid === "k1" ? 1.28 : 1.1 };
-  return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(allowedOwnHair(look.woman, look.womanHair), look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : 1.18 };
+  return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(allowedOwnHair(look.woman, look.womanHair), look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : WOMAN_WHO[look.woman as NewWomanBody]?.eye ?? 1.18 };
+}
+
+/** Hair tied up on top (a ponytail) as it grows: the tail gets longer, what is combed back stays where it is. */
+function lengthen(T: Three, hair: ToonHairOn, weeks: number): void {
+  const m = hair.mesh, a = m.geometry.getAttribute("aSwing"), pos = m.geometry.getAttribute("position"); if (!a) return;
+  const P = new Float32Array(pos.count * 3), L = hairLength(weeks) * 1.6;
+  for (let i = 0; i < pos.count; i++) P.set([pos.getX(i), pos.getY(i) - L * a.getX(i), pos.getZ(i)], i * 3);
+  m.geometry.setAttribute("position", new T.BufferAttribute(P, 3));
 }
 
 const files = new Map<string, Promise<GLTF>>();
@@ -75,7 +89,10 @@ export function loadWoman3d(loader: Loader, body: OwnBody): Promise<GLTF> {
   const url = (KID_FILES as Record<string, string>)[body] ?? WOMAN_FILES[body as WomanBody];
   let g = files.get(url);
   if (!g) {
-    g = loadGltfCached<GLTF>(loader, url);
+    const base = NEW_WOMEN[body]?.body;
+    // (a new woman: her head and hair, joined to the body they were made for)
+    g = base ? Promise.all([loadGltfCached<GLTF>(loader, url), loadGltfCached<GLTF>(loader, WOMAN_FILES[base]), import("three")]).then(([h, b, T]) => joinBody(T, h, b)) : loadGltfCached<GLTF>(loader, url);
+    if ((base ?? body) === "w2") g = Promise.all([g, import("three")]).then(([one, T]) => heavierFigure(T, one));   // (w2, w12, w13, w17: womenFigure.ts)
     g.catch(() => files.delete(url));
     files.set(url, g);
   }
@@ -163,16 +180,23 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   const lm = WOMEN_FACE_LANDMARKS[String(p.meta.file)] ?? KIDS_FACE_LANDMARKS[String(p.meta.file)];
   const tu = p.u as unknown as Record<string, { value: { set(...a: number[]): void } }>;
   if (lm && tu.uTfIrisA && tu.uTfIrisB) { tu.uTfIrisA.value.set(lm.iris[0][0], lm.iris[0][1], lm.iris[1][0], lm.iris[1][1]); tu.uTfIrisB.value.set(lm.iris[0][2], lm.iris[1][2]); }
+  const sculpted = markOwnHair(T, p);
   dressPerson3d(T, p, look.dress as unknown as PersonLook);
   keepWholeBody(p);
   dressCloth(T, p, look.cloth, look.id, { colours: look.clothColours, whiteBalance: opts.whiteBalance });
+  if (sculpted) markOwnHairAgain(T, p, sculpted);
   const faceMode = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wface")) || opts.face || "drawn";
   if (faceMode !== "painted") applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1, noMould: faceMode === "drawn-flat", eyeScale: own.eyeScale });
   const face = addToonFace(T, p);
+  const swing = sculpted ? wearOwnHair(T, p, isKidLook(look) ? 0 : womanHairWeeks(look)) : null;
   let hair: ToonHairOn | null = null;
+  // the first three women's painted hair grows as the men's does (hairGrow.ts); hair worn on top grows itself
+  const old = !sculpted && !isKidLook(look) ? womanHairWeeks(look) : 0;
+  if (old && !own.hairFile && lm) growHair(T, p, lm, Math.min(old, 7), 0.5);   // (0.5: out and down, without the men's loose locks, which cut notches in her fringe)
   if (own.hairFile) try {
     const g = await loadWomanHair(loader, look);
     hair = addToonHair(T, p, g, own.hairLike, { outline: opts.outline === 0 ? 0 : 0.0045, castShadow: opts.castShadow });
+    if (old && hair) lengthen(T, hair, old);
   } catch (e) { console.error("[women3d] hair", own.hairFile, e); }
   const wear = addWomanOverlays(T, p, look);
   const fileKey = `woman:${String(p.meta.file)}`;
@@ -181,7 +205,7 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   return {
     person: p, look, face, hair, wear,
     update(dt: number) {
-      hair?.update(dt);
+      hair?.update(dt); swing?.update(dt);
       // her arms clear of her own hips and thighs, after the clip has posed her (call after the mixer):
       // the clips are settled once against the men's bodies (tools/motionref/settle_clips.mts), and a woman's
       // hips are wider for her shoulders (v2: w1's hands 1.4 cm into her thighs in the idle, w2's 4.7 cm,
@@ -195,7 +219,7 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
 /** The files a scene with these women will fetch (an early download list). */
 export function womenFiles(looks: readonly OwnLook[]): string[] {
   const out = new Set<string>();
-  for (const l of looks) { const o = ownBodyOf(l); out.add(o.file); if (o.hairFile) out.add(o.hairFile); }
+  for (const l of looks) { const o = ownBodyOf(l); out.add(o.file); const base = NEW_WOMEN[o.body]?.body; if (base) out.add(WOMAN_FILES[base]); if (o.hairFile) out.add(o.hairFile); }
   return Array.from(out);
 }
 

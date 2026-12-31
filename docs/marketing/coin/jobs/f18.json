@@ -1,0 +1,87 @@
+{
+ "no": 18,
+ "key": "everton-win",
+ "out": "f18",
+ "club": "Everton",
+ "badge": "368.png",
+ "col": [
+  0,
+  51,
+  160
+ ],
+ "head": [
+  "When WILL EVERTON Next",
+  "WIN the PREMIER LEAGUE!"
+ ],
+ "it": 1,
+ "line": "Everton win the league in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 2811,
+ "table": [
+  [
+   "Blackburn",
+   2093,
+   1
+  ],
+  [
+   "Man United",
+   2098,
+   2
+  ],
+  [
+   "Leicester",
+   2104,
+   3
+  ],
+  [
+   "Watford",
+   2105,
+   4
+  ],
+  [
+   "Arsenal",
+   2107,
+   5
+  ],
+  [
+   "Everton",
+   2115,
+   7
+  ]
+ ],
+ "mid": [
+  "Shiny new stadium, same old wait.",
+  "Evertonians have seen it all."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Everton next win the Premier League?",
+   "intro"
+  ],
+  [
+   11.31,
+   "NOOO! Every single time!",
+   "near"
+  ],
+  [
+   14.42,
+   "That was going IN!",
+   "near"
+  ],
+  [
+   15.62,
+   "Twenty-one fifteen! Everton have DONE it!",
+   "end"
+  ],
+  [
+   null,
+   "Drop your club in the comments.",
+   "close"
+  ]
+ ],
+ "last": 2115
+}

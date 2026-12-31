@@ -74,7 +74,7 @@ export default function LiquidBar({ value, colors, className = "h-3", sheen = tr
         </div>
       </div>
       {children != null && (
-        <div className="absolute inset-0 flex items-center justify-center text-[11px] font-black leading-none tabular-nums text-white" style={{ textShadow: "0 1px 2px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.8)" }}>
+        <div data-inked className="absolute inset-0 flex items-center justify-center text-[11px] font-black leading-none tabular-nums text-white" style={{ textShadow: "0 1px 2px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.8)" }}>
           {children}
         </div>
       )}

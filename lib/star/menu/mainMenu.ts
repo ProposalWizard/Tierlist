@@ -5,7 +5,7 @@
  * to make a new one that matches. I'd love a dynamic start screen that matches where your career is.
  * Based on club/achievements."
  *
- * Pure: components/star/menu/MainMenu.tsx draws what this returns; tests/star/mainMenu.mts checks it.
+ * Pure: components/star/menu/career/CareerMenu.tsx draws what this returns; tests/star/mainMenu.mts checks it.
  * Nothing here is hand-made per club: the tier comes from the division and what you have won, the
  * colours from your club's kit, the trophies from career.trophies and career.awards.
  *

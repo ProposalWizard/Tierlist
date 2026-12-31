@@ -4,6 +4,7 @@ all the way back. He is not beaten: he has lost a step. (Made going to his own l
 from engine import P, V, run, feet
 NAME, LABEL, ORDER = "bites", "Defender bites", 24
 GO, EXIT = 0.74, 0
+LOUD = True
 DUR = 1.24
 V_IN, V_OUT = (0.0, 0.5), (-0.3, 1.0)
 FACE = [(0.04, 0), (0.30, 16), (0.52, 14), (0.82, 0)]

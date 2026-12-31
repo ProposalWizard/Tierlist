@@ -84,6 +84,7 @@ export function backLabelFor(spot: NavSpot | null): string {
   if (spot.phase === "skills") return spot.trainingTab === "life" ? "Relations" : "Training";
   if (spot.phase === "dashboard") return spot.homePage === 0 ? "Stats" : spot.homePage === 2 ? "Shop" : "Home";
   if (spot.phase === "settings") return "Settings";
+  if (spot.phase === "garden") return "Garden";
   return "Back";
 }
 

@@ -1,0 +1,105 @@
+{
+ "relegated": {
+  "title": "RELEGATED FROM THE PREM",
+  "hub": "The Filter: Relegated from the Prem",
+  "badges": "",
+  "done": [
+   [
+    "Arsenal",
+    2107,
+    "359.png"
+   ],
+   [
+    "Liverpool",
+    2100,
+    "364.png",
+    "liverpool-down"
+   ],
+   [
+    "Man United",
+    2062,
+    "360.png",
+    "united-down"
+   ],
+   [
+    "Chelsea",
+    2104,
+    "363.png",
+    "chelsea-down"
+   ],
+   [
+    "Spurs",
+    2057,
+    "367.png",
+    "spurs-down"
+   ]
+  ]
+ },
+ "prem": {
+  "title": "WIN THE PREMIER LEAGUE",
+  "hub": "The Filter: Win the Prem",
+  "done": [
+   [
+    "Leeds",
+    2076,
+    "357.png",
+    "leeds-win"
+   ],
+   [
+    "Man United",
+    2109,
+    "360.png",
+    "united-win"
+   ],
+   [
+    "Arsenal",
+    2063,
+    "359.png",
+    "arsenal-win"
+   ],
+   [
+    "Everton",
+    2136,
+    "368.png",
+    "everton-win"
+   ],
+   [
+    "Coventry",
+    2137,
+    "388.png",
+    "coventry-win"
+   ],
+   [
+    "Aston Villa",
+    2066,
+    "362.png",
+    "villa-win"
+   ]
+  ]
+ },
+ "championship": {
+  "title": "CHAMPIONSHIP CLUBS WIN THE PREM",
+  "hub": "The Filter: Championship clubs win the Prem",
+  "done": []
+ },
+ "laliga": {
+  "title": "WIN LA LIGA",
+  "hub": "The Filter: Win La Liga",
+  "done": []
+ },
+ "bundesliga": {
+  "title": "WIN THE BUNDESLIGA",
+  "hub": "The Filter: Win the Bundesliga",
+  "done": []
+ },
+ "seriea": {
+  "title": "WIN SERIE A",
+  "hub": "The Filter: Win Serie A",
+  "done": []
+ },
+ "ucl": {
+  "title": "WIN THE CHAMPIONS LEAGUE",
+  "hub": "The Filter: Win the Champions League",
+  "done": []
+ }
+}

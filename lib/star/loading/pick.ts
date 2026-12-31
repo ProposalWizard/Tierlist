@@ -10,11 +10,13 @@
  *   match       the matchday programme (three covers), or the walk-out
  *               cut scene's look (no input)
  *   garden / house / shop / casino
- *               keepie-uppies over a real still of the place (several lights).
- *   street      keepie-uppies over a still of the shopping street (28 Nov 2026)
- *   gym         keepie-uppies over a still of the 3D gym (opened from the
+ *               a real still of the place and its name (several lights). It was
+ *               keepie-uppies until Harry, 30 Dec 2026: "this loading screen with
+ *               the kick ups has to go aswell"
+ *   street      a still of the shopping street (28 Nov 2026)
+ *   gym         a still of the 3D gym (opened from the
  *               Training page while it is tested, 28 Nov 2026)
- *   compound    keepie-uppies over a still of the training compound (the
+ *   compound    a still of the training compound (the
  *               car park, the gate, the crest board, the building; day,
  *               sunset, night): lib/star/world3d/compoundPlace.ts, 28 Nov
  *   training    the coach's drill board (three boards)
@@ -35,19 +37,19 @@ export type LoadSection =
   | "compound";
 
 /** What a variant is drawn as. */
-export type LoadKind = "keepie" | "programme" | "tunnel" | "board" | "gala" | "boot";
+export type LoadKind = "place" | "programme" | "tunnel" | "board" | "gala" | "boot";
 
 export interface LoadVariant {
   id: string;
   kind: LoadKind;
-  /** keepie: the backdrop still (public/star/loading/<still>.webp) and its weather. */
+  /** place: the backdrop still (public/star/loading/<still>.webp) and its weather. */
   still?: string;
   weather?: "clear" | "rain" | "night" | "lamp" | "neon";
   /** programme: the cover. board: the board. gala: the set. boot: the opening. */
   look?: string;
 }
 
-const K = (id: string, still: string, weather: LoadVariant["weather"] = "clear"): LoadVariant => ({ id, kind: "keepie", still, weather });
+const P = (id: string, still: string, weather: LoadVariant["weather"] = "clear"): LoadVariant => ({ id, kind: "place", still, weather });
 
 export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
   // the two you win (28 Dec 2026, card B2): painted like the icon's, each its own moment
@@ -65,37 +67,37 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
     { id: "tunnel", kind: "tunnel" },
   ],
   garden: [
-    K("keepie-garden-day", "garden-day"),
-    K("keepie-garden-sunset", "garden-sunset"),
-    K("keepie-garden-night", "garden-night", "night"),
-    K("keepie-garden-rain", "garden-day", "rain"),
+    P("place-garden-day", "garden-day"),
+    P("place-garden-sunset", "garden-sunset"),
+    P("place-garden-night", "garden-night", "night"),
+    P("place-garden-rain", "garden-day", "rain"),
   ],
   house: [
-    K("keepie-house", "house"),
-    K("keepie-house-lamp", "house", "lamp"),
+    P("place-house", "house"),
+    P("place-house-lamp", "house", "lamp"),
   ],
   shop: [
-    K("keepie-shop", "shop"),
-    K("keepie-shop-neon", "shop", "neon"),
+    P("place-shop", "shop"),
+    P("place-shop-neon", "shop", "neon"),
   ],
   casino: [
-    K("keepie-casino", "casino"),
-    K("keepie-casino-neon", "casino", "neon"),
+    P("place-casino", "casino"),
+    P("place-casino-neon", "casino", "neon"),
   ],
   gym: [
-    K("keepie-gym", "gym"),
-    K("keepie-gym-lamp", "gym", "lamp"),
+    P("place-gym", "gym"),
+    P("place-gym-lamp", "gym", "lamp"),
   ],
   // the shopping street (phase 1, 28 Nov 2026): a still of the high street at golden hour
   street: [
-    K("keepie-street", "street"),
-    K("keepie-street-lamp", "street", "lamp"),
+    P("place-street", "street"),
+    P("place-street-lamp", "street", "lamp"),
   ],
   compound: [
-    K("keepie-compound-day", "compound-day"),
-    K("keepie-compound-sunset", "compound-sunset"),
-    K("keepie-compound-night", "compound-night", "night"),
-    K("keepie-compound-rain", "compound-day", "rain"),
+    P("place-compound-day", "compound-day"),
+    P("place-compound-sunset", "compound-sunset"),
+    P("place-compound-night", "compound-night", "night"),
+    P("place-compound-rain", "compound-day", "rain"),
   ],
   training: [
     { id: "board-white", kind: "board", look: "white" },
@@ -108,8 +110,8 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
   ],
   // the drive starts at your garden gate: the garden's stills, until the drive has its own
   drive: [
-    K("keepie-drive-day", "garden-day"),
-    K("keepie-drive-sunset", "garden-sunset"),
+    P("place-drive-day", "garden-day"),
+    P("place-drive-sunset", "garden-sunset"),
   ],
   // the red carpet (Gala.tsx look "carpet") is out of the rotation: too flat next to the others (27 Nov stills)
   awards: [
@@ -125,7 +127,7 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
  * This is the one everyone starts with. The trophy lifts are rewards a player unlocks and picks in Settings (card
  * B2, 28 Dec 2026: ./openings.ts).
  * Both can be seen on /star-loading-dev → First load. Harry picked the icon (28 Nov 2026, 14:05: "Yes that
- * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/MainMenu.tsx).
+ * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/career/CareerMenu.tsx).
  */
 export const FIRST_LOAD_LOOK: "trophy" | "icon" = "icon";
 

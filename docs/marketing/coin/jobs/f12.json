@@ -1,0 +1,82 @@
+{
+ "no": 12,
+ "key": "spurs-down",
+ "out": "f12",
+ "club": "Spurs",
+ "badge": "367.png",
+ "col": [
+  19,
+  34,
+  87
+ ],
+ "head": [
+  "WHEN WILL SPURS",
+  "NEXT GET RELEGATED!?"
+ ],
+ "it": 0,
+ "line": "Spurs get relegated in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "relegated",
+ "seed": 2809,
+ "table": [
+  [
+   "Man United",
+   2102,
+   1
+  ],
+  [
+   "Arsenal",
+   2107,
+   2
+  ],
+  [
+   "Chelsea",
+   2127,
+   3
+  ],
+  [
+   "Liverpool",
+   2128,
+   4
+  ],
+  [
+   "Spurs",
+   2135,
+   5
+  ]
+ ],
+ "mid": [
+  "Arsenal fans are watching this on repeat.",
+  "You know they'd make this dramatic."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Spurs get relegated from the Premier League?",
+   "intro"
+  ],
+  [
+   6.11,
+   "NO! That was IN!",
+   "near"
+  ],
+  [
+   14.4,
+   "HOW has that not gone in?!",
+   "near"
+  ],
+  [
+   15.62,
+   "Twenty-one thirty-five! Spurs are relegated!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2135
+}

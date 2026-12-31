@@ -2,6 +2,7 @@
 import { useState } from "react";
 import TrophyImage from "./TrophyImage";
 import WorldPane from "./WorldPane";
+import SeasonChangesCard from "./SeasonChangesCard";
 import type { CareerState } from "@/lib/star/types";
 import { trophyWinners, type AwardWinner } from "@/lib/star/seasonAwards";
 import { kitsOf, labelInk } from "@/lib/star/kits";
@@ -9,6 +10,7 @@ import { shortClub } from "@/lib/star/media/grammar";
 import { formationOf } from "@/lib/star/formations";
 import { faceOrFake } from "@/lib/star/fakeFaces";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import NationFlag from "./NationFlag";
 import ImageWithFallback from "@/components/ImageWithFallback";
 import Headshot3D, { HeadshotCareer, useHeadshotId } from "./Headshot3D";
 import { Burst, PressButton, Shine, clubTheme } from "./ui";
@@ -88,8 +90,8 @@ const TROPHY_ICON: Record<string, string> = {
   "Community Shield": "🛡️", "Super Cup": "🛡️",
 };
 
-function TrophyCard({ competition, club, isYou, index }: {
-  competition: string; club: string | null; isYou: boolean; index: number;
+function TrophyCard({ competition, club, isYou, index, nation }: {
+  nation?: boolean; competition: string; club: string | null; isYou: boolean; index: number;
 }) {
   return (
     <div
@@ -102,9 +104,9 @@ function TrophyCard({ competition, club, isYou, index }: {
       </div>
       {club ? (
         <div className="mt-1.5 flex items-center gap-1.5">
-          <Crest club={club} size={20} />
+          {nation ? <NationFlag nation={club} width={22} rounded={2} /> : <Crest club={club} size={20} />}
           <span className="min-w-0 flex-1 truncate text-[12px] font-black text-white">
-            {shortClub(club)}{isYou ? " (You)" : ""}
+            {nation ? club : shortClub(club)}{isYou ? " (You)" : ""}
           </span>
         </div>
       ) : (
@@ -253,11 +255,13 @@ function SeasonAwardsInner({ career, onContinue }: Props) {
           </h1>
         </div>
 
+        <SeasonChangesCard career={career} />
+
         <div className="mt-4">
           <SectionLabel className="mb-1.5 text-amber-300/90">Trophies</SectionLabel>
           <div className="grid grid-cols-2 gap-2">
             {trophies.map((t, i) => (
-              <TrophyCard key={t.competition} competition={t.competition} club={t.club} isYou={t.isYou} index={i} />
+              <TrophyCard key={t.competition} competition={t.competition} club={t.club} isYou={t.isYou} nation={t.nation} index={i} />
             ))}
           </div>
         </div>

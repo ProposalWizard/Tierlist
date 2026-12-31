@@ -292,7 +292,7 @@ export function slotOverwriteRefusal(prev: unknown, next: unknown, check: SlotCh
     error: "slot-taken",
     message: samePlayer(prev, next)
       ? `Not saved online: a further-on copy of this career (Season ${season}) was saved from another device. Reopen the game to choose which to keep.`
-      : `Not saved online: this slot holds a different career (${playerName}, Season ${season}) from another device. Open Settings → Saves.`,
+      : `Not saved online: this slot holds a different career (${playerName}, Season ${season}) from another device. Open Settings → Account and saves.`,
     online: { playerName, season },
   };
 }

@@ -1,4 +1,5 @@
 "use client";
+import { AIR_CONTROL_INFO } from "@/lib/star/airControl";
 import { markDrillFreeKick } from "@/lib/star/kindRules";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState, Skills } from "@/lib/star/types";
@@ -98,6 +99,8 @@ interface Props {
   /** The career's stars on this skill's levels: the end screen then shows what
    *  the level paid (the bar to your next point). Absent on test pages. */
   levelStars?: number[];
+  /** The points an older save keeps on top of its stars (trainingLevels.ts), so the end card adds up as the career does. */
+  skillKeep?: CareerState["skillKeep"];
   /**
    * The player's CURRENT value in the stat being trained, 0-100.
    *
@@ -619,7 +622,7 @@ function StrikeDrill({
   // Your Aerial rides on the kick skills, so the strike screen can show your jump.
   const kickSkills = useMemo(() => ({ power: skills.power, technique: skills.technique, aerial: skills.aerial }), [skills.power, skills.technique, skills.aerial]);
   const instruction = kind === "aerial"
-    ? "Header: hold to jump, slide to aim, let go on the green. Volley: drag back to aim, let go as the ring closes."
+    ? AIR_CONTROL_INFO.eyes.how + ". Its left side sends it right."
     : kind === "technique"
     ? "Drag back to aim and set power. Pick a spot on the ball to bend it through the cones."
     : kind === "freeKick"
@@ -1035,11 +1038,11 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
  * (trainingLevels.ts), so the end of a drill shows where it went: the bar to
  * your next point fills, and each time it is full the skill goes up one.
  */
-function PointBar({ levelStars, trainingLevel, stars, skills }: { levelStars: number[]; trainingLevel: number; stars: number; skills: Skills }) {
+function PointBar({ levelStars, trainingLevel, stars, skills, skillKeep }: { skillKeep?: CareerState["skillKeep"]; levelStars: number[]; trainingLevel: number; stars: number; skills: Skills }) {
   const { skill } = useContext(DrillLook);
   const look = SKILL_LOOK[skill];
   const frames = useMemo(() => {
-    const before = { skills, trainingStars: { [skill]: levelStars } } as unknown as CareerState;
+    const before = { skills, trainingStars: { [skill]: levelStars }, skillKeep } as unknown as CareerState;
     const after = applyLevelResult(before, skill, trainingLevel, stars).career;
     // The number Training and Skills show you (shownSkill), not the raw one behind it.
     const from = Math.round(shownSkill(skills[skill])), gained = Math.round(shownSkill(after.skills[skill])) - from;
@@ -1072,7 +1075,7 @@ function PointBar({ levelStars, trainingLevel, stars, skills }: { levelStars: nu
   );
 }
 
-function CompleteScreen({ title, trainingLevel, stars, levelStars, skills }: { title: string; trainingLevel: number; stars: number; levelStars?: number[]; skills: Skills }) {
+function CompleteScreen({ title, trainingLevel, stars, levelStars, skills, skillKeep }: { skillKeep?: CareerState["skillKeep"]; title: string; trainingLevel: number; stars: number; levelStars?: number[]; skills: Skills }) {
   const { skill, glow } = useContext(DrillLook);
   const look = SKILL_LOOK[skill];
   const verdict = stars === 3 ? "First time!" : stars === 2 ? "Second try" : stars === 1 ? "Just made it" : "Not this time";
@@ -1107,7 +1110,7 @@ function CompleteScreen({ title, trainingLevel, stars, levelStars, skills }: { t
             : trainingLevel % TRAINING_LEVELS === 0 ? `LEVELS ${trainingLevel + 1} TO ${trainingLevel + TRAINING_LEVELS} OPEN`
             : `LEVEL ${trainingLevel + 1} UNLOCKED`}
         </div>
-        {stars > 0 && levelStars && <PointBar levelStars={levelStars} trainingLevel={trainingLevel} stars={stars} skills={skills} />}
+        {stars > 0 && levelStars && <PointBar levelStars={levelStars} trainingLevel={trainingLevel} stars={stars} skills={skills} skillKeep={skillKeep} />}
       </div>
     </div>
   );
@@ -1126,7 +1129,7 @@ export default function TrainingMinigame(props: Props) {
   );
 }
 
-function TrainingMinigameInner({ skill, trainingLevel, levelStars, skills, onComplete, onExit, levelOverride, asDrawn }: Props) {
+function TrainingMinigameInner({ skill, trainingLevel, levelStars, skillKeep, skills, onComplete, onExit, levelOverride, asDrawn }: Props) {
   const [result, setResult] = useState<number | null>(null);
   // Level 1 of every game opens on a short how-it-works card.
   const [introDone, setIntroDone] = useState(trainingLevel !== 1);
@@ -1141,7 +1144,7 @@ function TrainingMinigameInner({ skill, trainingLevel, levelStars, skills, onCom
     }
   }, [result, onComplete]);
 
-  if (result !== null) return <CompleteScreen title={SKILL_TITLES[skill]} trainingLevel={trainingLevel} stars={result} levelStars={levelStars} skills={skills} />;
+  if (result !== null) return <CompleteScreen title={SKILL_TITLES[skill]} trainingLevel={trainingLevel} stars={result} levelStars={levelStars} skills={skills} skillKeep={skillKeep} />;
   if (!introDone) return <TrainingIntro skill={skill} onStart={() => setIntroDone(true)} />;
 
   switch (skill) {

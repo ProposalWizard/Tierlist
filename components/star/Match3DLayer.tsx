@@ -47,21 +47,16 @@ import { resolveStyle } from "@/lib/star/style3d/styles";
 import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
 import { PcMatchTap } from "@/lib/star/pcMatch";
 import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/matchView3d";
-import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
-import { settingsLook } from "@/lib/star/settings/look";
+import { kick2dAllowed, thisLine } from "@/lib/star/kick2d";
 import { lazyScreen } from "@/lib/star/lazyScreen";
-import { SettingsGroups } from "./DeviceSettings";
-import Quality3dRow from "./Quality3dRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
-import { mssFlags, mssTestPage } from "@/lib/star/style3d/mss/flags";
+import { kick2d, mssFlags, mssKickBall, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
-import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
-import { SetCard, SetToggle } from "./settingsKit";
+import { afterLoss, healReset, healSoon, newHealState } from "@/lib/star/three3d/autoHeal";
 import LoadingCurtain from "./loading/LoadingCurtain";
 
 /** The TV camera's angle, degrees from straight down (the Style Testing page's default). */
 const CAREER_3D_TILT = 45;
-const GLOW = "#10b981";
 /** The 3D picture failing this many frames in a row hands the match back to 2D. */
 export const MAX_FRAME_ERRORS = 3;
 /** A shot's flight plays at this share of real speed, so its bend and the keeper's dive can be read. */
@@ -118,8 +113,8 @@ function useWideWindow(want: boolean): boolean {
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false, ground, place, people, wide = false }: { children: ReactNode; /** Squad ids of who is likely to be seen, your team first (createEngineView `people`). */ people?: readonly string[]; /** How big the ground is, how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
-  const on = useMatchView3d() === "on";
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground, place, people, rivals, wide = false, always = false }: { children: ReactNode; /** 3D whatever this phone's setting says, and the setting is left alone (the One kick page, card A1). 2D still shows if the phone cannot draw 3D. */ always?: boolean; /** Squad ids of who is likely to be seen, your team first (createEngineView `people`). */ people?: readonly string[]; /** The other team's eleven, asked when the 3D is built: only the heads these men wear are fetched. */ rivals?: () => readonly string[]; /** How big the ground is, how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
+  const on = useMatchView3d() === "on" || always;
   const wideWindow = useWideWindow(wide);
   const ev = useRef<EngineView | null>(null);
   // the fixture's light (lib/star/style3d/matchTod.ts), read when the 3D is built
@@ -131,6 +126,8 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   placeRef.current = place;
   const whoRef = useRef(people);
   whoRef.current = people;
+  const rivalsRef = useRef(rivals);
+  rivalsRef.current = rivals;
   const box = useRef<{ wrap: HTMLDivElement; canvas: HTMLCanvasElement } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "off" | "lost">("idle");
   const statusRef = useRef(status);
@@ -163,17 +160,18 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     const onContextLost = () => {
       if (dead) return;
       lost = true;
+      if (!onRef.current) k2.current.over = true;
       console.warn("Career match 3D: the phone took the 3D away (context lost) — showing 2D");
       ev.current?.setVisible(false);
       setStatus("lost");
     };
     const onContextRestored = () => {
-      if (dead || autoLeft.current <= 0) return;
+      if (dead || !onRef.current || autoLeft.current <= 0) return; // (in the 2D match it stays with the painted kick screen)
       autoLeft.current--;
       rebuildRef.current?.();
     };
     void Promise.all([import("@/lib/star/style3d/engineView"), realLooksReady()]).then(([{ createEngineView }]) =>
-      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, people: whoRef.current, onContextLost, onContextRestored }))
+      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, people: whoRef.current && [...whoRef.current, ...(rivalsRef.current?.() ?? [])], onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }
         ev.current = v;
@@ -203,9 +201,95 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   useEffect(() => {
     if (on && killRef.current && ev.current && statusRef.current === "ready" && !ev.current.holdsRenderer()) { rebuild(); return; }
     if (on && !killRef.current) build();
+    mssKickBall.cut = !on;
     ev.current?.setVisible(on && status !== "lost");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, status, build, boxN]);
+  // ── THE 2D MATCH'S KICK SCREEN (lib/star/kick2d.ts): the 3D shows only while you pick the spot on the ball ──
+  const [kick2dReady, setKick2dReady] = useState(false);
+  const onRef = useRef(on);
+  onRef.current = on;
+  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; /** The step whose men and shaders are made. */ built: number; next: number; /** When the match last said it is quiet (the commentary). */ quiet: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, built: -1, next: 0, quiet: 0, asked: -1e9, over: false });
+  /** It failed: the painted kick screen for the rest of this match. */
+  const kick2dFailed = useCallback((why: string, e?: unknown) => {
+    console.warn("Kick screen in the 2D match: the painted one from here,", why, e ?? "");
+    k2.current.over = true; k2.current.up = false;
+    try { ev.current?.setVisible(false); } catch { /* it is gone */ }
+    setKick2dReady(false);
+  }, []);
+  /** Put away: 3D quality went to Low, or the match is over. Its memory goes back; the painted kick screen takes over at once. */
+  const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.preparing = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
+  /**
+   * Drawn unseen while the commentary is up, a small piece at a time with a rest after each, so the page never waits long:
+   * the kick screen turned each way, then to the goal with the keeper in it, then the match's own men, one a time (a man is made once, for
+   * the whole match). So everything has gone to the phone's graphics by then and nothing is left for when it opens. Good to
+   * use after the first men; the rest follow in this commentary or the next.
+   */
+  const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"], them: readonly string[] = []) => {
+    const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
+    if (!holder) return;
+    k.quiet = performance.now();
+    if (k.preparing !== v) { const W = (globalThis as unknown as { WeakRef?: new (o: object) => { deref(): object | undefined } }).WeakRef; if (W) kick2d.views.push(new W(v)); k.preparing = v; k.step = 0; k.built = -1; k.next = 0; }
+    if (performance.now() < k.next) return;
+    const us = whoRef.current ?? [], n = k.step, i = n - 3, who = i < 0 ? null : i % 2 ? them[i >> 1] : us[i >> 1], last = 3 + 2 * Math.max(us.length, them.length), good = Math.min(last, 11);
+    if (i >= 0 && !who && n < last) { k.step++; if (k.step === good) { k.drawn = v; setKick2dReady(true); } return; }
+    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [-1.1, 1.1, 0][n] ?? 0 /* (straight on last: the men come into that view) */, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
+    const man = (sid: string, x: number, y: number, ours: boolean, who?: string): EngineFrame["figures"][number] => { const c = ours ? clubs?.home : clubs?.away; return { sid, ...(who ? { who } : {}), x, y, shirt: c?.shirt ?? "#cc2222", shorts: c?.trim ?? "#ffffff", team: ours ? "us" : "them", kick: false, kickFoot: 1, drawn: true }; };
+    const f: EngineFrame = {
+      t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height },
+      ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, ring: null, goalSide: null, goalInView: true, clubs, aim: { from: p, to, power: 0.6 },
+      keeper: { x: 34, y: 1, dive: 0, saveLunge: 0, saveDir: 0, saveKind: null, idleT: 0, shirt: "#facc15", shorts: "#facc15", drawn: n > 0 },
+      figures: who ? [man(`${i % 2 ? "def" : "mate"}${(i >> 1) % 10}`, p.x, p.y - 9, i % 2 === 0, who)] : n > 1 ? [man("you", p.x - 0.5, p.y + 0.6, true)] : [],
+    };
+    // two turns for each: the men and the shaders are made with nothing drawn, then, once those are built, it is drawn
+    const unseen = <R,>(what: string, f: () => R): R => {
+      const was = mssKickBall.ball3d, t1 = performance.now();
+      holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
+      try { return f(); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; const ms = performance.now() - t1; kick2d.log.push({ what: `${what} ${n + 1}`, at: "commentary", ms }); k.next = performance.now() + Math.max(16, Math.min(60, ms)); }
+    };
+    const at = { ...f, phase: "contact" as const, t: f.t + 1 };
+    if (k.built !== n) {
+      k.built = n; k.next = Infinity;
+      void v.prepare(() => performance.now() - k.quiet < 400, ...(n < 3 ? [f, at] : [at])).catch(() => 0).then((ms) => {
+        if (k.preparing !== v) return;
+        if (ms < 0) k.built = -1; // (a chance began: again in the next commentary)
+        else kick2d.log.push({ what: `make ${n + 1}`, at: "commentary", ms });
+        k.next = 0;
+      });
+      return;
+    }
+    unseen("draw", () => v.frame(at));
+    k.step = n + 1;
+    if (k.step === good || k.step === last) { k.drawn = v; setKick2dReady(true); }
+    if (k.step >= last) k.next = Infinity;
+  };
+  const quiet = (clubs: EngineFrame["clubs"], them?: readonly string[]) => {
+    const k = k2.current, v = ev.current;
+    if (onRef.current || k.over) return;
+    if (!killRef.current) {
+      const now = performance.now();
+      if (now - k.asked < 1000) return;
+      k.asked = now;
+      if (kick2dAllowed(quality3dTier(), thisLine())) build();
+      return;
+    }
+    if (v && statusRef.current === "ready" && v.holdsRenderer() && v.settled()) { try { kick2dPrep(v, clubs, them); } catch (e) { kick2dFailed("its first picture failed", e); } }
+  };
+  const quietRef = useRef(quiet);
+  quietRef.current = quiet;
+  const kickOnly = (v: EngineView, f: EngineFrame) => {
+    const k = k2.current;
+    if (f.phase === "postmatch") { kick2dAway(); k.over = true; return; } // the match is over
+    if (k.over || (k.drawn !== v && !kick2d.on)) return;
+    if (!v.holdsRenderer()) { kick2dFailed("another 3D place took the renderer"); return; }
+    if (k.drawn !== v) { if (f.phase !== "contact" && v.settled()) kick2dPrep(v, f.clubs); return; } // (the test page has no commentary)
+    const show = f.phase === "contact" && mssKickBall.ball3d, t0 = performance.now(), first = show && !k.up;
+    if (show !== k.up) { k.up = show; v.setVisible(show); }
+    if (show || f.phase === "aim") v.frame(f); // (hidden, an aim is only noted: nothing is drawn)
+    if (show) kick2d.log.push({ what: first ? "first" : "kick", at: f.phase, ms: performance.now() - t0 });
+  };
+  const kickOnlyRef = useRef(kickOnly);
+  kickOnlyRef.current = kickOnly;
   const checkAt = useRef(0);
   /** A shot is in the air (SHOT_RATE). */
   const shotNow = useRef(false);
@@ -217,10 +301,9 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     if (!on || (status !== "lost" && status !== "off")) { setHealing(false); return; }
     if (afterLoss(heal.current, Date.now()) !== "rebuild") { setHealing(false); return; }
     setHealing(true);
-    const t = window.setTimeout(() => {
+    return healSoon(() => {
       void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); autoLeft.current = AUTO_RETRIES; rebuildRef.current?.(); });
-    }, HEAL_DELAY_MS);
-    return () => clearTimeout(t);
+    });
   }, [on, status]);
 
   // M3: the whole-pitch map beside the match on a computer reads the same frames.
@@ -233,7 +316,12 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     // a shot in the air (quick, and going at the goal): only that plays at SHOT_RATE, never a pass
     const b = f.ball;
     shotNow.current = f.phase === "flight" && !!b && (shotNow.current || (b.live && Math.hypot(b.vx, b.vy) > 14 && Math.min(b.y, 105 - b.y) < 38 && Math.abs(b.vy) > Math.abs(b.vx)));
+    if (!onRef.current && kick2d.on && !killRef.current && !k2.current.over) build(); // (test page)
     if (!v || statusRef.current === "lost") return;
+    if (!onRef.current) {
+      if (statusRef.current === "ready") { try { kickOnlyRef.current(v, f); } catch (e) { kick2dFailed("a frame failed", e); } }
+      return;
+    }
     // once a second: still holding the renderer? (a 3D place left loading behind can take it) — build again, never a blank pitch
     const now = performance.now();
     if (now - checkAt.current > 1000) {
@@ -321,13 +409,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   // Looks only: the match steps the same ball through the same steps, on a slower clock. Whether you celebrate a goal
   // is the match's own choice (Settings); only the test page asks for it in a single chance.
   const mf = mssFlags();
-  const strike3d = on && status === "ready" && mf.kickScreen;
+  const strike3d = !on ? kick2dReady && status === "ready" && mf.kickScreen : status === "ready" && mf.kickScreen;
   const flightSlow = on && status === "ready" && mf.flightSlow;
   const celebrate = on && status === "ready" && mssTestPage() && mf.celebCam;
   const hitStop = on && status === "ready" && mf.thump;
   const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
-    hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
+    hide2D: on && status === "ready", attach, onFrame, onQuiet: (c, them) => quietRef.current(c, them), hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
     strike3d, celebrate, pressSlow, hitStop,
     project: (x, y, z) => ev.current?.project(x, y, z) ?? null,
@@ -359,37 +447,12 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
         setSettingsOpen(false);
         // 3D quality changed while the match was held: build the 3D again at the new quality now
         // (the same as the "3D ↻" tap; the 2D match underneath never stops, so nothing is lost)
-        if (killRef.current && builtTier.current && builtTier.current !== quality3dTier()) rebuild();
+        if (killRef.current && builtTier.current && builtTier.current !== quality3dTier()) { if (on) rebuild(); else kick2dAway(); } // (the 2D match: built again in the next commentary, or the painted kick screen on Low)
       }} />}
     </div>
   );
 }
 
 const SettingsHome = lazyScreen(() => import("./settings/SettingsHome"));
-/** This phone's Settings over the held match: sound, then the Look groups. */
-function MatchSettings({ onClose }: { onClose: () => void }) {
-  const sfxNow = useSfxOn();
-  // the new Settings, once a look is picked (card C4, lib/star/settings/look.ts)
-  const [look] = useState(settingsLook);
-  if (look) return <SettingsHome look={look} place="match" career={null} account={{ kind: "asking" }} onBack={onClose} />;
-  return (
-    <div data-match-settings-sheet className="fixed inset-0 z-[80] flex flex-col bg-gray-950/95 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <div className="text-[17px] font-black text-white">Settings</div>
-        <button onClick={onClose} className="kib-press rounded-lg bg-emerald-500 px-3.5 py-1.5 text-[14px] font-black text-gray-950">
-          Back to the match
-        </button>
-      </div>
-      <div className="flex-1 overflow-y-auto px-3 pb-10 pt-3">
-        <div className="mx-auto max-w-md space-y-2">
-          <div className="text-[12px] font-bold text-white/85">The match is paused.</div>
-          <SetCard tone={GLOW} className="px-3 py-1">
-            <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const v = !sfxNow; setSfxOn(v); if (v) sfx("ui-confirm"); }} />
-            <div className="py-2.5"><Quality3dRow when="Changes when you go back to the match." /></div>
-          </SetCard>
-          <SettingsGroups glow={GLOW} inMatch />
-        </div>
-      </div>
-    </div>
-  );
-}
+/** Settings over the held match: only what matters mid-game (lib/star/settings/pages.ts IN_MATCH). */
+const MatchSettings = ({ onClose }: { onClose: () => void }) => <SettingsHome place="match" career={null} account={{ kind: "asking" }} onBack={onClose} />;

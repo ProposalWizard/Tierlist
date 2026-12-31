@@ -167,7 +167,7 @@ function GymCard({ onOpen }: { onOpen: () => void }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-black leading-tight text-white">Gym</div>
-          <div className="mt-0.5 text-[11px] font-bold text-white/60">3D · 13 exercises · test</div>
+          <div className="mt-0.5 text-[11px] font-bold text-white/60">Small, slow gains you keep</div>
         </div>
         <span className="shrink-0 rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-3 py-1.5 text-[12px] font-black uppercase tracking-wide text-white">Go in ›</span>
       </div>

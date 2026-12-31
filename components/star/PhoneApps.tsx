@@ -30,6 +30,7 @@
  * Text is bigger than the full screens' (the glass is drawn at about 0.6 of
  * its size on the hand picture): body 14 px, numbers 20+ px, buttons 44 px tall.
  */
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import {
@@ -41,6 +42,7 @@ import { formatMoneyPrecise as formatMoney, formatWallet, MONEY_SIGN } from "@/l
 import { fameOf, fameLevel } from "@/lib/star/fame";
 import { reputationLabel } from "@/lib/star/reputation";
 import { MAJORITY_THRESHOLD, clubValuation } from "@/lib/star/investments";
+import { casinoHere } from "@/lib/star/casinoDevice";
 import { casinoBanned, casinoBanWeeksLeft } from "@/lib/star/casinoScandal";
 import { dailySpecials, dateKeyFor, msUntilReset, formatCountdown } from "@/lib/star/store/daily";
 import { findItem } from "@/lib/star/store/catalogue";
@@ -345,6 +347,7 @@ function StoreApp({ career, onCareer, onFull }: { career: CareerState; onCareer:
 /** CASINO: a summary; the games are their own screens. */
 function CasinoApp({ career, onFull }: { career: CareerState; onFull: () => void }) {
   const banned = casinoBanned(career);
+  const here = casinoHere();
   const h = career.horse;
   return (
     <Scroll data-phone-app="casino">
@@ -352,7 +355,9 @@ function CasinoApp({ career, onFull }: { career: CareerState; onFull: () => void
         <Kicker tone="text-yellow-200">Your bank</Kicker>
         <Big>{MONEY_SIGN}{formatWallet(career.money)}</Big>
       </Card>
-      {banned
+      {!here
+        ? <Empty icon="💻" title="On a computer only" text="The casino does not open on a phone. Play it on a computer. Your bank and your horse are the same there." />
+        : banned
         ? <Empty icon="🚫" title="You are banned" text={`After the stories in the papers, the doors are locked for ${casinoBanWeeksLeft(career)} more weeks.`} />
         : <Card><div className="text-[14px] font-bold leading-snug text-white">Blackjack, roulette, slots and the horses. Every game is played full screen.</div></Card>}
       <Card>
@@ -364,7 +369,7 @@ function CasinoApp({ career, onFull }: { career: CareerState; onFull: () => void
           <Line label="Energy" value={`${Math.round(h.energy)}`} />
         </>) : <div className="mt-1 text-[13px] font-bold text-white/80">No horse yet. Buy one at the races.</div>}
       </Card>
-      {!banned && <OpenFull label="Open the casino" onClick={onFull} />}
+      {here && !banned && <OpenFull label="Open the casino" onClick={onFull} />}
     </Scroll>
   );
 }
@@ -411,7 +416,7 @@ function GardenApp({ career, onFull }: { career: CareerState; onFull: () => void
       <Card tone="rgba(34,197,94,.18)">
         <div className="text-[30px]">🌳</div>
         <div className="mt-1 text-[17px] font-black text-white">Your garden</div>
-        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">Walk round in 3D. The doors lead to:</div>
+        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">{lightMode() ? "" : "Walk round in 3D. "}The doors lead to:</div>
       </Card>
       <Card>
         <Line label="🛍️ The shop" value="Look round" />
@@ -432,7 +437,7 @@ function HouseApp({ career, onPutDown, onFull }: { career: CareerState; onPutDow
       <Card tone="rgba(245,158,11,.18)">
         <div className="text-[30px]">🏠</div>
         <div className="mt-1 text-[17px] font-black text-white">{homeNameOf(career.ownedItems)}</div>
-        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">{onPutDown ? "You are at home. Put the phone down to walk round." : "Walk round your home in 3D."}</div>
+        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">{onPutDown ? "You are at home. Put the phone down to walk round." : lightMode() ? "Your clothes, your trophies and your bed." : "Walk round your home in 3D."}</div>
       </Card>
       <Card>
         <Line label="Trophies in the cabinet" value={`${career.trophies.length}`} />

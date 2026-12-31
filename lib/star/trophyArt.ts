@@ -1,38 +1,14 @@
 /**
- * THE TROPHY PICTURES — one real image per trophy, keyed by the exact name the
- * game already gives it (a `Trophy.competition`, an award's `kind`).
+ * THE TROPHY PICTURES, as an address: for a canvas or an <img>. Every one is Knowitball's own design (Harry, 28 Nov
+ * 2026: "Remember to use our trophies and not real life ones"; all screens moved over on 30 Dec 2026, O49), drawn in
+ * lib/star/ourTrophy.ts. Every trophy and award has one, so no screen falls back to an emoji.
  *
- * Supplied by Mikey (24 Sep 2026) as 14 images in `public/trophies/`; cut out
- * of their backgrounds and shrunk to `public/star/trophies/*.webp` (27-81 KB
- * each, from ~2 MB). A trophy with no picture yet — Community Shield, Super
- * Cup, Conference League, European Championship, Play-Offs — returns null and
- * its screen keeps the emoji it always had, so nothing ever shows a gap.
+ * The photo set this used to point at (public/star/trophies/*.webp, real-world trophies) is used by nothing now; it
+ * stays in the files until Harry says delete.
  */
+import { ourTrophyUrl } from "./ourTrophy";
 
-const ART: Record<string, string> = {
-  "Premier League": "premier-league",
-  "Championship": "championship",
-  "League One": "league-one",
-  "League Two": "league-two",
-  "National League": "national-league",
-  "FA Cup": "fa-cup",
-  "League Cup": "league-cup",
-  "Champions League": "champions-league",
-  "Europa League": "europa-league",
-  "World Cup": "world-cup",
-  "Golden Ball": "ballon-dor",
-  // The award's old name (the frozen Old UI, components/star/legacy, still asks for it).
-  "Ballon d'Or": "ballon-dor",
-  "Golden Boot": "golden-boot",
-  "Player of the Month": "player-of-the-month",
-  "Player of the Season": "player-of-the-season",
-};
-
-/** The picture for a trophy or award, or null when there isn't one yet. */
-export function trophyArt(name: string): string | null {
-  const slug = ART[name];
-  return slug ? `/star/trophies/${slug}.webp` : null;
+/** The picture for a trophy or award, by the exact name the game gives it. */
+export function trophyArt(name: string): string {
+  return ourTrophyUrl(name === "Ballon d'Or" ? "Golden Ball" : name); // the award's old name (the frozen Old UI)
 }
-
-/** Every name that has a picture — for tests and the dev preview. */
-export const TROPHY_ART_NAMES = Object.keys(ART);

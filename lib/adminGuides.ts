@@ -314,7 +314,7 @@ export const ADMIN_GUIDES = {
       { group: "Ready to switch on?", items: [
         ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
         ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
-        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Play now screen", "The game's signed-out screen. Play now makes a real guest account only while Guest accounts is ON."],
         ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
@@ -334,11 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Account and saves has a Sign in with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
       "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
-      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and can bring it back for 30 days.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [
@@ -1201,7 +1201,7 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
-    inGame: ["The game uses 4 (tap, hold, release) for a header and 1 (the landing ring) for a volley: career, highlights and the Aerial drill. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    inGame: ["The game uses none of these four now: you just tap the ball, no ring (career, highlights and the Aerial drill). The moves are the game's own (career, highlights, the Head & Volley drill)."],
     dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike) · lib/star/airLive.ts (the cross's clock and the camera) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {
@@ -1708,7 +1708,7 @@ export const ADMIN_GUIDES = {
         ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
       { group: "The page people land on", items: [
-        ["Coming soon row / Closed beta row", "Which page the home shows in that position: today's page, The tunnel, The trial letter, The trailer or One kick. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
+        ["Coming soon row / Closed beta row", "Which page the home shows in that position: The trailer or One kick at random (a new roll about once a minute), The tunnel, The trailer, One kick, or today's page. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
         ["Look at one", "Opens a page in a new tab at any time, whatever the switch says. At the bottom of it you can change to another page or to the Coming soon words."],
       ] },
       { group: "App links", items: [
@@ -1745,7 +1745,7 @@ export const ADMIN_GUIDES = {
     ],
     inGame: [
       "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
-      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
+      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
       "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
@@ -2921,7 +2921,7 @@ export const ADMIN_GUIDES = {
   },
 
   "/star-careers-dev": {
-    title: "Your careers",
+    title: "Load career",
     what: "The page that holds your careers: each card is your own 3D player as he is in that career, his face, hair, age, kit and number, in front of the ground he has reached. Made-up careers here.",
     buttons: [
       {
@@ -2929,54 +2929,84 @@ export const ADMIN_GUIDES = {
           ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. These are made-up players at real clubs."],
           ["New career, all taken", "Shows the page as New career opens it when every place is taken: each card says Replace."],
           ["Full screen", "Opens the page full screen on this device. Playing a career only says its name. Tap to come back."],
-          ["The three dots on a card", "Go back to an earlier save, Send us a problem, Delete career. They work on the made-up careers only."],
+          ["The three dots on a card", "Go back to an earlier save, Report a problem, Delete career. They work on the made-up careers only."],
           ["See every message", "Every rare message about a save, side by side, in the one design."],
         ],
       },
     ],
     saving: ["No save is read, changed or sent. The players' pictures are kept on this device, so the page opens at once next time."],
-    inGame: ["Load on the main menu, New career when every place is taken, and Your careers in Settings open this page with your own careers. The messages show by themselves when they are true, never during a match."],
+    inGame: ["Load on the main menu, New career when every place is taken, and Settings, Account and saves open this page with your own careers. The messages show by themselves when they are true, never during a match."],
     dev: "components/star/careers/ · lib/star/myCareers/ (the title: cards.ts CAREERS_TITLE) · the picture of your player: components/star/YouPicture.tsx + lib/star/youPicture/ (look.ts who he is, make.ts the one 3D drawing, store.ts where it is kept) · grounds public/star/grounds/ (tools/grounds/clean.py) · ?bare=1&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
   },
 
   "/star-settings-dev": {
-    title: "Settings choices",
-    what: "One new Settings page in three looks, to pick one from: Your ground (your own 3D player at his ground, filling the screen), Picture tiles (a photograph for every group) and Club colours (your player on your club's colours). Same groups, buttons and words in all three.",
+    title: "Settings",
+    what: "The game's own Settings, with a made-up career and account: picture tiles everywhere, and your own 3D player at his ground behind Account and saves. The two phones show the first page and the Account and saves page.",
     buttons: [
       {
         items: [
-          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. All three looks change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
-          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The pictures and colours change with the club."],
+          ["Signed in / Not signed in / In the phone app / No career yet / In a match", "Who is looking. Both phones change with it. In a match shows the page you get from a paused match. The player and the account are made up."],
+          ["Arsenal / Newcastle / Sheffield United / Chester", "Whose career it is. The player, his ground and his shirt change with the club."],
           ["As the team", "Adds Team tools at the bottom, as testers and admins get it. A player never has it."],
-          ["Full screen", "Opens that one look full screen on this device. Back brings you here."],
-          ["In my game", "Shows that look in the real game, with your own career and account, on this device only. Tap it again to go back to the Settings the game has now."],
-          ["Sound, Music, Vibration and every other switch", "These are real: they change this device, as in the game."],
+          ["Full screen", "Opens that page full screen on this device. Back brings you here."],
+          ["Sound, Vibration and every other switch", "These are real: they change this device, as in the game."],
           ["Sign in, Sign out, Delete my account", "They only show what would happen. No account is touched. Delete my account is drawn, not built, and is hidden in the game."],
         ],
       },
     ],
-    saving: ["The switches and In my game are remembered on this device. Nothing is sent, and no career is changed."],
-    inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps today's Settings until one of these is picked."],
-    dev: "components/star/settings/ · lib/star/settings/ (look.ts holds the one switch, SETTINGS_LOOK; pages.ts says what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&look=ground|pictures|colours&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
+    saving: ["The switches are remembered on this device. Nothing is sent, and no career is changed."],
+    inGame: ["Settings on the main menu, Settings in a career, and the gear over a paused match."],
+    dev: "components/star/settings/ · lib/star/settings/ (look.ts: which pages are Your ground; pages.ts: what is on which page) · public/star/settings/ (made with Higgsfield, 29 Dec 2026) · ?bare=1&as=in|out|app|new|match&who=legend|premier|championship|nonleague[&team=1][&page=account|…|delete] for stills.",
   },
 
-  "/star-menu-dev": {
-    title: "Main menu choices",
-    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+  "/star-hall-dev": {
+    title: "Hall of Fame choices",
+    what: "Three looks for the Hall of Fame, where finished careers are kept, to pick one from: The museum (you walk a 3D hall and each legend stands on his plinth), The shirt wall (giant framed shirts under their own lamps) and The gold cards (thick cards you can turn over). Today's Hall is beside them.",
     buttons: [
       {
         items: [
-          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
-          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
-          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
-          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
-          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+          ["Empty, playing now / Empty, no career / One legend / Six legends", "Who is in the Hall. All made-up players at real clubs. Playing now shows the career you are still in as the next place."],
+          ["My Hall here", "Shows the finished careers on this device, and the career you last played as the next place."],
+          ["Phone / Computer", "The size of the screens on this page."],
+          ["Full screen", "Opens that one Hall full screen on this device. Use the browser's back to return."],
+        ],
+      },
+      {
+        group: "Inside a Hall",
+        items: [
+          ["Swipe, or ‹ ›", "The museum and the cards: on to the next legend. The wall scrolls."],
+          ["Tap him", "The museum: he turns all the way round (when the 3D is on). The cards: the card turns over."],
+          ["See his career, or a frame", "His own page: goals, trophies, clubs, best moments."],
+          ["Share / Compare / Whole career", "On his page: the share picture, the compare screen and today's full career pages, all real."],
+          ["Take him out of the Hall", "On this page it only says what it would do. In the game it asks first."],
+          ["Leaderboard / Back", "On this page they only say what they would do."],
         ],
       },
     ],
-    saving: ["Nothing is saved. My save here only reads your career."],
-    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
-    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
+    saving: ["Nothing is saved. My Hall here only reads what is on this device."],
+    inGame: ["Nowhere yet. The game keeps the Hall it has, with the new 3D Golden Ball in it, until one of these is picked."],
+    dev: "components/star/hall/{NewHall,Museum,Wall,Cards,parts}.tsx, hall.css · lib/star/hall/{look,legend,museum,museum3d,shirt,colours,sample}.ts · pictures public/star/hall/, made with tools/hall/ (Blender) · one switch: HALL_LOOK in lib/star/hall/look.ts (null = today's Hall). ?bare=1&look=museum|wall|cards|now&hall=empty|fresh|one|six|mine[&open=sample-1] for stills.",
+  },
+
+  "/star-menu-dev": {
+    title: "Main menu",
+    what: "The main menu: your own 3D player from behind, at the place your career has reached (a park, a small ground, a town's stadium, a big one, the Golden Ball night), in three layouts to pick from. The one marked In the game is what players see.",
+    buttons: [
+      {
+        items: [
+          ["1. One button / 2. Two cards / 3. Title screen", "The three layouts. The picture and your player are the same in all three; only where the choices sit changes."],
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. The place, the light, the kit and what he does change with it; at the Golden Ball he lifts the ball. These are made-up players at real clubs."],
+          ["My save here", "The menu for the career you last played on this device, with your own player."],
+          ["His own club / His own head / His own skin tone / His own hair colour", "Changes the made-up player, to see any kit and any head from behind."],
+          ["Phone / Computer", "Shows the menu at a phone's size or a computer's."],
+          ["Full screen", "Opens that menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+          ["With the opening", "The same, but the game's opening plays first and waits for Tap to start, to see the step from one to the other."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved in a career. The first time a player is shown, one still picture of him is kept on this device, so the menu shows him at once the next time."],
+    inGame: ["Yes: the layout marked In the game is the main menu. The other two are only here, until one is picked."],
+    dev: "components/star/menu/career/ (CareerMenu, Designs = the three layouts, YouStanding = the man's layer, Air, careerMenu.css) · lib/star/menu/career/ (line.ts holds the one switch, MENU_DESIGN, and what is on the bottom line; look.ts the places; you3d.ts the live man; goldenBall3d.ts; youStill.ts his kept still; frames.json) · public/star/menu/place/ (the places without the painted man, tools/menu-you/README.md) · ?bare=1&design=1|2|3&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&head=&skin=&hair=&hairColour=&first=&name=&number=&guest=1&wont=1&waiting=1&play=1&story=0&hall=0][&you=still|live] for stills; window.__menuYou.hold = seconds holds him.",
   },
 
   "/star-loading-dev": {
@@ -2990,8 +3020,7 @@ export const ADMIN_GUIDES = {
           ["Drill", "Which drill the training boards draw (the board changes with the drill, as in the game)."],
           ["A screen's name (under each section)", "Shows that screen full screen as a wait of the chosen length. The match ones show a real fixture of a made-up Arsenal career."],
           ["A first-load name", "Opens the game's first-load opening full screen and holds it (it is drawn by the server in the game, so it opens as its own page here). Use the browser's back to return."],
-          ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
-          ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id. With first-load, v=auto plays the opening picked on this phone."],
+          ["?bare=1&section=garden&v=place-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id. With first-load, v=auto plays the opening picked on this phone."],
           ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH its sound (a tap is what lets a browser make a sound; Settings → Sound effects off = no sound). v=boot-trophy-roar and v=boot-icon-motion are the other two. Nothing is saved."],
           ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Everyone starts with this one; the two trophy lifts are rewards a player unlocks (his first trophy, the Golden Ball) and picks in Settings, under Opening (lib/star/loading/openings.ts)."],
         ],
@@ -3005,7 +3034,7 @@ export const ADMIN_GUIDES = {
           ["Signed out, play first / iPhone app / Android app", "The same screen with guest play on, and as each phone app's first screen (Play now first, sign-in only backs up). The apps show it only once their sign-in is switched on. Sign in with Apple is off until there is an Apple developer account."],
           ["Switching saves (3 s)", "The main menu where a save takes 3 seconds to come: press Load, then a save. The menu stays, then the golden ball says Loading your career."],
           ["Openings to unlock", "The Opening picker from Settings, with two buttons that pretend you won a trophy or the Golden Ball. It changes the real choice on this phone."],
-          ["The music button (top right, on each menu)", "Turns the game's music on or off on this phone. The same switch as Settings, Game music."],
+          ["The music button (top right, on each menu)", "Not shown while music is out of the game (Harry, 30 Dec 2026). It turned the game's music on or off on this phone."],
           ["?bare=1&menu=legend (in the address)", "That menu on its own, for stills. menu is one of none, nonleague, championship, premier, legend."],
           ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
           ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
@@ -3016,14 +3045,14 @@ export const ADMIN_GUIDES = {
       "Nothing is saved. In the game, this phone remembers the last screen shown for each section (so the same one never shows twice in a row) and how many 3D files each place took (for the small progress ring).",
     ],
     inGame: [
-      "Yes. Each 3D place (garden, house, shop, casino) shows its keepie-uppies while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
+      "Yes. Each 3D place (garden, house, shop, casino) shows a still of itself with its name while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
       "The screen goes the moment the place is ready (a 0.2 s fade). A place that is ready at once never shows one.",
-      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (components/star/menu/MainMenu.tsx). Continue is one more tap into Home. The Old UI keeps its own start.",
+      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (/star-menu-dev shows every step of it). Continue is one more tap into Home. The Old UI keeps its own start.",
     ],
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers; menuPlayer.ts what your player holds and the light per tier; menuPlayerLook.ts his look and the picture's key; menuPlayerRender.ts the picture, made once by the cut-scene director cut out; menuPlayerStore.ts where it is kept on the device), components/star/menu/MenuPlayer.tsx, tests/star/mainMenu.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Place, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: see /star-menu-dev, tests/star/careerMenu.mts, tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",
@@ -3147,7 +3176,7 @@ export const ADMIN_GUIDES = {
       {
         items: [
           ["Hatchback / Family Car / Luxury SUV / Sports Car / Classic Car / Supercar", "Which of your cars you drive (the shop's own cars, with their wheels cut so they turn). In the career it will be the car you own; the Hatchback when you own none."],
-          ["Free driving (and 'from home / compound / highstreet / casino')", "You steer the car yourself on every street of the map (real streets from OpenStreetMap), starting at that place. One thumb: hold anywhere to drive, slide left or right to steer, pull down to brake and then reverse. Keys: W A S D or the arrows, C camera, M map, Enter get out. The car cannot leave the road: it slides along the kerb. No other cars and no roadside events in this mode; a call can still ring."],
+          ["Free driving (and 'from home / compound / highstreet / casino')", "You steer the car yourself on every street of the map (real streets from OpenStreetMap), starting at that place. One thumb: hold anywhere to drive, slide left or right to steer, pull down to brake and then reverse. Keys: W A S D or the arrows, C camera, M map, Enter get out. The car cannot leave the road: a kerb turns you along it and you keep going. Each car drives differently (the Classic slides its tail out, the Supercar is by far the quickest). No other cars and no roadside events in this mode; a call can still ring."],
           ["The round map (top right, free driving)", "The mini-map: it turns with the car (the way you face is up), your car is the arrow, each place is a small picture (house, training cone, shopping bag, die, stadium; grey = not built yet; a gold star = a story wants you there), north is the red notch on the rim. Tap it to open the full map."],
           ["The full map: drag, pinch or + and −", "The full map is a 3D model of the area on a board. Drag turns and tips it, pinch (or the mouse wheel, or + and −) zooms; the compass turns with it. Nothing is saved. On Low 3D quality (?q=low) it is a flat painted map instead."],
           ["The full map: a model or a name, then Go here", "Tap a place's model or its name at the bottom: it lifts and the card shows how far it is by road. Go here sets that place as your destination: a yellow line on both maps and pale yellow dashes on the road show the way. 'Clear destination' removes it. The streets' credit (© OpenStreetMap contributors) is on this map."],
@@ -3158,7 +3187,7 @@ export const ADMIN_GUIDES = {
           ["🚶 Get out / 🚗 Get in (free driving)", "Stop the car anywhere and press Get out: you step out beside it and walk. Hold and drag to walk (push further to jog), or tap a spot and he walks there round things. Walk back to the car for Get in. Keys: E out and in, W A S D to walk. You cannot walk through houses, hedges, cars, trees or lamp posts."],
           ["🚲 Bike / Ride / Step off", "On foot: Bike brings your bike beside you (it starts outside your house); Ride when you stand at it. It steers like the car, up to 13 mph, and goes on roads, pavements and grass. Step off when it is nearly stopped; it stays there. Key: B."],
           ["❗ on the round map and in the street", "A street moment: someone wants you (a photo, kids with a ball, a shirt to sign, a lost ball, a bike race, a parcel). Walk up to them, pick one of two replies, do the small thing. It changes fans, reputation or mood a little; walking away counts too. At most one at a time, a few minutes apart, none while a story is waiting. On Low there are no people walking the pavements."],
-          ["Skip the drive › (free driving)", "Takes you straight to your destination (none set: the training ground from home, home from anywhere else)."],
+          ["Skip › (free driving)", "Takes you straight to your destination (none set: the training ground from home, home from anywhere else)."],
           ["Career drive is free driving: On / Off", "On by default. On: when the drive is on in the career it is free driving with the map. Off (this device only): the career uses the old guided drive. Same as ?freedrive=0 on any page."],
           ["Drive in / Drive back", "To training (the drive, then the real compound's arrival: barrier, bay, you at your car; walk to the gym door) or home from training (ends at the fork: Home / Casino / Shop, then a fade)."],
           ["Steer: Lanes / Thumb stick / Tilt", "How you steer. Lanes: the car drives itself, tap the left or right half of the screen to change lane. Thumb stick: a stick bottom left slides you across the road. Tilt: tilt the phone. The car can never leave the road or crash. Remembered on this device only."],
