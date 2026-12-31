@@ -1,0 +1,858 @@
+{
+ "no": 31,
+ "key": "newcastle-win",
+ "out": "s_newcastle_win",
+ "club": "Newcastle",
+ "badge": "361.png",
+ "col": [
+  60,
+  60,
+  66
+ ],
+ "head": [
+  "When will NEWCASTLE",
+  "WIN THE PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Newcastle win the league in",
+ "intro": 2.6,
+ "tail": 7.855,
+ "group": "league",
+ "seed": 71932,
+ "rate": 2.97,
+ "fast": 2.2,
+ "slow": 0.38,
+ "table": [],
+ "table_of": "prem",
+ "rows": [
+  [
+   "Leeds",
+   2076,
+   "357.png",
+   "leeds-win"
+  ],
+  [
+   "Man United",
+   2109,
+   "360.png",
+   "united-win"
+  ],
+  [
+   "Arsenal",
+   2063,
+   "359.png",
+   "arsenal-win"
+  ],
+  [
+   "Everton",
+   2136,
+   "368.png",
+   "everton-win"
+  ],
+  [
+   "Coventry",
+   2137,
+   "388.png",
+   "coventry-win"
+  ],
+  [
+   "Aston Villa",
+   2066,
+   "362.png",
+   "villa-win"
+  ],
+  [
+   "Liverpool",
+   2131,
+   "364.png",
+   "liverpool-win"
+  ],
+  [
+   "Man City",
+   2048,
+   "382.png",
+   "man-city-win"
+  ],
+  [
+   "Chelsea",
+   2106,
+   "363.png",
+   "chelsea-win"
+  ],
+  [
+   "Spurs",
+   2117,
+   "367.png",
+   "spurs-win"
+  ],
+  [
+   "Newcastle",
+   2079,
+   "361.png",
+   "newcastle-win"
+  ]
+ ],
+ "talk": {
+  "seed": 21,
+  "cap": 1.5,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "own": [],
+    "say": [
+     "Another one from the comments. When will Newcastle win the Premier League?",
+     "Right, let's find out.",
+     "When that bar drops in, that's the year.",
+     "The years are flying by up there.",
+     "Every second that's another season gone.",
+     "Hang on, hang on, it's lining up, it's lining up"
+    ],
+    "miss": "NOOOO! That was going in!",
+    "misshow": "[shouting in disbelief]"
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "The whole city is taking a week off.",
+     "They've waited since before your grandad.",
+     "Shearer's crying on the telly."
+    ],
+    "say": [
+     "The whole city is taking a week off.",
+     "They've waited since before your grandad.",
+     "Shearer's crying on the telly.",
+     "Another season gone.",
+     "Still nothing.",
+     "This thing does not want to go in.",
+     "Come on, just drop.",
+     "Oh, look at this, look at this, it's going in"
+    ],
+    "miss": "OHHHH! You have to be kidding me!",
+    "misshow": "[screaming in disbelief]"
+   },
+   {
+    "how": "[excited, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "The Tyne's going black and white.",
+     "There will not be a shirt left on in Newcastle."
+    ],
+    "say": [
+     "The Tyne's going black and white.",
+     "There will not be a shirt left on in Newcastle.",
+     "I can't believe that.",
+     "My heart's going here.",
+     "That was so close, honestly.",
+     "Another season gone.",
+     "Here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "follow": "@follow And make sure to follow if you haven't.",
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Newcastle win the LEAGUE! Oh my days!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "@table That puts them fifth in the title table."
+   ],
+   [
+    "",
+    "Who should I do next? Comment your club."
+   ]
+  ]
+ },
+ "comments": [
+  {
+   "user": "@simonbell3408",
+   "text": "NEWCASTLE UNITED PLEASE",
+   "likes": null,
+   "at": 0,
+   "to": 3.1
+  }
+ ],
+ "caps": [
+  [
+   0.041,
+   0.665,
+   [
+    [
+     "Another",
+     0.041
+    ],
+    [
+     "one",
+     0.408
+    ],
+    [
+     "from",
+     0.555
+    ]
+   ],
+   0
+  ],
+  [
+   0.665,
+   1.132,
+   [
+    [
+     "the",
+     0.665
+    ],
+    [
+     "comments.",
+     0.775
+    ]
+   ],
+   0
+  ],
+  [
+   1.132,
+   1.499,
+   [
+    [
+     "When",
+     1.132
+    ],
+    [
+     "will",
+     1.352
+    ]
+   ],
+   0
+  ],
+  [
+   1.499,
+   2.246,
+   [
+    [
+     "Newcastle",
+     1.499
+    ],
+    [
+     "win",
+     1.934
+    ],
+    [
+     "the",
+     2.159
+    ]
+   ],
+   0
+  ],
+  [
+   2.246,
+   2.723,
+   [
+    [
+     "Premier",
+     2.246
+    ],
+    [
+     "League?",
+     2.483
+    ]
+   ],
+   0
+  ],
+  [
+   2.723,
+   3.102,
+   [
+    [
+     "Hang",
+     2.723
+    ],
+    [
+     "on,",
+     2.821
+    ],
+    [
+     "hang",
+     2.907
+    ],
+    [
+     "on,",
+     3.004
+    ]
+   ],
+   0
+  ],
+  [
+   3.102,
+   3.542,
+   [
+    [
+     "it's",
+     3.102
+    ],
+    [
+     "lining",
+     3.282
+    ],
+    [
+     "up,",
+     3.429
+    ]
+   ],
+   0
+  ],
+  [
+   3.542,
+   4.25,
+   [
+    [
+     "it's",
+     3.542
+    ],
+    [
+     "lining",
+     3.717
+    ],
+    [
+     "up",
+     3.948
+    ]
+   ],
+   0
+  ],
+  [
+   4.25,
+   5.59,
+   [
+    [
+     "NOOOO!",
+     4.25
+    ]
+   ],
+   1
+  ],
+  [
+   5.59,
+   5.869,
+   [
+    [
+     "That",
+     5.59
+    ],
+    [
+     "was",
+     5.715
+    ]
+   ],
+   1
+  ],
+  [
+   5.869,
+   6.299,
+   [
+    [
+     "going",
+     5.869
+    ],
+    [
+     "in!",
+     6.029
+    ]
+   ],
+   1
+  ],
+  [
+   6.299,
+   6.635,
+   [
+    [
+     "They've",
+     6.299
+    ],
+    [
+     "waited",
+     6.477
+    ]
+   ],
+   0
+  ],
+  [
+   6.635,
+   6.964,
+   [
+    [
+     "since",
+     6.635
+    ],
+    [
+     "before",
+     6.803
+    ]
+   ],
+   0
+  ],
+  [
+   6.964,
+   7.384,
+   [
+    [
+     "your",
+     6.964
+    ],
+    [
+     "grandad.",
+     7.142
+    ]
+   ],
+   0
+  ],
+  [
+   7.384,
+   7.7,
+   [
+    [
+     "And",
+     7.384
+    ],
+    [
+     "make",
+     7.485
+    ],
+    [
+     "sure",
+     7.592
+    ]
+   ],
+   0
+  ],
+  [
+   7.7,
+   8.073,
+   [
+    [
+     "to",
+     7.7
+    ],
+    [
+     "follow",
+     7.851
+    ],
+    [
+     "if",
+     8.012
+    ]
+   ],
+   0
+  ],
+  [
+   8.073,
+   8.308,
+   [
+    [
+     "you",
+     8.073
+    ],
+    [
+     "haven't.",
+     8.153
+    ]
+   ],
+   0
+  ],
+  [
+   8.308,
+   8.469,
+   [
+    [
+     "Oh,",
+     8.308
+    ],
+    [
+     "look",
+     8.388
+    ]
+   ],
+   0
+  ],
+  [
+   8.469,
+   8.64,
+   [
+    [
+     "at",
+     8.469
+    ],
+    [
+     "this,",
+     8.523
+    ]
+   ],
+   0
+  ],
+  [
+   8.64,
+   8.909,
+   [
+    [
+     "look",
+     8.64
+    ],
+    [
+     "at",
+     8.721
+    ],
+    [
+     "this,",
+     8.801
+    ]
+   ],
+   0
+  ],
+  [
+   8.909,
+   9.871,
+   [
+    [
+     "it's",
+     8.909
+    ],
+    [
+     "going",
+     9.003
+    ],
+    [
+     "in",
+     9.209
+    ]
+   ],
+   0
+  ],
+  [
+   9.871,
+   10.933,
+   [
+    [
+     "OHHHH!",
+     9.871
+    ]
+   ],
+   1
+  ],
+  [
+   10.933,
+   11.24,
+   [
+    [
+     "You",
+     10.933
+    ],
+    [
+     "have",
+     11.043
+    ],
+    [
+     "to",
+     11.167
+    ]
+   ],
+   1
+  ],
+  [
+   11.24,
+   11.831,
+   [
+    [
+     "be",
+     11.24
+    ],
+    [
+     "kidding",
+     11.353
+    ],
+    [
+     "me!",
+     11.587
+    ]
+   ],
+   1
+  ],
+  [
+   11.831,
+   12.103,
+   [
+    [
+     "Here",
+     11.831
+    ],
+    [
+     "we",
+     11.896
+    ],
+    [
+     "go,",
+     11.954
+    ]
+   ],
+   0
+  ],
+  [
+   12.103,
+   12.218,
+   [
+    [
+     "it's",
+     12.103
+    ],
+    [
+     "in",
+     12.156
+    ]
+   ],
+   0
+  ],
+  [
+   12.218,
+   12.487,
+   [
+    [
+     "the",
+     12.218
+    ],
+    [
+     "middle,",
+     12.263
+    ]
+   ],
+   0
+  ],
+  [
+   12.487,
+   13.274,
+   [
+    [
+     "it's",
+     12.487
+    ],
+    [
+     "going,",
+     12.866
+    ]
+   ],
+   0
+  ],
+  [
+   13.274,
+   14.209,
+   [
+    [
+     "it's",
+     13.274
+    ],
+    [
+     "GOING",
+     13.611
+    ]
+   ],
+   0
+  ],
+  [
+   14.209,
+   15.094,
+   [
+    [
+     "IT'S",
+     14.209
+    ],
+    [
+     "IN!",
+     14.514
+    ]
+   ],
+   true
+  ],
+  [
+   15.094,
+   16.454,
+   [
+    [
+     "2079!",
+     15.094
+    ]
+   ],
+   true
+  ],
+  [
+   16.454,
+   17.169,
+   [
+    [
+     "Newcastle",
+     16.454
+    ],
+    [
+     "win",
+     16.954
+    ]
+   ],
+   false
+  ],
+  [
+   17.169,
+   17.804,
+   [
+    [
+     "the",
+     17.169
+    ],
+    [
+     "LEAGUE!",
+     17.329
+    ]
+   ],
+   false
+  ],
+  [
+   17.804,
+   18.929,
+   [
+    [
+     "Oh",
+     17.804
+    ],
+    [
+     "my",
+     18.124
+    ],
+    [
+     "days!",
+     18.449
+    ]
+   ],
+   false
+  ],
+  [
+   18.929,
+   19.469,
+   [
+    [
+     "That",
+     18.929
+    ],
+    [
+     "puts",
+     19.209
+    ],
+    [
+     "them",
+     19.429
+    ]
+   ],
+   false
+  ],
+  [
+   19.469,
+   19.944,
+   [
+    [
+     "fifth",
+     19.469
+    ],
+    [
+     "in",
+     19.704
+    ],
+    [
+     "the",
+     19.824
+    ]
+   ],
+   false
+  ],
+  [
+   19.944,
+   20.644,
+   [
+    [
+     "title",
+     19.944
+    ],
+    [
+     "table.",
+     20.264
+    ]
+   ],
+   false
+  ],
+  [
+   20.644,
+   20.989,
+   [
+    [
+     "Who",
+     20.644
+    ],
+    [
+     "should",
+     20.749
+    ]
+   ],
+   false
+  ],
+  [
+   20.989,
+   21.344,
+   [
+    [
+     "I",
+     20.989
+    ],
+    [
+     "do",
+     21.044
+    ],
+    [
+     "next?",
+     21.149
+    ]
+   ],
+   false
+  ],
+  [
+   21.344,
+   21.904,
+   [
+    [
+     "Comment",
+     21.344
+    ],
+    [
+     "your",
+     21.589
+    ],
+    [
+     "club.",
+     21.744
+    ]
+   ],
+   false
+  ]
+ ],
+ "cue": {
+  "follow": [
+   7.38,
+   8.28
+  ],
+  "table": [
+   18.89,
+   20.63
+  ]
+ },
+ "last": 2079
+}

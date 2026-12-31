@@ -67,7 +67,7 @@ def go(k):
         if s[0]=='@': n,s=s[1:].split(' ',1);tags[i]=n
         for y in re.findall(r'\{(y|\d{4})\}',s): n=j.last if y=='y' else int(y);Yr[B.say(n)]=str(n);s=s.replace('{'+y+'}',B.say(n))
         return s
-    ub=np.linspace(0,j.VE,int(j.VE*400)+1);v=np.array([j.speed(t) for t in ub]);rv=np.where(v>1,np.minimum(v**.85,2.1),np.maximum(v**.62,.5));vt=np.concatenate([[0],np.cumsum(rv[:-1]*np.diff(ub))]);V=lambda t:float(np.interp(t,ub,vt));RV=lambda t:float(np.interp(t,vt,ub))
+    ub=np.linspace(0,j.VE,int(j.VE*400)+1);v=np.array([j.speed(t) for t in ub]);rv=np.where(v>1,np.minimum(v**.85,T.get('cap',2.1)),np.maximum(v**.62,.5));vt=np.concatenate([[0],np.cumsum(rv[:-1]*np.diff(ub))]);V=lambda t:float(np.interp(t,ub,vt));RV=lambda t:float(np.interp(t,vt,ub))
     lines=[];ix=[]
     for sec in T['sections']:
         ids=[]

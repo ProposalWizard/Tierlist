@@ -1,0 +1,931 @@
+{
+ "no": 32,
+ "key": "forest-win",
+ "out": "s_forest_win",
+ "club": "Forest",
+ "badge": "393.png",
+ "col": [
+  220,
+  20,
+  30
+ ],
+ "head": [
+  "When will NOTTINGHAM FOREST",
+  "WIN THE PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "Forest win the league in",
+ "intro": 2.6,
+ "tail": 7.23,
+ "group": "league",
+ "seed": 23324,
+ "rate": 3.7,
+ "fast": 2.2,
+ "slow": 0.38,
+ "table": [],
+ "table_of": "prem",
+ "rows": [
+  [
+   "Leeds",
+   2076,
+   "357.png",
+   "leeds-win"
+  ],
+  [
+   "Man United",
+   2109,
+   "360.png",
+   "united-win"
+  ],
+  [
+   "Arsenal",
+   2063,
+   "359.png",
+   "arsenal-win"
+  ],
+  [
+   "Everton",
+   2136,
+   "368.png",
+   "everton-win"
+  ],
+  [
+   "Coventry",
+   2137,
+   "388.png",
+   "coventry-win"
+  ],
+  [
+   "Aston Villa",
+   2066,
+   "362.png",
+   "villa-win"
+  ],
+  [
+   "Liverpool",
+   2131,
+   "364.png",
+   "liverpool-win"
+  ],
+  [
+   "Man City",
+   2048,
+   "382.png",
+   "man-city-win"
+  ],
+  [
+   "Chelsea",
+   2106,
+   "363.png",
+   "chelsea-win"
+  ],
+  [
+   "Spurs",
+   2117,
+   "367.png",
+   "spurs-win"
+  ],
+  [
+   "Newcastle",
+   2079,
+   "361.png",
+   "newcastle-win"
+  ],
+  [
+   "Forest",
+   2100,
+   "393.png",
+   "forest-win"
+  ]
+ ],
+ "talk": {
+  "seed": 21,
+  "cap": 1.5,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "own": [],
+    "say": [
+     "You asked for it. When will Nottingham Forest win the Premier League?",
+     "Right, let's find out.",
+     "When that bar drops in, that's the year.",
+     "The years are flying by up there.",
+     "Every second that's another season gone.",
+     "Oh, look at this, look at this, it's going in"
+    ],
+    "miss": "OHHHH! So close!",
+    "misshow": "[shouting in disbelief]"
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "They've got two European Cups and one league, make it two.",
+     "Clough would have done it quicker.",
+     "The Trent End's going to fall in."
+    ],
+    "say": [
+     "They've got two European Cups and one league, make it two.",
+     "Clough would have done it quicker.",
+     "The Trent End's going to fall in.",
+     "Still nothing.",
+     "This thing does not want to go in.",
+     "Come on, just drop.",
+     "Look at it bounce.",
+     "This is it, this is it, go on, go on"
+    ],
+    "miss": "NOOOO! How has that not gone in?!",
+    "misshow": "[screaming in disbelief]"
+   },
+   {
+    "how": "[excited, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "Derby fans are moving abroad.",
+     "Robin Hood's got a season ticket."
+    ],
+    "say": [
+     "Derby fans are moving abroad.",
+     "Robin Hood's got a season ticket.",
+     "My heart's going here.",
+     "That was so close, honestly.",
+     "Another season gone.",
+     "Still nothing.",
+     "Here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "follow": "@follow Make sure to follow if you haven't, by the way.",
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Nottingham Forest win the LEAGUE! I don't believe it!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "@table That puts them sixth in the title table."
+   ],
+   [
+    "",
+    "Who's next? Comment your club."
+   ]
+  ]
+ },
+ "comments": [
+  {
+   "user": "@numberplates4you",
+   "text": "Do Nottingham Forest",
+   "likes": null,
+   "at": 0,
+   "to": 3.1
+  }
+ ],
+ "caps": [
+  [
+   0.069,
+   0.471,
+   [
+    [
+     "You",
+     0.069
+    ],
+    [
+     "asked",
+     0.307
+    ]
+   ],
+   0
+  ],
+  [
+   0.471,
+   0.867,
+   [
+    [
+     "for",
+     0.471
+    ],
+    [
+     "it.",
+     0.724
+    ]
+   ],
+   0
+  ],
+  [
+   0.867,
+   1.155,
+   [
+    [
+     "When",
+     0.867
+    ],
+    [
+     "will",
+     1.001
+    ]
+   ],
+   0
+  ],
+  [
+   1.155,
+   1.596,
+   [
+    [
+     "Nottingham",
+     1.155
+    ]
+   ],
+   0
+  ],
+  [
+   1.596,
+   2.245,
+   [
+    [
+     "Forest",
+     1.596
+    ],
+    [
+     "win",
+     1.883
+    ],
+    [
+     "the",
+     2.121
+    ]
+   ],
+   0
+  ],
+  [
+   2.245,
+   2.59,
+   [
+    [
+     "Premier",
+     2.245
+    ],
+    [
+     "League?",
+     2.464
+    ]
+   ],
+   0
+  ],
+  [
+   2.59,
+   2.848,
+   [
+    [
+     "The",
+     2.59
+    ],
+    [
+     "years",
+     2.663
+    ]
+   ],
+   0
+  ],
+  [
+   2.848,
+   3.152,
+   [
+    [
+     "are",
+     2.848
+    ],
+    [
+     "flying",
+     2.881
+    ]
+   ],
+   0
+  ],
+  [
+   3.152,
+   3.489,
+   [
+    [
+     "by",
+     3.152
+    ],
+    [
+     "up",
+     3.257
+    ],
+    [
+     "there.",
+     3.39
+    ]
+   ],
+   0
+  ],
+  [
+   3.489,
+   3.912,
+   [
+    [
+     "Every",
+     3.489
+    ],
+    [
+     "second",
+     3.7
+    ]
+   ],
+   0
+  ],
+  [
+   3.912,
+   4.361,
+   [
+    [
+     "that's",
+     3.912
+    ],
+    [
+     "another",
+     4.123
+    ]
+   ],
+   0
+  ],
+  [
+   4.361,
+   4.718,
+   [
+    [
+     "season",
+     4.361
+    ],
+    [
+     "gone.",
+     4.519
+    ]
+   ],
+   0
+  ],
+  [
+   4.718,
+   4.916,
+   [
+    [
+     "Oh,",
+     4.718
+    ],
+    [
+     "look",
+     4.837
+    ]
+   ],
+   0
+  ],
+  [
+   4.916,
+   5.098,
+   [
+    [
+     "at",
+     4.916
+    ],
+    [
+     "this,",
+     5.022
+    ]
+   ],
+   0
+  ],
+  [
+   5.098,
+   5.335,
+   [
+    [
+     "look",
+     5.098
+    ],
+    [
+     "at",
+     5.177
+    ],
+    [
+     "this,",
+     5.23
+    ]
+   ],
+   0
+  ],
+  [
+   5.335,
+   5.73,
+   [
+    [
+     "it's",
+     5.335
+    ],
+    [
+     "going",
+     5.438
+    ],
+    [
+     "in",
+     5.639
+    ]
+   ],
+   0
+  ],
+  [
+   6.399,
+   7.24,
+   [
+    [
+     "OHHHH!",
+     6.399
+    ]
+   ],
+   1
+  ],
+  [
+   7.24,
+   7.751,
+   [
+    [
+     "So",
+     7.24
+    ],
+    [
+     "close!",
+     7.476
+    ]
+   ],
+   1
+  ],
+  [
+   7.751,
+   8.194,
+   [
+    [
+     "Still",
+     7.751
+    ],
+    [
+     "nothing.",
+     7.904
+    ]
+   ],
+   0
+  ],
+  [
+   8.194,
+   8.433,
+   [
+    [
+     "This",
+     8.194
+    ],
+    [
+     "is",
+     8.274
+    ],
+    [
+     "it,",
+     8.375
+    ]
+   ],
+   0
+  ],
+  [
+   8.433,
+   8.668,
+   [
+    [
+     "this",
+     8.433
+    ],
+    [
+     "is",
+     8.506
+    ],
+    [
+     "it,",
+     8.586
+    ]
+   ],
+   0
+  ],
+  [
+   8.668,
+   9.359,
+   [
+    [
+     "go",
+     8.668
+    ],
+    [
+     "on,",
+     8.77
+    ],
+    [
+     "go",
+     8.887
+    ],
+    [
+     "on",
+     9.047
+    ]
+   ],
+   0
+  ],
+  [
+   9.359,
+   10.632,
+   [
+    [
+     "NOOOO!",
+     9.359
+    ]
+   ],
+   1
+  ],
+  [
+   10.632,
+   10.928,
+   [
+    [
+     "How",
+     10.632
+    ],
+    [
+     "has",
+     10.745
+    ],
+    [
+     "that",
+     10.848
+    ]
+   ],
+   1
+  ],
+  [
+   10.928,
+   11.381,
+   [
+    [
+     "not",
+     10.928
+    ],
+    [
+     "gone",
+     11.038
+    ],
+    [
+     "in?!",
+     11.225
+    ]
+   ],
+   1
+  ],
+  [
+   11.381,
+   11.593,
+   [
+    [
+     "Make",
+     11.381
+    ],
+    [
+     "sure",
+     11.487
+    ]
+   ],
+   0
+  ],
+  [
+   11.593,
+   11.847,
+   [
+    [
+     "to",
+     11.593
+    ],
+    [
+     "follow",
+     11.675
+    ],
+    [
+     "if",
+     11.781
+    ]
+   ],
+   0
+  ],
+  [
+   11.847,
+   12.045,
+   [
+    [
+     "you",
+     11.847
+    ],
+    [
+     "haven't,",
+     11.926
+    ]
+   ],
+   0
+  ],
+  [
+   12.045,
+   12.368,
+   [
+    [
+     "by",
+     12.045
+    ],
+    [
+     "the",
+     12.098
+    ],
+    [
+     "way.",
+     12.177
+    ]
+   ],
+   0
+  ],
+  [
+   12.368,
+   12.649,
+   [
+    [
+     "Here",
+     12.368
+    ],
+    [
+     "we",
+     12.447
+    ],
+    [
+     "go,",
+     12.527
+    ]
+   ],
+   0
+  ],
+  [
+   12.649,
+   12.781,
+   [
+    [
+     "it's",
+     12.649
+    ],
+    [
+     "in",
+     12.728
+    ]
+   ],
+   0
+  ],
+  [
+   12.781,
+   13.032,
+   [
+    [
+     "the",
+     12.781
+    ],
+    [
+     "middle,",
+     12.886
+    ]
+   ],
+   0
+  ],
+  [
+   13.032,
+   13.811,
+   [
+    [
+     "it's",
+     13.032
+    ],
+    [
+     "going,",
+     13.297
+    ]
+   ],
+   0
+  ],
+  [
+   13.811,
+   14.906,
+   [
+    [
+     "it's",
+     13.811
+    ],
+    [
+     "GOING",
+     14.298
+    ]
+   ],
+   0
+  ],
+  [
+   14.906,
+   15.801,
+   [
+    [
+     "IT'S",
+     14.906
+    ],
+    [
+     "IN!",
+     15.226
+    ]
+   ],
+   true
+  ],
+  [
+   15.801,
+   16.896,
+   [
+    [
+     "2100!",
+     15.801
+    ]
+   ],
+   true
+  ],
+  [
+   16.896,
+   17.491,
+   [
+    [
+     "Nottingham",
+     16.896
+    ],
+    [
+     "Forest",
+     17.251
+    ]
+   ],
+   false
+  ],
+  [
+   17.491,
+   18.326,
+   [
+    [
+     "win",
+     17.491
+    ],
+    [
+     "the",
+     17.731
+    ],
+    [
+     "LEAGUE!",
+     17.891
+    ]
+   ],
+   false
+  ],
+  [
+   18.326,
+   18.696,
+   [
+    [
+     "I",
+     18.326
+    ],
+    [
+     "don't",
+     18.446
+    ]
+   ],
+   false
+  ],
+  [
+   18.696,
+   19.296,
+   [
+    [
+     "believe",
+     18.696
+    ],
+    [
+     "it!",
+     19.106
+    ]
+   ],
+   false
+  ],
+  [
+   19.296,
+   19.921,
+   [
+    [
+     "That",
+     19.296
+    ],
+    [
+     "puts",
+     19.456
+    ],
+    [
+     "them",
+     19.721
+    ]
+   ],
+   false
+  ],
+  [
+   19.921,
+   20.426,
+   [
+    [
+     "sixth",
+     19.921
+    ],
+    [
+     "in",
+     20.106
+    ],
+    [
+     "the",
+     20.226
+    ]
+   ],
+   false
+  ],
+  [
+   20.426,
+   21.021,
+   [
+    [
+     "title",
+     20.426
+    ],
+    [
+     "table.",
+     20.666
+    ]
+   ],
+   false
+  ],
+  [
+   21.021,
+   21.441,
+   [
+    [
+     "Who's",
+     21.021
+    ],
+    [
+     "next?",
+     21.366
+    ]
+   ],
+   false
+  ],
+  [
+   21.441,
+   21.976,
+   [
+    [
+     "Comment",
+     21.441
+    ],
+    [
+     "your",
+     21.681
+    ],
+    [
+     "club.",
+     21.931
+    ]
+   ],
+   false
+  ]
+ ],
+ "cue": {
+  "follow": [
+   11.35,
+   12.34
+  ],
+  "table": [
+   19.26,
+   21.01
+  ]
+ },
+ "last": 2100
+}
