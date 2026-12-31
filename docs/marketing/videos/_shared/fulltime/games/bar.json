@@ -1,0 +1,82 @@
+{
+ "open": {
+  "home": "Espanyol have just beaten Barcelona.",
+  "away": "Barcelona have just won the derby.",
+  "draw": "Espanyol and Barcelona have just drawn.",
+  "level": "Raphinha has just caught Neymar.",
+  "past": "Raphinha has just gone past Neymar.",
+  "miss": "Raphinha is still one goal behind Neymar."
+ },
+ "lines": [
+  [
+   "H2",
+   "104",
+   "Before today, Raphinha had a hundred and four goals for Barcelona. Neymar finished on a hundred and five."
+  ],
+  [
+   "A1",
+   "104",
+   "And this was his two hundredth game for them."
+  ],
+  [
+   "A2",
+   "104",
+   "It's the derby, too, and Espanyol hadn't beaten Barcelona in any of the last thirty in the league."
+  ],
+  [
+   "C1",
+   "UP FRONT",
+   "And he's only playing up front because Barcelona couldn't get anybody else. They wanted Julian Alvarez and they couldn't sign him, and there was no money left for another striker."
+  ],
+  [
+   "C2",
+   "UP FRONT",
+   "So in August, in a friendly at Basel, Hansi Flick takes his left winger and puts him up front. He doesn't even score."
+  ],
+  [
+   "C3",
+   "UP FRONT",
+   "This is a player who got ten goals in his first season at Barcelona, and ten in the next one."
+  ],
+  [
+   "B1",
+   "THIS SEASON",
+   "He'd scored twenty-four in seventeen league games. This century, only two players have had more than that at this stage. One's Lionel Messi, and the other one's Cristiano Ronaldo."
+  ],
+  [
+   "B2",
+   "THIS SEASON",
+   "At Sevilla, Barcelona go one-nil down. He scores with his right foot, then his head, then his left foot."
+  ],
+  [
+   "B3",
+   "THIS SEASON",
+   "At Deportivo in November, he does it again. Header, right foot, left foot."
+  ],
+  [
+   "D0",
+   "ESPANYOL",
+   "Now, Espanyol. Raphinha had twenty-four league goals before today, and the whole Espanyol team had nineteen."
+  ],
+  [
+   "D1",
+   "ESPANYOL",
+   "Barcelona had played eight away games in the league. They'd won all eight, and they'd scored thirty-five."
+  ],
+  [
+   "D2",
+   "ESPANYOL",
+   "Espanyol are hard to score against, though. They'd only let in fourteen goals from inside the box, and nobody in the league had let in fewer."
+  ],
+  [
+   "D3",
+   "ESPANYOL",
+   "It's late on where they struggle. Eight of the seventeen goals they'd let in had come after the seventy-fifth minute."
+  ],
+  [
+   "L42",
+   "THE END",
+   "So who was better for Barcelona, Raphinha or Neymar? Tell me in the comments, and follow Knowitball for more."
+  ]
+ ]
+}

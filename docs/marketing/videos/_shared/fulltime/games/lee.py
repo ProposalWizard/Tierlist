@@ -1,0 +1,31 @@
+# Leeds v Everton: the striker Everton let go for nothing
+BGP[0] = "grey"; LEE, EVE = "LEEDS", "EVERTON"
+OPEN = dict(home=P(76, fy=0), away=P(125, fy=0), draw=P(128, fy=0), dcl=P(76, fy=0))
+SHOTS = [
+ ("H2", P(74, ("LET GO FOR £0", "nothing", 560, 700, 84, YEL), fx=.6, fy=0)),
+ ("H2", versus("CALVERT-LEWIN", 10, "ALL OF EVERTON", 18, wa="ten", wb="eighteen", title="LEAGUE GOALS THIS SEASON"), "before", -.2),
+ ("A1", number(71, ("9 YEARS AT EVERTON", "nine", 960, 200, 56), ("GOALS", "goals", 960, 660, 70), w="seventy-one")),
+ ("A1", number(3, ("HIS LAST SEASON", "last", 960, 200, 56), ("LEAGUE GOALS", "league", 960, 660, 70), ("OUT FOR OVER 3 MONTHS", "injured", 960, 770, 56, YEL), w="three", place="grey"), "last", -.5),
+ ("A2", P(105, ("CONTRACT: RAN OUT", "contract", 560, 560, 54), ("NEW ONE: NO DEAL", "agree", 560, 660, 54), ("LEEDS PAID £0", "free", 560, 780, 74, YEL), fx=.9, fy=.4)),
+ ("A3", P(131, ("THIERNO BARRY", "thierno", 520, 760, 66), fx=.7, fy=0)),
+ ("A3", post_("grey", "leedsy1", "kgreen", (EVE, 0, LEE, 0), ("hit", .15), ("OFF THE POST", ("post", .1), 1400, 250, 74, YEL)), "went", .15),
+   ("A3", P(129, sc=(EVE, 1, LEE, 1), fy=0), "scored", -.45),
+ ("B1", G("grey", "leeds1", "kgreen", (LEE, 2, "NEWCASTLE", 0), 0, "newcastle", "R BOX BR", minute="45+1'", foe="newcastle"), None),
+ ("B1", P(101, ("AND MAN UNITED", "united", 960, 770, 66, YEL), fy=0), "united", -.7),
+ ("B1", ground_("moscow", ("CHELSEA AWAY", "chelsea", 960, 420, 120, YEL)), "chelsea", -.75),
+ ("B2", G("moscow", "leedsy1", "kgreen", ("CHELSEA", 1, LEE, 1), 1, "away", "R PEN BR", minute="53'", foe="chelsea")),
+ ("B2", P(87, sc=("CHELSEA", 1, LEE, 4), fy=0), "win", -.5),
+ ("B3", G("grey", "leeds1", "kgreen", (LEE, 0, "IPSWICH", 0), 0, "scores", "L SIXL C", minute="4'", foe="ipswich")),
+ ("B3", P(83, ("90+1'", "heads", 1500, 560, 110, YEL), ("THE WINNER", "winner", 1500, 700, 66), fy=0), "stoppage", -.7),
+ ("B4", G("grey", "leeds1", "kgreen", (LEE, 0, "FULHAM", 0), 0, "two", "L CLOSE C", minute="78'", foe="fulham")),
+ ("B4", P(340, ("PENALTY", "penalty", 1450, 420, 72), fy=0, sc=("HULL", 0, LEE, 5)), "penalty", -.4),
+ ("B5", P2(76, 198, ("10", ("only", .4), 480, 700, 140), ("16", "haaland", 1440, 700, 140, YEL), ("LEAGUE GOALS", "league", 960, 200, 56))),
+ ("C1", tiles([("EVERTON'S LAST 8 LEAGUE GAMES", "LDLDLLLD", "without", 330)], ("NO WINS", "eight", 960, 640, 90, YEL))),
+ ("C1", P(121, ("7 OF 8: ONE GOAL OR NONE", "seven", 960, 770, 66, YEL), fy=0), "seven", -.5),
+ ("C0", P(123, ("LOST: ILIMAN NDIAYE", "iliman", 560, 700, 62), ("NOW AT MAN CITY", "city", 560, 800, 54, YEL), fx=.7, fy=0)),
+ ("C2", versus("BARRY", 7, "NEXT BEST", 4, wa="seven", wb="four", title="EVERTON'S LEAGUE GOALS")),
+ ("C3", tiles([("LEEDS AT HOME IN THE LEAGUE", "WWWWWDDD", "eight", 330)], ("LET IN: 4", "four", 960, 640, 90, YEL), place="grey")),
+ ("C4", block("grey", "everton", "leeds", ("KEEP IT TIGHT...", "tight", 960, 250, 60))),
+ ("C4", versus("LEEDS GOALS", 27, "AFTER 75 MINUTES", 10, wa="twenty-seven", wb="ten", title="LEEDS SCORE LATE"), "ten", -.4),
+ ("L42", end(74, "SHOULD THEY HAVE KEPT HIM?", fx=.6, fy=0)),
+]

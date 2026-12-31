@@ -1,0 +1,84 @@
+{
+ "open": {
+  "home": "Man City have just beaten Spurs.",
+  "away": "Spurs have just won at Man City.",
+  "draw": "Man City and Spurs have just drawn."
+ },
+ "lines": [
+  [
+   "H2",
+   "SLOW",
+   "Before today, Manchester City had scored one goal in the first fifteen minutes of a league game. One, all season."
+  ],
+  [
+   "A1",
+   "SLOW",
+   "That was Enzo Fernandez, from a free-kick against Sunderland. And three minutes later, Sunderland had equalised."
+  ],
+  [
+   "A2",
+   "SLOW",
+   "It costs them as well. City had been behind at half-time six times in eighteen games."
+  ],
+  [
+   "A3",
+   "SLOW",
+   "Enzo Maresca knows about it. In November he said almost eighty per cent of the goals they let in were coming in the first twenty minutes."
+  ],
+  [
+   "A4",
+   "SLOW",
+   "I counted the ones in the league, and before today it was seven out of twenty-two. But you can see why it bothers him."
+  ],
+  [
+   "B1",
+   "SIX TIMES",
+   "Bournemouth, on the first weekend. City are one-nil down until the eighty-fourth minute, then Guehi scores, and Gvardiol wins it in stoppage time."
+  ],
+  [
+   "B2",
+   "SIX TIMES",
+   "Villa score after six minutes. Brighton score after eleven. Forest score after six, and again after eighteen. City lose all three, and they're the only three they'd lost."
+  ],
+  [
+   "B3",
+   "SIX TIMES",
+   "Fulham go one up, and that finishes one-all. Chelsea go one up, and that one's three-all."
+  ],
+  [
+   "C1",
+   "HAALAND",
+   "What usually gets them out of it is Erling Haaland. He had sixteen league goals before today, and City had thirty-four between them."
+  ],
+  [
+   "C2",
+   "HAALAND",
+   "And once City are in front, they're fine. They'd been ahead at half-time in eight games, and they'd won seven of them."
+  ],
+  [
+   "D1",
+   "SPURS",
+   "Now, Spurs are a bit like that too. They'd led at half-time six times, and they'd won five of those and drawn the other one."
+  ],
+  [
+   "D2",
+   "SPURS",
+   "But when they go in behind, that's normally it. Five games, and they hadn't won any of them."
+  ],
+  [
+   "D3",
+   "SPURS",
+   "So if you're Spurs, you want to score early. On Tuesday, against Brighton, they scored after four minutes."
+  ],
+  [
+   "D4",
+   "SPURS",
+   "And City had let in four goals in the first fifteen minutes this season. That's four times as many as they'd scored."
+  ],
+  [
+   "L42",
+   "THE END",
+   "Why do you think City start so slowly? Tell me in the comments, and follow Knowitball for more."
+  ]
+ ]
+}
