@@ -40,7 +40,7 @@ He was told which exit to take. No defender in the physics, so "he reads the def
 | Move | Tries | Result |
 |---|---|---|
 | Banana Skin | 25,344 | WORKS (42: right toe 1.98 s, 6.6 m/s, no other touch, didn't fall) |
-| Coin Toss | 23,040 | WORKS (41: left inside 1.38 s at -29 deg, then right 2.08 s, 5.3 m/s, didn't fall) |
+| Coin Toss | 23,040 | WORKS with one extra touch (planned: one left push. 41: left inside 1.38 s at -29 deg, then right 2.08 s, 5.3 m/s, didn't fall) |
 | Bank Shot | 29,952 | The bounce is real (right 1.30, left 1.31, 3.7 to 4.2 m/s forward), then he falls over. Say so |
 | Kneecap | 29,952 | FAILS both times: no knee touch. Leave it out, or use it as a failure |
 
