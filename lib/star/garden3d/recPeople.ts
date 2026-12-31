@@ -73,9 +73,9 @@ function paper(P: PaintBag, B: { x: number; z: number; yaw: number }, kit: { shi
 
 export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
-  const looks: { root: any; mesh: any; full: any; far: any }[] = [];
+  const looks: { root: any; mesh: any; full: any; far: any; /** From FARTHER metres from YOU on: the camera is four behind you. */ tiny: any }[] = [], FARTHER = 6;
   const lighten = (root: any, hoodie: boolean, outline?: any) => {
-    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, c.low ? 0.006 : 0.0025, q?.keep, q?.hidden, c.low ? 0.003 : 0.0015); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, c.low ? 0.012 : 0.007, q?.keep, q?.hidden, c.low ? 0.005 : 0.004, c.low ? { hair: 0.011, chest: 0.004, hand: 0.009 } : { hair: 0.008, chest: 0.003, hand: 0.006 }), tiny = far && thinSkin(T, x, 0.022, q?.keep, q?.hidden, 0.006, { hair: 0.014, chest: 0.007, hand: 0.012 }); if (far) { looks.push({ root, mesh: x, full: x.geometry, far, tiny: tiny ?? far }); x.geometry = far; } });
   };
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
@@ -139,7 +139,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
       sat.root.visible = on[0]; if (c.low) on[1] = false; wash.root.visible = on[1];
       if (groom && (groom.root.visible = seen(G.x, 1, G.z, 1.3))) poseGroom(t, dt);
       const e = c.you?.root.matrixWorld.elements;
-      for (const l of looks) { const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 4; l.mesh.geometry = near ? l.full : l.far; }
+      for (const l of looks) { const d = e ? Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) : 9; l.mesh.geometry = d < 4 ? l.full : d < FARTHER ? l.far : l.tiny; }
       if (on[0]) poseSat(t); if (on[1]) poseWash(t + 0.6, dt);
     },
   };

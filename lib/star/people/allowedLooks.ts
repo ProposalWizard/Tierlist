@@ -24,7 +24,7 @@ import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { realLookOf } from "../realLooks";
 import { ageLook, greyAt } from "./age";
 import { toonBrowDark, toonSkinHex } from "./paint";
-import { FACES, faceSuits } from "./faces";
+import { FACES, faceSuits, restFor } from "./faces";
 import { PLACES, placesOf, type Place } from "./places";
 
 export interface AllowedHead {
@@ -67,6 +67,8 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h21: { beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
   h22: { beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
   h23: { beard: ["none", "own"], textures: C, from: 20, to: 50, places: [...BLACK, ...MED] },
+  h24: { beard: ["none"], textures: ["coily"], from: 14, to: 40, places: BLACK },
+  h25: { beard: ["none"], textures: ["wavy", "curly"], from: 16, to: 40, places: [...EURO, "latin", "pacific"] },
 };
 /** The most grey the curls and the suit heads take: past it the haircut's edge shows as a line. */
 export const DARK_MAX_GREY = 0.1;
@@ -189,7 +191,7 @@ export interface WholeLook {
 /** A real player's words (realLooks.ts) in this file's own: his hair's colour, its kind, and the heads with that haircut. */
 const REAL_HAIR: Record<string, HairId> = { black: "black", "dark-brown": "darkBrown", brown: "brown", "light-brown": "chestnut", blonde: "blond", "dyed-blonde": "blond", ginger: "ginger" };
 const REAL_HEADS: Record<string, readonly ToonHead[]> = {
-  afro: ["h11", "h1"], braids: ["h13", "h19"], "twists-or-dreads": ["h12", "h19", "h13"], "curly-short": ["h14", "h1", "h23"], long: ["h4", "h15", "h18"], "bun-or-ponytail": ["h4", "h18", "h19"], quiff: ["h2", "h15", "h17"], buzz: ["h10", "h6", "h1"],
+  afro: ["h11", "h1"], braids: ["h13", "h19"], "twists-or-dreads": ["h12", "h24", "h19", "h13"], "curly-short": ["h14", "h1", "h23"], long: ["h4", "h15", "h18", "h25"], "bun-or-ponytail": ["h4", "h18", "h19"], quiff: ["h2", "h15", "h17"], buzz: ["h26", "h10"],
   short: ["h10", "h6", "h2", "h17", "h1", "h5", "h23"], bald: ["h22"], shaved: ["h22"],
 };
 function realTexture(style: string, skin: number, r: number): HairTexture {
@@ -254,7 +256,7 @@ export function wholeLook(asked0: Who): WholeLook {
   const own = ALLOWED_HEADS[head]!.beard;
   const beard = own.length === 2 ? age >= BEARD_FROM_AGE && (w.beard ?? (grey > CROP_GREY_BEARD || u01(id, "beard") < 0.75)) : own[0] === "own";
   // (his face: like the head, the highest of his own numbers, so nobody else changes when one joins the list. It does not follow his hair)
-  const face = FACES.filter((f) => faceSuits(f, place, age)).reduce((a, b) => (u01(id, `face-${b.id}`) > u01(id, `face-${a.id}`) ? b : a)).id;
+  const face = FACES.filter((f) => faceSuits(f, place, age)).reduce((a, b) => (u01(id, `face-${b.id}`) > u01(id, `face-${a.id}`) ? b : a)).id + "+" + restFor(id);
   const hair = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", w.grey !== undefined ? grey : grey ** 1.7);
   return {
     id, place, heritage: P.heritage, texture, age, skinIndex, skin: toonSkinHex(skinIndex), hairId, hair: allowedHair(head, hair, 0).hair ?? hair, grey,

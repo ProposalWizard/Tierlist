@@ -7,7 +7,9 @@
  * What he does while you look at Home, from t alone (the same second, the same
  * pose), on a 33-second round, all from the game's own move files:
  *   idle → keepy-uppies (football.glb juggle, his own ball) → idle → a few words
- *   (mocap talk, the lips moving) → idle → a quad stretch (football.glb stretch)
+ *   (mocap talk, the lips moving) → idle → he rolls his ball under his boot, looks
+ *   down at it and up again (homePose.ts; the quad stretch is out, 31 Dec 2026: from
+ *   the front he had one leg, and an arm out dead straight)
  * Each change blends over HOME_IDLE_FADE seconds. Between, the eyes wander and
  * blink (toon/face.ts), and his weight shifts.
  * Pure (no three.js): tests/star/homeIdle.mts.
@@ -27,6 +29,8 @@ export interface HomeIdleBeat {
   talk?: boolean;
   /** His ball is kept up (the clip's measured touches). */
   ball?: boolean;
+  /** His right boot is on the ball, rolling it. */
+  sole?: boolean;
   /** How his face is (toon/face.ts names). */
   face: Record<string, number>;
 }
@@ -38,7 +42,7 @@ export const HOME_IDLE_BEATS: HomeIdleBeat[] = [
   { clip: "idle", from: 12, dur: 6, face: { proud: 0.5 } },
   { clip: "talk", from: 18, dur: 5, talk: true, face: { smile: 0.45 } },
   { clip: "idle", from: 23, dur: 4, face: { smile: 0.3 } },
-  { clip: "stretch", from: 27, dur: 6, face: { determined: 0.35 } },
+  { clip: "idle", from: 27, dur: 6, sole: true, face: { focused: 0.3, smile: 0.25 } },
 ];
 
 export interface HomeIdlePose {
@@ -50,6 +54,13 @@ export interface HomeIdlePose {
   idle: number;
   /** The ball: on his feet (juggled, 0..1 of the way) — 0 = at rest by his right foot. */
   juggle: number;
+  /** His boot on the ball: 0 on the grass … 1 on top of it, and how far ahead of its place the ball has rolled (metres). */
+  roll: number;
+  rollZ: number;
+  /** He looks down at his ball (0..1). */
+  down: number;
+  /** How much of a celebration is in the pose (homeCheerAt). */
+  cheer?: number;
   /** Time in the juggle loop. */
   juggleT: number;
   /** The lips: 0..1 now. */
@@ -58,6 +69,7 @@ export interface HomeIdlePose {
   face: Record<string, number>;
 }
 
+const smooth = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const beatAt = (tt: number) => HOME_IDLE_BEATS.find((b) => tt >= b.from && tt < b.from + b.dur) ?? HOME_IDLE_BEATS[0];
 
 /** The clip time `s` seconds into a beat (looped, or held on its last frame). */
@@ -99,6 +111,11 @@ export function homeIdleAt(t: number, has: (clip: string) => boolean, len: (clip
   else if (old.ball) juggle = 1 - w;
   const jb = cur.ball ? cur : old.ball ? old : null;
   const juggleT = jb ? ((((cur.ball ? into : old.dur + into) % (jb.loop ?? 1.2)) + (jb.loop ?? 1.2)) % (jb.loop ?? 1.2)) : 0;
+  // the ball under his boot: up on it, a few slow rolls, the last of them with his head up, and down again
+  const roll = b.sole ? smooth(0.1, 1.25, into) * (1 - smooth(b.dur - 1.25, b.dur - 0.1, into)) : 0;
+  const rolling = b.sole ? smooth(1.2, 1.7, into) * (1 - smooth(b.dur - 1.8, b.dur - 1.25, into)) : 0;
+  const rollZ = 0.06 * Math.sin((into - 1) * 3.6) * rolling;
+  const down = b.sole ? smooth(0, 0.6, into) * (1 - smooth(2.6, 3.2, into)) : 0;
   // talking: syllables, quieter at the ends of the beat
   const talkOn = (cur.talk ? w : 0) + (old.talk ? 1 - w : 0);
   const end = cur.talk ? Math.min(1, (b.dur - into) / 0.6) : 1;
@@ -106,7 +123,12 @@ export function homeIdleAt(t: number, has: (clip: string) => boolean, len: (clip
   const face: Record<string, number> = {};
   for (const [n, x] of Object.entries(b.face)) face[n] = (face[n] ?? 0) + x * w;
   for (const [n, x] of Object.entries(prev.face)) face[n] = (face[n] ?? 0) + x * (1 - w);
-  return { clips, beat: b, idle, juggle, juggleT, talk, face };
+  return { clips, beat: b, idle, juggle, roll, rollZ, down, juggleT, talk, face };
+}
+
+/** Where the ball is while his boot is on it, or going to it (his frame, metres). */
+export function homeRollBall(st: { roll: number; rollZ: number }): [number, number, number] {
+  const k = smooth(0.75, 1, st.roll); return [HOME_BALL_REST[0] + 0.05 * k, HOME_BALL_REST[1], HOME_BALL_REST[2] - 0.03 * k + st.rollZ];
 }
 
 /** His weight from foot to foot while he stands: the hips' sideways sway (metres), slow and uneven. */
@@ -139,5 +161,5 @@ export function homeCheerAt(base: HomeIdlePose, clip: string, s: number, dur: nu
   const face: Record<string, number> = {};
   for (const [n, x] of Object.entries(base.face)) face[n] = x * (1 - w);
   face.joy = (face.joy ?? 0) + w;
-  return { ...base, clips, idle: base.idle * (1 - w), juggle: base.juggle * (1 - w), talk: base.talk * (1 - w), face, drop: ease(s / 0.35) };
+  return { ...base, clips, idle: base.idle * (1 - w), juggle: base.juggle * (1 - w), roll: base.roll * (1 - w), rollZ: base.rollZ * (1 - w), down: base.down * (1 - w), talk: base.talk * (1 - w), face, cheer: w, drop: ease(s / 0.35) };
 }
