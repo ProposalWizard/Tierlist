@@ -43,7 +43,7 @@ export function landmarks(meta: PersonMeta) {
   const collarY = NECK_BASE[bodyOf((meta as PersonMeta & { file?: string }).file)] ?? mk.collarY ?? neck[1] - 0.03;
   const upperArm = Math.hypot(...([0, 1, 2].map((k) => j("LeftForeArm")[k] - sh[k]) as V3));
   const LM = {
-    neck, hips, collarY, upperArm, ease: (meta as PersonMeta & { heavier?: boolean }).heavier ? 0.3 : undefined, chestY: sh[1] - 0.09,
+    neck, hips, collarY, upperArm, ease: (meta as PersonMeta & { heavier?: boolean }).heavier ? 0.3 : undefined, level: isWoman(meta), chestY: sh[1] - 0.09,
     sleeveShort: (mk.sleeveT ?? 0.62) + 0.04,
     wrist: 1.86,
     hem: hips[1] - 0.025,
@@ -86,7 +86,7 @@ type Ring = ReturnType<typeof landmarks>["neckRing"];
 /** `top`: where the waistband sits (default just above the waist line); lower under a top that hangs over them. */
 const trousers = (LM: LMs, k: [number, number], straight = false, seat = 1.06, cuff?: number, top = LM.waist + 0.01): GarmentSpec => ({ name: "trousers", offset: 0.004, lip: 0.004,
   fields: (pt, arm, _a, leg) => ({ neck: arm > 0.5 ? 1 : pt.y - top, sleeve: NONE, hem: NONE, leg: leg > 0.35 ? LM.ankle - pt.y : NONE }),
-  relax: [4, 10], shape: { legs: { top: k[0], hem: k[1], straight, cuff, ease: LM.ease }, torso: { knots: [[0, seat, seat], [1, seat, seat]], hold: true } } });
+  level: LM.level, relax: [4, 10], shape: { legs: { top: k[0], hem: k[1], straight, cuff, ease: LM.ease }, torso: { knots: [[0, seat, seat], [1, seat, seat]], hold: true } } });
 /** The sock showing over a shoe: under a short trouser leg his bare ankle showed. */
 const SOCK = 0.05;
 const shoes = (LM: LMs): GarmentSpec => ({ name: "shoes", offset: 0.005, lip: 0.003,

@@ -58,6 +58,8 @@ export interface GarmentSpec {
   hemSmooth?: number;
   /** A top that hangs over the trousers on a heavier woman: its points follow her hips and legs as one sheet (Out.evenSkin), so its hem lies on her thighs when she sits. */
   drape?: boolean;
+  /** Trouser legs that end in one level ring (Out.ankles): a woman's; the men's hems are as they were. */
+  level?: boolean;
   /** a long sleeve is one even taper from the upper arm to the cuff, whatever is modelled under it (a kit's short sleeve left a step) */
   taper?: boolean;
   /**
@@ -356,8 +358,9 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
       }
     }
     o.skin = { P, idx };
+    o.level = !!gm.level;
     o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs, gm.edge);
-    if (gm.name === "trousers") o.ankles();   // (once more: pushed off the skin along its own slope, the edge was uneven again)
+    if (gm.level) o.ankles();   // (once more: pushed off the skin along its own slope, the edge was uneven again)
     // where the body under it had a ledge (its painted shorts' end) the leg's tube doubled back over itself, and the layer in between
     // showed its dark inside: black marks on the thigh. It is turned to face out like the cloth round it (taking it away left holes)
     if (gm.shape?.legs) for (let t = 0; t < o.ind.length; t += 3) {
@@ -720,6 +723,7 @@ class Out {
       }
     }
   }
+  level = false;
   /** A trouser leg's end is one level ring (it was cut across her file's own triangles and came out in steps of up to 12 mm); the cloth just above it goes with it. */
   ankles(ring?: [number, number][]) {
     for (const side of [1, -1]) {
@@ -791,7 +795,7 @@ class Out {
       const was = new Map(Array.from(at, ([k, v]) => [k, v.slice()]));
       for (let it = 0; it < smooth; it++) { const nx = new Map<string, number[]>(); at.forEach((p0, k) => { const nb = Array.from(ad.get(k)!); if (nb.length !== 2) { nx.set(k, smooth > 10 && nb.length > 2 ? p0.map((v, q) => v * 0.5 + nb.reduce((t, n) => t + at.get(n)![q], 0) * (0.5 / nb.length)) : p0); return; } const A = at.get(nb[0])!, B = at.get(nb[1])!; nx.set(k, p0.map((v, q) => v * 0.5 + (A[q] + B[q]) * 0.25)); }); nx.forEach((v, k) => at.set(k, v)); }
       for (let i = 0; i < n0; i++) { const q = at.get(this.wid[i]); if (!q) continue; const w = was.get(this.wid[i])!; if (Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) < (smooth > 10 ? 0.05 : 0.02)) for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += q[k] - w[k]; } }
-    this.cuffs(ring); this.ankles(ring);
+    this.cuffs(ring); if (this.level) this.ankles(ring);
     const neckEdge = ring.filter(([a, b]) => Math.abs(this.band[a * 4]) < 0.004 && Math.abs(this.band[b * 4]) < 0.004);
     // A TRIM IS AS WIDE AS IT SAYS (30 Dec 2026): how far each point is from the finished edge, measured, not taken from the formula the edge
     // was cut with (the edge has been smoothed since, and the formula runs unevenly over a shoulder or a bust: ragged white bands)
