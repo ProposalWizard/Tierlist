@@ -17,7 +17,7 @@ export interface Frontage { pts: number[]; half: number; pave: number; tar: bool
 export interface TownBldg { use: number; levels: number; ring: number[] }
 export interface Box2 { x: number; z: number; ry: number; hx: number; hz: number }
 /** `garden`: it stands on a street with its front garden. `yard`: there is room for a back fence. */
-export interface TownLot { x: number; z: number; ry: number; i: number; side: number; garden: boolean; yard: boolean; shop: boolean; zone: string; half: number; pave: number }
+export interface TownLot { x: number; z: number; ry: number; i: number; side: number; garden: boolean; yard: boolean; shop: boolean; /** a shop with nobody against its left (1) or right (2) end wall */ ends?: number; zone: string; half: number; pave: number }
 /** A hall, a church, a shed, a barn: the map's own outline as a box, built plainly in the same bricks. */
 export interface TownHall extends Box2 { use: number; levels: number; zone: string }
 export interface TownPlan { lots: TownLot[]; halls: TownHall[] }
@@ -89,7 +89,7 @@ export const inBox = (b: { x: number; z: number; ry: number }, x: number, z: num
 export interface PlanInput {
   R: Route; roads: Frontage[];
   /** Lanes, tracks and paths: a house never stands on one. */
-  ways: { pts: number[]; half: number }[];
+  ways: { pts: number[]; half: number; /** a footpath: the high street's shops may stand across it */ foot?: boolean }[];
   bldg: { zone: string; b: TownBldg }[];
   /** Plots already built on (your street). */
   taken: Box2[];
@@ -109,7 +109,7 @@ export function planTown(o: PlanInput): TownPlan {
       if (offLine(drive, x, z) < ROAD_HALF + (own?.kind === "drive" ? own.pave - 0.2 : 2.3)) return false;
       if (Math.hypot(x - I.x, z - I.z) < I.ringOuter + 2.6) return false;
       for (const [f, b] of streets) if (inside(b, x, z, f.half + f.pave + 1) && offLine(f.pts, x, z) < f.half + f.pave + (f === own ? -0.25 : 0.4)) return false;
-      for (const w of o.ways) if (offLine(w.pts, x, z) < w.half + lane) return false;
+      for (const w of o.ways) if (!(w.foot && own?.kind === "drive") && offLine(w.pts, x, z) < w.half + lane) return false;
       for (const [cx, cz, r] of o.clear) if (Math.hypot(x - cx, z - cz) < r) return false;
     }
     return true;
@@ -128,11 +128,11 @@ export function planTown(o: PlanInput): TownPlan {
       const x = m.x + Math.cos(h) * off * side, z = m.z - Math.sin(h) * off * side, ry = h + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
       const house: Box2 = { x, z, ry, hx: shop ? 5 : LOT_HX, hz: HALF_DEEP }, plot: Box2 = { ...house, hz: HALF_DEEP + garden / 2 }; [plot.x, plot.z] = inBox(house, 0, garden / 2);
       const near = live.some(({ b: q }) => { for (let k = 0; k < q.ring.length; k += 2) if (Math.hypot(q.ring[k] - x, q.ring[k + 1] - z) < 13) return true; return false; });
-      // (your own block, behind your gate, is built up whatever the map had)
-      const mine = f.kind === "behind" && Math.hypot(x - o.R.pts[0].x, z - o.R.pts[0].z) < 46;
+      // (the high street, and your own block behind your gate, are built up whatever the map had)
+      const mine = shop || f.kind === "behind" && Math.hypot(x - o.R.pts[0].x, z - o.R.pts[0].z) < 46;
       if ((near || mine) && free(plot) && roadClear(plot, f)) {
         const lot: TownLot = { x, z, ry, i, side, garden: !shop, yard: false, shop, zone: f.zone, half: f.half, pave: f.pave }; lots.push(lot); full.push(plot); if (!shop) yards.push(lot); i++; s += shop ? 10.05 : PLOT;
-      } else s += 1;
+      } else s += shop ? 0.15 : 1;
     }
   }
   // what is left of the map's own houses, on their own ground
@@ -147,12 +147,16 @@ export function planTown(o: PlanInput): TownPlan {
       if (free(box) && roadClear(box, null, 0.3)) { lots.push({ x, z, ry: face, i: n++, side: 1, garden: false, yard: false, shop: false, zone, half: 0, pave: 0 }); full.push(box); }
     }
   }
+  // which end walls of the shops can be seen
+  for (const l of lots) if (l.shop) { l.ends = 0; for (const [side, bit] of [[-1, 1], [1, 2]]) { const [x, z] = inBox(l, side * 5.95, 0); if (!lots.some((q) => q !== l && inside2(q, x, z))) l.ends += bit; } }
   // a back garden with its fence, where nothing stands there
   for (const l of yards) { const y: Box2 = { x: 0, z: 0, ry: l.ry, hx: 6, hz: 2.6 }; [y.x, y.z] = inBox(l, 0, -HALF_DEEP - 3.2); if (free(y) && roadClear(y, null)) { l.yard = true; full.push(y); } }
   return { lots, halls };
 }
 
 // ═════════════════════════════════ the pavements ═════════════════════════════════
+
+const inside2 = (l: TownLot, x: number, z: number) => { const c = Math.cos(l.ry), s = Math.sin(l.ry), dx = x - l.x, dz = z - l.z; return Math.abs(c * dx - s * dz) < (l.shop ? 5 : LOT_HX) + 0.2 && Math.abs(s * dx + c * dz) < HALF_DEEP; };
 
 /** A few metres of pavement: its stones' own measure along the street (`u` across, `v` along, metres). */
 export interface PaveBit { pos: number[]; nrm: number[]; uv: number[]; top: number }

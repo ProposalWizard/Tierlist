@@ -18,16 +18,21 @@ import type { ChunkFile } from "../../lib/star/neighbourhood/chunk";
 const DIR = "public/star/neighbourhood", chunks: Record<string, ChunkFile> = {};
 for (const f of readdirSync(DIR).filter((f) => f.endsWith(".json"))) { const c = JSON.parse(readFileSync(`${DIR}/${f}`, "utf8")); chunks[c.id] = c; }
 const ZONES = ["home", "centre", "country"] as const;
-let worst = 0;
+let worst = 0, fewest = 99;
 for (const A of Object.values(AREA_TYPES)) for (const seed of [undefined, 3, 41, 507]) {
   const name = `${A.id} ${seed ?? "standard"}`, R = routeForTown(seed), map = worldMapFor(R, A.id, seed ?? 1, { home: (chunks[A.chunks.home]?.anchorLen ?? 3000) / 10, centre: (chunks[A.chunks.centre]?.anchorLen ?? 2000) / 10 }, chunks);
   const L = layoutWorld(map, chunks, R, { reach: REACH.medium, maxTrees: 110, maxBldg: 200 }), all = ZONES.flatMap((z) => L.zones[z].roads), skin = roadSkin(R, all), net = buildRoadNet(R, all), places = mapPlaces(R, net, { shops: map.places.filter((p) => p.id === "shop" || p.id === "barber"), seed: seed ?? 1 });
   const roads = frontages(R, ZONES.map((zone) => ({ zone, roads: L.zones[zone].roads })), (s) => L.zoneAt(s), skin.behind, skin.runs);
   const taken: Box2[] = []; for (let s = 6; s < 95; s += 12.5) for (const side of [1, -1]) { const q = offsetAt(R, s, side * HOUSE_OFF); taken.push({ x: q.x, z: q.z, ry: q.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2), hx: 6.2, hz: HALF_DEEP + 3.6 }); }
-  const bldg = ZONES.flatMap((zone) => L.zones[zone].bldg.map((b) => ({ zone, b }))), plan = planTown({ R, roads, ways: all.filter((r) => !lined(r)).map((r) => ({ pts: r.pts, half: r.w / 2 })), bldg, taken, clear: places.map((p) => [p.x, p.z, 4.6]) });
+  const bldg = ZONES.flatMap((zone) => L.zones[zone].bldg.map((b) => ({ zone, b }))), plan = planTown({ R, roads, ways: all.filter((r) => !lined(r)).map((r) => ({ pts: r.pts, half: r.w / 2, foot: r.kind === "path" })), bldg, taken, clear: places.map((p) => [p.x, p.z, 4.6]) });
   // a town is still a town, and most of its houses stand on a street
   assert.ok(plan.lots.length > bldg.length * 0.45, `${name}: ${plan.lots.length} houses for the map's ${bldg.length}`);
   assert.ok(plan.lots.some((l) => l.shop), `${name}: no high street`);
+  { // the high street: a real row on both sides
+    const S = plan.lots.filter((l) => l.shop), n = [1, -1].map((side) => S.filter((l) => l.side === side).length); fewest = Math.min(fewest, ...n);
+    assert.ok(Math.min(...n) >= 3 && S.length >= 8, `${name}: the high street has ${n.join(" and ")} shops`);
+    for (const l of S) assert.ok(l.ends !== undefined, "a shop knows which of its end walls show");
+  }
   const box = (l: { x: number; z: number; ry: number }): Box2 => ({ x: l.x, z: l.z, ry: l.ry, hx: 5, hz: HALF_DEEP });
   for (let i = 0; i < plan.lots.length; i++) {
     const l = plan.lots[i], b = box(l);
@@ -58,4 +63,4 @@ for (const A of Object.values(AREA_TYPES)) for (const seed of [undefined, 3, 41,
   }
 }
 assert.ok(SHOPS.length >= 7);
-console.log(`town look: ok (up to ${worst} houses)`);
+console.log(`town look: ok (up to ${worst} houses, at least ${fewest} shops on each side of a high street)`);

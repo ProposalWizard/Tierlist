@@ -28,7 +28,7 @@ import { grassTile } from "../cutscene/storyOutKit";
 import { FLAG_METRES, flagTile } from "../garden3d/recPaint";
 import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, newCardBin, placeCardsSince } from "../garden3d/cardTrees";
 import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from "./route";
-import { buildRoadNet, type RoadNet } from "./freeRoads";
+import { buildRoadNet, keepOn, leftLane, type RoadNet } from "./freeRoads";
 import { startFreeCar, stepFreeCar, followInput, HANDLING, type FreeCar } from "./freeCar";
 import { camView, startChase, stepChase, type ChaseCam } from "./driveCam";
 import { roadSkin, lined, type RoadSkin } from "./roadSkin";
@@ -498,7 +498,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const zones = (["home", "centre", "country"] as Zone[]).map((zone) => ({ zone, Z: nbL!.zones[zone] }));
     const fronts = TP.frontages(nbR, zones.map(({ zone, Z }) => ({ zone, roads: Z.roads })), (s) => nbL!.zoneAt(s), skin.behind, skin.runs);
     const taken = lots.map((l) => { let [x, z] = TP.inBox(l, 0, -0.4); if (nbF) [x, z] = nbF.toIn(x, z); return { x, z, ry: l.ry - (nbF?.rotY ?? 0), hx: 6.2, hz: HALF_DEEP + 4.2 }; });
-    const P = plan = TP.planTown({ R: nbR, roads: fronts, ways: townRoads.filter((r) => !lined(r)).map((r) => ({ pts: r.pts, half: r.w / 2 })), bldg: zones.flatMap(({ zone, Z }) => Z.bldg.map((b) => ({ zone, b }))), taken, clear: places.map((p) => [p.x, p.z, 4.6]) });
+    const P = plan = TP.planTown({ R: nbR, roads: fronts, ways: townRoads.filter((r) => !lined(r)).map((r) => ({ pts: r.pts, half: r.w / 2, foot: r.kind === "path" })), bldg: zones.flatMap(({ zone, Z }) => Z.bldg.map((b) => ({ zone, b }))), taken, clear: places.map((p) => [p.x, p.z, 4.6]) });
     // the map's plain houses, its flat pavements and its flat greens make room; its trees and fences where nothing stands now
     const boxes = [...P.lots.map((l) => ({ x: l.x, z: l.z, ry: l.ry, hx: 6.4, hz: HALF_DEEP + (l.garden ? 4.4 : 1) })), ...P.halls], paved = fronts.filter((f) => f.pave > 0);
     const open = (x: number, z: number, r: number) => boxes.every((b) => Math.hypot(b.x - x, b.z - z) > 26 || !TP.overlap(b, { x, z, ry: b.ry, hx: r, hz: r }, 0)) && paved.every((f) => TP.offLine(f.pts, x, z) > f.half + f.pave + r * 0.5);
@@ -775,6 +775,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     foot = buildFoot({
       THREE, scene, camera, loader, merge, tier, outlines: tier !== "low", shadows: realShadow, net, ground, places,
       car: () => car0, carSize: { w: mine.width, l: mine.length }, kit: opts.kit, club: opts.names.club, seed: opts.seed ?? 7,
+      floor: (x, z) => { for (let i = 0; i < R.pts.length && R.pts[i].kind === "street"; i += 2) { const p = R.pts[i], a = (x - p.x) * Math.sin(p.h) + (z - p.z) * Math.cos(p.h); if (Math.abs(a) <= 1.1) { const q = Math.abs((x - p.x) * Math.cos(p.h) - (z - p.z) * Math.sin(p.h)); if (q > ROAD_HALF && q < ROAD_HALF + 2.2) return 0.12; } } return town?.step(x, z) ?? 0; },
       bikeHome: { x: bk[0], z: bk[1], yaw: bh.h }, pavements, effects: S.effects, fog: FOG,
       held: () => !!FREE.storyDeadline || !!FREE.wanted || overlayOpen || !!leaving || S.callState === "ringing" || S.callState === "answered",
       isDead: opts.isDead,
@@ -820,14 +821,17 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     }
     guide.geometry.setDrawRange(0, n * 6); A.needsUpdate = true;
   };
+  /** The line being followed, and where to: kept until you leave it. */
+  let lane: number[] | null = null, laneTo: MapPlace | null = null;
   const reroute = () => {
     if (!fc || !net) return;
     routeAt = S.t;
     if (!dest) { if (route) { route = null; routeN++; routeLen = 0; noWay = false; writeGuide(); } if (beam) beam.visible = false; return; }
     const P = me();
-    const w = net.path(P.x, P.z, dest.x, dest.z);
-    noWay = !w;
-    route = w ? [P.x, P.z, ...w.pts, dest.x, dest.z] : null;
+    lane = lane && laneTo === dest ? keepOn(lane, P.x, P.z) : null;
+    if (!lane) { const w = net.path(P.x, P.z, dest.x, dest.z), l = w && leftLane(w.pts, w.half); lane = l && (keepOn(l, P.x, P.z, 1e9) ?? l); laneTo = dest; }
+    noWay = !lane;
+    route = lane ? [P.x, P.z, ...lane, dest.x, dest.z] : null;
     // the first graph point can be behind you: drop it when the second is nearer the way you face
     if (route && route.length >= 8 && Math.hypot(route[4] - P.x, route[5] - P.z) < Math.hypot(route[4] - route[2], route[5] - route[3]) + 1) route.splice(2, 2);
     routeLen = 0; if (route) for (let i = 0; i + 3 < route.length; i += 2) routeLen += Math.hypot(route[i + 2] - route[i], route[i + 3] - route[i + 1]);
