@@ -70,8 +70,14 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Harry's patch notes: 29-30 Dec, the big fix list",
       "author": "Harry",
       "publishedAt": "2026-12-31T05:43:00.000Z",
-      "updatedAt": "2026-12-31T05:43:00.000Z",
-      "updates": [],
+      "updatedAt": "2026-12-31T16:43:00.000Z",
+      "updates": [
+        {
+          "at": "2026-12-31T16:43:00.000Z",
+          "where": "Built, not live yet",
+          "note": "Added the N to Z list, the three Halls and the emoji save fix"
+        }
+      ],
       "artifactUrl": "https://claude.ai/artifact/HM3X3pEMJsPcYCJHdtgVwA",
       "summary": "29-30 Dec. Two long lists worked through: hundreds of small things. Built, not live yet.",
       "stats": [],
@@ -94,15 +100,28 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
             },
             {
               "title": "Without 3D",
-              "detail": "Ready-made pictures, and a gym you can still use."
+              "detail": "Ready-made pictures of your own 3D player, places, signing and awards, and a gym you can still use."
             },
             {
               "title": "Safer saves",
               "detail": "An online save that will not open is kept, never thrown away."
+            },
+            {
+              "title": "The N to Z list",
+              "detail": "93 changes built: 76 seen on screen, 17 not seen yet."
+            },
+            {
+              "title": "Three Halls",
+              "detail": "A live museum for what you have won, with full quality rooms on computers and phones."
+            },
+            {
+              "title": "Half an emoji",
+              "detail": "A career with a broken emoji in it saves again."
             }
           ]
         }
-      ]
+      ],
+      "updateNote": "Added the N to Z list, the three Halls and the emoji save fix"
     },
     {
       "version": "0.173",
