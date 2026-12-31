@@ -42,7 +42,7 @@ def row(q,lead):
 def tag(q,lead):
     n=C.NAME[q];f=PX(30);w=int(f.getlength(n))+44;im=Image.new('RGBA',(w+8,76));d=ImageDraw.Draw(im);c=((226,30,46,255) if C.DOWN else (255,206,58,255)) if lead else (255,255,255,255);d.polygon([(w/2-10,50),(w/2+18,50),(w/2+4,70)],fill=c);d.rounded_rectangle([4,4,w+4,54],14,fill=c);d.text((w/2+4,30),n,font=f,fill=(255,255,255,255) if lead and C.DOWN else (14,18,36,255),anchor='mm');return spr(im)
 def header():
-    im=Image.new('RGBA',(X,190));f=Q.TT(56);ls=['Marble race: who wins','the Premier League? 🏆'] if not C.DOWN else ['Marble race: first one','home gets relegated 📉'];m=Image.new('L',im.size);d=ImageDraw.Draw(m);R=[];ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);h=76
+    im=Image.new('RGBA',(X,190));f=Q.TT(56);ls=['Marble race: who wins','the Premier League? 🏆'] if not C.DOWN else ['Marble race: first one','to finish gets relegated 📉'];m=Image.new('L',im.size);d=ImageDraw.Draw(m);R=[];ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);h=76
     for i,t in enumerate(ls): em=t[-1] if ord(t[-1])>0x2600 else '';t=t[:-1].rstrip() if em else t;w=f.getlength(t)+(72 if em else 0);R.append((t,em,w));d.rounded_rectangle((540-w/2-24,8+i*74,540+w/2+24,8+i*74+h),17,fill=255)
     m=m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:max(0,min(255,int((v-128)*6+128))));im=Image.new('RGBA',im.size,(255,255,255,0));im.putalpha(m);d=ImageDraw.Draw(im)
     for i,(t,em,w) in enumerate(R):
