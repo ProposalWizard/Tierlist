@@ -29,10 +29,11 @@ for n,k in NOM:
     d=dict(n=n,img=None,f=None)
     if k:d.update(src('u:'+k) if M26 else tv(k))
     names.append(d)
-D=dict(brand=os.path.abspath(H+'/../ucl/brand.png'),col='#2f80ed',pos=LABEL,slot=SLOT,flashAt=3.4,flashPer=.17,names=names,cands=cands,cardAt=9.6,cardPer=.38)
-D['voteAt']=D['flashAt']+len(names)*D['flashPer'];D['cardAt']=D['voteAt']+.7;D['ctaAt']=D['cardAt']+len(cands)*D['cardPer']+.7;D['dur']=D['ctaAt']+4.2
+if M26:have={c['img'] for c in cands};names=[n for n in names if n['img'] not in have][:15]      # Mikey: this part half as long (15 names, 2.55 s), and never the men about to be voted on
+D=dict(zoomT=.7,font=os.path.abspath(H+'/../../../../.recordings/fonts/Poppins-ExtraBold.ttf'),brand=os.path.abspath(H+'/../ucl/brand.png'),col='#2f80ed',pos=LABEL,slot=SLOT,flashAt=3.4,flashPer=.17,names=names,cands=cands,cardAt=9.6,cardPer=.38)
+D['voteAt']=D['flashAt']+len(names)*D['flashPer'];D['cardAt']=D['voteAt']+D['zoomT']+.5;D['ctaAt']=D['cardAt']+len(cands)*D['cardPer']+.35;D['dur']=D['ctaAt']+4.2
 os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/toty_'+PK+'.json';json.dump(D,open(dp,'w'))
-env=dict(os.environ,HTML='toty.html')
+env=dict(os.environ,HTML='toty2.html')
 if len(ARGS)>1:
     env['STILLS']=ARGS[1];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
 subprocess.run(['node',T+'/render2.mjs',dp,H+'/out/toty_'+PK+'_v.mp4'],env=env,cwd=H+'/out',check=True)
@@ -50,7 +51,9 @@ for i in range(11):add(.7+i*.15,tick(520+i*40))          # slots pop in
 add(.1,whoosh())
 add(D['flashAt']-1.1,riser(1.1))
 for i in range(len(names)):add(D['flashAt']+i*D['flashPer'],tick(700+(i%6)*90,.05,.3))
-add(D['voteAt']-.05,whoosh(.45,.6))
+add(D['voteAt'],tick(988,.3,.5));add(D['voteAt']+.05,riser(.65)*.9);R0=D['voteAt']+D['zoomT'];add(R0-.12,whoosh(.55,.75))
+tb=np.arange(int(SR*.5))/SR;add(R0,.75*np.sin(2*np.pi*(55*tb+30*(1-np.exp(-tb*18))/18*4))*np.exp(-tb*9))          # glow, fall in, thump as the vote page opens
+add(D['flashAt']-.5,whoosh(.5,.35))
 for i in range(len(cands)):add(D['cardAt']+i*D['cardPer'],tick(440+i*60,.12,.45));add(D['cardAt']+i*D['cardPer'],whoosh(.18,.3))
 add(D['ctaAt'],tick(880,.25,.5))
 y=np.clip(y/max(1e-6,np.abs(y).max())*.85,-1,1);w=wave.open(H+'/out/toty_'+PK+'.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()

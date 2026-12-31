@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1080 height=1920></canvas><script>
+// Team of the Year vote, look 2 (Mikey, 31 Dec 2026: new background, nominees half as long, better transitions). Same data as toty.html plus zoomT (zoom into the slot) and fonts.
+const cv=document.getElementById('c'),g=cv.getContext('2d');let D,IM={},CUT={},BG;const Y='#ffd63a',INK='#0a1440',W=1080,H=1920;
+const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const cl=x=>Math.min(1,Math.max(0,x)),out3=x=>1-Math.pow(1-cl(x),3),in3=x=>Math.pow(cl(x),3),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},mix=(a,b,u)=>a+(b-a)*u;
+const F=s=>`800 ${s}px Pop,sans-serif`;
+function rr(x,y,w,h,r,c=g){c.beginPath();c.roundRect(x,y,w,h,r)}
+function cutout(im,f,fh){                                  // nominee: white outline like the thumbnails, soft bottom edge
+ const s=fh/f.fh,w=Math.ceil(im.width*s),h=Math.min(Math.ceil(im.height*s),450),o=9,a=new OffscreenCanvas(w+2*o,h+o),c=a.getContext('2d'),b=new OffscreenCanvas(w+2*o,h+o),d=b.getContext('2d');
+ d.drawImage(im,o,o,im.width*s,im.height*s);d.globalCompositeOperation='source-in';d.fillStyle='#fff';d.fillRect(0,0,b.width,b.height);
+ for(let i=0;i<24;i++)c.drawImage(b,Math.cos(i*Math.PI/12)*6,Math.sin(i*Math.PI/12)*6);c.drawImage(im,o,o,im.width*s,im.height*s);
+ c.globalCompositeOperation='destination-out';const m=c.createLinearGradient(0,h-90,0,h);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');c.fillStyle=m;c.fillRect(0,h-90,b.width,120);
+ return{a,cx:(f.fx+f.fw/2)*s+o}}
+window.setup=async d=>{D=d;const ff=new FontFace('Pop',`url(file://${D.font})`);document.fonts.add(await ff.load());IM.brand=await ld(D.brand);
+ for(const p of[...D.names,...D.cands])if(p.img&&!(p.img in IM))IM[p.img]=await ld(p.img);
+ for(const n of D.names)CUT[n.n]=cutout(IM[n.img],n.f,215)};
+window.DUR=()=>D.dur;
+const POS=[['GK',.5,.9],['LB',.12,.72],['CB',.37,.72],['CB',.63,.72],['RB',.88,.72],['CM',.25,.5],['CM',.5,.5],['CM',.75,.5],['LW',.17,.2],['ST',.5,.17],['RW',.83,.2]];
+function bg(t){                                            // the thumbnail's blue stripes, drifting
+ let k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#0a34c8');k.addColorStop(.55,'#0826a0');k.addColorStop(1,'#051450');g.fillStyle=k;g.fillRect(0,0,W,H);
+ const P=310,off=(t*46)%P;k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'rgba(48,112,255,.50)');k.addColorStop(.6,'rgba(38,92,240,.30)');k.addColorStop(1,'rgba(30,70,200,.10)');g.fillStyle=k;
+ const sl=1190;for(let x=-P;x<W+sl+P;x+=P){const a=x+off;g.beginPath();g.moveTo(a,0);g.lineTo(a+P/2,0);g.lineTo(a+P/2-sl,H);g.lineTo(a-sl,H);g.fill()}
+ k=g.createRadialGradient(540,820,60,540,820,900);k.addColorStop(0,'rgba(120,175,255,.34)');k.addColorStop(1,'rgba(120,175,255,0)');g.fillStyle=k;g.fillRect(0,0,W,H);
+ for(let i=0;i<26;i++){const r=(a)=>{const v=Math.sin(i*a)*43758.5453;return v-Math.floor(v)},sp=26+50*r(12.98),y=H+40-((t*sp+r(78.2)*2000)%2000),x=r(39.3)*W+18*Math.sin(t*.8+i),z=4+7*r(5.1);g.save();g.globalAlpha=.16+.22*r(91.7);g.translate(x,y);g.rotate(t*.6+i);g.fillStyle=i%4?'#fff':Y;g.fillRect(-z/2,-z/2,z,z);g.restore()}
+ k=g.createRadialGradient(540,900,700,540,900,1300);k.addColorStop(0,'rgba(2,8,40,0)');k.addColorStop(1,'rgba(2,8,40,.55)');g.fillStyle=k;g.fillRect(0,0,W,H)}
+function brand(){const h=62,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,540-w/2,1812,w,h)}
+function tx(s,x,y,z,c,a=1){g.save();g.globalAlpha*=a;g.textAlign='center';g.textBaseline='alphabetic';g.font=F(z);g.fillStyle='rgba(2,8,40,.75)';g.fillText(s,x+z*.035,y+z*.06);g.fillStyle=c;g.fillText(s,x,y);g.restore()}
+function slot(cx,cy,w,label,hot,s,flip=1){                 // hot 0..1: the position being voted on turns yellow
+ const h=w*1.25;g.save();g.translate(cx,cy);g.scale(s*flip,s);
+ g.fillStyle='rgba(8,28,110,.62)';rr(-w/2,-h/2,w,h,w*.15);g.fill();if(hot>0){g.save();g.globalAlpha=hot;g.shadowColor=Y;g.shadowBlur=w*.35;g.fillStyle=Y;rr(-w/2,-h/2,w,h,w*.15);g.fill();g.restore()}
+ g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=Math.max(2,w*.028);rr(-w/2,-h/2,w,h,w*.15);g.stroke();
+ g.fillStyle=hot>.5?INK:'#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(h*.42);g.fillText('?',0,-h*.09);g.font=F(h*.17);g.fillText(label,0,h*.31);g.restore()}
+function pitch(p,o={}){const{cx,top,w,h}=p;g.save();if(o.a!=null)g.globalAlpha=o.a;g.translate(cx-w/2,top);
+ g.fillStyle='rgba(6,20,86,.42)';g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=Math.max(2,w*.005);rr(0,0,w,h,w*.04);g.fill();g.stroke();
+ g.strokeStyle='rgba(255,255,255,.38)';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();g.beginPath();g.arc(w/2,h/2,w*.12,0,7);g.stroke();g.strokeRect(w*.25,0,w*.5,h*.13);g.strokeRect(w*.25,h*.87,w*.5,h*.13);
+ POS.forEach((q,i)=>{const s=o.pop==null?1:back((o.pop-i*.13)/.32);if(s>0&&i!==D.slot)slot(q[1]*w,q[2]*h,w*.16,q[0],0,s)});
+ const q=POS[D.slot],s=o.pop==null?1:back((o.pop-D.slot*.13)/.32);if(s>0)slot(q[1]*w,q[2]*h,w*.16,q[0],o.hot||0,s*(o.hs||1));g.restore()}
+const A={cx:540,top:440,w:780,h:1000},B={cx:540,top:905,w:640,h:820},lerp=(a,b,u)=>({cx:mix(a.cx,b.cx,u),top:mix(a.top,b.top,u),w:mix(a.w,b.w,u),h:mix(a.h,b.h,u)});
+function person(i,dx,a,z){const n=D.names[i],c=CUT[n.n];if(!c||a<=0)return;g.save();g.globalAlpha=a;g.translate(540+dx,316);g.scale(z,z);g.drawImage(c.a,-c.cx,0);g.restore()}
+function face(im,f,cx,top,fh,w,h,rad){const s=fh/f.fh;g.save();rr(cx-w/2,top,w,h,rad);g.clip();g.drawImage(im,cx-(f.fx+f.fw/2)*s,f.top===0?top+h*.05:top+h*.12-f.fy*s,im.width*s,im.height*s);g.restore()}
+function front(t){                                         // one shot: XI builds, the pitch glides down, nominees run past, then into the slot
+ const mv=io((t-(D.flashAt-.5))/.6),z=(t-D.voteAt)/D.zoomT,P=lerp(A,B,mv),bye=1-cl(z*3.2);
+ tx('TEAM OF THE YEAR',540,mix(300,232,mv),92,'#fff',bye);
+ tx('YOU PICK THE XI',540,mix(368,296,mv)-18*mv,42,Y,(1-cl(mv*2.4))*bye);tx('NOMINEES',540,mix(388,292,mv),42,Y,cl(mv*2.4-1.4)*bye);
+ tx('WHO MAKES THE SIDE?',540,1530+60*mv,50,'#fff',out3((t-2.1)/.4)*(1-cl(mv*3)));
+ if(z<=0){pitch(P,{pop:t-.35});
+ }else{const q=POS[D.slot],X=P.cx-P.w/2+q[1]*P.w,YY=P.top+q[2]*P.h,u=cl(z),hot=cl(z*4),k=cl((u-.28)/.72),S=Math.pow(27,in3(k)*.55+k*.45);  // glow first, then fall into it
+  const c=io(k);g.save();g.translate(mix(X,540,c),mix(YY,960,c));g.scale(S,S);g.translate(-X,-YY);pitch(P,{hot,hs:1+.22*Math.sin(cl(z/.28)*Math.PI)});
+  g.globalAlpha=cl((k-.55)/.4);g.fillStyle=Y;const w=.155*P.w;rr(X-w/2,YY-w*.625,w,w*1.25,w*.15);g.fill();g.restore()}
+ if(t>=D.flashAt-.06&&z<.35){const u=Math.max(0,t-D.flashAt),i=Math.min(D.names.length-1,Math.floor(u/D.flashPer)),lt=z>0?1:(u-i*D.flashPer)/D.flashPer,s=i%2?-1:1,e=out3(lt*1.9);
+  g.save();g.globalAlpha=bye;if(i&&lt<.5)person(i-1,s*-520*out3(lt*2),(1-lt*2)*bye,1);person(i,s*420*(1-e),cl(.25+lt*3)*bye,mix(.92,1,e));g.restore();
+  const n=D.names[i].n.toUpperCase();tx(n,540,812-26*(1-e),n.length>12?84:104,'#fff',cl(.3+lt*3)*bye)}}
+function vote(t){const u=t-D.voteAt-D.zoomT,nine=D.cands.length>6;
+ const e=back((u-.06)/.42),ty=nine?294:270;g.save();g.globalAlpha=cl((u-.04)/.12);g.translate(540,ty-40);g.scale(mix(1.7,1,e),mix(1.7,1,e));g.translate(-540,-(ty-40));tx("TODAY'S VOTE",540,nine?186:150,42,Y);tx(D.pos.toUpperCase(),540,ty,nine?112:116,'#fff');g.restore();
+ const s=back((u-.2)/.4);if(s>0){const p=nine?{cx:540,top:320,w:178,h:210}:{cx:540,top:310,w:300,h:380},my=p.top+p.h/2;g.save();g.translate(540,my);g.scale(s,s);g.translate(-540,-my);pitch(p,{hot:1,hs:1.12+.07*Math.sin(t*6)});g.restore()}
+ const cw=nine?264:320,ch=nine?268:410,gx=nine?14:20,x0=nine?130:40,y0=nine?548:720,ng=nine?100:150;
+ D.cands.forEach((c,i)=>{const v=(t-(D.cardAt+i*D.cardPer))/.42;if(v<=0)return;const b=back(v),col=i%3,row=Math.floor(i/3),x=x0+col*(cw+gx),y=y0+row*(ch+gx),cx=x+cw/2,cy=y+ch/2;
+  g.save();g.globalAlpha=cl(v*5);g.translate(cx,cy+90*(1-out3(v)));g.rotate((col-1)*.10*(1-out3(v)));g.scale(mix(.55,1,b),mix(.55,1,b));g.translate(-cx,-cy);
+  g.save();g.shadowColor='rgba(2,8,40,.6)';g.shadowBlur=26;g.shadowOffsetY=8;g.fillStyle='#1a49d0';rr(x,y,cw,ch,28);g.fill();g.restore();
+  const k=g.createLinearGradient(0,y,0,y+ch);k.addColorStop(0,'#5a93ff');k.addColorStop(1,'#123bb4');g.fillStyle=k;rr(x,y,cw,ch,28);g.fill();face(IM[c.img],c.f,cx,y,nine?96:128,cw,ch,28);
+  g.save();rr(x,y,cw,ch,28);g.clip();const m=g.createLinearGradient(0,y+ch-ng,0,y+ch);m.addColorStop(0,'rgba(5,16,70,0)');m.addColorStop(.5,'rgba(5,16,70,.86)');m.addColorStop(1,'rgba(5,16,70,.98)');g.fillStyle=m;g.fillRect(x,y+ch-ng,cw,ng);
+  const w=(t-D.ctaAt-.5-(col+row)*.09)/.55;if(w>0&&w<1){g.globalAlpha=.42*Math.sin(w*Math.PI);g.fillStyle='#fff';const a=x-120+w*(cw+240);g.beginPath();g.moveTo(a,y);g.lineTo(a+60,y);g.lineTo(a-60,y+ch);g.lineTo(a-120,y+ch);g.fill()}   // one glint runs over the board at the end
+  g.restore();g.strokeStyle='#fff';g.lineWidth=4;rr(x,y,cw,ch,28);g.stroke();
+  let z=nine?34:40;const n=c.n.toUpperCase();g.font=F(z);while(g.measureText(n).width>cw-22)g.font=F(--z);tx(n,cx,y+ch-(nine?22:30),z,'#fff');g.restore()});
+ const a=(t-D.ctaAt)/.45;if(a>0){const b=back(a),y=nine?1450:1640;g.save();g.globalAlpha=cl(a*4);g.translate(540,y);g.scale(mix(.7,1,b),mix(.7,1,b));tx('COMMENT YOUR PICK',0,0,nine?64:72,'#fff');g.restore();
+  const p=(t-D.ctaAt-.18)/.4;if(p>0){const q=back(p)*(1+.025*Math.sin(t*6))*(nine?.74:1);g.save();g.globalAlpha=cl(p*4);g.translate(540,nine?1507:1760);g.scale(q,q);g.shadowColor='rgba(2,8,40,.5)';g.shadowBlur=18;g.fillStyle=Y;rr(-350,-52,700,104,52);g.fill();g.shadowBlur=0;g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=F(42);g.fillText('MOST LIKED TAKES THE SPOT',0,4);g.restore()}}}
+window.draw=t=>{g.globalAlpha=1;bg(t);const r=D.voteAt+D.zoomT;
+ if(t<r)front(t);else{vote(t);const u=(t-r)/.42;                                   // the yellow splits along the stripes
+  if(u<1){const o=in3(u)*.35+out3(u)*.65,d=o*1500,s=1190/H;g.fillStyle=Y;g.beginPath();const m=540+1190/2;g.moveTo(m-d,0);g.lineTo(-3000,0);g.lineTo(-3000,H);g.lineTo(m-1190-d,H);g.fill();g.beginPath();g.moveTo(m+d,0);g.lineTo(4000,0);g.lineTo(4000,H);g.lineTo(m-1190+d,H);g.fill()}}
+ const zz=(t-D.voteAt)/D.zoomT;g.globalAlpha=zz<0?1:zz<1?1-cl(zz*4):cl((t-r-.2)/.2);brand();g.globalAlpha=1};
+</script>
