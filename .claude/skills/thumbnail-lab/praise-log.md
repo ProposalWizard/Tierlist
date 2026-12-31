@@ -16,6 +16,7 @@ Format: date · PRAISE / CRITICISM / RULE / RESULT · his exact words · which o
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 31 Dec | RESULT | "really bad ctr on rashy video btw under 2% on 500 impressions" | The g1 thumbnail he had called "much better". Lesson: liking it in chat is not a feed test. Put it between the week's real rivals first; if it is as dark as them, uses the same photo or the same word, remake it. | v87 |
 | 31 Dec | PRAISE | "much better" | Two men on the left with clear space between the faces, both acting out the title (fist pump, roar), the board on the right with one short yellow word under it, no wider than the board. | v87, `.recordings/thumbs/v87/fixed2.py` (g1) |
 | 31 Dec | CRITICISM | "I don't like the composition of rashy and poch there, too close together, also that poch face doesn't fix the title" | Two people: clear space between the faces, no face behind another man. The face must act out the title: "fixing" = fist pump, never a worried stare. | v87, `.recordings/thumbs/v87/fixed2.py` (g1) |
 | 31 Dec | RULE | "the fixe text is too big"; title idea: "what id we do the same using rashford for an attacking version, Pochettino is already fixing united's attack" | The word is as wide as the board above it, not wider (about a quarter of the picture). A winning video today = take its angle and do the side nobody covered (defence done, so attack). | v87 |

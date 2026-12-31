@@ -293,6 +293,8 @@ async function doCut(j, mp4) {
   // a picture that falls out of the row is drawn again (a stand that comes into view while the camera turns is dark for exactly one picture: 3 of
   // 116 clips, 25 Dec 2026). On its own it starts a new run of the page, and the first picture of a run is drawn twice (IMP_WARM)
   if (EVERY === 1 && process.env.IMP_WARM === "1") for (let k = 0; k < 2; k++) { const out = outOfRow(dir); if (!out.length) break; odd += out.length; for (const f of out) fs.rmSync(`${dir}/${f}`); await film1(); }
+  // still odd after two redraws: the picture before it takes its place for 1/30 s (2 of 116 clips, 25 Dec 2026)
+  if (odd) for (const f of outOfRow(dir)) { const all = fs.readdirSync(dir).filter(x => /^f\d+\.jpg$/.test(x)).sort(), i = all.indexOf(f); if (i > 0) fs.copyFileSync(`${dir}/${all[i - 1]}`, `${dir}/${f}`); }
   const total = film.segments.reduce((a, s) => a + s.frames.length, 0), files = fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).sort(), no = f => +f.slice(1, -4), drawn = framesOf(j);
   if (EVERY === 1 && Math.abs(files.length - drawn) > 2 + film.segments.length) throw new Error(`${files.length} pictures, wanted ${drawn}`);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${dir}/${files[q.strike != null ? Math.min(files.length - 1, Math.round(q.strike * FPS)) : files.length >> 1]}`, "-vf", "scale=480:270", `${OUT}/strikes/${j.id}.jpg`]);
