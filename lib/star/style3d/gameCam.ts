@@ -611,7 +611,7 @@ export interface DirectorIn {
   keeper: BcPoint | null;
   foot: number;
   /** The build-up before a chance is playing: how fixed the picture is on the chance (0..1), and where the chance will have everybody. */
-  lead?: { lock: number; ball: BcPoint; men: CamChance["men"]; keeper: BcPoint | null } | null;
+  lead?: { lock: number; ball: BcPoint; men: CamChance["men"]; keeper: BcPoint | null; /** The whole build-up, known before it plays, and how far in it is (s): the camera plans one move for all of it (planLead). */ t?: number; track?: LeadTrack } | null;
   /** A finger is on the picture: the camera holds still. */
   finger: boolean;
   goal: "us" | "them" | null;
@@ -687,6 +687,86 @@ export function isShotBall(b: DirectorBall | null): boolean {
   return Math.abs(b.x + (b.vx / -b.vy) * b.y - CX) <= 8;
 }
 
+/** A build-up as the camera needs it: how long it is, and at each moment the ball, the man who has it (null: it is on its way), and you. `lastPass`: when the ball to you is struck. */
+export interface LeadTrack { durS: number; lastPass: number; ballAt(t: number): BcPoint; holderAt(t: number): BcPoint | null; youAt(t: number): BcPoint | null }
+
+/**
+ * THE BUILD-UP'S ONE MOVE (Harry, 31 Dec 2026: "the animations look all over the place, from the live start to the play").
+ * The build-up is known from its first frame, so the whole move is worked out then: with the ball, a little ahead of it, and
+ * over to you before it gets there, landing on the chance's own camera. The ball and the man who has it are inside the picture
+ * at every step: first the picture slides for them, and only where that is not enough does it step back. Everything is smoothed
+ * over time, so there is one move and no jerk.
+ */
+export const LEAD_PLAN = {
+  hz: 20,
+  /** How far round each moment the ball's path is smoothed (s), and the fixes for it. */
+  followS: 0.5, fixS: 0.3,
+  /** It starts for you this long before the ball to you is struck (s), and is there this long before it reaches you. */
+  earlyS: 1.1, thereS: 0.25,
+  /** The room it keeps: across (of half the picture), from the top and the bottom. You are in for this much of the ball's way to you, at the end. */
+  nx: 0.78, top: 0.15, bottom: 0.86, youFor: 0.55,
+  /** It never steps back further than this size of man. */
+  minShare: 0.05,
+};
+/** `v` smoothed over `sig` samples; past its ends it is the end itself. */
+function blur(v: number[], sig: number): number[] {
+  const R = Math.ceil(3 * sig), k: number[] = [];
+  let sum = 0;
+  for (let j = -R; j <= R; j++) { const w = Math.exp(-(j * j) / (2 * sig * sig)); k.push(w); sum += w; }
+  return v.map((_, i) => { let a = 0; for (let j = -R; j <= R; j++) a += v[clamp(i + j, 0, v.length - 1)] * k[j + R]; return a / sum; });
+}
+export function planLead(L: LeadTrack, open: (b: BcPoint) => CamSpec, end: CamSpec, W: number, H: number, P = LEAD_PLAN): (t: number) => CamSpec {
+  const n = Math.max(2, Math.ceil(L.durS * P.hz) + 1), tail = Math.ceil(P.hz * 0.6), T = (i: number) => Math.min(L.durS, i / P.hz), N = n + tail;
+  const ball = Array.from({ length: N }, (_, i) => L.ballAt(T(i)));
+  const fx = blur(ball.map((b) => b.x), P.followS * P.hz), fy = blur(ball.map((b) => b.y), P.followS * P.hz);
+  const from = Math.max(0, Math.min(L.lastPass - P.earlyS, L.durS - 1.6)), there = Math.max(from + 0.5, L.durS - P.thereS), youIn = L.lastPass + (L.durS - L.lastPass) * (1 - P.youFor);
+  const base = fx.map((x, i) => mixSpec(open({ x, y: fy[i] }), end, smooth((T(i) - from) / (there - from))));
+  const youAlso: boolean[] = [];
+  const must = ball.map((b, i): BcPoint[] => {
+    const t = T(i), h = L.holderAt(t), you = t >= youIn ? L.youAt(t) : null, out: BcPoint[] = [{ x: b.x, y: b.y, z: Math.max(0.1, b.z ?? 0) }];
+    youAlso.push(!!you);
+    for (const m of [h, you]) if (m) out.push({ x: m.x, y: m.y, z: 0 }, { x: m.x, y: m.y, z: MAN_HEIGHT_M });
+    return out;
+  });
+  /** Where those points are on the glass: left, right, top, bottom, and the spot's depth against theirs. */
+  const box = (s: CamSpec, pts: BcPoint[]) => {
+    const c = camFromSpec(s, W, H), d0 = bcProject(c, W, H, { x: s.x, y: s.y, z: 0 }).depth;
+    // how far each side is over, and what sliding the spot by that much slides the man there by (things nearer the lens slide more)
+    let l = 9, r = -9, t = 9, b = -9, gl = 1, gr = 1, gt = 1, gb = 1;
+    for (const p of pts) { const q = bcProject(c, W, H, p), g = q.depth / d0; if (!(q.depth > 1)) return null; if (q.nx < l) { l = q.nx; gl = g; } if (q.nx > r) { r = q.nx; gr = g; } if (q.fr < t) { t = q.fr; gt = g; } if (q.fr > b) { b = q.fr; gb = g; } }
+    return { l, r, t, b, gl, gr, gt, gb };
+  };
+  // (1) the size: only smaller where the picture could not hold them wherever it slid
+  const need = base.map((s, i) => {
+    const holds = (share: number) => { const q = box({ ...s, share }, must[i]); return !!q && q.r - q.l <= 2 * P.nx && q.b - q.t <= P.bottom - P.top; };
+    if (i >= n || holds(s.share)) return 0;
+    // too far apart to have everybody: you wait, the ball and the man on it do not
+    if (youAlso[i] && !holds(P.minShare)) { must[i].length -= 2; if (holds(s.share)) return 0; }
+    let lo = Math.min(P.minShare, s.share), hi = s.share;
+    for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (holds(m)) lo = m; else hi = m; }
+    return Math.log(lo / s.share);
+  });
+  const R = Math.ceil(P.fixS * P.hz * 1.5), low = need.map((_, i) => { let m = 0; for (let j = Math.max(0, i - R); j <= Math.min(N - 1, i + R); j++) m = Math.min(m, need[j]); return m; });
+  blur(low, P.fixS * P.hz).forEach((d, i) => { base[i].share *= Math.exp(d); });
+  // (2) the slide: again and again a smooth push towards whoever is still out
+  for (let k = 0; k < 10; k++) {
+    let most = 0;
+    const dn: number[] = [], df: number[] = [];
+    base.forEach((s, i) => {
+      const q = i < n ? box(s, must[i]) : null;
+      const over = (hi: number, lo: number) => Math.abs(hi) > Math.abs(lo) ? hi : lo;
+      const a = q ? over(q.r > P.nx ? (P.nx - q.r) * q.gr : 0, q.l < -P.nx ? (-P.nx - q.l) * q.gl : 0) : 0, b = q ? over(q.b > P.bottom ? (P.bottom - q.b) * q.gb : 0, q.t < P.top ? (P.top - q.t) * q.gt : 0) : 0;
+      dn.push(a); df.push(b); most = Math.max(most, Math.abs(a), Math.abs(b));
+    });
+    if (most < 0.01) break;
+    const u = blur(dn, P.fixS * P.hz), v = blur(df, P.fixS * P.hz);
+    base.forEach((s, i) => { s.nx += u[i] * 1.3; s.fr += v[i] * 1.3; });
+  }
+  // (3) the last of the unevenness out of it, all eight numbers at once
+  const V = base.map(toV), done = V[0].map((_, j) => blur(V.map((v) => v[j]), P.hz * 0.12));
+  return (t) => { const a = clamp(t * P.hz, 0, N - 1), i = Math.min(N - 2, Math.floor(a)), u = a - i; return fromV(done.map((v) => v[i] + (v[i + 1] - v[i]) * u)); };
+}
+
 /** One step of a soft spring (critically damped, stable for any step: the usual game "smooth damp"): the number and its speed. */
 function damp(v: number, d: number, want: number, T: number, dt: number): [number, number] {
   if (dt <= 0) return [v, d];
@@ -727,6 +807,7 @@ export class GameDirector {
   /** The dribble run: its place sideways and up the pitch, the room it gives, its size, its turn and your pace, each on a soft spring; your last spot; the move on and since when; the run over since when; how far the picture still is from the run's own view, and how fast that shrinks. */
   private run: { x: Soft; up: Soft; give: Soft; size: Soft; yaw: Soft; pace: Soft; y: number; move: number; since: number; over: number; off: number[]; offV: number[]; inT: number } | null = null;
   private ran = false;
+  private plan: { track: LeadTrack; W: number; H: number; at: (t: number) => CamSpec } | null = null;
   /** The spec on the screen this frame, drift and all (for tests and the test page). */
   now: CamSpec | null = null;
   /** The same before the ball pulls it about: from further back (pullBack) there is room, and only a ball near the edge moves the picture. */
@@ -734,7 +815,7 @@ export class GameDirector {
 
   /** The chance's own camera (held through the aim), or null before the first chance. */
   get chance(): CamSpec | null { return this.aim; }
-  reset(): void { this.cur = null; this.aim = null; this.aimKey = ""; this.struck = null; this.shot = false; this.idle = 0; this.settleT = 0; this.mode = ""; this.modeT = 0; this.now = null; this.run = null; this.ran = false; }
+  reset(): void { this.cur = null; this.aim = null; this.aimKey = ""; this.plan = null; this.struck = null; this.shot = false; this.idle = 0; this.settleT = 0; this.mode = ""; this.modeT = 0; this.now = null; this.run = null; this.ran = false; }
 
   /** The camera for this chance: worked out once, held until the ball or the screen is somewhere else. */
   private solve(i: DirectorIn, ball: BcPoint, men: CamChance["men"], keeper: BcPoint | null, cross?: BcPoint[]): CamSpec {
@@ -755,7 +836,7 @@ export class GameDirector {
     const b = i.ball;
     const aiming = i.phase === "aim" || i.phase === "runup" || i.phase === "contact";
     let want: CamSpec | null = null, T = DIRECTOR.glideS, mode = "aim";
-    if (i.air && b && i.phase === "aim") {
+    if (i.air && b && i.phase === "aim" && !i.lead?.track) {
       mode = "air";
       want = this.airSpec(i, i.air, b);
       T = AIR.s + (i.lead ? AIR.softS * (1 - smooth(this.modeT / AIR.softFor)) : 0);
@@ -764,6 +845,7 @@ export class GameDirector {
     } else if (i.lead && b) {
       mode = "lead";
       const end = this.solve(i, i.lead.ball, i.lead.men, i.lead.keeper);
+      if (i.lead.track) return this.leadUpdate(i, i.lead.track, i.lead.t ?? 0, end, dt);
       want = mixSpec(this.leadSpec(i, b), end, smooth(i.lead.lock));
       T = DIRECTOR.leadS + (DIRECTOR.glideS - DIRECTOR.leadS) * i.lead.lock;
       this.struck = null; this.shot = false;
@@ -816,6 +898,30 @@ export class GameDirector {
     this.now = !aiming && b ? this.keepBall(s, i, b) : s;
     return this.now;
   }
+
+  /** The build-up, on its one planned move (planLead). Where it ends, and how fast it was going, is where the chance's camera carries on from. */
+  private leadUpdate(i: DirectorIn, track: LeadTrack, t: number, end: CamSpec, dt: number): CamSpec {
+    if (!this.plan || this.plan.track !== track || this.plan.W !== i.W || this.plan.H !== i.H) this.plan = { track, W: i.W, H: i.H, at: planLead(track, (b) => this.leadSpec(i, { ...b, z: 0, vx: 0, vy: 0, vz: 0, live: false }), end, i.W, i.H) };
+    const w = toV(this.plan.at(t)), was = this.cur;
+    if (was) while (w[2] - was[2] > Math.PI) w[2] -= 2 * Math.PI;
+    if (was) while (w[2] - was[2] < -Math.PI) w[2] += 2 * Math.PI;
+    if (was && dt > 0 && this.mode === "lead") this.vel = w.map((v, k) => (v - was[k]) / dt); else if (dt > 0 || !was) this.vel = this.vel.map(() => 0);
+    this.cur = w; this.mode = "lead"; this.modeT = 0; this.struck = null; this.shot = false; this.settleT = 0; this.ran = false;
+    this.play = this.now = fromV(w);
+    return this.now;
+  }
+  /** Somebody else had the camera (running with the ball: playCam.ts CarryCam): it carries on from what was on the screen, at the pace it had. */
+  hold(s: CamSpec, dt: number): void {
+    const w = toV(s), was = this.cur;
+    if (was) while (w[2] - was[2] > Math.PI) w[2] -= 2 * Math.PI;
+    if (was) while (w[2] - was[2] < -Math.PI) w[2] += 2 * Math.PI;
+    if (was && dt > 0) this.vel = w.map((v, k) => clamp((v - was[k]) / dt, -40, 40));
+    this.cur = w; this.play = this.now = s; this.mode = "carry"; this.modeT = 0; this.struck = null; this.shot = false; this.flightT = 0;
+  }
+  /** How fast its spot is moving over the grass, m/s. */
+  get pace(): { x: number; y: number } { return { x: this.vel[0], y: this.vel[1] }; }
+  /** Tell it the time while somebody else has the camera. */
+  tick(t: number): void { this.lastT = t; this.run = null; this.ran = false; }
 
   /**
    * The ball never leaves the picture: when a fast one outruns the camera, the whole picture slides after it,
