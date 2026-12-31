@@ -28,6 +28,8 @@ import { unlockDriveSound } from "@/lib/star/drive3d/sound";
 import { moveThumb, thumbInput, type Thumb } from "@/lib/star/drive3d/thumb";
 import { MiniMap, FullMap } from "./DriveMap";
 import DriveFootHud from "./DriveFootHud";
+import dynamic from "next/dynamic";
+import type { JobEnd } from "@/lib/star/drive3d/job";
 import type { DriveMapData } from "@/lib/star/drive3d/scene";
 import type { MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
 import { makeFog, toldByStory, REVEAL_M, type FogRec } from "@/lib/star/towns/fog";
@@ -36,8 +38,13 @@ import { placeKnown } from "./DriveMap";
 import { MovingDay, type TownCard } from "./TownMove";
 import type { AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 
+const DriveJobHud = dynamic(() => import("./DriveJobHud"), { ssr: false });
+
 export interface Drive3DProps {
   options: DriveSceneOptions;
+  /** Free driving with a side mission on it (lib/star/drive3d/job.ts: the boots), and how it ended. */
+  job?: "boots";
+  onJobEnd?: (end: JobEnd) => void;
   clean?: boolean;
   /** `handover`: the drive in ended on the compound road: open the compound with its arrival (World3D options.arrive). */
   /** `effects`: what the drive's event changes in the career (dilemmas.ts applyEffects, one each). */
@@ -72,7 +79,7 @@ export interface Drive3DProps {
 
 const TAP_MS = 230;
 
-export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
+export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -349,7 +356,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
             {footUi && footUi.mode !== "car"
               ? <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.foot?.cycleCam()} style={small}>🎥 {footUi.cam === "shoulder" ? "Over the shoulder" : footUi.cam === "first" ? "Your eyes" : "Wide"}</button>
               : <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.cam()} aria-label="Change the camera" style={small}>🎥 {ui.free.cam === "chase" ? "Behind" : ui.free.cam === "cabin" ? "In the car" : "Wide"}</button>}
-            {ui.phase !== "done" && <button data-drive-skip onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.skip()} style={small}>Skip ›</button>}
+            {ui.phase !== "done" && !job && <button data-drive-skip onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.skip()} style={small}>Skip ›</button>}
           </div>
           {/* top left: your speed, where you are going and how far it is by road */}
           <div style={{ position: "absolute", top: 12, left: 12, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, pointerEvents: "none", maxWidth: "52%", visibility: mapOpen ? "hidden" : "visible" }}>
@@ -367,7 +374,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
             </div>
           )}
           {/* stopped in a place's ring: get out there (or the honest "not built yet") */}
-          {ui.free.at && !mapOpen && !(footUi?.moment && footUi.moment.stage !== "waiting" && footUi.moment.stage !== "called") && !(call && (call.state === "ringing" || call.state === "answered")) && ui.fade < 0.05 && (
+          {ui.free.at && !job && !mapOpen && !(footUi?.moment && footUi.moment.stage !== "waiting" && footUi.moment.stage !== "called") && !(call && (call.state === "ringing" || call.state === "answered")) && ui.fade < 0.05 && (
             <div data-drive-bay={ui.free.at} data-bubble-clear onPointerDown={(e) => e.stopPropagation()} style={{ position: "absolute", left: 12, right: 12, bottom: 18, maxWidth: 420, margin: "0 auto", padding: "12px 14px", borderRadius: 16, background: "rgba(8,10,16,.92)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}>
               <div style={{ fontSize: 16, fontWeight: 900 }}>{ui.free.atName}</div>
               {ui.free.atBy && <div data-drive-bay-deadline style={{ fontSize: 12, fontWeight: 900, color: "#fdba74", marginTop: 3 }}>⏱ {ui.free.atBy}</div>}
@@ -377,7 +384,8 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
                 : <div data-drive-notbuilt style={{ fontSize: 12, fontWeight: 900, color: "#facc15", marginTop: 8, letterSpacing: 1, textTransform: "uppercase" }}>Not built yet</div>}
             </div>
           )}
-          {footUi && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at} thumbDown={!!thumb} />}
+          {footUi && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at && !job} thumbDown={!!thumb} />}
+          {job && !mapOpen && ctrl.current && <DriveJobHud c={ctrl.current} ui={ui} onEnd={onJobEnd} />}
           {mapOpen && mapView && <FullMap data={mapView} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} onShown={(r) => cbRef.current.onPlacesShown?.(r)} select={mapSelect}
             towns={towns} townName={townName} onTown={onTown ? (id) => { setMapOpen(false); onTown(id); } : undefined} />}
         </>

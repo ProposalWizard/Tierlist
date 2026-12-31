@@ -41,6 +41,45 @@ of a real GTA. That level belongs to the store app on Unreal, later on the roadm
 moving cars, people walking, the stadium's floodlights over the roofs, camera further back, car quick and easy with one
 thumb. One full side mission on it. Before and after, a film, a test link. Harry judges it before anything else is built.
 
+**Step 1b, the first piece of the mission (31 Dec 2026, test page only: `?job=boots`).** You are at the training ground.
+The kit man rings: your boots are still at your house, and the manager names his team soon. "I'll fetch them" or "Lend me
+a pair".
+1. Drive home. The clock is on the screen. It is worked out from the length of the road, so every town is as fair.
+2. Get out. The boot bag stands by your gate with a yellow arrow over it. Walk to it and you have it.
+3. Drive back and stop at the training ground.
+
+| How it went | What happens |
+|---|---|
+| In time | you start |
+| Up to 20 s late | you are on the bench |
+| Later than that | he has picked another |
+| Borrowed pair, or you give up | you start, but in boots half a size too big |
+
+Built: all of the above (`lib/star/drive3d/job.ts`, `components/star/DriveJobHud.tsx`, `tests/star/driveJob.mts`).
+Nothing is saved and nothing opens it in the game. Still to do, in this order, once Harry likes the drive:
+the kit man standing at the training ground to take the bag from; the real match straight after (started, benched or
+left out; one real match, never a copy); what borrowed boots do to your touch; the kit man remembering it later.
+
+**Step 1b, the next two blocks (a plan; nothing starts until Harry has answered on the first street).** The new street
+ends just before the roundabout. After it stand the old plain houses on bare grass, so the good look stops in one step.
+
+*Block A: the roundabout.* The roads and where they go stay as they are; only what stands on them changes.
+- The island: a kerb, flower beds, a low wall, one tree and an invented landmark (a stone football on a plinth).
+- Pavement all the way round, joined to your street's pavement, with dropped kerbs, crossings, lamps and road signs.
+- Four corners filled so no bare grass shows from the road: the corner shop's side, a pub, a bus stop, a small green.
+- Skyline moved back behind these, so there is always something near, something middle and something far.
+
+*Block B: the first 100 m of the road the old houses stand on.*
+- The same six fronts as your street, in rows with garden walls, hedges, drives and pavement up to the kerb.
+- Two new fronts so it is not a copy of your street, and one row of three small shops to lead to the high street.
+- Back gardens and fences behind the houses, so a gap between two houses shows a garden and not a field.
+
+How it stays as light as now:
+- Only your street or the next block is drawn in full. Further off, each block is one simple shape.
+- The same materials and the same six fronts are used again, so the download grows by the two new fronts only.
+- Limits: Medium 51 things drawn and 76,500 triangles, Low 41 and 25,000, download 3,950 KB. None is raised.
+- Order: the block loader first, then A, then B. Each one is filmed and shown before the next.
+
 **Step 2. The town.** The same quality along every street you can drive: high street, terraces, the park, the estate, the
 stadium outside with its car park on match day. Day, evening and rain. Every place on the map has a real building.
 

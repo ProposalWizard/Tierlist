@@ -23,4 +23,4 @@ const options: DriveSceneOptions = {
   kit: { shirt: kit.shirt, trim: kit.trim },
   film: q.get("film") === "1",
 };
-createRoot(document.getElementById("host")!).render(<Drive3D options={options} />);
+createRoot(document.getElementById("host")!).render(<Drive3D options={options} job={q.get("job") === "boots" ? "boots" : undefined} />);

@@ -180,6 +180,8 @@ export interface DriveController {
   dest: (id: MapPlaceId | null) => void;
   /** Free driving: get out at the bay you are stopped in. */
   getOut: () => void;
+  /** A side mission (./job.ts): your boot bag by your gate, there or gone; where it stands. */
+  bag: (on: boolean) => { x: number; z: number } | null;
   /** Free driving: the map (null on the guided drive), and where the car is now. */
   map: () => DriveMapData | null;
   pose: () => DrivePose | null;
@@ -1017,6 +1019,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     breakdown: () => { const out: [string, number, boolean][] = []; scene.traverse((o: any) => { if (o.isMesh) { const g = o.geometry; const n = (g.index ? g.index.count : g.getAttribute("position").count) / 3; out.push([`${o.parent?.name || ""}/${o.name || o.type}`, Math.round(n), o.visible]); } }); return out.sort((x, y) => y[1] - x[1]).slice(0, 25); },
   };
 
+  let bagMesh: any = null;
   /** What the map shows besides roads: the drive's own houses, the neighbourhood's buildings, greens and trees. */
   let look: Pick<DriveMapData, "bldg" | "areas" | "trees"> | null = null;
   const mapLook = () => {
@@ -1068,6 +1071,12 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       const bay = walking ? places.find((p) => !p.gone && Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : bayAt(places, fc.x, fc.z, fc.v);
       if (bay?.built) leaving = bay.id;
     },
+    bag: (on) => {
+      if (!on) { if (bagMesh) bagMesh.visible = false; return null; }
+      const p = offsetAt(R, GATE_S - 1.5, ROAD_HALF + 0.8);
+      if (!bagMesh) { bagMesh = bootBag(THREE, merge, opts.kit); bagMesh.position.set(p.x, 0.12, p.z); bagMesh.rotation.y = p.h; scene.add(bagMesh); }
+      bagMesh.visible = true; return { x: p.x, z: p.z };
+    },
     map: () => (net ? { lines: net.lines, bounds: net.bounds, places: sited(), island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors", ...mapLook(), tier, distTo: (id) => { const p = places.find((q) => q.id === id); return p && fc ? net!.path(fc.x, fc.z, p.x, p.z)?.length ?? null : null; } } : null),
     overlay: (d) => { overlay = d; overlayOpen = !!d; },
     pose: () => { if (!fc) return null; const P = me(); return { x: P.x, z: P.z, yaw: P.yaw, v: P.v, dest: dest?.id ?? null, route, routeN, mode: foot ? foot.mode() : "car", marks: foot ? foot.marks() : [] }; },
@@ -1088,6 +1097,17 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
 }
 
 // ───────────────────────── helpers ─────────────────────────
+
+/** Your boot bag (./job.ts): a drawstring bag in the club's colours with a boot out of the top, and a yellow arrow over it. One draw. */
+function bootBag(T: any, merge: (gs: any[]) => any, kit: { shirt: string; trim: string }): any {
+  const put = (g: any, c: string, x: number, y: number, z: number, rz = 0) => { g.rotateZ(rz); g.translate(x, y, z); const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, k = new T.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); q.setAttribute("color", new T.BufferAttribute(a, 3)); return q; };
+  const m = new T.Mesh(merge([
+    put(new T.CylinderGeometry(0.13, 0.19, 0.4, 10), kit.shirt, 0, 0.2, 0), put(new T.CylinderGeometry(0.17, 0.176, 0.05, 10, 1, true), kit.trim, 0, 0.21, 0),
+    put(new T.CylinderGeometry(0.15, 0.12, 0.06, 10), kit.trim, 0, 0.42, 0), put(new T.BoxGeometry(0.09, 0.26, 0.1), "#17181b", 0.04, 0.5, 0, -0.35), put(new T.BoxGeometry(0.03, 0.27, 0.102), "#f2f2ef", 0.085, 0.49, 0, -0.35),
+    put(new T.ConeGeometry(0.16, 0.3, 4), "#facc15", 0, 1.5, 0, Math.PI),
+  ]), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+  m.name = "boot-bag"; return m;
+}
 
 /** A point `x` right… in the car's own frame (x left, y up, z forward) to the world. */
 function local(yaw: number, p: any, x: number, y: number, z: number): number[] {
