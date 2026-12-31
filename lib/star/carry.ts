@@ -31,6 +31,8 @@ export const CARRY = {
   turnAt: [66, 122] as const, turnV: 3.4, turnHeld: 0.05, turnAgain: 0.5,
   /** A flick he cannot do yet waits this long (s). Open grass: nobody this near (m). */
   waits: 0.7, open: 8, same: 0.22,
+  /** After a move he bends back to the stick, he does not turn on his heel (the other thumb may have sent him sideways), for this long (s). */
+  settle: 0.7,
   /** No thumb on the glass: he eases down to this share of his run, the ball close. */
   coast: 0.55,
   burstS: 0.95, burstCost: 0.12, refill: 0.06,
@@ -250,14 +252,14 @@ function stepYou(c: Carry, dt: number): void {
     }
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
     c.ask = a; c.turnT = Math.max(0, c.turnT - dt);
-    c.askT = st && !c.aiming && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
+    c.askT = st && !c.aiming && c.sinceMove > C.settle && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
     if (c.askT > C.turnHeld && c.turnT <= 0) {
       const deg = bend * 57.3, id = deg > C.turnAt[1] ? (c.did[c.did.length - 1] === "cruyff" ? "dragback" : "cruyff") : c.did[c.did.length - 1] === "chop" ? "heelchop" : "chop";
       c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech) * (deg > C.turnAt[1] ? 1.2 : 1), from: { ...go }, to: want, turn: true }; c.did.push(id); c.burstT = 0; c.askT = 0;
       c.shown = { id, dir: a > 0 ? 1 : -1, n: (c.shown?.n ?? 0) + 1, turn: true };
       return stepYou(c, dt);
     }
-    const push = st ? 0.35 + 0.65 * clamp(len(st) * 1.25, 0, 1) : c.live && !c.aiming ? C.coast : 1;
+    const push = st ? 0.3 + 0.7 * clamp((len(st) - 0.15) / 0.75, 0, 1) ** 1.4 : c.live && !c.aiming ? C.coast : 1;
     const top = (c.burstT > 0 && c.bar > 0.02 ? c.burst : c.run * push) * (1 - (1 - C.slow) * clamp((bend - C.soft) / 1.7, 0, 1));
     // round: what his boots can push, at this pace; then up or down to the pace this bend allows
     const rate = Math.min(C.spin, (mix(C.grip, tech) * (off ? 2 : 1)) / Math.max(speed, 1.2)), by1 = clamp(a, -rate * dt, rate * dt), dir = turned(go, by1);

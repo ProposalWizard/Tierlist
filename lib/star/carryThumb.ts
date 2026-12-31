@@ -17,7 +17,7 @@ export const THUMB = {
   keep: 300,
 };
 /** A finger that landed on the ball: a pull and let go is a kick, but one this quick is nobody aiming, it is a swipe at him: a move. Straight back towards you is how you shoot, so there only the very quickest (ms). */
-export const BALL_SWIPE = { ms: 260, backMs: 170, back: 35, lateMs: 200, lateBack: 60 };
+export const BALL_SWIPE = { ms: 260, backMs: 220, back: 35, lateMs: 200, lateBack: 60 };
 /** A finger that has been on the ball a while (it steered from there), and then snaps sideways or on and lets go: a move too. Anything pulled back towards you is a kick. */
 export function snapOffBall(path: ThumbAt[], now: number, w: number): { x: number; y: number } | null {
   const e = path[path.length - 1], o = path.find((h) => now - h.t <= BALL_SWIPE.lateMs); if (!o || !e) return null;
@@ -77,4 +77,24 @@ export function thumbUp(st: Thumb, at: ThumbAt, w: number): { x: number; y: numb
   const s = st.any ? null : swipeOf(st.down, at, w); if (s) return s;
   const o = st.hist.find((h) => at.t - h.t <= THUMB.swipeMs), dx = o ? at.x - o.x : 0, dy = o ? at.y - o.y : 0;
   return Math.hypot(dx, dy) >= THUMB.swipe * w ? { x: dx, y: dy } : null;
+}
+
+/** THE OTHER THUMB (the right half): it only does moves. A swipe this far (share of the width) is one, at any speed; another needs it to stop or turn first. */
+export const SKILL_SWIPE = 0.11;
+export interface Swipe { from: ThumbAt; hist: ThumbAt[]; did: { x: number; y: number } | null }
+export const swipeDown = (at: ThumbAt): Swipe => ({ from: { ...at }, hist: [{ ...at }], did: null });
+export function swipeMove(s: Swipe, at: ThumbAt, w: number): { x: number; y: number } | null {
+  s.hist.push(at); while (s.hist.length > 1 && at.t - s.hist[0].t > THUMB.keep) s.hist.shift();
+  if (s.did) { if (flickOver(s.hist, s.did, w)) { s.did = null; s.from = at; s.hist = [at]; } return null; }
+  const dx = at.x - s.from.x, dy = at.y - s.from.y;
+  if (Math.hypot(dx, dy) < SKILL_SWIPE * w) return null;
+  return (s.did = { x: dx, y: dy });
+}
+
+/** Its radius, as a share of the pitch's shorter side (the same as the touch's). */
+export const STICK_R = 0.13;
+/** Where it rests in a pitch this big: bottom left, clear of the phone's edges and of your man in the middle. `safe`: the phone's own left edge. */
+export function stickRest(w: number, h: number, safe = 0): { x: number; y: number; r: number } {
+  const r = Math.min(w, h) * STICK_R;
+  return { x: Math.max(r + 14, safe + r + 8), y: h * 0.78, r };
 }
