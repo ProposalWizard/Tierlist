@@ -16,6 +16,10 @@ describe("ten things Harry says", () => {
     expect(await no(me, "prepare_post", { video: "short 1", time: "9", day: "tomorrow", accounts: ["all the main accounts"] })).toMatch(/9 could be 09:00 or 21:00\. Ask which one/); const t = await say(me, "prepare_post", { video: "short 1", time: "9pm", day: "tomorrow", accounts: ["all the main accounts"] }), p = post(postIn(t));
     expect(p.state).toBe("draft"); expect(p.at).toBe(Date.parse("2026-12-29T21:00:00Z")); expect(p.targets.map((x) => x.accountId).sort()).toEqual([f.acc.yt, f.acc.tt, f.acc.ig, f.acc.fb, f.acc.me].map((a) => a.id).sort()); expect(t).toContain("When: Tue 29 Dec 21:00 (tomorrow), London time"); expect(t).toContain("| He had it all. Then he left. What would you have done?"); expect(t).toContain(`Harry can say it on the site: ${SITE}/knowitball/video/${f.videos[0]}?tab=post`);
   });
+  it("Change the title of the one that's out.", async () => {
+    f.r.as(f.H, "post.log", { accountId: f.acc.yt.id, title: "Old words", videoId: f.videos[0]!, link: "https://www.youtube.com/watch?v=abcdefghij1", at: Date.parse("2026-12-27T10:00:00Z") });
+    expect(await say(me, "change_post", { post: "short 1", said: "yes, change it", words: { title: "New words" } })).toMatch(/Change 1 to .* is on its way to YouTube\. The title before it: .*Old words/);
+  });
   it("Yes, post it.", async () => { const t = await say(me, "prepare_post", { video: "short 1", time: "9pm", day: "tomorrow", accounts: ["tiktok"] }), id = postIn(t), a = await say(me, "approve", { what: id, said: "yes, post it", seen: code(t) }); expect(a).toMatch(/Yes recorded, with Mikey's words "yes, post it"\. It goes out Tue 29 Dec 21:00/); expect(post(id)).toMatchObject({ state: "approved", approvedBy: d.ids.mikey }); expect(post(id).approvedHow).toContain('"yes, post it"'); });
   it("What's working?", async () => { expect(await say(me, "results")).toMatch(/^Knowitball results, the last 28 days/); expect(await say(me, "results", { from: "last week", accounts: ["tiktok"], compare: ["hook"] })).toMatch(/21 to 27 Dec\. Only Knowitball/); });
   it("Read the notes and fix them.", async () => {
