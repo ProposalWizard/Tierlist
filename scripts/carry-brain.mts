@@ -51,9 +51,9 @@ const open = (c: now.Carry, m: P) => {
 if (process.argv[2] === "ends") { // how a run ends: a shot, a good pass, or a lost ball. BLIND runs at the goal and does nothing; PLAYER is a person: shoots from 20 m or nearer, and passes to a free man when somebody gets on top of him
   const N = Number(process.argv[3]) || 200;
   for (const [who, technique, pace] of [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const) for (const [men, opp] of [["Easy", 45], ["Normal", 65], ["Top", 85]] as const) {
-    const res = { blind: { shot: 0, pass: 0, lost: 0, none: 0 }, player: { shot: 0, pass: 0, lost: 0, none: 0 } };
+    const res = { blind: { shot: 0, pass: 0, lost: 0, none: 0 }, player: { shot: 0, pass: 0, lost: 0, none: 0 } }, all: now.Carry[] = [];
     for (const kind of ["blind", "player"] as const) for (let i = 0; i < N; i++) {
-      const c = start(i, [who, technique, pace, opp] as never, i * 31 + 7), th = thumb(kind === "blind" ? "straight" : "hand", i * 17 + 3), r = mulberry32(i * 5 + 1); let end: "shot" | "pass" | "lost" | "none" = "none", see = 0; const eager = 0.25 + r() * 0.5;
+      const c = start(i, [who, technique, pace, opp] as never, i * 31 + 7), th = thumb(kind === "blind" ? "straight" : "hand", i * 17 + 3), r = mulberry32(i * 5 + 1); let end: "shot" | "pass" | "lost" | "none" = "none", see = 0; if (kind === "player") all.push(c); const eager = 0.25 + r() * 0.5;
       const aim = (n: number) => { c.stick = null; c.aiming = true; for (let k = 0; k < n && !c.end; k++) K.stepCarry(c, 1 / 60); return !c.end; };
       for (let f = 0; f < 60 * 14; f++) {
         th(c); K.stepCarry(c, 1 / 60); if (c.end) { end = "lost"; break; }
@@ -65,7 +65,7 @@ if (process.argv[2] === "ends") { // how a run ends: a shot, a good pass, or a l
       res[kind][end]++;
     }
     const q = (o: { shot: number; pass: number; lost: number }) => `shot ${Math.round((100 * o.shot) / N)}, good pass ${Math.round((100 * o.pass) / N)}, lost ${Math.round((100 * o.lost) / N)}`;
-    console.log(`${who.padEnd(6)} v ${men.padEnd(6)}: BLIND to the box ${Math.round((100 * res.blind.shot) / N)} | PLAYER ${q(res.player)}`);
+    console.log(`${who.padEnd(6)} v ${men.padEnd(6)}: BLIND to the box ${Math.round((100 * res.blind.shot) / N)} | PLAYER ${q(res.player)}; over inside 1.5 s ${Math.round((100 * all.filter((c) => c.end && c.t < 1.5).length) / N)}${process.env.EARLY ? " (" + all.filter((c) => c.end && c.t < 1.5).map((c) => { const m = c.men[c.end!.by]; return (m?.phase ?? "keeper") + c.t.toFixed(1); }).join(" ") + ")" : ""}; men beaten 0/1/2/3/4+: ${[0, 1, 2, 3, 4].map((k) => Math.round((100 * all.filter((c) => (k === 4 ? c.beaten >= 4 : c.beaten === k)).length) / N)).join("/")}`);
   }
   process.exit(0);
 }
@@ -81,8 +81,8 @@ if (process.argv[2] === "draw") {
     const strip = Number(process.env.STRIP) || 0, i = Number(first) + (strip ? 0 : k), lv = LV[process.env.LV ? Number(process.env.LV) : k % 3], c = start(i, lv, i * 31 + 7), th = thumb(kind, i * 17 + 3);
     const all = [...c.men.map((m) => ({ o: m.o, col: "#e5484d" })), ...c.mates.map((m) => ({ o: m.o, col: "#3b9eff" })), { o: c.keeper, col: "#ffb224" }, { o: c.p, col: "#fff" }], tr: P[][] = all.map(() => []);
     const till = strip ? strip * (k + 1) : Number(process.env.T) || 5; let word = "";
-    for (let f = 0; f < 60 * till && !c.end && c.p.y > 12; f++) { if (f % 6 === 0) all.forEach((a, j) => tr[j].push({ ...a.o })); th(c); K.stepCarry(c, 1 / 60); }
-    word = c.end ? (c.end.by < 0 ? "keeper has it" : "lost it") : c.p.y <= 12 ? "in the box" : "still on it";
+    const stop = Number(process.env.STOP) || 12; for (let f = 0; f < 60 * till && !c.end && c.p.y > stop; f++) { if (f % 6 === 0) all.forEach((a, j) => tr[j].push({ ...a.o })); th(c); K.stepCarry(c, 1 / 60); }
+    word = c.end ? (c.end.by < 0 ? "keeper has it" : "lost it") : c.p.y <= stop ? (stop > 16.5 ? "where he would shoot" : "in the box") : "still on it";
     const ox = (k % cols) * (W + 14), oy = Math.floor(k / cols) * (H + 34), y0 = 2, q = (p: P) => `${(p.x * S).toFixed(1)},${((p.y + y0) * S).toFixed(1)}`;
     g += `<g transform="translate(${ox},${oy + 22})"><rect width="${W}" height="${H}" fill="#2f7a3d"/><g fill="none" stroke="#fff" stroke-opacity=".5"><path d="M0 ${y0 * S}H${W}"/><rect x="${13.84 * S}" y="${y0 * S}" width="${40.32 * S}" height="${16.5 * S}"/><path stroke-width="4" d="M${30.34 * S} ${y0 * S}h${7.32 * S}"/></g>`;
     all.forEach((a, j) => { const t = tr[j]; for (let s = 1; s < t.length; s++) if (!strip || s > t.length - 9) g += `<path d="M${q(t[s - 1])}L${q(t[s])}" stroke="${a.col}" stroke-width="${1 + (1.6 * s) / t.length}" opacity="${(0.12 + (0.75 * s) / t.length).toFixed(2)}"/>`; g += `<circle cx="${a.o.x * S}" cy="${(a.o.y + y0) * S}" r="${a.o === c.p ? 5 : 4}" fill="${a.col}" stroke="#111"/>`; const b = c.brain, w = strip && b ? (j < c.men.length ? b.man[j].slice(0, 2) : b.mate[j - c.men.length]?.slice(0, 2)) : ""; if (w) g += `<text x="${a.o.x * S + 5}" y="${(a.o.y + y0) * S + 3}" font-family="sans-serif" font-size="9" fill="#fff">${w}</text>`; });
