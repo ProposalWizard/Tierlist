@@ -171,7 +171,7 @@ export interface EngineFrame {
    */
   keeperHolds?: boolean;
   /** Where a ball in the air will first land (the 2D's cross on the grass). */
-  landing: Vec2 | null;
+  landing: (Vec2 & { /** Known, never marked: your header or volley (RUL-3D-041, no circles there). */ quiet?: boolean }) | null;
   keeper: EngineFrameKeeper | null;
   figures: EngineFrameFigure[];
   /** The aim arrow (drag or run-up): from the ball to its tip, and the power 0..1. */
@@ -231,6 +231,11 @@ export interface EngineFrameLeadIn {
   ball: Vec2;
   keeper: Vec2 | null;
   at: Record<string, Vec2>;
+  /** How far in it is (s), and the whole of it, for a camera that plans its move (lib/star/leadIn.ts leadTrack). Read only. */
+  t: number;
+  track: ReturnType<typeof import("./leadIn").leadTrack>;
+  /** You run on with the ball when it reaches you (lib/star/carry.ts), instead of standing over it. */
+  runs?: boolean;
 }
 
 export interface EngineFrameOrders {
