@@ -3,6 +3,7 @@ through where you were, and is left sitting on the grass on one hand, watching y
 from engine import P, V, feet
 NAME, LABEL, ORDER = "slides", "Defender goes to ground", 23
 GO, EXIT = 1.50, 30
+LOUD = True
 DUR = 1.90
 V_IN, V_OUT = (0.0, 3.5), (0.0, 0.0)
 FACE = [(0.05, 0), (0.34, 22), (0.60, 34), (1.10, 32), (1.80, 24)]
