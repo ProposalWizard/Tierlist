@@ -1562,7 +1562,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdTakenRef = useRef<Taken | null>(null);
   /** Running with the ball in the chance itself (lib/star/carry.ts; the dribble test page only). `aim`: the finger pulling the ball back, and where it has been. */
   const carryRef = useRef<{ sc: Scenario; c: Carry; shown: number; lostAt: number | null; lunge: Map<number, number>; keyed: boolean; press: number;
-    stick: { id: number; th: Thumb } | null; aim: { id: number; x: number; y: number; path: Vec2[] } | null } | null>(null);
+    stick: { id: number; th: Thumb } | null; aim: { id: number; x: number; y: number; path: ThumbAt[] } | null } | null>(null);
   /** The chance a run has been given to already (one each), and your pace as the pass reached you. */
   const carryHadRef = useRef<{ sc: Scenario | null; v: Vec2 | null }>({ sc: null, v: null });
   const carryOutRef = useRef<{ sc: Scenario; /** In 3D: the ball is held this long (s, 0.12 at most) after letting go, while his leg comes through (carryKick.ts). */ hold: number; shot: { from: Vec2; dir: Vec2 }; men: { o: Vec2; v: Vec2 }[] } | null>(null);
