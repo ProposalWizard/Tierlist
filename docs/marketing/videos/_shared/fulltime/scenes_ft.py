@@ -129,7 +129,7 @@ def _bg(u, c, place=None, key=None, side=False):
         i, h = (m, 800) if isinstance(m, int) else m
         if side: SH[0] = -300; L2.man(im, str(i), u, 1500, h, -1)
         else: L2.man(im, str(i), u, W / 2, h - 60, -1, drift=0)
-        cr = CRED.get(str(i), ""); cr and credit(im, "Photo: " + cr)
+        cr = CRED.get(str(i), ""); cr and L2.cred(im, cr)
     return im
 ORDER = []
 def bars(head, rows, *L, place=None, split=50, who="THE BALL"):
