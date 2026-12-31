@@ -2,13 +2,13 @@
 import os, functools
 from PIL import ImageOps
 _S = open(os.path.dirname(os.path.abspath(__file__)) + "/../../v86-poch-turnaround/long/scenes86.py").read(); exec(compile(_S, "scenes86.py", "exec"))
-GAME = os.environ["FT"]; PH = "/dev/shm/ft/"; CRED = json.load(open("/dev/shm/ft/credits.json")) if os.path.exists("/dev/shm/ft/credits.json") else {}
+GAME = os.environ["FT"]; PH = "/dev/shm/ft/"; _PJ = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/photos.json")); CRED = {k: v["credit"] for k, v in _PJ.items()}
 @functools.lru_cache(4)
 def _ph(n):
     from PIL import ImageFilter
     f = PH + n
     if not os.path.exists(f):
-        import subprocess; i = n[1:].split(".")[0]; subprocess.run(["curl", "-sS", "-L", "-m", "25", "-A", "Mozilla/5.0", json.load(open("/dev/shm/fx/pick.json"))[int(i)][0], "-o", f], check=True)
+        import subprocess; i = n[1:].split(".")[0]; subprocess.run(["curl", "-sS", "-L", "-m", "25", "-A", "Mozilla/5.0", _PJ[i]["url"], "-o", f], check=True)
     m = Image.open(f).convert("RGB"); w, h = m.size; k = 2208 / w; m = m.resize((2208, int(h * k + 1)), Image.LANCZOS); pad = int(m.height * .085); top = ImageOps.flip(m.crop((0, 0, 2208, pad))).filter(ImageFilter.GaussianBlur(26)); o = Image.new("RGB", (2208, m.height + pad)); o.paste(m, (0, pad)); o.paste(top, (0, 0)); return o
 TEXTS = set(); CREAM = KT.CREAM; BLUE = (36, 96, 190); BGP = ["dusk"]
 def K(n, shirt, shorts, socks, ink=(255, 255, 255), sleeve=None):
