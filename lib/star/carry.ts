@@ -16,6 +16,9 @@ export interface CarryTest { technique: number; pace: number; opp: number }
 let test: CarryTest | null = null;
 export const setCarryTest = (o: CarryTest | null) => { test = o; };
 export const carryTest = () => test;
+/** The touchlines (m): wider on the big pitch (dribblePitch.ts). */
+const SIDES = { x0: 0, x1: 68 };
+export const setCarrySides = (x0: number, x1: number) => { SIDES.x0 = x0; SIDES.x1 = x1; };
 
 const CX = 34;
 export const CARRY = {
@@ -245,7 +248,7 @@ function stepYou(c: Carry, dt: number): void {
       const l = Math.hypot(bx, by) || 1, near = Math.min(0.5, l * 0.5), k = 5, top = c.burstT > 0 ? c.burst : c.run, w = { x: c.roll.x + ((bx * (l - near)) / l) * k + want.x * 0.8, y: c.roll.y + ((by * (l - near)) / l) * k + want.y * 0.8 }, sp = len(w), m = Math.min(1, top / (sp || 1));
       toward(c.v, { x: w.x * m, y: w.y * m }, mix([20, 28], tech) * dt);
       const h = unit({ x: bx / l + want.x * 0.4, y: by / l + want.y * 0.4 + 1e-4 }); c.head = unit(turned(c.head, ((angle(c.head, h) * Math.PI) / 180) * (1 - Math.exp(-dt * 12)))); c.ask = 0; c.turning = 0; c.askT = 0; want = h;
-      c.p.x += c.v.x * dt; c.p.y += c.v.y * dt; c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
+      c.p.x += c.v.x * dt; c.p.y += c.v.y * dt; c.p.x = clamp(c.p.x, SIDES.x0 + 1, SIDES.x1 - 1); c.p.y = clamp(c.p.y, 1.6, 100);
       stepBall(c, dt); return;
     }
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
@@ -269,7 +272,7 @@ function stepYou(c: Carry, dt: number): void {
     c.head = unit(turned(c.head, ha * k));
   }
   c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
-  c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
+  c.p.x = clamp(c.p.x, SIDES.x0 + 1, SIDES.x1 - 1); c.p.y = clamp(c.p.y, 1.6, 100);
 
   stepBall(c, dt);
 }
@@ -301,7 +304,7 @@ function stepBall(c: Carry, dt: number): void {
     // never through his legs: it runs off them
     const nx = c.ball.x - c.p.x, ny = c.ball.y - c.p.y, n = Math.hypot(nx, ny) || 1e-6; if (n < 0.34) { c.ball.x = c.p.x + (nx / n) * 0.34; c.ball.y = c.p.y + (ny / n) * 0.34; }
   }
-  if (c.ball.x < 0.4 || c.ball.x > 67.6) { c.ball.x = clamp(c.ball.x, 0.4, 67.6); c.roll.x *= -0.2; }
+  if (c.ball.x < SIDES.x0 + 0.4 || c.ball.x > SIDES.x1 - 0.4) { c.ball.x = clamp(c.ball.x, SIDES.x0 + 0.4, SIDES.x1 - 0.4); c.roll.x *= -0.2; }
   if (c.ball.y < 0.5) { c.ball.y = 0.5; c.roll.y = 0; }
 }
 
@@ -417,7 +420,7 @@ export function stepLost(c: Carry, dt: number): void {
   const side = w.o.x >= c.p.x ? 1 : -1, near = Math.hypot(w.o.x - c.p.x, w.o.y - c.p.y) < 1.6;
   const to = unit({ x: side * (near ? 1.4 : 0.5), y: 1 });
   toward(w.v, { x: to.x * 5.6, y: to.y * 5.6 }, 13 * dt);
-  w.o.x = clamp(w.o.x + w.v.x * dt, 1, 67); w.o.y += w.v.y * dt;
+  w.o.x = clamp(w.o.x + w.v.x * dt, SIDES.x0 + 1, SIDES.x1 - 1); w.o.y += w.v.y * dt;
   const x = w.o.x - c.p.x, y = w.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3;
   if (n < CARRY.body) { w.o.x = c.p.x + (x / n) * CARRY.body; w.o.y = c.p.y + (y / n) * CARRY.body; }
   const f = 1 - Math.exp(-dt / 0.09), h = unit(w.v);

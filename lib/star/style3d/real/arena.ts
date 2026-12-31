@@ -24,7 +24,7 @@ import { boardsCanvas, street } from "./bigPaint";
 import type { Quality3d } from "../../three3d/quality";
 import type { TimeOfDay } from "./assets";
 import { CROWD_LIGHT, CROWD_PLAY, PLAY_CROWD, crowdPeople, crowdSize, limbsFor, paintCrowd, shirtOf } from "./playCrowd";
-import { PITCH_LEN as L, PITCH_HALF_W as W } from "./pitch";
+import { PITCH_LEN, PITCH_HALF_W } from "./pitch";
 import { mergeStaticByMaterial } from "../../three3d/perf";
 import { tierLookNew } from "../../three3d/tierLook";
 
@@ -181,8 +181,9 @@ function concreteCanvas(): HTMLCanvasElement {
   return c;
 }
 
-export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; looseGoal?: boolean; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean; /** The Big match look (bigMatch.ts): how big this ground is. */ big?: GroundSize } = {}): Arena {
+export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; looseGoal?: boolean; /** Round a bigger pitch (dribblePitch.ts). */ ground?: { halfW: number; len: number }; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean; /** The Big match look (bigMatch.ts): how big this ground is. */ big?: GroundSize } = {}): Arena {
   const play = !!o.play, big = play ? o.big ?? null : null;
+  const W = o.ground?.halfW ?? PITCH_HALF_W, L = o.ground?.len ?? PITCH_LEN;
   const G = new T.Group();
   G.name = "h-arena";
   const disp: any[] = [];

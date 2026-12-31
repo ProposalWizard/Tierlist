@@ -63,7 +63,9 @@ import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
 import { snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb, type ThumbAt } from "@/lib/star/carryThumb";
-import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
+import { SkillZoom } from "@/lib/star/skillZoom";
+import { ballToBig, dribblePitch, fromBig, leadOnBig, onBig } from "@/lib/star/dribblePitch";
+import { bowOf, setCarrySides, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
@@ -1565,6 +1567,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     stick: { id: number; th: Thumb } | null; aim: { id: number; x: number; y: number; path: ThumbAt[] } | null } | null>(null);
   /** The chance a run has been given to already (one each), and your pace as the pass reached you. */
   const carryHadRef = useRef<{ sc: Scenario | null; v: Vec2 | null }>({ sc: null, v: null });
+  /** The picture coming in, and time easing down, for the skill move that is on (lib/star/skillZoom.ts). */
+  const skillZoomRef = useRef(new SkillZoom());
   const carryOutRef = useRef<{ sc: Scenario; /** In 3D: the ball is held this long (s, 0.12 at most) after letting go, while his leg comes through (carryKick.ts). */ hold: number; shot: { from: Vec2; dir: Vec2 }; men: { o: Vec2; v: Vec2 }[] } | null>(null);
   /** The run going on now, or the one just lost while the result shows; null on every other picture. */
   const carryNow = () => {
@@ -6394,7 +6398,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       obs.onFrame({
         t: performance.now() / 1000,
         phase: run && phaseRef.current === "aim" ? "tdDribble" : phaseRef.current,
-        ...(run ? { run: { line: { y: 0, x0: 0, x1: PITCH_W }, arrows: [], rings: [], rate: phaseRef.current === "aim" ? run.c.rate : 1, bare: true, carry: true } } : {}),
+        ...(run ? { run: { line: { y: 0, x0: 0, x1: PITCH_W }, arrows: [], rings: [], rate: phaseRef.current === "aim" ? run.c.rate * skillZoomRef.current.rate : 1, zoom: skillZoomRef.current.in, bare: true, carry: true } } : {}),
         kind: sc.kind,
         clubs: kitsRef.current,
         cam: { viewport: { ...viewportRef.current }, facing: facingRef.current, tilt: tiltGeomRef.current, W: box.width, H: box.height },
@@ -7029,6 +7033,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     };
     try { lead = build(sc, moment ?? opening); } catch (e) { console.error("Lead-in could not be built (the chance plays as normal)", e); }
     if (!lead || !(lead.durS > 0)) return;
+    if (carryFor(sc)) lead = leadOnBig(lead, pitchNow());
     lead = leadWithBall(lead, sc, leadInEntities(sc).map((e) => e.key)); // the last pass is the ball this chance has (ballTypes.ts)
     runOnRef.current = null;
     liveRef.current = null;
@@ -7076,17 +7081,24 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setLeadInOn(true);
     applyLeadIn();
   };
+  /** Does this chance have a run with the ball in it? */
+  const carryFor = (sc: Scenario) => !!carryTest() && !autoKickOf(sc) && !hasRunup(sc.kind) && !isAirKind(sc.kind) && (sc.facing ?? "up") === "up";
+  /** How much bigger the pitch is while you have it (lib/star/dribblePitch.ts): the run and the 3D picture only, never the match's own rules. */
+  const pitchNow = () => (frameObsRef.current?.hide2D ? dribblePitch() : 1);
+  /** A step of the run, in the big pitch's metres. */
+  const inRun = <T,>(c: Carry, fn: () => T): T => { const k = pitchNow(); return onBig(k, [c.p, c.ball, c.keeper, ...c.men.map((m) => m.o), ...c.mates.map((m) => m.o)], fn, setCarrySides); };
   /** The pass is at your feet and you are away with it (lib/star/carry.ts). */
   const startCarry = () => {
     const sc = scenarioRef.current, t = carryTest();
-    if (!t || carryHadRef.current.sc === sc || phaseRef.current !== "aim" || autoKickOf(sc) || hasRunup(sc.kind) || isAirKind(sc.kind) || (sc.facing ?? "up") !== "up") return;
-    const v = carryHadRef.current.v;
+    if (!t || carryHadRef.current.sc === sc || phaseRef.current !== "aim" || !carryFor(sc)) return;
+    const big = pitchNow(), v0 = carryHadRef.current.v, v = v0 && { x: v0.x * big, y: v0.y * big }, mates = carryMates(sc);
     carryHadRef.current = { sc, v: null };
-    runOnRef.current = null; presserRef.current = null; tdSkillRef.current = null;
+    runOnRef.current = null; presserRef.current = null; tdSkillRef.current = null; skillZoomRef.current = new SkillZoom();
     // Not only the chance's own frame any more: the ball is out where the pitch ends.
     if (sc.viewport) sc.viewport = { x1: -1, x2: PITCH_W + 1, y1: -4, y2: Math.max(sc.viewport.y2, sc.ball.y + 30) };
+    if (big !== 1) Object.assign(sc.ball, fromBig(ballToBig(sc.ball, [sc.player, ...sc.defenders, ...mates], big), big)); // the ball stays where it is drawn, by your boot
     carryRef.current = {
-      sc, c: newCarry({ you: sc.player, ball: sc.ball, v: v ?? undefined, men: sc.defenders, mates: carryMates(sc), keeper: sc.keeper, test: t, rng: mulberry32((seedRef.current ^ Math.round(sc.ball.x * 971) ^ Math.round(sc.ball.y * 7919)) >>> 0) }),
+      sc, c: onBig(big, [sc.player, sc.ball, sc.keeper, ...sc.defenders, ...mates], () => newCarry({ you: sc.player, ball: sc.ball, v: v ?? undefined, men: sc.defenders, mates, keeper: sc.keeper, test: t, rng: mulberry32((seedRef.current ^ Math.round(sc.ball.x * 971) ^ Math.round(sc.ball.y * 7919)) >>> 0) }), setCarrySides),
       shown: 0, lostAt: null, lunge: new Map(), keyed: false, press: 0, stick: null, aim: null,
     };
   };
@@ -7101,14 +7113,15 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const k = carryRef.current, sc = scenarioRef.current;
     if (!k || k.sc !== sc) { carryRef.current = null; return; }
     const c = k.c;
-    if (k.lostAt !== null) { if (phaseRef.current === "result") stepLost(c, dt); }
+    if (k.lostAt !== null) { if (phaseRef.current === "result") inRun(c, () => stepLost(c, dt)); }
     else if (phaseRef.current === "aim") {
       // W A S D run him; Shift or Space is the flick, the way you are pushing.
       const keys = keysRef.current, d = keysScreenDir(keys), any = d.x !== 0 || d.y !== 0;
       if (!k.stick) c.stick = any ? glassToPitch(d.x, d.y) : null;
-      if (keys.sprint && !k.keyed) flickCarry(c, any ? glassToPitch(d.x, d.y) : { x: c.head.x, y: c.head.y });
+      if (keys.sprint && !k.keyed) inRun(c, () => flickCarry(c, any ? glassToPitch(d.x, d.y) : { x: c.head.x, y: c.head.y }));
       k.keyed = keys.sprint;
-      stepCarry(c, dt);
+      skillZoomRef.current.step(dt, c.move, !!c.next, c.aiming);
+      inRun(c, () => stepCarry(c, dt * skillZoomRef.current.rate));
       if (c.shown && c.shown.n !== k.shown) {
         k.shown = c.shown.n;
         tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn, own: true };
@@ -7157,11 +7170,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const w = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), R = w * THUMB.ring, at = { x: e.clientX, y: e.clientY, t: now }; // (under the 3D our own glass is wider than the phone: a thumb's snap is measured on the phone's)
       if (kind === "up") {
         const f = thumbUp(st.th, at, w);
-        if (f) flickCarry(c, glassToPitch(f.x, f.y));
+        if (f) inRun(c, () => flickCarry(c, glassToPitch(f.x, f.y)));
         k.stick = null; c.stick = null; return true;
       }
       const f = thumbMove(st.th, at, w);
-      if (f) flickCarry(c, glassToPitch(f.x, f.y));
+      if (f) inRun(c, () => flickCarry(c, glassToPitch(f.x, f.y)));
       const p = glassToPitch((e.clientX - st.th.cx) / R, (e.clientY - st.th.cy) / R);
       c.stick = Math.hypot(p.x, p.y) < 0.2 ? null : p;
       return true;
@@ -7173,14 +7186,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     k.aim = null; c.aiming = false; draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null;
     const sx = a.x - a.path[0].x, sy = a.y - a.path[0].y;
     const gw = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), sw = e.type === "pointercancel" ? null : swipeOnBall(now - k.press, sx, sy, gw) ? { x: sx, y: sy } : snapOffBall(a.path, now, gw);
-    if (sw) { flickCarry(c, glassToPitch(sw.x, sw.y)); return true; } // a swipe that began on the ball is a move, not a kick
+    if (sw) { inRun(c, () => flickCarry(c, glassToPitch(sw.x, sw.y))); return true; } // a swipe that began on the ball is a move, not a kick
     const power = powerFromDrag(d, sc.ball);
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
-    const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y };
-    carryRef.current = null; carryOutRef.current = { sc, hold: three ? throughS(pullBack((now - k.press) / 1000, power)) : 0, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x, y: m.v.y } })) };
+    const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y }, big = pitchNow();
+    carryRef.current = null; carryOutRef.current = { sc, hold: three ? throughS(pullBack((now - k.press) / 1000, power)) : 0, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x / big, y: m.v.y / big } })) };
     for (const q of sc.defenders) { q.homeX = q.x; q.homeY = q.y; }
-    c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + m.v.x * 1.2, y: Math.max(1, r.pos.y + m.v.y * 1.2) }; r.moving = false; } });
+    c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + (m.v.x / big) * 1.2, y: Math.max(1, r.pos.y + (m.v.y / big) * 1.2) }; r.moving = false; } });
     if (sc.passTarget && sc.runner) sc.passTarget = { ...sc.runner.to };
     if (offlineDevPlayEnabled()) (window as unknown as { __carryKick?: unknown }).__carryKick = { pressed: k.press, struck: performance.now(), dir, power, bow: bowOf(a.path) };
     setAim({ dir, power }); setPowerStrike(false);

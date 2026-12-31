@@ -25,22 +25,39 @@ const RAD = Math.PI / 180, clamp = (v: number, a: number, b: number) => Math.max
  * goal is a quarter of the way down the picture (goalFr) and the crowd stays above it. His own camera distance (camZoom.ts) moves it in or out from here.
  */
 export const CARRY_CAM = {
-  share: 0.09, closer: 0.5, wider: 0.6, fr: 0.77, goalFr: 0.24, elev: [8, 48], sideDeg: 7, inS: 0.9, turnS: 0.3, aimS: 0.22, goalEdge: 0.75, goalMax: 48, lens: 2, fast: 6.6, fov: 32,
+  share: 0.074, closer: 0.5, wider: 0.6, fr: 0.7, low: 15, goalFr: 0.24, elev: [8, 48], sideDeg: 7, inS: 0.9, turnS: 0.3, aimS: 0.22, goalEdge: 0.75, goalMax: 48, lens: 4, fast: 6.6, fov: 32,
+  /** WIDER while you have it (31 Dec 2026: "higher fov ... to give more space"): the lens opens this much more (degrees) as you take the ball and closes again as you aim, about this long each way (s). You stay the same size: the grass round you grows. */
+  wide: 11, wideS: 0.5,
+  /** A skill move (skillZoom.ts): this much closer (his height) and this much lower (of the angle down at him), at the most. */
+  zoom: 0.17, dip: 0.14,
   /** It gets to you this late sideways and up the pitch (s), and looks this far ahead of your pace so it does not trail you. */
   sideS: 0.3, upS: 0.22,
 };
-export interface CarryIn { t: number; W: number; H: number; you: BcPoint; ball: BcPoint; rate: number; running: boolean }
+export interface CarryIn { t: number; W: number; H: number; you: BcPoint; ball: BcPoint; rate: number; running: boolean; /** Come in for a skill, 0..1, and their men (the nearest stays in the picture). */ zoom?: number; men?: readonly BcPoint[] }
 
 export class CarryCam {
-  private s = { t: -1, w: 0, yaw: 0, yawV: 0, elev: 30, lens: 0, v: 0, x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0 };
+  private s = { t: -1, w: 0, yaw: 0, yawV: 0, elev: 30, lens: 0, wide: 0, v: 0, x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0 };
   private from: CamSpec | null = null;
   get on(): boolean { return this.from !== null; }
+  /** How fast you are going (m/s). */
+  get pace(): number { return this.from ? this.s.v : 0; }
   stop(): void { this.from = null; }
+  /** In for a skill, as far as the man you are taking on and the goal posts that were in the picture stay in it. */
+  private near(q: CamSpec, i: CarryIn, H: number): CamSpec {
+    const z = i.zoom ?? 0; if (z <= 0.001) return q;
+    const C = CARRY_CAM, { W } = i, at = (k: number): CamSpec => ({ ...q, share: q.share * (1 + C.zoom * k), elevDeg: q.elevDeg * (1 - C.dip * k) });
+    let man: BcPoint | null = null, d = 7; for (const m of i.men ?? []) { const l = Math.hypot(m.x - i.you.x, m.y - i.you.y); if (l < d) { d = l; man = m; } }
+    const pts: { x: number; y: number; z: number }[] = [...(man ? [{ ...man, z: 1 }] : []), ...[-1, 1].map((x) => ({ x: CX + (x * GOAL_W) / 2, y: 0, z: 1 }))];
+    const seen = (k: number, p: { x: number; y: number; z: number }) => Math.abs(toGlass(camFromSpec(at(k), W, H), W, H, p).X / W - 0.5) < 0.47, held = pts.filter((p) => seen(0, p)), fits = (k: number) => held.every((p) => seen(k, p));
+    if (fits(z)) return at(z);
+    let a = 0, b = z; for (let n = 0; n < 7; n++) { const m = (a + b) / 2; if (fits(m)) a = m; else b = m; }
+    return at(a);
+  }
   /** This frame's view; `shown` is the picture as it is when the run starts (null: a new picture), `pace` how fast it was moving (m/s). */
   update(i: CarryIn, shown: CamSpec | null, pace = { x: 0, y: 0 }): CamSpec {
     const C = CARRY_CAM, s = this.s, fresh = !this.from, dt = fresh ? 0 : clamp(i.t - s.t, 0, 0.1), { W, H, you } = i, cdt = dt * i.rate;
     s.t = i.t;
-    if (fresh) { this.from = { ...(shown ?? { x: you.x, y: you.y, yaw: 0, elevDeg: 30, fov: C.fov, share: C.share, nx: 0, fr: C.fr }) }; s.w = shown ? 0 : 1; s.v = 0; s.lens = 0; s.x = you.x; s.y = you.y; s.cx = this.from.x; s.cy = this.from.y; s.vx = pace.x; s.vy = pace.y; }
+    if (fresh) { this.from = { ...(shown ?? { x: you.x, y: you.y, yaw: 0, elevDeg: 30, fov: C.fov, share: C.share, nx: 0, fr: C.fr }) }; s.w = shown ? 0 : 1; s.v = 0; s.lens = 0; s.wide = 0; s.x = you.x; s.y = you.y; s.cx = this.from.x; s.cy = this.from.y; s.vx = pace.x; s.vy = pace.y; }
     s.w = Math.min(1, s.w + dt / C.inS);
     const z = camZoom() - ZOOM_HOME, share = C.share * (z < 0 ? 1 - z * C.closer : 1 / (1 + z * C.wider));
     const ease = (to: number, was: number, S: number) => (fresh ? to : was + (to - was) * (1 - Math.exp(-cdt / S)));
@@ -51,20 +68,21 @@ export class CarryCam {
     s.x = you.x; s.y = you.y;
     [s.cx, s.vx] = spring(s.cx, s.vx, you.x + vx * C.sideS * 0.5, C.sideS); [s.cy, s.vy] = spring(s.cy, s.vy, you.y + vy * C.upS * 0.8, C.upS);
     // round to the ball's side, as far as both posts stay in the picture
-    const post = (yaw: number, x: number) => toGlass(camFromSpec({ x: s.cx, y: s.cy, yaw, share, elevDeg: s.elev, fr: C.fr, fov: C.fov + s.lens, nx: 0 }, W, H), W, H, { x: CX + x, y: 0, z: 0 }).X / W;
+    const post = (yaw: number, x: number) => toGlass(camFromSpec({ x: s.cx, y: s.cy, yaw, share, elevDeg: s.elev, fr: C.fr, fov: C.fov + s.lens + s.wide, nx: 0 }, W, H), W, H, { x: CX + x, y: 0, z: 0 }).X / W;
     const lens = 2 * Math.atan(Math.tan((C.fov * RAD) / 2) * W / H);
     let mid = s.yaw; for (let n = 0; n < 4; n++) mid = clamp(mid + clamp((post(mid, 0) - 0.5) * lens, -0.5, 0.5), -C.goalMax * RAD, C.goalMax * RAD);
     const want = (i.ball.x < you.x ? 1 : -1) * C.sideDeg * RAD, inside = (k: number) => [-GOAL_W / 2, GOAL_W / 2].every((x) => Math.abs(post(mid + (want - mid) * k, x) - 0.5) < C.goalEdge / 2);
     let a0 = 0, a1 = 1; if (inside(1)) a0 = 1; else for (let n = 0; n < 8; n++) { const m = (a0 + a1) / 2; if (inside(m)) a0 = m; else a1 = m; }
     const to = mid + (want - mid) * a0;
     if (fresh) { s.yaw = to; s.yawV = 0; } else [s.yaw, s.yawV] = spring(s.yaw, s.yawV, to, i.rate > 0.6 ? C.turnS : C.aimS);
+    if (dt > 0) s.wide += ((i.running && i.rate > 0.6 ? C.wide : 0) - s.wide) * (1 - Math.exp((-dt * 3) / C.wideS));
     s.lens = ease(i.running ? C.lens * clamp((s.v - C.fast) / 1.4, 0, 1) : 0, s.lens, 0.4);
-    const f = this.from!, spec = (elevDeg: number): CamSpec => ({ x: s.cx, y: s.cy, yaw: s.yaw, share, elevDeg, fr: C.fr, fov: C.fov + s.lens, nx: 0 });
+    const f = this.from!, spec = (elevDeg: number): CamSpec => ({ x: s.cx, y: s.cy, yaw: s.yaw, share, elevDeg, fr: C.fr, fov: C.fov + s.lens + s.wide, nx: 0 });
     // the steeper it looks, the higher in the picture the goal is
     let lo = C.elev[0], hi = C.elev[1];
-    for (let n = 0; n < 9; n++) { const m = (lo + hi) / 2, g = toGlass(camFromSpec(spec(m), W, H), W, H, { x: CX, y: 0, z: 2.44 }); if (g.Y / H > C.goalFr) lo = m; else hi = m; }
+    if (C.low) lo = hi = C.low; else for (let n = 0; n < 9; n++) { const m = (lo + hi) / 2, g = toGlass(camFromSpec(spec(m), W, H), W, H, { x: CX, y: 0, z: 2.44 }); if (g.Y / H > C.goalFr) lo = m; else hi = m; }
     s.elev = ease((lo + hi) / 2, s.elev, 0.3);
-    const w = smooth(s.w), q = spec(s.elev), m = (a: number, b: number) => a + (b - a) * w;
+    const w = smooth(s.w), q = this.near(spec(s.elev), i, H), m = (a: number, b: number) => a + (b - a) * w;
     let d = q.yaw - f.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     return { ...q, yaw: f.yaw + d * w, share: Math.exp(m(Math.log(f.share), Math.log(q.share))), elevDeg: m(f.elevDeg, q.elevDeg), fr: m(f.fr, q.fr), fov: m(f.fov, q.fov), nx: m(f.nx, 0) };
   }
