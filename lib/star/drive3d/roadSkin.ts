@@ -13,10 +13,10 @@ export interface SkinRoad { kind: string; w: number; pave: number; pts: number[]
 /** Streets that get the lines (lanes behind houses, tracks and paths keep their own look). */
 export const lined = (r: SkinRoad) => r.w >= 5 && !["path", "track", "service"].includes(r.kind);
 
-interface Row { x: number; z: number; nx: number; nz: number; half: number; y: number; v: number; plain: boolean; pave: number }
+export interface Row { x: number; z: number; nx: number; nz: number; half: number; y: number; v: number; plain: boolean; pave: number }
 
 /** The road's rows: a cut every few metres, more in bends, with "plain" where another street is on top of it. */
-function rowsOf(pts: number[], half: number, pave: number, y: number, crossed: (x: number, z: number) => boolean): Row[] {
+export function rowsOf(pts: number[], half: number, pave: number, y: number, crossed: (x: number, z: number) => boolean): Row[] {
   // every 2 m first
   const P: [number, number][] = [];
   for (let i = 0; i + 3 < pts.length; i += 2) {
@@ -43,11 +43,11 @@ function thin(rows: Row[]): Row[] {
   return out;
 }
 
-export interface RoadSkin { /** the middle of the street behind your gate, from the first crossing up to your start (x, z, heading): your block's other houses stand along it */ back: { x: number; z: number; h: number }[]; pos: number[]; nrm: number[]; uv: number[]; /** the pavement strips of the street behind your gate */ pave: { pos: number[]; nrm: number[] }; /** its kerbs, as runs for the ground kit; `side` +1 = its own left */ kerbs: { run: [number, number][]; side: 1 | -1 }[]; /** the street that runs into yours */ behind: SkinRoad | null }
+export interface RoadSkin { /** the middle of the street behind your gate, from the first crossing up to your start (x, z, heading): your block's other houses stand along it */ back: { x: number; z: number; h: number }[]; pos: number[]; nrm: number[]; uv: number[]; /** the pavement strips of the street behind your gate */ pave: { pos: number[]; nrm: number[] }; /** its kerbs, as runs for the ground kit; `side` +1 = its own left */ kerbs: { run: [number, number][]; side: 1 | -1 }[]; /** the street that runs into yours */ behind: SkinRoad | null; /** every street as it is laid, end to end, with its mouths (the pavements follow its edges: ./townPlan.ts) */ runs: Map<SkinRoad, Row[]> }
 
 /** `R`: the drive's road. `roads`: every street of the town. */
 export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
-  const out: RoadSkin = { pos: [], nrm: [], uv: [], pave: { pos: [], nrm: [] }, kerbs: [], behind: null, back: [] };
+  const out: RoadSkin = { pos: [], nrm: [], uv: [], pave: { pos: [], nrm: [] }, kerbs: [], behind: null, back: [], runs: new Map() };
   const S = at(R, 0), fx = Math.sin(S.h), fz = Math.cos(S.h);
   const mine = roads.filter(lined);
   // the street straight behind your gate: its end nearest your start, close in line
@@ -82,9 +82,10 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
   big.push([R.island.x, R.island.z, R.island.ringOuter]);
   for (const h of R.arms) for (let d = 0; d < 38; d += 2) big.push([R.island.x + Math.sin(h) * (R.island.ringOuter + d), R.island.z + Math.cos(h) * (R.island.ringOuter + d), ROAD_HALF]);
   /** The road an end meets: how far from the end to just inside its edge, and which way. */
-  const meets = (k: number, x: number, z: number): { d: number; ux: number; uz: number } | null => {
-    let b = 9, m: { d: number; ux: number; uz: number } | null = null;
-    const see = (px: number, pz: number, half: number) => { const D = Math.hypot(px - x, pz - z), gap = D - half; if (gap < b) { b = gap; m = { d: Math.max(0, gap + 1.2), ux: D ? (px - x) / D : 0, uz: D ? (pz - z) / D : 0 }; } };
+  const meets = (k: number, x: number, z: number, ix: number, iz: number): { d: number; ux: number; uz: number } | null => {
+    // (it may stop a good way short, if the road it is heading for lies straight on)
+    const hl = Math.hypot(x - ix, z - iz) || 1, hx = (x - ix) / hl, hz = (z - iz) / hl; let b = 14, m: { d: number; ux: number; uz: number } | null = null;
+    const see = (px: number, pz: number, half: number) => { const D = Math.hypot(px - x, pz - z), gap = D - half; if (gap < b && (gap < 6 || ((px - x) * hx + (pz - z) * hz) / D > 0.7)) { b = gap; m = { d: Math.max(0, gap + 1.2), ux: D ? (px - x) / D : 0, uz: D ? (pz - z) / D : 0 }; } };
     for (const q of big) see(q[0], q[1], q[2]);
     const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
     for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) for (const q of cell.get(`${gx + a},${gz + c}`) ?? []) if (q[3] !== k) see(q[0], q[1], q[2]);
@@ -98,7 +99,7 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
       pts = [...pts, S.x, S.z];
     }
     // an end that stops short of the road it meets is drawn right up to it, and opens out like a real junction's mouth
-    const n = pts.length, m0 = meets(k, pts[0], pts[1]), m1 = isBehind ? null : meets(k, pts[n - 2], pts[n - 1]);
+    const n = pts.length, m0 = meets(k, pts[0], pts[1], pts[2], pts[3]), m1 = isBehind ? null : meets(k, pts[n - 2], pts[n - 1], pts[n - 4], pts[n - 3]);
     if (m0 && m0.d > 0.3) pts = [pts[0] + m0.ux * m0.d, pts[1] + m0.uz * m0.d, ...pts];
     if (m1 && m1.d > 0.3) { const q = pts.length; pts = [...pts, pts[q - 2] + m1.ux * m1.d, pts[q - 1] + m1.uz * m1.d]; }
     let rows = rowsOf(pts, r.w / 2, r.pave, 0.058 + (k % 6) * 0.0012, over(k, 1.6));
@@ -131,6 +132,7 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
         out.kerbs.push({ side, run: bit.slice(-6).map((w) => [w.x + w.nx * side * (w.half - 0.02), w.z + w.nz * side * (w.half - 0.02)]) });
       }
     }
+    out.runs.set(r, rows);
     rows = thin(rows);
     for (let i = 0; i + 1 < rows.length; i++) {
       const A = rows[i], B = rows[i + 1];
@@ -139,5 +141,7 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
       else quad(out, out.uv, A, B, -1, 1, 0, 1, null);
     }
   });
+  // the lanes behind the houses: the same tarmac without lines
+  for (const r of roads) if (r.kind === "service" && r.pts.length >= 4) { const w = thin(rowsOf(r.pts, r.w / 2, 0, 0.05, () => true)); for (let i = 0; i + 1 < w.length; i++) quad(out, out.uv, w[i], w[i + 1], -1, 1, 0.15, 0.46, null); }
   return out;
 }

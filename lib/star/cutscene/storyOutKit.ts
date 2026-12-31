@@ -126,6 +126,9 @@ export class Bag {
     return this.add(g, paint, put, o);
   }
 
+  /** Its points as they are (for something that lays them out itself). */
+  data() { return { pos: this.pos, nor: this.nor, col: this.col, lit: this.lits, uv: this.uvs, ix: this.ix }; }
+
   /** All of it as one mesh. */
   mesh(mat: any, o: { cast?: boolean; receive?: boolean; pass?: boolean; name?: string; order?: number } = {}): any {
     const T = this.T, g = new T.BufferGeometry();
