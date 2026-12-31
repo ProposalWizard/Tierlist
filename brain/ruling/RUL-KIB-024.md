@@ -15,3 +15,4 @@ Harry, 31 Dec 2026, on short 592: "this is great, this is the template". Caption
 - One table per competition: relegated, win the Prem, Championship clubs win the Prem, La Liga, Bundesliga, Serie A, Champions League.
 - A few niche jokes about recent things, checked first; no league positions that go out of date.
 - Made with `filter_series.py`, `filter_talk.py`, `filter.py`, `filter_cover.py`.
+- Captions are TikTok's own look (TikTok Sans, sentence case, white with black outline, shouts yellow and bigger). Harry, 31 Dec 2026: "and template that". Short 592 version 5 is the reference copy.

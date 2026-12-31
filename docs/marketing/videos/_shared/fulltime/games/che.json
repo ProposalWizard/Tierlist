@@ -1,0 +1,84 @@
+{
+ "open": {
+  "home": "Chelsea have just beaten Newcastle.",
+  "away": "Newcastle have just won at Chelsea.",
+  "draw": "Chelsea and Newcastle have just drawn."
+ },
+ "lines": [
+  [
+   "H2",
+   "AWAY",
+   "Before today, Newcastle had won five of their eight away games in the league. At home, they'd won two out of ten."
+  ],
+  [
+   "A1",
+   "AWAY",
+   "That's sixteen points on the road, and ten at Saint James' Park. Nobody in the league was picking up more points per away game."
+  ],
+  [
+   "B1",
+   "FIVE WINS",
+   "Start at Spurs in August. Spurs have more of the ball, and Newcastle win two-nil."
+  ],
+  [
+   "B2",
+   "FIVE WINS",
+   "At Palace they have less of it again, and they score twice in eleven minutes after half-time."
+  ],
+  [
+   "B3",
+   "FIVE WINS",
+   "At Brighton, Newcastle have six shots in the whole game. Brighton have twenty-five. But Barnes puts a penalty away after eight minutes, and that's enough."
+  ],
+  [
+   "B4",
+   "FIVE WINS",
+   "At Ipswich, it's three-nil after nine minutes."
+  ],
+  [
+   "B5",
+   "FIVE WINS",
+   "And at Brentford they go one down, then Barnes curls in a free-kick, and they score three more in ten minutes after the break."
+  ],
+  [
+   "C1",
+   "WHY",
+   "So why's it so different at home? Alan Shearer says they've got pace to burn, and they're devastating on the counter-attack."
+  ],
+  [
+   "C2",
+   "WHY",
+   "When they're away, the other team comes at them, and there's grass to run into. At Saint James' Park, teams just sit in."
+  ],
+  [
+   "C3",
+   "WHY",
+   "Villa, Everton and Sunderland all went there and won one-nil. Against Sunderland, Newcastle had sixty-nine per cent of the ball and twenty shots."
+  ],
+  [
+   "C4",
+   "WHY",
+   "It doesn't always work, mind. They got hammered four-one at Leeds, and four-one at Coventry."
+  ],
+  [
+   "D1",
+   "CHELSEA",
+   "And then there's Chelsea. They'd already lost three league games at home, to Spurs, Leeds and Villa."
+  ],
+  [
+   "D2",
+   "CHELSEA",
+   "Villa only had thirty-two per cent of the ball that day, and they won two-nil. That's the sort of game Newcastle like."
+  ],
+  [
+   "D3",
+   "CHELSEA",
+   "The trouble is Joao Pedro. He makes his first start in over two months at Coventry, and he gets a hat-trick. Then he comes off with a knee problem, and three days later he's scored again at Ipswich."
+  ],
+  [
+   "L42",
+   "THE END",
+   "Would you rather your team was better at home, or away? Tell me in the comments, and follow Knowitball for more."
+  ]
+ ]
+}

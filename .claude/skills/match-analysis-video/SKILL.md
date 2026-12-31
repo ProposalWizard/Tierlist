@@ -49,3 +49,9 @@ Harry, 12 Dec: *"i think those 3 videos are the template - can use blender if ne
 - Stills at 6-8 named seconds, looked at. Captions read against his words.
 - The fix list from every earlier version is still fixed.
 - Kit colours, score and every number: the feed + a second source.
+
+## The full-time story film (Harry, 31 Dec 2026): the default for every big game
+Kit: `docs/marketing/videos/_shared/fulltime/` (`ft.py` explains itself). One story per game from the season's data, voiced and built BEFORE kick-off in "before today" words, with an opening line ready for each result and a gap for the match.
+1. Before: research every game of the season (`season_scan.py`), how each goal was scored, managers' words, what is getting views. `games/<g>.json` = words, `games/<g>.py` = shots, `vo.py <g>` = Harry's clone.
+2. **Every 3D goal comes from the match report**: `G(..., "R BOX BR")` = right foot, centre of the box, bottom right. Read the report first (own goal? penalty? open play after a free-kick?). Then `FT=<g> python3 ft.py goals` (ball on the penalty spot, boot at the ball) and LOOK at `goalcheck.py`'s sheet.
+3. At full time: `games/<g>.today.json` + `games/<g>_today.py`, `bash make.sh <g> <home|away|draw>`, thumbnail (`thumb.py`), Harry's yes, post. Never speech marks round words nobody said.

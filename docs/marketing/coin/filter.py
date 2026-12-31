@@ -99,9 +99,21 @@ def standings(J):      # the running table of its own competition (series.json):
         d.text((268*q,cy),nm.upper() if nm else 'YOUR CLUB?',font=PX((52 if nm else 40)*q),fill=cl,anchor='lm')
         if nm: d.text(((w-20)*q,cy),str(y),font=PX(60*q),fill=cl,anchor='rm')
     return spr(im.resize((im.width//q,im.height//q),Image.LANCZOS))
+class Face:
+    def __init__(s,o): s.o=o;s.p=None;s.i=-1;s.f=None
+    def at(s,v):
+        import cv2
+        if s.p is None: s.p=cv2.VideoCapture(s.o['file']);s.fps=s.p.get(cv2.CAP_PROP_FPS) or 24
+        n=max(0,int((v+s.o.get('lag',0))*s.fps))
+        if n<s.i: s.p.set(cv2.CAP_PROP_POS_FRAMES,n);s.i=n-1
+        while s.i<n:
+            ok,fr=s.p.read();s.i+=1
+            if not ok: break
+            s.f=cv2.resize(fr,(X,Y),interpolation=cv2.INTER_CUBIC)
+        return s.f
 class Draw:
     def __init__(s,job):
-        s.j=job;J=s.J=job.J;s.wall=wall(J);s.board=board();s.bar=bar();s.hd=header(J);s.crest=shadowed(crest(J,470));s.C={};sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2;lg=Image.new('RGBA',(X,Y));kit2.brand_big(lg,cx=250,y=1700,icon=54,size=30);s.lg=spr(lg.crop(lg.getbbox()));s.lgp=lg.getbbox()[:2];s.tb=table(J) if len(J.get('table',[]))>1 else None
+        s.j=job;J=s.J=job.J;s.wall=wall(J);s.face=Face(J['face']) if J.get('face') else None;s.board=board();s.bar=bar();s.hd=header(J);s.crest=shadowed(crest(J,470));s.C={};sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2;lg=Image.new('RGBA',(X,Y));kit2.brand_big(lg,cx=250,y=1700,icon=54,size=30);s.lg=spr(lg.crop(lg.getbbox()));s.lgp=lg.getbbox()[:2];s.tb=table(J) if len(J.get('table',[]))>1 else None
         rg=random.Random(J['seed']);s.st=[]
         for _ in range(64):      # the party streamers that shoot out of the slot
             a=rg.gauss(-math.pi/2,.46);v=rg.uniform(1300,3000);s.st.append((rg.uniform(0,.35),v*math.cos(a),v*math.sin(a),rg.choice(((150,232,60),(70,224,255),(70,160,255),(190,235,90))),rg.uniform(3,7),rg.uniform(0,6),rg.uniform(5,11),rg.uniform(30,120)))
@@ -112,8 +124,8 @@ class Draw:
         return s.C[k]
     def pos(s,t): u=t*S.FPS-1;R=s.j.R;i=max(0,min(len(R)-1,int(u)));k=min(len(R)-1,i+1);q=max(0,min(1,u-i));return [R[i][z]+(R[k][z]-R[i][z])*q for z in range(3)]
     def frame(s,k):
-        v=k/FPS;j=s.j;t=j.sim(v);sp=j.speed(v);E=v>=j.VE;f=s.wall.copy();h=max([0]+[math.exp(-(v-a)*13)*min(1,b/700) for a,b in s.hits if 0<=v-a<.4]);pop=1+.55*math.exp(-v*7)*math.cos(v*16) if v<1 else 1
-        mid(f,s.crest,540,790,1 if not E else max(.35,1-(v-j.VE)*3),(1+.05*h*(sp<2.5))*(.75+.25*min(1,v/.12))*pop**.5);cv2.rectangle(f,(500,1520),(580,1920),(58,66,78),-1)
+        v=k/FPS;j=s.j;t=j.sim(v);sp=j.speed(v);E=v>=j.VE;f=s.wall.copy() if s.face is None else s.face.at(v).copy();h=max([0]+[math.exp(-(v-a)*13)*min(1,b/700) for a,b in s.hits if 0<=v-a<.4]);pop=1+.55*math.exp(-v*7)*math.cos(v*16) if v<1 else 1
+        mid(f,s.crest,*((540,790) if s.face is None else (165,585)),1 if not E else max(.35,1-(v-j.VE)*3),(1+.05*h*(sp<2.5))*(.75+.25*min(1,v/.12))*pop**.5*(1 if s.face is None else .4));cv2.rectangle(f,(500,1520),(580,1920),(58,66,78),-1)
         # the bar, smeared when the clip is running fast
         n=1 if sp<1.6 else min(5,int(sp)+1)
         for q in range(n):

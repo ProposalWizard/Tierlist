@@ -56,7 +56,7 @@ KT.PALC[:] = [(18, 32, 74), (20, 70, 84), (238, 228, 206), (36, 84, 170), (150, 
 KT.CHAP[0] = lambda T: chapter_at(T)
 K.SKY_FN[0] = lambda: KT.tifo_ground(lines=False).convert("RGB")
 K.SKY_COL[0] = lambda: (KT.shade(KT.chap_col(), 0.86), KT.chap_col(), KT.shade(KT.chap_col(), 0.62))
-if "N10" in L: import scenes6 as SC        # v6 (24 Dec 2026): the case, in film shots
+if "N10" in L or os.environ.get("FT"): import scenes6 as SC        # v6 (24 Dec 2026): the case, in film shots
 else: import scenes55 as SC
 SC.bind(sys.modules[__name__])
 SCENES = SC.build_list()

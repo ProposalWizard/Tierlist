@@ -18,3 +18,4 @@ AI face: Harry said the first test (Intone) was "too ai looking"; five other mod
 - Jokes: check the story and its date first.
 - `filter_series.py` writes the jobs for a whole batch (clubs, comments, jokes in `V`); order inside a table is the order they must go out, because each end table shows the clubs before it.
 - Hub: series name is `The Filter: <table>`; shorts 592 and 595 to 620.
+- `ORDER.md` is the posting order for all 40 Premier League ones. `filter_pl.py` wrote the last 29 (comments from `.recordings/coin/comments/all.json`).
