@@ -74,6 +74,8 @@ import type { TimeOfDay } from "./real/assets";
 import { playerLightLook } from "./realGameLook";
 import { followStep } from "./figureFollow";
 import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
+import { carryTest } from "../carry";
+import { CARRY_KICK, facesAim, placeLeft, pullBack as pullIn, through } from "./carryKick";
 import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import { addRunClips, isOwnRun, runFacts, runInfoOf } from "./strideRun";
 import { AIR_HIT, AIR_LEG, AIR_MOVES, airAnkle, airClipAt, airClipFor, airHitAt, airLift, airMeet, airStand, type AirClip } from "./airStrike";
@@ -274,6 +276,10 @@ type Body = {
   kickKind?: string;
   /** Out of the kick: walking on; and his eyes on it until it is over. */
   outWalk?: boolean; watch?: boolean;
+  /** You, a kick on the run (carryKick.ts): seconds since the pull began, the rate of time a picture ago, and how far off his place he was as it began. */
+  cut?: { age: number; x: number; y: number; run: number; back: number; power: number }; lastRate?: number;
+  /** ...and how much of the bend in his balancing arm is on (0..1), and which arm it is. */
+  tall?: number; bend?: number; bendArm?: "Left" | "Right";
   // ── moving (moveFeel.ts) ──
   feel?: Feel;
   /** Started as the ball arrived: hurried to this moment of the clip. Seen coming: the clip he is already in. */
@@ -872,6 +878,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // three: X = x - CX, Z = y; a turn of yaw about up
     return { x: lx * Math.cos(yaw) + lz * Math.sin(yaw), y: -lx * Math.sin(yaw) + lz * Math.cos(yaw) };
   };
+  /** A kick on the run: his own foot, unless the other one saves him more than CARRY_KICK.swap metres of going round the ball. */
+  const nearFoot = (b: Body, own: string, ball: { x: number; y: number }): string => {
+    const other = own === "kick_l" ? "kick_r" : "kick_l", run = Math.hypot(b.vx, b.vy) > 1 ? yawOf(Math.atan2(b.vy, b.vx)) : b.yaw;
+    // sideways only: ahead or behind, his own stride brings him there
+    const side = (c: string): number => { const o = b.play.has(c) ? footToBall(b, c, figNow(), run) : null; return o ? Math.abs((ball.x - o.x - b.x) * Math.cos(run) - (ball.y - o.y - b.y) * Math.sin(run)) : Infinity; };
+    return side(own) - side(other) > CARRY_KICK.swap ? other : own;
+  };
   /** The run-up-and-strike clip for his kicking foot, if the body has it. */
   const runClip = (b: Body, fig: EngineFrameFigure): string | null =>
     fig.kickFoot < 0 ? (b.play.has("kick_l") ? "kick_l" : null) : (b.play.has("kick_r") ? "kick_r" : null);
@@ -1070,6 +1083,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** Which loop his pace wants: idle, walk, jog, run, sprint (a band at each edge so he doesn't flicker). */
   const gaitFor = (b: Body, sp: number, u: number) => {
     if (sp < (b.state === "idle" ? MO.idleBelow : MO.idleBelow * 0.7)) return "idle";
+    if (ownRun && sp > 1.4) {
+      // our own loops: the one whose stride is nearest his pace, so his feet go round at a runner's beat. (Until 31 Dec 2026 he sprinted
+      // from 5 m/s, a stride made for 9 at half its pace: legs far apart, in slow motion, "like scissors".)
+      const own = (n: string) => { const q = runInfoOf(b.p, n); return q ? q.speed * b.p.root.scale.z * b.p.root.children[0].scale.z : 0; }, J = own("jog"), R = own("run"), S = own("sprint");
+      if (J > 0 && R > J && S > R) {
+        const edge = (at: number, up: boolean) => at * (up ? 0.95 : 1.05), run = b.state === "run", spr = b.state === "sprint", walks = !(b.sid === "you" && onRun) && b.state !== "run" && !spr; // (with the ball at his feet he never walks)
+        if (sp > edge(Math.sqrt(R * S), spr)) return "sprint";
+        if (sp > edge(Math.sqrt(J * R), run || spr)) return "run";
+        if (!walks || sp > edge(J * 0.52, b.state === "jog")) return "jog";
+        return "walk";
+      }
+    }
     const g = MO.gaits;
     let i = g.findIndex(([, lim]) => u < lim);
     const cur = g.findIndex(([n]) => n === b.state);
@@ -1270,8 +1295,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.play.play(n, { fade: KICK_PLAY.outFade, from: (lands - KICK_PLAY.outEarly + d) % d });
     b.state = n; b.sw = nowT;
   };
+  /** Your finger is pulling the ball back on the run: time is slow, or on its way there. */
+  const pullsOnRun = (b: Body | undefined, f: EngineFrame): boolean => !!f.run?.carry && f.phase === "tdDribble" && (f.run.rate < 0.34 || f.run.rate < (b?.lastRate ?? 1) - 1e-6);
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
-    if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
+    const pulling = fig.sid === "you" && pullsOnRun(b, f);
+    if (skills.step(b, fig, dt, pulling)) return; // a skill move on a dribble run (skillPlay.ts)
     if (fig.sid === "you" && upForIt(b, f, fig, dt)) return;
     const u = sp / (b.k * figNow() * legs);
     const onceActive = () => {
@@ -1280,12 +1308,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       return !!a && a.time < (ki ? landTime(ki.contact ?? 0.4, clipDur(b, n), ki.plants?.[n === "kick_l" ? "L" : "R"]) : clipDur(b, n) - 0.05);
     };
     // turning: from the backswing until the kicking foot is down he faces where he aimed, not the ball going away
-    if (b.strike && !b.turn && (b.windup || b.kickStyle)) b.yaw += wrapPi(b.strike.yaw - b.yaw) * (b.shown ? Math.min(1, dt * 14) : 1);
+    if (b.cut && b.strike) b.yaw = b.strike.yaw;
+    else if (b.strike && !b.turn && (b.windup || b.kickStyle)) b.yaw += wrapPi(b.strike.yaw - b.yaw) * (b.shown ? Math.min(1, dt * 14) : 1);
     else if (!b.turn && want !== null) {
       const d = wrapPi(want - b.yaw);
       const aiming = fig.sid === "you" && (!!f.aim || f.phase === "aim" || f.phase === "runup" || f.phase === "contact");
       if (!aiming && !fig.shields && !fig.tell && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
-      else turnTo(b, want, dt, fig.shields ? 11 : sp > 0.7 ? 7 : 4);
+      else turnTo(b, want, dt, onRun && fig.sid === "you" ? 5 : fig.shields ? 11 : sp > 0.7 ? 7 : 4);
     }
     // After your goal (lib/star/celebration.ts): the move you equipped, at exactly the 2D's moment
     // in it. The 2D moves him along the grass (a knee slide, a jog with his arms up); his hips stay put.
@@ -1315,7 +1344,30 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (f.phase === "runup" && f.runup && hasRunup(f.kind)) runT = runClipTime(f.runup.runS, f.runup.t, hold);
       else if (f.phase === "contact") runT = hold;
     }
-    if (runT !== null && K) {
+    // a kick on the run (carryKick.ts): from the first touch of the pull he is on his way into it
+    // (the foot is the one the ball is at, once he has started: a trick can leave it the other side of him, and to go round it for his better foot he would have to slide)
+    const cutClip = b.cut && b.windup ? b.windup : pulling && f.ball && !fig.kick ? nearFoot(b, K ?? (fig.kickFoot < 0 ? "kick_l" : "kick_r"), f.ball) : K ?? (fig.kickFoot < 0 ? "kick_l" : "kick_r"), cutAt = info(cutClip)?.contact ?? 1.37;
+    if (pulling && f.ball && b.play.has(cutClip) && !fig.kick) {
+      if (!b.cut) {
+        if (b.turn) leaveTurn(b);
+        b.kickStyle = undefined; b.swing = undefined;
+        const run = Math.hypot(b.vx, b.vy) > 1 ? yawOf(Math.atan2(b.vy, b.vx)) : b.yaw;
+        b.cut = { age: 0, x: NaN, y: 0, run, back: CARRY_KICK.enter, power: 0 };
+        b.strike = { clip: cutClip, x: b.x, y: b.y, yaw: b.yaw };
+        b.play.play(cutClip, { fade: CARRY_KICK.fade, from: cutAt - CARRY_KICK.enter, once: true });
+        b.state = `wind:${cutClip}`; b.windup = cutClip; b.setRun = true;
+      }
+      const c = b.cut, sk = b.strike!;
+      c.age += dt;
+      if (f.aim) c.power += (f.aim.power - c.power) * Math.min(1, dt * 10);
+      c.back = Math.min(c.back, pullIn(c.age, c.power));
+      const to = facesAim(c.run, f.aim ? yawOf(Math.atan2(f.aim.to.y - f.aim.from.y, f.aim.to.x - f.aim.from.x)) : null);
+      sk.yaw += wrapPi(to - sk.yaw) * Math.min(1, dt * CARRY_KICK.round);
+      const foot = footToBall(b, cutClip, figNow(), sk.yaw);
+      if (foot) { sk.x = f.ball.x - foot.x; sk.y = f.ball.y - foot.y; }
+      const a = b.p.actions[cutClip];
+      a.time = cutAt - c.back; a.timeScale = 0;
+    } else if (runT !== null && K) {
       if (b.state !== `wind:${K}`) {
         if (b.turn) leaveTurn(b);
         b.play.play(K, { fade: 0.18, from: runT, once: true });
@@ -1354,18 +1406,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         if (c !== b.windup || b.state !== `wind:${c}`) b.play.play(c, { fade: b.shown ? 0.08 : 0, from, speed: 0, once: true });
         else if (!b.shown) b.p.actions[c].time = from; // the strike screen covered him: the way in is seen from here
         // out of the settled pose: the drawing back goes on (or, with no tap to go by, all of it in this wait)
-        const settled = !!b.shown && c === b.windup && !!SETTLED[c] && b.setRun === true;
+        const settled = !b.cut && !!b.shown && c === b.windup && !!SETTLED[c] && b.setRun === true;
         b.swing = settled ? { held: from, total: Math.max(wait, b.swing?.settled ? b.swing.total : 0), settled } : { held: from, total: wait };
         b.strike ??= { clip: c, x: b.x, y: b.y, yaw: b.yaw };
         b.strike.clip = c;
         b.state = `once:${c}`;
         b.kickStyle = { ...st, clip: c }; b.kickKind = st.kind; b.kickT = 0;
         const sr = info("shot_r");
-        b.kickOff = c === "kick_l" && ki?.ball && sr?.ball ? [ki.ball[0] - sr.ball[0], ki.ball[1] - sr.ball[1]] : undefined;
+        const kl = info(c); b.kickOff = c === "kick_l" && kl?.ball && sr?.ball ? [kl.ball[0] - sr.ball[0], kl.ball[1] - sr.ball[1]] : undefined;
         started = true;
       }
     }
-    if (!fig.kick && b.windup && runT === null && !(fig.sid === "you" && f.phase === "contact")) { b.windup = undefined; b.setRun = undefined; b.swing = undefined; b.strike = undefined; if (b.state.startsWith("wind:")) b.state = ""; }
+    if (b.cut && !pulling && !fig.kick) { b.cut = undefined; if (b.windup) { b.windup = undefined; b.setRun = undefined; b.strike = undefined; b.state = ""; } } // no pull after all: he runs on
+    if (!fig.kick && b.windup && runT === null && !pulling && !(fig.sid === "you" && f.phase === "contact")) { b.windup = undefined; b.setRun = undefined; b.swing = undefined; b.strike = undefined; if (b.state.startsWith("wind:")) b.state = ""; }
     if (fig.kick && b.windup) { b.windup = undefined; b.setRun = undefined; }
     b.kicking = fig.kick;
     if (b.leadTo !== undefined) {
@@ -1376,7 +1429,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (b.kickStyle && b.state === `once:${b.kickStyle.clip}`) {
       const ks = b.kickStyle, a = b.p.actions[ks.clip], cc = info(ks.clip)?.contact ?? contact;
       // (on it in the last picture before it goes)
-      if (fig.kickIn !== undefined && a.time <= cc) { a.time = b.swing?.settled ? settledSwing(ks.clip, cc, fig.kickIn - dt, b.swing.total) : Math.max(a.time, swingTime(cc, b.swing?.held ?? cc - 0.1, fig.kickIn - dt, (b.swing?.total ?? fig.kickIn) - dt)); a.timeScale = 0; b.kickT = 0; }
+      if (fig.kickIn !== undefined && a.time <= cc) { a.time = b.cut ? cc - through(cc - (b.swing?.held ?? a.time), fig.kickIn - dt, (b.swing?.total ?? fig.kickIn)) : b.swing?.settled ? settledSwing(ks.clip, cc, fig.kickIn - dt, b.swing.total) : Math.max(a.time, swingTime(cc, b.swing?.held ?? cc - 0.1, fig.kickIn - dt, (b.swing?.total ?? fig.kickIn) - dt)); a.timeScale = 0; b.kickT = 0; }
       else {
         // the ball has gone: the boot was on it, now the follow-through at the kick's own pace
         if (a.time < cc) a.time = cc;
@@ -1574,9 +1627,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const free = LOCO.has(b.state) || b.state === "idle" || b.state === "ready_shuffle" || JOCKEY.has(b.state) || !!b.turn;
     const bl = f.ball, far = bl ? Math.hypot(bl.x - b.x, bl.y - b.y) : 0;
     const m = b.feel = feelStep(b.feel ?? newFeel(), b.vx, b.vy, b.yaw + (b.turn?.h ?? 0), bl && far > 0.8 && far < 45 ? yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) : null, free ? 1 : 0, dt);
-    const deg = 180 / Math.PI;
-    if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * deg); lean1(b.p, "Spine02", [1, 0, 0], m.lean * 0.55 * deg); }
-    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * deg); lean1(b.p, "Spine02", [0, 0, 1], -m.bank * 0.4 * deg); }
+    const deg = 180 / Math.PI, low = deg * (b.sid === "you" && f.run?.carry ? 0.45 : 1); // (running with the ball his head is up over it: seen from behind and above, a full lean folds him flat)
+    if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * low); lean1(b.p, "Spine02", [1, 0, 0], m.lean * 0.55 * low); }
+    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * low); lean1(b.p, "Spine02", [0, 0, 1], -m.bank * 0.4 * low); }
     if (b.trip !== undefined && dt > 0) {
       const tp = tripAt(b.trip += dt);
       if (tp) {
@@ -1758,7 +1811,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const fresh = fw.snapped;
     if (fresh) { b.x = at.x; b.y = at.y; b.vx = 0; b.vy = 0; b.init = true; }
     else if (dt > 0) {
-      const k = Math.min(1, dt * (smooth() ? MO.smoothVel : 8));
+      const k = Math.min(1, dt * (b.sid === "you" && onRun ? 16 : smooth() ? MO.smoothVel : 8)); // (with the ball he is off in a step: legs that heard of it 0.2 s later slid over the grass)
       // his pace from how far he is DRAWN to move (a 2D jump no longer reads as a one-frame sprint)
       b.vx += ((fw.x - b.x) / dt - b.vx) * k; b.vy += ((fw.y - b.y) / dt - b.vy) * k;
       b.x = fw.x; b.y = fw.y;
@@ -1815,8 +1868,20 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     if (mo && dt > 0) weigh(b, f, dt);
     if (mo && dt > 0 && fig.tell) tellPose(b, fig.tell);
+    if (dt > 0 && b.sid === "you" && (onRun || b.tall)) {
+      // with the ball at his feet his chest is up: the sprint's own lean (30 degrees) is for a man with no ball; up more still as he draws his leg back
+      const want = !onRun || b.state.startsWith("skill:") ? 0 : b.cut ? CARRY_KICK.tallEnd + (CARRY_KICK.tallKick - CARRY_KICK.tallEnd) * placeLeft(b.cut.age) : CARRY_KICK.tallRun;
+      b.tall = (b.tall ?? 0) + (want - (b.tall ?? 0)) * (1 - Math.exp(-dt / 0.1)); if (!onRun && b.tall < 0.2) b.tall = 0;
+      if (b.tall) lean1(b.p, "Spine", [1, 0, 0], -b.tall);
+    }
+    if (dt > 0 && (b.cut || b.bend)) {
+      // the kick on the run: the arm that balances him bent and a little lower than the capture's (it was level and dead straight, seen from behind like a wing)
+      if (b.cut && b.strike) b.bendArm = b.strike.clip === "kick_l" ? "Right" : "Left";
+      const on = /^(wind|once):kick_[lr]$/.test(b.state), w0 = b.bend = Math.max(0, Math.min(1, (b.bend ?? 0) + (on ? dt : -dt) / 0.18)), w = w0 * w0 * (3 - 2 * w0), q = b.bendArm === "Right" ? 1 : -1;
+      lean1(b.p, `${b.bendArm}Arm`, [0, 0, 1], q * CARRY_KICK.armDown * w); lean1(b.p, `${b.bendArm}ForeArm`, [0, 1, 0], q * CARRY_KICK.elbow * w);
+    }
     if (mo && dt > 0) waitsToGo(b, fig, f, dt, sp);
-    if (mo && dt > 0 && b.strike) settle(b, b.strike.clip, dt, f.phase === "contact" && !b.swing, f.phase === "contact" ? 1 : fig.kickIn === undefined ? 0 : fig.kickIn - dt); else if (!b.strike) b.settle = 0;
+    if (mo && dt > 0 && b.strike && !b.cut) settle(b, b.strike.clip, dt, f.phase === "contact" && !b.swing, f.phase === "contact" ? 1 : fig.kickIn === undefined ? 0 : fig.kickIn - dt); else if (!b.strike) b.settle = 0;
     // Mocap, a left-foot kick: kick_l's ball sits further on than shot_r's, so he stands back by the difference
     // (not when you are stood off the calibrated foot: that already accounts for it)
     const off = mo && b.kickOff && b.state === "once:kick_l" && !b.footAt?.kick_l ? b.kickOff : null;
@@ -1828,15 +1893,22 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (b.strike && (winding || (b.kickStyle && b.state === `once:${b.strike.clip}`))) {
       const sk = b.strike, t = b.p.actions[sk.clip].time, w = strode(b, sk.clip, t, sk.yaw, fs);
       let nx = sk.x + w.x, ny = sk.y + w.y;
-      if (winding) {
+      if (winding && !b.cut) {
         sk.in ??= { t, x: b.x - nx, y: b.y - ny };
         sk.in.p = Math.max(sk.in.p ?? 0, b.apT !== undefined ? b.apT / 0.28 : (t - sk.in.t) / Math.max(0.05, runHold(sk.clip) - sk.in.t));
         const e = 1 - Math.max(0, Math.min(1, sk.in.p)), k = e * e * (3 - 2 * e);
         nx += sk.in.x * k; ny += sk.in.y * k;
       }
+      if (b.cut) {
+        // on the run: from where he ran to his place behind the ball, all of it by the time the boot is there
+        const c = b.cut;
+        if (Number.isNaN(c.x)) { c.x = b.x - nx; c.y = b.y - ny; }
+        const q = winding ? 1 : Math.max(0, Math.min(1, (fig.kickIn ?? 0) / Math.max(0.01, b.swing?.total ?? 0.1))), k = placeLeft(c.age) * q;
+        nx += c.x * k; ny += c.y * k;
+      }
       if (dt > 0 && b.shown) { b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; } else { b.vx = 0; b.vy = 0; }
       b.x = nx; b.y = ny;
-    } else if (b.strike && !b.windup) b.strike = undefined;
+    } else if (b.strike && !b.windup) { b.strike = undefined; b.cut = undefined; }
     // a cross to you: to the spot where his boot or his forehead is on the ball
     let airUp = 0;
     if (b.air && !b.air.gone) {
@@ -2615,8 +2687,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     return best;
   };
+  /** Dev/test: how a man is drawn just now (his bones' own turns, where his ankles, hands and hips are) and where the ball is, in metres. */
+  const poseNow = (sid = "you") => {
+    const b = bodies.get(sid); if (!b) return null;
+    const turns: Record<string, number[]> = {}, at: Record<string, number[]> = {};
+    b.p.root.updateMatrixWorld(true);
+    for (const [n, o] of Object.entries(b.p.bones)) if (o) turns[n] = o.quaternion.toArray() as number[];
+    for (const n of ["Hips", "Head", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftHand", "RightHand", "LeftArm", "RightArm"]) if (b.p.bones[n]) at[n] = b.p.bones[n].getWorldPosition(new THREE.Vector3()).toArray();
+    const r = b.p.root;
+    return { state: b.state, turns, at, hips: b.p.bones.Hips.position.toArray(), root: [r.position.x, r.position.y, r.position.z, 2 * Math.atan2(r.quaternion.y, r.quaternion.w), r.scale.x], ball: ball.position.toArray(), toon: b.p.toonHead, clip: b.windup ?? b.kickStyle?.clip ?? null, t: b.p.actions[b.state.replace(/^\w+:/, "")]?.time ?? null, contact: info(b.windup ?? b.kickStyle?.clip ?? "")?.contact ?? null, kickIn: lastFrame?.figures.find((g) => g.sid === sid)?.kickIn ?? null };
+  };
   // dev/test: what the touch handling holds right now (scripts/star-sandbox/switch3d.mjs)
-  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
+  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, pose: poseNow, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
   const pinchDist = () => { const a = Array.from(pinch.pts.values()); return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   const onPinchDown = (e: PointerEvent) => {
     if (!visible || e.pointerType !== "touch" || lastFrame?.run?.carry) return;
@@ -2780,6 +2862,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     else if (mssHudG) mssHudG.style.display = "none";
     const tip = inFront(a.from, a.to);
     const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(tip.x, tip.y, W, H);
+    // on the run the ball is drawn off his boot, a little off the match's spot for it as the pull starts: the arrow comes out of the ball you see
+    if (f.run?.carry && ball.visible) { tmpV.copy(ball.position).project(camera); p0.X = (tmpV.x + 1) / 2 * W; p0.Y = (1 - tmpV.y) / 2 * H; }
     const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X);
     const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
     const len = Math.hypot(p1.X - p0.X, p1.Y - p0.Y) || 1;
@@ -2863,7 +2947,28 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let lost: { sid: string; man: { x: number; y: number }; t: number; x: number; y: number; vx: number; vy: number; px: number; py: number } | null = null;
   let wasPhase = "";
   /** Your dribble: how far into a stride since the touch, and how much of the ball is drawn there. */
-  const carry = { u: 0, w: 0 };
+  const carry = { u: 0, w: 0, x: 0, z: 0 };
+  /** On the run: how far you are drawn off the match's spot for you, and how much of it a man this far from you (m) goes with. */
+  let onRun = false;
+  const glide = { on: false, x: 0, y: 0, vx: 0, vy: 0, ox: 0, oy: 0, ovx: 0, ovy: 0 }, GLIDE = 7;
+  /** You, from the pass into the run: the match stops you dead on the spot of the chance and starts you again from another. Drawn, you glide from the one to the other and never stop or jump. */
+  const glideTo = (at: { x: number; y: number }, dt: number): { x: number; y: number } => {
+    const g = glide;
+    if (!g.on || !(dt > 0)) { Object.assign(g, { on: true, x: at.x, y: at.y, vx: 0, vy: 0, ox: 0, oy: 0, ovx: 0, ovy: 0 }); return at; }
+    let vx = (at.x - g.x) / dt, vy = (at.y - g.y) / dt;
+    const jx = at.x - g.x - g.vx * dt, jy = at.y - g.y - g.vy * dt, j = Math.hypot(jx, jy);
+    if (j > 3) { g.ox = g.oy = g.ovx = g.ovy = 0; vx = vy = 0; }
+    else if (j > 0.25) { g.ox -= jx; g.oy -= jy; vx = g.vx; vy = g.vy; } // his spot jumped
+    else if (Math.hypot(vx - g.vx, vy - g.vy) > 1.5) { g.ovx += g.vx - vx; g.ovy += g.vy - vy; } // stopped or started in one picture
+    const ax = -2 * GLIDE * g.ovx - GLIDE * GLIDE * g.ox, ay = -2 * GLIDE * g.ovy - GLIDE * GLIDE * g.oy;
+    g.ovx += ax * dt; g.ovy += ay * dt; g.ox += g.ovx * dt; g.oy += g.ovy * dt;
+    g.x = at.x; g.y = at.y; g.vx = vx; g.vy = vy;
+    return { x: at.x + g.ox, y: at.y + g.oy };
+  };
+  /** Two men nearer than this (m, middle to middle) with the ball at your feet are drawn half the lack further apart. */
+  const ARM_ROOM = 1.6;
+  const besides: { x: number; y: number; you: { x: number; y: number } | null; room: number; after: boolean } = { x: 0, y: 0, you: null, room: 0, after: false };
+  const withYou = (d: number) => { const u = Math.max(0, Math.min(1, 1 - (d - 1.8) / 2.6)); return u * u * (3 - 2 * u); };
   let cheered = false;
   let size = { w: 0, h: 0 };
   // Look H usually arrives with the people (its pictures load side by side): open straight in it,
@@ -3110,10 +3215,27 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const you = f.figures.find((g) => g.sid === "you");
       whoNext(f); whoCrosses(f);
       standClear(f, dt);
+      {
+        // your own feet carry you through a trick or into a kick, a little off the match's spot for you: the men right by you go with it, so nobody is nearer than the match has him
+        const me = bodies.get("you"), on = !!f.run?.carry && f.phase === "tdDribble" && !!me?.init && !!besides.you, e = Math.exp(-dt * (on ? 14 : 3));
+        const tx = on ? me!.x - besides.you!.x : 0, ty = on ? me!.y - besides.you!.y : 0;
+        besides.x = tx + (besides.x - tx) * e; besides.y = ty + (besides.y - ty) * e;
+        // (and after your kick or the tackle too, until the next chance: a man who blocks it stands right by you)
+        if (f.run?.carry) besides.after = true; else if (f.leadIn || f.phase === "aim" || chanceCut) besides.after = false;
+        const by = besides.after ? 1 : 0;
+        besides.room = by + (besides.room - by) * e;
+        besides.you = you && f.run?.carry ? { x: you.x, y: you.y } : null;
+      }
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
         const as = g === you ? undefined : bodies.get(g.sid)?.off2;
         if (as) at = { x: at.x + as.x, y: at.y + as.y }; // out of another man's way (keepApart.ts)
+        if (g !== you && you) { const w = withYou(Math.hypot(g.x - you.x, g.y - you.y)); at = { x: at.x + besides.x * w, y: at.y + besides.y * w }; }
+        // ...and with an arm out in a trick you and the man you go past still do not touch (RUL-3D-005): room for both, drawn
+        if (g !== you && besides.room > 0.01) {
+          const me = bodies.get("you");
+          if (me) { const x = at.x - me.x - me.vx * dt, y = at.y - me.y - me.vy * dt, d = Math.hypot(x, y); if (d > 0.05 && d < ARM_ROOM) { const q = (ARM_ROOM - d) * 0.5 * besides.room / d; at = { x: at.x + x * q, y: at.y + y * q }; } }
+        }
         // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
         // put back on the 2D's own spot for those frames (a 1-2 m slide in the backswing pose, 17 Dec 2026)
         // a cross to you: you wait at the spot you meet it, you do not run about under the flying ball
@@ -3134,6 +3256,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
             at = off ? { x: ball.x - off.x, y: ball.y - off.y } : { x: ball.x - 0.55, y: ball.y + 0.42 };
           } else at = { x: b0.x, y: b0.y }; // mid-kick and after: he stays where he struck it (never dragged after the ball)
         }
+        if (g === you) { onRun = !!f.run?.carry && f.phase === "tdDribble"; if (onRun || (f.leadIn && carryTest() && f.phase === "aim")) at = glideTo(at, onRun ? dt * f.run!.rate : dt); else glide.on = false; }
         // AFTER THE STRIKE: you struck from the 3D's plant spot, up to 2 m off the 2D's own spot for you. The kick's own
         // stride carries you on (placeFigure), then a step or two of a walk that slows (kickPlay.ts outStep). You are not
         // walked back to the 2D's spot while it stands still; when it moves off, you go with it and the gap closes.
@@ -3168,7 +3291,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           }
           if (youOff) at = { x: at.x + youOff.x, y: at.y + youOff.y };
         }
-        placeFigure(g, f, f.run?.carry ? dt * f.run.rate : dt, frameNo, at); // (time slowed while you aim: they run on in slow motion, never a walk or a stand)
+        placeFigure(g, f, f.run?.carry && !(g.sid === "you" && pullsOnRun(bodies.get("you"), f)) ? dt * f.run.rate : dt, frameNo, at); // (time slowed while you aim: they run on in slow motion, never a walk or a stand)
+        if (g.sid === "you" && f.run) { const me = bodies.get("you"); if (me) me.lastRate = f.run.rate; }
       }
       if (f.keeper) placeKeeper(f.keeper, f, dt, frameNo);
       for (const b of list) if (b.seen !== frameNo) { b.p.root.visible = false; b.init = false; b.dive = undefined; }
@@ -3241,7 +3365,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           // (running with it in the chance: while you aim it stays where the match has it, clear of his legs)
           const e = carry.w * carry.w * (3 - 2 * carry.w) * (f.run?.carry ? Math.max(0, Math.min(1, (f.run.rate - 0.35) / 0.6)) * 0.6 : 1), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k + BALL_MORE, x = -ON_BALL.across * k;
           v.x += (rb.x - CX + lead * q + x * c - v.x) * e; v.z += (rb.y + lead * c - x * q - v.z) * e;
-        } else carry.w = 0;
+          carry.x = v.x - (fb0.x - CX); carry.z = v.z - fb0.y;
+        } else {
+          carry.w = 0;
+          // (he is into his kick: the ball eases from his last touch to where the match has it)
+          const e = Math.exp(-dt / (you?.kickIn !== undefined ? 0.03 : 0.12));
+          if (rb?.cut || you?.kickIn !== undefined) { v.x += carry.x *= e; v.z += carry.z *= e; } else { carry.x = 0; carry.z = 0; }
+        }
         if (you?.kickIn !== undefined && fb0.z < 0.15) v.y = BALL_R * bs; // struck, but not gone yet: still on the grass under his boot
         if (crosser && f.air && f.phase === "aim" && f.air.t < CROSS_LIFT_S) { const e = ease(Math.max(0, f.air.t) / CROSS_LIFT_S); v.y = BALL_R * bs + (v.y - BALL_R * bs) * e; }
         if (airBall) {

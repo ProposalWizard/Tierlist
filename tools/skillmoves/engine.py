@@ -173,6 +173,12 @@ def over(auto, keys, t):
     return out if auto.ndim > 1 else out[:, 0]
 
 
+# HOW BIG THE ACCENTS ARE (31 Dec 2026, "the animations look all over the place"). A man on the run hardly sinks for a trick: a dip of the
+# shoulder, a small knee bend, his arms bent and by his sides. The moves were written for the training ground, larger than life; these
+# bring every one of them back to a match. `LOUD = True` in a move file keeps it as written (the men you sell: they are meant to fall for it).
+CALM = dict(crouch=0.22, dip=0.62, lean=0.62, roll=0.42, twist=0.72, add=0.7, look=0.7, arm=0.42, out=36.0, bend=74.0)
+
+
 # our captured run's swinging foot (mocap.glb "run", 3.35 m/s): how far along, how high the boot's middle, its pitch
 SWING = [(0.24, 0.08, 0.27, 78), (0.42, 0.25, 0.44, 108), (0.64, 0.52, 0.34, 80), (0.82, 0.78, 0.12, 26)]
 STEP = [(0.30, 0.18, 0.62, 34), (0.55, 0.52, 1.0, 22), (0.80, 0.86, 0.55, 4)]
@@ -183,6 +189,7 @@ class Clip:
 
     def __init__(self, mod, bd=None, snap=True):
         self.m = mod
+        self.calm = {k: 1.0 for k in CALM} if getattr(mod, "LOUD", False) else CALM
         self.bd = bd or body()
         self.dur = mod.DUR
         self.t = np.arange(-PAD, mod.DUR + PAD + 1e-6, 1 / RATE)
@@ -196,7 +203,33 @@ class Clip:
                 self.feet()
         self.hips()
         self.torso()
+        if not getattr(mod, "LOUD", False) and getattr(mod, "PEEL", True):
+            for _ in range(7):                                       # (light on his feet: a boot leaves before it drags his hips down)
+                if not self.peel():
+                    break
+                self.feet()
+                self.hips()
+                self.torso()
         self.finish()
+
+    def peel(self, sink=0.075, step=0.02, least=0.11):
+        """A boot still down so far from him that his hips would have to sink more than `sink` for it: it comes down later or goes earlier."""
+        t, y0, any_ = self.t, self.y0, False
+        for sd in "LR":
+            for q in self.foot[sd]["plants"]:
+                if q["t1"] < 0 or q["t0"] > self.dur or q.get("landt", 0) > 9:
+                    continue
+                m = np.where((t >= q["t0"]) & (t <= q["t1"]) & (t >= 0) & (y0 - self.top[sd] > sink))[0]
+                if not len(m) or q["t1"] - q["t0"] < least + step:
+                    continue
+                early, late = t[m[0]] - q["t0"], q["t1"] - t[m[-1]]
+                if late <= early:
+                    q["t1"] -= step
+                else:
+                    q["t0"] += step
+                q["landt"], q["offt"] = min(q["landt"], (q["t1"] - q["t0"]) * 0.45), min(q["offt"], (q["t1"] - q["t0"]) * 0.6)
+                any_ = True
+        return any_
 
     # ── the ball ─────────────────────────────────────────────────────────
     def ball_path(self):
@@ -503,20 +536,26 @@ class Clip:
         base = 12.5 + 1.9 * speed
         pel = np.stack([4.5 + 0.35 * lp + 0.10 * base, face + tw * 7 * later(s, 0.06), 5.5 * later(wl, 0.05) + 0.45 * lr], -1)
         che = np.stack([base + lp, face - tw * 15 * s, -3.5 * wl + lr], -1)
+        K, loud = self.calm, getattr(m, "LOUD", False)
         pel = over(pel, getattr(m, "PELVIS", []), t)
-        pel = pel + over(np.zeros((n, 3)), getattr(m, "PELVIS_ADD", []), t)
+        pel = pel + over(np.zeros((n, 3)), getattr(m, "PELVIS_ADD", []), t) * K["add"]
         che = over(che, getattr(m, "CHEST", []), t)
+        if not loud:
+            lean = np.array([K["lean"], K["twist"], K["roll"]])
+            mid = np.stack([np.full(n, 16.0), face, np.zeros(n)], -1)
+            che = mid + (che - mid) * lean
         che = che + over(np.zeros((n, 3)), getattr(m, "CHEST_ADD", []), t)
         pel, che = soft(pel, 0.016), soft(che, 0.018)
         ahead = np.concatenate([face[int(0.09 * RATE):], np.repeat(face[-1:], int(0.09 * RATE))])
         look = spline([k[0] for k in m.LOOK], [k[1] for k in m.LOOK], t) if getattr(m, "LOOK", None) else np.full(n, 0.0)
+        look = look * K["look"]
         hed = np.stack([look, ahead + 0.12 * (che[:, 1] - face), 0.22 * che[:, 2]], -1)
         hed = soft(over(hed, getattr(m, "HEAD", []), t), 0.022)
         self.pel, self.che, self.hed = pel, che, hed
         # the hips' height: standing height, the move's own crouch, a dip after every landing
         y = np.full(n, self.bd.hipsY + 0.004)
-        y = y + (spline([k[0] for k in m.CROUCH], [k[1] for k in m.CROUCH], t) if getattr(m, "CROUCH", None) else -0.02)
-        dip = getattr(m, "DIP", 0.045)
+        y = y + (spline([k[0] for k in m.CROUCH], [k[1] for k in m.CROUCH], t) * K["crouch"] if getattr(m, "CROUCH", None) else -0.02)
+        dip = getattr(m, "DIP", 0.045) * K["dip"]
         for f in (FL, FR):
             prev = None
             for q in f["plants"]:
@@ -529,6 +568,7 @@ class Clip:
         self.y0 = y.copy()
         # never higher than a planted leg reaches
         reach = getattr(m, "REACH", 0.972)
+        self.top = {}
         for it in range(26):
             top = np.full(n, 9.0)
             H = np.stack([self.hx[:, 0], y, self.hx[:, 1]], -1)
@@ -540,6 +580,8 @@ class Clip:
                 dd = np.minimum((j[:, 0] - A[:, 0]) ** 2 + (j[:, 2] - A[:, 2]) ** 2, (0.94 * Lm) ** 2)
                 lim = A[:, 1] + np.sqrt(Lm * Lm - dd) - (j[:, 1] - y)
                 on = self.foot[sd]["on"]
+                if not it:
+                    self.top[sd] = np.where(on, lim, 9.0)
                 top = np.where(on, np.minimum(top, lim), top)
             bad = y > top
             if not bad.any():
@@ -561,6 +603,10 @@ class Clip:
         self.arm = {}
         for sd in "LR":
             a = over(auto[sd], getattr(m, "ARM_" + sd, []), t)
+            if not getattr(m, "LOUD", False):
+                a = auto[sd] + (a - auto[sd]) * self.calm["arm"]
+                a[:, 1] = np.minimum(a[:, 1], self.calm["out"])       # never out like a wing
+                a[:, 3] = np.maximum(a[:, 3], self.calm["bend"])      # elbows bent, hands by the waist
             self.arm[sd] = soft(a, 0.024)
 
     def finish(self):
@@ -571,7 +617,15 @@ class Clip:
         ps = {"hips": H, "pelvis": self.pel, "chest": self.che, "head": self.hed}
         for s in "LR":
             f = self.foot[s]
-            ps["foot" + s] = {"pos": self.ankle(s), "rot": f["r"], "toe": f["toe"]}
+            pos = self.ankle(s)
+            if not getattr(m, "LOUD", False):                       # a boot in the air comes in with him: never further off than the leg is long
+                j = H + qrot(lean_of(self.pel), self.bd.rP["thigh" + s] - self.bd.rP["hips"])
+                v, Lm = pos - j, 0.996 * (self.bd.L["thigh" + s] + self.bd.L["shin" + s])
+                d = np.linalg.norm(v, axis=1, keepdims=True)
+                away = np.min([np.abs(t - q["t"]) for q in getattr(m, "TOUCHES", []) if q["foot"] == s] or [np.full(n, 9.0)], 0)[:, None]
+                w = np.clip((away - 0.05) / 0.07, 0, 1)                  # (on the ball it is where the ball is)
+                pos = np.where(d > Lm, pos + (j + v * Lm / d - pos) * w, pos)
+            ps["foot" + s] = {"pos": pos, "rot": f["r"], "toe": f["toe"]}
             ky = 0.62 * f["r"][:, 1] + 0.38 * self.pel[:, 1]
             ko = getattr(m, "KNEE_" + s, None)
             if ko:

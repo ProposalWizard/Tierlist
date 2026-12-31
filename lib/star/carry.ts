@@ -91,7 +91,8 @@ const angle = (a: Vec2, b: Vec2) => (Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x
 
 export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mates: Vec2[]; keeper: Vec2; test: CarryTest; rng: () => number }): Carry {
   const { rng, test: T } = o, p = clamp(T.pace, 0, 100) / 100, q = clamp(T.opp, 0, 100) / 100;
-  const v = o.v && len(o.v) > 1 ? { ...o.v } : { x: 0, y: -3.5 };
+  // (stepping back from the ball as it comes is not a run: he sets off up the pitch)
+  const v = o.v && len(o.v) > 1 && o.v.y < 1 ? { ...o.v } : { x: o.v ? clamp(o.v.x, -3, 3) : 0, y: -3.5 };
   return {
     p: o.you, v, ball: o.ball, head: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), stick: null, bar: 1,
     run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), opp: q, foot: o.you.x < CX - 3 ? -1 : 1,
