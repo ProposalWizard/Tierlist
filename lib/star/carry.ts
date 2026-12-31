@@ -11,12 +11,16 @@
  */
 import type { Scenario, Vec2 } from "./canvasEngine";
 import { skillMove } from "./skillMoves";
+import { forHim, readDrawing, runWay, type Read } from "./skillInputs";
 import { newBrain, stepKeeperRun, stepMates, stepMen, type CarryBrain } from "./carryBrain";
 
 export interface CarryTest { technique: number; pace: number; opp: number }
 let test: CarryTest | null = null;
 export const setCarryTest = (o: CarryTest | null) => { test = o; };
 export const carryTest = () => test;
+/** The touchlines (m): wider on the big pitch (dribblePitch.ts). */
+const SIDES = { x0: 0, x1: 68 };
+export const setCarrySides = (x0: number, x1: number) => { SIDES.x0 = x0; SIDES.x1 = x1; };
 
 const CX = 34;
 export const CARRY = {
@@ -30,8 +34,12 @@ export const CARRY = {
   soft: 0.45, slow: 0.26,
   /** A TURN ON A PLANTED FOOT: his way asked this far round (degrees; the second: right round) at more than this pace (m/s), held this long (s). The outside boot goes down, the ball is cut, he pushes off. Not again for `turnAgain` s. */
   turnAt: [66, 122] as const, turnV: 3.4, turnHeld: 0.05, turnAgain: 0.5,
-  /** A flick he cannot do yet waits this long (s). Open grass: nobody this near (m). */
-  waits: 0.95, open: 8, same: 0.22,
+  /** NO DEAD SWIPES: the next move cuts in on the one he is in from here (s), on a turn from there. A ball ahead of him: he steps to it, and it waits till he has it. */
+  cutIn: 0.17, cutTurn: 0.1,
+  /** A move he cannot do yet never lapses inside this long (s); one that turns out to be a bigger one can still become it up to here (s). */
+  waits: 2.5, same: 0.22, branch: 0.55,
+  /** THE RAINBOW FLICK: thrown up from his heel at this share of the move, up and on at this pace (m/s); no body reaches it over this height (m), no leg over that one. */
+  rainbowAt: 0.97, rainbow: [6.3, 5.3] as const, heel: 0.66, tall: 1.9, shin: 0.75,
   /** After a move he bends back to the stick, he does not turn on his heel (the other thumb may have sent him sideways), for this long (s). */
   settle: 0.7,
   /** No thumb on the glass: he eases down to this share of his run, the ball close. */
@@ -40,7 +48,7 @@ export const CARRY = {
   /** In a move he slows to this first (m/s): slow into him, away fast. */
   into: 4.4, again: 0.3,
   /** A trick, not a plain turn: he slows into it, goes out of it faster by this (m/s), and it takes this much longer than its clip does in a drill, so it is seen. */
-  trick: 3.2, away: 2.6, long: 1.5,
+  trick: 3.2, away: 2.6, long: [1.5, 1.25] as const,
   /** While you aim the clock runs at this. */
   aimRate: 0.3,
   /** The ball runs this far to one side of him (m), the side away from the goal's middle, so he never hides it. */
@@ -49,8 +57,6 @@ export const CARRY = {
   step: [0.34, 0.25] as const, reach: 1.4, ahead: 0.42, perV: [0.085, 0.03] as const, grass: 6.5,
   /** How far wrong a touch can be (m), at technique 0 and 100, for each radian he is turning and a little always: a heavy one runs away from him. */
   heavy: [0.62, 0.09] as const, always: 0.22,
-  /** A knock past a man goes this much further (m), at technique 0 and 100. */
-  knockOn: [2.7, 1.9] as const,
   /** A man near enough, and in front enough (degrees), for a move and not only a touch. */
   near: 4.6, front: 80,
   /** The ball is his from this near (m), at technique 0 and 100: the better you are the closer you keep it; a man who only stands there needs it there this long (s). */
@@ -63,16 +69,10 @@ export const CARRY = {
   readS: 1.6,
   /** How much of where you are going he sees as he goes in, and how quick he is going back on his heels against his run (weak and top men). */
   reads: [0.45, 1] as const, heels: [0.5, 1] as const,
-  /** One man at a time: the next one waits this far off you (m) till the first is beaten; a beaten man comes after you for this long (s), then goes back to his shape. */
-  coverM: 9, room: 6.5, chaseS: 1.6,
   /** Nobody takes it off a player who has not touched the screen yet, for this long (s); how far off they stay till then (m), and how long after it before one can go in (s). */
   patience: 1.2, offM: 4.2, thenS: 0.3,
-  /** On his spot a man shuffles this far either side of it (m), this quickly (rad/s). */
   /** After your kick: their pace is held to this (m/s) and dies away at this rate (1/s). */
   outTop: 1.8, outRate: 2.2,
-  sway: 0.75, shuffle: 3.1,
-  /** A quick man is past a weak defender before he has gone in: how late that defender is (s) for each m/s over 7. */
-  quick: 1.0,
   /** The first moments: he turns onto it and is away (m/s each second, s). */
   offAcc: 34, offS: 0.4,
   /** It is taken off him: how fast he pulls up, how long before he turns after the man, how fast he goes after him. */
@@ -82,7 +82,7 @@ export const CARRY = {
 /** How far each move turns him (degrees off straight on) and how long before he is out of it (s): off the clips themselves. */
 const TURNS: Record<string, readonly [number, number]> = {
   roulette: [0, 0.64], croqueta: [20, 0.48], ballroll: [24, 0.49], stepburst: [32, 0.48], stepover: [34, 0.46], bodyfeint: [40, 0.43], fakeflick: [44, 0.42],
-  elastico: [48, 0.48], fakeshot: [60, 0.46], chop: [80, 0.33], dragback: [88, 0.51], heelchop: [98, 0.41], cruyff: [148, 0.4],
+  stopgo: [0, 0.56], rainbow: [0, 0.5], elastico: [48, 0.48], fakeshot: [60, 0.46], chop: [80, 0.33], dragback: [88, 0.51], heelchop: [98, 0.41], cruyff: [148, 0.4],
 };
 /** The ones that show him one way first: he goes with it. */
 const SELLS = new Set(["bodyfeint", "stepover", "stepburst", "elastico", "fakeshot", "fakeflick", "cruyff"]);
@@ -93,7 +93,7 @@ export interface CarryMan {
   close: number; pace: number; gap: number; react: number; reach: number; wait: number;
   eyes: Vec2; sees: Vec2; phase: "shape" | "holds" | "wind" | "lunge" | "down" | "chase"; t: number; to: Vec2; at: number; near: boolean; past: boolean; touch: number;
 }
-export interface CarryMove { id: string; dir: 1 | -1; n: number; /** A plain turn, not a trick. */ turn?: boolean }
+export interface CarryMove { id: string; dir: 1 | -1; n: number; /** A plain turn, not a trick. */ turn?: boolean; /** How much slower than its clip; and it carries on from the move before it. */ slow?: number; join?: boolean }
 export interface Carry {
   p: Vec2; v: Vec2; ball: Vec2; head: Vec2; stick: Vec2 | null; bar: number;
   run: number; burst: number; tech: number; pace: number; opp: number; foot: number;
@@ -103,13 +103,14 @@ export interface Carry {
   ask: number; askT: number;
   /** After a turn on a planted foot: how long till the next (s), and how much of a turn the next touch comes out of. */
   turnT: number; out: number;
-  /** A flick waiting for his feet; and how long since the last move ended (s). */
-  next: { d: Vec2; t: number; turn: number } | null; sinceMove: number;
+  /** A move waiting for his feet, and what was drawn for the one he is in. The ball in the air: how high (m) and how fast it climbs. */
+  drawn: Read | null; air: { z: number; v: number } | null;
+  next: { r: Read; t: number } | null; /** How long since the last move ended (s). */ sinceMove: number;
   /** Which way he was going over the last fifth of a second, oldest first. */
   was: { h: Vec2; t: number }[];
   men: CarryMan[]; mates: { o: Vec2; v: Vec2; lane: number; pace: number; ahead: number }[]; keeper: Vec2;
-  move: { id: string; t: number; len: number; from: Vec2; to: Vec2; turn?: boolean } | null; burstT: number; coolT: number; knock: number;
-  /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
+  move: { id: string; t: number; len: number; from: Vec2; to: Vec2; turn?: boolean } | null; burstT: number; coolT: number;
+  /** The last move drawn, and all of them. */
   shown: CarryMove | null; did: string[];
   aiming: boolean; rate: number; t: number; pastT: number | null; beaten: number;
   end: { by: number } | null; lostT: number;
@@ -143,7 +144,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
       };
     }),
     mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
-    move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, plain: 0.4, way: { x: 0, y: -1 }, live: false, rng,
+    move: null, burstT: 0, coolT: 0, drawn: null, air: null, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, plain: 0.4, way: { x: 0, y: -1 }, live: false, rng,
     brain: newBrain({ men: o.men.map((m) => ({ o: m })), mates: o.mates.map((m) => ({ o: m })), keeper: o.keeper, p: o.you }),
   };
 }
@@ -170,51 +171,52 @@ export function manAhead(c: Carry): CarryMan | null {
   return best;
 }
 
-/** WHICH WAY THE FLICK WENT, against the way he is running, and what that way has: each way looks its own way, and what is in it takes turns. The easy ones first. */
-export type FlickWay = "on" | "across" | "side" | "back";
-export const MOVES: Record<FlickWay, readonly string[]> = {
-  on: ["ballroll", "croqueta", "stepburst", "roulette"], across: ["bodyfeint", "stepover", "elastico"], // (the fake-shot flick is not here: from behind it looks like any other touch)
- 
-  side: ["chop", "fakeshot", "heelchop"], back: ["dragback", "cruyff", "heelchop"],
-};
-export const flickWay = (turn: number): FlickWay => (turn < 20 ? "on" : turn < 64 ? "across" : turn < 122 ? "side" : "back");
-/** Two of these after each other look like one done twice. */
-const ALIKE = [["stepover", "stepburst"], ["ballroll", "croqueta"], ["chop", "heelchop"]];
+/** How much slower than its clip a move goes in a match, so it is seen: a poor player takes longer over it than a good one. */
+const longOf = (c: Pick<Carry, "tech">, id = "") => mix(CARRY.long, c.tech / 100) * (id === "rainbow" ? 0.85 : 1); // (the flick up is one quick movement, or he never gets it off)
+/** These begin with the same foot on the ball, or the same foot round it: one can turn into the other without starting again (the clip's own second they are alike up to). */
+const ALIKE: readonly (readonly [readonly string[], number])[] = [[["stopgo", "dragback", "rainbow", "roulette"], 0.15], [["stepover", "stepburst"], 0.2]];
 
-/** The move for this flick: the one of that way he has gone longest without, never the last one (or its twin). A weak player has the three easiest of each way, a good one has them all. */
-export function pickMove(c: Pick<Carry, "did" | "tech" | "rng">, turn: number): string {
-  const all = MOVES[flickWay(turn)], can = all.filter((id, i) => i < 3 || c.tech >= skillMove(id)!.technique), last = c.did[c.did.length - 1];
-  const twin = (id: string) => ALIKE.some((p) => p.includes(id) && p.includes(last)), fresh = can.filter((id) => id !== last && !twin(id)), from = fresh.length ? fresh : can.filter((id) => id !== last);
-  const ago = (id: string) => c.did.lastIndexOf(id) + c.rng() * 0.9;
-  return from.map((id) => ({ id, a: ago(id) })).sort((p, q) => p.a - q.a)[0].id;
-}
-
-/** A flick, in pitch directions. True: he does it, now or as soon as his feet are free (a second one in the middle of a move follows on from it). */
+/** A stroke in pitch directions (the left thumb's snap, a swipe that began on the ball): the easy move of that way. */
 export function flickCarry(c: Carry, d: Vec2): boolean {
-  if (c.end || c.aiming || len(d) < 0.01) return false;
-  // the swipe itself had begun to turn him (a sharp steer): the same wish, so the move takes its place
-  if (c.move?.turn && c.move.t < CARRY.same && Math.abs(angle(c.move.to, d)) < 60) { const h = c.move.from; c.did.pop(); c.move = null; c.head = { ...h }; startMove(c, d, Math.abs(angle(h, d))); return true; }
-  if (c.move || c.coolT > 0 || !c.touches || Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) > CARRY.reach) { c.next = { d: unit(d), t: CARRY.waits, turn: Math.abs(angle(c.was[0].h, d)) }; return true; }
-  startMove(c, d, Math.abs(angle(c.was[0].h, d))); return true;
+  if (len(d) < 0.01) return false;
+  const r = readDrawing([{ x: 0, y: 0 }, d], runWay(c.was[0].h), true);
+  return !!r && skillCarry(c, r);
 }
-/** `turn`: which way the thumb went against the way he was running as it set off (the swipe itself has begun to steer him by now). */
-function startMove(c: Carry, d: Vec2, turn: number): void {
-  const to = unit(d), man = manAhead(c), r = man && { x: man.o.x - c.p.x, y: man.o.y - c.p.y };
-  // flat out with open grass in front, straight on: he just knocks it and goes, but not twice running
-  const open = !c.men.some((m) => Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < (m.o.y < c.p.y + 1 ? CARRY.open : 4)), chained = c.sinceMove < 0.12;
-  const id = flickWay(turn) === "on" && open && !chained && len(c.v) > c.run * 0.95 && !c.did.slice(-2).includes("knock") && c.did.length ? "knock" : pickMove(c, turn);
-  c.next = null; c.did.push(id);
-  // straight on: past him on the side he is not
-  if (r && turn < 25) { const off = angle(c.head, r), s = (off >= 0 ? -1 : 1) * 0.42, x = to.x * Math.cos(s) - to.y * Math.sin(s), y = to.x * Math.sin(s) + to.y * Math.cos(s); to.x = x; to.y = y; }
-  if (id === "knock") { c.burstT = CARRY.burstS; c.knock = 1; c.head = to; c.coolT = CARRY.again; }
-  else {
-    const dir = (angle(c.head, to) >= 0 ? 1 : -1) as 1 | -1;
-    c.move = { id, t: 0, len: TURNS[id][1] * CARRY.long, from: { ...c.head }, to };
-    c.shown = { id, dir, n: (c.shown?.n ?? 0) + 1 };
-    // the better you are the further they go with it, and a move that shows him nothing still leaves him a step late
-    const k = (SELLS.has(id) ? 0.2 : 0) + (SELLS.has(id) ? 2.6 : 1.7) * (c.tech / 100) ** 1.5;
-    for (const m of c.men) if (Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 5) { m.eyes.x -= to.x * k; m.eyes.y -= to.y * k * 0.3; m.wait = Math.max(m.wait, 0.35 * (c.tech / 100)); }
+
+/**
+ * A skill he is asked for (skillInputs.ts). True: he does it, now or as soon as his feet are free. `more`: the drawing that
+ * began the move he is in turned out to be a bigger one, so it turns into that.
+ */
+export function skillCarry(c: Carry, read: Read, more = false): boolean {
+  if (c.end || c.aiming) return false;
+  const r = forHim(read, c.tech), M = c.move;
+  if (c.air) { c.next = { r, t: CARRY.waits + 1.4 }; return true; } // (as soon as it is down and he has it)
+  if (more && c.next) { c.next.r = r; return true; }
+  if (more && M && !M.turn && c.drawn) {
+    if (M.id === r.input.id && c.drawn.side === r.side) return true;
+    if (M.t < CARRY.branch) {
+      const kin = ALIKE.find(([ids]) => ids.includes(M.id) && ids.includes(r.input.id)), at = kin ? Math.min(M.t, (kin[1] * longOf(c, r.input.id)) / skillMove(M.id)!.rate) : 0;
+      c.did.pop(); c.move = null; c.brain.bite = null; c.brain.seen = Math.min(c.brain.seen, c.did.length);
+      startMove(c, r, M.from, at, true); return true;
+    }
   }
+  // the stroke itself had begun to turn him (a sharp steer): the same wish, so the move takes its place
+  if (M?.turn && M.t < CARRY.same) { c.did.pop(); c.head = { ...M.from }; c.move = null; startMove(c, r, M.from); return true; }
+  if (c.move || c.coolT > 0 || !c.touches || Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) > CARRY.reach) { c.next = { r, t: CARRY.waits }; return true; }
+  startMove(c, r, c.was[0].h); return true;
+}
+/** `h`: the way he was running as the thumb set off (a sideways stick has begun to steer him by now). `at`: this far into it already (s). */
+function startMove(c: Carry, r: Read, h: Vec2, at = 0, more = false): void {
+  const id = r.input.id, from = unit(h), man = manAhead(c), off = man ? angle(from, { x: man.o.x - c.p.x, y: man.o.y - c.p.y }) : 0;
+  // straight on: past him on the side he is not (nobody there: to the middle of the pitch); over him is over him
+  const side = r.side || (man ? (off >= 0 ? -1 : 1) : (c.p.x > CX ? -1 : 1) * (from.y < 0 ? 1 : -1)), to = unit(turned(from, (side * r.input.exit * Math.PI) / 180));
+  c.next = null; c.did.push(id); c.drawn = r;
+  c.move = { id, t: at, len: TURNS[id][1] * longOf(c, id), from, to };
+  c.shown = { id, dir: side as 1 | -1, n: (c.shown?.n ?? 0) + 1, slow: longOf(c, id), join: at > 0 };
+  if (more) return;
+  // the better you are the further they go with it, and a move that shows him nothing still leaves him a step late
+  const k = (SELLS.has(id) ? 0.2 : 0) + (SELLS.has(id) ? 2.6 : 1.7) * (c.tech / 100) ** 1.5;
+  for (const m of c.men) if (Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 5) { m.eyes.x -= to.x * k; m.eyes.y -= to.y * k * 0.3; m.wait = Math.max(m.wait, 0.35 * (c.tech / 100)); }
   c.bar = Math.max(0, c.bar - CARRY.burstCost);
 }
 
@@ -229,25 +231,32 @@ function stepYou(c: Carry, dt: number): void {
     M.t += dt;
     const u = clamp(M.t / M.len, 0, 1), k = M.turn ? clamp(u / 0.75, 0, 1) : clamp((u - 0.3) / 0.45, 0, 1), s = k * k * (3 - 2 * k);
     c.head = unit({ x: M.from.x + (M.to.x - M.from.x) * s, y: M.from.y + (M.to.y - M.from.y) * s + 1e-4 });
-    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 0.8 + tech : 0) : Math.min(speed, C.trick) + (u > 0.6 ? C.away : 0));
+    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 0.8 + tech : 0) : M.id === "stopgo" ? (u < 0.55 ? Math.max(0.5, speed - 40 * dt) : C.trick + C.away * u) : Math.min(speed, C.trick) + (u > 0.6 ? C.away : 0));
     toward(c.v, { x: w.x * sp, y: w.y * sp }, (M.turn ? 16 + 18 * tech : 26) * dt); // (the better he is the sooner his weight is over the boot)
     c.turning = 0; c.ask = 0;
     // a turn goes where the thumb has got to by the time the boot is down
     if (M.turn && u < 0.45 && c.stick && len(c.stick) > 0.15) M.to = unit(c.stick);
-    if (u >= 1) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else c.burstT = C.burstS; c.coolT = 0; c.sinceMove = 0; c.head = { ...M.to }; c.since = 9; }
+    if (u >= 1) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else { c.burstT = C.burstS; c.out = 0.6 * (1 - tech); } c.coolT = 0; c.sinceMove = 0; c.head = { ...M.to }; c.since = 9; }
   } else {
     c.burstT = Math.max(0, c.burstT - dt);
     const st = c.stick && len(c.stick) > 0.15 ? c.stick : null, off = c.t < C.offS;
     let want = st ? unit(st) : c.head;
     // the ball has got away from him: he has to go and get it before he goes anywhere else
     const far = Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y), soon = clamp(far / 9, 0.05, 0.3), bx = c.ball.x + c.roll.x * soon - c.p.x, by = c.ball.y + c.roll.y * soon - c.p.y;
+    if (c.air) {
+      // it is in the air: round the man in front, to where it comes down
+      const T = (c.air.v + Math.sqrt(c.air.v ** 2 + 19.6 * c.air.z)) / 9.81, l = { x: c.ball.x + c.roll.x * T - c.p.x, y: c.ball.y + c.roll.y * T - c.p.y }, d = len(l) || 1, w = unit(l);
+      let a = 0; for (const m of c.men) { const x = m.o.x - c.p.x, y = m.o.y - c.p.y, on = x * w.x + y * w.y, side = w.x * y - w.y * x; if (on > 0 && on < 3.4 && Math.abs(side) < 1.5) a = (side >= 0 ? -1 : 1) * Math.min(0.9, Math.atan2(1.7 - Math.abs(side), on)); }
+      const go = turned(w, a), sp = Math.min(c.burst, d / (T + 0.22) + 0.3); toward(c.v, { x: go.x * sp, y: go.y * sp }, 26 * dt); c.head = unit(turned(c.head, ((angle(c.head, go) * Math.PI) / 180) * (1 - Math.exp(-dt * 12))));
+      c.ask = c.turning = c.askT = 0; c.p.x = clamp(c.p.x + c.v.x * dt, 1, 67); c.p.y = clamp(c.p.y + c.v.y * dt, 1.6, 100); stepBall(c, dt); return;
+    }
     // not his yet, too far ahead, or left behind him: he goes to it, slowing as he gets there, before he goes anywhere else
     const behind = (bx * c.v.x + by * c.v.y) / (speed || 1) < -0.1, get = !c.aiming && far > 0.55 && (!c.touches || far > C.reach + 0.05 || (behind && c.since > 0.15));
     if (get) {
       const l = Math.hypot(bx, by) || 1, near = Math.min(0.5, l * 0.5), k = 5, top = c.burstT > 0 ? c.burst : c.run, w = { x: c.roll.x + ((bx * (l - near)) / l) * k + want.x * 0.8, y: c.roll.y + ((by * (l - near)) / l) * k + want.y * 0.8 }, sp = len(w), m = Math.min(1, top / (sp || 1));
       toward(c.v, { x: w.x * m, y: w.y * m }, mix([20, 28], tech) * dt);
       const h = unit({ x: bx / l + want.x * 0.4, y: by / l + want.y * 0.4 + 1e-4 }); c.head = unit(turned(c.head, ((angle(c.head, h) * Math.PI) / 180) * (1 - Math.exp(-dt * 12)))); c.ask = 0; c.turning = 0; c.askT = 0; want = h;
-      c.p.x += c.v.x * dt; c.p.y += c.v.y * dt; c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
+      c.p.x += c.v.x * dt; c.p.y += c.v.y * dt; c.p.x = clamp(c.p.x, SIDES.x0 + 1, SIDES.x1 - 1); c.p.y = clamp(c.p.y, 1.6, 100);
       stepBall(c, dt); return;
     }
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
@@ -271,7 +280,7 @@ function stepYou(c: Carry, dt: number): void {
     c.head = unit(turned(c.head, ha * k));
   }
   c.p.x += c.v.x * dt; c.p.y += c.v.y * dt;
-  c.p.x = clamp(c.p.x, 1, 67); c.p.y = clamp(c.p.y, 1.6, 100);
+  c.p.x = clamp(c.p.x, SIDES.x0 + 1, SIDES.x1 - 1); c.p.y = clamp(c.p.y, 1.6, 100);
 
   stepBall(c, dt);
 }
@@ -281,29 +290,36 @@ function stepBall(c: Carry, dt: number): void {
   const foot = c.p.x < CX - 4 ? -1 : c.p.x > CX + 4 ? 1 : Math.sign(c.foot) || 1;
   c.foot += (foot - c.foot) * (1 - Math.exp(-dt / 0.2)); c.since += dt;
   const b0 = { x: c.ball.x, y: c.ball.y };
-  if (M || c.aiming) {
+  if (c.air) {
+    // over his head: it comes down where it comes down
+    const a = c.air; a.v -= 9.81 * dt; a.z += a.v * dt; c.ball.x += c.roll.x * dt; c.ball.y += c.roll.y * dt;
+    if (a.z <= 0) { c.air = null; c.roll.x *= 0.75; c.roll.y *= 0.75; c.since = 9; }
+  } else if (M || c.aiming) {
+    if (M?.id === "rainbow" && M.t >= M.len * C.rainbowAt) {
+      const e = (c.rng() - 0.5) * 0.35 * (1.25 - tech), d = turned(M.to, e), v = C.rainbow[1] * (0.95 + c.rng() * 0.15);
+      c.air = { z: C.heel, v: C.rainbow[0] }; c.roll = { x: d.x * v, y: d.y * v }; return;
+    }
     // in a trick, or with his leg going back for a kick, it stays by the boot that has it
-    const lead = 0.62 + 0.03 * len(c.v), wide = 0.45 * c.foot, f = 1 - Math.exp(-dt / (M ? 0.06 : 0.12));
+    const back = M?.id === "rainbow" ? clamp((M.t / M.len - 0.2) / 0.5, 0, 1) : 0, lead = 0.62 + 0.03 * len(c.v) - back * 0.75, wide = 0.45 * c.foot, f = 1 - Math.exp(-dt / (M ? 0.06 : 0.12));
     c.ball.x += c.v.x * dt * (1 - f) + (c.p.x + c.head.x * lead - c.head.y * wide - c.ball.x) * f; c.ball.y += c.v.y * dt * (1 - f) + (c.p.y + c.head.y * lead + c.head.x * wide - c.ball.y) * f;
     if (dt > 0) { c.roll.x = (c.ball.x - b0.x) / dt; c.roll.y = (c.ball.y - b0.y) / dt; }
   } else {
     const sp = len(c.v), u = clamp(sp / 7.5, 0, 1), every = mix(C.step, u), dx = c.ball.x - c.p.x, dy = c.ball.y - c.p.y, d = Math.hypot(dx, dy);
     // a boot reaches it: in his stride, or sooner when he wants to be somewhere else
-    const left = Math.max(0, every - c.since), gone = Math.hypot(dx + (c.roll.x - c.v.x) * left, dy + (c.roll.y - c.v.y) * left) > 1.15, sooner = Math.abs(c.ask) > 0.35 || gone ? 0.1 : every, first = c.knock === 1;
-    if (d < C.reach && (first || c.since >= sooner)) {
-      const T = every * (first ? 2 : 1), w = clamp(c.turning, -C.spin, C.spin), most = Math.min(Math.abs(c.ask), (mix(C.grip, tech) / Math.max(sp, 1.6)) * T), th = Math.sign(c.ask) * Math.min(1.4, most), mid = turned(c.v, th * 0.5), end = turned(sp > 0.6 ? unit(c.v) : c.head, th);
+    const left = Math.max(0, every - c.since), gone = Math.hypot(dx + (c.roll.x - c.v.x) * left, dy + (c.roll.y - c.v.y) * left) > 1.15, sooner = Math.abs(c.ask) > 0.35 || gone ? 0.1 : every;
+    if (d < C.reach && c.since >= sooner) {
+      const T = every, w = clamp(c.turning, -C.spin, C.spin), most = Math.min(Math.abs(c.ask), (mix(C.grip, tech) / Math.max(sp, 1.6)) * T), th = Math.sign(c.ask) * Math.min(1.4, most), mid = turned(c.v, th * 0.5), end = turned(sp > 0.6 ? unit(c.v) : c.head, th);
       const miss = mix(C.heavy, tech) * (C.always + Math.min(2, Math.abs(c.ask) + Math.abs(w) * 0.12 + c.out)) * (sp / 6), e = c.rng(), s = c.rng() - 0.5;
-      const lead = C.ahead + mix(C.perV, tech) * sp + e * e * miss * 2 + (first ? mix(C.knockOn, tech) : 0), wide = C.side * c.foot + s * miss;
-      const to = { x: c.p.x + mid.x * T + end.x * lead - end.y * wide, y: c.p.y + mid.y * T + end.y * lead + end.x * wide }, gx = to.x - c.ball.x, gy = to.y - c.ball.y, g = Math.hypot(gx, gy) || 1e-6, v = Math.min(g / T + 0.5 * C.grass * T, Math.max(sp + (first ? 5 : 3), Math.abs(c.ask) > 0.35 ? 9 : 0));
+      const lead = C.ahead + mix(C.perV, tech) * sp + e * e * miss * 2, wide = C.side * c.foot + s * miss;
+      const to = { x: c.p.x + mid.x * T + end.x * lead - end.y * wide, y: c.p.y + mid.y * T + end.y * lead + end.x * wide }, gx = to.x - c.ball.x, gy = to.y - c.ball.y, g = Math.hypot(gx, gy) || 1e-6, v = Math.min(g / T + 0.5 * C.grass * T, Math.max(sp + 3, Math.abs(c.ask) > 0.35 ? 9 : 0));
       c.roll = { x: (gx / g) * v, y: (gy / g) * v }; c.since = 0; c.touches++; c.out = 0;
-      if (first) c.knock = 0.999;
     }
     const v = len(c.roll), k = v > 1e-6 ? Math.max(0, v - C.grass * dt) / v : 0;
     c.roll.x *= k; c.roll.y *= k; c.ball.x += c.roll.x * dt; c.ball.y += c.roll.y * dt;
     // never through his legs: it runs off them
     const nx = c.ball.x - c.p.x, ny = c.ball.y - c.p.y, n = Math.hypot(nx, ny) || 1e-6; if (n < 0.34) { c.ball.x = c.p.x + (nx / n) * 0.34; c.ball.y = c.p.y + (ny / n) * 0.34; }
   }
-  if (c.ball.x < 0.4 || c.ball.x > 67.6) { c.ball.x = clamp(c.ball.x, 0.4, 67.6); c.roll.x *= -0.2; }
+  if (c.ball.x < SIDES.x0 + 0.4 || c.ball.x > SIDES.x1 - 0.4) { c.ball.x = clamp(c.ball.x, SIDES.x0 + 0.4, SIDES.x1 - 0.4); c.roll.x *= -0.2; }
   if (c.ball.y < 0.5) { c.ball.y = 0.5; c.roll.y = 0; }
 }
 
@@ -312,13 +328,17 @@ export function stepCarry(c: Carry, real: number): void {
   const C = CARRY;
   c.rate += ((c.aiming ? C.aimRate : 1) - c.rate) * Math.min(1, real / 0.05);
   const dt = real * c.rate;
-  c.t += dt; c.coolT = Math.max(0, c.coolT - dt); c.knock = Math.max(0, c.knock - dt / 0.8); c.bar = Math.min(1, c.bar + C.refill * dt);
+  c.t += dt; c.coolT = Math.max(0, c.coolT - dt); c.bar = Math.min(1, c.bar + C.refill * dt);
 
   if (!c.live && (c.stick || c.aiming || c.did.length || c.t > C.patience)) { c.live = true; for (const m of c.men) m.wait = Math.max(m.wait, C.thenS); }
 
   // ── you ──
   c.sinceMove += dt;
-  if (c.next) { c.next.t -= dt; if (c.next.t <= 0 || c.aiming) c.next = null; else if (!c.move && c.coolT <= 0 && c.touches && Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < C.reach) startMove(c, c.next.d, c.next.turn); }
+  if (c.next) {
+    const M = c.move; c.next.t -= dt;
+    if (M && (M.id !== "rainbow" || M.t < M.len * 0.5) && M.t > (M.turn ? C.cutTurn : C.cutIn)) { c.move = null; c.since = 9; c.coolT = 0; }
+    if (c.next.t <= 0 || c.aiming) c.next = null; else if (!c.move && c.coolT <= 0 && c.touches && !c.air && Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < C.reach) startMove(c, c.next.r, c.was[0].h);
+  }
   c.was.push({ h: { ...c.head }, t: c.t }); while (c.was.length > 1 && c.t - c.was[0].t > 0.2) c.was.shift();
   stepYou(c, dt);
 
@@ -355,7 +375,7 @@ export function stepLost(c: Carry, dt: number): void {
   const side = w.o.x >= c.p.x ? 1 : -1, near = Math.hypot(w.o.x - c.p.x, w.o.y - c.p.y) < 1.6;
   const to = unit({ x: side * (near ? 1.4 : 0.5), y: 1 });
   toward(w.v, { x: to.x * 5.6, y: to.y * 5.6 }, 13 * dt);
-  w.o.x = clamp(w.o.x + w.v.x * dt, 1, 67); w.o.y += w.v.y * dt;
+  w.o.x = clamp(w.o.x + w.v.x * dt, SIDES.x0 + 1, SIDES.x1 - 1); w.o.y += w.v.y * dt;
   const x = w.o.x - c.p.x, y = w.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3;
   if (n < CARRY.body) { w.o.x = c.p.x + (x / n) * CARRY.body; w.o.y = c.p.y + (y / n) * CARRY.body; }
   const f = 1 - Math.exp(-dt / 0.09), h = unit(w.v);

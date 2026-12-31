@@ -35,6 +35,7 @@ const FRAG_HEAD = /* glsl */ `
 varying vec2 vH;
 uniform sampler2D tGCol, tGNrm, tGOrh;
 uniform vec3 uGrassA, uGrassB, uLine, uDirt;
+uniform vec4 uBox; // half the box's width, its depth, the circle's size, the spot (m)
 uniform float uWet, uL, uHW, uStripes, uLines, uBlades, uStripeK, uFrost, uSpec;
 uniform float uMip, uClose, uBump, uSoil;
 uniform vec2 uFade;
@@ -52,21 +53,21 @@ float pitchD(vec2 p) {
   d = min(d, sdSeg(p, vec2(-W, 0.0), vec2(-W, L)));
   d = min(d, sdSeg(p, vec2(W, 0.0), vec2(W, L)));
   d = min(d, sdSeg(p, vec2(-W, L * 0.5), vec2(W, L * 0.5)));
-  d = min(d, sdArc(p, vec2(0.0, L * 0.5), 9.15));
+  d = min(d, sdArc(p, vec2(0.0, L * 0.5), uBox.z));
   d = min(d, max(length(p - vec2(0.0, L * 0.5)) - 0.12, 0.0));
   // both ends (mirror the far one onto the near one)
   vec2 q = vec2(p.x, p.y > L * 0.5 ? L - p.y : p.y);
-  float six = 3.66 + 5.5, box = 3.66 + 16.5;
+  float six = 3.66 + 5.5, box = uBox.x, deep = uBox.y;
   d = min(d, sdSeg(q, vec2(-six, 0.0), vec2(-six, 5.5)));
   d = min(d, sdSeg(q, vec2(six, 0.0), vec2(six, 5.5)));
   d = min(d, sdSeg(q, vec2(-six, 5.5), vec2(six, 5.5)));
-  d = min(d, sdSeg(q, vec2(-box, 0.0), vec2(-box, 16.5)));
-  d = min(d, sdSeg(q, vec2(box, 0.0), vec2(box, 16.5)));
-  d = min(d, sdSeg(q, vec2(-box, 16.5), vec2(box, 16.5)));
-  d = min(d, max(length(q - vec2(0.0, 11.0)) - 0.11, 0.0));
+  d = min(d, sdSeg(q, vec2(-box, 0.0), vec2(-box, deep)));
+  d = min(d, sdSeg(q, vec2(box, 0.0), vec2(box, deep)));
+  d = min(d, sdSeg(q, vec2(-box, deep), vec2(box, deep)));
+  d = min(d, max(length(q - vec2(0.0, uBox.w)) - 0.11, 0.0));
   // the D: the spot's circle, outside the box only
-  float dD = sdArc(q, vec2(0.0, 11.0), 9.15);
-  d = min(d, q.y > 16.5 ? dD : 1e3);
+  float dD = sdArc(q, vec2(0.0, 11.0), uBox.z);
+  d = min(d, q.y > deep ? dD : 1e3);
   // corner arcs (quarter circles inside the pitch)
   vec2 cq = vec2(W - abs(q.x), q.y);
   d = min(d, (cq.x > 0.0 && cq.y > 0.0) ? abs(length(cq) - 1.0) : 1e3);
@@ -234,14 +235,14 @@ export interface RealPitch {
  * The pitch, plus a run-off of the same grass out to `w × l` metres.
  * `lines: false` (a training patch) leaves the grass bare.
  */
-export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: number; lines?: boolean; stripes?: boolean; flat?: boolean; /** The match's own low camera: playPitch.ts instead of this file's colour. */ play?: boolean } = {}): RealPitch {
-  const w = o.w ?? 104, l = o.l ?? 141, play = !!o.play && !o.flat;
+export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: number; lines?: boolean; stripes?: boolean; flat?: boolean; /** The match's own low camera: playPitch.ts instead of this file's colour. */ play?: boolean; /** Other lines (dribblePitch.ts bigGround): half the width, the length, and uBox. */ ground?: { halfW: number; len: number; box: [number, number, number, number] } } = {}): RealPitch {
+  const LEN = o.ground?.len ?? PITCH_LEN, HALF = o.ground?.halfW ?? PITCH_HALF_W, w = o.w ?? 104, l = o.l ?? 141, play = !!o.play && !o.flat;
   const noise = play ? groundNoiseTexture(T, maps.col?.anisotropy ?? 4) : null;
   const u: Record<string, { value: any }> = {
     tGCol: { value: maps.col }, tGNrm: { value: maps.nrm }, tGOrh: { value: maps.orh },
     uGrassA: { value: new T.Color("#3d7a2a") }, uGrassB: { value: new T.Color("#4b8c33") },
     uLine: { value: new T.Color("#f2f4ee") }, uDirt: { value: new T.Color("#6b5a3a") },
-    uWet: { value: 0 }, uL: { value: PITCH_LEN }, uHW: { value: PITCH_HALF_W },
+    uWet: { value: 0 }, uL: { value: LEN }, uHW: { value: HALF }, uBox: { value: new T.Vector4(...(o.ground?.box ?? [20.16, 16.5, 9.15, 11])) },
     uStripes: { value: o.stripes === false ? 0 : 1 }, uLines: { value: o.lines === false ? 0 : 1 },
     uBlades: { value: 1 }, uStripeK: { value: 1 }, uFrost: { value: 0 },
     uSpec: { value: PITCH_SPEC },
@@ -272,7 +273,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
   if (o.flat) mat.defines = { ...(mat.defines ?? {}), H_FLAT: "" };
   const mesh = new T.Mesh(new T.PlaneGeometry(w, l), mat);
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(0, 0, PITCH_LEN / 2);
+  mesh.position.set(0, 0, LEN / 2);
   mesh.receiveShadow = true;
   mesh.name = "h-pitch";
   return {
