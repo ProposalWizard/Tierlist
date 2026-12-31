@@ -75,6 +75,8 @@ import { playerLightLook } from "./realGameLook";
 import { followStep } from "./figureFollow";
 import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
 import { carryTest } from "../carry";
+import { runLook } from "./runLook";
+import { aimFromBig, BigPicture, bigGround, dribblePitch, fromBig, toBig } from "../dribblePitch";
 import { CARRY_KICK, facesAim, placeLeft, pullBack as pullIn, through } from "./carryKick";
 import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import { addRunClips, isOwnRun, runFacts, runInfoOf } from "./strideRun";
@@ -90,7 +92,7 @@ import { bcPose } from "./broadcastCam";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
+import { betweenUs, CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
@@ -211,6 +213,7 @@ const numberFor = (sid: string): number => {
 };
 
 type Body = {
+    /** How much of him is drawn (fadeMan.ts). */ solid?: number;
   /** The real player he is (EngineFrameFigure.who); absent: a slot with nobody named in it. */
   who?: string;
   p: Person3D; play: ClipPlayer; look: PersonLook;
@@ -308,6 +311,8 @@ const KEEPER_TALL = 1.07;
 
 export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; /** How big the ground is and how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; /** Who is likely to be seen (squad ids, your team first): their bodies are made ready before the first chance. */ people?: readonly string[]; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
+  /** A bigger pitch while you dribble (dribblePitch.ts): the match's frames are put on it as they come in, and a touch is taken back off it. */
+  const pitchK = o.canvas2d ? dribblePitch() : 1, onBigPitch = new BigPicture();
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
   // Start-up (Harry, 9 Oct 2026: "the long load is when the game first starts"):
@@ -2113,7 +2118,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit.setActive(false);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
-      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && !edgeOff, pack: worldPack(), play: true, place: o.place }))
+      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && !edgeOff, pack: worldPack(), play: true, place: o.place, grow: pitchK }))
         .then(async (made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
@@ -2212,7 +2217,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const gameCam = !!o.canvas2d || o.gameCam === true;
   const director = new GameDirector();
   /** What is round the pitch, for the camera only (gameCam.ts CamGround): the stadium unless the place hands in its own. */
-  const ground = o.ground ?? STADIUM_GROUND, spotOf = groundSpot(ground);
+  const ground = o.ground ?? (pitchK === 1 ? STADIUM_GROUND : { ...STADIUM_GROUND, x0: CX - bigGround(pitchK).halfW - 6, x1: CX + bigGround(pitchK).halfW + 6, y1: bigGround(pitchK).len + 4.9 }), spotOf = groundSpot(ground);
   /** This frame starts a new chance after a break (the result, the feed): the picture cuts to it. */
   let camCut = false;
   /** The camera this frame was drawn with. */
@@ -2296,7 +2301,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const dt = camAt < 0 ? 0 : Math.max(0, Math.min(0.1, f.t - camAt));
         director.tick(f.t);
         if (camCut) carryCam.stop();
-        spec = carryCam.update({ t: f.t, W, H, you, ball: f.ball, rate: f.run.rate ?? 1, running: f.phase === "tdDribble" }, camCut || f.t - camAt > 0.6 ? null : director.now, director.pace);
+        spec = carryCam.update({ t: f.t, W, H, you, ball: f.ball, rate: f.run.rate ?? 1, running: f.phase === "tdDribble", zoom: f.run.zoom ?? 0, men: f.figures.filter((g) => g.team === "them") }, camCut || f.t - camAt > 0.6 ? null : director.now, director.pace);
         director.hold(spec, dt);
       } else { carryCam.stop(); spec = director.update({
         t: f.t, phase: f.phase, kind: f.kind, W, H, dragPx,
@@ -2429,6 +2434,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // own travel on the glass (so it kicks exactly as hard as the same drag in
   // the 2D game) and its direction on the grass (so it aims where it points).
   let lastFrame: EngineFrame | null = null;
+  /** The match's own ball, where the picture is on a bigger pitch (dribblePitch.ts). */
+  let ownBall: { x: number; y: number } | null = null;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const groundAt = (clientX: number, clientY: number): { x: number; y: number } | null => {
     const r = container.getBoundingClientRect();
@@ -2445,9 +2452,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const r = b.getBoundingClientRect();
     return { left: r.left + b.clientLeft, top: r.top + b.clientTop };
   };
-  const to2dClient = (p: { x: number; y: number }): { x: number; y: number } | null => {
+  const to2dClient = (at: { x: number; y: number }): { x: number; y: number } | null => {
     const f = lastFrame;
     if (!f) return null;
+    const p = fromBig(at, pitchK);
     const v = f.cam.viewport, fc = f.cam.facing, r = box2d();
     const fx = (p.x - v.x1) / (v.x2 - v.x1), fy = (p.y - v.y1) / (v.y2 - v.y1);
     const sx = fc === "right" ? 1 - fy : fc === "left" ? fy : fx;
@@ -2631,7 +2639,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const b = lastFrame?.ball; if (!b) return null;
     const r = container.getBoundingClientRect(), v = tmpV.set(b.x - CX, 0, b.y).project(camera);
     const X = r.left + (v.x + 1) / 2 * r.width, Y = r.top + (1 - v.y) / 2 * r.height, dx = e.clientX - touch.start3.x, dy = e.clientY - touch.start3.y;
-    const g = grassToward((x, y) => groundAt(x, y), { X, Y }, X + dx, Y + dy), p = to2dClient(b), q = g && to2dClient(g);
+    const g0 = grassToward((x, y) => groundAt(x, y), { X, Y }, X + dx, Y + dy);
+    // (a bigger pitch: the pull the match needs for the ball to go to the spot of the goal it points at in the picture)
+    const w = pitchK !== 1 && g0 && ownBall ? aimFromBig(ownBall, { x: b.x - g0.x, y: b.y - g0.y }, pitchK) : null, from = w ? toBig(ownBall!, pitchK) : b, g = w ? toBig({ x: ownBall!.x - w.x, y: ownBall!.y - w.y }, pitchK) : g0, p = to2dClient(from), q = g && to2dClient(g);
     if (!p || !q) return null;
     const l = Math.hypot(q.x - p.x, q.y - p.y), k = Math.hypot(dx, dy);
     return l < 1e-6 ? touch.start2 : { x: touch.start2.x + ((q.x - p.x) / l) * k, y: touch.start2.y + ((q.y - p.y) / l) * k };
@@ -2923,6 +2933,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     edgeSvg.appendChild(p); edgeEls.push(p);
   }
   if (gameCam) container.appendChild(edgeSvg);
+  const running = gameCam && carryTest() ? runLook(THREE, root, container, calm) : null;
   /** Is a ball in the air off the picture? (Its spot on the grass can be on it while the ball itself is not, and the other way round.) */
   const airOff = (b: { x: number; y: number; z: number }) => { const q = toGlass(camNow!, size.w, size.h - topBar, b); return !(q.depth > 1 && q.X > 0 && q.X < size.w && q.Y > 0 && q.Y < size.h - topBar); };
   const drawEdges = (f: EngineFrame) => {
@@ -3074,6 +3085,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let gone = false;
   const view: EngineView = {
     frame(f) {
+      ownBall = f.ball && { x: f.ball.x, y: f.ball.y };
+      f = onBigPitch.frame(f, pitchK);
       frameNo++;
       nowT = f.t;
       const dt = lastT === null ? 0 : Math.max(0, Math.min(0.1, f.t - lastT));
@@ -3148,7 +3161,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       mssEye.on = !!eye;
       { // the crowd goes quiet behind a ball on its way to you (real/playCrowd.ts), and is itself again as you hit it
-        const to = eye ? 1 : 0;
+        // ...and a touch quieter as you go flat out with it (runLook.ts)
+        const me = f.run?.carry && f.phase === "tdDribble" ? bodies.get("you") : undefined, soft = running?.frame(dt, me?.init ? { x: me.x - CX, z: me.y, pace: carryCam.pace, turn: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null) ?? 0;
+        const to = eye ? 1 : soft;
         if (to || quiet) {
           quiet += (to - quiet) * (1 - Math.exp(-dt / 0.15)); if (!to && quiet < 0.01) quiet = 0;
           let up = quietCrowd; while (up && up !== scene) up = up.parent;
@@ -3463,7 +3478,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.w > 0.4); }); // (no ink line round a ball this near)
       // from your own eyes nobody comes and goes: a man in your face is drawn part see-through (eyeView.ts)
-      for (const b of list) fadeMan(b.p.root, eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : 1);
+      // and so is a man who is between the camera and you as you run with it: he would fill the front of the picture (playCam.ts betweenUs)
+      const runner = f.run?.carry ? bodies.get("you") : undefined; camera.getWorldDirection(mssV);
+      const ahead = (b: Body) => (b.p.root.position.x - camera.position.x) * mssV.x + (b.p.root.position.y - camera.position.y) * mssV.y + (b.p.root.position.z - camera.position.z) * mssV.z, mine = runner ? ahead(runner) : 0;
+      for (const b of list) {
+        const to = eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : runner && b.sid !== "you" ? betweenUs(ahead(b), mine) : 1;
+        b.solid = eb || camCut || b.solid === undefined ? to : b.solid + (to - b.solid) * (1 - Math.exp(-dt / 0.12)); fadeMan(b.p.root, b.solid);
+      }
       for (const b of list) b.shown = b.p.root.visible;
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
@@ -3592,7 +3613,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       onWin.__engineView3dBall = null; onWin.__engineView3dFrame = undefined;
       offPack();
       gov.dispose();
-      hball?.dispose(); hball = null;
+      hball?.dispose(); hball = null; running?.dispose();
       if (homeMen) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(true)).catch(() => {}); // drills keep their ring
       void import("./real/arena").then((m) => m.setArenaGoalScale(1)).catch(() => {});
       h?.dispose(); h = null;

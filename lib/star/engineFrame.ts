@@ -90,6 +90,8 @@ export interface EngineFrameRun {
   bare?: boolean;
   /** You are running with the ball in the chance itself (lib/star/carry.ts): a press on the ball aims and kicks, any other steers. */
   carry?: boolean;
+  /** How far the picture has come in for the skill move that is on (lib/star/skillZoom.ts), 0..1. */
+  zoom?: number;
   /** You have come out of it with the ball (nobody took it off you). */
   through?: boolean;
 }
