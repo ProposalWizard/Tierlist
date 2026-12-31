@@ -8,9 +8,29 @@ export const APART = {
   /** Middle to middle (m, at a man's own size): shoulder to shoulder, his arms going; and from you. */
   gap: 0.78, you: 0.95,
   /** How hard they step aside (per second of the overlap), at most (m/s), and how quickly a man goes back to his own spot. */
-  push: 16, max: 4, back: 1.4,
+  push: 16, max: 2.5, back: 1.4,
 };
 export interface Stands { x: number; y: number; /** His size (1: life). */ size: number; /** Never moved. */ holds: boolean; you?: boolean }
+
+/**
+ * ALL THE PUSHES ON A DRAWN MAN, TOGETHER, AT A STEP'S PACE. Out of another man's way, out of the lens's and out of yours each had
+ * a pace of its own, or none: added up, a man you turned onto slid round you at 9.5 m/s (31 Dec 2026). `off` is how far he is drawn
+ * off the match's spot; it goes to `want` no faster than this on top of his own running.
+ */
+export const DODGE = { max: 2.5, /** You and he are looked at this far ahead (s), so he starts in time; arms out they need this much (m), and never less than the second. */ ahead: 0.6, arms: 1.6, body: 1.25 };
+export function easeOff(off: Spot, want: Spot, dt: number, max = DODGE.max): Spot {
+  const x = want.x - off.x, y = want.y - off.y, d = Math.hypot(x, y), k = d > max * dt ? (max * dt) / d : 1;
+  return { x: off.x + x * k, y: off.y + y * k };
+}
+/** The room he should give you (m, off his spot): from where the two of you will be nearest. `x, y`: him from you; `vx, vy`: his pace less yours; `off`: how he is off his spot now (he keeps to the side he has begun on). */
+export function roomFor(x: number, y: number, vx: number, vy: number, off: Spot, D = DODGE): Spot {
+  const v2 = vx * vx + vy * vy, t = v2 > 0.04 ? Math.max(0, Math.min(D.ahead, -(x * vx + y * vy) / v2)) : 0, cx = x + vx * t, cy = y + vy * t, d = Math.hypot(cx, cy);
+  if (d >= D.arms) return { x: 0, y: 0 };
+  let ux = cx + off.x, uy = cy + off.y; const l = Math.hypot(ux, uy);
+  if (l < 0.15) { const v = Math.sqrt(v2) || 1; ux = v2 > 0.04 ? -vy / v : 1; uy = v2 > 0.04 ? vx / v : 0; } else { ux /= l; uy /= l; }
+  const q = Math.max((D.arms - d) * 0.5, D.body - d);
+  return { x: ux * q, y: uy * q };
+}
 
 /** How far each man steps aside this frame (m). */
 export function stepAside(men: Stands[], dt: number, A = APART): { x: number; y: number }[] {
