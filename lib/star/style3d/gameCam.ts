@@ -708,7 +708,7 @@ export const LEAD_PLAN = {
   /** It never steps back further than this size of man; for you and a long ball to you together, this. */
   minShare: 0.05, youShare: 0.018,
   /** The goal (the near post and the keeper) is in from this long before the ball reaches you (s) and stays in; where that would need men smaller than this it comes in later, once, and is never seen to go out again. */
-  goalS: 1.7, goalShare: 0.045, goalNx: 0.9,
+  goalS: 2.2, goalShare: 0.028, goalNx: 0.9,
 };
 /** `v` smoothed over `sig` samples; past its ends it is the end itself. */
 function blur(v: number[], sig: number): number[] {

@@ -25,6 +25,7 @@ for (const c of servedChances({ count: 160, seed: 29 })) {
   if (!fhrWantsBuildUp(c.sc.kind, c.moment)) continue;
   const sc = JSON.parse(JSON.stringify(c.sc)), L = fhrBuildUpFor(sc, c.moment); if (!L) continue;
   const track = leadTrack(L, leadInEntities(sc).map((e) => e.key)); starts++;
+  ok(!L.passMen?.some(Boolean) || !!L.passMen[(L.passStart ?? []).indexOf(track.lastPass)], `${sc.kind}: the camera takes your own carry for the pass to you, and leaves you out until then`);
   for (let t = 0; t < L.durS; t += 1 / 10) {
     const you = track.youAt(t), b = track.ballAt(t); if (!you) continue; frames++;
     ok(joinsKick({ t, track, runs: true }) === 0, "you run on with it: never pulled to the ball"); if (t < L.durS - JOIN_KICK.fromS) ok(joinsKick({ t, track }) === 0, "pulled to the ball before the last steps");
