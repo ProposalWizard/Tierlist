@@ -1,0 +1,500 @@
+{
+ "kane": {
+  "total": [
+   57,
+   56,
+   17,
+   15
+  ],
+  "split": {
+   "Bayern M\u00fcnchen | Bundesliga": [
+    26,
+    21,
+    10,
+    6
+   ],
+   "England | UEFA Nations League A": [
+    6,
+    8,
+    1,
+    1
+   ],
+   "Bayern M\u00fcnchen | Champions League": [
+    11,
+    13,
+    5,
+    4
+   ],
+   "Bayern M\u00fcnchen | DFB Pokal": [
+    4,
+    7,
+    0,
+    2
+   ],
+   "Bayern M\u00fcnchen | Super Cup": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "Bayern M\u00fcnchen | Club Friendlies": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "England | World Cup": [
+    7,
+    6,
+    1,
+    2
+   ],
+   "England | Friendlies": [
+    2,
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "mbappe": {
+  "total": [
+   58,
+   50,
+   12,
+   16
+  ],
+  "split": {
+   "Real Madrid | LaLiga": [
+    31,
+    24,
+    5,
+    9
+   ],
+   "Real Madrid | Champions League": [
+    12,
+    14,
+    3,
+    3
+   ],
+   "France | UEFA Nations League A": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "Real Madrid | Club Friendlies": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "France | World Cup": [
+    8,
+    10,
+    4,
+    4
+   ],
+   "France | Friendlies": [
+    4,
+    1,
+    0,
+    0
+   ],
+   "Real Madrid | Supercopa de Espa\u00f1a": [
+    1,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "haaland": {
+  "total": [
+   65,
+   48,
+   7,
+   14
+  ],
+  "split": {
+   "Manchester City | Premier League": [
+    35,
+    24,
+    5,
+    5
+   ],
+   "Manchester City | Champions League": [
+    9,
+    8,
+    0,
+    2
+   ],
+   "Norway | UEFA Nations League A": [
+    6,
+    6,
+    1,
+    3
+   ],
+   "Manchester City | Community Shield": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "Norway | World Cup": [
+    5,
+    7,
+    0,
+    3
+   ],
+   "Norway | Friendlies": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "Manchester City | FA Cup": [
+    4,
+    3,
+    1,
+    1
+   ],
+   "Manchester City | EFL Cup": [
+    3,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "raphinha": {
+  "total": [
+   49,
+   44,
+   11,
+   12
+  ],
+  "split": {
+   "Barcelona | LaLiga": [
+    28,
+    30,
+    5,
+    8
+   ],
+   "Barcelona | Champions League": [
+    9,
+    8,
+    2,
+    2
+   ],
+   "Brazil | Friendlies": [
+    6,
+    1,
+    2,
+    1
+   ],
+   "Barcelona | Club Friendlies": [
+    3,
+    2,
+    1,
+    0
+   ],
+   "Brazil | World Cup": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "Barcelona | Copa del Rey": [
+    2,
+    1,
+    1,
+    0
+   ],
+   "Barcelona | Supercopa de Espa\u00f1a": [
+    2,
+    4,
+    1,
+    1
+   ]
+  }
+ },
+ "dembele": {
+  "total": [
+   57,
+   28,
+   17,
+   9
+  ],
+  "split": {
+   "Paris Saint-Germain | FIFA Intercontinental Cup": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "Paris Saint-Germain | Ligue 1": [
+    23,
+    10,
+    8,
+    5
+   ],
+   "Paris Saint-Germain | Champions League": [
+    15,
+    11,
+    5,
+    3
+   ],
+   "France | UEFA Nations League A": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "Paris Saint-Germain | Troph\u00e9e des Champions": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "Paris Saint-Germain | UEFA Super Cup": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "France | World Cup": [
+    8,
+    6,
+    2,
+    1
+   ],
+   "France | Friendlies": [
+    2,
+    0,
+    1,
+    0
+   ],
+   "Paris Saint-Germain | Coupe de France": [
+    1,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "messi": {
+  "total": [
+   50,
+   41,
+   21,
+   21
+  ],
+  "split": {
+   "Inter Miami CF | MLS": [
+    33,
+    26,
+    13,
+    11
+   ],
+   "Argentina | Friendlies": [
+    4,
+    3,
+    2,
+    1
+   ],
+   "Inter Miami CF | Campeones Cup": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "Inter Miami CF | Leagues Cup": [
+    2,
+    2,
+    1,
+    1
+   ],
+   "Argentina | World Cup": [
+    8,
+    8,
+    4,
+    6
+   ],
+   "Inter Miami CF | CONCACAF Champions Cup": [
+    2,
+    1,
+    0,
+    1
+   ],
+   "Inter Miami CF | Club Friendlies": [
+    4,
+    2,
+    1,
+    1
+   ]
+  }
+ },
+ "lautaro": {
+  "total": [
+   47,
+   25,
+   14,
+   7
+  ],
+  "split": {
+   "Inter | Supercoppa": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "Inter | Serie A": [
+    24,
+    15,
+    8,
+    6
+   ],
+   "Inter | Champions League": [
+    7,
+    3,
+    2,
+    0
+   ],
+   "Inter | Coppa Italia": [
+    3,
+    1,
+    0,
+    0
+   ],
+   "Argentina | Friendlies": [
+    5,
+    3,
+    3,
+    0
+   ],
+   "Inter | Club Friendlies": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "Argentina | World Cup": [
+    7,
+    3,
+    1,
+    1
+   ]
+  }
+ },
+ "malen": {
+  "total": [
+   53,
+   35,
+   10,
+   10
+  ],
+  "split": {
+   "Roma | Serie A": [
+    33,
+    28,
+    5,
+    9
+   ],
+   "Roma | Champions League": [
+    6,
+    5,
+    2,
+    1
+   ],
+   "Netherlands | UEFA Nations League A": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "Roma | Club Friendlies": [
+    4,
+    1,
+    0,
+    0
+   ],
+   "Netherlands | World Cup": [
+    3,
+    0,
+    0,
+    0
+   ],
+   "Netherlands | Friendlies": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "Roma | Europa League": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "Aston Villa | FA Cup": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "Aston Villa | Premier League": [
+    2,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "alvarez": {
+  "total": [
+   59,
+   19,
+   11,
+   8
+  ],
+  "split": {
+   "Atl\u00e9tico Madrid | Champions League": [
+    16,
+    8,
+    3,
+    3
+   ],
+   "Atl\u00e9tico Madrid | LaLiga": [
+    23,
+    3,
+    7,
+    3
+   ],
+   "Argentina | Friendlies": [
+    7,
+    5,
+    0,
+    1
+   ],
+   "Argentina | World Cup": [
+    8,
+    1,
+    0,
+    0
+   ],
+   "Atl\u00e9tico Madrid | Copa del Rey": [
+    4,
+    2,
+    1,
+    1
+   ],
+   "Atl\u00e9tico Madrid | Supercopa de Espa\u00f1a": [
+    1,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}
