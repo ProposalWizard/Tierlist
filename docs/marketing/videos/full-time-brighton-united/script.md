@@ -1,4 +1,4 @@
-# Brighton v Man United, Sat 2 Jan 12:30 (full-time video), draft 1
+# 031 · Brighton v Man United, Sat 2 Jan 12:30 (full-time video), draft 1
 
 Idea: Brighton are third, and they do better when the other team has the ball. Numbers: ESPN match data, league only, up to 30 Dec (`_shared/season_scan.py`). Recount after the game.
 
@@ -18,7 +18,7 @@ D2 | They've just had a man sent off, and Hull break on them twice. McBurnie sco
 D3 | A week later it's Newcastle at home. Brighton have twenty-five shots, Newcastle have six, and Newcastle win it with a penalty.
 D4 | To be fair, it isn't a rule. They had most of the ball against Villa and won four-nil. And a team that's winning will often give the ball up anyway.
 E0 | These two have already met once this season, in the cup at Old Trafford. United were two-nil up after ten minutes, and Brighton won it three-two.
-E1 | And in the league, haven't won a single game this season with less than half the ball.
+E1 | And in the league, United haven't won a single game this season with less than half the ball.
 E2 | So United need the ball to win, and Brighton are happy to let them have it.
 
 ## The game (filled in live: who had the ball, how each goal came, one half-time change)
