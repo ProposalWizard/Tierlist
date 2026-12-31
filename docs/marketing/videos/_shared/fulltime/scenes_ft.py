@@ -278,6 +278,14 @@ if TALL:                                                                        
         im = m.transform((W, H), Image.AFFINE, (w / W, 0, x, 0, h / H, y), Image.BICUBIC); im = Image.fromarray((np.asarray(im, np.float32) * _shade(low)).clip(0, 255).astype(np.uint8)).convert("RGBA")
         if credit: ImageDraw.Draw(im).text((SAFE[2], 1450), "Photo: " + credit, font=PX(20), fill=(235, 235, 235), anchor="ra", stroke_width=2, stroke_fill=(14, 17, 22))
         return im
+def TP(i, c, *L):
+    """The short's photo: c = where the man stands in it (0 left, 1 right). Its words go under the face: (text, when, [colour]) stacked, the last one lowest."""
+    n = len(L); return P(i, *[(w[0], w[1], 540, 1180 - 105 * (n - 1 - k), 68, *w[2:]) for k, w in enumerate(L)], fx=min(1, max(0, (c * 2208 - 371) / 1465)), fy=0)
+def TN(i, c, num, when, label, w2):
+    """A photo with one big number under the face."""
+    return P(i, (num, when, 540, 1035, 190, YEL), (label, w2, 540, 1185, 58), fx=min(1, max(0, (c * 2208 - 371) / 1465)), fy=0)
+def TE(i, c, q): return end(i, q, fx=min(1, max(0, (c * 2208 - 371) / 1465)), fy=0)
+def OLD(key, *names): return [x for x in SHOTS if x[0] == key and x[1].__name__[2:].rstrip("0123456789") in names]
 STATE = json.load(open(f"/dev/shm/ft/{GAME}{'-short' if TALL else ''}/run/state.json")); OPEN = {}; TODAY = []
 _G = os.path.dirname(os.path.abspath(__file__)) + f"/games/{GAME}"; exec(open(os.path.dirname(_G) + "/facts.py").read()); exec(open(_G + ".py").read())
 if os.path.exists(_G + "_today.py") and not STATE["preview"]: exec(open(_G + "_today.py").read())
