@@ -1201,7 +1201,7 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
-    inGame: ["The game uses 4 (tap, hold, release) for a header and 1 (the landing ring) for a volley: career, highlights and the Aerial drill. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    inGame: ["The game uses none of these four now: you just tap the ball, no ring (career, highlights and the Aerial drill). The moves are the game's own (career, highlights, the Head & Volley drill)."],
     dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike) · lib/star/airLive.ts (the cross's clock and the camera) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {

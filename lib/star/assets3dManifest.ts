@@ -1211,27 +1211,27 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p16.glb",
-        "bytes": 158572
+        "bytes": 158268
       },
       {
         "path": "/star/people3d/toon-p17.glb",
-        "bytes": 158732
+        "bytes": 158468
       },
       {
         "path": "/star/people3d/toon-p18.glb",
-        "bytes": 159584
+        "bytes": 159208
       },
       {
         "path": "/star/people3d/toon-p19.glb",
-        "bytes": 169576
+        "bytes": 168864
       },
       {
         "path": "/star/people3d/toon-p2.glb",
-        "bytes": 196892
+        "bytes": 157144
       },
       {
         "path": "/star/people3d/toon-p21.glb",
-        "bytes": 162880
+        "bytes": 161424
       },
       {
         "path": "/star/people3d/toon-p22.glb",
@@ -1239,7 +1239,15 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p23.glb",
-        "bytes": 172152
+        "bytes": 166248
+      },
+      {
+        "path": "/star/people3d/toon-p24.glb",
+        "bytes": 169704
+      },
+      {
+        "path": "/star/people3d/toon-p25.glb",
+        "bytes": 180080
       },
       {
         "path": "/star/people3d/toon-p3.glb",
@@ -1247,15 +1255,15 @@ export const ASSETS_3D: Asset3dFolder[] = [
       },
       {
         "path": "/star/people3d/toon-p4.glb",
-        "bytes": 184440
+        "bytes": 147780
       },
       {
         "path": "/star/people3d/toon-p5.glb",
-        "bytes": 194216
+        "bytes": 159184
       },
       {
         "path": "/star/people3d/toon-p6.glb",
-        "bytes": 191476
+        "bytes": 152376
       },
       {
         "path": "/star/people3d/toon-p7.glb",
