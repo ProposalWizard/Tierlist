@@ -20,11 +20,12 @@ const RAD = Math.PI / 180, clamp = (v: number, a: number, b: number) => Math.max
  * RUNNING WITH THE BALL IN THE CHANCE (lib/star/carry.ts): the run's own camera, far enough back to see everybody (Harry,
  * 30 Dec 2026: "think the dribbling camera is still too zoomed in"), and round to the side the ball is on, but never so far that a post goes out of the picture: the goal is there to aim at
  * wherever the run takes you (turnS: how quickly it comes round; aimS: while time is slow, as you pull back). ONE distance for
- * the whole run: it does not come in for a man or for a pull. It looks down just enough to keep the crowd to the top of the
- * picture. His own camera distance (camZoom.ts) moves it in or out from here.
+ * the whole run: it does not come in for a man or for a pull. LOW and well behind you (31 Dec 2026: "the dribble camera is also
+ * too high still", "the pitch feels super small"): about 33 degrees down at you (it was 46), through a longer lens so that the
+ * goal is a quarter of the way down the picture (goalFr) and the crowd stays above it. His own camera distance (camZoom.ts) moves it in or out from here.
  */
 export const CARRY_CAM = {
-  share: 0.095, closer: 0.5, wider: 0.6, fr: 0.75, goalFr: 0.115, elev: [27, 48], sideDeg: 7, inS: 0.9, turnS: 0.3, aimS: 0.22, goalEdge: 0.75, goalMax: 48, lens: 3, fast: 6.6, fov: 48,
+  share: 0.09, closer: 0.5, wider: 0.6, fr: 0.77, goalFr: 0.24, elev: [8, 48], sideDeg: 7, inS: 0.9, turnS: 0.3, aimS: 0.22, goalEdge: 0.75, goalMax: 48, lens: 2, fast: 6.6, fov: 32,
   /** It gets to you this late sideways and up the pitch (s), and looks this far ahead of your pace so it does not trail you. */
   sideS: 0.3, upS: 0.22,
 };
