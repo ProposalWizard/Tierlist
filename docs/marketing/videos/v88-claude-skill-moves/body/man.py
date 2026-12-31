@@ -23,7 +23,7 @@ XML = f'''<mujoco><option timestep=".004" integrator="implicitfast" iterations="
  <body name="torso" pos="0 0 .10"><joint name="bz" axis="0 0 1" range="-50 50"/><joint name="bx" axis="1 0 0" range="-40 40"/><joint name="by" axis="0 1 0" range="-30 80"/><geom name="gto" type="capsule" fromto="0 -.06 .14 0 .06 .14" size=".115" mass="13"/><geom name="gch" type="capsule" fromto="0 -.08 .30 0 .08 .30" size=".115" mass="14"/><geom name="ghe" type="sphere" pos=".015 0 .63" size=".105" mass="5.4"/><site name="chest" pos="0 0 .32"/><site name="neck" pos="0 0 .47"/><site name="head" pos=".01 0 .63"/>
  {arm("L")}{arm("R")}</body>{leg("L")}{leg("R")}</body>
 <body name="ball" pos=".45 0 .11"><freejoint name="bj"/><geom name="ball" type="sphere" size=".11" mass=".43" contype="4" conaffinity="3" condim="6" priority="1" friction=".55 .01 .006" solref=".012 .55" /></body></worldbody>
-<contact><exclude body1="thighL" body2="thighR"/></contact>
+<contact><pair geom1="ball" geom2="grass" friction=".4 .4 .01 .006 .006" condim="6" solref=".012 .55"/><exclude body1="thighL" body2="thighR"/></contact>
 <actuator>{"".join(f'<position name="{n}{s}" joint="{n}{s}" kp="{STR[n][1]}" kv="{STR[n][2]}" forcerange="-{STR[n][0]} {STR[n][0]}"/>' for n in STR for s in ((("",) if n[0]=="b" else ("L","R"))))}</actuator></mujoco>'''
 def model():
     m = mujoco.MjModel.from_xml_string(XML); i = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "ball"); m.body_inertia[i] = 2 / 3 * .43 * .11 ** 2; return m

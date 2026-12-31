@@ -14,3 +14,12 @@ The man: 77 kg, our 3D footballer's size, human-sized joint strength (round numb
 - **1,888 tries (coin_win_16_1):** does it all, then somersaults onto his head.
 - **The cheating (true):** bank_win_384_1 and _2 (65,664 tries each): never bounces it, kicks it with his left foot at 7.5 m/s. coin_win_256_3: skips the push after the landing. Fixed by scoring the touches too.
 - **Not proved:** nobody has done these on grass. No defender has faced them in the physics yet.
+
+## Corrections, later the same night
+- **The first Yo-Yo did NOT have backspin.** He nudged it and it rolled (spin matched rolling). Never use those runs as proof of the brake. The table line above is wrong on this.
+- **Why (`body/spin.py`):** dragging the sole over the TOP of a ball can't send it away with backspin. Chopping almost straight down, about 50 to 55 degrees round behind the top, does.
+- **Fixed, real (yoyo_win_192_21, 24,192 tries, fairer grass):** the ball leaves at 2.0 m/s spinning backwards (rim 2.5 m/s), and is down to 0.7 m/s 0.6 s later with nothing touching it. Outside push 1.79 s, 6.1 m/s, -23 deg. Didn't fall.
+- The Leash and The Lose-Lose are posed with the same chop. Not run in the physics yet. The Loose Lace not yet either.
+
+## The look (Harry, 31 Dec 2026)
+"our physics look HORRIBLE lol, you need to perfect the skill videos first then we can fix them in ai - I don't see why we'd keep the guy looking so bad too". So: the CLEAN movement (`moves/`, filmed with `body/hero.py`) is turned into realistic footage. The physics proves a trick can work and gives the falls; it is never the look. Test: Seedance 2.6, video_edit, 720p, 30 credits for 4.3 s: it kept the footwork. "that looks way better". On screen: invented player, labelled AI. Say plainly that the final shots are animated, not the physics run.
