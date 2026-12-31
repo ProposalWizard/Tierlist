@@ -6422,7 +6422,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         leadIn: leadRef.current ? {
           lock: leadRef.current.cam.lockAt(leadRef.current.t, baseViewportRef.current),
           ball: { ...leadRef.current.ball }, keeper: leadRef.current.endKeeper, at: leadRef.current.endAt,
-          t: leadRef.current.t, track: leadRef.current.track,
+          t: leadRef.current.t, track: leadRef.current.track, runs: !!carryTest(),
         } : null,
       });
     }

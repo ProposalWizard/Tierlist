@@ -93,7 +93,7 @@ import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
-import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
+import { ballIsYours, joinsKick, shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
 
 /** The small arrows for team-mates off the screen: at most this many, and only for men within this many metres. */
@@ -3096,10 +3096,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // a cross to you: you wait at the spot you meet it, you do not run about under the flying ball
         const ball = f.air ? f.air.spot : f.ball;
         const yb = g === you ? ball ?? (f.phase === "contact" && animFix ? takerBall : null) : null;
-        const taker = g === you && yb && animFix && mo ? takerSpot(g, f, yb) : null;
-        if (taker) at = taker;
+        // (in a build-up you are where the match has you, on your own run: the ball is not yours yet. Until 31 Dec 2026 you were drawn beside it all the way, from man to man)
+        const waits = !ballIsYours(f), join = !waits ? 1 : g === you && f.leadIn ? joinsKick(f.leadIn) : 0;
+        const taker = g === you && yb && animFix && mo && join > 0 ? takerSpot(g, f, waits ? f.leadIn!.ball : yb) : null;
+        if (taker) at = { x: at.x + (taker.x - at.x) * join, y: at.y + (taker.y - at.y) * join };
         // open play: the 2D picture lets the ball be you; here you stand over it, just off its left
-        else if (g === you && !g.drawn && ball) {
+        else if (g === you && !g.drawn && ball && !waits) {
           const b0 = bodies.get("you");
           const onBall = f.phase === "aim" || f.phase === "contact" || f.phase === "runup";
           if (!animFix) at = onBall || !b0 ? { x: ball.x - 0.55, y: ball.y + 0.42 } : { x: b0.x, y: b0.y };
