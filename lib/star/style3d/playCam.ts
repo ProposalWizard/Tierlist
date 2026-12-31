@@ -70,6 +70,14 @@ export class CarryCam {
   }
 }
 
+/** The run's own view of you before you have moved: what a build-up that ends in a run lands on (gameCam.ts planLead). */
+export function carryStart(you: BcPoint, ball: BcPoint, W: number, H: number): CamSpec {
+  const c = new CarryCam();
+  let s = c.update({ t: 0, W, H, you, ball, rate: 1, running: false }, null);
+  for (let k = 1; k < 24; k++) s = c.update({ t: k * 0.1, W, H, you, ball, rate: 1, running: false }, null);
+  return s;
+}
+
 /** A camera as the joint sees it: its foot on the grass, its turn, its angle, its lens, its distance (by its log). */
 const nums = (c: BcCamera & { elevDeg: number }): number[] => [c.tx, c.tz, Math.atan2(c.ax, c.az), c.elev, c.fov, Math.log(c.D)];
 export const JOINT = {

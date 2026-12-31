@@ -90,7 +90,7 @@ import { bcPose } from "./broadcastCam";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { CamJoint, CarryCam, keepIn } from "./playCam";
+import { CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
@@ -296,6 +296,8 @@ type Body = {
   air?: { clip: AirClip; name: string; left: boolean; x: number; y: number; from: number; ball: { x: number; y: number; z: number }; yaw: number; hit?: { total: number; t: number; from: number }; gone?: boolean }; airWas?: { kind: string; ball: { x: number; y: number; z: number } };
   /** The keeper spreading himself: seconds into it, where the ball meets him (m from his middle, in front, up), when it has, how much he holds it. */
   spread?: { t: number; x: number; y: number; z: number; met?: number; holds: number }; struckAt?: { x: number; y: number }; spreadDone?: boolean;
+  /** Just out of a sharp turn (skillPlay.ts). Going in on a run with the ball: how much of the low, bent arms is on (0..1). */
+  roundT?: number; low?: number;
   /** Seconds since he lost the ball at a run (onTheBall.ts). */
   trip?: number;
 };
@@ -1020,7 +1022,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.play.play(n, { fade: smooth() ? Math.max(0.22, MO.smoothFade) : 0.22 });
     b.state = n; b.sw = nowT;
   };
-  const startOnce = (b: Body, clip: string, ago: number, speed = 1) => {
+  const startOnce = (b: Body, clip: string, ago: number, speed = 1, fade?: number) => {
     if (!b.play.has(clip)) return false;
     const ci = info(clip);
     const contact = ci?.contact ?? 0.3;
@@ -1030,7 +1032,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const from = lead ? Math.max(0, contact - lead) : Math.min(dur, contact + ago * speed);
     if (from >= dur - 0.05) return false;
     b.leadTo = lead ? contact : undefined;
-    b.play.play(clip, { fade: mo ? BLEND.strike : 0.06, from, speed, once: true });
+    b.play.play(clip, { fade: fade ?? (mo ? BLEND.strike : 0.06), from, speed, once: true });
     b.state = `once:${clip}`;
     b.onceLeft = (dur - from) / speed;
     return true;
@@ -1315,7 +1317,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const d = wrapPi(want - b.yaw);
       const aiming = fig.sid === "you" && (!!f.aim || f.phase === "aim" || f.phase === "runup" || f.phase === "contact");
       if (!aiming && !fig.shields && !fig.tell && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
-      else turnTo(b, want, dt, onRun && fig.sid === "you" ? 9 : fig.shields ? 11 : sp > 0.7 ? 7 : 4);
+      else turnTo(b, want, dt, onRun && fig.sid === "you" ? (b.roundT && (b.roundT = Math.max(0, b.roundT - dt)) > 0 ? 3.5 : 9) : fig.shields ? 11 : sp > 0.7 ? 7 : 4);
     }
     // After your goal (lib/star/celebration.ts): the move you equipped, at exactly the 2D's moment
     // in it. The 2D moves him along the grass (a knee slide, a jog with his arms up); his hips stay put.
@@ -1447,7 +1449,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // he saw it coming and is already on his way into it: the rest of the way now, not again from the start
         if ((b.early ?? b.done) === c && b.state === `once:${c}` && a && a.time > cc - 0.3 && a.time < cc + 0.2) { if (a.time < cc) b.leadTo = cc; else a.timeScale = b.leap ? FALL : 1; started = true; }
         else {
-          started = startOnce(b, c, Math.max(0, f.t - fig.act.start));
+          started = startOnce(b, c, Math.max(0, f.t - fig.act.start), 1, f.run?.carry && c === "poke_tackle" ? 0.18 : undefined);
           b.leap = started && c === "header_stand" && f.ball ? leapTo({ x: f.ball.x - b.x, y: f.ball.y - b.y, z: f.ball.z }, b.k * figNow()) : undefined;
         }
         b.early = undefined;
@@ -1623,6 +1625,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     readyPose(reachFor, b.p, ease(b.ready), b.readyT ?? 0, you + Math.max(-GLANCE_MOST, Math.min(GLANCE_MOST, wrapPi(space - you))) * g);
   };
   /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
+  const lowQ = new THREE.Quaternion();
   const weigh = (b: Body, f: EngineFrame, dt: number) => {
     // (in a step round on the spot his eyes and chest go first)
     const free = LOCO.has(b.state) || b.state === "idle" || b.state === "ready_shuffle" || JOCKEY.has(b.state) || !!b.turn;
@@ -1631,6 +1634,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const deg = 180 / Math.PI, low = deg * (b.sid === "you" && f.run?.carry ? 0.45 : 1); // (running with the ball his head is up over it: seen from behind and above, a full lean folds him flat)
     if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * low); lean1(b.p, "Spine02", [1, 0, 0], m.lean * 0.55 * low); }
     if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * deg); lean1(b.p, "Spine02", [0, 0, 1], -m.bank * 0.4 * deg); }
+    // going in for it on your run: the tackle clip throws both arms straight out; his own ready stance has them low and bent
+    const goes = !!f.run?.carry && b.state === "once:poke_tackle";
+    if (goes || b.low) {
+      b.low = Math.max(0, Math.min(1, (b.low ?? 0) + (goes ? dt : -dt) / 0.15));
+      const w = b.low * b.low * (3 - 2 * b.low) * 0.85, set = b.p.actions.ready_shuffle?.getClip();
+      if (set) for (const n of ["LeftArm", "LeftForeArm", "RightArm", "RightForeArm"]) { const v = set.tracks.find((t) => t.name === `${n}.quaternion`)?.values, q = b.p.bones[n]; if (v && q) q.quaternion.slerp(lowQ.set(v[0], v[1], v[2], v[3]), w); }
+    }
     if (b.trip !== undefined && dt > 0) {
       const tp = tripAt(b.trip += dt);
       if (tp) {
@@ -2284,7 +2294,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         t: f.t, phase: f.phase, kind: f.kind, W, H, dragPx,
         ground, ball: f.ball, grabAt: f.grabAt, men: spots(null), keeper: f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null,
         foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
-        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper, t: lead.t, track: lead.track } : null,
+        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper, t: lead.t, track: lead.track, runEnd: lead.runs ? () => { const b = lead.ball, y = lead.track.youAt(lead.track.durS) ?? b; return carryStart(y, b, W, H); } : undefined } : null,
         air: f.air ?? null,
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
         run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,

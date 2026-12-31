@@ -39,26 +39,15 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
   const [, technique, pace] = WHO[who], opp = MEN[men][1];
   setCarryTest({ technique, pace, opp });
   const chance = pool.length ? pool[at % pool.length] : null;
-  const had = useRef({ defenders: 99, mates: 99 });
   const openOn = useMemo(() => () => {
     const sc = JSON.parse(JSON.stringify((chance ?? pool[0]).sc)) as Scenario;
-    had.current = fillTeams(sc, mulberry32(700 + at));
+    fillTeams(sc, mulberry32(700 + at));
     return sc;
   }, [chance, pool, at]);
-  // The build-up moves the chance's own men; the rest of both sides come up the pitch with the play.
+  // The build-up moves everybody, the men filled in too (openOn put them there first): he passes to them, and keeps them clear of you.
   const leadIn = useCallback((sc: Scenario, m?: LeadMoment): LeadIn | null => {
     void m;
-    const L = chance && fhrBuildUpFor(sc, chance.moment);
-    if (!L) return null;
-    const posAt = L.posAt.bind(L), h = had.current;
-    return Object.assign(Object.create(Object.getPrototypeOf(L)), L, {
-      posAt: (key: string, t: number) => {
-        const i = /^(def|sec)(\d+)$/.exec(key), n = i ? +i[2] : -1, extra = i && n >= (i[1] === "def" ? h.defenders : h.mates);
-        if (!extra) return posAt(key, t);
-        const p = i[1] === "def" ? sc.defenders[n] : sc.secondaryRunners[n].pos, end = home(p);
-        return { x: end.x + Math.sin(n * 2.1) * 0.25 * Math.max(0, L.durS - t), y: end.y + (i[1] === "def" ? 1.5 : 2.1) * Math.max(0, L.durS - t) };
-      },
-    });
+    return chance && fhrBuildUpFor(sc, chance.moment);
   }, [chance]);
   const key = `${who}-${men}-${three}-${at}-${run}`, over = useRef(""), now = useRef(key); now.current = key;
   useEffect(() => {
@@ -91,6 +80,3 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
     </div>
   );
 }
-const homes = new WeakMap<object, { x: number; y: number }>();
-/** Where he stands when the pass arrives: his place the first time he is asked about. */
-function home(p: { x: number; y: number }) { let h = homes.get(p); if (!h) homes.set(p, h = { x: p.x, y: p.y }); return h; }

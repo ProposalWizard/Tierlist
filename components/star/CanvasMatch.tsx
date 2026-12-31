@@ -62,6 +62,7 @@ import { mulberry32 } from "@/lib/star/season";
 import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
+import { snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb, type ThumbAt } from "@/lib/star/carryThumb";
 import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
@@ -1561,7 +1562,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdTakenRef = useRef<Taken | null>(null);
   /** Running with the ball in the chance itself (lib/star/carry.ts; the dribble test page only). `aim`: the finger pulling the ball back, and where it has been. */
   const carryRef = useRef<{ sc: Scenario; c: Carry; shown: number; lostAt: number | null; lunge: Map<number, number>; keyed: boolean; press: number;
-    stick: { id: number; cx: number; cy: number; hist: { x: number; y: number; t: number }[] } | null; aim: { id: number; x: number; y: number; path: Vec2[] } | null } | null>(null);
+    stick: { id: number; th: Thumb } | null; aim: { id: number; x: number; y: number; path: ThumbAt[] } | null } | null>(null);
   /** The chance a run has been given to already (one each), and your pace as the pass reached you. */
   const carryHadRef = useRef<{ sc: Scenario | null; v: Vec2 | null }>({ sc: null, v: null });
   const carryOutRef = useRef<{ sc: Scenario; /** In 3D: the ball is held this long (s, 0.12 at most) after letting go, while his leg comes through (carryKick.ts). */ hold: number; shot: { from: Vec2; dir: Vec2 }; men: { o: Vec2; v: Vec2 }[] } | null>(null);
@@ -1580,7 +1581,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const [tdReady, setTdReady] = useState(false);
   /** Top-down with a 3D picture of it (lib/star/engineFrame.ts) only: the skill move the last flick showed
    *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and the men who have gone in. */
-  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean; turn?: boolean } | null>(null);
+  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean; turn?: boolean; own?: boolean } | null>(null);
   const tdFlicksRef = useRef(0);
   const tdPathRef = useRef<ThumbPoint[]>([]);
   const tdGoneInRef = useRef<GoneIn>(new Map());
@@ -7110,9 +7111,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       stepCarry(c, dt);
       if (c.shown && c.shown.n !== k.shown) {
         k.shown = c.shown.n;
-        tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn };
+        tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn, own: true };
       }
-      c.men.forEach((m, i) => { if (m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000 - 0.1); } else k.lunge.delete(i); });
+      c.men.forEach((m, i) => { if (m.phase === "wind" || m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000); } // (from the moment he plants: the whole way in is seen)
+      else k.lunge.delete(i); });
       // The finger has not moved but the ball has: the pull stays the finger's own.
       if (k.aim && thumbOriginClientRef.current) {
         const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current;
@@ -7141,34 +7143,37 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (kind === "down") {
       const b = pitchToClient(sc.ball);
       if (!k.aim && Math.hypot(e.clientX - b.x, e.clientY - b.y) <= (three ? 4 : 44)) {   // (3D has put a press near its ball exactly on ours)
-        k.aim = { id: e.pointerId, x: e.clientX, y: e.clientY, path: [{ x: e.clientX, y: e.clientY }] }; k.stick = null; k.press = now;
+        k.aim = { id: e.pointerId, x: e.clientX, y: e.clientY, path: [{ x: e.clientX, y: e.clientY, t: now }] }; k.stick = null; k.press = now;
         c.aiming = true; c.stick = null;
         draggingRef.current = true; dragT0Ref.current = now;
         thumbOriginRef.current = pitchFromPointer(e.clientX, e.clientY); thumbOriginClientRef.current = { x: e.clientX, y: e.clientY };
         dragRef.current = { x: sc.ball.x, y: sc.ball.y };
-      } else if (!k.stick && !k.aim) k.stick = { id: e.pointerId, cx: e.clientX, cy: e.clientY, hist: [{ x: e.clientX, y: e.clientY, t: now }] };
+      } else if (!k.stick && !k.aim) k.stick = { id: e.pointerId, th: thumbDown({ x: e.clientX, y: e.clientY, t: now }) };
       try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       return true;
     }
     const st = k.stick, a = k.aim;
     if (st?.id === e.pointerId) {
-      if (kind === "up") { k.stick = null; c.stick = null; return true; }
-      st.hist.push({ x: e.clientX, y: e.clientY, t: now });
-      while (st.hist.length > 1 && now - st.hist[0].t > 130) st.hist.shift();
-      const o = st.hist[0], w = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), dx = e.clientX - o.x, dy = e.clientY - o.y, R = w * 0.12; // (under the 3D our own glass is wider than the phone: a thumb's snap is measured on the phone's)
-      if (Math.hypot(dx, dy) > w * 0.11 && flickCarry(c, glassToPitch(dx, dy))) {
-        const l = Math.hypot(dx, dy); // the stick is out that way now, so he keeps going
-        st.cx = e.clientX - (dx / l) * R; st.cy = e.clientY - (dy / l) * R; st.hist = [{ x: e.clientX, y: e.clientY, t: now }];
+      const w = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), R = w * THUMB.ring, at = { x: e.clientX, y: e.clientY, t: now }; // (under the 3D our own glass is wider than the phone: a thumb's snap is measured on the phone's)
+      if (kind === "up") {
+        const f = thumbUp(st.th, at, w);
+        if (f) flickCarry(c, glassToPitch(f.x, f.y));
+        k.stick = null; c.stick = null; return true;
       }
-      const p = glassToPitch((e.clientX - st.cx) / R, (e.clientY - st.cy) / R);
+      const f = thumbMove(st.th, at, w);
+      if (f) flickCarry(c, glassToPitch(f.x, f.y));
+      const p = glassToPitch((e.clientX - st.th.cx) / R, (e.clientY - st.th.cy) / R);
       c.stick = Math.hypot(p.x, p.y) < 0.2 ? null : p;
       return true;
     }
     if (a?.id !== e.pointerId) return true;
-    a.x = e.clientX; a.y = e.clientY; a.path.push({ x: e.clientX, y: e.clientY });
+    a.x = e.clientX; a.y = e.clientY; a.path.push({ x: e.clientX, y: e.clientY, t: now });
     const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current ?? b, d = pitchFromPointer(b.x + (a.x - o.x), b.y + (a.y - o.y));
     if (kind === "move") { dragRef.current = d; return true; }
     k.aim = null; c.aiming = false; draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null;
+    const sx = a.x - a.path[0].x, sy = a.y - a.path[0].y;
+    const gw = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), sw = e.type === "pointercancel" ? null : swipeOnBall(now - k.press, sx, sy, gw) ? { x: sx, y: sy } : snapOffBall(a.path, now, gw);
+    if (sw) { flickCarry(c, glassToPitch(sw.x, sw.y)); return true; } // a swipe that began on the ball is a move, not a kick
     const power = powerFromDrag(d, sc.ball);
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
