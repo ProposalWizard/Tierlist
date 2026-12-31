@@ -1,0 +1,69 @@
+{
+ "no": 5,
+ "key": "united-down",
+ "out": "f05",
+ "club": "Man United",
+ "badge": "360.png",
+ "col": [
+  218,
+  41,
+  28
+ ],
+ "head": [
+  "WHEN WILL MANCHESTER",
+  "UNITED NEXT GET RELEGATED??"
+ ],
+ "it": 0,
+ "line": "United get relegated in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "relegated",
+ "seed": 1673,
+ "table": [
+  [
+   "Man United",
+   2102
+  ],
+  [
+   "Arsenal",
+   2107
+  ],
+  [
+   "Liverpool",
+   2128
+  ]
+ ],
+ "mid": [
+  "Every United fan's sweating right now.",
+  "The roof's still leaking."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Manchester United get relegated from the Premier League?",
+   "intro"
+  ],
+  [
+   9.25,
+   "That was going in!",
+   "near"
+  ],
+  [
+   14.37,
+   "Oh, come on!",
+   "near"
+  ],
+  [
+   15.62,
+   "No way! Manchester United go down in twenty-one oh two!",
+   "end"
+  ],
+  [
+   null,
+   "Who's going down next?",
+   "close"
+  ]
+ ],
+ "last": 2102
+}

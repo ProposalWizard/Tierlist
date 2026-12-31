@@ -10,7 +10,7 @@ if NUDGE:
     P[:,_q,1]-=np.sign(_o[int(FIRST*60)-1,1])*_y
 CROSS=next(i for i in range(n_-90,len(G)) if G[i].max()>K.LEN-12.5)/60 if False else FIRST
 RANK=[int(q) for q in np.argsort(-G[n_-1])];CAST=['ARSENAL','MAN CITY','LIVERPOOL','CHELSEA','BRIGHTON','MAN UNITED','SPURS','VILLA','LEEDS','NEWCASTLE','PALACE','HULL','BRENTFORD','BOURNEMOUTH','EVERTON','FOREST','FULHAM','COVENTRY','SUNDERLAND','IPSWICH'];NAME=[None]*20
-# a race where the first one home goes DOWN (Harry, 30 Dec 2026: "make a united relegated marble race"): stormy night, red table, their own words
+# a race where the first one to finish gets relegated (Harry, 30 Dec 2026: "make a united relegated marble race"): stormy night, red table, their own words
 DOWN=seed in(27,)
 # who is which ball, run by run: the balls that lead get the clubs with the best known chants. Anyone left over fills the gaps.
 BALL={27:{8:'MAN UNITED',2:'LIVERPOOL',16:'ARSENAL',13:'SPURS',15:'CHELSEA',4:'EVERTON',14:'MAN CITY',11:'NEWCASTLE',5:'PALACE',12:'LEEDS'},17:{18:'LIVERPOOL',14:'ARSENAL',10:'CHELSEA',0:'NEWCASTLE',13:'SPURS',11:'MAN CITY',19:'EVERTON',5:'PALACE',15:'VILLA',16:'LEEDS',17:'BRIGHTON',3:'MAN UNITED'}}.get(seed)      # Harry, 28 Dec 2026: no United in the top five in this one

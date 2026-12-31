@@ -27,8 +27,10 @@ UPD={"moussa sissoko":("Panathinaikos",True),"hugo lloris":("LAFC",False),"danny
 # the four swapped-in teams, 25 Dec 2026 (Transfermarkt)
 UPD.update({k:(v,False) for k,v in {"lucio": "Brasiliense", "ronaldo nazario": "Corinthians", "edmilson": "Ceará", "kleberson": "Fort Lauderdale Strikers", "roque junior": "Ituano", "roberto carlos": "Delhi Dynamos", "gilberto silva": "Atlético-MG", "rivaldo": "Mogi Mirim", "marcos": "Palmeiras", "edilson": "Taboão da Serra", "cafu": "AC Milan", "william gallas": "Perth Glory", "claude makelele": "Paris Saint-Germain", "zinedine zidane": "Real Madrid", "florent malouda": "Differdange 03", "thierry henry": "Red Bull New York", "fabien barthez": "Nantes", "lilian thuram": "Barcelona", "willy sagnol": "Bayern München", "patrick vieira": "Manchester City", "franck ribery": "Salernitana", "eric abidal": "Olympiacos", "johann gudmundsson": "Al-Dhafra", "ragnar sigurdsson": "Fylkir", "kolbeinn sigthorsson": "IFK Göteborg", "ari skulason": "IF Sylvia", "jon dadi bodvarsson": "Selfoss", "birkir bjarnason": "Brescia", "hannes halldorsson": "Víkingur", "kari arnason": "Víkingur", "cesar sanchez": "Villarreal", "fernando hierro": "Bolton Wanderers", "michel salgado": "Independiente", "ivan helguera": "Valencia", "santiago solari": "Peñarol", "luis figo": "Internazionale", "raul": "New York Cosmos", "fernando morientes": "Marseille"}.items()})
 UPD.update({k:(v,True) for k,v in {"birkir saevarsson": "Afturelding", "gylfi sigurdsson": "Víkingur", "aron gunnarsson": "Qatar SC"}.items()})
+UPD.update({"cristian romero":("Atlético de Madrid",True),"emiliano martinez":("Chelsea",True),"nicolas otamendi":("River Plate",True),"alexis mac allister":("Liverpool",True),"nahuel molina":("AS Roma",True),"lionel messi":("Inter Miami CF",True),"angel di maria":("Rosario Central",True),"rodrigo de paul":("Inter Miami CF",True),"julian alvarez":("Atlético de Madrid",True),"nicolas tagliafico":("Lyon",True),"enzo fernandez":("Manchester City",True)})
+UPD.update({"georginio wijnaldum":("Al Ittihad",True),"loris karius":("Schalke 04",True),"james milner":("Brighton & Hove Albion",False),"roberto firmino":("Al Sadd",True),"dejan lovren":("PAOK",False),"andrew robertson":("Tottenham Hotspur",True),"sadio mane":("Al Nassr",True)}) # 31 Dec 2026, Transfermarkt
 # no club but not retired -> the no-entry shield; everyone else in grey = the boots
-FREE={"willian","raheem sterling","ricardo pereira","raphael guerreiro","radamel falcao","tanguy ndombele","romain saiss","sergio oliveira","dele alli","jason denayer"}
+FREE={"dejan lovren","willian","raheem sterling","ricardo pereira","raphael guerreiro","radamel falcao","tanguy ndombele","romain saiss","sergio oliveira","dele alli","jason denayer"}
 def club(n):
     a=f(n)
     if a in UPD: return UPD[a]
@@ -42,7 +44,7 @@ def plan(k):
         s='kit' if fmt=='only' and a else 'grey' if fmt=='only' else 'same' if c==own and (a or fmt=='ended') else ('grey' if fmt=='now' and not a else 'kit')
         o.append((i,n,c,s,a))
     return fmt,o
-GKN=set(map(f,"Marcos,Fabien Barthez,Hannes Halldórsson,César Sánchez,Simon Mignolet,Danny Ward,Alphonse Areola,Kepa Arrizabalaga,Jasper Cillessen,Sergio Asenjo,Jan Oblak,Roman Bürki,Matej Kovár,Samir Handanovic,Danijel Subasic,Keylor Navas,Léo Jardim,Anthony Lopes,Munir El Kajoui,Wojciech Szczesny,Edwin van der Sar,Ben Amos,Kasper Schmeichel,Peter Schmeichel,Jens Lehmann,Jerzy Dudek,Víctor Valdés,Gianluigi Buffon,Dida,Vítor Baía,Bernd Leno,Manuel Neuer,Marc-Andre ter Stegen,Thibaut Courtois,Jordan Pickford,Gianluigi Donnarumma,Iker Casillas,Julio Cesar,Alisson Becker,Andre Onana,Rui Patricio,Petr Cech".split(',')))
+GKN=set(map(f,"Loris Karius,Emiliano Martínez,Marcos,Fabien Barthez,Hannes Halldórsson,César Sánchez,Simon Mignolet,Danny Ward,Alphonse Areola,Kepa Arrizabalaga,Jasper Cillessen,Sergio Asenjo,Jan Oblak,Roman Bürki,Matej Kovár,Samir Handanovic,Danijel Subasic,Keylor Navas,Léo Jardim,Anthony Lopes,Munir El Kajoui,Wojciech Szczesny,Edwin van der Sar,Ben Amos,Kasper Schmeichel,Peter Schmeichel,Jens Lehmann,Jerzy Dudek,Víctor Valdés,Gianluigi Buffon,Dida,Vítor Baía,Bernd Leno,Manuel Neuer,Marc-Andre ter Stegen,Thibaut Courtois,Jordan Pickford,Gianluigi Donnarumma,Iker Casillas,Julio Cesar,Alisson Becker,Andre Onana,Rui Patricio,Petr Cech".split(',')))
 BACK={'barca09':{0,2,4,6,8,9},'barca11':{1,3,4,6,8,10}} # who stands at the back, where height alone gets it wrong
 def rows(k):
     F=(json.load(open(B+'master/faces.json')).get(k) or json.load(open(B+'photos.json'))[k])['faces'];M=men(k);P=[(F[i][1]+F[i][3]/2,F[i][0]+F[i][2]/2,i) for i in M if F[i]];ys=sorted(p[0] for p in P)
@@ -51,6 +53,7 @@ def rows(k):
         R.sort(key=lambda p:p[1])
         for j,(_,_,i) in enumerate(R): W[i]=f"{nm} row, {j+1} of {len(R)} from the left"
     return W
+ORD='First,Second,Third,Fourth,Fifth,Sixth,Seventh'.split(',')
 def prompt(k,only=None):
     fmt,p=plan(k);D={i:(n,c,s) for i,n,c,s,_ in p};W=rows(k);T=[]
     for r in ('back','front'):
@@ -60,7 +63,7 @@ def prompt(k,only=None):
             if s!='kit' or (only and i not in only): t="no change, he keeps the kit he is wearing"
             elif f(n) in GKN: t=f"goalkeeper, all in {GK.get(c,'plain bright orange')}: long-sleeved shirt, shorts and socks"
             else: t=KIT[c][1]
-            L.append(f"{j+1}) {t}")
+            L.append(f"{ORD[j]} man: {t}")
         T.append(f"{r.upper()} ROW, {len(o)} men, from left to right:\n"+"\n".join(L))
     return ("Change the football kits (shirt, shorts and socks) in this team photo. Every man gets his own new kit, in this exact order.\n"+"\n".join(T)+
      "\nEach changed kit is completely plain apart from its colours: no crest, no sponsor, no maker's logo, no number and no writing on the shirt, shorts or socks. Natural folds, shadows and light. "

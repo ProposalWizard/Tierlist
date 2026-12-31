@@ -1,0 +1,81 @@
+{
+ "no": 19,
+ "key": "westbrom-win",
+ "out": "f19",
+ "club": "West Brom",
+ "badge": "383.png",
+ "col": [
+  18,
+  47,
+  103
+ ],
+ "head": [
+  "When Will WEST BROM Next",
+  "win the PREMIER LEAGUE!?"
+ ],
+ "it": 1,
+ "line": "West Brom win the league in",
+ "intro": 2.9,
+ "length": 16.5,
+ "tail": 5.0,
+ "group": "league",
+ "seed": 503,
+ "table": [
+  [
+   "Blackburn",
+   2093
+  ],
+  [
+   "Man United",
+   2098
+  ],
+  [
+   "Leicester",
+   2104
+  ],
+  [
+   "Watford",
+   2105
+  ],
+  [
+   "Arsenal",
+   2107
+  ],
+  [
+   "West Brom",
+   2158
+  ]
+ ],
+ "mid": [
+  "Boing boing, any day now.",
+  "Hang in there, Baggies."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will West Brom next win the Premier League?",
+   "intro"
+  ],
+  [
+   10.09,
+   "Are you joking?",
+   "near"
+  ],
+  [
+   15.47,
+   "It was right there!",
+   "near"
+  ],
+  [
+   16.62,
+   "Twenty-one fifty-eight! West Brom are champions!",
+   "end"
+  ],
+  [
+   null,
+   "Which club should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2158
+}

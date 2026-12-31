@@ -33,6 +33,8 @@ def edge(b,after,at,p):
     if np.median(d)>(110 if p['club'] in ('Liverpool','Olympiacos') else 48): return b
     p['edge']=1;n=max(3,w//28);q=np.pad(A,((n+1,n+1),(n+1,n+1),(0,0)));a=q[...,3]/255;big=cv2.GaussianBlur(cv2.dilate(a,cv2.getStructuringElement(2,(2*n+1,2*n+1))),(0,0),.8)
     rgb=q[...,:3]*a[...,None]+255*(1-a[...,None]);return Image.fromarray(np.dstack([rgb,np.maximum(a,big)*255]).clip(0,255).astype(np.uint8),'RGBA')
+# badge spots put by hand where another man's head is in the way: (team, face) -> (x, y in % of the finished picture, size in face widths)
+SPOT={('arg22',9):(85.6,25.4,.80),('arg22',10):(85.2,42.0,1.15)}
 def run(k,check=False):
     title,fmt=CH[k][2],plan.plan(k)[0];M=cv2.imread(B+f'master/{k}.png');A=cv2.imread(B+f'comp/{k}_after.png');lab=np.load(B+f'comp/{k}.npz')['lab'];F=FJ[k]
     ph,pw=M.shape[:2];lab=cv2.resize(lab,(pw,ph),interpolation=0);P=[dict(i=i,name=n,club=c,st=s,act=a,face=F['faces'][i]) for i,n,c,s,a in plan.plan(k)[1] if F['faces'][i]]
@@ -58,6 +60,7 @@ def run(k,check=False):
             ok=(r_>1.6*u)&(clear if clr else True)&(yy>fc[1]+(1.3 if wide<2 else .5)*u)&(yy<fc[1]+(2.9+wide*.4)*u)&(abs(xx-fc[0])<wide*u);d=np.where(ok,np.minimum(vis,.7*u)-.10*np.hypot(xx-fc[0],yy-fc[1]-2.25*u),-1e9);j=np.unravel_index(d.argmax(),d.shape);best=(xx[j],yy[j],vis[j])
             if vis[j]>(.45 if wide<2 else .22)*u and d[j]>-1e8: break
         if not clear[np.clip(best[1]-y0,0,clear.shape[0]-1),np.clip(best[0]-x0,0,clear.shape[1]-1)]: p['hit']=1
+        if (k,p['i']) in SPOT: q_=SPOT[k,p['i']];best=(q_[0]*CW/100,q_[1]*H/100,q_[2]*u/2.2);p['hit']=0
         size=int(np.clip(best[2]*2.2,.66*u,1.2*u));gr=p['st']=='grey';b=(free_shield_white(600) if plan.f(p['name']) in plan.FREE else boots_shield(600)) if gr else Image.open(B+f"badges/{p['club']}.png").convert('RGBA')
         b=b.crop(b.getbbox());s=min(size/b.width,size*1.15/b.height);b=edge(b.resize((max(1,int(b.width*s)),max(1,int(b.height*s))),Image.LANCZOS),after,best,p);b=with_shadow(b);p['bc']=best[:2];p['bad']=Layer(b,best[0]-b.width/2,best[1]-b.height/2)
         if fmt!='now' and p['act']: t=pill('STILL PLAYING',34,24);ty=best[1]+b.height/2-14;hit=any(abs(a1-best[0])<t.width/2+.4*c1 and ty+t.height>b1-1.0*c1 and ty<b1+.9*c1 for a1,b1,c1 in near) or ty<fc[1]+1.0*u;p['tag']=Layer(t,np.clip((fc[0] if hit else best[0])-t.width/2,0,CW-t.width),max(4,fc[1]-1.25*u-t.height+20) if hit else ty)

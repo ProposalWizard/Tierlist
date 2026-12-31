@@ -45,7 +45,7 @@ put(E,slam,Q.vt(.75)-.02,.35)
 for q in range(40):   # a heartbeat for the last two
     t=Q.FIRST-5.4+q*.45;v=Q.vt(t)
     if v<vf-.05: put(E,thud(52,.35),v,.42)
-put(E,slam,vf,1.);put(E,thud(44,1.4),vf,1.1);put(E,Z.chant('DOWN',Q.TOTAL-vf-.45),vf+.42,1.)      # everybody else to the team that finished first at the bottom
+put(E,slam,vf,1.);put(E,thud(44,1.4),vf,1.1);put(E,Z.chant(Q.CAST[0] if Q.V2 else 'DOWN',Q.TOTAL-vf-.45),vf+.42,1.)      # everybody else to the team that finished first at the bottom
 M*=1.32;st=(I(vf),I(vf+.03));M[st[0]:st[1]]*=np.linspace(1,0,st[1]-st[0])[:,None];M[st[1]:]=0
 e=np.abs(E[:len(M)]).max(1);e=np.convolve(e[::48],np.ones(80)/80,'same');M*=(1-.18*np.clip(np.interp(np.arange(len(M)),np.arange(len(e))*48,e)*5,0,1))[:,None]
 o=(M[:N]+E[:N]*1.25);sys.path.insert(0,Q.REPO+'/tools/shorts3d')
