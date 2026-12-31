@@ -7161,7 +7161,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         thumbOriginRef.current = pitchFromPointer(e.clientX, e.clientY); thumbOriginClientRef.current = { x: e.clientX, y: e.clientY };
         dragRef.current = { x: sc.ball.x, y: sc.ball.y };
       } else if (e.pointerType !== "mouse" && e.clientX - box.left < box.width / 2 && !k.stick) k.stick = { id: e.pointerId, th: thumbDown({ x: e.clientX, y: e.clientY, t: now }), r: thumbW() * THUMB.ring };
-      else if (k.skill === null) { k.skill = e.pointerId; k.draw = drawDown({ x: e.clientX, y: e.clientY, t: now }, runWay(c.was[0].h), k.draw); }
+      else { k.skill = e.pointerId; // (the newest finger draws: one whose lift never came back must not lock him)
+        k.draw = drawDown({ x: e.clientX, y: e.clientY, t: now }, runWay(c.was[0].h), k.draw); }
       try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       return true;
     }

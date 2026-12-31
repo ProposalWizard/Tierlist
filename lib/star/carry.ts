@@ -34,8 +34,10 @@ export const CARRY = {
   soft: 0.45, slow: 0.26,
   /** A TURN ON A PLANTED FOOT: his way asked this far round (degrees; the second: right round) at more than this pace (m/s), held this long (s). The outside boot goes down, the ball is cut, he pushes off. Not again for `turnAgain` s. */
   turnAt: [66, 122] as const, turnV: 3.4, turnHeld: 0.05, turnAgain: 0.5,
-  /** A move he cannot do yet waits this long (s); one that turns out to be a bigger one can still become it up to here (s). */
-  waits: 0.95, same: 0.22, branch: 0.55,
+  /** NO DEAD SWIPES: the next move cuts in on the one he is in from here (s), on a turn from there. A ball ahead of him: he steps to it, and it waits till he has it. */
+  cutIn: 0.17, cutTurn: 0.1,
+  /** A move he cannot do yet never lapses inside this long (s); one that turns out to be a bigger one can still become it up to here (s). */
+  waits: 2.5, same: 0.22, branch: 0.55,
   /** THE RAINBOW FLICK: thrown up from his heel at this share of the move, up and on at this pace (m/s); no body reaches it over this height (m), no leg over that one. */
   rainbowAt: 0.97, rainbow: [6.3, 5.3] as const, heel: 0.66, tall: 1.9, shin: 0.75,
   /** After a move he bends back to the stick, he does not turn on his heel (the other thumb may have sent him sideways), for this long (s). */
@@ -332,7 +334,11 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── you ──
   c.sinceMove += dt;
-  if (c.next) { c.next.t -= dt; if (c.next.t <= 0 || c.aiming) c.next = null; else if (!c.move && c.coolT <= 0 && c.touches && !c.air && Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < C.reach) startMove(c, c.next.r, c.was[0].h); }
+  if (c.next) {
+    const M = c.move; c.next.t -= dt;
+    if (M && (M.id !== "rainbow" || M.t < M.len * 0.5) && M.t > (M.turn ? C.cutTurn : C.cutIn)) { c.move = null; c.since = 9; c.coolT = 0; }
+    if (c.next.t <= 0 || c.aiming) c.next = null; else if (!c.move && c.coolT <= 0 && c.touches && !c.air && Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < C.reach) startMove(c, c.next.r, c.was[0].h);
+  }
   c.was.push({ h: { ...c.head }, t: c.t }); while (c.was.length > 1 && c.t - c.was[0].t > 0.2) c.was.shift();
   stepYou(c, dt);
 

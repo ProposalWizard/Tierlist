@@ -162,7 +162,7 @@ export function drawRest(d: Drawing, now: number): Read | null {
 export function drawUp(d: Drawing, at: P2 & { t: number }, w: number): Read | null {
   const m = d.over ? null : drawMove(d, at, w); d.down = false;
   if (d.over) return m;
-  if (!d.got) { const r = long(d.path) >= INPUT.next * w && at.t - d.path[0].t < 400 ? readDrawing(d.path, d.run, true) : null; d.got = r; if (!r) d.over = true; return r; }
+  if (!d.got) { const r = long(d.path) >= INPUT.next * w && at.t - d.path[0].t < 700 ? readDrawing(d.path, d.run, long(d.path) < INPUT.first * w * 1.5) : null; d.got = r; d.over = !r || r.input.strokes.length > 1; return r; } // (a phone that lags hands over a whole drawing at once)
   if (d.turned || second(d.path, w) >= INPUT.next * w * 0.75) return finish(d) ?? m;
   // one stroke: read again by the whole of it (it may have started crooked)
   const r = readDrawing(d.path, d.run, true), was = d.got; d.got = r; return r && (r.input !== was.input || r.side !== was.side) ? r : m;
