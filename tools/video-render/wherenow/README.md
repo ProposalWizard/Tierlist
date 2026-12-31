@@ -74,3 +74,11 @@ Mikey sent the team photo himself (no web search tool here shows pictures, so wh
 - `make.py` gives a twelfth man his own beat; the video is 15.0 s instead of 13.9.
 **Hand repairs that saved a new run:** Bayern's T came out as "ATA" (old AIA letters kept): columns filled from the shirt's own stripes, squares drawn from the real shirt (`kane_son.py`). Wipe the old SPONSOR from `in/<k>.png` as well as the crest next time.
 
+
+## Overperforming Premier League clubs, photo hunt (31 Dec 2026)
+- **A club's own "match gallery" page from a European night is the best source**: wolves.co.uk has a clean 2400 px line-up from nearly every 2019/20 Europa League match (`/news/mens-first-team/<date>-<fixture>-match-gallery/`), newcastleunited.com has one from 2025/26, cpfc.co.uk from 2025/26. League matches have no team photo, so look only at European nights.
+- `helpers/h.sh` scans a list of pages five at a time (`tag url` a line); `helpers/gal.cjs` opens pages in the real browser when a gallery is built by script.
+- Looked, nothing usable: Brighton 2023/24 (own galleries emptied when the site was rebuilt; Ajax, Roma, AEK and Marseille pages show their own team), Leicester (lcfc.com galleries 404; Legia fan sites, Copenhagen), West Ham 2022 (one picture a page), Forest, Burnley, Southampton, Swansea, Fulham 2010, Everton. Their sites that refuse AI tools (nottinghamforest.co.uk, evertonfc.com, afcb.co.uk, fulhamfc.com, forzaroma.info, gol24.pl) are not used.
+- Newcastle 2013 (Kharkiv, Wikimedia Commons, 700 px, CC BY-SA 3.0 Football.ua) exists, but nearly all of them have retired: a dull video.
+- A photo over 2400 px wide needs no enlarger: resize `src.jpg` to 3700 wide as `up.png` (saves 9 minutes).
+- `helpers/gz.py team x0 y0 x1 y1 out [zoom]` (env `G=.35` for black kits) brightens dark legs under a ruler: read the sock shapes straight off it.
