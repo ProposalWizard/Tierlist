@@ -79,12 +79,14 @@ export interface Drive3DProps {
 
 const TAP_MS = 230;
 
-export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
+export default function Drive3D({ job, onJobEnd, options: asked, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [ui, setUi] = useState<DriveUi | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // On a side mission nobody else rings and nothing else happens on the road: your agent's call opened on top of the kit man's.
+  const options = job ? { ...asked, call: "none", event: "none" } : asked;
   const optsRef = useRef(options);
   optsRef.current = options;
   const cbRef = useRef({ onDone, onMemory, onPlacesShown, openMap, onFog, moving });
@@ -261,6 +263,9 @@ export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemor
   const [thumb, setThumb] = useState<Thumb | null>(null);
   // once you have driven, the how-to is gone
   const [drove, setDrove] = useState(false);
+  // the three short lines go at your first touch, or once the car has moved for three seconds
+  const movedAt = useRef<number | null>(null), mph = ui?.mph ?? 0, uiT = ui?.t ?? 0;
+  useEffect(() => { if (drove || mph < 3) { return; } if (movedAt.current === null) movedAt.current = uiT; else if (uiT - movedAt.current > 3) setDrove(true); }, [drove, mph, uiT]);
   const [mouse, setMouse] = useState(false);
   useEffect(() => { try { setMouse(window.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch { /* old browser */ } }, []);
   const freeMove = (t: Thumb) => { const i = thumbInput(t); ctrl.current?.drive(i.go, i.turn); };

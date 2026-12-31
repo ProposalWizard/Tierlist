@@ -21,3 +21,11 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (31 Dec, 04:05) "majority of these test screens are old, don't work or aren;'t showing movement/ what we've discussed"
 
 (31 Dec, ~04:15, after playing the 3D links) "also HUGE problem with the 3d and most likely game in general, your player is chasing the ball around on the highlights before it get's to you, the dribble camera is also too high still, and also it feels impossible to actually dribble, the pitch feels super small, the animations for turning are bad, it needs to have a slightly more physics based feel but also be relevant to your stats, this is a great base but this is one we can really make feel great"
+
+(31 Dec, ~13:10, playing the test links) "I can still only do 1 skill move on the current dribbling link, also that volley/header is kind of impossible to hit, feel like we need to tweak until you can actually perfectly hit the ball"
+
+(31 Dec, ~15:30) "yeah also a joystick is needed for the dribbling, I also think ot should just be a slighlty different look and feel in dribbling mode, higher fov, bigger pitch(only for dribbling to give more space) and the football logic of the defenders and yout players needs to be top"
+
+(31 Dec, ~16:20) "yeah maybe different skill moves have different inputs like using the right stick on fifa, a stop and turn would be down left, rainbow flick, down up, these would decided by your skill rating etc"
+
+(31 Dec, ~16:45, the dribble camera) "camera still looks a bit high, zoomed, maybe it should zoom slow if your doing a skill"

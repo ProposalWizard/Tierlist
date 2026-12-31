@@ -162,6 +162,180 @@ Newest first. Each is something that was actually said.
 - (inferred, from the pictures) On a wide screen the words keep to the bottom left corner: at 844x390 the first
   version covered the players.
 
+### 30 Dec 2026 — Mo and Barry: clean, bright and the same everywhere (Mikey)
+- **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like
+  it's sort of messy."** No grain, no mottling, no photographed surface on anything: smooth colour, one simple pattern
+  in the ground, crisp edges between colours, the same finish on heroes, enemies and ground.
+- **"Even when their game is dark, it still feels like vibrant and light."** A night or a cave is a deep blue or purple,
+  never black or grey, and the heroes keep their own colours in it. (measured: 28 to 44 of 100 over 8 levels)
+- **"The characters … that sort of level of detail."** A hero has a real body: legs, hands, hair, a hat, a jacket with
+  buttons, a nose. Not a face on a ball.
+
+### 29 Dec 2026 — Mo and Barry: Mikey's own pictures are the target look (Mikey)
+- **Mikey supplied four pictures of a finished level, a garden background and a ladybird, and said "I want you to do it all".**
+  The bar: few, big, round, glossy shapes; smooth orange earth in waves; one round grass edge; a deep blue sky; giant
+  pale vegetables far behind; few plants. No leaves, soil grain or small scattered things.
+- (inferred) What you play with is strong in colour, what is behind is pale. An enemy never has the colour of the
+  ground behind it (the green snail became purple).
+
+### 28 Dec 2026 — Mo and Barry: a fight you can win clean, an ending that is a film, a map with clear paths (Mikey, second playtest)
+- **"You should be able to jump on his head to attack him basically at any point."** A boss's head is always open to a jump, and it never costs you a life. ~~Only when he is dazed.~~ Give the arena things to jump from (two ledges). Prove it can be done without losing a life: the test player was touched 6 times a fight, now 2, best 0.
+- **"They should just become regular walls so you're barricaded in."** A shut gate is a wall you can hang on and jump off. Never move the player because they touched it.
+- **"A little bit longer and more of a proper like animation rather than just the game kind of movement."** An ending is a short film (8 to 18 seconds): its own camera shots with cuts and close-ups, people who act (cheer, get a fright, reach out, shake their heads), a sound on every beat. Never the game's own jumps and the game's own camera. (`shotAt` in `lib/mb/pilfer.ts`)
+- **"It's covering the pathway … and you can walk through it."** On a map nothing stands on a path, and nothing in front hides one from the camera. Check with `node tools/mb/cover.mjs`.
+- **"The music does keep cutting in and out … it like gets reset by opening an item."** Music never stops, dips or starts again for a sound, a voice or a pop-up. Check with `node tools/mb/tune.mjs` (0 silences).
+
+### 28 Dec 2026 — Mo and Barry: boss fights, endings and dangers you can see (Mikey)
+- **"Either I can damage him or I can't."** Touching a boss always means one thing, and you can see which: weak spot
+  open = a hit, else it hurts. Never a harmless bounce that does nothing.
+- **"More like a zone, like a battle zone, which you enter. Where you can't escape from and you respawn in there."**
+  Every boss room shuts behind you and has no safe ledge.
+- **"I wanted more of a cutscene rather than me actually being able to do anything."** A story moment is a real
+  animation: controls off, film bars, everybody in it, one clear beat after another.
+- **A boss's health bar is good, but "it's not like designed in a really nice way".** His face, his name, one shaped
+  bar; no plain box.
+- **"Some of these obstacles are quite hard to see … because they just match the color so much."** What hurts has a
+  light line round it; what only decorates is darker and duller than what you play on.
+- **A big thing that falls leaves the picture.** "It should fall down into the depths where you never see it."
+- **Concept pictures first, then he picks** (12 versions of one place), then it is built to match. No spending without
+  a yes.
+
+### 28 Dec 2026 — Mo and Barry: saved worlds, and a cover that covers (Mikey)
+- **"Is it possible to have saved worlds? … save profiles of characters … he could join and select his character."**
+  Play opens the list of worlds; a world shows its characters as rows with face, coat, lives and continues; the friend
+  picks one. The corner says where it is saved ("Saved to your account" or "Saved on this device only").
+- **"Loading problems, like when you're switching between the main area and the levels."** A change of place closes
+  fully before anything behind it changes, and opens only when the new place is ready. Prove it with a film strip of the
+  real button press, both ways, not with a timer.
+- **"It's almost like I just ran through it without picking it up"** (an item, online): both screens always show the same
+  things. One pot gives two, one for each of you; taken means gone on both.
+
+### 27 Dec 2026 — Mo and Barry: looks to pick from, no phone-game buttons (Leo)
+- **"Add a bunch of new texture packs u can choose from. Keep current look default tho … save and load ur preference."**
+  A Settings row shows the current look's picture and name; it opens a full-screen list of pictures; a tap applies at once.
+- **"Finger off movement stop movement"**: "Stop when I let go" is a switch, off by default. It never touches jumps or falls.
+- **"Why am i hitting an invisible barrier halfway down"**: you are out only once you are below the picture.
+- **"Settings button cant even be clicked in the game"** (28 Dec): a full-screen swipe area always sits UNDER the buttons, and Carry on is on the first screen of a pause page, also sideways. Check with a real tap (`elementFromPoint`), not by looking.
+- **"One player pausing pauses for both"** (28 Dec): anything that stops one player online stops both.
+- **The best prize is never reachable by the plain move beside it** (the top of the bell needs its own route).
+
+### 28 Dec 2026 — Mo and Barry: glossy clean 3D, and nothing built out of shapes (Mikey)
+- **"This is definitely the correct style"**: clean, plain, glossy 3D like the big console platformers, bright blue sky,
+  no dark ink lines. Replaces the 26 Dec "dark line round what you can touch" for this game. Style only: never another
+  company's characters, places, art or music.
+- **"This game is clearly looking like it's being built with Claude AI … the clouds are basically just circles, the
+  backgrounds like ovals … nothing looks very well designed … it doesn't look like it's built by a human that's put loads
+  of effort into it."** No ball, oval or cone stands in for a real thing. A leaf has a rib, veins and a wavy edge; a tree
+  is thousands of leaves on boughs; a place is a real one (a kitchen garden: greenhouse, shed, fence, farm hills).
+- **How:** sculpt it in Blender with `tools/mb/art/` and hang the pictures up (`lib/mb/art.ts`). One place first, show
+  it, then the rest.
+
+### 26 Dec 2026 — Mo and Barry: the map, choosing a character, the keys (Mikey, playtest)
+- **"Allowed to go within the pathway anywhere you want, and then once you step on that button or go close enough …
+  you get the ability to go into the level."** A game map is walked freely, never stop to stop with arrow buttons.
+  Two players are **"not like tied together"**: each walks alone, both come to the same place and both say ready.
+- **"We don't like Claude style designs … we don't want these basic shapes, we want proper designs."** Every place on a
+  map has its own modelled landmark that says which level it is ("maybe the design links to the levels as well"), a
+  boss gets a bigger castle with its doors open, the ground rolls and the paths curve. Leaves, trees and flowers: liked.
+- **"It should say something like choose your character. Maybe they're a bit highlighted, or they have like arrows
+  pointing to them."** Asked after Play alone, standing in the world, never on cards.
+- **"I don't know how to fire things using the keyboard."** On a computer the key is said where it is needed: in the
+  pickup words, in a strip in the first places, and in the pause menu.
+- **"Way jerkier than the real game."** Measure a new screen beside the game's own level before showing it: the map cost
+  4.1 times a level, now 2.4. Getting hit froze the game 0.5 s twice; now no freeze (causes in `tools/mb/README.md`).
+
+### 27 Dec 2026 — Mo and Barry on the live site (Mikey)
+- **"Basically frozen. That's something that can't happen."** Entering a world took about 10 seconds with nothing moving. A wait always has something moving on it, and no single step may stop the picture (measured on software graphics: 4,297 ms before, about 145 ms after).
+- **"I can't see some of the drops and the holes … wide view … probably a bit better."** A platformer shows what is coming: 17 blocks tall and 30 wide on a computer.
+- **Arms go round the body, never through it**: "like a regular able-bodied person." Shoulders sit outside the body, with an elbow.
+- **Stored items: "easily access, like just by pressing a button almost."** One press on the map puts it on, and you see it happen ("show you getting big, and you would go into that level big").
+- **A bonus game is "a proper part of the game", not "a drawing stuck on there".** A full 3D room you run, jump and climb in. **No turns**: anyone can go at any time.
+- The map may be more of an adventure and a little less sunny (he likes the change; a mild note, not a redo).
+
+### 27 Dec 2026 — Mo and Barry on a phone: no buttons at all (Mikey)
+- **"No controls ui or anything. No buttons!" / "I don't want it to be a mobile game", a console game "but you can play it on the phone."**
+  Left thumb: a "very light faint small transparent" stick where the finger lands (68 px, lines at 30%), "with an option for
+  it to be completely invisible too". It gives an amount, not on or off: still up to 5 points, full run at 34 and anywhere past it.
+  Right thumb: swipe up jump, down slam / duck, sideways spin, tap throws, hold carries, letting go lets go.
+- **"Everything should very easily and clearly do what they're supposed to without accidentally doing anything else."** One
+  gesture, one action; a slow drift is nothing; the way back from a swipe is nothing. Prove it with a test of thousands of
+  wobbly thumbs (0 of 20,000 made-up ones read wrong) before showing it.
+- **Hold is now a real hold here** (replaces "Hold is a tap", 26 Dec, for the swipes; the old buttons keep the tap).
+- The old controls stay as a switch in Settings ("keep the old settings").
+- (inferred) Each move is taught once, by a moving finger and a few words, the first time it is useful, then never again.
+
+### 27 Dec 2026 — Mo and Barry: up to four players (Mikey)
+- **"Make it have up to 4 players … able to be played well."** Four people means four characters you can tell apart at a
+  glance by shape and colour (Mo blue, Barry purple, Pip brown acorn, Dilly yellow flower), never one body recoloured.
+- (inferred) Everything that counted "you and your friend" must hold four at 390x844 and 844x390 without scrolling:
+  the lobby is 2x2 upright and one row of four sideways; lives are four short lines upright, 2x2 sideways.
+
+### 28 Dec 2026 — Mo and Barry: nothing just appears, one theme per world (Mikey)
+- **"Just completely vanishes and cuts straight away" / "kind of just appear".** Everything that comes into a level
+  comes out of something you can see, and everything that ends has an ending (a burst, a roll away). Never a cut.
+- **The world map is seen "more from the top down"**, not flat, not zoomed in: you see much of the land around you.
+- **"Still looks very like AI design … low effort."** A world has ONE clear theme you can say in two words (Kitchen
+  Garden, Ember Mountain), and the map, levels, plants and enemies all come from it. If you cannot say what an enemy
+  is by looking at it, it is not done: light body, clear face, stands out from the ground behind it. (last part inferred)
+- **The last level of a world is its own place**, never a copy of the one before it.
+- **A fight must end the way the story says.** A boss who is in the next scene does not explode.
+- **"Not sure how saving works."** If something saves by itself, the screen says so, small.
+
+### 29 Dec 2026 — Mo and Barry, Stage 1 played (Mikey)
+- **"The jumping felt pretty good. Hills, I didn't really notice. Seeing enemies felt alright … Fun … it was fine."** A hill
+  has to be tall and long enough to be noticed without being told (inferred: 5 blocks or more, one early in the level).
+- **"Is [it] at Mario standard? No, definitely not … The old model is still, yeah … They need the same care as the
+  ladybird."** One old model on the screen makes the whole screen look old. A new look is not finished until every
+  hero, creature, boss and machine in the picture is at the newest standard.
+- **Every world "with obviously the same level of detail as World 1 and 2".** (inferred) Shared parts (rafts, wheels, gates,
+  things that slam or roll) are made of that world's own stuff, never garden parts in a snow world.
+
+### 29 Dec 2026 — Mo and Barry playtest findings (Mikey: "do all of them")
+- **"The aim is still to create an amazing game with the exact feel and look" of a console platformer.** The end of a
+  level is a celebration in the level (big letters, dance, fireworks), never a dark box with a button. (agreed finding)
+- **Nothing covers the hero or the boss.** The boss bar sits at the bottom; short words sit up by the counters, and what
+  an item does is said only the first two times on a device. (agreed finding)
+- **Every level opens its own way, and has 2 to 4 creatures in the picture.** No two levels start alike. Each world has
+  creatures of its own. (agreed finding)
+- **"There's a lot of messages there that's useless stuff."** Reports to Mikey are short.
+
+### 30 Dec 2026 — Mo and Barry: clean, consistent, vibrant even when dark (Mikey)
+- **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … even when their game is dark, it still
+  feels like vibrant and light … ours does still kind of look like it's sort of messy."** Measured cause: our ground was
+  the loudest thing on screen (lightness 23 to 45 of 100, against about 63), with photo-like grain next to smooth toys.
+- (inferred, a trial behind `?clean` on two levels, not yet approved) One colour family in the ground, a narrow light
+  range, no black, no grain, shadows in a darker version of the same colour, far things paler and simpler. A hero has a
+  separate head, chest, arms, gloves and boots, each one plain colour. Painter: `tools/mb/art/smooth.py`; hero:
+  `tools/mb/art/heroes_c.py`.
+
+### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
+- **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
+  not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
+  picture, controls as faint outlines (jump 96 px to 74 px, the others 66 px to 54 px).
+- **"Sharp clear defined simple graphics" / "the grass, Jesus Christ, just have a look."** One drawn pattern and one
+  clean edge for the ground, a dark line round what you can touch, a pale background of a few big shapes. No
+  photographed surfaces, no scattered random shapes.
+- **"You give me some one click UI bullshit."** A mini-game is played with the character, never a card of buttons.
+- **"Show me you doing it."** Send a before and after of the real screens during the work.
+
+### 26 Dec 2026 — Mo and Barry playtest (Leo and Mikey)
+- **Items must be seen and wanted at once.** "Less than half the size of a block, and a block is tiny … it should be more of a special thing, getting an item." About a block big, bright, with a glow, a pickup moment and a changed look; say what it does the first time.
+- **A boss shows how close it is to losing.** A bar, plus the boss itself changing.
+- **One place, five or six colours.** One palette per world; the HUD is a good size but never distracting.
+- **It should feel like a game, not a website**: a map you walk, both players say ready, a real transition into a place.
+- **Hold is a tap, not a press-and-hold.** Tap to start, tap to stop.
+- **"Every feature should be working fully at all times."** Voice stays on until someone turns it off, and mends itself.
+
+### 25 Dec 2026 — a game world must look rich and alive, never plain shapes (Leo, on Mo and Barry)
+- **"Low effort lazy little shapes … with bad colours and shading and lighting"**, said next to Harry's games in the
+  same repo; and "it doesn't feel alive enough". For any 3D world: real surface detail (photographed or painted, not
+  flat colour), light coming through leaves, reflections on shiny things, shade where things meet, a clear near /
+  middle / far, deep colours and no milky haze. Grass, plants, clouds and creatures move with the music and get out
+  of the player's way.
+- **"The enemies barely look like they're a real part of our game."** Creatures use the same materials, light and
+  size of detail as the heroes and the ground, and stand on it with a soft shadow.
+- Put a new still beside our best-looking game before showing it. (inferred)
+
 ### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
 - **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
   but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic

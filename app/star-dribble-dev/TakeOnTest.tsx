@@ -5,7 +5,7 @@ import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import type { Scenario } from "@/lib/star/canvasEngine";
 import type { LeadIn, LeadMoment } from "@/lib/star/leadIn";
-import { fillTeams, setCarryTest } from "@/lib/star/carry";
+import { fillTeams, roomToRun, setCarryTest } from "@/lib/star/carry";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { fhrBuildUpFor, fhrWantsBuildUp } from "@/lib/star/fhr/buildUp";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
@@ -14,7 +14,7 @@ import { loadPlaySettings, sanitizePlaySettings } from "@/lib/star/playArea";
 import { mulberry32 } from "@/lib/star/season";
 
 /**
- * RUNNING WITH THE BALL (lib/star/carry.ts): the match's own chances from outside the box, each after its build-up, in the
+ * RUNNING WITH THE BALL (lib/star/carry.ts): the match's own chances from well outside the box with grass in front, each after its build-up, in the
  * real match (EnginePlay). The pass reaches you and you are already running, with everybody there; you kick whenever you
  * like. Nothing is saved, and the match and training do not have it yet.
  */
@@ -32,33 +32,22 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
   useEffect(() => { setMatchView3d(three ? "on" : "off"); setReady(true); }, [three]);
   useEffect(() => {
     setVisitSalt(0);
-    setPool(servedChances({ count: 300, seed: 29 }).filter((c) => ["long_range", "through_ball"].includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && c.sc.ball.y >= 23 && fhrWantsBuildUp(c.sc.kind, c.moment)));
+    setPool(servedChances({ count: 300, seed: 29 }).filter((c) => ["long_range", "through_ball", "midfield_pass", "buildup"].includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && roomToRun(c.sc) && fhrWantsBuildUp(c.sc.kind, c.moment)));
     setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined);
     const n = Number(new URLSearchParams(window.location.search).get("n")); if (n > 0) setAt(n); // (a film starts at a chance of its own)
   }, []);
   const [, technique, pace] = WHO[who], opp = MEN[men][1];
   setCarryTest({ technique, pace, opp });
   const chance = pool.length ? pool[at % pool.length] : null;
-  const had = useRef({ defenders: 99, mates: 99 });
   const openOn = useMemo(() => () => {
     const sc = JSON.parse(JSON.stringify((chance ?? pool[0]).sc)) as Scenario;
-    had.current = fillTeams(sc, mulberry32(700 + at));
+    fillTeams(sc, mulberry32(700 + at));
     return sc;
   }, [chance, pool, at]);
-  // The build-up moves the chance's own men; the rest of both sides come up the pitch with the play.
+  // The build-up moves everybody, the men filled in too (openOn put them there first): he passes to them, and keeps them clear of you.
   const leadIn = useCallback((sc: Scenario, m?: LeadMoment): LeadIn | null => {
     void m;
-    const L = chance && fhrBuildUpFor(sc, chance.moment);
-    if (!L) return null;
-    const posAt = L.posAt.bind(L), h = had.current;
-    return Object.assign(Object.create(Object.getPrototypeOf(L)), L, {
-      posAt: (key: string, t: number) => {
-        const i = /^(def|sec)(\d+)$/.exec(key), n = i ? +i[2] : -1, extra = i && n >= (i[1] === "def" ? h.defenders : h.mates);
-        if (!extra) return posAt(key, t);
-        const p = i[1] === "def" ? sc.defenders[n] : sc.secondaryRunners[n].pos, end = home(p);
-        return { x: end.x + Math.sin(n * 2.1) * 0.25 * Math.max(0, L.durS - t), y: end.y + (i[1] === "def" ? 1.5 : 2.1) * Math.max(0, L.durS - t) };
-      },
-    });
+    return chance && fhrBuildUpFor(sc, chance.moment);
   }, [chance]);
   const key = `${who}-${men}-${three}-${at}-${run}`, over = useRef(""), now = useRef(key); now.current = key;
   useEffect(() => {
@@ -76,11 +65,6 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
         <Match3DLayer key={`3d-${key}`} tod="day">
           <EnginePlay key={key} seed={11} bare openOn={openOn} leadIn={leadIn} settings={settings} onChanceResolved={() => { over.current = now.current; }} />
         </Match3DLayer>
-        {at + run === 0 && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-[15px] font-bold leading-snug text-white">
-            Push your thumb to run. Snap it to beat a man.<br />Pull the ball back to shoot or pass, any time.
-          </div>
-        )}
       </div>)}
       <div className="space-y-3 px-3 pt-3">
         <div className="flex gap-2">{WHO.map(([n], i) => pick(who === i, n, () => setWho(i)))}</div>
@@ -91,6 +75,3 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
     </div>
   );
 }
-const homes = new WeakMap<object, { x: number; y: number }>();
-/** Where he stands when the pass arrives: his place the first time he is asked about. */
-function home(p: { x: number; y: number }) { let h = homes.get(p); if (!h) homes.set(p, h = { x: p.x, y: p.y }); return h; }

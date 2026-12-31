@@ -1,0 +1,919 @@
+{
+ "no": 12,
+ "key": "sunderland-down",
+ "out": "s_sunderland_down",
+ "club": "Sunderland",
+ "badge": "366.png",
+ "col": [
+  225,
+  30,
+  45
+ ],
+ "head": [
+  "WHEN WILL SUNDERLAND GET RELEGATED",
+  "FROM THE PREMIER LEAGUE??"
+ ],
+ "it": 0,
+ "line": "Sunderland get relegated in",
+ "intro": 2.6,
+ "tail": 7.94,
+ "group": "relegated",
+ "seed": 72402,
+ "rate": 3.24,
+ "fast": 2.2,
+ "slow": 0.38,
+ "table": [],
+ "table_of": "relegated",
+ "rows": [
+  [
+   "Arsenal",
+   2107,
+   "359.png"
+  ],
+  [
+   "Liverpool",
+   2100,
+   "364.png",
+   "liverpool-down"
+  ],
+  [
+   "Man United",
+   2062,
+   "360.png",
+   "united-down"
+  ],
+  [
+   "Chelsea",
+   2104,
+   "363.png",
+   "chelsea-down"
+  ],
+  [
+   "Spurs",
+   2057,
+   "367.png",
+   "spurs-down"
+  ],
+  [
+   "Man City",
+   2079,
+   "382.png",
+   "man-city-down"
+  ],
+  [
+   "Newcastle",
+   2073,
+   "361.png",
+   "newcastle-down"
+  ],
+  [
+   "Villa",
+   2074,
+   "362.png",
+   "villa-down"
+  ],
+  [
+   "Everton",
+   2168,
+   "368.png",
+   "everton-down"
+  ],
+  [
+   "Forest",
+   2140,
+   "393.png",
+   "forest-down"
+  ],
+  [
+   "Leeds",
+   2064,
+   "357.png",
+   "leeds-down"
+  ],
+  [
+   "Sunderland",
+   2089,
+   "366.png",
+   "sunderland-down"
+  ]
+ ],
+ "talk": {
+  "seed": 21,
+  "cap": 1.5,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "own": [],
+    "say": [
+     "You asked for it. When will Sunderland get relegated from the Premier League?",
+     "Right, let's find out.",
+     "When that bar drops in, that's the year.",
+     "The years are flying by up there.",
+     "Every second that's another season gone.",
+     "Come on then, wait, wait, wait, it's going, it's going"
+    ],
+    "miss": "WHAAAT?! How is that not in?!",
+    "misshow": "[shouting in disbelief]"
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "There's a documentary crew already on the way.",
+     "Till I die, series forty seven.",
+     "Newcastle fans are watching this twice."
+    ],
+    "say": [
+     "There's a documentary crew already on the way.",
+     "Till I die, series forty seven.",
+     "Newcastle fans are watching this twice.",
+     "That was so close, honestly.",
+     "Another season gone.",
+     "Still nothing.",
+     "This thing does not want to go in.",
+     "Hang on, hang on, it's lining up, it's lining up"
+    ],
+    "miss": "OHHHH! I had it! I had it!",
+    "misshow": "[screaming in disbelief]"
+   },
+   {
+    "how": "[excited, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "The Stadium of Light is flickering.",
+     "They've been to League One, nothing scares them."
+    ],
+    "say": [
+     "The Stadium of Light is flickering.",
+     "They've been to League One, nothing scares them.",
+     "Look at it bounce.",
+     "I can't believe that.",
+     "My heart's going here.",
+     "That was so close, honestly.",
+     "Here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "follow": "@follow Quick one, make sure to follow if you haven't.",
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Sunderland are going DOWN! I don't believe it!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "@table That puts them seventh in the relegation table."
+   ],
+   [
+    "",
+    "Who's next? Comment your club."
+   ]
+  ]
+ },
+ "comments": [
+  {
+   "user": "@SPORTZEDITZ59",
+   "text": "Do Sunderland",
+   "likes": null,
+   "at": 0,
+   "to": 3.1
+  }
+ ],
+ "caps": [
+  [
+   0.049,
+   0.467,
+   [
+    [
+     "You",
+     0.049
+    ],
+    [
+     "asked",
+     0.285
+    ]
+   ],
+   0
+  ],
+  [
+   0.467,
+   0.871,
+   [
+    [
+     "for",
+     0.467
+    ],
+    [
+     "it.",
+     0.62
+    ]
+   ],
+   0
+  ],
+  [
+   0.871,
+   1.264,
+   [
+    [
+     "When",
+     0.871
+    ],
+    [
+     "will",
+     1.107
+    ]
+   ],
+   0
+  ],
+  [
+   1.264,
+   1.874,
+   [
+    [
+     "Sunderland",
+     1.264
+    ],
+    [
+     "get",
+     1.737
+    ]
+   ],
+   0
+  ],
+  [
+   1.874,
+   2.551,
+   [
+    [
+     "relegated",
+     1.874
+    ],
+    [
+     "from",
+     2.356
+    ],
+    [
+     "the",
+     2.461
+    ]
+   ],
+   0
+  ],
+  [
+   2.551,
+   2.839,
+   [
+    [
+     "Premier",
+     2.551
+    ],
+    [
+     "League?",
+     2.708
+    ]
+   ],
+   0
+  ],
+  [
+   2.839,
+   3.043,
+   [
+    [
+     "When",
+     2.839
+    ],
+    [
+     "that",
+     2.944
+    ]
+   ],
+   0
+  ],
+  [
+   3.043,
+   3.545,
+   [
+    [
+     "bar",
+     3.043
+    ],
+    [
+     "drops",
+     3.148
+    ],
+    [
+     "in,",
+     3.348
+    ]
+   ],
+   0
+  ],
+  [
+   3.545,
+   3.791,
+   [
+    [
+     "that's",
+     3.545
+    ],
+    [
+     "the",
+     3.594
+    ],
+    [
+     "year.",
+     3.672
+    ]
+   ],
+   0
+  ],
+  [
+   3.791,
+   4.168,
+   [
+    [
+     "Come",
+     3.791
+    ],
+    [
+     "on",
+     3.873
+    ],
+    [
+     "then,",
+     4.0
+    ]
+   ],
+   0
+  ],
+  [
+   4.168,
+   4.43,
+   [
+    [
+     "wait,",
+     4.168
+    ],
+    [
+     "wait,",
+     4.256
+    ]
+   ],
+   0
+  ],
+  [
+   4.43,
+   4.876,
+   [
+    [
+     "wait,",
+     4.43
+    ],
+    [
+     "it's",
+     4.597
+    ],
+    [
+     "going,",
+     4.656
+    ]
+   ],
+   0
+  ],
+  [
+   4.876,
+   5.253,
+   [
+    [
+     "it's",
+     4.876
+    ],
+    [
+     "going",
+     5.068
+    ]
+   ],
+   0
+  ],
+  [
+   5.916,
+   6.533,
+   [
+    [
+     "WHAAAT?!",
+     5.916
+    ]
+   ],
+   1
+  ],
+  [
+   6.533,
+   7.032,
+   [
+    [
+     "How",
+     6.533
+    ],
+    [
+     "is",
+     6.828
+    ],
+    [
+     "that",
+     6.936
+    ]
+   ],
+   1
+  ],
+  [
+   7.032,
+   7.388,
+   [
+    [
+     "not",
+     7.032
+    ],
+    [
+     "in?!",
+     7.192
+    ]
+   ],
+   1
+  ],
+  [
+   7.388,
+   7.834,
+   [
+    [
+     "Hang",
+     7.388
+    ],
+    [
+     "on,",
+     7.487
+    ],
+    [
+     "hang",
+     7.623
+    ],
+    [
+     "on,",
+     7.707
+    ]
+   ],
+   0
+  ],
+  [
+   7.834,
+   8.219,
+   [
+    [
+     "it's",
+     7.834
+    ],
+    [
+     "lining",
+     7.992
+    ],
+    [
+     "up,",
+     8.141
+    ]
+   ],
+   0
+  ],
+  [
+   8.219,
+   9.135,
+   [
+    [
+     "it's",
+     8.219
+    ],
+    [
+     "lining",
+     8.328
+    ],
+    [
+     "up",
+     8.628
+    ]
+   ],
+   0
+  ],
+  [
+   9.135,
+   10.149,
+   [
+    [
+     "OHHHH!",
+     9.135
+    ]
+   ],
+   1
+  ],
+  [
+   10.149,
+   10.532,
+   [
+    [
+     "I",
+     10.149
+    ],
+    [
+     "had",
+     10.182
+    ],
+    [
+     "it!",
+     10.342
+    ]
+   ],
+   1
+  ],
+  [
+   10.532,
+   10.917,
+   [
+    [
+     "I",
+     10.532
+    ],
+    [
+     "had",
+     10.579
+    ],
+    [
+     "it!",
+     10.739
+    ]
+   ],
+   1
+  ],
+  [
+   10.917,
+   11.224,
+   [
+    [
+     "Quick",
+     10.917
+    ],
+    [
+     "one,",
+     11.066
+    ]
+   ],
+   0
+  ],
+  [
+   11.224,
+   11.419,
+   [
+    [
+     "make",
+     11.224
+    ],
+    [
+     "sure",
+     11.318
+    ]
+   ],
+   0
+  ],
+  [
+   11.419,
+   11.668,
+   [
+    [
+     "to",
+     11.419
+    ],
+    [
+     "follow",
+     11.522
+    ],
+    [
+     "if",
+     11.622
+    ]
+   ],
+   0
+  ],
+  [
+   11.668,
+   11.887,
+   [
+    [
+     "you",
+     11.668
+    ],
+    [
+     "haven't.",
+     11.768
+    ]
+   ],
+   0
+  ],
+  [
+   11.887,
+   12.032,
+   [
+    [
+     "Look",
+     11.887
+    ],
+    [
+     "at",
+     11.984
+    ]
+   ],
+   0
+  ],
+  [
+   12.032,
+   12.439,
+   [
+    [
+     "it",
+     12.032
+    ],
+    [
+     "bounce.",
+     12.348
+    ]
+   ],
+   0
+  ],
+  [
+   12.439,
+   12.764,
+   [
+    [
+     "Here",
+     12.439
+    ],
+    [
+     "we",
+     12.512
+    ],
+    [
+     "go,",
+     12.585
+    ]
+   ],
+   0
+  ],
+  [
+   12.764,
+   12.883,
+   [
+    [
+     "it's",
+     12.764
+    ],
+    [
+     "in",
+     12.834
+    ]
+   ],
+   0
+  ],
+  [
+   12.883,
+   13.231,
+   [
+    [
+     "the",
+     12.883
+    ],
+    [
+     "middle,",
+     13.03
+    ]
+   ],
+   0
+  ],
+  [
+   13.231,
+   13.986,
+   [
+    [
+     "it's",
+     13.231
+    ],
+    [
+     "going,",
+     13.687
+    ]
+   ],
+   0
+  ],
+  [
+   13.986,
+   14.881,
+   [
+    [
+     "it's",
+     13.986
+    ],
+    [
+     "GOING",
+     14.243
+    ]
+   ],
+   0
+  ],
+  [
+   14.881,
+   15.876,
+   [
+    [
+     "IT'S",
+     14.881
+    ],
+    [
+     "IN!",
+     15.281
+    ]
+   ],
+   true
+  ],
+  [
+   15.876,
+   16.916,
+   [
+    [
+     "2089!",
+     15.876
+    ]
+   ],
+   true
+  ],
+  [
+   16.916,
+   17.701,
+   [
+    [
+     "Sunderland",
+     16.916
+    ],
+    [
+     "are",
+     17.461
+    ]
+   ],
+   false
+  ],
+  [
+   17.701,
+   18.476,
+   [
+    [
+     "going",
+     17.701
+    ],
+    [
+     "DOWN!",
+     17.891
+    ]
+   ],
+   false
+  ],
+  [
+   18.476,
+   18.946,
+   [
+    [
+     "I",
+     18.476
+    ],
+    [
+     "don't",
+     18.596
+    ]
+   ],
+   false
+  ],
+  [
+   18.946,
+   19.531,
+   [
+    [
+     "believe",
+     18.946
+    ],
+    [
+     "it!",
+     19.326
+    ]
+   ],
+   false
+  ],
+  [
+   19.531,
+   20.166,
+   [
+    [
+     "That",
+     19.531
+    ],
+    [
+     "puts",
+     19.691
+    ],
+    [
+     "them",
+     19.966
+    ]
+   ],
+   false
+  ],
+  [
+   20.166,
+   20.731,
+   [
+    [
+     "seventh",
+     20.166
+    ],
+    [
+     "in",
+     20.531
+    ],
+    [
+     "the",
+     20.651
+    ]
+   ],
+   false
+  ],
+  [
+   20.731,
+   21.661,
+   [
+    [
+     "relegation",
+     20.731
+    ],
+    [
+     "table.",
+     21.311
+    ]
+   ],
+   false
+  ],
+  [
+   21.661,
+   22.051,
+   [
+    [
+     "Who's",
+     21.661
+    ],
+    [
+     "next?",
+     21.996
+    ]
+   ],
+   false
+  ],
+  [
+   22.051,
+   22.636,
+   [
+    [
+     "Comment",
+     22.051
+    ],
+    [
+     "your",
+     22.361
+    ],
+    [
+     "club.",
+     22.601
+    ]
+   ],
+   false
+  ]
+ ],
+ "cue": {
+  "follow": [
+   10.9,
+   11.87
+  ],
+  "table": [
+   19.49,
+   21.65
+  ]
+ },
+ "last": 2089
+}

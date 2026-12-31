@@ -49,7 +49,7 @@ export class Stage {
     const depth = new T.DepthTexture(1024, 1024, T.UnsignedIntType); depth.compareFunction = T.LessEqualCompare; depth.minFilter = depth.magFilter = T.LinearFilter; this.map = new T.WebGLRenderTarget(1024, 1024, { depthTexture: depth, depthBuffer: true, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false });
     this.u = {
       uSunDir: { value: this.sunDir }, uSunK: { value: new T.Vector3() }, uEye: { value: new T.Vector3() }, uHaze: { value: new T.Vector3() }, uSh: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uAcross: { value: new T.Vector3() }, uAlong: { value: new T.Vector3() },
-      uSheet: { value: null }, uGround: { value: null }, uGobo: { value: makeGobo() }, uPano: { value: null }, uShadow: { value: depth }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uShadowSoft: { value: 0.002 }, uBall: { value: new T.Vector4(0, -9, 0, 0) },
+      uSheet: { value: null }, uGlow: { value: 0 }, uFloor: { value: 0 }, uGround: { value: null }, uGobo: { value: makeGobo() }, uPano: { value: null }, uShadow: { value: depth }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uShadowSoft: { value: 0.002 }, uBall: { value: new T.Vector4(0, -9, 0, 0) },
       uBlock: { value: Array.from({ length: BLOCKS }, () => new T.Vector4()) }, uSway: { value: new T.Vector4() }, uFocus: { value: new T.Vector4(0.9, 9, 26, 1) }, uTime: { value: 0 }, uMid: { value: 1 },
     };
   }
@@ -65,7 +65,7 @@ export class Stage {
     ]);
     this.leave(); this.art = art; useLight({ lmax: L.lmax, panoMax: L.panoMax, glsl: art.glsl });
     const u = this.u, S = this.sunDir.set(...L.sunward), V = (x: T.IUniform) => x.value as T.Vector3, sh = u.uSh.value as T.Vector3[]; L.sh.forEach((c, i) => sh[i].set(...c)); V(u.uAcross).set(0, 1, 0).cross(S).normalize(); V(u.uAlong).copy(S).cross(V(u.uAcross)).normalize(); V(u.uSunK).set(...L.sunCol).multiplyScalar(L.sunE / Math.PI); V(u.uHaze).set(...art.haze);
-    const mid = sh[0].clone().multiplyScalar(0.282095).addScaledVector(sh[1], 0.488603).addScaledVector(sh[6], -0.315392); /* straight up */ u.uMid.value = mid.x * 0.2126 + mid.y * 0.7152 + mid.z * 0.0722; (this.post.last.sunCol.value as T.Vector3).copy(V(u.uSunK)); Object.assign(u, art.uniforms?.() ?? {});
+    const mid = sh[0].clone().multiplyScalar(0.282095).addScaledVector(sh[1], 0.488603).addScaledVector(sh[6], -0.315392); /* straight up */ u.uMid.value = mid.x * 0.2126 + mid.y * 0.7152 + mid.z * 0.0722; (this.post.last.sunCol.value as T.Vector3).copy(V(u.uSunK)); Object.assign(u, art.uniforms?.() ?? {}); u.uFloor.value = 0; this.cam.far = art.far ?? 170;
     const B: Partial<Record<(typeof flats)[number], T.Texture>> = {}; flats.forEach((k, i) => (B[k] = big[i])); if (B.pano) B.pano.wrapS = T.RepeatWrapping; if (B.sky) B.sky.wrapS = T.RepeatWrapping; u.uSheet.value = B.sheet ?? null; u.uGround.value = B.ground ?? null; u.uPano.value = B.pano ?? null; this.pics = [...big, ...pics];
     const P: Record<string, T.Texture> = {}; names.forEach((n, i) => (P[n] = pics[i])); const looks = { ...LOOKS, ...art.looks };
     const keep = new Map<string, T.ShaderMaterial>(), once = (key: string, make: () => T.ShaderMaterial) => { let m = keep.get(key); if (!m) { m = make(); m.toneMapped = false; if (this.tier === 3) m.defines.DIRECT = ""; keep.set(key, m); this.mats.push(m); } return m; };
@@ -101,7 +101,7 @@ export class Stage {
   }
   /** The live shadow only covers where the toys are, so it stays sharp. */
   private fitSun() {
-    const b = new T.Box3(); for (const v of this.views) for (const [x, y, z, r] of v.size) b.union(new T.Box3(new T.Vector3(x - r, Math.max(0, y - r), z - r), new T.Vector3(x + r, y + r, z + r)));
+    const b = new T.Box3(); for (const v of this.views) for (const [x, y, z, r] of v.size) b.union(new T.Box3(new T.Vector3(x - r, this.art!.far ? y - r : Math.max(0, y - r), z - r), new T.Vector3(x + r, y + r, z + r)));
     this.u.uShadowOn.value = b.isEmpty() || this.art!.shadows === false ? 0 : 1; if (!this.u.uShadowOn.value) return;
     const c = b.getCenter(new T.Vector3()), cam = this.sunCam; cam.position.copy(c).addScaledVector(this.sunDir, 9); cam.up.set(0, 1, 0); cam.lookAt(c); cam.updateMatrixWorld(true); const inv = cam.matrixWorld.clone().invert(); let x = 0, y = 0, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < 8; i++) { const p = new T.Vector3(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z).applyMatrix4(inv); x = Math.max(x, Math.abs(p.x)); y = Math.max(y, Math.abs(p.y)); z0 = Math.min(z0, -p.z); z1 = Math.max(z1, -p.z); }

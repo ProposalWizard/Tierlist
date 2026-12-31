@@ -30,6 +30,8 @@ const HINT_KEY = "star-air-hint";
 
 type P = { x: number; y: number };
 export interface AirLabFrame {
+  /** How fast the clock runs now (1 = real time): it slows as the ball reaches you (airControl.ts eyesRate). */
+  rate?: number;
   /** Seconds since the cross was struck; it reaches you at D. */
   t: number; D: number;
   kind: AirKind; aerial: number; seed: number;
@@ -73,14 +75,14 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
     let q = on(b);
     if (q.d > 1) for (const p of trail.current) if (at - p.at < EYES_TRAIL_MS) { const o = on(p); if (o.d < q.d) q = o; }
     if (q.d > 1.3 && !off) return false;
-    const c = q.d > 1 ? { cx: q.cx / q.d, cy: q.cy / q.d } : { cx: q.cx, cy: q.cy }, dt = tAt(at) - f.D, out = eyesStrike(f.kind, f.meetPitch, c.cx, c.cy, dt, f.aerial);
+    const c = q.d > 1 ? { cx: (q.cx / q.d) * 0.5, cy: (q.cy / q.d) * 0.5 } : { cx: q.cx, cy: q.cy }, dt = tAt(at) - f.D, out = eyesStrike(f.kind, f.meetPitch, c.cx, c.cy, dt, f.aerial);
     setHit(c);
     mssKickBall.look.go ??= tAt(at); // he goes for it there and then
     if (dt < -EYES_AGAIN_S) kept.current = out; else strike(out);
     return true;
   };
   // The clock on the cross for an input at performance time `p`.
-  const tAt = (p: number) => (fRef.current ? fRef.current.t + (p - perfRef.current) / 1000 : 0);
+  const tAt = (p: number) => (fRef.current ? fRef.current.t + ((p - perfRef.current) / 1000) * (fRef.current.rate ?? 1) : 0);
 
   useEffect(() => {
     let raf = 0;
@@ -241,13 +243,12 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
               {aimLine && <line x1={aimLine.from.x} y1={aimLine.from.y} x2={aimLine.to.x} y2={aimLine.to.y} stroke="#fde047" strokeWidth={2.5} strokeDasharray="6 4" />}
             </>
           )}
-          {/* The game: no ring. From your own eyes the ball has a thin edge, dark outside it, so it is clear of what is behind it; where you tapped shows for a moment. */}
+          {/* The game: no ring. No edge round the ball either (RUL-3D-041; a thin edge here lagged the ball and read as a ring, 31 Dec 2026). Where you tapped shows for a moment. */}
           {mode === "eyes" && (() => {
             const q = ballNow(); if (!q || !(q.r > 0)) return null;
             const x = q.x - (R?.left ?? 0), y = q.y - (R?.top ?? 0), r = Math.max(mssEye.on ? 0 : EYES_MIN_PX * 0.3, q.r);
             return (
               <>
-                {mssEye.on && f.t > 0 && dtNow < 0 && <><circle cx={x} cy={y} r={q.r + 1.6} fill="none" stroke="rgba(3,10,30,.5)" strokeWidth={1.8} /><circle cx={x} cy={y} r={q.r + 0.4} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth={0.8} /></>}
                 {hit && <circle data-air-tap cx={x + hit.cx * r} cy={y + hit.cy * r} r={Math.max(6, r * 0.2)} fill="rgba(255,255,255,.8)" stroke="rgba(0,0,0,.55)" strokeWidth={2} />}
               </>
             );

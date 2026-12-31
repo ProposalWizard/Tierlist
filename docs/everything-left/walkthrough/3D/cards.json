@@ -35,15 +35,16 @@
    "g": "match",
    "title": "The new dribble",
    "state": "work",
-   "said": "it's too slow, too predictable, the rest of the team disappears",
+   "said": "it feels impossible to actually dribble, the pitch feels super small, the animations for turning are bad",
    "ok": [
-    "Quicker, with more than one move",
-    "Team-mates stay in the picture",
-    "You can shoot straight out of it"
+    "He has weight now: he plants a foot to turn sharply, and the ball rolls between touches",
+    "One defender takes you on at a time, with more grass to run into",
+    "Better stats get you past more men"
    ],
    "todo": [
-    "His feet still slide when he changes direction",
-    "Players can still overlap around the shot",
+    "You mostly get one skill move: more are being built now",
+    "A defender throws his arms straight out when you turn him: being fixed",
+    "Only a computer player has tested how hard it is, so your feel matters most",
     "It is not in normal matches yet"
    ],
    "q": "When it is right, where should the new dribble go?",
@@ -52,94 +53,97 @@
     "Training only first",
     "Not sure yet"
    ],
-   "pic": "img/dribble-whats-wrong.jpg",
-   "note": "What was wrong when you said it looked all over the place",
-   "clip": "clips/dribble-joined-b.mp4",
-   "clipNote": "A half-finished version from last night. The newest fixes are not in it",
+   "pic": null,
+   "note": null,
+   "clip": "clips/dribble-new-feel.mp4",
+   "clipNote": "A sharp turn, a bend, then turning back. Three short clips",
    "go": "/star-dribble-dev",
-   "where": "First tab. This link still has the older dribble",
-   "w": 1500,
-   "h": 573
+   "where": "Run at a defender, then shoot"
   },
   {
    "id": "2",
    "g": "match",
    "title": "Dribble camera",
-   "state": "work",
-   "said": "think the dribbling camera is still too zoomed in",
+   "state": "look",
+   "said": "the dribble camera is also too high still",
    "ok": [
-    "Moved further back than before"
+    "Much lower and further behind you",
+    "You can see the whole goal and the space ahead"
    ],
    "todo": [
-    "You have not seen the newest distance on a phone yet"
+    "Lower means a bit more crowd at the top",
+    "Not tried on a real phone by me"
    ],
-   "q": "How is the distance now?",
+   "q": "How is the camera now?",
    "options": [
     "About right",
-    "Still too close",
-    "Now too far"
+    "Still too high",
+    "Too far away"
    ],
-   "pic": null,
-   "note": null,
-   "clip": null,
-   "clipNote": null,
+   "pic": "img/dribble-camera-heights.jpg",
+   "note": "The old height, then two lower ones. The game now sits between those two",
+   "clip": "clips/dribble-low-camera.mp4",
+   "clipNote": "The new height in a real run",
    "go": "/star-dribble-dev",
-   "where": "First tab"
+   "where": "Any run",
+   "w": 1440,
+   "h": 1060
   },
   {
    "id": "3",
    "g": "match",
    "title": "The start of a play",
-   "state": "work",
-   "said": "the animations look all over the place, from the live start",
+   "state": "look",
+   "said": "your player is chasing the ball around on the highlights before it gets to you",
    "ok": [
-    "Found the cause: your player was drawn up to 38 metres from where the match had him",
-    "Fixed, and on the test link now"
+    "You find space, wait, then make one run onto the pass",
+    "He runs about half as far as before",
+    "Fixed in 2D as well as 3D"
    ],
    "todo": [
-    "The ball sometimes travels with nobody near it",
-    "I have checked three starts in pictures, not at full speed"
+    "Checked in tests and drawings, not over a full match"
    ],
-   "q": "What matters most at the start of a play?",
+   "q": "Does he still chase the ball?",
    "options": [
-    "Seeing me and the ball",
-    "Seeing the whole move",
-    "Getting to my chance quicker"
+    "No, that is fixed",
+    "Sometimes",
+    "Yes"
    ],
-   "pic": null,
-   "note": null,
-   "clip": null,
-   "clipNote": null,
-   "go": "/star-play-dev?match=3d",
-   "where": "Watch how each move starts"
+   "pic": "img/chase-before-and-now.jpg",
+   "note": "Yellow is you, white is the ball. Before on top, now underneath",
+   "clip": "clips/live-start-new.mp4",
+   "clipNote": "Three starts in 3D, filmed just before this last fix",
+   "go": "/star-play-dev?match=shot",
+   "where": "Watch yourself before the ball comes",
+   "w": 1500,
+   "h": 726
   },
   {
    "id": "4",
    "g": "match",
    "title": "From dribble into the kick",
-   "state": "work",
+   "state": "look",
    "said": "the kicking after the dribble",
    "ok": [
-    "The kick no longer waits: the ball goes about a tenth of a second after you let go"
+    "He steps into the kick without a gap",
+    "You, the ball and both posts stay in the picture while you aim"
    ],
    "todo": [
-    "He is half out of the picture while you aim",
-    "The picture jumps when he strikes it"
+    "He sometimes kicks with his weaker foot",
+    "Not tried on a real phone by me"
    ],
-   "q": "Try it when the new link is up: does it flow?",
+   "q": "Does it flow?",
    "options": [
     "Yes, it flows",
     "Still jumpy",
     "Not tried yet"
    ],
-   "pic": "img/dribble-move-then-shot.jpg",
-   "note": "An earlier version: the move, then the shot",
-   "clip": null,
-   "clipNote": null,
+   "pic": null,
+   "note": null,
+   "clip": "clips/dribble-low-camera.mp4",
+   "clipNote": "The run, the aim and the shot",
    "go": "/star-dribble-dev",
-   "where": "First tab",
-   "w": 1500,
-   "h": 607
+   "where": "Run, pull back, shoot"
   },
   {
    "id": "5",
@@ -267,7 +271,7 @@
    "note": "All eight on their way to you. Taken before the circles were removed",
    "clip": "clips/first-person-volley-goal.mp4",
    "clipNote": "A volley from your eyes. Taken before the circles were removed",
-   "go": "/star-aerials-dev",
+   "go": "/star-play-dev?match=volley",
    "where": "Pick a ball",
    "w": 900,
    "h": 1002
@@ -275,27 +279,30 @@
   {
    "id": "10",
    "g": "kick",
-   "title": "No circles on headers and volleys",
+   "title": "Hitting headers and volleys",
    "state": "look",
-   "said": "I dont like the yellow and green circle for the headers and volleys, just let the user shoot",
+   "said": "that volley/header is kind of impossible to hit, feel like we need to tweak until you can actually perfectly hit the ball",
    "ok": [
-    "The circles are gone in 3D and 2D"
+    "Time slows as the ball reaches you, so you can pick your spot",
+    "About three times longer to hit it perfectly",
+    "Better in the air means even longer",
+    "No circles at all"
    ],
    "todo": [
-    "Without a circle, the moment to tap may be harder to read"
+    "Tested by a computer player, not a real thumb"
    ],
-   "q": "Is it clear when to hit it without a circle?",
+   "q": "Can you hit it perfectly now?",
    "options": [
     "Yes",
-    "I need a small hint",
-    "Not tried yet"
+    "Still too hard",
+    "Too easy now"
    ],
    "pic": null,
    "note": null,
-   "clip": null,
-   "clipNote": null,
-   "go": "/star-aerials-dev",
-   "where": "A header and a volley"
+   "clip": "clips/volley-slow-hit.mp4",
+   "clipNote": "A perfect volley at real speed",
+   "go": "/star-play-dev?match=volley",
+   "where": "One volley after another"
   },
   {
    "id": "11",
@@ -346,22 +353,22 @@
    "note": null,
    "clip": "clips/kick-look.mp4",
    "clipNote": "An early film of the kick view, 28 December",
-   "go": "/star-aerials-dev",
+   "go": "/star-play-dev?match=volley",
    "where": "Any ball"
   },
   {
    "id": "13",
    "g": "kick",
-   "title": "Headers score a little more often",
+   "title": "More volleys go in now",
    "state": "you",
    "said": null,
    "ok": [
-    "Without the circle, headers go in slightly more"
+    "An average player scores about 33 volleys in 100, up from 19. Headers go from 16 to 19"
    ],
    "todo": [
-    "Left as it is until you say"
+    "These come from a computer player, so yours will differ"
    ],
-   "q": "Make headers harder?",
+   "q": "Is that too many goals?",
    "options": [
     "Leave it",
     "Make them a bit harder",
@@ -371,8 +378,8 @@
    "note": null,
    "clip": null,
    "clipNote": null,
-   "go": "/star-aerials-dev",
-   "where": "A few headers"
+   "go": "/star-play-dev?match=volley",
+   "where": "One volley after another"
   },
   {
    "id": "14",
@@ -385,8 +392,8 @@
     "Hair grows over time, and long hair moves"
    ],
    "todo": [
-    "Dark scraps at the collar on three haircuts",
-    "More haircuts are on the later list"
+    "More haircuts are on the later list",
+    "Not checked in a full match since the collar fix"
    ],
    "q": "Do they look like one game now?",
    "options": [
@@ -398,7 +405,7 @@
    "note": "Fourteen of the new men",
    "clip": "clips/faces-hair-moves.mp4",
    "clipNote": "Long hair moving",
-   "go": "/star-people-dev",
+   "go": "/star-play-dev?match=3d",
    "where": "Look at each one",
    "w": 1500,
    "h": 814
@@ -425,7 +432,7 @@
    "note": "The real Home screen now",
    "clip": "clips/home-player-round-and-cheer.mp4",
    "clipNote": "On a test page with Home behind him",
-   "go": "/star-dev",
+   "go": "/star-play-dev?match=career",
    "where": "Home, once you have a career",
    "w": 780,
    "h": 1688
@@ -434,30 +441,31 @@
    "id": "16",
    "g": "people",
    "title": "Glasses, headphones, hats and chains",
-   "state": "work",
+   "state": "look",
    "said": "this hat is gonna be the death of me man",
    "ok": [
-    "Glasses and headphones now sit properly in my test pictures"
+    "Glasses rest on the ears and the cap sits lower",
+    "Headphones go round the neck, and the chain lies on the shirt"
    ],
    "todo": [
-    "The chain still floats at the shoulders",
-    "The cap and watch are not redone yet",
-    "Nothing is on the link yet"
+    "Small overlaps on a few people up close",
+    "The chain lies over a hoodie at the back"
    ],
-   "q": "Which one bothers you most?",
+   "q": "Which one still bothers you?",
    "options": [
+    "None, they are good",
     "Hats",
     "Chains",
     "Glasses and headphones"
    ],
-   "pic": "img/accessories-whats-wrong.jpg",
-   "note": "The four faults being fixed",
-   "clip": null,
-   "clipNote": null,
-   "go": "/star-shop3d-dev",
+   "pic": "img/accessories-now.jpg",
+   "note": "Every item from all sides",
+   "clip": "clips/home-accessories-round.mp4",
+   "clipNote": "On the Home screen player",
+   "go": "/star-shop3d-dev?bare=1&door=1",
    "where": "Try things on",
-   "w": 1500,
-   "h": 442
+   "w": 900,
+   "h": 930
   },
   {
    "id": "17",
@@ -483,8 +491,8 @@
    "note": "The canteen lady, sitting and walking",
    "clip": null,
    "clipNote": null,
-   "go": "/star-people-women-dev",
-   "where": "Each outfit",
+   "go": null,
+   "where": null,
    "w": 1500,
    "h": 1346
   },
@@ -510,7 +518,7 @@
    "note": "Before on top, now underneath",
    "clip": null,
    "clipNote": null,
-   "go": "/star-garden3d-dev",
+   "go": "/star-garden3d-dev?bare=1",
    "where": "Walk towards someone",
    "w": 1500,
    "h": 682
@@ -564,8 +572,8 @@
    "note": null,
    "clip": null,
    "clipNote": null,
-   "go": "/star-people-dev",
-   "where": "Compare ages"
+   "go": null,
+   "where": null
   },
   {
    "id": "21",
@@ -591,7 +599,7 @@
    "note": "The first garden, in the evening",
    "clip": "clips/garden-walk-shades.mp4",
    "clipNote": "Walking in the garden",
-   "go": "/star-garden3d-dev",
+   "go": "/star-garden3d-dev?bare=1",
    "where": "Walk about",
    "w": 780,
    "h": 1688
@@ -619,8 +627,8 @@
    "note": "Levels 2, 3, 4 and 5",
    "clip": null,
    "clipNote": null,
-   "go": "/star-garden-levels-dev",
-   "where": "Pick a level",
+   "go": null,
+   "where": null,
    "w": 1400,
    "h": 1148
   },
@@ -647,7 +655,7 @@
    "note": "Four of the cars",
    "clip": null,
    "clipNote": null,
-   "go": "/star-shop3d-dev",
+   "go": "/star-shop3d-dev?bare=1&door=1",
    "where": "The cars",
    "w": 1500,
    "h": 1019
@@ -674,8 +682,8 @@
    "note": "One picture for each place",
    "clip": null,
    "clipNote": null,
-   "go": "/star-loading-dev",
-   "where": "Each picture",
+   "go": "/star-shop3d-dev?bare=1&door=1",
+   "where": "As the shop opens",
    "w": 1500,
    "h": 536
   },
@@ -702,8 +710,8 @@
    "note": null,
    "clip": null,
    "clipNote": null,
-   "go": "/star-3d-area-dev",
-   "where": "Every 3D place in one list"
+   "go": "/star-home3d-dev?bare=1&nobar=1",
+   "where": "Walk round the house"
   },
   {
    "id": "26",
@@ -727,7 +735,7 @@
    "note": "Before on the left, then three views of it now",
    "clip": "clips/street-drive-new-look.mp4",
    "clipNote": "Driving down it",
-   "go": "/star-drive3d-dev",
+   "go": "/star-drive3d-dev?bare=1&free=home&steer=stick",
    "where": "Drive off",
    "w": 1500,
    "h": 837
@@ -736,15 +744,15 @@
    "id": "27",
    "g": "street",
    "title": "First side mission: your boots",
-   "state": "work",
+   "state": "look",
    "said": "yes start small with the driving and slowly build out",
    "ok": [
-    "You can play it: race home for your boots before kick-off"
+    "It plays from start to finish: race home for your boots before kick-off",
+    "Your player has the right body, and your own street has the new look"
    ],
    "todo": [
-    "A lamp post blocks the view at the start",
-    "Your player there still has the old body",
-    "Runs slower on weaker phones"
+    "Nothing goes wrong on the way back, so it is a bit plain",
+    "It has not been tried on a real phone by me"
    ],
    "q": "Is this the right kind of mission?",
    "options": [
@@ -752,14 +760,14 @@
     "Make it more exciting",
     "Different idea"
    ],
-   "pic": "img/boots-mission-first.jpg",
-   "note": "The first version",
+   "pic": "img/boots-mission-whole.jpg",
+   "note": "The whole mission, start to finish",
    "clip": null,
    "clipNote": null,
-   "go": "/star-drive3d-dev",
-   "where": "The mission is not on this link yet, only the driving",
-   "w": 1500,
-   "h": 812
+   "go": "/star-drive3d-dev?bare=1&job=boots&steer=stick",
+   "where": "The phone call starts it",
+   "w": 900,
+   "h": 973
   },
   {
    "id": "28",
@@ -782,7 +790,7 @@
    "note": "Old look: the six town styles from 25 December",
    "clip": null,
    "clipNote": null,
-   "go": "/star-drive3d-dev",
+   "go": "/star-drive3d-dev?bare=1&free=home&steer=stick",
    "where": "Drive about",
    "w": 1500,
    "h": 1098
@@ -812,7 +820,7 @@
    "note": "The opening at the Rec",
    "clip": null,
    "clipNote": null,
-   "go": "/star-story-mode-dev",
+   "go": "/star-story-mode-dev?ch=1",
    "where": "Start at the first scene",
    "w": 720,
    "h": 1558
@@ -839,8 +847,8 @@
    "note": "The old talk screen, then the new one",
    "clip": null,
    "clipNote": null,
-   "go": "/star-stories-dev",
-   "where": "Pick any story",
+   "go": null,
+   "where": null,
    "w": 1500,
    "h": 554
   },
@@ -867,7 +875,7 @@
    "note": "Off on the left, on on the right",
    "clip": null,
    "clipNote": null,
-   "go": "/star-settings-dev",
+   "go": "/star-play-dev?match=career",
    "where": "The Simple mode row",
    "w": 900,
    "h": 962
@@ -896,8 +904,8 @@
    "note": null,
    "clip": null,
    "clipNote": null,
-   "go": "/star-3d-bench-dev",
-   "where": "The frame counter"
+   "go": "/star-play-dev?match=3d",
+   "where": "A 3D match on your phone"
   },
   {
    "id": "33",

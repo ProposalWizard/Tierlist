@@ -74,6 +74,18 @@ export const EYES_WINDOW: Readonly<Record<AirKind, EyesWindow>> = { header: { ea
 const EYES_EARLIEST = 0.97;
 /** No tap this long after the ball got to you: it has gone by. */
 export const EYES_LATE_S = 0.35;
+/**
+ * TIME SLOWS AS IT REACHES YOU (Harry, 31 Dec 2026: "kind of impossible to hit ... tweak until you can actually perfectly
+ * hit the ball"). The clean part of a volley was 0.14 s before and 0.12 s after, with nothing to tell you when. From `from`
+ * s before it is there the clock runs down to `rate` (at Aerial 0 and 100: the better you are in the air the longer you
+ * have), all the way by `full` s before; it goes back to normal the moment you hit it.
+ */
+export const EYES_SLOW = { from: 0.46, full: 0.2, rate: [0.4, 0.26] as const } as const;
+export function eyesRate(t: number, D: number, aerial = 60): number {
+  const u = Math.max(0, Math.min(1, (t - (D - EYES_SLOW.from)) / (EYES_SLOW.from - EYES_SLOW.full))), k = u * u * (3 - 2 * u);
+  const low = EYES_SLOW.rate[0] + (EYES_SLOW.rate[1] - EYES_SLOW.rate[0]) * Math.max(0, Math.min(1, aerial / 100));
+  return 1 - (1 - low) * k;
+}
 /** Tapped further ahead of the ball than this (s): kept, but a second tap takes its place. */
 export const EYES_AGAIN_S = 0.6;
 /** Let go this long before the ball arrives (s past the miss window) and it does not count: he is not up yet, press again. */
