@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   title: "Fans FC — the club our followers run",
   description: "Can TikTok take a Sunday league club to the Premier League? The most-liked comment makes every decision. Join the squad on Discord.",
   alternates: { canonical: "/fans-fc" },
+  openGraph: { siteName: "Knowitball", images: [{ url: "/home/thumbs/fansfc-wide.webp", width: 1280, height: 720, alt: "Fans FC" }] },
 };
 export const dynamic = "force-dynamic";
 

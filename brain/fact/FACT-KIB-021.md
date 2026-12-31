@@ -4,7 +4,7 @@ type: fact
 client: kib
 tags: [rule, client-kib]
 status: superseded
-superseded_by: FACT-KIB-025
+superseded_by: FACT-KIB-048
 date: 2026-12-10
 source: "Harry, chat 10 Dec 2026 (Marketing Studio plan v4): a serious naming convention like Untamed in Zocialgen, from 001, date, format, audience, type, hook type"
 summary: Every Knowitball video gets a code before it goes out, KIB-001 | 261210 | f:SH | a:CAS | t:TW | h:NUM | s:SALAH | v:AI (number, made-on date, format, audience, type, hook, subject, voice, x: test version); file form KIB-001_261210_f-SH_…; made by lib/publish/code.ts from the lists in lib/publish/codeLists.ts, never typed.

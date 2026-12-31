@@ -87,7 +87,13 @@ void main() {
     #endif
     float shine = clamp(luma(soft) / uMid, .0, 1.1);
     sun *= toySun(vP, vN);
-    float ff = vP.y < .12 ? feet(vP.xz) : 1.; soft *= ff; shine *= ff;
+    
+    #ifdef HIGH
+      float ff = vN.y > .7 ? feet(vP.xz) : 1.;
+    #else
+      float ff = vP.y < .12 ? feet(vP.xz) : 1.;
+    #endif
+     soft *= ff; shine *= ff;
   #else
     float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
   #endif
@@ -96,7 +102,7 @@ void main() {
     float bs = ballSky(vP, n), un = mix(1., under(vP), clamp(vN.y * 2., 0., 1.)); soft *= bs * un; shine *= bs * un; sun *= ballSun(vP) * un;
   #else
     // the ball: grass closes in round its foot
-    float up = vP.y / (uBall.w * 2.); float foot = mix(clamp(up * 1.5 + .1, 0., 1.), 1., .5 + .5 * n.y); soft *= foot; shine *= foot; sun *= smoothstep(-.02, .14, up);
+    float up = (vP.y - uFloor) / (uBall.w * 2.); float foot = mix(clamp(up * 1.5 + .1, 0., 1.), 1., .5 + .5 * n.y); soft *= foot; shine *= foot; sun *= smoothstep(-.02, .14, up); soft += vec3(1.1, .92, .74) * uGlow * uMid * (.45 + .55 * max(dot(n, v), 0.));
   #endif
   #ifdef THIN
     // leaves: the sun comes through from behind, yellower

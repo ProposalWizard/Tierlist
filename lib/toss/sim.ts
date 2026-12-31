@@ -65,6 +65,7 @@ export function fly(b: Ball, dt: number) {
   p.x += v.x * dt; p.y += v.y * dt; p.z += v.z * dt;
 }
 
+const GRIDS = new WeakMap<Collider[], Map<number, Collider[]>>();
 export type Phase = "ready" | "fly" | "in" | "over";
 
 export class Sim {
@@ -83,7 +84,7 @@ export class Sim {
   private seat = v3();
   /** The still set, found by a coarse grid. */
   private still: Collider[];
-  private grid = new Map<number, Collider[]>();
+  private grid: Map<number, Collider[]>;
   private target: ToyBody | null;
   private last = new Map<string, number>();
   private rest = 0;
@@ -106,7 +107,8 @@ export class Sim {
     this.ride = level.on ? this.toys.find((t) => t.id === level.on) ?? null : null;
     if (level.on && !this.ride?.deck) throw new Error(`level ${level.id}: nothing to ride called ${level.on}`);
     if (this.ride) { const d = this.ride.deck!.p, p = this.ball.p; this.seat = v3(p.x - d.x, p.y - d.y, p.z - d.z); }
-    for (const c of this.still) {
+    const had = GRIDS.get(this.still); this.grid = had ?? new Map(); if (!had) GRIDS.set(this.still, this.grid); // a set never moves: its grid is made once
+    if (!had) for (const c of this.still) {
       const m = c.f.m, cx = c.f.p.x + m[0] * c.bc.x + m[1] * c.bc.y + m[2] * c.bc.z, cz = c.f.p.z + m[6] * c.bc.x + m[7] * c.bc.y + m[8] * c.bc.z;
       let hx = c.br, hz = c.br;
       if (c.s.k === "box") { const h = c.s.h; hx = Math.abs(m[0]) * h.x + Math.abs(m[1]) * h.y + Math.abs(m[2]) * h.z; hz = Math.abs(m[6]) * h.x + Math.abs(m[7]) * h.y + Math.abs(m[8]) * h.z; }
@@ -138,7 +140,7 @@ export class Sim {
       const T = this.target!;
       if (T.holds(b)) { this.phase = "in"; this.inAt = this.air; this.tell({ e: "in", t: this.air, toy: T.id }); }
       const f = this.ground;
-      if (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -1) { this.phase = "over"; this.tell({ e: "gone", t: this.air }); return; }
+      if (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -(f.deep ?? 1)) { this.phase = "over"; this.tell({ e: "gone", t: this.air }); return; }
       this.rest = sp < 0.12 ? this.rest + STEP : 0;
       if (this.rest > 0.3 || this.air > MAX_T) this.phase = "over";
     } else if (this.phase === "in" && this.air - this.inAt > 2.4) this.phase = "over";
@@ -152,7 +154,7 @@ export class Sim {
     fly(b, H);
     for (const t of this.toys) t.ball?.(H, this);
     // the ground
-    if (b.p.y < BALL_R && b.p.y > -0.5) { const s = this.ground.at(b.p.x, b.p.z); this.meet(BALL_R - b.p.y, 0, 1, 0, b.p.x, 0, b.p.z, s === "slab" ? "patio" : s === "soil" ? "bed" : s, "ground", s, null); }
+    if (b.p.y < BALL_R && b.p.y > -0.5 && !this.ground.none) { const s = this.ground.at(b.p.x, b.p.z); this.meet(BALL_R - b.p.y, 0, 1, 0, b.p.x, 0, b.p.z, s === "slab" ? "patio" : s === "soil" ? "bed" : s, "ground", s, null); }
     const near = this.grid.get(Math.floor(b.p.x) * 512 + Math.floor(b.p.z));
     if (near) for (const c of near) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, c.part, c.surf, c);
     for (const t of this.toys) { if (t.asleep) continue; for (const c of t.parts) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, t.partOf ? t.partOf(c.part, b.p) : c.part, c.surf, c); }

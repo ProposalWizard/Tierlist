@@ -39,6 +39,8 @@ export interface WorldArt {
   sharp?: RegExp;
   /** Set to false if nothing here throws a hard sun shadow. */
   shadows?: boolean;
+  /** How far you can see, metres (170 unless told). A world with this has no ground at y = 0. */
+  far?: number;
   /** The material of one piece of the set, `kind@zone` in the file: a name to share it by, and how to make it. */
   still(kind: string, zone: string, u: Uniforms, pics: Pics): [string, () => T.ShaderMaterial];
   /** Materials for toys: looks for the ordinary surface, or a whole shader of your own. */
