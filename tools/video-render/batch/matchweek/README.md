@@ -25,6 +25,7 @@ Tottenham 1-2 Brighton
 ## How the video works (locked)
 The block of games is centred on the screen (x 92 to 988, Mikey 29 Dec 2026: "centrally placed"). Do not move it left again.
 0 s badges rush together game by game, bang, and fly to their places; clock starts at 0.5 s, 2.13 match minutes a second; half time 2 s; full time tags run down the list, losers fade, then "WHAT ARE YOUR PREDICTIONS?". About 52 s.
+Spread the goals by hand so one lands about every second, never two at once and no gap over about 3 s (Mikey, 31 Dec 2026: "flow nicer"); `lists/mw19.txt` is the example. Two minutes are always left after the last added-time goal.
 The graph is who is on top (green home, blue away). It is made up: it wanders, leans to the winner, builds up for 5 minutes before every goal and drops after it. Never call it real data.
 A goal: net over the score, the number flips green, sparks off the card, crowd cheer. A red card: the card flashes red and shakes.
 Sound: our own crowd, net, cheers and whistles from public/sfx. No music (the original has none).

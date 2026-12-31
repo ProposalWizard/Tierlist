@@ -42,7 +42,7 @@ def data(lst,w):
                 m['ev'].append(dict(k=KIND[q[1]],side=0 if c==m['h'] else 1,n=n,p=p))
         else:raise SystemExit('I cannot read this line: '+s)
     used=[c for m in M for c in(m['h'],m['a'])];assert len(set(used))==len(used),'a club is in two games'
-    a1=max([2]+[e['p'] for m in M for e in m['ev'] if e['n']==45]);a2=max([4]+[e['p'] for m in M for e in m['ev'] if e['n']==90]);L=90+a1+a2
+    a1=max([2]+[e['p'] for m in M for e in m['ev'] if e['n']==45]);a2=max([4]+[e['p']+2 for m in M for e in m['ev'] if e['n']==90]);L=90+a1+a2
     U=lambda e:(e['n']-.5 if e['n']<=45 and not e['p'] else 45+e['p']-.5 if e['n']==45 else a1+e['n']-.5 if not e['p'] else 90+a1+e['p']-.5)
     goalsU=[U(e) for m in M for e in m['ev'] if e['k'] in SCORE]
     for i,m in enumerate(M):
