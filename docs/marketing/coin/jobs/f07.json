@@ -1,0 +1,61 @@
+{
+ "no": 7,
+ "key": "spurs-ucl",
+ "out": "f07",
+ "club": "Spurs",
+ "badge": "367.png",
+ "col": [
+  19,
+  34,
+  87
+ ],
+ "head": [
+  "When Will SPURS Win The",
+  "CHAMPIONS LEAGUE!"
+ ],
+ "it": 1,
+ "line": "Spurs win the UCL in",
+ "intro": 2.9,
+ "length": 15.5,
+ "tail": 5.0,
+ "group": "ucl",
+ "seed": 3889,
+ "table": [
+  [
+   "Spurs",
+   2147
+  ]
+ ],
+ "mid": [
+  "Spurs fans, don't hold your breath.",
+  "They'd still find a way to bottle it."
+ ],
+ "voice": [
+  [
+   0.05,
+   "When will Spurs win the Champions League?",
+   "intro"
+  ],
+  [
+   7.56,
+   "How has that not gone in?",
+   "near"
+  ],
+  [
+   14.35,
+   "Nooo! Every time!",
+   "near"
+  ],
+  [
+   15.62,
+   "Twenty-one forty-seven! Spurs are champions of Europe!",
+   "end"
+  ],
+  [
+   null,
+   "Who should I do next?",
+   "close"
+  ]
+ ],
+ "last": 2147
+}
