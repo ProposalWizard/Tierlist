@@ -157,14 +157,16 @@ function evenPaint(T: any, root: any, paint: [number, number, number], fin: any,
     float l = dot(cc, vec3(0.2126, 0.7152, 0.0722));
     float near = 1.0 - smoothstep(0.16, 0.45, distance(cc / max(l, 1e-3), uPaint / uPaintL));
     near *= smoothstep(0.02, 0.08, l / uPaintL) * (1.0 - smoothstep(1.6, 2.4, l / uPaintL));
-    diffuseColor.rgb = mix(cc, uPaint * mix(1.0, l / uPaintL, 0.3), near); paintK = near;
+    // a flat panel's white shine is painted into the picture too: on the roof and the bonnet, pale is paint
+    vec3 fn = normalize(cross(dFdx(vPlate), dFdy(vPlate)));
+    near = max(near, smoothstep(0.74, 0.88, abs(fn.y)) * smoothstep(1.0, 1.5, l / uPaintL));
+    diffuseColor.rgb = mix(cc, uPaint * mix(1.0, min(l / uPaintL, 1.5), 0.3), near); paintK = near;
     vec3 q = abs(vPlate);
     if (q.x < 0.6 && q.y < 0.22 && q.z < 0.3) diffuseColor.rgb = mix(uPaint * 0.8, diffuseColor.rgb, smoothstep(0.3, 0.62, l / uPaintL));
     // where the old aerial stood, plain paint
     vec3 fp = vPlate + uPlate; float ft = (fp.z - uFin.x) / max(uFin.y - uFin.x, 0.01);
-    vec3 fn = normalize(cross(dFdx(vPlate), dFdy(vPlate))); // (the roof only, never the window behind it)
     if (abs(fn.y) > 0.86 && abs(fp.x) < 0.12 && ft > -0.15 && ft < 1.0 && fp.y > mix(uFin.z, uFin.w, ft) - 0.01) diffuseColor.rgb = mix(uPaint, diffuseColor.rgb, smoothstep(0.3, 0.75, l / uPaintL));
-  }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, 0.52 * paintK); ").replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  { vec3 ds = reflectedLight.directSpecular, es = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular = mix(es, es * 0.75 / (1.0 + 6.0 * dot(es, vec3(0.333))), paintK); reflectedLight.directSpecular = mix(ds, ds * 0.4 / (1.0 + 1.6 * dot(ds, vec3(0.333))), paintK); } // the bright sky on a flat roof was a white sheet");
+  }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = max(roughnessFactor, 0.52 * paintK); ").replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  { vec3 ds = reflectedLight.directSpecular, es = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular = mix(es, es * 0.6 / (1.0 + 9.0 * dot(es, vec3(0.333))), paintK); reflectedLight.directSpecular = mix(ds, ds * 0.25 / (1.0 + 4.0 * dot(ds, vec3(0.333))), paintK); } // the bright sky on a flat roof was a white sheet");
     };
     mat.customProgramCacheKey = () => `drive-even-${paint.join(",")}`;
     m.material = mat; m.userData.evened = true;
