@@ -60,7 +60,7 @@ import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonBodyFor, toonHeadFor, toonHairFo
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
-import { APART, BEATEN, both, clearLens, seenFrom, stepAside, type Stands } from "./keepApart";
+import { APART, BEATEN, both, clearLens, easeOff, roomFor, seenFrom, stepAside, type Stands } from "./keepApart";
 import { MIRROR, mirrorClip } from "./skillClips";
 import { faceFromUrl } from "../three3d/faceFromUrl";
 import { motionLook } from "../motionLook";
@@ -147,6 +147,8 @@ const GLANCE_MOST = 0.85;
 const MO = {
   /** The fastest a man turns, rad/s. */
   maxTurn: 6,
+  /** ... and one who is slowing down or standing, on your dribble run. */
+  stepTurn: 3.14,
   /** A bigger turn than this (rad, ~100°) while nearly still is a step round (turn_l / turn_r) … */
   turnClipMin: 1.75,
   /** … below this speed (m/s on the pitch), played this much quicker. */
@@ -221,7 +223,7 @@ type Body = {
   state: string; onceLeft: number; lastAct: number; kicking: boolean;
   seen: number; init: boolean;
   /** Out of another man's way: off his 2D spot by this much, and this frame's step (m, keepApart.ts). */
-  off2?: { x: number; y: number }; aside?: { x: number; y: number };
+  off2?: { x: number; y: number }; /** ...and how far he is drawn off it, all told. */ dodge?: { x: number; y: number }; aside?: { x: number; y: number };
   /** Where the 2D put him this frame (pitch m): measuring only (__ev3dDiag.trace). */
   tx?: number; ty?: number;
   /** Keeper: the side of the dive being played, and whether it has reached full stretch. */
@@ -1013,7 +1015,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     while (d < -Math.PI) d += 2 * Math.PI;
     const step = d * Math.min(1, dt * rate);
     // Mocap: never faster than a man can turn (a fixed share per frame spun him on planted feet)
-    const cap = mo ? MO.maxTurn : smooth() ? MO.smoothTurn : Infinity;
+    // (on your dribble run a man who is slowing down or standing steps round; only at a run does he swing about)
+    const cap = mo ? onRun && b.sid !== "you" && b.sid !== "keeper" ? MO.stepTurn + (MO.maxTurn - MO.stepTurn) * Math.max(0, Math.min(1, (Math.hypot(b.vx, b.vy) - 3) / 2.5)) : MO.maxTurn : smooth() ? MO.smoothTurn : Infinity;
     b.yaw += Math.sign(step) * Math.min(Math.abs(step), cap * dt);
   };
   const startLoop = (b: Body, name: string) => {
@@ -2997,8 +3000,6 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     g.x = at.x; g.y = at.y; g.vx = vx; g.vy = vy;
     return { x: at.x + g.ox, y: at.y + g.oy };
   };
-  /** Two men nearer than this (m, middle to middle) with the ball at your feet are drawn half the lack further apart, and never nearer than the second. */
-  const ARM_ROOM = 1.6, BODY_ROOM = 1.25;
   const besides: { x: number; y: number; you: { x: number; y: number } | null; room: number; after: boolean } = { x: 0, y: 0, you: null, room: 0, after: false };
   const withYou = (d: number) => { const u = Math.max(0, Math.min(1, 1 - (d - 1.8) / 2.6)); return u * u * (3 - 2 * u); };
   let cheered = false;
@@ -3261,13 +3262,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
-        const as = g === you ? undefined : bodies.get(g.sid)?.off2;
-        if (as) at = { x: at.x + as.x, y: at.y + as.y }; // out of another man's way (keepApart.ts)
-        if (g !== you && you) { const w = withYou(Math.hypot(g.x - you.x, g.y - you.y)); at = { x: at.x + besides.x * w, y: at.y + besides.y * w }; }
-        // ...and with an arm out in a trick you and the man you go past still do not touch (RUL-3D-005): room for both, drawn
-        if (g !== you && besides.room > 0.01) {
-          const me = bodies.get("you");
-          if (me) { const x = at.x - me.x - me.vx * dt, y = at.y - me.y - me.vy * dt, d = Math.hypot(x, y); if (d > 0.05 && d < ARM_ROOM) { const q = Math.max((ARM_ROOM - d) * 0.5, BODY_ROOM - d) * besides.room / d; at = { x: at.x + x * q, y: at.y + y * q }; } }
+        if (g !== you && you) {
+          // out of another man's way and the lens's (keepApart.ts), and with an arm out in a trick you and the man you go past still do not touch (RUL-3D-005): all of it no faster than a step
+          const w = withYou(Math.hypot(g.x - you.x, g.y - you.y)), hb = bodies.get(g.sid), as = hb?.off2, was = hb?.dodge ?? { x: 0, y: 0 }, me = bodies.get("you"); let want = { x: as?.x ?? 0, y: as?.y ?? 0 };
+          at = { x: at.x + besides.x * w, y: at.y + besides.y * w };
+          if (me && hb && besides.room > 0.01) { const r = roomFor(at.x + want.x - me.x, at.y + want.y - me.y, hb.vx - me.vx, hb.vy - me.vy, was); want = { x: want.x + r.x * besides.room, y: want.y + r.y * besides.room }; }
+          if (hb && (hb.dodge || want.x || want.y)) { const o = hb.dodge = !hb.init || chanceCut ? want : easeOff(was, want, dt); at = { x: at.x + o.x, y: at.y + o.y }; }
         }
         // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
         // put back on the 2D's own spot for those frames (a 1-2 m slide in the backswing pose, 17 Dec 2026)

@@ -63,16 +63,10 @@ export const CARRY = {
   readS: 1.6,
   /** How much of where you are going he sees as he goes in, and how quick he is going back on his heels against his run (weak and top men). */
   reads: [0.45, 1] as const, heels: [0.5, 1] as const,
-  /** One man at a time: the next one waits this far off you (m) till the first is beaten; a beaten man comes after you for this long (s), then goes back to his shape. */
-  coverM: 9, room: 6.5, chaseS: 1.6,
   /** Nobody takes it off a player who has not touched the screen yet, for this long (s); how far off they stay till then (m), and how long after it before one can go in (s). */
   patience: 1.2, offM: 4.2, thenS: 0.3,
-  /** On his spot a man shuffles this far either side of it (m), this quickly (rad/s). */
   /** After your kick: their pace is held to this (m/s) and dies away at this rate (1/s). */
   outTop: 1.8, outRate: 2.2,
-  sway: 0.75, shuffle: 3.1,
-  /** A quick man is past a weak defender before he has gone in: how late that defender is (s) for each m/s over 7. */
-  quick: 1.0,
   /** The first moments: he turns onto it and is away (m/s each second, s). */
   offAcc: 34, offS: 0.4,
   /** It is taken off him: how fast he pulls up, how long before he turns after the man, how fast he goes after him. */
