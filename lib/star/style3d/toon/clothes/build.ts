@@ -307,7 +307,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
     if (gm.drape) {
       const top = L("LeftArm")[1] - 0.12, is = (w: string) => (b: number) => (rig.part[b] ?? "").startsWith(w), arm = is("arm");
-      o.evenSkin(40, (i) => { let a = 0; for (let q = 0; q < 4; q++) if (arm(o.si[i * 4 + q])) a += o.sw[i * 4 + q]; return o.pos[i * 3 + 1] < top && a < 0.3; },
+      o.evenSkin(40, (i) => { let a = 0; for (let q = 0; q < 4; q++) if (arm(o.si[i * 4 + q])) a += o.sw[i * 4 + q]; return o.pos[i * 3 + 1] < top && a < (o.pos[i * 3 + 1] < top - 0.14 ? 0.6 : 0.3); }, // (below her armpit a point of her side that followed her arm stood out as a barb)
         { is: is("leg"), arm, low: L("Hips")[1] + 0.02, keep: (up) => 0.95 - 0.65 * ss(0, 0.16, up), top, bend: 0.09 });
     }
     if (gm.hemSmooth) {
