@@ -1,0 +1,881 @@
+{
+ "no": 15,
+ "key": "fulham-down",
+ "out": "s_fulham_down",
+ "club": "Fulham",
+ "badge": "370.png",
+ "col": [
+  60,
+  60,
+  70
+ ],
+ "head": [
+  "WHEN WILL FULHAM GET RELEGATED",
+  "FROM THE PREMIER LEAGUE??"
+ ],
+ "it": 0,
+ "line": "Fulham get relegated in",
+ "intro": 2.6,
+ "tail": 7.215,
+ "group": "relegated",
+ "seed": 46313,
+ "rate": 3.85,
+ "fast": 2.2,
+ "slow": 0.38,
+ "table": [],
+ "table_of": "relegated",
+ "rows": [
+  [
+   "Arsenal",
+   2107,
+   "359.png"
+  ],
+  [
+   "Liverpool",
+   2100,
+   "364.png",
+   "liverpool-down"
+  ],
+  [
+   "Man United",
+   2062,
+   "360.png",
+   "united-down"
+  ],
+  [
+   "Chelsea",
+   2104,
+   "363.png",
+   "chelsea-down"
+  ],
+  [
+   "Spurs",
+   2057,
+   "367.png",
+   "spurs-down"
+  ],
+  [
+   "Man City",
+   2079,
+   "382.png",
+   "man-city-down"
+  ],
+  [
+   "Newcastle",
+   2073,
+   "361.png",
+   "newcastle-down"
+  ],
+  [
+   "Villa",
+   2074,
+   "362.png",
+   "villa-down"
+  ],
+  [
+   "Everton",
+   2168,
+   "368.png",
+   "everton-down"
+  ],
+  [
+   "Forest",
+   2140,
+   "393.png",
+   "forest-down"
+  ],
+  [
+   "Leeds",
+   2064,
+   "357.png",
+   "leeds-down"
+  ],
+  [
+   "Sunderland",
+   2089,
+   "366.png",
+   "sunderland-down"
+  ],
+  [
+   "Brighton",
+   2072,
+   "331.png",
+   "brighton-down"
+  ],
+  [
+   "Palace",
+   2076,
+   "384.png",
+   "palace-down"
+  ],
+  [
+   "Fulham",
+   2094,
+   "370.png",
+   "fulham-down"
+  ]
+ ],
+ "talk": {
+  "seed": 21,
+  "cap": 1.5,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 1,
+    "lead": 1,
+    "own": [],
+    "say": [
+     "Another one from the comments. When will Fulham get relegated from the Premier League?",
+     "Right, let's find out.",
+     "When that bar drops in, that's the year.",
+     "The years are flying by up there.",
+     "Every second that's another season gone.",
+     "This is it, this is it, go on, go on"
+    ],
+    "miss": "WHAAAT?! How is that not in?!",
+    "misshow": "[shouting in disbelief]"
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "The nicest away day in England, gone.",
+     "The neutral section will be devastated.",
+     "Craven Cottage is too pretty for this."
+    ],
+    "say": [
+     "The nicest away day in England, gone.",
+     "The neutral section will be devastated.",
+     "Craven Cottage is too pretty for this.",
+     "This thing does not want to go in.",
+     "Come on, just drop.",
+     "Look at it bounce.",
+     "I can't believe that.",
+     "Come on then, wait, wait, wait, it's going, it's going"
+    ],
+    "miss": "OHHHH! I had it! I had it!",
+    "misshow": "[screaming in disbelief]"
+   },
+   {
+    "how": "[excited, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "Fulham fans are too polite to boo.",
+     "The river's right there, they can't even look."
+    ],
+    "say": [
+     "Fulham fans are too polite to boo.",
+     "The river's right there, they can't even look.",
+     "That was so close, honestly.",
+     "Another season gone.",
+     "Still nothing.",
+     "This thing does not want to go in.",
+     "Here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "follow": "@follow Quick one, make sure to follow if you haven't.",
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Fulham are going DOWN! Oh my days!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "@table That puts them tenth in the relegation table."
+   ],
+   [
+    "",
+    "Who should I do next? Comment your club."
+   ]
+  ]
+ },
+ "comments": [
+  {
+   "user": "@VortexVR-b2x",
+   "text": "Pls do Fulham next I liked and subbed",
+   "likes": null,
+   "at": 0,
+   "to": 3.1
+  }
+ ],
+ "caps": [
+  [
+   0.346,
+   0.702,
+   [
+    [
+     "Another",
+     0.346
+    ],
+    [
+     "one",
+     0.443
+    ],
+    [
+     "from",
+     0.591
+    ]
+   ],
+   0
+  ],
+  [
+   0.702,
+   1.099,
+   [
+    [
+     "the",
+     0.702
+    ],
+    [
+     "comments.",
+     0.813
+    ]
+   ],
+   0
+  ],
+  [
+   1.099,
+   1.704,
+   [
+    [
+     "When",
+     1.099
+    ],
+    [
+     "will",
+     1.32
+    ],
+    [
+     "Fulham",
+     1.454
+    ]
+   ],
+   0
+  ],
+  [
+   1.704,
+   2.381,
+   [
+    [
+     "get",
+     1.704
+    ],
+    [
+     "relegated",
+     1.907
+    ]
+   ],
+   0
+  ],
+  [
+   2.381,
+   2.524,
+   [
+    [
+     "from",
+     2.381
+    ],
+    [
+     "the",
+     2.476
+    ]
+   ],
+   0
+  ],
+  [
+   2.524,
+   2.857,
+   [
+    [
+     "Premier",
+     2.524
+    ],
+    [
+     "League?",
+     2.672
+    ]
+   ],
+   0
+  ],
+  [
+   2.857,
+   3.137,
+   [
+    [
+     "This",
+     2.857
+    ],
+    [
+     "is",
+     2.943
+    ],
+    [
+     "it,",
+     3.066
+    ]
+   ],
+   0
+  ],
+  [
+   3.137,
+   3.315,
+   [
+    [
+     "this",
+     3.137
+    ],
+    [
+     "is",
+     3.165
+    ],
+    [
+     "it,",
+     3.214
+    ]
+   ],
+   0
+  ],
+  [
+   3.315,
+   4.286,
+   [
+    [
+     "go",
+     3.315
+    ],
+    [
+     "on,",
+     3.46
+    ],
+    [
+     "go",
+     3.67
+    ],
+    [
+     "on",
+     3.788
+    ]
+   ],
+   0
+  ],
+  [
+   4.286,
+   5.169,
+   [
+    [
+     "WHAAAT?!",
+     4.286
+    ]
+   ],
+   1
+  ],
+  [
+   5.169,
+   5.518,
+   [
+    [
+     "How",
+     5.169
+    ],
+    [
+     "is",
+     5.313
+    ],
+    [
+     "that",
+     5.411
+    ]
+   ],
+   1
+  ],
+  [
+   5.518,
+   5.841,
+   [
+    [
+     "not",
+     5.518
+    ],
+    [
+     "in?!",
+     5.625
+    ]
+   ],
+   1
+  ],
+  [
+   5.841,
+   6.274,
+   [
+    [
+     "Come",
+     5.841
+    ],
+    [
+     "on",
+     5.907
+    ],
+    [
+     "then,",
+     5.99
+    ]
+   ],
+   0
+  ],
+  [
+   6.274,
+   6.634,
+   [
+    [
+     "wait,",
+     6.274
+    ],
+    [
+     "wait,",
+     6.361
+    ]
+   ],
+   0
+  ],
+  [
+   6.634,
+   7.063,
+   [
+    [
+     "wait,",
+     6.634
+    ],
+    [
+     "it's",
+     6.745
+    ],
+    [
+     "going,",
+     6.914
+    ]
+   ],
+   0
+  ],
+  [
+   7.063,
+   7.449,
+   [
+    [
+     "it's",
+     7.063
+    ],
+    [
+     "going",
+     7.243
+    ]
+   ],
+   0
+  ],
+  [
+   8.099,
+   8.891,
+   [
+    [
+     "OHHHH!",
+     8.099
+    ]
+   ],
+   1
+  ],
+  [
+   8.891,
+   9.378,
+   [
+    [
+     "I",
+     8.891
+    ],
+    [
+     "had",
+     9.088
+    ],
+    [
+     "it!",
+     9.251
+    ]
+   ],
+   1
+  ],
+  [
+   9.378,
+   9.819,
+   [
+    [
+     "I",
+     9.378
+    ],
+    [
+     "had",
+     9.478
+    ],
+    [
+     "it!",
+     9.625
+    ]
+   ],
+   1
+  ],
+  [
+   9.819,
+   10.267,
+   [
+    [
+     "Still",
+     9.819
+    ],
+    [
+     "nothing.",
+     9.986
+    ]
+   ],
+   0
+  ],
+  [
+   10.267,
+   10.562,
+   [
+    [
+     "Quick",
+     10.267
+    ],
+    [
+     "one,",
+     10.434
+    ]
+   ],
+   0
+  ],
+  [
+   10.562,
+   10.784,
+   [
+    [
+     "make",
+     10.562
+    ],
+    [
+     "sure",
+     10.673
+    ]
+   ],
+   0
+  ],
+  [
+   10.784,
+   11.055,
+   [
+    [
+     "to",
+     10.784
+    ],
+    [
+     "follow",
+     10.906
+    ],
+    [
+     "if",
+     11.017
+    ]
+   ],
+   0
+  ],
+  [
+   11.055,
+   11.256,
+   [
+    [
+     "you",
+     11.055
+    ],
+    [
+     "haven't.",
+     11.138
+    ]
+   ],
+   0
+  ],
+  [
+   11.256,
+   11.631,
+   [
+    [
+     "Here",
+     11.256
+    ],
+    [
+     "we",
+     11.339
+    ],
+    [
+     "go,",
+     11.45
+    ]
+   ],
+   0
+  ],
+  [
+   11.631,
+   11.773,
+   [
+    [
+     "it's",
+     11.631
+    ],
+    [
+     "in",
+     11.718
+    ]
+   ],
+   0
+  ],
+  [
+   11.773,
+   12.099,
+   [
+    [
+     "the",
+     11.773
+    ],
+    [
+     "middle,",
+     11.912
+    ]
+   ],
+   0
+  ],
+  [
+   12.099,
+   12.855,
+   [
+    [
+     "it's",
+     12.099
+    ],
+    [
+     "going,",
+     12.438
+    ]
+   ],
+   0
+  ],
+  [
+   12.855,
+   13.967,
+   [
+    [
+     "it's",
+     12.855
+    ],
+    [
+     "GOING",
+     13.263
+    ]
+   ],
+   0
+  ],
+  [
+   13.967,
+   14.772,
+   [
+    [
+     "IT'S",
+     13.967
+    ],
+    [
+     "IN!",
+     14.287
+    ]
+   ],
+   true
+  ],
+  [
+   14.772,
+   15.837,
+   [
+    [
+     "2094!",
+     14.772
+    ]
+   ],
+   true
+  ],
+  [
+   15.837,
+   16.512,
+   [
+    [
+     "Fulham",
+     15.837
+    ],
+    [
+     "are",
+     16.232
+    ]
+   ],
+   false
+  ],
+  [
+   16.512,
+   17.247,
+   [
+    [
+     "going",
+     16.512
+    ],
+    [
+     "DOWN!",
+     16.682
+    ]
+   ],
+   false
+  ],
+  [
+   17.247,
+   18.092,
+   [
+    [
+     "Oh",
+     17.247
+    ],
+    [
+     "my",
+     17.422
+    ],
+    [
+     "days!",
+     17.637
+    ]
+   ],
+   false
+  ],
+  [
+   18.092,
+   18.577,
+   [
+    [
+     "That",
+     18.092
+    ],
+    [
+     "puts",
+     18.187
+    ],
+    [
+     "them",
+     18.397
+    ]
+   ],
+   false
+  ],
+  [
+   18.577,
+   19.002,
+   [
+    [
+     "tenth",
+     18.577
+    ],
+    [
+     "in",
+     18.802
+    ],
+    [
+     "the",
+     18.922
+    ]
+   ],
+   false
+  ],
+  [
+   19.002,
+   19.797,
+   [
+    [
+     "relegation",
+     19.002
+    ],
+    [
+     "table.",
+     19.512
+    ]
+   ],
+   false
+  ],
+  [
+   19.797,
+   20.157,
+   [
+    [
+     "Who",
+     19.797
+    ],
+    [
+     "should",
+     19.917
+    ]
+   ],
+   false
+  ],
+  [
+   20.157,
+   20.622,
+   [
+    [
+     "I",
+     20.157
+    ],
+    [
+     "do",
+     20.212
+    ],
+    [
+     "next?",
+     20.317
+    ]
+   ],
+   false
+  ],
+  [
+   20.622,
+   21.022,
+   [
+    [
+     "Comment",
+     20.622
+    ],
+    [
+     "your",
+     20.782
+    ],
+    [
+     "club.",
+     20.867
+    ]
+   ],
+   false
+  ]
+ ],
+ "cue": {
+  "follow": [
+   10.25,
+   11.24
+  ],
+  "table": [
+   18.02,
+   19.79
+  ]
+ },
+ "last": 2094
+}
