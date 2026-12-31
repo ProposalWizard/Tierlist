@@ -11,6 +11,7 @@
  */
 import type { Scenario, Vec2 } from "./canvasEngine";
 import { skillMove } from "./skillMoves";
+import { newBrain, stepKeeperRun, stepMates, stepMen, type CarryBrain } from "./carryBrain";
 
 export interface CarryTest { technique: number; pace: number; opp: number }
 let test: CarryTest | null = null;
@@ -116,6 +117,8 @@ export interface Carry {
   plain: number; way: Vec2;
   /** The player has done something: until then (or `patience` s) they hold off and nobody goes in. */
   live: boolean;
+  /** What everybody else is thinking (carryBrain.ts). */
+  brain: CarryBrain;
   rng: () => number;
 }
 
@@ -141,6 +144,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
     }),
     mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
     move: null, burstT: 0, coolT: 0, knock: 0, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, plain: 0.4, way: { x: 0, y: -1 }, live: false, rng,
+    brain: newBrain({ men: o.men.map((m) => ({ o: m })), mates: o.mates.map((m) => ({ o: m })), keeper: o.keeper, p: o.you }),
   };
 }
 
@@ -216,12 +220,6 @@ function startMove(c: Carry, d: Vec2, turn: number): void {
 
 const mix = (r: readonly [number, number], u: number) => r[0] + (r[1] - r[0]) * u;
 const turned = (v: Vec2, a: number): Vec2 => { const k = Math.cos(a), q = Math.sin(a); return { x: v.x * k - v.y * q, y: v.x * q + v.y * k }; };
-
-/** Where he thinks the ball will be when he gets there: your way as he sees it, and more of it the better he is and the plainer you run. */
-function guess(c: Carry, m: CarryMan, wind: number, db: number): Vec2 {
-  const C = CARRY, on = (wind + clamp((db - 0.6) / C.lungeV + 0.08, 0.05, C.lungeS)) * mix(C.reads, clamp(c.opp * 0.7 + c.plain * 0.3, 0, 1));
-  return { x: c.p.x + c.head.x * 0.8 + m.sees.x * on, y: c.p.y + c.head.y * 0.8 + m.sees.y * on };
-}
 
 /** You and the ball: he has a weight, and the ball is only yours when a boot is on it. */
 function stepYou(c: Carry, dt: number): void {
@@ -326,76 +324,12 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── them ──
   if (c.move || c.burstT > C.burstS - 0.3 || Math.abs(angle(c.way, c.head)) > 28) { c.plain = 0; c.way = { ...c.head }; } else c.plain = Math.min(1, c.plain + dt / C.readS);
-  const won = C.wins[0] + (C.wins[1] - C.wins[0]) * (c.tech / 100) + mix(C.winsOpp, c.opp), wins = clamp(won, 0.35, 1.45), beaten = c.men.some((m) => m.near && !m.past && m.o.y < c.p.y + 0.6 && m.phase !== "chase" && Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) < 7);
-  const goal = unit({ x: CX - c.p.x, y: -c.p.y - 0.5 });
-  const line = c.men.map((m, i) => ({ i, d: Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) + (m.o.y > c.p.y + 0.5 ? 5 : 0) })).filter((m) => c.men[m.i].phase !== "down").sort((a, b) => a.d - b.d);
-  const first = line[0]?.i, second = line[1]?.i;
-  c.men.forEach((m, i) => {
-    m.t += dt;
-    const e = 1 - Math.exp(-dt / m.react);
-    m.sees.x += (c.v.x - m.sees.x) * e; m.sees.y += (c.v.y - m.sees.y) * e;
-    m.eyes.x += (c.p.x + c.v.x * 0.12 - m.eyes.x) * e; m.eyes.y += (c.p.y + c.v.y * 0.12 - m.eyes.y) * e;
-    const r = { x: m.o.x - c.p.x, y: m.o.y - c.p.y }, d = len(r), db = Math.hypot(m.o.x - c.ball.x, m.o.y - c.ball.y), front = m.o.y < c.p.y - 0.3;
-    if (front && d < (c.live ? 4.5 : 6)) m.near = true;
-    if (m.near && !m.past && m.o.y > c.p.y + 0.6) { m.past = true; c.beaten++; c.pastT ??= c.t; }
-    if (!c.live && m.near && front) {
-      // he backs off in front of you at your own pace, and waits
-      const w = unit(r), sp = Math.max(0, c.v.x * w.x + c.v.y * w.y) + (C.offM - d) * 3;
-      m.phase = "holds"; toward(m.v, { x: w.x * sp, y: w.y * sp }, 30 * dt);
-    } else if (m.phase === "wind") {
-      // he plants, and drops: he has made up his mind where it will be
-      toward(m.v, { x: 0, y: 0 }, 16 * dt);
-      const w = mix(C.windS, c.opp), g = guess(c, m, Math.max(0, w - m.t), db), k = clamp(c.opp * 1.6 - 0.5, 0, 1); // a good one is still reading you; a poor one is not
-      m.to.x += (g.x - m.to.x) * k; m.to.y += (g.y - m.to.y) * k;
-      if (m.t > w) { m.phase = "lunge"; m.t = 0; }
-    } else if (m.phase === "lunge") {
-      toward(m.v, (() => { const u = unit({ x: m.to.x - m.o.x, y: m.to.y - m.o.y }); return { x: u.x * C.lungeV, y: u.y * C.lungeV }; })(), 40 * dt);
-      if (db < wins) { c.end = { by: i }; return; }
-      if (m.t > C.lungeS) { m.phase = "down"; m.t = 0; }
-    } else if (m.phase === "down") {
-      toward(m.v, { x: 0, y: 0 }, 14 * dt);
-      if (m.t > C.downS) { m.phase = "chase"; m.t = 0; m.wait = 0.4; }
-    } else {
-      let to: Vec2, sp = m.pace;
-      if (!front) {
-        // beaten: after you for a moment, then back to his shape. A man who was never near you gets goalside of the play, not at you
-        if (m.phase !== "chase") { m.phase = "chase"; m.t = 0; }
-        const after = m.near && m.t < C.chaseS;
-        to = after ? { x: c.p.x + goal.x * 1.2 + (i % 2 ? 2.2 : -2.2), y: c.p.y + 1.6 } : { x: m.home.x + (CX - m.home.x) * 0.3, y: Math.max(4, c.p.y - 4) }; sp *= after ? 0.98 : 0.78;
-      }
-      else if (i === first && d < m.close) {
-        m.phase = "holds";
-        const off = d > m.gap + 2.6 ? Math.min(d * 0.45, 4.5) : m.gap;
-        to = { x: m.eyes.x + goal.x * off, y: m.eyes.y + goal.y * off };
-        if (d < m.gap + 1.5) sp *= mix(C.heels, c.opp);                                          // going back on his heels, he is slower than you
-      } else if (i === second && d < 16) { m.phase = "holds"; const off = beaten ? C.coverM : 5; to = { x: m.eyes.x + goal.x * off, y: m.eyes.y + goal.y * off }; }                                 // the cover
-      else { m.phase = "shape"; to = { x: m.home.x + (c.p.x - m.home.x) * 0.22, y: Math.max(3, Math.min(m.home.y, c.p.y - 5)) }; sp *= 0.8; }
-      // one at a time: while the first has you, anybody else near drops off and leaves you the room beside him
-      if (front && i !== first && d < C.room) { const w = unit(r), k = C.room - d; to = { x: m.o.x + w.x * k, y: m.o.y + Math.min(w.y, -0.3) * k }; sp = m.pace; }
-      // nobody stands still: on his spot he shuffles from side to side of it, squared up to the ball
-      if (m.phase !== "chase") { const w = unit({ x: c.ball.x - m.o.x, y: c.ball.y - m.o.y }), s = Math.sin(c.t * C.shuffle + i * 1.9) * C.sway * (i === first ? 0.25 : 1); to = { x: to.x - w.y * s, y: to.y + w.x * s }; }
-      const g = { x: to.x - m.o.x, y: to.y - m.o.y }, l = len(g), k = Math.min(sp, l * 4) / Math.max(l, 1e-6);
-      toward(m.v, { x: g.x * k, y: g.y * k }, 9.5 * dt);
-      m.wait -= db < m.reach + 1.2 ? dt : 0;
-      if (c.live && i === first && db < m.reach && m.wait <= 0 && !c.men.some((q) => q !== m && (q.phase === "wind" || q.phase === "lunge"))) { m.phase = "wind"; m.t = 0; m.at = c.t; m.to = guess(c, m, mix(C.windS, c.opp), db); m.wait = 0.8; }
-      m.touch = c.live && db < C.stands ? m.touch + dt : 0;
-      if (m.touch > C.standsS) { c.end = { by: i }; return; }                     // run into him
-    }
-    m.o.x += m.v.x * dt; m.o.y = Math.max(0.6, m.o.y + m.v.y * dt);
-    const x = m.o.x - c.p.x, y = m.o.y - c.p.y, n = Math.hypot(x, y) || 1e-3;
-    if (n < C.body) { m.o.x = c.p.x + (x / n) * C.body; m.o.y = c.p.y + (y / n) * C.body; const into = (c.v.x * x + c.v.y * y) / n; if (into > 0) { c.v.x -= (x / n) * into * 0.5; c.v.y -= (y / n) * into * 0.5; } }
-  });
+  stepMen(c, dt); if (c.end) return;
+  stepKeeperRun(c, dt);
   if (!c.end && Math.hypot(c.keeper.x - c.ball.x, c.keeper.y - c.ball.y) < 0.95) c.end = { by: -1 };
 
-  // ── your team-mates: up with you, each in his lane, never offside ──
-  const ys = c.men.map((m) => m.o.y).concat(c.keeper.y).sort((a, b) => a - b), on = Math.min(ys[1] ?? 0, c.ball.y) + 0.5;
-  // the two nearest offer themselves either side of you, close enough to be seen and found
-  const near = c.mates.map((m) => m).sort((a, b) => Math.hypot(a.o.x - c.p.x, a.o.y - c.p.y) - Math.hypot(b.o.x - c.p.x, b.o.y - c.p.y)).slice(0, 2).sort((a, b) => a.o.x - b.o.x);
-  for (const m of c.mates) {
-    const o = near.indexOf(m), y = Math.max(on, c.p.y - (o < 0 ? m.ahead : 8.5 + o)), g = { x: (o < 0 ? m.lane : clamp(c.p.x + (o ? 4 : -4), 3, 65)) + Math.sin(c.t * 0.9 + m.ahead) * (o < 0 ? 2 : 0.6) - m.o.x, y: y - m.o.y }, l = len(g), k = Math.min(m.pace, l * 1.6) / Math.max(l, 1e-6);
-    toward(m.v, { x: g.x * k, y: g.y * k }, 7 * dt);
-    m.o.x += m.v.x * dt; m.o.y += m.v.y * dt;
-  }
+  // ── your team-mates ──
+  stepMates(c, dt);
   // nobody inside anybody
   const all = [...c.men, ...c.mates];
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {

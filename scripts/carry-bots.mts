@@ -10,6 +10,7 @@ import { servedChances } from "../lib/star/fhr/servedChances";
 import * as now from "../lib/star/carry";
 import { mulberry32 } from "../lib/star/season";
 const K: typeof now = process.env.OLD ? await import(process.env.OLD) : now;
+if (process.env.BTUNE) Object.assign((await import("../lib/star/carryBrain")).BRAIN, JSON.parse(process.env.BTUNE));
 if (process.env.TUNE) Object.assign(K.CARRY, JSON.parse(process.env.TUNE));
 const { newCarry, stepCarry, flickCarry, fillTeams, carryMates } = K, N = Number(process.argv[2]) || 300;
 const far = !process.env.OLD, all = servedChances({ count: far ? 900 : 300, seed: 29 }).filter((c) => (far ? ["long_range", "through_ball", "midfield_pass", "buildup"] : ["long_range", "through_ball"]).includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && c.sc.ball.y >= 23);
