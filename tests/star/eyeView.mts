@@ -90,7 +90,7 @@ ok(eyeFade(3) === 1 && eyeFade(1) === EDGE.fade && eyeFade(1.8) > EDGE.fade && e
 for (const D of [0.6, 1, 1.5, 2.2]) { ok(Math.abs(eyeBallT(D, D) - D) < 1e-9 && eyeBallT(0, D) === 0, "clock ends"); let l = -1; for (let t = 0; t < D + 0.3; t += 0.01) { const u = eyeBallT(t, D); ok(u >= l && u - l < 0.05 || l < 0, "clock runs on"); l = u; } }
 // the same timing as today's volley and header: same dt, same aim, same power = the same strike
 for (const kind of ["volley", "header"] as const) for (const aerial of [40, 60, 90]) for (let dt = -0.35; dt <= 0.3; dt += 0.01) for (const cx of [-0.8, -0.3, 0, 0.5]) {
-  const ball = { x: 34, y: 9 }, e = eyesStrike(kind, ball, cx, 0, dt, aerial), s = airStrike({ kind, ball, aimX: airTapAimX(cx), power: AIR_TAP_POWER[kind], dt, meantCy: kind === "header" ? -0.3 : -0.1, aerial });
+  const ball = { x: 34, y: 9 }, e = eyesStrike(kind, ball, cx, 0, dt, aerial, { early: 1.7, late: 1.7 }), s = airStrike({ kind, ball, aimX: airTapAimX(cx), power: AIR_TAP_POWER[kind], dt, meantCy: kind === "header" ? -0.3 : -0.1, aerial, windowK: 1.7 });
   ok(JSON.stringify(e) === JSON.stringify(s), `${kind} ${dt.toFixed(2)}: the same strike`);
 }
 console.log(lines.join("\n"));

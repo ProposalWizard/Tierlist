@@ -166,7 +166,7 @@ import { ballOf, BALL_COLUMN, leadWithBall } from "@/lib/star/style3d/ballTypes"
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
-import { airControlMode, airControlOn, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
 import { clearOf } from "@/lib/star/clearOf";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
@@ -2283,7 +2283,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const firstUse: { key: string; text: string } | null = newMove && (!isStoryCareer || !runLive || (coached.steer && (coached.sprint || !mechOpen("sprint")))) ? { key: newMove, text: mechanicDef(newMove).firstUse ?? "" }
     : !isStoryCareer || coachFirstChance || coachFirstHeader ? null
     : scenarioRef.current?.kind === "volley" && (phase === "aim" || phase === "contact") && !coached.volley && airControlMode("volley") === "screen"
-      ? { key: "volley", text: "A volley! Tap the ball as it drops, before the ring runs out. Its left side sends it right" }
+      ? { key: "volley", text: "A volley! Tap the ball as it drops. Its left side sends it right" }
     : runLive && mechOpen("steer") && !coached.steer ? { key: "steer", text: mechanicDef("steer").firstUse ?? "" }
     : runLive && mechOpen("sprint") && !coached.sprint ? { key: "sprint", text: mechanicDef("sprint").firstUse ?? "" }
     : null;
@@ -5068,7 +5068,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const ringOnBall = !auto && !youShown && sceneRef.current?.you !== false;
     // Not while your aerial move plays: he has left that spot (aerialMoves.ts).
     const aerialGoing = !auto && aerialRef.current?.sc === sc && aerialRef.current.e > aerialRef.current.preS;
-    if (nv && !aerialGoing && !carryNow() && (phaseRef.current === "aim" || phaseRef.current === "runup") && (auto || youShown || ringOnBall)) {
+    if (nv && !aerialGoing && !carryNow() && !airCrossOnRef.current && (phaseRef.current === "aim" || phaseRef.current === "runup") && (auto || youShown || ringOnBall)) {
       const f = ringOnBall ? toPx(sc.ball.x, sc.ball.y) : toPx(tx, ty);
       const rr = R * 0.62;
       ctx.save();
@@ -5908,7 +5908,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // each frame made it crawl across the grass after a curling ball.
     if (ballRef.current && phaseRef.current === "flight" && !ballRef.current.inNet
         && ballRef.current.z > 0.15) {
-      const land = ballRef.current.landAt;
+      const land = isAirKind(sc.kind) ? null : ballRef.current.landAt; // your header or volley: no circle where it comes down (RUL-3D-041)
       if (land) {
         const m = P(land.x, land.y);
         const r = Math.max(3.5, unit * 0.5);
@@ -6399,7 +6399,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           x: ballAt.x, y: ballAt.y, z: ballAt.z,
           vx: lb?.vel.x ?? 0, vy: lb?.vel.y ?? 0, vz: lb?.vz ?? 0, live: !!lb, inNet: !!lb?.inNet,
         } : null,
-        landing: lb && phaseRef.current === "flight" && !lb.inNet && lb.z > 0.15 && lb.landAt ? { ...lb.landAt } : null,
+        landing: lb && phaseRef.current === "flight" && !lb.inNet && lb.z > 0.15 && lb.landAt ? { ...lb.landAt, ...(isAirKind(sc.kind) ? { quiet: true } : {}) } : null,
         keeperHolds: leoUpdateOn("keeperCatch") && keeperCatchNow(),
         keeper: rec.keeper,
         figures: rec.figures,
@@ -6840,11 +6840,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // A replay: the people and the ball are put where it says, and the frame is
   // carried with the ball. Nothing is stepped. At the end everyone is put back
   // exactly where the chance has them, and the chance starts.
-  /** Your own eyes need the 3D pitch (style3d/eyeView.ts); without it the chance is hit the game's way. */
+  /** The first-person picture needs the 3D pitch (style3d/eyeView.ts); on the flat pitch you tap the ball where it is drawn. */
   const pitch3dUp = () => !!(frameObsRef.current?.strike3d && frameObsRef.current?.hide2D);
   /** How this chance's header or volley is hit: "screen" = the old ball screen (and any other kind of chance). */
   const airModeNow = (sc: Scenario): AirControlMode =>
-    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? airControlOn(sc.kind, pitch3dUp()) : "screen";
+    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? airControlMode(sc.kind) : "screen";
   /** The cross to you (airLabRef, or the last pass of the build-up playing now): where it is and its clock. Null = no such cross. */
   const airLabNow = (sc: Scenario): { at: { x: number; y: number; z: number }; t: number; D: number } | null => {
     if (airModeNow(sc) === "screen") return null;
@@ -6909,7 +6909,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // A chest-down needs the ball at his chest first: the ball stays on its own path here.
       if (move === "chestVolley") move = "frontVolley";
       // Seen from his own eyes, facing the goal: he does not turn his back on it.
-      if (airModeNow(sc) === "eyes" && !forcedAerialMove(kind) && (move === "bicycle" || move === "scorpion")) move = "frontVolley";
+      if (airModeNow(sc) === "eyes" && pitch3dUp() && !forcedAerialMove(kind) && (move === "bicycle" || move === "scorpion")) move = "frontVolley";
       if (!inp.move) { inp.move = move; spriteClipReady("player", AERIAL_SPECS[move].clip as SpriteClip); }
       // He is up as the ball gets there; pressed late, he hurries.
       const e = lab.t - (lab.D - AERIAL_SPECS[move].riseS);
@@ -6967,7 +6967,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const at = (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : L!.path.at(u));
     const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, D - AIR.lateS));
     const move = airInRef.current?.sc === sc ? airInRef.current.move : null;
-    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z }, z: at(D).z, move, eyes: airModeNow(sc) === "eyes", feel: ballOf(sc)?.eye, at: (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : airBallAt(L!.path, u)) };
+    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z }, z: at(D).z, move, eyes: airModeNow(sc) === "eyes" && pitch3dUp(), feel: ballOf(sc)?.eye, at: (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : airBallAt(L!.path, u)) };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {
@@ -12229,7 +12229,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         {coachFirstHeader && (phase === "aim" || phase === "contact") && airControlMode("header") === "screen" && (
           <div data-first-header-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-[64px]" : "left-3 right-14 bottom-[64px]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
-            {phase === "aim" ? "A header! Watch him go up for the cross" : "A header! Tap the ball before the ring runs out. Its left side sends it right"}
+            {phase === "aim" ? "A header! Watch him go up for the cross" : "A header! Tap the ball. Its left side sends it right"}
           </div>
         )}
         {/* M2: not while the build-up plays, when you cannot aim yet. */}
@@ -12240,7 +12240,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {isAirKind(scenarioRef.current.kind) && airTapOn()
               ? (phase === "aim"
                 ? (scenarioRef.current.kind === "header" ? "A header! Watch him go up for the cross" : "A volley! Watch him meet the ball")
-                : "Tap the ball before the ring runs out. Its left side sends it right")
+                : "Tap the ball. Its left side sends it right")
               : phase === "aim" ? coachLines.aim : coachLines.strike}
           </div>
         )}

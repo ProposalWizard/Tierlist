@@ -3312,7 +3312,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       placeGoldTrail(f);
       if (mssDraws() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
-      cross.visible = !!f.landing;
+      cross.visible = !!f.landing && !f.landing.quiet;
       cross.children[1].visible = true;
       const rb = f.phase === "aim" && fb0 && fb0.z < 0.3 ? fb0 : null; // (not on the strike screen: the only thing to tap there is the ball at the bottom)
       if (!f.landing && gameCam && rb && !f.leadIn && !mssEye.on) {
