@@ -115,6 +115,8 @@ export interface Level extends Leg {
   bend?: number;
   /** There is another kick after this one (legs.ts): the ball rolls on until it really stops. */
   rolls?: boolean;
+  /** Seconds a kick may go on for (11 unless told): long rolls need longer. */
+  lasts?: number;
   toys: Toy[];
   /** Kicks a good player needs. */
   par: number;

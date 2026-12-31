@@ -28,6 +28,8 @@ declare module "../types" {
     dish2: { at: P3; tilt: number; secs: number };
     /** The lift's open platform. The ball can ride it. */
     lift: { from: P3; to: P3; secs: number };
+    /** The big net round the lift: a funnel that catches a ball from right across the Moon and drops it on the platform. `down`: it has been let down. */
+    basket: { at: P3; down?: boolean };
     /** The rocket's cargo door. When the ball is in, it shuts and the rocket goes. */
     rocket: object;
   }
@@ -124,10 +126,22 @@ export class Lift extends ToyBody {
   f: Frame; private t = 0; private told = false;
   constructor(id: string, private from: V3, private to: V3, private secs: number) { super(id, "lift"); this.clock = this.sags = true; const f = (this.f = frame({ ...from })), { w, d, h, floor } = LIFT, m = h / 2, t = 0.025; this.deck = f; this.parts = [box(f, id, "floor", "seat", [0, floor / 2, 0], [w, floor / 2, d]), box(f, id, "side", "metal", [w - t, m, 0], [t, m, d]), box(f, id, "side", "metal", [-w + t, m, 0], [t, m, d]), box(f, id, "side", "metal", [0, m, d - t], [w, m, t]), box(f, id, "side", "metal", [0, m, -d + t], [w, m, t])]; }
   step(dt: number, s: Sim) { this.t += dt; const x = clamp(this.t / this.secs, 0, 1), k = x * x * (3 - 2 * x), v = (6 * x * (1 - x)) / this.secs, { p, v: V } = this.f, A = this.from, B = this.to; p.x = A.x + (B.x - A.x) * k; p.y = A.y + (B.y - A.y) * k; p.z = A.z + (B.z - A.z) * k; V.x = (B.x - A.x) * v; V.y = (B.y - A.y) * v; V.z = (B.z - A.z) * v; if (!this.told && s.phase === "fly") { this.told = true; if (s.ride === this && V.y > 0.3) s.tell({ e: "does", t: 0, toy: this.id, what: "moving", at: { ...p } }); } }
-  ball(dt: number, s: Sim) { if (s.phase === "in" && s.level.target === this.id && s.ball.p.y - this.f.p.y < 0.26) slopes(s.ball, this.f.v, s.ball.p.x - this.f.p.x, s.ball.p.z - this.f.p.z, dt); }
+  ball(dt: number, s: Sim) { if (s.phase === "in" && (s.level.target === this.id || s.toy(s.level.target)?.kind === "basket") && s.ball.p.y - this.f.p.y < 0.26 && s.ball.p.y > this.f.p.y) slopes(s.ball, this.f.v, s.ball.p.x - this.f.p.x, s.ball.p.z - this.f.p.z, dt); }
   partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b), { w, d, h } = LIFT; return q.y > h ? "rim" : Math.abs(q.x) < w && Math.abs(q.z) < d ? "inside" : "outside"; }
   mouth() { const { w, d, h } = LIFT, p = this.f.p; return { p: v3(p.x, p.y + h, p.z), r: Math.min(w, d), n: Y, box: [w, d] as [number, number], u: X }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p), { w, d, h, floor } = LIFT; return q.y < h && q.y > floor && Math.abs(q.x) < w && Math.abs(q.z) < d && calm(b, this.f, h - q.y); }
+}
+/** The net's outline, from the platform to the ring (radius, height), and the lift's mast beside it. */
+export const BASKET = { pts: [0.7, 0.46, 0.95, 1.1, 1.7, 2.3, 2.9, 3.6], ring: 2.9, top: 3.6, mast: { x: -LIFT.w - 0.42, r: 0.24, tall: 9.4 } };
+export class Basket extends ToyBody {
+  constructor(id: string, private at: V3, readonly down: boolean) {
+    super(id, "basket"); if (down) return; const f = frame(at), { pts, ring, top, mast: M } = BASKET;
+    this.parts = [collider(f, { k: "turned", pts, th: 0.03 }, id, "net", "net"), collider(f, { k: "turned", pts: [ring, top], th: 0.05 }, id, "ring", "metal"), collider(f, { k: "rod", a: v3(M.x, 0, 0), b: v3(M.x, M.tall, 0), r: M.r }, id, "mast", "metal")];
+  }
+  loose(b: Ball) { return b.p.y - this.at.y > LIFT.floor + BALL_R + 0.05; }
+  mouth() { return { p: v3(this.at.x, this.at.y + BASKET.top, this.at.z), r: BASKET.ring, n: Y }; }
+  /** Under the ring, inside the net, and too slow to climb out again. */
+  holds(b: Ball) { const y = b.p.y - this.at.y, { pts, top } = BASKET; if (this.down || y > top || y < 0) return false; let r = pts[0]; for (let i = 2; i < pts.length; i += 2) if (y >= pts[i - 1]) r = pts[i - 2] + ((pts[i] - pts[i - 2]) * Math.min(1, (y - pts[i - 1]) / (pts[i + 1] - pts[i - 1]))); return Math.hypot(b.p.x - this.at.x, b.p.z - this.at.z) < r && calm(b, NONE, top - y); }
 }
 export class Rocket extends ToyBody {
   /** When in the kick the ball went in (−1 = not yet). */ go = -1;
@@ -139,5 +153,5 @@ export class Rocket extends ToyBody {
 
 export const MOON_MAKERS: Makers = {
   cup: (t) => new Cup(t.id), sheet: (t) => new Sheet(t.id, P(t.at), t.r, t.high), hatch: (t) => new Hatch(t.id), rover: (t) => new Rover(t.id, P(t.from), P(t.to), t.secs, t.start ?? 0), panel: (t) => new Panel(t.id, !!t.open), airlock: (t) => new Airlock(t.id, !!t.open),
-  satellite: (t) => new Satellite(t.id, P(t.at), t.rx, t.rz, t.secs), dish2: (t) => new Dish2(t.id, P(t.at), t.tilt, t.secs), lift: (t) => new Lift(t.id, P(t.from), P(t.to), t.secs), rocket: (t) => new Rocket(t.id),
+  satellite: (t) => new Satellite(t.id, P(t.at), t.rx, t.rz, t.secs), dish2: (t) => new Dish2(t.id, P(t.at), t.tilt, t.secs), lift: (t) => new Lift(t.id, P(t.from), P(t.to), t.secs), basket: (t) => new Basket(t.id, P(t.at), !!t.down), rocket: (t) => new Rocket(t.id),
 };

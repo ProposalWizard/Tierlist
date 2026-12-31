@@ -149,10 +149,10 @@ export class Sim {
       const f = this.ground;
       if (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -(f.deep ?? 1)) { this.phase = "over"; this.tell({ e: "gone", t: this.air }); return; }
       this.rest = sp < 0.12 ? this.rest + STEP : 0;
-      if (this.rest > 0.3 || this.air > MAX_T) this.phase = "over";
+      if (this.rest > 0.3 || this.air > (this.level.lasts ?? MAX_T)) this.phase = "over";
     } else if (this.phase === "in" && this.level.rolls) { // the next kick is from wherever it stops
       const f = this.ground, d = this.target!.deck?.v; if (!d && (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -(f.deep ?? 1))) { this.lost = true; this.phase = "over"; return; }
-      this.rest = Math.hypot(b.v.x - (d?.x ?? 0), b.v.y - (d?.y ?? 0), b.v.z - (d?.z ?? 0)) < 0.12 ? this.rest + STEP : 0; if (this.rest > 0.2 || this.air - this.inAt > 12) this.phase = "over";
+      this.rest = Math.hypot(b.v.x - (d?.x ?? 0), b.v.y - (d?.y ?? 0), b.v.z - (d?.z ?? 0)) < 0.12 && !this.target!.loose?.(b) ? this.rest + STEP : 0; if (this.rest > 0.2 || this.air - this.inAt > 12) this.phase = "over";
     } else if (this.phase === "in" && this.air - this.inAt > 2.4) this.phase = "over";
   }
 

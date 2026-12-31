@@ -7,6 +7,7 @@ The game is `components/toss` (screens and picture) and `lib/toss` (ball, rules,
 2. `npx tsx tools/toss/robot.mts g13 --n 3000 --write` : proves all three stars and saves a winning kick for each in `wins.json`.
 3. `npx tsx tests/toss/stars.mts`, and look at it: `?level=13`.
 Nothing is baked again: toys are lit live to match the garden.
+4. **The scale steadily increases** (Harry, 31 Dec 2026). `npx tsx tools/toss/scale.mts` prints how far and how high every kick goes; put the level where its size belongs, and `npx tsx tests/toss/scale.mts` checks the order. Stars and hidden things belong to a level's id, so moving one never loses them.
 
 ## Longer levels
 **The one control is pull back and let go.** No picking where to strike the ball, no power reading (Harry, 30 Dec 2026). A level may give its kicks a curl of their own with `bend` (Banana); the dots show it.

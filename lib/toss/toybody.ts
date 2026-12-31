@@ -35,6 +35,8 @@ export abstract class ToyBody {
   partOf?(part: string, ball: V3): string;
   /** The way in, if this can be a target: its middle, how wide it is, and which way it faces. */
   mouth(): Mouth | null { return null; }
+  /** In, but still on its way down inside: it has not stopped yet, however slow it is. */
+  loose?(b: Ball): boolean;
   /** Is the ball in and staying in? */
   holds(_b: Ball): boolean { return false; }
 }

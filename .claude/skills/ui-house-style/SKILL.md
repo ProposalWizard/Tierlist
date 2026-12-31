@@ -266,6 +266,11 @@ Newest first. Each is something that was actually said.
   situations, not one kind of question; thumbnails like a Roblox developer's, in our style; "Wet Tuesday" is a horrible name (it is
   Knowitball Stadium Royale).
 
+### 31 Dec 2026 — Mind the Window: the scale steadily increases (Harry)
+
+- **"I also think the scale of mind the window could steadily increase."** Each kick is a bit farther or higher
+  than the last; each world starts and ends bigger than the one before. Checked by `tests/toss/scale.mts`.
+
 ### 30 Dec 2026 (evening) — collectibles, the locker, the daily gift (Harry, Mind the Window)
 - **"The collectibles need to look better, on the site they should refer to other games as well."** One
   collectible a game, enamel and gold, each shown with a way to its game on the site (no links in the app).

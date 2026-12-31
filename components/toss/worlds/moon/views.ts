@@ -2,7 +2,7 @@
 import * as T from "three";
 import { BOWL, LOCK } from "../../../../lib/toss/sets/moon.plan";
 import type { ToyBody } from "../../../../lib/toss/toybody";
-import { type Airlock, DISH, type Dish2, type Lift, LIFT, type Panel, type Rocket, type Rover, ROVER, type Satellite, type Sheet } from "../../../../lib/toss/toys/moon";
+import { type Airlock, BASKET, type Basket, DISH, type Dish2, type Lift, LIFT, type Panel, type Rocket, type Rover, ROVER, type Satellite, type Sheet } from "../../../../lib/toss/toys/moon";
 import type { ToyOf } from "../../../../lib/toss/types";
 import { frameIn, frameOut, type Kit, type Painters, type Pose, type Round, shadowy, turned, View } from "../../scene/toys";
 import { Build, type C3, CELL, DARK, DUST, GOLD, GREEN, GREY, LIME, WHITE } from "./build";
@@ -108,6 +108,25 @@ class LiftView extends View {
   place(p: Pose, l: V3): V3 { return { x: p[0] + l.x, y: p[1] + l.y, z: p[2] + l.z }; }
   local(p: Pose, w: V3): V3 { return { x: w.x - p[0], y: w.y - p[1], z: w.z - p[2] }; }
 }
+/** The net round the lift: tied to a gold ring on four posts and to the mast. Let down, it lies round the foot of the lift. */
+class BasketView extends View {
+  private up: T.Group = new T.Group(); private flat: T.Mesh;
+  constructor(k: Kit, t: ToyOf<"basket">) {
+    super(t.id); const { pts: P, ring: R, top: H, mast: M } = BASKET, N = 40; this.group.position.set(...t.at);
+    const at = (a: number, j: number): [number, number, number] => [Math.cos(a) * P[j], P[j + 1], Math.sin(a) * P[j]];
+    this.up.add(made(k, (b) => {
+      b.ring(R, 0.1, GOLD, "metal", [0, H, 0], undefined, 72); b.ring(R + 0.1, 0.05, LIME, "glow", [0, H, 0], undefined, 72); b.ring(P[0], 0.035, GOLD, "metal", [0, P[1], 0], undefined, 40);
+      for (let i = 0; i < N; i++) for (let j = 0; j + 3 < P.length; j += 2) for (const d of [0, 1]) b.bar(at(((i + d) / N) * 2 * PI, j), at(((i + 1 - d) / N) * 2 * PI, j + 2), 0.014, WHITE, "paint", 4);
+      for (let j = 0; j + 3 < P.length; j += 2) for (const u of j ? [0, 0.5] : [0.5]) b.ring(P[j] + (P[j + 2] - P[j]) * u, 0.01, WHITE, "paint", [0, P[j + 1] + (P[j + 3] - P[j + 1]) * u, 0], undefined, 60);
+      for (let i = 0; i < 4; i++) { const a = PI / 4 + (i * PI) / 2, c = Math.cos(a), s = Math.sin(a); b.bar([c * (R + 0.45), -t.at[1], s * (R + 0.45)], [c * R, H, s * R], 0.05, GREY); b.can(0.2, 0.16, 0.08, GREY, "metal", [c * (R + 0.45), 0.04 - t.at[1], s * (R + 0.45)], undefined, 20); b.ball(0.07, LIME, "glow", [c * R, H + 0.1, s * R]); }
+      b.bar([M.x, H + 1.2, 0], [-R, H, 0], 0.012, GREY); b.ring(M.r + 0.05, 0.03, GOLD, "metal", [M.x, P[3] + 0.45, 0], undefined, 24);
+    }));
+    this.flat = made(k, (b) => { b.ring(R * 0.72, 0.06, GOLD, "metal", [0, 0.07 - t.at[1], 0], undefined, 72); for (const r of [0.9, 0.98, 1.06]) b.ring(R * 0.72 * r, 0.045, WHITE, "paint", [0, 0.045 - t.at[1], 0], undefined, 60); });
+    this.group.add(this.up, this.flat);
+  }
+  read(b: ToyBody) { return [(b as Basket).down ? 1 : 0]; }
+  show(p: Pose) { this.up.visible = !p[0]; this.flat.visible = !!p[0]; }
+}
 /** The rocket always stands there (live.ts). This is what sends it off. */
 class RocketView extends View {
   constructor(private k: Kit, id: string) { super(id); }
@@ -121,5 +140,6 @@ const at4 = (p: readonly number[], up: number, r: number): Round => [p[0], p[1] 
 export const MOON_VIEWS: Painters & Record<string, unknown> = {
   cup: (k, t) => set(new CupView(k, t.id), [[BOWL.x, 0, BOWL.z, 1.6]]), sheet: (k, t) => set(new SheetView(k, t), [at4(t.at, 0.3, t.r + 0.3)]), hatch: (_k: Kit, t: ToyOf<"hatch">) => new Plain(t.id), rover: (k, t) => set(new RoverView(k, t), [at4(t.from, 0.8, 1.6), at4(t.to, 0.8, 1.6)], [t.from[0], t.from[2], 0.75, 0.5]),
   panel: (k, t) => new PanelView(k, t.id), airlock: (k, t) => new LockView(k, t.id), satellite: (k, t) => new SatView(k, t), dish2: (k, t) => set(new DishView(k, t), [at4(t.at, 1.8, 3.3)], [t.at[0], t.at[2], 1.0, 0.5]),
+  basket: (k, t) => set(new BasketView(k, t), [at4(t.at, 1.8, 3.6)]),
   lift: (k, t) => set(new LiftView(k, t), [at4(t.from, 1, 1.9), at4([t.to[0], 7.6, t.to[2]], 0, 2.2)]), rocket: (k, t) => new RocketView(k, t.id),
 };

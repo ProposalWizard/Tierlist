@@ -40,7 +40,7 @@ async function kick(l: Level, k: Kick, wait: number, pic = ""): Promise<Record<s
   await page.mouse.move(x, y); await page.mouse.down(); for (let n = 1; n <= 6; n++) { await page.mouse.move(x + (dx * H * n) / 6, y + (dy * H * n) / 6); if (real) await time(0.03); }
   if (real) await time(0.12); else if (wait) await time((wait - 0.5) * STEP); else await time(0.25);
   await shot(pic && `${pic}_pull`); await page.mouse.up();
-  const from = (await at()).leg; for (let t = 0; t < 16; t += 0.25) { await time(0.25); if (pic && t === 0.25) await shot(`${pic}_air`); const d = await at(); if (!d.flying || d.leg !== from) return d; }
+  const from = (await at()).leg; for (let t = 0; t < 24; t += 0.25) { await time(0.25); if (pic && t === 0.25) await shot(`${pic}_air`); const d = await at(); if (!d.flying || d.leg !== from) return d; }
   return at();
 }
 
@@ -49,7 +49,7 @@ const todo = LEVELS.map((_, i) => i).filter((i) => !only.length || only.includes
 if (!only.length) { await time(0.6); await shot("title"); await click("Play"); }
 for (const i of todo) {
   const l = LEVELS[i], got = [false, false, false]; if (only.length) { await page.goto(`${url}?gov=0${real ? "" : "&film"}&level=${i + 1}`); await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }); }
-  await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }).catch(() => undefined); let d = await at(); if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
+  await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }).catch(() => undefined); if (l.opens) await time(l.opens.secs + 0.5); /* the camera flies in first: a kick before it lands goes somewhere else */ let d = await at(); if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
   const pic = `${String(i + 1).padStart(2, "0")}_${l.name.toLowerCase().replace(/[^a-z]+/g, "-")}`; let fresh = true;
   for (let s = 0; s < (real ? 1 : 3); s++) {
     if (got[s]) continue; const w = wins[l.id]?.[s]; if (!w) { lost.push(`${l.id} star ${s + 1}: no kick known`); continue; }

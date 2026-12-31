@@ -2,7 +2,7 @@
 export const MOON_PULL = 0.18;
 /** A crater: middle, radius, how deep, how high its lip is. */
 export interface Crater { x: number; z: number; r: number; d: number; lip: number }
-export const BOWL: Crater & { hole: number; deep: number } = { x: 14, z: -5, r: 3.4, d: 1.15, lip: 0.24, hole: 0.36, deep: 0.55 };
+export const BOWL: Crater & { hole: number; deep: number } = { x: 14, z: -5, r: 5, d: 1.7, lip: 0.24, hole: 0.7, deep: 0.55 };
 export const CRATERS: Crater[] = [
   BOWL, { x: 7.6, z: -21.5, r: 3, d: 0.8, lip: 0.35 }, { x: -18.5, z: 2.2, r: 1.8, d: 0.4, lip: 0.16 }, { x: 20.5, z: 3.5, r: 1.3, d: 0.3, lip: 0.12 }, { x: 3.7, z: -10.6, r: 1.15, d: 0.26, lip: 0.1 }, { x: -20.5, z: -11.6, r: 1.5, d: 0.35, lip: 0.14 },
   { x: 10.2, z: -13.6, r: 1.4, d: 0.32, lip: 0.14 }, { x: 28.5, z: -13, r: 2.4, d: 0.6, lip: 0.26 }, { x: -33, z: -17, r: 4.5, d: 1.1, lip: 0.5 }, { x: 14, z: -33, r: 7, d: 1.7, lip: 0.9 }, { x: -8, z: -36, r: 5, d: 1.2, lip: 0.6 }, { x: -7.2, z: 5.6, r: 1.1, d: 0.22, lip: 0.09 },
