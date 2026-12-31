@@ -81,13 +81,16 @@ function skylineCanvas(seed: number, haze: string): HTMLCanvasElement {
 /** The ring. `radius`: inside the camera's far end. `haze`: the fog's colour as it is drawn. */
 export function buildSkyline(T: any, o: { radius: number; seed: number; haze: string }) {
   const t = new T.CanvasTexture(skylineCanvas(o.seed, o.haze));
-  t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.repeat.x = ROUND; t.anisotropy = 4;
+  t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.repeat.x = ROUND; t.anisotropy = 1;
   // the picture's EYE row at the camera's height; its top row about 40 degrees up; a cap of the top colour over it
   const h = o.radius * 1.1 * (HT / EYE);
   const g = new T.CylinderGeometry(o.radius, o.radius, h, 40, 1, true);
   g.translate(0, h / 2 - h * (1 - EYE / HT), 0);
-  const m = new T.MeshBasicMaterial({ map: t, side: T.BackSide, fog: false, depthWrite: false, depthTest: false, toneMapped: false });
+  const m = new T.MeshBasicMaterial({ map: t, side: T.BackSide, fog: false, depthWrite: false, toneMapped: false });
+  // drawn after everything solid, at the very back: only the sky you can see is painted (it was painted whole, then covered)
+  m.onBeforeCompile = (sh: any) => { sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  gl_Position.z = gl_Position.w * 0.99999;"); };
+  m.customProgramCacheKey = () => "drive-skyline";
   const mesh = new T.Mesh(g, m);
-  mesh.name = "skyline"; mesh.frustumCulled = false; mesh.renderOrder = -100; mesh.matrixAutoUpdate = true;
+  mesh.name = "skyline"; mesh.frustumCulled = false; mesh.renderOrder = 50; mesh.matrixAutoUpdate = true;
   return { mesh, top: SKY.top, follow: (p: { x: number; y: number; z: number }) => { mesh.position.set(p.x, p.y, p.z); } };
 }

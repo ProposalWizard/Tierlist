@@ -43,11 +43,11 @@ function thin(rows: Row[]): Row[] {
   return out;
 }
 
-export interface RoadSkin { pos: number[]; nrm: number[]; uv: number[]; /** the pavement strips of the street behind your gate */ pave: { pos: number[]; nrm: number[] }; /** its kerbs, as runs for the ground kit; `side` +1 = its own left */ kerbs: { run: [number, number][]; side: 1 | -1 }[]; /** the street that runs into yours */ behind: SkinRoad | null }
+export interface RoadSkin { /** the middle of the street behind your gate, from the first crossing up to your start (x, z, heading): your block's other houses stand along it */ back: { x: number; z: number; h: number }[]; pos: number[]; nrm: number[]; uv: number[]; /** the pavement strips of the street behind your gate */ pave: { pos: number[]; nrm: number[] }; /** its kerbs, as runs for the ground kit; `side` +1 = its own left */ kerbs: { run: [number, number][]; side: 1 | -1 }[]; /** the street that runs into yours */ behind: SkinRoad | null }
 
 /** `R`: the drive's road. `roads`: every street of the town. */
 export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
-  const out: RoadSkin = { pos: [], nrm: [], uv: [], pave: { pos: [], nrm: [] }, kerbs: [], behind: null };
+  const out: RoadSkin = { pos: [], nrm: [], uv: [], pave: { pos: [], nrm: [] }, kerbs: [], behind: null, back: [] };
   const S = at(R, 0), fx = Math.sin(S.h), fz = Math.cos(S.h);
   const mine = roads.filter(lined);
   // the street straight behind your gate: its end nearest your start, close in line
@@ -123,6 +123,7 @@ export function roadSkin(R: Route, roads: SkinRoad[], paveW = 2.2): RoadSkin {
       const crossed = over(k, 3.4);
       let from = rows.length - 1; while (from > 0 && !crossed(rows[from - 1].x, rows[from - 1].z) && (end * 8 + rows[from].v * 8 >= 0) && -rows[from].v * 8 < 60) from--;
       const bit = rows.slice(from), pv = thin(bit);
+      out.back = bit.map((w) => ({ x: w.x, z: w.z, h: Math.atan2(-w.nz, w.nx) }));
       for (const side of [1, -1] as const) {
         for (let i = 0; i + 1 < pv.length; i++) quad(out.pave, null, pv[i], pv[i + 1], side * 1e-3, side * Math.max(1.5, pv[i].pave), 0, 0, 0.12);
         // real kerb stones on the first few metres (they are heavy); beyond, the pavement's own edge down to the road

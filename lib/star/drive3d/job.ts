@@ -1,7 +1,7 @@
 /**
  * SIDE MISSION 1: "YOUR BOOTS ARE AT HOME" (city build, step 1b, 31 Dec 2026; docs/plans/CITY_BUILD.md). The kit man
- * rings: your boots are still at your house and the manager names the team soon. Drive home, get out, pick the bag up by
- * your gate, drive back. In time: you start. A little late: the bench. Later still: he has picked another.
+ * rings: your boots are still at your house and the manager names the team soon. Drive home, get out, take the boots off
+ * your garden wall, drive back. In time: you start. A little late: the bench. Later still: he has picked another.
  * Or say no and play in borrowed boots.
  *
  * Pure numbers and words, no three.js and no React: played over free driving by components/star/DriveJobHud.tsx, tested
@@ -15,11 +15,11 @@ export interface Job { stage: JobStage; /** when the clock started (the drive's 
 export const BOOTS = {
   /** The pace the clock asks for along the road (m/s: about 27 mph, corners and all). */
   pace: 12,
-  /** On top: getting out, picking the bag up, getting back in. */
+  /** On top: getting out, picking the boots up, getting back in. */
   hands: 22,
   /** This late you are only on the bench; later still he has picked another. */
   grace: 20,
-  /** On foot, this near the bag you have it (m). */
+  /** On foot, this near the boots you have them (m). */
   reach: 1.4,
 } as const;
 
@@ -36,7 +36,7 @@ export function answerJob(j: Job, yes: boolean, t: number, oneWay: number): Job 
 /** You gave it up on the way: the same borrowed boots. */
 export const dropJob = (j: Job): Job => (j.stage === "fetch" || j.stage === "back" ? { ...j, stage: "done", end: "borrowed" } : j);
 
-export interface JobNow { t: number; /** you, on foot, this far from the bag (null: not on foot) */ bagM: number | null; /** stopped at the training ground */ atGround: boolean }
+export interface JobNow { t: number; /** you, on foot, this far from the boots (null: not on foot) */ bagM: number | null; /** stopped at the training ground */ atGround: boolean }
 export function stepJob(j: Job, n: JobNow): Job {
   if (j.stage === "fetch" && n.bagM !== null && n.bagM <= BOOTS.reach) return { ...j, stage: "back" };
   if (j.stage === "back" && n.atGround) { const took = n.t - j.t0, late = took - j.allowed; return { ...j, stage: "done", took, end: late <= 0 ? "starts" : late <= BOOTS.grace ? "bench" : "another" }; }
@@ -49,7 +49,7 @@ export const clockOf = (s: number): string => { const n = Math.max(0, Math.ceil(
 
 export const JOB_WORDS = {
   who: "The kit man",
-  call: "Your boots aren't in the bag. They're still at your house, by the gate. The manager names his team soon.",
+  call: "Your boots aren't in the bag. They're still at your house, on the garden wall. The manager names his team soon.",
   yes: "I'll fetch them", no: "Lend me a pair",
   fetch: "Get your boots", back: "Back to training",
   end: {

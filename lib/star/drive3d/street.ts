@@ -325,7 +325,6 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     for (let i = 0; i < (low ? 4 : 14); i++) { const x = -half + r() * half * 2, z = r() < 0.5 ? EDGE + 0.2 + r() * 0.1 : 0.1 + r() * 0.2, h = 0.14 + r() * 0.2; if (Math.abs(x - gate) < gw + 0.2) continue; card(any(["tuft0", "tuft1", "tuft2"] as const), x, 0, z, h * 1.3, h); }
     if (flowers && !low && L.kind !== "cottage") for (const d of doors) if (r() < 0.6) { P.cyl(0.2, 0.15, 0.34, d + 0.85, 0.33, 0.35, "#c26a44", 8); card(any(FLOWERS), d + 0.85, 0.42, 0.35, 0.6, 0.5); }
     if (r() < o.toLet && !L.mine) { const [px, pz] = world(-4.6, 2.2); P.box(0.08, 2.4, 0.08, -4.6, 1.2, 2.2, "#e7e4dc"); P.panel(0.95, 0.66, -4.6, 2.1, 2.26, "#ffffff", { cell: CELLS.toLet }); solids.push({ k: "circle", x: px, z: pz, r: 0.08 }); }
-    if (L.mine && o.kit) { P.box(0.06, 2.6, 0.06, -3.4, 1.3, 2.2, "#e9e6df"); P.box(0.8, 0.5, 0.03, -2.98, 2.3, 2.2, o.kit.shirt); P.box(0.8, 0.13, 0.035, -2.98, 2.12, 2.2, o.kit.trim); const [fx, fz] = world(-3.4, 2.2); solids.push({ k: "circle", x: fx, z: fz, r: 0.1 }); }
     if (!L.car && !L.mine && (L.i + (L.side > 0 ? 0 : 1)) % 2 === 0) { const tx = gate > 0 ? -6 : 6, [x, z] = world(tx, 1.7); if (!o.mouth(x, z, 2)) { trees.push(x, z, 4.6 + r() * 1.6); solids.push({ k: "circle", x, z, r: 0.25 }); blocks.push({ s: L.s + along(L, tx), o: L.side * (HOUSE_OFF - HALF_DEEP - 1.7), hs: -1.5, ho: 1.5, h: 4.2 }); } }
   }
   const along = (L: Lot, x: number) => { const h = at(R, L.s).h; return x * (Math.cos(L.ry) * Math.sin(h) - Math.sin(L.ry) * Math.cos(h)); };

@@ -98,6 +98,8 @@ export interface FootOpts {
 
 export interface Foot {
   mode: () => FootMode;
+  /** Your right hand (what you carry hangs there). */
+  hand: () => any | null;
   ready: () => boolean;
   /** One fixed step of you (walking or riding). `go`, `turn`: the bike's thumb. */
   step: (dt: number, input: { go: number; turn: number }) => void;
@@ -309,8 +311,12 @@ export function buildFoot(o: FootOpts): Foot {
     };
     // you
     {
-      const p: Person3D = P3.makePerson3d(T, SK, charG, animG, { outline: o.outlines ? 0.006 : 0, castShadow: o.shadows, you: true } as any);
-      P3.dressPerson3d(T, p, { skin: "#c68642", hair: "#2b1b12", kit: o.kit, number: null } as any);
+      // the match man's build, no line round him (toon/matchBuild.ts): the same man as on Home and on the pitch
+      const { MATCH_BUILD_OPTS, wearMatchBuild } = await import("../style3d/toon/matchBuild");
+      const p: Person3D = P3.makePerson3d(T, SK, charG, animG, { ...MATCH_BUILD_OPTS, castShadow: o.shadows, you: true } as any);
+      wearMatchBuild(T, p);
+      // trainers out here: his boots are for the pitch
+      P3.dressPerson3d(T, p, { skin: "#c68642", hair: "#2b1b12", kit: o.kit, number: null, accessories: [{ slot: "boots", color: "#ecebe4" }] } as any);
       P3.relaxHands(T, p);
       FA.addClips(T, p, footG);
       const play = new FA.ClipPlayer(T, p.actions);
@@ -999,7 +1005,7 @@ export function buildFoot(o: FootOpts): Foot {
   };
 
   return {
-    mode: () => mode, ready: () => ready, step, frame, cam: camFn, pos, ui, marks, getOut, getIn, bike: bikeCmd,
+    mode: () => mode, hand: () => you?.p.bones.RightHand ?? null, ready: () => ready, step, frame, cam: camFn, pos, ui, marks, getOut, getIn, bike: bikeCmd,
     stick: (x, y) => { sx = x; sy = y; },
     tap: tapFn,
     cycleCam: () => { cam = cam === "shoulder" ? "first" : cam === "first" ? "wide" : "shoulder"; camSince = 0.3; },

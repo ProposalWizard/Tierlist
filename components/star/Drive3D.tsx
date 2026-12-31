@@ -204,6 +204,7 @@ export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemor
   // a computer: space = hold, ←/→ = lanes (or steer), C = camera, S = skip
   const keys = useRef({ up: false, down: false, left: false, right: false });
   // out of the car (lib/star/drive3d/footScene.ts): walking takes the stick, the bike takes the car's thumb
+  const [jobCard, setJobCard] = useState(!!job);
   const footUi = ui?.free?.foot ?? null;
   const footRef = useRef(footUi);
   footRef.current = footUi;
@@ -366,7 +367,7 @@ export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemor
             {visiting && <button data-drive-town-back onPointerDown={(e) => e.stopPropagation()} onClick={visiting.onBack} style={{ ...pill("rgba(8,10,16,.82)", "#fde047"), pointerEvents: "auto", border: "1px solid rgba(253,224,71,.6)", cursor: "pointer" }}>‹ Back to {visiting.back}</button>}
           </div>
           {/* the first time only, until you touch it: three short lines in the middle of the road, never along the bottom */}
-          {!drove && ui.t < 12 && !ui.free.at && !call && !mapOpen && (!footUi || footUi.mode === "car") && (
+          {!drove && !jobCard && (ui.t < 12 || !!job) && !ui.free.at && !call && !mapOpen && (!footUi || footUi.mode === "car") && (
             <div data-drive-howto style={{ position: "absolute", left: 0, right: 0, bottom: "17%", display: "flex", justifyContent: "center", pointerEvents: "none" }}>
               <div style={{ padding: "9px 15px", borderRadius: 14, background: "rgba(8,10,16,.6)", color: "#fff", fontSize: 14, fontWeight: 800, lineHeight: 1.5, textAlign: "center" }}>
                 {mouse ? <>W to go<br />A and D to steer<br />S to stop</> : <>Hold to go<br />Slide to steer<br />Pull down to stop</>}
@@ -384,8 +385,8 @@ export default function Drive3D({ job, onJobEnd, options, clean, onDone, onMemor
                 : <div data-drive-notbuilt style={{ fontSize: 12, fontWeight: 900, color: "#facc15", marginTop: 8, letterSpacing: 1, textTransform: "uppercase" }}>Not built yet</div>}
             </div>
           )}
-          {footUi && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at && !job} thumbDown={!!thumb} />}
-          {job && !mapOpen && ctrl.current && <DriveJobHud c={ctrl.current} ui={ui} onEnd={onJobEnd} />}
+          {footUi && !jobCard && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at && !job} thumbDown={!!thumb} />}
+          {job && !mapOpen && ctrl.current && <DriveJobHud c={ctrl.current} ui={ui} onEnd={onJobEnd} onCard={setJobCard} />}
           {mapOpen && mapView && <FullMap data={mapView} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} onShown={(r) => cbRef.current.onPlacesShown?.(r)} select={mapSelect}
             towns={towns} townName={townName} onTown={onTown ? (id) => { setMapOpen(false); onTown(id); } : undefined} />}
         </>

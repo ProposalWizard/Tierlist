@@ -32,6 +32,8 @@ import { buildRoadNet, type RoadNet } from "./freeRoads";
 import { startFreeCar, stepFreeCar, followInput, HANDLING, type FreeCar } from "./freeCar";
 import { camView, startChase, stepChase, type ChaseCam } from "./driveCam";
 import { roadSkin, lined, type RoadSkin } from "./roadSkin";
+import { buildLamps, type LampAt } from "./lamps";
+import type { BootsAt, JobBoots } from "./jobBoots";
 import { buildSkyline, SKY } from "./skyline";
 import { buildDriveFx } from "./driveFx";
 import { mapPlaces, bayAt, siteModels, type MapPlace, type MapPlaceId, type PlacedInput } from "./mapPlaces";
@@ -180,8 +182,8 @@ export interface DriveController {
   dest: (id: MapPlaceId | null) => void;
   /** Free driving: get out at the bay you are stopped in. */
   getOut: () => void;
-  /** A side mission (./job.ts): your boot bag by your gate, there or gone; where it stands. */
-  bag: (on: boolean) => { x: number; z: number } | null;
+  /** The boots mission (./job.ts, ./jobBoots.ts): on your garden wall, with you (in your hand, or on the car's roof), or not here. Where to stand to pick them up. */
+  boots: (at: BootsAt) => { x: number; z: number };
   /** Free driving: the map (null on the guided drive), and where the car is now. */
   map: () => DriveMapData | null;
   pose: () => DrivePose | null;
@@ -353,7 +355,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const m = new THREE.MeshLambertMaterial({ map: tex(grassTile(3, STREET_LIGHT.grass.base, { sat: STREET_LIGHT.grass.sat, light: STREET_LIGHT.grass.light }), [w / 2.4, d / 2.4]), color: "#f4f6e4" }); dull(m);
     // under the neighbourhood's greens and fields (they sit between it and the road)
     if (nbL) { m.polygonOffset = true; m.polygonOffsetFactor = 4; m.polygonOffsetUnits = 4; }
-    const me = new THREE.Mesh(g, m); me.receiveShadow = realShadow; scene.add(me);
+    const me = new THREE.Mesh(g, m); me.receiveShadow = realShadow; me.renderOrder = 40; /* after what stands on it: grass under a road or a house is never painted */ scene.add(me);
   }
 
   // ── the road: one ribbon (asphalt with lines), the roundabout ring, the arms ──
@@ -364,7 +366,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const houseMats = await import("../houseLook/materials").catch(() => null);
   dead();
   roadM.color.multiply(new THREE.Color(0.9, 0.98, 1.14)); // cool tarmac under a warm sun
-  houseMats?.withGrime(THREE, roadM, { k: LOOK.roadGrime, wet: 0.5 }, tier === "high"); if (tier !== "high") dull(roadM);
+  // (Low: the street's own sheet carries its dirt; two more pictures read at every point of the road were too dear)
+  if (tier !== "low") houseMats?.withGrime(THREE, roadM, { k: LOOK.roadGrime, wet: 0.5 }, tier === "high"); if (tier !== "high") dull(roadM);
   const roadGs: any[] = [];
   // the roundabout and the car park are plain asphalt (u from the clean column); streets and lanes have lines
   // the drive in: the road runs straight on past the compound's way in (the drive hands over before it)
@@ -404,7 +407,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     }
   }
   const roadMesh = new THREE.Mesh(merge(roadGs.map((g) => g.index ? g.toNonIndexed() : g)), roadM);
-  roadMesh.receiveShadow = realShadow;
+  roadMesh.receiveShadow = realShadow; roadMesh.renderOrder = 30; // (after the houses and the car, before the grass)
   scene.add(roadMesh);
 
   // ── pavements and kerbs (street), verges (lane): one draw ──
@@ -414,7 +417,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const paveM = new THREE.MeshLambertMaterial({ map: flagT, color: LOOK.paveTint }); paveM.color.multiply(new THREE.Color(2.34, 2.04, 2.2)); // the garden's stone is warm and a little pink
   /** The stone's own size, whatever it lies on: along the street on a ribbon, on the map's grid elsewhere. */
   const laid = (g: any, ribbonW = 0) => { const P = g.getAttribute("position"), a: number[] = [], U = ribbonW ? g.getAttribute("uv") : null; for (let i = 0; i < P.count; i++) a.push(...(U ? [(U.getX(i) * ribbonW) / FLAG_METRES, (U.getY(i) * 8) / FLAG_METRES] : [P.getX(i) / FLAG_METRES, P.getZ(i) / FLAG_METRES])); g.setAttribute("uv", new THREE.Float32BufferAttribute(a, 2)); return g; };
-  houseMats?.withGrime(THREE, paveM, { k: LOOK.paveGrime, wet: 0.35 }, false); dull(paveM);
+  if (tier !== "low") houseMats?.withGrime(THREE, paveM, { k: LOOK.paveGrime, wet: 0.35 }, false); dull(paveM);
   const paveGs: any[] = [];
   for (const [a, b] of spans(R, (k) => k === "street")) {
     openPieces(a, b, ROAD_HALF + 1.1, (s0, s1) => paveGs.push(laid(ribbon(THREE, R, s0, s1, ROAD_HALF, ROAD_HALF + 2.2, 0.12), 2.2)));
@@ -446,7 +449,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const solids: Solid[] = [];
   const pavements: [number, number][][] = [];
   if (FREE) for (const [a, b] of streetSpans) for (const side of [1, -1]) { const line: [number, number][] = []; for (let s = a + 2; s < b - 2; s += 3) { const q = offsetAt(R, s, side * (ROAD_HALF + 1.25)); line.push([q.x, q.z]); } pavements.push(line); }
-  const lots: import("./street").Lot[] = [], lamps: [number, number][] = [], lampAt: (() => void)[] = [];
+  const lots: import("./street").Lot[] = [], lamps: [number, number][] = [], lampAt: (() => void)[] = [], posts: LampAt[] = [];
   /** A neighbour's car stands on these drives, nose to the house: along the street, side. */
   const drives: [number, number][] = opts.leg === "in" ? [[18.5, -1], [43.5, 1], [68.5, -1]].slice(0, tier === "low" ? 1 : 3) as [number, number][] : [];
   for (const [a, b] of streetSpans) {
@@ -467,16 +470,51 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
           solids.push({ k: "circle", x: lp.x, z: lp.z, r: 0.1 });
           const arm = offsetAt(R, s + 6, side * (ROAD_HALF + 0.05));
           // as well kept as the street (./upkeep.ts): rusty, dark or leaning on a run-down one, new heritage posts on a smart one
-          lamps.push([s + 6, side * (ROAD_HALF + 0.5)]); lampAt.push(() => lampPost(propBox, UPS, lampRnd, lp, arm, side));
+          lamps.push([s + 6, side * (ROAD_HALF + 0.5)]);
+          // a plain post goes in with the town's (./lamps.ts); an old lantern or a leaning one is built here
+          lampAt.push(() => { const bits: Parameters<PropBox>[] = []; lampPost((...a) => { bits.push(a); }, UPS, lampRnd, lp, arm, side); if (UPS < 3 && bits.length > 1) posts.push({ x: lp.x, z: lp.z, ax: arm.x - lp.x, az: arm.z - lp.z }); else for (const a of bits) propBox(...a); });
         }
       }
     }
   }
   const street = buildStreet(THREE, { R, lots, lamps, from: streetSpans[0]?.[0] ?? 0, to: streetSpans[streetSpans.length - 1]?.[1] ?? 1, seed: opts.mapSeed ?? 1, step: UPS, low: tier === "low", aniso: Math.min(8, prof.anisotropy ?? 4), kit: opts.kit, boarded: LOOK.boarded, toLet: LOOK.toLet, mouth: (x, z, r) => mouthNear(x, z, r) || nbRoad(x, z, r * 0.6) });
   solids.push(...street.solids);
+  // ── the rest of YOUR block: the same fronts and gardens along the street behind your gate, back to the first crossing.
+  //    Its own meshes, so looking the other way it costs nothing ──
+  let back: ReturnType<typeof buildStreet> | null = null, backSee: ((camera: any) => void) | null = null;
+  const backAt: [number, number][] = [];
+  if (skin && skin.back.length > 3 && nbL && opts.leg === "in") {
+    const B = skin.back, pts: Route["pts"] = []; let q = 0;
+    B.forEach((p, i) => { if (i) q += Math.hypot(p.x - B[i - 1].x, p.z - B[i - 1].z); if (!pts.length || q > pts[pts.length - 1].s + 1e-3) pts.push({ s: q, x: p.x, z: p.z, h: p.h, k: 0, kind: "street" }); });
+    const L = q, R2: Route = { ...R, pts, length: L, limit: pts.map(() => 13) }, others = townRoads.filter((r) => r !== skin!.behind);
+    const near = (x: number, z: number, r: number) => others.some((o) => { for (let i = 0; i + 3 < o.pts.length; i += 2) { const ax = o.pts[i], az = o.pts[i + 1], bx = o.pts[i + 2] - ax, bz = o.pts[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1))); if (Math.hypot(x - ax - bx * t, z - az - bz * t) < r + o.w / 2 + o.pave) return true; } return false; });
+    const own: import("./street").Lot[] = [];
+    for (let i = 0; i < (tier === "low" ? 2 : 3); i++) for (const side of [1, -1]) {
+      const s = L - 6.7 - i * 12.5; if (s < 6.4) continue;
+      const p = offsetAt(R2, s, side * HOUSE_OFF); if (near(p.x, p.z, 7)) continue;
+      own.push({ i: i + 3, s, side, x: p.x, z: p.z, ry: p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2), kind: frontAt(i + 3, side) });
+      mapHouses.push(p.x, p.z, own[own.length - 1].ry); backAt.push([p.x, p.z]);
+    }
+    if (own.length) {
+      // what the map had there makes room
+      const clear = (x: number, z: number, r: number) => own.every((o) => Math.hypot(o.x - x, o.z - z) > r), mid = (g: number[]) => { let x = 0, z = 0; for (let i = 0; i < g.length; i += 2) { x += g[i]; z += g[i + 1]; } return [x / (g.length / 2), z / (g.length / 2)] as const; };
+      for (const zn of ["home", "centre", "country"] as Zone[]) { const Z = nbL.zones[zn]; Z.bldg = Z.bldg.filter((b) => { const [x, z] = mid(b.ring); if (!clear(x, z, 13)) return false; for (let i = 0; i < b.ring.length; i += 2) if (!clear(b.ring[i], b.ring[i + 1], 8.5)) return false; return true; }); Z.trees = Z.trees.filter((t) => clear(t.x, t.z, 9)); Z.barriers = Z.barriers.filter((b) => { for (let i = 0; i < b.pts.length; i += 2) if (!clear(b.pts[i], b.pts[i + 1], 9.5)) return false; return true; }); }
+      back = buildStreet(THREE, { R: R2, lots: own, lamps: [], from: 0, to: L - 2, seed: (opts.mapSeed ?? 1) + 5, step: UPS, low: tier === "low", aniso: Math.min(8, prof.anisotropy ?? 4), kit: opts.kit, boarded: LOOK.boarded, toLet: 0, mouth: (x, z, r) => near(x, z, r * 0.5) });
+      solids.push(...back.solids); street.trees.push(...back.trees);
+      if (back.paving.pos.length) paveGs.push(laid(triGeo({ pos: back.paving.pos, nrm: back.paving.nrm })));
+      // back gardens: a fence behind each house and a tree over it, so a gap between two houses shows a garden, not a field
+      for (const o of [...own, ...lots.filter((l) => l.i < 2)]) {
+        const deep = HALF_DEEP + 8.5, c = Math.cos(o.ry), sn = Math.sin(o.ry), at2 = (x: number, z: number): [number, number] => [o.x + c * x + sn * z, o.z - sn * x + c * z];
+        const [fx, fz] = at2(0, -deep); if (near(fx, fz, 1.5)) continue;
+        const to = own.includes(o) ? back.paint : street.paint; to.add(new THREE.BoxGeometry(12.5, 1.75, 0.08), "#8a6a48", { at: [fx, 0.87, fz], rot: [0, o.ry, 0] });
+        const [ex, ez] = at2(6.25, -deep / 2 - 2); to.add(new THREE.BoxGeometry(0.08, 1.75, 8.6), "#7d5f40", { at: [ex, 0.87, ez], rot: [0, o.ry, 0] });
+        const [tx, tz] = at2(o.i % 2 ? 3.5 : -4, -deep + 2.4); if (tier !== "low" || o.i % 2) street.trees.push(tx, tz, 7 + (o.i % 3) * 1.2);
+      }
+    }
+  }
   lampAt.forEach((f) => f());
   if (street.paving.pos.length) paveGs.push(laid(triGeo({ pos: street.paving.pos, nrm: street.paving.nrm })));
-  scene.add(new THREE.Mesh(merge(paveGs.map((g) => (g.index ? g.toNonIndexed() : g))), paveM));
+  { const pm = new THREE.Mesh(merge(paveGs.map((g) => (g.index ? g.toNonIndexed() : g))), paveM); pm.renderOrder = 20; scene.add(pm); }
   // YOUR garden gate (the drive starts here; your car waits a few metres back): a white gate, swung open
   if (opts.leg === "in") {
     const g = offsetAt(R, GATE_S, ROAD_HALF + 2.2 + 0.4);
@@ -611,6 +649,11 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     });
   }
   street.finish(scene);
+  if (back && backAt.length) { // drawn only when one of its houses is in the picture (its sheets' own round bounds reach the camera from behind)
+    const bg = new THREE.Group(); bg.name = "street-back"; scene.add(bg); back.finish(bg as any);
+    const F = new THREE.Frustum(), M = new THREE.Matrix4(), balls = backAt.map(([x, z]) => new THREE.Sphere(new THREE.Vector3(x, 3, z), 10));
+    backSee = (c) => { c.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); bg.visible = balls.some((b) => F.intersectsSphere(b)); };
+  }
 
   // ── cars: yours (cut wheels), the traffic (cut light copies, repainted), the parked ones ──
   const lodMine = tier === "low";
@@ -656,12 +699,20 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // ── the neighbourhood, drawn (joined per district: lib/star/neighbourhood/build.ts) ──
   let nb: NeighbourhoodBuild | null = null;
   if (nbL && nbMod) {
+    // the town's plain lamp posts go in the one lamp draw (./lamps.ts); they come back after, for what you cannot walk through
+    const kept = nbF ? null : (["home", "centre", "country"] as Zone[]).map((z) => nbL!.zones[z].lamps);
+    if (kept) for (const l of kept) for (const p of l) posts.push({ x: p.x, z: p.z, ax: p.ax - p.x || 1e-3, az: p.az - p.z });
+    if (kept) (["home", "centre", "country"] as Zone[]).forEach((z) => { nbL!.zones[z].lamps = []; });
     nb = await nbMod.drawLayout(THREE, nbL, { tier, area: opts.area ?? "city-suburb", shadows: realShadow, renderer, drawDistance: FOG + 45, leaveOut: skin ? { road: new Set(townRoads.filter(lined)), pave: new Set(skin.behind ? [skin.behind] : []) } : undefined });
     if (nbF) { nb.group.rotation.y = nbF.rotY; nb.group.position.set(nbF.x, 0, nbF.z); }
+    if (kept) (["home", "centre", "country"] as Zone[]).forEach((z, i) => { nbL!.zones[z].lamps = kept[i]; });
     nb.group.updateMatrixWorld(true);
     scene.add(nb.group);
     dead();
   }
+
+  const lampSet = posts.length ? buildLamps(THREE, merge, posts, FOG + 10, (() => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); dull(m); return m; })()) : null;
+  if (lampSet) scene.add(lampSet.mesh);
 
   // ── the drive's event (./events.ts): its set piece by the road (only the one this drive has) ──
   dead();
@@ -809,6 +860,9 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     if (S.t - routeAt > 0.75 && (dest || route)) reroute();
   };
 
+  // ── the boots mission ──
+  let boots: Promise<JobBoots | null> | null = null, jobBoots: JobBoots | null = null, bootsAt: BootsAt = "gone", bootStand = { x: 0, z: 0 };
+
   // ── run ──
   let holding = false, tapQ: -1 | 1 | 0 = 0, side = 0;
   let lastUi = "";
@@ -913,7 +967,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     skyline?.follow(camera.position);
     if (fx) { camera.updateMatrixWorld(); fx.draw(camera); }
     evSet.update(S, camera);
-    nb?.update(camera);
+    nb?.update(camera); backSee?.(camera);
+    { const P = fc ? me() : carP; lampSet?.draw(camera, P); jobBoots?.frame(dt, { hand: foot?.mode() === "foot" ? foot.hand() : null, yaw: P === carP ? 0 : (P as { yaw: number }).yaw }); }
     cabin.phone(S.callState === "ringing" ? (Math.floor(S.t * 2.5) % 2 ? 1 : 0.55) : S.callState === "answered" ? 0.8 : 0.08, S.call?.caller ?? "");
   };
 
@@ -1019,7 +1074,6 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     breakdown: () => { const out: [string, number, boolean][] = []; scene.traverse((o: any) => { if (o.isMesh) { const g = o.geometry; const n = (g.index ? g.index.count : g.getAttribute("position").count) / 3; out.push([`${o.parent?.name || ""}/${o.name || o.type}`, Math.round(n), o.visible]); } }); return out.sort((x, y) => y[1] - x[1]).slice(0, 25); },
   };
 
-  let bagMesh: any = null;
   /** What the map shows besides roads: the drive's own houses, the neighbourhood's buildings, greens and trees. */
   let look: Pick<DriveMapData, "bldg" | "areas" | "trees"> | null = null;
   const mapLook = () => {
@@ -1071,11 +1125,15 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       const bay = walking ? places.find((p) => !p.gone && Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : bayAt(places, fc.x, fc.z, fc.v);
       if (bay?.built) leaving = bay.id;
     },
-    bag: (on) => {
-      if (!on) { if (bagMesh) bagMesh.visible = false; return null; }
-      const p = offsetAt(R, GATE_S - 1.5, ROAD_HALF + 0.8);
-      if (!bagMesh) { bagMesh = bootBag(THREE, merge, opts.kit); bagMesh.position.set(p.x, 0.12, p.z); bagMesh.rotation.y = p.h; scene.add(bagMesh); }
-      bagMesh.visible = true; return { x: p.x, z: p.z };
+    boots: (st) => {
+      bootsAt = st;
+      if (!boots && st !== "gone") {
+        const w = offsetAt(R, GATE_S - 2, ROAD_HALF + 2.6), p = offsetAt(R, GATE_S - 2, ROAD_HALF + 1.75), roof = new THREE.Box3().setFromObject(mine.tilt).max.y;
+        boots = import("./jobBoots").then((m) => m.makeJobBoots(THREE, { loader, merge, scene, car: mine.tilt, roof: { y: roof - 0.05, z: -0.1 }, wall: { x: w.x, y: 0.89, z: w.z, h: w.h }, stand: p, aniso: prof.anisotropy ?? 4, thin: tier === "low" ? 0.012 : 0.008 }))
+          .then((b) => { if (opts.isDead?.()) { b.dispose(); return null; } jobBoots = b; b.set(bootsAt); return b; }).catch((e) => { console.warn("the boots could not load", e); return null; });
+        bootStand = { x: p.x, z: p.z };
+      } else jobBoots?.set(st);
+      return jobBoots?.spot() ?? bootStand;
     },
     map: () => (net ? { lines: net.lines, bounds: net.bounds, places: sited(), island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors", ...mapLook(), tier, distTo: (id) => { const p = places.find((q) => q.id === id); return p && fc ? net!.path(fc.x, fc.z, p.x, p.z)?.length ?? null : null; } } : null),
     overlay: (d) => { overlay = d; overlayOpen = !!d; },
@@ -1097,17 +1155,6 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
 }
 
 // ───────────────────────── helpers ─────────────────────────
-
-/** Your boot bag (./job.ts): a drawstring bag in the club's colours with a boot out of the top, and a yellow arrow over it. One draw. */
-function bootBag(T: any, merge: (gs: any[]) => any, kit: { shirt: string; trim: string }): any {
-  const put = (g: any, c: string, x: number, y: number, z: number, rz = 0) => { g.rotateZ(rz); g.translate(x, y, z); const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, k = new T.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); q.setAttribute("color", new T.BufferAttribute(a, 3)); return q; };
-  const m = new T.Mesh(merge([
-    put(new T.CylinderGeometry(0.13, 0.19, 0.4, 10), kit.shirt, 0, 0.2, 0), put(new T.CylinderGeometry(0.17, 0.176, 0.05, 10, 1, true), kit.trim, 0, 0.21, 0),
-    put(new T.CylinderGeometry(0.15, 0.12, 0.06, 10), kit.trim, 0, 0.42, 0), put(new T.BoxGeometry(0.09, 0.26, 0.1), "#17181b", 0.04, 0.5, 0, -0.35), put(new T.BoxGeometry(0.03, 0.27, 0.102), "#f2f2ef", 0.085, 0.49, 0, -0.35),
-    put(new T.ConeGeometry(0.16, 0.3, 4), "#facc15", 0, 1.5, 0, Math.PI),
-  ]), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
-  m.name = "boot-bag"; return m;
-}
 
 /** A point `x` right… in the car's own frame (x left, y up, z forward) to the world. */
 function local(yaw: number, p: any, x: number, y: number, z: number): number[] {

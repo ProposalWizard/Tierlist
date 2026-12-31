@@ -45,7 +45,8 @@ thumb. One full side mission on it. Before and after, a film, a test link. Harry
 The kit man rings: your boots are still at your house, and the manager names his team soon. "I'll fetch them" or "Lend me
 a pair".
 1. Drive home. The clock is on the screen. It is worked out from the length of the road, so every town is as fair.
-2. Get out. The boot bag stands by your gate with a yellow arrow over it. Walk to it and you have it.
+2. Get out. Your boots stand on your garden wall with a small yellow arrow over them. Walk to them and you have them.
+   You carry them to the car and they ride on its roof.
 3. Drive back and stop at the training ground.
 
 | How it went | What happens |
@@ -55,10 +56,28 @@ a pair".
 | Later than that | he has picked another |
 | Borrowed pair, or you give up | you start, but in boots half a size too big |
 
-Built: all of the above (`lib/star/drive3d/job.ts`, `components/star/DriveJobHud.tsx`, `tests/star/driveJob.mts`).
+Built: all of the above (`lib/star/drive3d/job.ts`, `lib/star/drive3d/jobBoots.ts`, `components/star/DriveJobHud.tsx`, `tests/star/driveJob.mts`).
 Nothing is saved and nothing opens it in the game. Still to do, in this order, once Harry likes the drive:
 the kit man standing at the training ground to take the bag from; the real match straight after (started, benched or
 left out; one real match, never a copy); what borrowed boots do to your touch; the kit man remembering it later.
+
+**The bin lorry on the way back (a plan; not built. Harry, 31 Dec: finish what is open, start nothing new).** A bin lorry
+stands across your road emptying three bins. A car is parked opposite. All three ways on are seen from your gate, with no words:
+- Wait: three lights on its back count the bins, then it pulls half on to the pavement. Slow and safe.
+- Squeeze past on the pavement side: touch the lorry or a bin and the boots fall off your roof; stop and pick them up.
+- The alley behind the houses: further round, narrow, bins on both sides.
+
+Nobody stands in any of them, and the lorry waits while you are beside it. No damage, no police. Tried in numbers only, with a
+made-up driver, 60 goes each way, 85 s allowed:
+
+| Way | Fastest | Middle | In time | Boots fell off |
+|---|---|---|---|---|
+| Wait | 72 s | 78 s | 98% | 0% |
+| Squeeze | 58 s | 74 s | 72% | 53% |
+| Alley | 63 s | 71 s | 95% | 20% |
+
+What made it fair: the lorry 0.85 m left of the middle at 50 m, 4.2 s a bin, the alley 5 m wide and leaving the road on a
+slant (a square corner could not be taken), and 10 s more on the clock than the mission has now.
 
 **Step 1b, the next two blocks (a plan; nothing starts until Harry has answered on the first street).** The new street
 ends just before the roundabout. After it stand the old plain houses on bare grass, so the good look stops in one step.

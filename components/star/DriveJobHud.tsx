@@ -1,7 +1,7 @@
 "use client";
 /**
  * A SIDE MISSION'S WORDS over free driving (lib/star/drive3d/job.ts): the call, the clock, how it ended. The scene does
- * the driving, the walking and the bag; this asks it where you are a few times a second and moves the job on.
+ * the driving, the walking and the boots; this asks it where you are a few times a second and moves the job on.
  */
 import { useEffect, useRef, useState } from "react";
 import type { DriveController, DriveUi } from "@/lib/star/drive3d/scene";
@@ -11,7 +11,7 @@ const btn = (main: boolean): React.CSSProperties => ({ flex: main ? 1.4 : 1, min
 const card: React.CSSProperties = { position: "absolute", left: 12, right: 12, bottom: 18, maxWidth: 420, margin: "0 auto", padding: "14px 15px", borderRadius: 16, background: "rgba(8,10,16,.93)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.45)" };
 const stop = (e: React.PointerEvent) => e.stopPropagation();
 
-export default function DriveJobHud({ c, ui, onEnd }: { c: DriveController; ui: DriveUi; onEnd?: (end: JobEnd) => void }) {
+export default function DriveJobHud({ c, ui, onEnd, onCard }: { c: DriveController; ui: DriveUi; onEnd?: (end: JobEnd) => void; /** a card is up: nothing else is said */ onCard?: (up: boolean) => void }) {
   const [job, setJob] = useState<Job>(newJob);
   const [shut, setShut] = useState(false);
   const bag = useRef<{ x: number; z: number } | null>(null);
@@ -23,17 +23,19 @@ export default function DriveJobHud({ c, ui, onEnd }: { c: DriveController; ui: 
     const p = c.pose(), b = bag.current;
     const next = stepJob(job, { t, bagM: foot && p && b ? Math.hypot(p.x - b.x, p.z - b.z) : null, atGround: ui.free?.at === "compound" });
     if (next === job) return;
-    if (next.stage === "back") { c.bag(false); c.dest("compound"); }
-    if (next.stage === "done") c.dest(null);
+    if (next.stage === "back") { c.boots("with-you"); c.dest("compound"); }
+    if (next.stage === "done") { c.boots("gone"); c.dest(null); }
     setJob(next);
   }, [t, foot, job, c, ui.free?.at]);
-  const { stage, end } = job;
+  const { stage, end } = job, up = !shut && (stage === "call" || stage === "done");
+  const say = useRef(onCard); say.current = onCard;
+  useEffect(() => { say.current?.(up); }, [up]);
   const tell = useRef(onEnd); tell.current = onEnd;
   useEffect(() => { if (stage === "done" && end) tell.current?.(end); }, [stage, end]);
 
   const answer = (yes: boolean) => {
     const far = c.map()?.distTo?.("home") ?? 300;
-    if (yes) { bag.current = c.bag(true); c.dest("home"); }
+    if (yes) { bag.current = c.boots("home"); c.dest("home"); }
     setJob(answerJob(job, yes, t, far));
   };
   if (shut) return null;
@@ -62,7 +64,7 @@ export default function DriveJobHud({ c, ui, onEnd }: { c: DriveController; ui: 
         <span data-job-clock style={{ fontSize: 22, fontVariantNumeric: "tabular-nums" }}>{late ? `+${clockOf(-left)}` : clockOf(left)}</span>
         <span style={{ display: "block", fontSize: 12 }}>{stage === "fetch" ? W.fetch : W.back}</span>
       </span>
-      <button data-job-drop onPointerDown={stop} onClick={() => { c.bag(false); c.dest(null); setJob(dropJob(job)); }} style={{ pointerEvents: "auto", padding: "8px 11px", borderRadius: 999, border: "none", background: "rgba(8,10,16,.5)", color: "#f8fafc", fontSize: 11, fontWeight: 900, cursor: "pointer" }}>Give up ›</button>
+      <button data-job-drop onPointerDown={stop} onClick={() => { c.boots("gone"); c.dest(null); setJob(dropJob(job)); }} style={{ pointerEvents: "auto", padding: "8px 11px", borderRadius: 999, border: "none", background: "rgba(8,10,16,.5)", color: "#f8fafc", fontSize: 11, fontWeight: 900, cursor: "pointer" }}>Give up ›</button>
     </div>
   );
 }
