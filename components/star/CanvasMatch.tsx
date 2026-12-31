@@ -7105,7 +7105,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         k.shown = c.shown.n;
         tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn };
       }
-      c.men.forEach((m, i) => { if (m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000 - 0.1); } else k.lunge.delete(i); });
+      c.men.forEach((m, i) => { if (m.phase === "wind" || m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000); } // (from the moment he plants: the whole way in is seen)
+      else k.lunge.delete(i); });
       // The finger has not moved but the ball has: the pull stays the finger's own.
       if (k.aim && thumbOriginClientRef.current) {
         const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current;

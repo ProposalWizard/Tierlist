@@ -207,7 +207,7 @@ function stepYou(c: Carry, dt: number): void {
     M.t += dt;
     const u = clamp(M.t / M.len, 0, 1), k = M.turn ? clamp(u / 0.75, 0, 1) : clamp((u - 0.3) / 0.45, 0, 1), s = k * k * (3 - 2 * k);
     c.head = unit({ x: M.from.x + (M.to.x - M.from.x) * s, y: M.from.y + (M.to.y - M.from.y) * s + 1e-4 });
-    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 1.2 + tech : 0) : Math.min(speed, C.into) + (u > 0.6 ? 2 : 0));
+    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 0.8 + tech : 0) : Math.min(speed, C.into) + (u > 0.6 ? 2 : 0));
     toward(c.v, { x: w.x * sp, y: w.y * sp }, (M.turn ? 16 + 18 * tech : 26) * dt); // (the better he is the sooner his weight is over the boot)
     c.turning = 0; c.ask = 0;
     // a turn goes where the thumb has got to by the time the boot is down
@@ -233,7 +233,7 @@ function stepYou(c: Carry, dt: number): void {
     c.askT = st && !c.aiming && c.burstT <= 0 && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
     if (c.askT > C.turnHeld && c.turnT <= 0) {
       const deg = bend * 57.3, id = deg > C.turnAt[1] ? "cruyff" : c.lastTurn === "chop" ? "heelchop" : "chop";
-      c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech), from: { ...go }, to: want, turn: true }; c.lastTurn = id; c.askT = 0;
+      c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech) * (deg > C.turnAt[1] ? 1.2 : 1), from: { ...go }, to: want, turn: true }; c.lastTurn = id; c.askT = 0;
       c.shown = { id, dir: a > 0 ? 1 : -1, n: (c.shown?.n ?? 0) + 1, turn: true };
       return stepYou(c, dt);
     }
