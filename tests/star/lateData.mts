@@ -52,7 +52,7 @@ g.fetch = async (url: string) => { fetched.push(url); await gate; return { ok: t
 g.XMLHttpRequest = class { url = ""; status = 0; responseText = ""; open(_m: string, u: string, async: boolean) { this.url = u; if (async !== false) throw new Error("must be sync"); } send() { xhrs.push(this.url); this.responseText = fileFor(this.url); this.status = 200; } };
 L.resetLateForTest();
 const early = L.loadAllLate();
-check(fetched.length === 3, `the browser starts all three in the background (${fetched.length})`);
+check(fetched.length === 4, `the browser starts all four in the background (${fetched.length})`);
 // asked for before the background download is in: a blocking read, the real file
 const kenya = L.lateValue<Record<string, { f: string[] }>>("nation-names").Kenya;
 check(kenya?.f[0] === srcNames.Kenya.f[0], "a read before arrival gets the real names (no empty bank)");

@@ -92,10 +92,11 @@ import { bcPose } from "./broadcastCam";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
+import { betweenUs, CamJoint, CarryCam, carryStart, keepIn } from "./playCam";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_HOME, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
 import { type CamSpec, pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { stickRest } from "../carryThumb";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
 import { ballIsYours, joinsKick, shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
@@ -212,6 +213,7 @@ const numberFor = (sid: string): number => {
 };
 
 type Body = {
+    /** How much of him is drawn (fadeMan.ts). */ solid?: number;
   /** The real player he is (EngineFrameFigure.who); absent: a slot with nobody named in it. */
   who?: string;
   p: Person3D; play: ClipPlayer; look: PersonLook;
@@ -1306,7 +1308,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const pullsOnRun = (b: Body | undefined, f: EngineFrame): boolean => !!f.run?.carry && f.phase === "tdDribble" && (f.run.rate < 0.34 || f.run.rate < (b?.lastRate ?? 1) - 1e-6);
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     const pulling = fig.sid === "you" && pullsOnRun(b, f);
-    if (skills.step(b, fig, dt, pulling)) return; // a skill move on a dribble run (skillPlay.ts)
+    if (skills.step(b, fig, dt, pulling)) { sell(b); return; } // a skill move on a dribble run (skillPlay.ts)
     if (fig.sid === "you" && upForIt(b, f, fig, dt)) return;
     const u = sp / (b.k * figNow() * legs);
     const onceActive = () => {
@@ -1630,7 +1632,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
   const lowQ = new THREE.Quaternion();
+  /** Your move on the run, sold with the shoulders (skillPlay.ts SHOW): through the back, the head staying more upright than they do. */
+  const sell = (b: Body) => {
+    const s = skills.show(b); if (!s) return;
+    for (const n of ["Spine", "Spine01", "Spine02"]) { lean1(b.p, n, [0, 1, 0], s[1] / 3); lean1(b.p, n, [1, 0, 0], s[0] / 3); lean1(b.p, n, [0, 0, 1], -s[2] / 3); }
+    lean1(b.p, "neck", [0, 0, 1], s[2] * 0.45); lean1(b.p, "neck", [1, 0, 0], -s[0] * 0.4);
+  };
   const weigh = (b: Body, f: EngineFrame, dt: number) => {
+    if (b.sid === "you") sell(b);
     // (in a step round on the spot his eyes and chest go first)
     const free = LOCO.has(b.state) || b.state === "idle" || b.state === "ready_shuffle" || JOCKEY.has(b.state) || !!b.turn;
     const bl = f.ball, far = bl ? Math.hypot(bl.x - b.x, bl.y - b.y) : 0;
@@ -2508,8 +2517,33 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     return out;
   };
+  // RUNNING WITH THE BALL: two thumbs at once, each its own (one runs him, the other beats a man or pulls the ball back).
+  // Each goes to the 2D game where it really is on the glass; one that lands on the ball as seen is put on the 2D's ball.
+  const runT = new Map<number, { start3: { x: number; y: number }; start2: { x: number; y: number }; shot: boolean }>();
+  const onRunNow = () => !!lastFrame?.run?.carry && lastFrame.phase === "tdDribble";
+  const runDown = (e: PointerEvent) => {
+    e.preventDefault(); pinch.on = false; pinch.pts.clear();
+    if (touch.id !== -1) endTouch();
+    const b3 = ballOnGlass(), b2 = lastFrame?.ball ? to2dClient(lastFrame.ball) : null, r = container.getBoundingClientRect(), at = { x: e.clientX, y: e.clientY };
+    const rest = stickRest(r.width, r.height), onStick = e.pointerType === "touch" && !Array.from(runT.values()).some((q) => !q.shot) && Math.hypot(at.x - r.left - rest.x, at.y - r.top - rest.y) <= rest.r; // (a thumb put on the stick is the stick's, however near the ball has come)
+    const shot = !onStick && !!b3 && !!b2 && Math.hypot(at.x - b3.x, at.y - b3.y) <= CARRY_GRAB && !Array.from(runT.values()).some((q) => q.shot);
+    const start2 = shot ? b2! : b2 && Math.hypot(at.x - b2.x, at.y - b2.y) <= 6 ? { x: at.x + 9, y: at.y } : at;
+    runT.set(e.pointerId, { start3: at, start2, shot });
+    send("pointerdown", e, start2);
+    try { container.setPointerCapture(e.pointerId); } catch { /* fine */ }
+  };
+  /** One of them moved or lifted. False: not one of ours. */
+  const runMove = (e: PointerEvent, type: string): boolean => {
+    let q = runT.get(e.pointerId);
+    if (!q && type === "pointermove" && onRunNow() && e.buttons) { runDown(e); return true; } // (already down in the build-up: he is yours now)
+    if (!q) return false;
+    const to = q.shot ? carryPull(e, q) : { x: q.start2.x + e.clientX - q.start3.x, y: q.start2.y + e.clientY - q.start3.y };
+    if (type !== "pointermove") runT.delete(e.pointerId);
+    if (to || type !== "pointermove") send(type, e, to ?? q.start2);
+    return true;
+  };
   const onDown = (e: PointerEvent) => {
-    if (!visible || pinch.on) return;
+    if (!visible || (pinch.on && !onRunNow())) return;
     // PC: the left button only (a mouse drag on open grass turns/tilts the camera, as a finger does)
     if (e.pointerType === "mouse" && e.button !== 0) return;
     // One finger at a time — but a touch that never ended here (its "up" went
@@ -2517,8 +2551,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a touch silent for a second, starts afresh. (The bug behind "stuck on
     // round 2", 9 Oct 2026: the 2D canvas took the first touch's capture, its
     // "up" never came back here, and every later press was ignored.)
-    // (running with the ball: a new finger takes over from the one that was steering, so you can shoot with the other thumb)
-    if (touch.id !== -1 && touch.id !== e.pointerId && lastFrame?.run?.carry && touch.ev0 && !touch.shot) { send("pointerup", touch.ev0, touch.start2); touch.id = -1; }
+    if (onRunNow()) { runDown(e); return; }
     if (touch.id !== -1 && touch.id !== e.pointerId && performance.now() - touch.last < 1000) return;
     const g = groundAt(e.clientX, e.clientY);
     const at = g && to2dClient(g);
@@ -2555,7 +2588,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const b2d = f?.ball ? to2dClient(f.ball) : null;
     const in2dGrab = !!b2d && !!f && Math.hypot(at.x - b2d.x, at.y - b2d.y) <= 0.2 * f.cam.H;
     const glass = b3 ? Math.hypot(e.clientX - b3.x, e.clientY - b3.y) : Infinity;
-    touch.shot = !!f?.ball && (f.phase === "aim" || (f.phase === "tdDribble" && !!f.run?.carry)) && (f.run?.carry ? glass <= CARRY_GRAB : grabsBall(glass, in2dGrab || false, Math.hypot(g.x - f.ball.x, g.y - f.ball.y)));
+    touch.shot = !!f?.ball && f.phase === "aim" && grabsBall(glass, in2dGrab || false, Math.hypot(g.x - f.ball.x, g.y - f.ball.y));
     if (touch.shot && f?.ball) {
       const b2 = to2dClient(f.ball);
       if (b2) { touch.start2 = b2; touch.g0 = { x: f.ball.x, y: f.ball.y }; }
@@ -2602,7 +2635,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return { x: touch.start2.x + (dx / dl) * len, y: touch.start2.y + (dy / dl) * len };
   };
   /** Pulling the ball back while you run with it: the grass the finger's travel covers from where the ball is NOW, laid off as the 2D reads it. */
-  const carryPull = (e: PointerEvent) => {
+  const carryPull = (e: PointerEvent, touch: { start3: { x: number; y: number }; start2: { x: number; y: number } }) => {
     const b = lastFrame?.ball; if (!b) return null;
     const r = container.getBoundingClientRect(), v = tmpV.set(b.x - CX, 0, b.y).project(camera);
     const X = r.left + (v.x + 1) / 2 * r.width, Y = r.top + (1 - v.y) / 2 * r.height, dx = e.clientX - touch.start3.x, dy = e.clientY - touch.start3.y;
@@ -2614,7 +2647,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return l < 1e-6 ? touch.start2 : { x: touch.start2.x + ((q.x - p.x) / l) * k, y: touch.start2.y + ((q.y - p.y) / l) * k };
   };
   /** A dribble run takes the thumb's own travel, as the 2D glass does: a flick is the same flick from any camera. */
-  const thumbTarget = (e: PointerEvent) => (lastFrame?.phase === "tdDribble" && touch.shot ? carryPull(e) : lastFrame?.phase === "tdDribble"
+  const thumbTarget = (e: PointerEvent) => (lastFrame?.phase === "tdDribble"
     ? { x: touch.start2.x + e.clientX - touch.start3.x, y: touch.start2.y + e.clientY - touch.start3.y } : moveTarget(e));
   /**
    * A held-back press on the grass handed to the 2D game late (it was neither a turn nor a tilt).
@@ -2629,14 +2662,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     try { container.setPointerCapture(e.pointerId); } catch { /* fine */ }
   };
   const onMove = (e: PointerEvent) => {
+    if (runMove(e, "pointermove")) return; // (a thumb already down in the build-up runs him from here, once the ball is his)
     if (e.pointerId !== touch.id) return;
     touch.last = performance.now();
-    // a thumb that was already down in the build-up steers him from here, once the ball is his (it was held back as a turn of the camera)
-    if (lastFrame?.run?.carry && lastFrame.phase === "tdDribble" && (touch.pend || touch.orbit || touch.tilt)) {
-      touch.pend = touch.dbl = touch.orbit = touch.tilt = false; orbit.drag = false; orbit.tiltDrag = false;
-      touch.start3 = { x: e.clientX, y: e.clientY };
-      handOver(e);
-    }
     const dx = e.clientX - touch.start3.x, dy = e.clientY - touch.start3.y;
     if (touch.pend) {
       if (Math.hypot(dx, dy) < ORBIT.startPx) return;
@@ -2660,6 +2688,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (at) send("pointermove", e, at);
   };
   const onUp = (e: PointerEvent) => {
+    if (runMove(e, e.type === "pointercancel" ? "pointercancel" : "pointerup")) return;
     if (e.pointerId !== touch.id) return;
     // a camera swipe ends here: nothing was ever sent to the 2D game
     if (touch.orbit || touch.tilt) { touch.orbit = false; touch.tilt = false; orbit.drag = false; orbit.tiltDrag = false; touch.id = -1; return; }
@@ -2703,8 +2732,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const r = b.p.root;
     return { state: b.state, turns, at, hips: b.p.bones.Hips.position.toArray(), root: [r.position.x, r.position.y, r.position.z, 2 * Math.atan2(r.quaternion.y, r.quaternion.w), r.scale.x], ball: ball.position.toArray(), toon: b.p.toonHead, clip: b.windup ?? b.kickStyle?.clip ?? null, t: b.p.actions[b.state.replace(/^\w+:/, "")]?.time ?? null, contact: info(b.windup ?? b.kickStyle?.clip ?? "")?.contact ?? null, kickIn: lastFrame?.figures.find((g) => g.sid === sid)?.kickIn ?? null };
   };
+  /** Dev/test: every man just now: his loop, how fast it runs, his pace, and how far apart his feet are along the grass (m, at his drawn size). */
+  const gaitsNow = () => Array.from(bodies, ([sid, b]) => {
+    const l = b.p.bones.LeftFoot, r = b.p.bones.RightFoot; if (!b.p.root.visible || !l || !r) return null;
+    b.p.root.updateMatrixWorld(true); const p = l.getWorldPosition(new THREE.Vector3()), q = r.getWorldPosition(new THREE.Vector3());
+    return { sid, state: b.state, ts: +(b.p.actions[b.state.replace("once:", "")]?.timeScale ?? 0).toFixed(2), sp: +Math.hypot(b.vx, b.vy).toFixed(1), apart: +Math.hypot(p.x - q.x, p.z - q.z).toFixed(2), x: +b.x.toFixed(1), y: +b.y.toFixed(1) };
+  }).filter(Boolean);
   // dev/test: what the touch handling holds right now (scripts/star-sandbox/switch3d.mjs)
-  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, pose: poseNow, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
+  (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, pose: poseNow, gaits: gaitsNow, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });
   const pinchDist = () => { const a = Array.from(pinch.pts.values()); return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   const onPinchDown = (e: PointerEvent) => {
     if (!visible || e.pointerType !== "touch" || lastFrame?.run?.carry) return;
@@ -2721,7 +2756,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     e.stopImmediatePropagation(); e.preventDefault();
   };
   const onPinchMove = (e: PointerEvent) => {
-    if (!pinch.pts.has(e.pointerId)) return;
+    if (!pinch.pts.has(e.pointerId) || onRunNow()) return;
     pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!pinch.on) return;
     // fingers apart = in (closer), together = out; a doubling of the gap is a full step of 1
@@ -2747,7 +2782,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (!e.isTrusted) return;
     const id = e.pointerId;
     setTimeout(() => {
-      pinch.pts.delete(id);
+      pinch.pts.delete(id); runT.delete(id);
       if (pinch.pts.size === 0) pinch.on = false;
       if (touch.id === id) endTouch();
     }, 0);
@@ -3443,7 +3478,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.w > 0.4); }); // (no ink line round a ball this near)
       // from your own eyes nobody comes and goes: a man in your face is drawn part see-through (eyeView.ts)
-      for (const b of list) fadeMan(b.p.root, eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : 1);
+      // and so is a man who is between the camera and you as you run with it: he would fill the front of the picture (playCam.ts betweenUs)
+      const runner = f.run?.carry ? bodies.get("you") : undefined; camera.getWorldDirection(mssV);
+      const ahead = (b: Body) => (b.p.root.position.x - camera.position.x) * mssV.x + (b.p.root.position.y - camera.position.y) * mssV.y + (b.p.root.position.z - camera.position.z) * mssV.z, mine = runner ? ahead(runner) : 0;
+      for (const b of list) {
+        const to = eb && b.sid !== "you" ? eyeFade(Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z)) : runner && b.sid !== "you" ? betweenUs(ahead(b), mine) : 1;
+        b.solid = eb || camCut || b.solid === undefined ? to : b.solid + (to - b.solid) * (1 - Math.exp(-dt / 0.12)); fadeMan(b.p.root, b.solid);
+      }
       for (const b of list) b.shown = b.p.root.visible;
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.

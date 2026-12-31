@@ -67,7 +67,7 @@ try {
     open: async (q = opt("q", "medium"), extra = "") => {
       T = 0; down = false;
       await pg.goto(`http://127.0.0.1:${server.address().port}/?film=1&q=${q}&car=${opt("car", "hatch")}${extra}`, { waitUntil: "domcontentloaded", timeout: 240000 });
-      await pg.waitForFunction(() => document.querySelector("[data-drive3d]")?.getAttribute("data-drive3d") === "ready" && !!window.__drive?.free && !!window.__frameStep, null, { timeout: 300000 });
+      await pg.waitForFunction(() => document.querySelector("[data-drive3d]")?.getAttribute("data-drive3d") === "ready" && (!!window.__drive?.free || location.search.includes("guided=1")) && !!window.__frameStep, null, { timeout: 300000 });
       await pg.waitForFunction(() => !window.__drive.foot || window.__drive.foot.ready(), null, { timeout: 240000 });
       await adv(0.5);
     },

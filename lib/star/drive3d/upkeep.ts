@@ -170,7 +170,7 @@ export function dressStreets(c: DressCtx): void {
     if (c.mouth(p.x, p.z, 1.5)) return;
     const w = 0.9 + r() * 1.8, l = 1.4 + r() * 3.2, newer = r() < 0.55;
     // a cut-out and filled patch: squarer than wear, a different tarmac (newer and darker, or old and grey), its seams cracking
-    box(w, 0.009, l, p.x, 0.0, p.z, p.h + (r() - 0.5) * 0.12, newer ? "#45474b" : "#6e6d69");
+    box(w, 0.009, l, p.x, 0.0, p.z, p.h + (r() - 0.5) * 0.12, newer ? "#4e525c" : "#6b6f76");
     if (r() < 0.5) c.kit?.mark("crack2", p.x, p.z, Math.max(w, l) * 1.1, { turn: p.h, stretch: 1.3, opacity: 0.7 });
   });
   per100(all, L.cracks, (s) => {

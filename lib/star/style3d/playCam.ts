@@ -30,6 +30,8 @@ export const CARRY_CAM = {
   wide: 11, wideS: 0.5,
   /** A skill move (skillZoom.ts): this much closer (his height) and this much lower (of the angle down at him), at the most. */
   zoom: 0.17, dip: 0.14,
+  /** A man chasing you is between the camera and you: seen through from `from` m nearer than you, down to `least` at `to` m. */
+  front: { from: 3, to: 7, least: 0.18 },
   /** It gets to you this late sideways and up the pitch (s), and looks this far ahead of your pace so it does not trail you. */
   sideS: 0.3, upS: 0.22,
 };
@@ -151,3 +153,6 @@ export function keepIn<T extends BcCamera>(c: T, W: number, H: number, pts: read
   }
   return out;
 }
+
+/** How much of a man is drawn while you run with it: all of him, unless he is nearer the camera than you by `from` m; at `to` m he is a ghost. */
+export const betweenUs = (his: number, yours: number): number => { const F = CARRY_CAM.front, u = Math.max(0, Math.min(1, (yours - his - F.from) / (F.to - F.from))); return 1 - (1 - F.least) * u * u * (3 - 2 * u); };

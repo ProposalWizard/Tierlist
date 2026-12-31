@@ -28,7 +28,7 @@ import { grassTile } from "../cutscene/storyOutKit";
 import { FLAG_METRES, flagTile } from "../garden3d/recPaint";
 import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, newCardBin, placeCardsSince } from "../garden3d/cardTrees";
 import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from "./route";
-import { buildRoadNet, type RoadNet } from "./freeRoads";
+import { buildRoadNet, keepOn, leftLane, type RoadNet } from "./freeRoads";
 import { startFreeCar, stepFreeCar, followInput, HANDLING, type FreeCar } from "./freeCar";
 import { camView, startChase, stepChase, type ChaseCam } from "./driveCam";
 import { roadSkin, lined, type RoadSkin } from "./roadSkin";
@@ -289,7 +289,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
 
   // ── the neighbourhood (lib/star/neighbourhood): the world map along the road. Always laid along the drive IN,
   // moved into this leg's frame, so the way home passes the very same houses ──
-  let nbL: Layout | null = null, nbF: LegFrame | null = null;
+  // (nbR: the road IN, which the map is laid along; on the way home nbF turns it all round into this leg's own frame)
+  let nbL: Layout | null = null, nbF: LegFrame | null = null, nbR: Route = R;
   let nbMod: typeof import("../neighbourhood/build") | null = null;
   if (opts.neighbourhood !== false) {
     try {
@@ -300,30 +301,32 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       const chunks = await nbMod.fetchAreaChunks(area);
       dead();
       nbL = nbMod.layoutFor(Rin, area, chunks, tier, opts.mapSeed ?? 1);
-      nbF = opts.leg === "in" ? null : wm.legFrame(Rin, Rin.gateS);
+      nbR = Rin; nbF = opts.leg === "in" ? null : wm.legFrame(Rin, Rin.gateS);
     } catch (e) { if (opts.isDead?.()) throw e; console.warn("neighbourhood: left out", e); nbL = null; }
   }
   // ── free driving: the street network (the drive's road + the map's streets), the places and their bays ──
   let net: RoadNet | null = null, places: MapPlace[] = [];
   const mouths = new Map<string, number[]>();
-  if (FREE) {
-    net = buildRoadNet(R, nbL ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : []);
-    places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, extra: FREE.places, fresh: FREE.fresh, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino, kit: opts.kit });
+  if (FREE || nbL) {
+    const lines = buildRoadNet(nbR, nbL ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : []);
+    if (FREE) net = lines;
+    if (FREE && net) places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, extra: FREE.places, fresh: FREE.fresh, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino, kit: opts.kit });
     // where a side street meets the drive's road: no hedge and no kerb across its mouth
-    for (const l of net.lines) if (!l.main) for (let i = 0; i + 3 < l.pts.length; i += 2) {
+    for (const l of lines.lines) if (!l.main) for (let i = 0; i + 3 < l.pts.length; i += 2) {
       const n = Math.max(1, Math.ceil(Math.hypot(l.pts[i + 2] - l.pts[i], l.pts[i + 3] - l.pts[i + 1]) / 1.5));
       for (let k = 0; k <= n; k++) { const x = l.pts[i] + (l.pts[i + 2] - l.pts[i]) * k / n, z = l.pts[i + 1] + (l.pts[i + 3] - l.pts[i + 1]) * k / n; const key = `${Math.floor(x / 8)},${Math.floor(z / 8)}`; let a = mouths.get(key); if (!a) { a = []; mouths.set(key, a); } a.push(x, z, l.w / 2); }
     }
   }
   const mouthNear = (x: number, z: number, r: number) => {
     if (!mouths.size) return false;
+    if (nbF) [x, z] = nbF.toIn(x, z);
     const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = mouths.get(`${gx + a},${gz + b}`); if (!l) continue; for (let i = 0; i < l.length; i += 3) if (Math.hypot(l[i] - x, l[i + 1] - z) < r + l[i + 2]) return true; }
     return false;
   };
   /** A strip of the road's side from a to b, in 3 m pieces, leaving out the pieces across a side street's mouth (free driving). */
   const openPieces = (a: number, b: number, off: number, make: (s0: number, s1: number) => void) => {
-    if (!FREE) { make(a, b); return; }
+    if (!mouths.size) { make(a, b); return; }
     let from = -1;
     for (let s = a; s < b - 1e-6; s += 3) {
       const e = Math.min(b, s + 3), p = offsetAt(R, (s + e) / 2, off);
@@ -382,11 +385,12 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // free driving: every street of the town in the same tarmac, lines and all, in this same draw (./roadSkin.ts)
   let skin: RoadSkin | null = null;
   const triGeo = (o: { pos: number[]; nrm: number[]; uv?: number[] }) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(o.pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(o.nrm, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(o.uv ?? new Array((o.pos.length / 3) * 2).fill(0), 2)); return g; };
-  const townRoads = FREE && nbL && !nbF ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : [];
+  const townRoads = nbL ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : [];
   if (townRoads.length) {
-    skin = roadSkin(R, townRoads);
+    skin = roadSkin(nbR, townRoads);
+    if (nbF) for (let i = 0; i < skin.pos.length; i += 3) [skin.pos[i], skin.pos[i + 2]] = nbF.toLeg(skin.pos[i], skin.pos[i + 2]);
     if (skin.pos.length) roadGs.push(triGeo(skin));
-    if (!skin.behind) {
+    if (!skin.behind && !nbF) {
       // the few metres between the start of your street and the town's road behind it (it was a strip of grass)
       const e = at(R, 0), b = 5.5;
       roadGs.push(ribbon(THREE, buildRoute([{ kind: "approach", len: b + 0.2, speed: 13 }], 1, { x: e.x - Math.sin(e.h) * b, z: e.z - Math.cos(e.h) * b, h: e.h }), 0, b, -ROAD_HALF, ROAD_HALF, -0.002, () => [0, 1]));
@@ -489,25 +493,28 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   }
   // ── every OTHER street of the town in the same look (./townPlan.ts where, ./town.ts how) ──
   let town: import("./town").Town | null = null, plan: import("./townPlan").TownPlan | null = null;
-  if (skin && nbL && !nbF) {
+  if (skin && nbL) {
     const [TP, TW] = await Promise.all([import("./townPlan"), import("./town")]); dead();
     const zones = (["home", "centre", "country"] as Zone[]).map((zone) => ({ zone, Z: nbL!.zones[zone] }));
-    const fronts = TP.frontages(R, zones.map(({ zone, Z }) => ({ zone, roads: Z.roads })), (s) => nbL!.zoneAt(s), skin.behind, skin.runs);
-    const taken = lots.map((l) => { const [x, z] = TP.inBox(l, 0, -0.4); return { x, z, ry: l.ry, hx: 6.2, hz: HALF_DEEP + 4.2 }; });
-    const P = plan = TP.planTown({ R, roads: fronts, ways: townRoads.filter((r) => !lined(r)).map((r) => ({ pts: r.pts, half: r.w / 2 })), bldg: zones.flatMap(({ zone, Z }) => Z.bldg.map((b) => ({ zone, b }))), taken, clear: places.map((p) => [p.x, p.z, 4.6]) });
+    const fronts = TP.frontages(nbR, zones.map(({ zone, Z }) => ({ zone, roads: Z.roads })), (s) => nbL!.zoneAt(s), skin.behind, skin.runs);
+    const taken = lots.map((l) => { let [x, z] = TP.inBox(l, 0, -0.4); if (nbF) [x, z] = nbF.toIn(x, z); return { x, z, ry: l.ry - (nbF?.rotY ?? 0), hx: 6.2, hz: HALF_DEEP + 4.2 }; });
+    const P = plan = TP.planTown({ R: nbR, roads: fronts, ways: townRoads.filter((r) => !lined(r)).map((r) => ({ pts: r.pts, half: r.w / 2, foot: r.kind === "path" })), bldg: zones.flatMap(({ zone, Z }) => Z.bldg.map((b) => ({ zone, b }))), taken, clear: places.map((p) => [p.x, p.z, 4.6]) });
     // the map's plain houses, its flat pavements and its flat greens make room; its trees and fences where nothing stands now
     const boxes = [...P.lots.map((l) => ({ x: l.x, z: l.z, ry: l.ry, hx: 6.4, hz: HALF_DEEP + (l.garden ? 4.4 : 1) })), ...P.halls], paved = fronts.filter((f) => f.pave > 0);
     const open = (x: number, z: number, r: number) => boxes.every((b) => Math.hypot(b.x - x, b.z - z) > 26 || !TP.overlap(b, { x, z, ry: b.ry, hx: r, hz: r }, 0)) && paved.every((f) => TP.offLine(f.pts, x, z) > f.half + f.pave + r * 0.5);
     for (const { Z } of zones) {
-      Z.bldg = []; Z.pave = []; Z.areas = Z.areas.filter((a) => a.kind === "parking" || a.kind === "wood");
+      Z.bldg = []; Z.pave = []; Z.areas = Z.areas.filter((a) => a.kind === "parking");
       Z.trees = Z.trees.filter((t) => open(t.x, t.z, 1.2)); Z.barriers = Z.barriers.filter((b) => { for (let i = 0; i < b.pts.length; i += 2) if (!open(b.pts[i], b.pts[i + 1], 0.4)) return false; return true; });
     }
     // no lamp post stands where a street now opens out into another
-    for (const { Z } of zones) Z.lamps = Z.lamps.filter((l) => !fronts.some((f) => f.rows?.some((q) => Math.hypot(q.x - l.x, q.z - l.z) < q.half - 0.05)) && Math.hypot(l.x - R.island.x, l.z - R.island.z) > R.island.ringOuter);
-    townOpen = (x, z) => boxes.every((b) => Math.hypot(b.x - x, b.z - z) > 8.5);
-    for (const l of P.lots) mapHouses.push(l.x, l.z, l.ry);
+    for (const { Z } of zones) Z.lamps = Z.lamps.filter((l) => !fronts.some((f) => f.rows?.some((q) => Math.hypot(q.x - l.x, q.z - l.z) < q.half - 0.05)) && Math.hypot(l.x - nbR.island.x, l.z - nbR.island.z) > nbR.island.ringOuter);
+    townOpen = (x0, z0) => { const [x, z] = nbF ? nbF.toIn(x0, z0) : [x0, z0]; return boxes.every((b) => Math.hypot(b.x - x, b.z - z) > 8.5); };
+    if (!nbF) for (const l of P.lots) mapHouses.push(l.x, l.z, l.ry);
     const kerbLamps = zones.flatMap(({ Z }) => Z.lamps.map((l) => [l.x, l.z] as [number, number]));
-    town = TW.buildTown(THREE, { R, plan: P, roads: fronts, seed: opts.mapSeed ?? 1, step: UPS, low: tier === "low", aniso: Math.min(8, prof.anisotropy ?? 4), boarded: LOOK.boarded, toLet: LOOK.toLet, paveM, flagMetres: FLAG_METRES, reach: FOG + 8, tex, paths: townRoads.filter((r) => !lined(r) && r.kind !== "service" && r.kind !== "track"), lamps: kerbLamps, mouth: (x, z, r) => nbRoad(x, z, r) });
+    // long grass at the foot of the lane's hedges
+    const verges: [number, number, number][] = [];
+    for (const [a, b] of spans(nbR, (k) => k === "lane" || k === "link" || k === "approach")) for (let s = a + 4; s < b - 4; s += 8) if (nbL!.zoneAt(s) !== "centre") for (const side of [1, -1]) { const p = offsetAt(nbR, s, side * (ROAD_HALF + 0.62)); if (!nbL!.roadNear(p.x, p.z, 4) && Math.hypot(p.x - nbR.island.x, p.z - nbR.island.z) > nbR.island.ringOuter + 4) verges.push([p.x, p.z, p.h + Math.PI / 2]); }
+    town = TW.buildTown(THREE, { R: nbR, turn: nbF ? { ry: nbF.rotY, x: nbF.x, z: nbF.z } : null, plan: P, roads: fronts, seed: opts.mapSeed ?? 1, step: UPS, low: tier === "low", aniso: Math.min(8, prof.anisotropy ?? 4), boarded: LOOK.boarded, toLet: LOOK.toLet, paveM, flagMetres: FLAG_METRES, reach: FOG + 8, tex, paths: townRoads.filter((r) => !lined(r) && r.kind !== "service" && r.kind !== "track"), lamps: kerbLamps, mouth: (x, z, r) => nbRoad(x, z, r), verges });
     solids.push(...town.solids);
   }
   lampAt.forEach((f) => f());
@@ -571,12 +578,12 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     }
     dressStreets({
       R, step: UPS, seed: opts.mapSeed ?? 1, low: tier === "low", box: propBox, kit, solids: FREE ? solids : null,
-      street: streetSpans, lane: laneSpans, moreKerbs: skin?.kerbs, mouth: (x, z, r) => mouthNear(x, z, r) || nbRoad(x, z, r * 0.6),
+      street: streetSpans, lane: laneSpans, moreKerbs: nbF ? undefined : skin?.kerbs, mouth: (x, z, r) => mouthNear(x, z, r) || nbRoad(x, z, r * 0.6),
       houses: [], homeAt: opts.leg === "in" && mapHouses.length ? { x: mapHouses[0], z: mapHouses[1] } : null,
       shops, kit3: FREE ? opts.kit : undefined, bushes: upBushes, trees: upTrees,
     });
     kit?.done();
-    upTrees.push(...street.trees, ...(town?.trees ?? []));
+    upTrees.push(...street.trees, ...(town?.trees ?? []).map((v, i, a) => (!nbF || i % 3 === 2 ? v : nbF.toLeg(a[i - (i % 3)], a[i - (i % 3) + 1])[i % 3])));
   }
 
   // ── trees and bushes: the textured card trees (garden3d/cardTrees.ts), all in one draw ──
@@ -609,9 +616,9 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     for (let i = 0; i < upTrees.length; i += 3) { const from = bin.p.length / 9; addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: false, seed: 300 + i, lod: 2 }); placeCardsSince(bin, from, upTrees[i], 0, upTrees[i + 1], upTrees[i + 2] / 1.3, i); }
     for (let i = 0; i < upBushes.length; i += 3) addCardBush(THREE, bin, { x: upBushes[i], z: upBushes[i + 1], s: upBushes[i + 2], seed: 500 + i, lod: lod as 0 | 1 | 2 });
     // the roundabout island: a tree and bushes
-    { const I = R.island; const from = bin.p.length / 9; addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: false, seed: 77, lod: lod as 0 | 1 | 2 }); placeCardsSince(bin, from, I.x, 0, I.z, 8 / 1.3, 0); for (let i = 0; i < 6; i++) addCardBush(THREE, bin, { x: I.x + Math.cos(i) * 5, z: I.z + Math.sin(i) * 5, s: 1.4, seed: 90 + i, lod: lod as 0 | 1 | 2 }); }
+    { const I = R.island; const from = bin.p.length / 9; if (!town) addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: false, seed: 77, lod: lod as 0 | 1 | 2 }); placeCardsSince(bin, from, I.x, 0, I.z, 8 / 1.3, 0); const br = town ? I.r * 0.72 : 5; for (let i = 0; i < 6; i++) addCardBush(THREE, bin, { x: I.x + Math.cos(i) * br, z: I.z + Math.sin(i) * br, s: 1.4, seed: 90 + i, lod: lod as 0 | 1 | 2 }); }
     // the map's own trees, in with the rest
-    if (town && nbL) for (const zn of ["home", "centre", "country"] as Zone[]) for (const t of nbL.zones[zn].trees) { const from = bin.p.length / 9; addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: t.pine, seed: Math.floor(rnd() * 1e6), lod: 2 }); placeCardsSince(bin, from, t.x, 0, t.z, (zn === "country" ? 8 + rnd() * 5 : 6.5 + rnd() * 4) / 1.3, rnd() * 6.28); }
+    if (town && nbL) for (const zn of ["home", "centre", "country"] as Zone[]) for (const t of nbL.zones[zn].trees) { const from = bin.p.length / 9; addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: t.pine, seed: Math.floor(rnd() * 1e6), lod: 2 }); const [tx, tz] = nbF ? nbF.toLeg(t.x, t.z) : [t.x, t.z]; placeCardsSince(bin, from, tx, 0, tz, (zn === "country" ? 8 + rnd() * 5 : 6.5 + rnd() * 4) / 1.3, rnd() * 6.28); }
     // cut into 70 m squares, one draw each, so only the squares in view are drawn (the whole route is
     // one long strip: one joined mesh would send every tree every frame)
     const tmat = cardMaterial(THREE, atlas.map, tier === "low" ? null : atlas.nrm);
@@ -768,6 +775,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     foot = buildFoot({
       THREE, scene, camera, loader, merge, tier, outlines: tier !== "low", shadows: realShadow, net, ground, places,
       car: () => car0, carSize: { w: mine.width, l: mine.length }, kit: opts.kit, club: opts.names.club, seed: opts.seed ?? 7,
+      floor: (x, z) => { for (let i = 0; i < R.pts.length && R.pts[i].kind === "street"; i += 2) { const p = R.pts[i], a = (x - p.x) * Math.sin(p.h) + (z - p.z) * Math.cos(p.h); if (Math.abs(a) <= 1.1) { const q = Math.abs((x - p.x) * Math.cos(p.h) - (z - p.z) * Math.sin(p.h)); if (q > ROAD_HALF && q < ROAD_HALF + 2.2) return 0.12; } } return town?.step(x, z) ?? 0; },
       bikeHome: { x: bk[0], z: bk[1], yaw: bh.h }, pavements, effects: S.effects, fog: FOG,
       held: () => !!FREE.storyDeadline || !!FREE.wanted || overlayOpen || !!leaving || S.callState === "ringing" || S.callState === "answered",
       isDead: opts.isDead,
@@ -813,14 +821,17 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     }
     guide.geometry.setDrawRange(0, n * 6); A.needsUpdate = true;
   };
+  /** The line being followed, and where to: kept until you leave it. */
+  let lane: number[] | null = null, laneTo: MapPlace | null = null;
   const reroute = () => {
     if (!fc || !net) return;
     routeAt = S.t;
     if (!dest) { if (route) { route = null; routeN++; routeLen = 0; noWay = false; writeGuide(); } if (beam) beam.visible = false; return; }
     const P = me();
-    const w = net.path(P.x, P.z, dest.x, dest.z);
-    noWay = !w;
-    route = w ? [P.x, P.z, ...w.pts, dest.x, dest.z] : null;
+    lane = lane && laneTo === dest ? keepOn(lane, P.x, P.z) : null;
+    if (!lane) { const w = net.path(P.x, P.z, dest.x, dest.z), l = w && leftLane(w.pts, w.half); lane = l && (keepOn(l, P.x, P.z, 1e9) ?? l); laneTo = dest; }
+    noWay = !lane;
+    route = lane ? [P.x, P.z, ...lane, dest.x, dest.z] : null;
     // the first graph point can be behind you: drop it when the second is nearer the way you face
     if (route && route.length >= 8 && Math.hypot(route[4] - P.x, route[5] - P.z) < Math.hypot(route[4] - route[2], route[5] - route[3]) + 1) route.splice(2, 2);
     routeLen = 0; if (route) for (let i = 0; i + 3 < route.length; i += 2) routeLen += Math.hypot(route[i + 2] - route[i], route[i + 3] - route[i + 1]);

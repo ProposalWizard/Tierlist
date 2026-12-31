@@ -75,6 +75,8 @@ function lists(b: Bagged, green: boolean, upTo: number[]) {
 }
 
 export interface TownOptions {
+  /** The way home: the whole town turned round (the plan is always laid along the road in). */
+  turn: { ry: number; x: number; z: number } | null;
   R: Route; plan: TownPlan; roads: Frontage[]; seed: number; step: UpkeepStep; low: boolean; aniso: number; boarded: number; toLet: number;
   /** The flagstones (./scene.ts), and how many metres one picture of them covers. */
   paveM: any; flagMetres: number;
@@ -86,8 +88,10 @@ export interface TownOptions {
   /** Lamp posts, whose shadows lie on the ground too. */
   lamps: [number, number][];
   mouth: (x: number, z: number, r: number) => boolean;
+  /** Stretches of the lane's verge (x, z, the way it runs). */
+  verges: [number, number, number][];
 }
-export interface Town { /** every tree and bush of the drive (a bag of cards), drawn like the houses: only those in the picture, in one draw */ trees3: (bin: { p: number[]; n: number[]; c: number[]; uv: number[] }, mat: any, shadow: boolean) => any; /** its meshes, drawn with your street's own materials */ finish: (M: ReturnType<Street["mats"]>) => any[]; solids: Solid[]; trees: number[]; /** what is drawn now, triangles */ drawn: () => number; update: (camera: any) => void; dispose: () => void }
+export interface Town { /** how high the paving is here (0 off it) */ step(x: number, z: number): number; /** every tree and bush of the drive (a bag of cards), drawn like the houses: only those in the picture, in one draw */ trees3: (bin: { p: number[]; n: number[]; c: number[]; uv: number[] }, mat: any, shadow: boolean) => any; /** its meshes, drawn with your street's own materials */ finish: (M: ReturnType<Street["mats"]>) => any[]; solids: Solid[]; trees: number[]; /** what is drawn now, triangles */ drawn: () => number; update: (camera: any) => void; dispose: () => void }
 
 const KINDS: FrontKind[] = ["bays", "cottage", "terrace", "villa", "thirties"];
 
@@ -115,13 +119,23 @@ export function buildTown(T: any, o: TownOptions): Town {
       P.parts.push({ x, y: 3.6, z, r: extra ? 20 : part ? 11.5 : 8.6, lists: L.map((q) => Uint32Array.from(q, (i) => i + base)) });
     });
   };
-  const stone = (pos: number[], nor: number[], uv: number[]) => { const b = stones.n, n = pos.length / 3; if (!n) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { x0 = Math.min(x0, pos[i * 3]); x1 = Math.max(x1, pos[i * 3]); z0 = Math.min(z0, pos[i * 3 + 2]); z1 = Math.max(z1, pos[i * 3 + 2]); } stones.pos.push(...pos); stones.nor.push(...nor); stones.uv.push(...uv); stones.parts.push({ x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2 + 0.3, lists: [Uint32Array.from({ length: n }, (_, i) => b + i)] }); };
+  /** Where the raised paving is, in half metres: worked out the first time somebody walks. */
+  const raised: number[][] = []; let high: Set<number> | null = null; const HC = 0.5, hk = (a: number, b: number) => (a + 4096) * 8192 + b + 4096;
+  const step = (x: number, z: number) => {
+    if (!high) { high = new Set(); for (const p of raised) for (let i = 0; i < p.length; i += 9) {
+      if (p[i + 1] < 0.1 || p[i + 4] < 0.1 || p[i + 7] < 0.1) continue; // (a kerb's face)
+      const [ax, , az, bx, , bz, cx, , cz] = p.slice(i, i + 9), D = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(D) < 1e-6) continue; const e = 0.06;
+      for (let gx = Math.floor(Math.min(ax, bx, cx) / HC); gx <= Math.floor(Math.max(ax, bx, cx) / HC); gx++) for (let gz = Math.floor(Math.min(az, bz, cz) / HC); gz <= Math.floor(Math.max(az, bz, cz) / HC); gz++) { const qx = (gx + 0.5) * HC, qz = (gz + 0.5) * HC, u = ((qx - ax) * (cz - az) - (cx - ax) * (qz - az)) / D, v = ((bx - ax) * (qz - az) - (qx - ax) * (bz - az)) / D; if (u > -e && v > -e && u + v < 1 + e) high.add(hk(gx, gz)); }
+    } raised.length = 0; }
+    return high.has(hk(Math.floor(x / HC), Math.floor(z / HC))) ? 0.12 : 0;
+  };
+  const stone = (pos: number[], nor: number[], uv: number[]) => { if (pos.length && pos[1] > 0.1) raised.push(pos); const b = stones.n, n = pos.length / 3; if (!n) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { x0 = Math.min(x0, pos[i * 3]); x1 = Math.max(x1, pos[i * 3]); z0 = Math.min(z0, pos[i * 3 + 2]); z1 = Math.max(z1, pos[i * 3 + 2]); } stones.pos.push(...pos); stones.nor.push(...nor); stones.uv.push(...uv); stones.parts.push({ x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2 + 0.3, lists: [Uint32Array.from({ length: n }, (_, i) => b + i)] }); };
 
   // ── the houses ──
   let last = -1, v = o.seed % 5;
   o.plan.lots.forEach((l, n) => {
     let m: Model;
-    if (l.shop) { v = (v + 1) % SHOPS.length; m = model(`shop${v}`, { kind: "shop", shop: v }, v + 1); }
+    if (l.shop) { v = (v + 1) % SHOPS.length; m = model(`shop${v}-${l.ends ?? 3}`, { kind: "shop", shop: v, ends: l.ends ?? 3 }, v + 1); }
     else {
       // never the same front next door; the one opposite is two along
       let k = (l.i * 2 + (l.side > 0 ? 3 : 0) + (l.garden ? 0 : n)) % KINDS.length; if (k === last) k = (k + 1) % KINDS.length; last = k;
@@ -144,6 +158,10 @@ export function buildTown(T: any, o: TownOptions): Town {
     }
   });
   o.plan.halls.forEach((h, n) => { const m = model(`hall${n}`, { kind: "hall", hall: { hx: h.hx, hz: h.hz, levels: h.levels, use: h.use } }, 90 + n); stand(m, h.x, h.z, h.ry, 0, true); solids.push(boxSolid(h.x, h.z, h.hx, h.hz, h.ry)); const e = h.use === 3 ? 2.5 : h.use === 4 ? 5.4 : Math.max(1, h.levels) * 2.75 + 0.4; blocks.push({ x: h.x, z: h.z, ry: h.ry, hx: h.hx, hz: h.hz, h: e, top: e + 2 }); });
+
+  // ── the roundabout's island; the lane's verges, drawn only close by ──
+  const I = o.R.island; stand(model("island", { kind: "villa", plot: "island", r: I.r }, 5), I.x, I.z, 0, 0); blocks.push({ x: I.x, z: I.z, ry: 0, hx: 1, hz: 1, h: 2.4, top: 3.9 }); solids.push({ k: "circle", x: I.x, z: I.z, r: I.r * 0.36 });
+  o.verges.forEach(([x, z, h], i) => { const m = model(`verge${i % 3}`, { kind: "villa", plot: "verge" }, 60 + (i % 3)), b = pools[2].parts.length; stand(m, x, z, h, 0); for (const p of pools[2].parts.slice(b)) { p.y = 0.3; p.r = 4.2; p.lists = [p.lists[0], new Uint32Array(0)]; } });
 
   // ── the pavements ──
   const bits = townPaves(o.R, o.roads);
@@ -173,8 +191,8 @@ export function buildTown(T: any, o: TownOptions): Town {
     const lay = (pos: number[]) => { const b = shade.n, n = pos.length / 3; let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < n; i++) { const x = pos[i * 3], z = pos[i * 3 + 2]; a = Math.min(a, x); c = Math.max(c, x); d = Math.min(d, z); e = Math.max(e, z); shade.pos.push(x, pos[i * 3 + 1], z); shade.nor.push(0, 1, 0); shade.uv.push((x - x0) / (x1 - x0), (z - z0) / (z1 - z0)); } shade.parts.push({ x: (a + c) / 2, y: 0, z: (d + e) / 2, r: Math.hypot(c - a, e - d) / 2, lists: [Uint32Array.from({ length: n }, (_, i) => b + i)] }); };
     // on the grass and the road; and once more on top of the pavements
     const S = 7; for (let x = x0; x < x1; x += S) for (let z = z0; z < z1; z += S) if (dark(x, z, x + S, z + S)) { const e = Math.min(x1, x + S), f = Math.min(z1, z + S); lay([x, 0.074, z, x, 0.074, f, e, 0.074, f, x, 0.074, z, e, 0.074, f, e, 0.074, z]); }
-    for (const b of bits) if (b.top) { const p = b.pos.slice(0, b.top * 9).map((w, i) => (i % 3 === 1 ? w + 0.007 : w)); let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < p.length; i += 3) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); d = Math.min(d, p[i + 2]); e = Math.max(e, p[i + 2]); } if (dark(a, d, c, e)) lay(p); }
-    const m = new T.MeshBasicMaterial({ color: "#141634", map: t, transparent: true, opacity: 0.58, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); own.push(m);
+    for (const b of bits) if (b.top) { const p = b.pos.slice(0, b.top * 9).map((w, i) => (i % 3 === 1 ? w + 0.012 : w)); let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < p.length; i += 3) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); d = Math.min(d, p[i + 2]); e = Math.max(e, p[i + 2]); } if (dark(a, d, c, e)) lay(p); }
+    const m = new T.MeshBasicMaterial({ color: "#2b2028", map: t, transparent: true, opacity: 0.46, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); own.push(m);
     m.onBeforeCompile = (sh: any) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "float dk = texture2D( map, vMapUv ).r; if (dk < 0.02) discard; diffuseColor.a *= dk;"); }; m.customProgramCacheKey = () => "town-shade";
     shade.finish(m, "town-shade", 1);
   }
@@ -184,12 +202,13 @@ export function buildTown(T: any, o: TownOptions): Town {
     add(pools[0], M.built, "town-built"); add(pools[1], M.paint, "town-paint"); add(pools[2], M.green, "town-green");
     if (pools[3].parts.length) { const sign = M.sign(o.tex(shopPicture())); own.push(sign); add(pools[3], sign, "town-signs"); }
     add(stones, o.paveM, "town-stone", 20); if (shade.mesh) meshes.push(shade.mesh);
+    if (o.turn) for (const m of meshes) { m.rotation.y = o.turn.ry; m.position.set(o.turn.x, 0, o.turn.z); m.updateMatrix(); }
     return meshes;
   };
 
   const planes = new Float64Array(24), F = new T.Frustum(), V = new T.Matrix4(), woods = new Pool(T, "card"), all = [...pools, stones, shade, woods], near = o.low ? 24 : 34, mid = o.low ? 46 : 62;
   return {
-    finish, solids, trees, drawn: () => all.reduce((n, p) => n + (p.mesh?.visible ? p.drawn : 0), 0),
+    finish, solids, trees, step, drawn: () => all.reduce((n, p) => n + (p.mesh?.visible ? p.drawn : 0), 0),
     trees3(bin, mat, shadow) {
       const cells = new Map<string, number[]>(); for (let i = 0; i < bin.p.length; i += 9) { const k = `${Math.floor(bin.p[i] / 14)},${Math.floor(bin.p[i + 2] / 14)}`, l = cells.get(k); if (l) l.push(i / 3); else cells.set(k, [i / 3]); }
       woods.pos = bin.p; woods.nor = bin.n; woods.col = bin.c; woods.uv = bin.uv;
@@ -199,7 +218,13 @@ export function buildTown(T: any, o: TownOptions): Town {
     update(camera) {
       camera.updateMatrixWorld(); F.setFromProjectionMatrix(V.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       F.planes.forEach((p: any, i: number) => { planes[i * 4] = p.normal.x; planes[i * 4 + 1] = p.normal.y; planes[i * 4 + 2] = p.normal.z; planes[i * 4 + 3] = p.constant; });
-      const e = camera.matrixWorld.elements; for (const p of all) p.see(planes, e[12], e[14], near, mid, o.reach);
+      const e = camera.matrixWorld.elements; woods.see(planes, e[12], e[14], near, mid, o.reach);
+      let x = e[12], z = e[14];
+      if (o.turn) { // the houses are listed in the town's own frame: the picture's edges turned to match
+        const c = Math.cos(o.turn.ry), s = Math.sin(o.turn.ry); x = c * (e[12] - o.turn.x) - s * (e[14] - o.turn.z); z = s * (e[12] - o.turn.x) + c * (e[14] - o.turn.z);
+        for (let k = 0; k < 24; k += 4) { const a = planes[k], b = planes[k + 2]; planes[k + 3] += a * o.turn.x + b * o.turn.z; planes[k] = a * c - b * s; planes[k + 2] = a * s + b * c; }
+      }
+      for (const p of all) if (p !== woods) p.see(planes, x, z, near, mid, o.reach);
     },
     dispose() { for (const p of all) p.mesh?.geometry.dispose(); for (const x of own) x.dispose(); },
   };

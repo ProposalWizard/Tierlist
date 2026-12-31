@@ -12,7 +12,7 @@ import EnginePlay from "@/components/star/EnginePlay";
 import { Btn, Note } from "@/components/admin/broadcast/BroadcastPage";
 import type { Scenario } from "@/lib/star/canvasEngine";
 import type { LeadIn } from "@/lib/star/leadIn";
-import { fhrBuildUpFor, fhrWantsBuildUp, FHR_DATA_CREDIT, type FhrBuildUp } from "@/lib/star/fhr/buildUp";
+import { fhrBuildUpFor, fhrWantsBuildUp, fhrDataCredit, type FhrBuildUp } from "@/lib/star/fhr/buildUp";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { PITCH_W, HALF_LEN, CX, BOX_L, BOX_R, BOX_DEPTH, SIX_L, SIX_R, SIX_DEPTH, POST_L, POST_R } from "@/lib/star/pitch";
@@ -126,7 +126,7 @@ export default function BuildUpPanel() {
           <Note>White = you · blue = the chance&apos;s team-mates · pale blue = team-mates only in the build-up (off the screen when the chance starts) · red = defenders (white ring = the extra defender in from off the screen) · yellow = keeper · dashed = the chance&apos;s frame.</Note>
         </div>
       </div>
-      <Note>{FHR_DATA_CREDIT.join(" ")}</Note>
+      <Note>{fhrDataCredit().join(" ")}</Note>
     </div>
   );
 }

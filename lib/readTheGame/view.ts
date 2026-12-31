@@ -32,7 +32,7 @@ export const between = (a: Window, b: Window, f: number): Window => ({ x: mix(a.
  */
 export function around(spots: Spot[], shape: number, free: [number, number], least = 30, most = 48): Window {
   const f = spots.map((p) => flat(p.x, p.y)), x0 = Math.min(...f.map((p) => p.x)), x1 = Math.max(...f.map((p) => p.x)), y0 = Math.min(...f.map((p) => p.y)), y1 = Math.max(...f.map((p) => p.y));
-  const w = clamp(Math.max(x1 - x0 + 6, ((y1 - y0 + 5) * shape) / (free[1] - free[0])), least, most), h = w / shape, mid = (free[0] + free[1]) / 2;
+  const w = clamp(Math.max(x1 - x0 + 4.5, ((y1 - y0 + 4) * shape) / (free[1] - free[0])), least, most), h = w / shape, mid = (free[0] + free[1]) / 2;
   const x = clamp((x0 + x1) / 2, -WIDE / 2 + w / 2, WIDE / 2 - w / 2);
   return { x, y: (y0 + y1) / 2 - (0.5 - mid) * h, w };
 }

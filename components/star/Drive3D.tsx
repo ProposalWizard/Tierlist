@@ -263,6 +263,9 @@ export default function Drive3D({ job, onJobEnd, options: asked, clean, onDone, 
   const [thumb, setThumb] = useState<Thumb | null>(null);
   // once you have driven, the how-to is gone
   const [drove, setDrove] = useState(false);
+  // the three short lines go at your first touch, or once the car has moved for three seconds
+  const movedAt = useRef<number | null>(null), mph = ui?.mph ?? 0, uiT = ui?.t ?? 0;
+  useEffect(() => { if (drove || mph < 3) { return; } if (movedAt.current === null) movedAt.current = uiT; else if (uiT - movedAt.current > 3) setDrove(true); }, [drove, mph, uiT]);
   const [mouse, setMouse] = useState(false);
   useEffect(() => { try { setMouse(window.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch { /* old browser */ } }, []);
   const freeMove = (t: Thumb) => { const i = thumbInput(t); ctrl.current?.drive(i.go, i.turn); };

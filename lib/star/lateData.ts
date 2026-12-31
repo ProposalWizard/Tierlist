@@ -29,6 +29,7 @@ export const LATE_FILES = {
   "nation-names": "data/names/nation-names.json",
   "nation-kits": "lib/star/data/sources/nation_kits_2026-10.json",
   "authored-scenarios": "lib/star/authoredScenarios.json",
+  "fhr-patterns": "lib/star/fhr/patterns.json",
 } as const;
 export type LateName = keyof typeof LATE_FILES;
 

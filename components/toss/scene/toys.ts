@@ -204,7 +204,11 @@ class GoalView extends View {
     for (const c of [V(-x, h, 0), V(x, h, 0), V(-x, r * 0.6, -d), V(x, r * 0.6, -d)]) { const s = new T.Mesh(dress(new T.SphereGeometry(r * 1.28, 16, 12), [0.62, 0.14, 0.03]), kit.mat("plain")); s.position.copy(c); g.add(shadowy(s)); }
     const n = body.net; this.skin = new Skin(n.nx, n.ny, n.x, n.live, [{ nu: (n.nx - 1) * 2, nv: (n.ny - 1) * 2, at: (i, j) => [i, j] }], [0, 0, t.w / 0.075, Math.hypot(h, d) / 0.075]);
     const m = kit.own("net", () => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { ...kit.u }, vertexShader: CLOTH_V, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vUv;
-void main() { vec2 q = vec2(vUv.x + vUv.y, vUv.x - vUv.y) * .72, w = fwidth(q), s = abs(fract(q) - .5); vec2 k = .5 - s; float th = .045; vec2 c = clamp((th + w * .5 - k) / max(w, vec2(1e-4)), 0., 1.) * min(vec2(1.), th * 2. / max(w, vec2(1e-4))); float alpha = clamp(max(c.x, c.y), 0., 1.) * .95; if (alpha < .01) discard; vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; float sun = sunAt(vP) * dapple(vP); vec3 col = vec3(.80, .78, .72) * (allRound(n) * here(vP) + uSunK * sun * .55); col = air(col, vP);
+void main() { vec2 q = vec2(vUv.x + vUv.y, vUv.x - vUv.y) * .72, w = fwidth(q), s = abs(fract(q) - .5); vec2 k = .5 - s; float th = .045; vec2 c = clamp((th + w * .5 - k) / max(w, vec2(1e-4)), 0., 1.) * min(vec2(1.), th * 2. / max(w, vec2(1e-4))); float alpha = clamp(max(c.x, c.y), 0., 1.) * .95; if (alpha < .01) discard; vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; float sun = sunAt(vP) * dapple(vP); vec3 col = vec3(.80, .78, .72) * (allRound(n) * here(vP) + uSunK * sun * .55);
+#ifdef HIGH
+  col += vec3(.80, .78, .72) * lampAt(vP, n);
+#endif
+  col = air(col, vP);
 #ifdef DIRECT
   col = film(col);
 #else

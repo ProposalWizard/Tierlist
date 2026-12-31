@@ -46,7 +46,7 @@ export function frontAt(i: number, side: number, o: { mine?: boolean; car?: bool
   return k;
 }
 
-export interface Lot { i: number; s: number; side: number; x: number; z: number; ry: number; kind: FrontKind; mine?: boolean; car?: boolean; /** a shop of the high street (SHOPS); none: the corner shop */ shop?: number; /** a hall, a shed, a church (kind "hall"): the map's own sizes */ hall?: { hx: number; hz: number; levels: number; use: number } }
+export interface Lot { i: number; s: number; side: number; x: number; z: number; ry: number; kind: FrontKind; mine?: boolean; car?: boolean; /** a shop of the high street (SHOPS); none: the corner shop */ shop?: number; /** a hall, a shed, a church (kind "hall"): the map's own sizes */ hall?: { hx: number; hz: number; levels: number; use: number }; /** a shop's end walls that can be seen: 1 left, 2 right */ ends?: number; /** not a building: a stretch of the lane's verge (8 m), the roundabout's island (its radius) */ plot?: "verge" | "island"; r?: number }
 export interface StreetOptions {
   R: Route; lots: Lot[]; from: number; to: number; seed: number; step: UpkeepStep; low: boolean; aniso: number;
   /** Your club's colours: your front door and the flag. */
@@ -286,6 +286,7 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     const x0 = -W / 2, x1 = W / 2, body = (w: Wall, h: number, up: number, hipped = false) => { wall(w, [x1, 0], [x1, -D], 0, h, 0.94, false); wall(w, [x0, -D], [x0, 0], 0, h, 0.94, false); wall(w, [x1, -D], [x0, -D], 0, h, 0.9, false); if (!hipped) { gable(w, x1, 1, h, h + up, -D, 0); gable(w, x0, -1, h, h + up, -D, 0); } };
     const dk = () => Math.floor(r() * DOORS.length);
     let doors: number[] = [];
+    if (L.plot) { if (L.plot === "verge") verge(); else island(L.r ?? 10); return doors; }
     if (L.hall) { hall(L.hall); return doors; }
     if (L.kind === "terrace") {
       const n = 3, w1 = W / n; let first = dk();
@@ -336,7 +337,8 @@ export function buildStreet(T: any, o: StreetOptions): Street {
       for (const m of [-1, 1]) for (let i = 0; i < 3; i++) { const x = m * (1.5 + i * 1.02), c = ["#d8402e", "#f0a53a", "#7aa83a", "#e8d24a", "#b8476a", "#f07a3a"][(i + (m > 0 ? 3 : 0)) % 6]; P.box(0.92, 0.5, 0.6, x, 0.3, 0.5, "#a8794a", { shade: [0.7, 1] }); for (let q = 0; q < (low ? 3 : 6); q++) P.add(new T.OctahedronGeometry(0.11), c, { at: [x - 0.36 + (q % 4) * 0.24, 0.6, 0.36 + Math.floor(q / 4) * 0.26] }); }
       window_(-3, 4.65, 1.15, 1.4, STONE, "lit1"); window_(0, 4.65, 1.15, 1.4, STONE); window_(3, 4.65, 1.15, 1.4, STONE, "lit0"); roof(x0, x1, h0 + 0.3, 2.5, D, sl); stack(x1 - 0.5, h0 + 2.8, -D / 2, br, 0.8); if (!low) { P.box(0.62, 0.9, 0.04, 2.2, 0.55, 2.5, "#23282b", { rot: [-0.2, 0.3, 0] }); P.box(0.52, 0.76, 0.02, 2.2, 0.56, 2.54, "#e9e2cc", { rot: [-0.2, 0.3, 0] }); }
     }
-    if (o.model) for (const m of [-1, 1]) inAll({ at: [(m * W) / 2, 0, -D / 2], rot: [0, (m * Math.PI) / 2, 0] }, () => { window_(L.kind === "cottage" ? 0.4 : 0.7, 4.15, 0.75, 1.15, STONE); if (L.kind !== "terrace") window_(-1.5, 1.8, 0.8, 1.1, STONE); pipe(-2.6, 5, IRON); }); // its ends: a landing window, a small one below
+    if (o.model && L.shop !== undefined) { for (const m of [-1, 1]) if ((L.ends ?? 3) & (m < 0 ? 1 : 2)) inAll({ at: [(m * W) / 2, 0, -D / 2], rot: [0, (m * Math.PI) / 2, 0] }, () => shopEnd(L.shop! + (m < 0 ? 0 : 1), L.shop!)); }
+    else if (o.model) for (const m of [-1, 1]) inAll({ at: [(m * W) / 2, 0, -D / 2], rot: [0, (m * Math.PI) / 2, 0] }, () => { window_(L.kind === "cottage" ? 0.4 : 0.7, 4.15, 0.75, 1.15, STONE); if (L.kind !== "terrace") window_(-1.5, 1.8, 0.8, 1.1, STONE); pipe(-2.6, 5, IRON); }); // its ends: a landing window, a small one below
     if (o.model) inAll({ at: [0, 0, -D], rot: [0, Math.PI, 0] }, () => { // its back: the kitchen, the bathroom, a back door
       const n = L.kind === "terrace" ? 3 : 2, w = W / n; for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * w; window_(x - w * 0.22, 1.75, 1.15, 1.2, STONE); if (i !== 1 || n === 3) P.panel(0.92, 2.05, x + w * 0.24, 1.1, 0.03, ["#e9e5da", "#3b5a4c", "#5a4636"][i], {}); window_(x - w * 0.2, 4.05, 1.05, 1.25, STONE); window_(x + w * 0.25, 4.05, 0.8, 1.05, STONE); if (i) pipe(x0 + i * w, 5, IRON); }
     });
@@ -344,6 +346,25 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     return doors;
   }
 
+  /** Long grass and wild flowers at the foot of a hedge: 8 m of it along x, its middle at 0. */
+  function verge() {
+    for (let i = 0; i < (low ? 9 : 20); i++) { const x = -4 + ((i + r()) / (low ? 9 : 20)) * 8, h = 0.24 + r() * 0.3, f = r(); card(f < 0.62 ? any(["tuft0", "tuft1", "tuft2"] as const) : f < 0.75 ? "fern" : any(["daisy", "gold", "red", "lavender"] as const), x, 0, -3.75 + (r() - 0.5) * 0.7, h * 1.4, h, r() * 3, "#ffffff", false); }
+  }
+  /** The roundabout: flower beds, a low brick wall round a stone football. */
+  function island(rad: number) {
+    const Z = -3.75, n = low ? 12 : 18, W = rad * 0.36, ring = (k: number, q: number): [number, number] => [Math.sin((k / n) * Math.PI * 2) * q, Z + Math.cos((k / n) * Math.PI * 2) * q];
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = ring(i, W), [bx, bz] = ring(i + 1, W), [cx, cz] = ring(i, W - 0.34), [dx, dz] = ring(i + 1, W - 0.34), [ex, ez] = ring(i, W + 0.07), [fx, fz] = ring(i + 1, W + 0.07);
+      B.quad([ax, 0, az], [bx, 0, bz], [bx, 0.62, bz], [ax, 0.62, az], tone(REDS[1], -0.04), { uv: LAYB, shade: [0.66, 1] }); P.quad([ex, 0.7, ez], [fx, 0.7, fz], [dx, 0.7, dz], [cx, 0.7, cz], STONE); P.quad([ex, 0.6, ez], [fx, 0.6, fz], [fx, 0.7, fz], [ex, 0.7, ez], tone(STONE, -0.06));
+      P.quad([cx, 0.56, cz], [dx, 0.56, dz], [0, 0.6, Z], [0, 0.6, Z], "#4a3020"); // earth inside it
+    }
+    const F = FLOWERS, many = low ? 26 : 60; for (let i = 0; i < many; i++) { const a = (i / many) * 6.283, q = i % 2 ? W - 0.7 : W - 1.25, h = 0.42 + r() * 0.14; card(F[Math.floor(i / (many / 10)) % 5], Math.sin(a) * q, 0.56, Z + Math.cos(a) * q, h * 1.4, h); }
+    const out = low ? 24 : 54; for (let i = 0; i < out; i++) { const a = (i / out) * 6.283, h = 0.34 + r() * 0.2; card(i % 4 === 0 ? "tuft1" : F[Math.floor(i / 9) % 5], Math.sin(a) * (W + 0.5), 0, Z + Math.cos(a) * (W + 0.5), h * 1.4, h); }
+    // the plinth and the ball: twelve black panels on white stone
+    P.cyl(0.95, 1.1, 0.9, 0, 0.95, Z, STONE, low ? 8 : 12, { shade: [0.8, 1] }); P.cyl(1.15, 1.15, 0.14, 0, 1.45, Z, tone(STONE, 0.05), low ? 8 : 12);
+    const ico = new T.IcosahedronGeometry(1, 0).attributes.position, tips: P3[] = []; for (let i = 0; i < ico.count; i++) tips.push([ico.getX(i), ico.getY(i), ico.getZ(i)]);
+    P.add(new T.IcosahedronGeometry(1.35, low ? 3 : 6), (x: number, y: number, z: number) => (Math.max(...tips.map((t) => (t[0] * x + t[1] * y + t[2] * z) / 1.35)) > 0.915 ? "#2a2d33" : "#f3eee0"), { at: [0, 2.78, Z], rot: [0.3, 0.5, 0] });
+  }
   /** A hall, a church, a shed, a barn: the map's own size, in the street's bricks and slates. */
   function hall(q: { hx: number; hz: number; levels: number; use: number }) {
     const { hx, hz } = q, D = hz * 2, church = q.use === 4, shed = q.use === 3, h = shed ? 2.5 : church ? 5.4 : Math.max(1, q.levels) * 2.75 + 0.4, w: Wall = church ? { c: "#d9c7a0", wash: true } : { c: any(REDS) }, up = shed ? 1.1 : church ? hz * 1.25 : Math.min(2.8, hz * 0.62), sl = any(SLATES);
@@ -368,11 +389,29 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     window_(-3, 4.65, 1.15, 1.4, STONE, "lit1"); window_(0, 4.65, 1.15, 1.4, STONE); window_(3, 4.65, 1.15, 1.4, STONE); roof(x0, x1, h0, 2.5, 7.5, sl); stack(x1 - 0.5, h0 + 2.5, -3.75, br, 0.8);
   }
 
+  /** The end wall of a row of shops, never bare: a painted board for the shop, ivy, or a side window under its own little awning. */
+  function shopEnd(n: number, k: number) {
+    const s = SHOPS[k % SHOPS.length], c = shopCells(k % SHOPS.length), sort = n % 3;
+    if (sort === 0) { // the board: the shop's colours, its name, what it sells
+      P.panel(5.7, 2.9, 0, 3.35, 0.03, s.trim); P.panel(5.45, 2.65, 0, 3.35, 0.045, s.paint); Q.panel(5.1, 0.72, 0, 4.15, 0.06, "#ffffff", { cell: c.sign });
+      for (const m of [-1, 1]) { P.panel(1.72, 1.52, m * 1.35, 2.92, 0.055, s.trim); Q.panel(1.56, 1.36, m * 1.35, 2.92, 0.07, "#ffffff", { cell: m < 0 ? c.a : c.b, lit: LIT * 0.6 }); }
+      pipe(-3.3, 5, IRON);
+    } else if (sort === 1) { // ivy, climbing from one corner, with a window it leaves alone
+      window_(1.6, 4.15, 0.95, 1.2, STONE); window_(1.6, 1.7, 1.15, 1.2, STONE);
+      const uv = lay([1 / 1.1, 1 / 1.1]), step = low ? 0.9 : 0.5; let h = 5.6;
+      for (let x = -3.7; x < 3.6; x += step) { const top = Math.max(0.5, x > 0.7 ? Math.min(h, x < 2.5 ? 0.85 : 1.4) : h), nx = Math.min(3.65, x + step), z = 0.07 + r() * 0.08; h = Math.max(0.7, h - step * (0.1 + r() * 0.75) + (r() < 0.25 ? 0.5 : 0)); H.quad([x - 0.06, 0, z + 0.06], [nx + 0.06, 0, z + 0.06], [nx + 0.03, top * (0.9 + r() * 0.12), z], [x, top, z], "#ffffff", { uv, shade: [0.6, 1.1] }); if (!low) card("fern", (x + nx) / 2, top - 0.28, z + 0.06, 0.6, 0.45, 0, "#ffffff", false); }
+    } else { // a side window of the shop
+      Q.panel(3.1, 1.85, 0.6, 1.5, 0.05, "#ffffff", { cell: c.a, lit: LIT }); P.box(3.4, 0.14, 0.2, 0.6, 0.5, 0.08, s.trim); P.box(3.4, 0.3, 0.14, 0.6, 2.6, 0.08, s.paint); for (const m of [-1, 1]) P.box(0.14, 2.1, 0.1, 0.6 + m * 1.62, 1.5, 0.06, s.paint);
+      if (s.awning) { Q.quad([-1.1, 2.15, 0.9], [2.3, 2.15, 0.9], [2.3, 2.55, 0.1], [-1.1, 2.55, 0.1], "#ffffff", { cell: c.awning }); Q.quad([-1.1, 1.97, 0.91], [2.3, 1.97, 0.91], [2.3, 2.15, 0.91], [-1.1, 2.15, 0.91], "#ffffff", { cell: c.awning }); }
+      for (const x of [-1.7, 1.3]) window_(x, 4.3, 0.95, 1.2, STONE); pipe(-3.3, 5, IRON);
+    }
+  }
+
   // ── the front garden: what divides it from the pavement, the path, beds, bins, a tree ──
   const EDGE = FRONT_GARDEN - 0.4, KERB = FRONT_GARDEN + 0.03;
   function garden(L: Lot, doors: number[]) {
     const c = Math.cos(L.ry), s = Math.sin(L.ry), F = 3.75, DX = L.car ? SHIFT : 0, world = (x: number, z: number): [number, number] => [L.x + c * (x + DX) + s * (z + F), L.z - s * (x + DX) + c * (z + F)], half = 6.22;
-    if (L.shop !== undefined || L.hall) return;
+    if (L.shop !== undefined || L.hall || L.plot) return;
     if (L.kind === "shop") { pave(-half, half, 0, KERB, L); bin(4.6, 2.9, "#2b2e33"); if (!low) for (const x of [-4.6, -3.4]) { P.cyl(0.34, 0.27, 0.5, x, 0.27, 3.1, "#8e8b84", 8); card("red", x, 0.45, 3.1, 0.8, 0.6); } solids.push(boxSolid(...world(-3, 0.5), 1.6, 0.4, L.ry), boxSolid(...world(3, 0.5), 1.6, 0.4, L.ry)); return; }
     const gate = L.mine ? 0 : doors[doors.length > 1 && r() < 0.5 ? doors.length - 1 : 0], gw = L.mine ? 0.8 : 0.58, style = L.mine ? 1 : L.kind === "cottage" ? 2 : L.kind === "thirties" ? 0 : (L.i + (L.side > 0 ? 1 : 0)) % 3 === 0 ? 0 : 1;
     // the ways in: from the pavement to every door
@@ -419,7 +458,7 @@ export function buildStreet(T: any, o: StreetOptions): Street {
     inAll({ at: [hx + Math.sin(L.ry) * far(L), 0, hz + Math.cos(L.ry) * far(L)], rot: [0, L.ry, 0] }, () => {
       const d = house(L); used.house = count(); garden(L, d); used.garden = count();
       // the back garden's fence, seen between two houses
-      if (o.model && !L.hall) { const z = -7.5 - 5.6, c = "#8a6a48"; P.quad([-6.2, 0, z], [6.2, 0, z], [6.2, 1.75, z], [-6.2, 1.75, z], c, { shade: [0.7, 1] }); P.quad([6.2, 0, z], [6.2, 0, -7.5], [6.2, 1.75, -7.5], [6.2, 1.75, z], tone(c, -0.05), { shade: [0.7, 1] }); }
+      if (o.model && !L.hall && !L.plot) { const z = -7.5 - 5.6, c = "#8a6a48"; P.quad([-6.2, 0, z], [6.2, 0, z], [6.2, 1.75, z], [-6.2, 1.75, z], c, { shade: [0.7, 1] }); P.quad([6.2, 0, z], [6.2, 0, -7.5], [6.2, 1.75, -7.5], [6.2, 1.75, z], tone(c, -0.05), { shade: [0.7, 1] }); }
     });
     const W = WIDTH[L.kind]; solids.push(boxSolid(hx, hz, W / 2, HALF_DEEP, L.ry));
     blocks.push({ s: hs, o: L.side * HOUSE_OFF, hs: W / 2, ho: 3.75, h: STREET_SIZES.eaves, top: STREET_SIZES.ridge }); blocks.push({ s: L.s, o: L.side * (HOUSE_OFF - HALF_DEEP - EDGE), hs: 6, ho: 0.2, h: 0.9 });

@@ -1,6 +1,6 @@
 /** The thumb on the run (lib/star/carryThumb.ts): flicks are found, slow and quick, and plain steering does not set one off. */
 import assert from "node:assert";
-import { snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB } from "../../lib/star/carryThumb";
+import { stickRest, swipeDown, swipeMove, snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB } from "../../lib/star/carryThumb";
 import { mulberry32 } from "../../lib/star/season";
 const W = 390, R = THUMB.ring * W, ease = (u: number) => u * u * u * (10 - 15 * u + 6 * u * u); // a hand sets off and stops gently
 type P = { x: number; y: number };
@@ -21,6 +21,10 @@ let own = 0; for (let i = 0; i < 200; i++) { const a = r() * 6.28, l = 34 + r() 
 assert(swipeOnBall(120, 80, -20, W) && swipeOnBall(240, -70, 10, W) && swipeOnBall(140, 5, 80, W)); assert(!swipeOnBall(230, 5, 80, W) && !swipeOnBall(320, 80, 0, W) && !swipeOnBall(90, 8, 8, W));
 { const go = (dx: number, dy: number, ms: number, rest = 0) => { const q = [{ x: 0, y: 0, t: 0 }, { x: 0, y: -30, t: 300 }]; for (let i = 1; i <= 8; i++) q.push({ x: dx * i / 8, y: -30 + dy * i / 8, t: 500 + ms * i / 8 }); return !!snapOffBall(q, 500 + ms + rest, W); };
   assert(go(100, 0, 130) && go(-70, -40, 150)); assert(!go(20, 120, 130) && !go(80, 80, 150) && !go(100, 0, 500) && !go(100, 0, 130, 250)); }
+// the other thumb: any swipe, slow or quick, is one move; two in one touch are two
+for (const ms of [80, 200, 450, 900]) for (const a of [0, 1, 2.5, 4]) { const s = swipeDown({ x: 300, y: 500, t: 0 }); let n = 0, dir = 0; const k = Math.max(3, Math.round(ms / 16.7)); for (let i = 1; i <= k; i++) { const f = swipeMove(s, { x: 300 + Math.cos(a) * 90 * ease(i / k), y: 500 + Math.sin(a) * 90 * ease(i / k), t: i * 16.7 }, W); if (f) { n++; dir = Math.atan2(f.y, f.x); } } assert.equal(n, 1, `${ms} ms`); assert(Math.cos(dir - a) > 0.99); }
+{ const s = swipeDown({ x: 300, y: 500, t: 0 }); let n = 0, t = 0; for (const [x0, x1] of [[300, 220], [220, 310]]) { for (let i = 1; i <= 10; i++) if (swipeMove(s, { x: x0 + (x1 - x0) * ease(i / 10), y: 500, t: (t += 16.7) }, W)) n++; t += 120; } assert.equal(n, 2, "there and back"); }
+{ const q = stickRest(390, 740); assert(q.x - q.r >= 10 && q.x + q.r < 145, "clear of the edge and of the man in the middle"); }
 // steering: a thumb that wanders the ring, sweeps across it and circles it. Seconds of it, and what it set off
 let wrong = 0, secs = 0;
 for (let i = 0; i < 60; i++) {

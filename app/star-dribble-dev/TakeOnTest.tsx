@@ -65,11 +65,6 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
         <Match3DLayer key={`3d-${key}`} tod="day">
           <EnginePlay key={key} seed={11} bare openOn={openOn} leadIn={leadIn} settings={settings} onChanceResolved={() => { over.current = now.current; }} />
         </Match3DLayer>
-        {at + run === 0 && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-[15px] font-bold leading-snug text-white">
-            Push your thumb to run. Snap it to beat a man.<br />Pull the ball back to shoot or pass, any time.
-          </div>
-        )}
       </div>)}
       <div className="space-y-3 px-3 pt-3">
         <div className="flex gap-2">{WHO.map(([n], i) => pick(who === i, n, () => setWho(i)))}</div>

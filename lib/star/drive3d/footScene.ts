@@ -86,6 +86,8 @@ export interface FootOpts {
   kit: { shirt: string; trim: string }; club: string; seed: number;
   /** Where the bike stands at the start (outside your house). */
   bikeHome: { x: number; z: number; yaw: number };
+  /** How high the ground is here: a raised pavement, or 0. */
+  floor?: (x: number, z: number) => number;
   /** Your street's pavements (x, z points each): the pedestrians walk them. */
   pavements: XZ[][];
   /** The drive's own list of what changes in the career: a moment's effect is pushed onto it. */
@@ -153,7 +155,7 @@ export function buildFoot(o: FootOpts): Foot {
   const say = (s: string, secs = 4) => { toast = s; toastUntil = T0 + secs; };
 
   // ── you ──
-  const W: Walker = startWalker(0, 0, 0);
+  const W: Walker = startWalker(0, 0, 0); let youY = 0;
   let you: { p: Person3D; play: any; base: BasePose } | null = null;
   let exiting = 0;                  // seconds left of the step out of the car
   let sx = 0, sy = 0;               // the walking thumb
@@ -501,7 +503,7 @@ export function buildFoot(o: FootOpts): Foot {
     } else if (r.play === "sign") {
       const sh = prop("shirt"); sh.visible = true;
       const mx = (W.x + L.main.x) / 2, mz = (W.z + L.main.z) / 2;
-      sh.position.set(mx, 1.14, mz); sh.rotation.set(-0.5, yawTo(L.main.x, L.main.z, W.x, W.z), 0);
+      sh.position.set(mx, 1.14 + (o.floor?.(mx, mz) ?? 0), mz); sh.rotation.set(-0.5, yawTo(L.main.x, L.main.z, W.x, W.z), 0);
     } else if (r.play === "keepups") {
       const b = prop("ball"); b.visible = true;
       you?.play.play("juggle", { fade: 0.3 });
@@ -756,7 +758,7 @@ export function buildFoot(o: FootOpts): Foot {
       const p = you.p;
       if (mode === "foot") {
         p.root.visible = !(cam === "first" && camSince > 0.35 && !frozen());
-        p.root.position.set(W.x, 0, W.z); p.root.rotation.set(0, W.yaw, 0);
+        { const f = o.floor?.(W.x, W.z) ?? 0; youY += (f - youY) * Math.min(1, dt * 14); } p.root.position.set(W.x, youY, W.z); p.root.rotation.set(0, W.yaw, 0);
         if (you.play.current === "loco" || !you.play.current) you.play.loco(W.v);
         you.play.update(dt); p.mixer.update(dt);
         // carrying: the parcel at his chest, both hands on it; the ball under one arm
@@ -764,13 +766,13 @@ export function buildFoot(o: FootOpts): Foot {
           const b = prop("parcel"); b.visible = true;
           p.root.updateMatrixWorld(true);
           const f = [Math.sin(W.yaw), Math.cos(W.yaw)];
-          b.position.set(W.x + f[0] * 0.36, 1.12, W.z + f[1] * 0.36); b.rotation.set(0, W.yaw, 0);
+          b.position.set(W.x + f[0] * 0.36, 1.12 + youY, W.z + f[1] * 0.36); b.rotation.set(0, W.yaw, 0);
           const l = new T.Vector3(b.position.x + f[1] * 0.21, 1.1, b.position.z - f[0] * 0.21), r = new T.Vector3(b.position.x - f[1] * 0.21, 1.1, b.position.z + f[0] * 0.21);
           reachHands(p, l, r);
         } else if (live?.stage === "play" && live.play === "fetch" && live.d.have) {
           const b = prop("ball"); const f = [Math.sin(W.yaw), Math.cos(W.yaw)];
           p.root.updateMatrixWorld(true);
-          b.position.set(W.x - f[1] * 0.3 + f[0] * 0.12, 1.02, W.z + f[0] * 0.3 + f[1] * 0.12);
+          b.position.set(W.x - f[1] * 0.3 + f[0] * 0.12, 1.02 + youY, W.z + f[0] * 0.3 + f[1] * 0.12);
           reachHands(p, null, new T.Vector3(b.position.x + f[1] * 0.02 + f[0] * 0.05, 1.0, b.position.z - f[0] * 0.02 + f[1] * 0.05));
         } else if (live?.stage === "play" && live.play === "sign") {
           const sh = prop("shirt"); p.root.updateMatrixWorld(true);
@@ -810,9 +812,11 @@ export function buildFoot(o: FootOpts): Foot {
     if (live && (live.stage === "waiting" || live.stage === "called")) { bang.visible = true; bang.position.set(live.main.x, 2.28 + Math.sin(T0 * 3) * 0.06, live.main.z); }
     else bang.visible = false;
     if (ring.visible) ring.scale.setScalar(1 + Math.sin(T0 * 4) * 0.08);
+    // on a raised pavement everybody stands on it, not in it
+    if (o.floor) for (const n of [...cast, ...peds.map((p) => p.n)]) if (n.root.visible && !riding.has(n)) n.root.position.y = n.y + o.floor(n.x, n.z);
     // blobs under everyone on foot
     let nb = 0;
-    const blob = (x: number, z: number, s = 0.85) => { if (nb >= 14) return; M4.makeScale(s, 1, s); M4.setPosition(x, 0.03, z); blobs.setMatrixAt(nb++, M4); };
+    const blob = (x: number, z: number, s = 0.85) => { if (nb >= 14) return; M4.makeScale(s, 1, s); M4.setPosition(x, 0.03 + (o.floor?.(x, z) ?? 0), z); blobs.setMatrixAt(nb++, M4); };
     if (!o.shadows) {
       if (mode === "foot" && you?.p.root.visible) blob(W.x, W.z);
       if (mode === "bike") blob(BK.x, BK.z, 1.3); else if (bikeAt) blob(bikeAt.x, bikeAt.z, 1.2);
