@@ -699,14 +699,14 @@ export interface LeadTrack { durS: number; lastPass: number; ballAt(t: number): 
  */
 export const LEAD_PLAN = {
   hz: 20,
-  /** How far round each moment the ball's path is smoothed (s), and the fixes for it. */
-  followS: 0.5, fixS: 0.3,
+  /** How far round each moment the ball's path is smoothed (s), and the fixes for it (an upright phone sees less to the sides, so they are bigger and take longer there than on a wide screen). */
+  followS: 0.5, fixS: 0.52, fixWideS: 0.3,
   /** It starts for you this long before the ball to you is struck (s), and is there this long before it reaches you. */
   earlyS: 1.1, thereS: 0.25,
   /** The room it keeps: across (of half the picture), from the top and the bottom. You are in from this long before the ball to you is struck (s). */
   nx: 0.78, top: 0.15, bottom: 0.86, youS: 0.5,
   /** It never steps back further than this size of man; for you and a long ball to you together, this. */
-  minShare: 0.05, youShare: 0.026,
+  minShare: 0.05, youShare: 0.018,
 };
 /** `v` smoothed over `sig` samples; past its ends it is the end itself. */
 function blur(v: number[], sig: number): number[] {
@@ -746,10 +746,12 @@ export function planLead(L: LeadTrack, open: (b: BcPoint) => CamSpec, end: CamSp
     for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (holds(m)) lo = m; else hi = m; }
     return Math.log(lo / s.share);
   });
-  const R = Math.ceil(P.fixS * P.hz * 1.5), low = need.map((_, i) => { let m = 0; for (let j = Math.max(0, i - R); j <= Math.min(N - 1, i + R); j++) m = Math.min(m, need[j]); return m; });
-  blur(low, P.fixS * P.hz).forEach((d, i) => { base[i].share *= Math.exp(d); });
-  // (2) the slide: again and again a smooth push towards whoever is still out
-  for (let k = 0; k < 10; k++) {
+  const FIX = W > H ? P.fixWideS : P.fixS;
+  const R = Math.ceil(FIX * P.hz * 1.5), low = need.map((_, i) => { let m = 0; for (let j = Math.max(0, i - R); j <= Math.min(N - 1, i + R); j++) m = Math.min(m, need[j]); return m; });
+  blur(low, FIX * P.hz).forEach((d, i) => { base[i].share *= Math.exp(d); });
+  // (2) the slide: again and again a smooth push towards whoever is still out, each a little shorter than the last
+  for (let k = 0; k < 20; k++) {
+    const sg = FIX * (1 - 0.3 * Math.min(1, k / 14));
     let most = 0;
     const dn: number[] = [], df: number[] = [];
     base.forEach((s, i) => {
@@ -759,8 +761,8 @@ export function planLead(L: LeadTrack, open: (b: BcPoint) => CamSpec, end: CamSp
       dn.push(a); df.push(b); most = Math.max(most, Math.abs(a), Math.abs(b));
     });
     if (most < 0.01) break;
-    const u = blur(dn, P.fixS * P.hz), v = blur(df, P.fixS * P.hz);
-    base.forEach((s, i) => { s.nx += u[i] * 1.3; s.fr += v[i] * 1.3; });
+    const u = blur(dn, sg * P.hz), v = blur(df, sg * P.hz);
+    base.forEach((s, i) => { s.nx += u[i] * 1.2; s.fr += v[i] * 1.2; });
   }
   // (3) the last of the unevenness out of it, all eight numbers at once
   const V = base.map(toV), done = V[0].map((_, j) => blur(V.map((v) => v[j]), P.hz * 0.12));
