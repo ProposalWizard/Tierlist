@@ -30,12 +30,16 @@ export const CARRY = {
   /** A TURN ON A PLANTED FOOT: his way asked this far round (degrees; the second: right round) at more than this pace (m/s), held this long (s). The outside boot goes down, the ball is cut, he pushes off. Not again for `turnAgain` s. */
   turnAt: [66, 122] as const, turnV: 3.4, turnHeld: 0.05, turnAgain: 0.5,
   /** A flick he cannot do yet waits this long (s). Open grass: nobody this near (m). */
-  waits: 0.7, open: 8, same: 0.22,
+  waits: 0.95, open: 8, same: 0.22,
+  /** After a move he bends back to the stick, he does not turn on his heel (the other thumb may have sent him sideways), for this long (s). */
+  settle: 0.7,
   /** No thumb on the glass: he eases down to this share of his run, the ball close. */
   coast: 0.55,
   burstS: 0.95, burstCost: 0.12, refill: 0.06,
   /** In a move he slows to this first (m/s): slow into him, away fast. */
   into: 4.4, again: 0.3,
+  /** A trick, not a plain turn: he slows into it, goes out of it faster by this (m/s), and it takes this much longer than its clip does in a drill, so it is seen. */
+  trick: 3.2, away: 2.6, long: 1.5,
   /** While you aim the clock runs at this. */
   aimRate: 0.3,
   /** The ball runs this far to one side of him (m), the side away from the goal's middle, so he never hides it. */
@@ -201,7 +205,7 @@ function startMove(c: Carry, d: Vec2, turn: number): void {
   if (id === "knock") { c.burstT = CARRY.burstS; c.knock = 1; c.head = to; c.coolT = CARRY.again; }
   else {
     const dir = (angle(c.head, to) >= 0 ? 1 : -1) as 1 | -1;
-    c.move = { id, t: 0, len: TURNS[id][1], from: { ...c.head }, to };
+    c.move = { id, t: 0, len: TURNS[id][1] * CARRY.long, from: { ...c.head }, to };
     c.shown = { id, dir, n: (c.shown?.n ?? 0) + 1 };
     // the better you are the further they go with it, and a move that shows him nothing still leaves him a step late
     const k = (SELLS.has(id) ? 0.2 : 0) + (SELLS.has(id) ? 2.6 : 1.7) * (c.tech / 100) ** 1.5;
@@ -227,7 +231,7 @@ function stepYou(c: Carry, dt: number): void {
     M.t += dt;
     const u = clamp(M.t / M.len, 0, 1), k = M.turn ? clamp(u / 0.75, 0, 1) : clamp((u - 0.3) / 0.45, 0, 1), s = k * k * (3 - 2 * k);
     c.head = unit({ x: M.from.x + (M.to.x - M.from.x) * s, y: M.from.y + (M.to.y - M.from.y) * s + 1e-4 });
-    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 0.8 + tech : 0) : Math.min(speed, C.into) + (u > 0.6 ? 2 : 0));
+    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 0.8 + tech : 0) : Math.min(speed, C.trick) + (u > 0.6 ? C.away : 0));
     toward(c.v, { x: w.x * sp, y: w.y * sp }, (M.turn ? 16 + 18 * tech : 26) * dt); // (the better he is the sooner his weight is over the boot)
     c.turning = 0; c.ask = 0;
     // a turn goes where the thumb has got to by the time the boot is down
@@ -250,14 +254,14 @@ function stepYou(c: Carry, dt: number): void {
     }
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
     c.ask = a; c.turnT = Math.max(0, c.turnT - dt);
-    c.askT = st && !c.aiming && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
+    c.askT = st && !c.aiming && c.sinceMove > C.settle && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
     if (c.askT > C.turnHeld && c.turnT <= 0) {
       const deg = bend * 57.3, id = deg > C.turnAt[1] ? (c.did[c.did.length - 1] === "cruyff" ? "dragback" : "cruyff") : c.did[c.did.length - 1] === "chop" ? "heelchop" : "chop";
       c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech) * (deg > C.turnAt[1] ? 1.2 : 1), from: { ...go }, to: want, turn: true }; c.did.push(id); c.burstT = 0; c.askT = 0;
       c.shown = { id, dir: a > 0 ? 1 : -1, n: (c.shown?.n ?? 0) + 1, turn: true };
       return stepYou(c, dt);
     }
-    const push = st ? 0.35 + 0.65 * clamp(len(st) * 1.25, 0, 1) : c.live && !c.aiming ? C.coast : 1;
+    const push = st ? 0.3 + 0.7 * clamp((len(st) - 0.15) / 0.75, 0, 1) ** 1.4 : c.live && !c.aiming ? C.coast : 1;
     const top = (c.burstT > 0 && c.bar > 0.02 ? c.burst : c.run * push) * (1 - (1 - C.slow) * clamp((bend - C.soft) / 1.7, 0, 1));
     // round: what his boots can push, at this pace; then up or down to the pace this bend allows
     const rate = Math.min(C.spin, (mix(C.grip, tech) * (off ? 2 : 1)) / Math.max(speed, 1.2)), by1 = clamp(a, -rate * dt, rate * dt), dir = turned(go, by1);
