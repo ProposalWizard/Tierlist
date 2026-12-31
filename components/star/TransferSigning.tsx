@@ -1,5 +1,6 @@
 "use client";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import SigningScene from "./SigningScene";
 import { CongratulationsBanner, SignaturePad, type ContractTerms } from "./TrialReward";
 import ClubBadge from "./ClubBadge";
 import { useSignedMusic } from "./useSignedMusic";
@@ -103,6 +104,9 @@ export default function TransferSigning({
       </Fallback>
     );
   }
+
+  // no 3D: the same office as a ready-made picture (card E8), the way your first contract is signed
+  if (career && signing3d) return <SigningScene career={career} club={club} playerName={playerName} managerName={bossName} terms={terms} onDone={finish} />;
 
   return (
     <Screen glow={theme.glow} center className="max-w-sm px-4 py-8">

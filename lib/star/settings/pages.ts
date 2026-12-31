@@ -102,5 +102,8 @@ export const OLD_ROWS: OldRow[] = [
   { was: "Career", who: "team", now: "team", asked: "Harry" },
   { was: "Squad", who: "team", now: "team", asked: "Harry" },
   { was: "Refresh photos", who: "team", now: "team", asked: "Harry" },
+  { was: "Report a problem", who: "player", now: "problem", asked: "X37, 30 Dec" },
+  { was: "Save with Google", who: "player", now: "signIn", asked: "Card C2" },
+  { was: "Back up your careers (phone app)", who: "player", now: "signIn", asked: "Card C4" },
   { was: "Goal replays", who: "team", now: "team", asked: "Leo" },
 ];

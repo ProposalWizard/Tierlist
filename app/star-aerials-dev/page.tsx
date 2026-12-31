@@ -15,8 +15,8 @@
  * chance. 3 · The move: one aerial move forced, or Random.
  *
  * The switches (setTestAirControl, setTestAerialMove) are set by this page
- * while it is open and cleared when it closes. The game uses idea 4 for a
- * header and idea 1 for a volley (GAME_AIR_CONTROL) and picks its own move. Nothing here touches a career.
+ * while it is open and cleared when it closes. The game uses none of these four:
+ * you just tap the ball (GAME_AIR_CONTROL "eyes"), and it picks its own move. Nothing here touches a career.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -40,10 +40,11 @@ const PROCAM = {
 };
 const SUITS: Record<Pick, string> = {
   screen: "both (the old way)",
-  ghost: "volleys (in the game): where it drops IS the volley",
+  ghost: "volleys: where it drops IS the volley",
   preaim: "headers: easiest, but you have no say in WHEN",
   swipe: "volleys: feels like a leg swing, least accurate",
-  beat: "headers (in the game): jump, hang, nod (volleys work too)",
+  beat: "headers: jump, hang, nod (volleys work too)",
+  eyes: "both: what the game uses, no ring",
   procam: "headers, then volleys: a showcase for big moments",
 };
 
@@ -59,7 +60,7 @@ export default function AerialsDevPage() {
   const [round, setRound] = useState(0);
   const [replay, setReplay] = useState(0);
   const n = useRef(0);
-  const [pick, setPick] = useState<Pick>("beat");
+  const [pick, setPick] = useState<Pick>("eyes");
   // As in a match: a chance the match serves, after its own build-up. Off: a made-up one, just the cross.
   const [built, setBuilt] = useState(true);
   const [pool, setPool] = useState<ServedChance[]>([]);
@@ -112,7 +113,7 @@ export default function AerialsDevPage() {
   const nums = pick === "procam" ? null : AIR_CONTROL_NUMBERS[pick];
 
   return (
-    <BroadcastPage title="Headers and volleys" sub="Test page: five ways to decide WHEN and HOW you hit a header or volley, side by side on the real match. The game uses 4 for headers and 1 for volleys." width={480}>
+    <BroadcastPage title="Headers and volleys" sub="Test page: five ways to decide WHEN and HOW you hit a header or volley, side by side on the real match. The game uses the first: just tap the ball." width={480}>
       <PageGuide page="/star-aerials-dev" />
       <div className="flex flex-col gap-4">
         <Panel title="1 · How you hit it" note={`Suits: ${SUITS[pick]}`}>

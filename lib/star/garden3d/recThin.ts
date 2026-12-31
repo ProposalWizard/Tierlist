@@ -1,42 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { chestBonesOf, faceOf, headBonesOf, thinIsUp, thinTriangles } from "../three3d/thinBody";
+export { thinReady } from "../three3d/thinBody";
+
 /**
  * THE GARDEN "LIKE THE REC": A LIGHTER MAN FOR THE MIDDLE DISTANCE. Somebody eight metres off is a hundred dots tall on
- * a phone and was drawn with twenty thousand triangles. This joins the points that sit in one small cube of him on to
- * one of them, so the triangles between them go. Same body, same size, same clothes, bones and pictures (the points are
- * shared, only the list of triangles is new), and seams in the picture stay where they were.
+ * a phone and was drawn with twenty thousand triangles. Here he keeps his shape to within `off` metres (three3d/thinBody.ts
+ * says how, and why it is no longer done by joining points in cubes). `whole`: his hair, his collar and chest, and his arms
+ * below the elbow have limits of their own and he is done in one piece, hems and all (nothing is kept as it was): lighter
+ * for the same look, because the triangles go to his face and to where one garment lies over another.
  */
-export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => boolean, hidden?: (i: number) => boolean): any | null {
-  const g = mesh.geometry, P = g?.attributes.position, B = g?.attributes.skinIndex, W = g?.attributes.skinWeight, U = g?.attributes.uv, ix = g?.index;
-  if (!P || !B || !W || !ix) return null;
+export function thinSkin(T: any, mesh: any, off: number, keep?: (i: number) => boolean, hidden?: (i: number) => boolean, head = off, whole?: { hair: number; chest: number; hand: number }): any | null {
+  const g = mesh.geometry; if (!g?.attributes.position || !g.attributes.skinIndex || !g.attributes.skinWeight || !g.index || !thinIsUp()) return null;
   // how big he is in his own units (a packed model is not in metres)
-  const s = mesh.matrixWorld.getMaxScaleOnAxis() * (mesh.isSkinnedMesh ? mesh.bindMatrix.getMaxScaleOnAxis() / mesh.matrixWorld.getMaxScaleOnAxis() : 1), step = cube / (s || 1);
-  const at = new Map<string, number>(), twins: number[][] = [], point = new Int32Array(P.count);
-  for (let i = 0; i < P.count; i++) {
-    const k = `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`; let q = at.get(k);
-    if (q === undefined) { q = twins.length; at.set(k, q); twins.push([]); } twins[q].push(i); point[i] = q;
+  const s = mesh.matrixWorld.getMaxScaleOnAxis() * (mesh.isSkinnedMesh ? mesh.bindMatrix.getMaxScaleOnAxis() / mesh.matrixWorld.getMaxScaleOnAxis() : 1) || 1;
+  const o = new T.BufferGeometry(), out: number[] = [], opts = { off, head, perMetre: 1 / s, keep: whole ? undefined : keep, hidden, headBones: headBonesOf(mesh), ...(whole ? { ...whole, edges: true, isFace: faceOf(mesh, 1 / s), chestBones: chestBonesOf(mesh), handBones: headBonesOf(mesh, /forearm$/i) } : {}) }; for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]);
+  for (const q of g.groups?.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: -1 }]) {
+    const less = thinTriangles(g, opts, q.start, q.count); if (!less) return null;
+    if (q.materialIndex >= 0) o.addGroup(out.length, less.length, q.materialIndex); for (const i of less) out.push(i);
   }
-  // the open edges (a hem, a cuff) keep far more of their points: joined, a shirt's hem went ragged over his belt
-  const uses = new Map<number, number>(), N = twins.length, hem = new Uint8Array(N), edge = (a: number, b: number) => { const k = a < b ? a * N + b : b * N + a; uses.set(k, (uses.get(k) ?? 0) + 1); };
-  for (let f = 0; f < ix.count; f += 3) { const a = point[ix.getX(f)], b = point[ix.getX(f + 1)], c = point[ix.getX(f + 2)]; edge(a, b); edge(b, c); edge(c, a); }
-  uses.forEach((n, k) => { if (n === 1) { hem[Math.floor(k / N)] = 1; hem[k % N] = 1; } });
-  const cells = new Map<string, number[]>();
-  twins.forEach((t, q) => {
-    const i = t[0]; if (keep?.(i)) { cells.set(`k${q}`, [q]); return; } let bone = 0, best = -1; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > best) { best = w; bone = B.getComponent(i, j); } }
-    const q0 = hem[q] ? step * 0.55 : step, k = `${hem[q]}|${bone}|${Math.floor(P.getX(i) / q0)}|${Math.floor(P.getY(i) / q0)}|${Math.floor(P.getZ(i) / q0)}`; const c = cells.get(k); if (c) c.push(q); else cells.set(k, [q]);
-  });
-  const to = new Int32Array(twins.length);
-  for (const c of Array.from(cells.values())) {
-    let x = 0, y = 0, z = 0; for (const q of c) { const i = twins[q][0]; x += P.getX(i); y += P.getY(i); z += P.getZ(i); } x /= c.length; y /= c.length; z /= c.length;
-    let pick = c[0], d0 = Infinity; for (const q of c) { const i = twins[q][0], d = (P.getX(i) - x) ** 2 + (P.getY(i) - y) ** 2 + (P.getZ(i) - z) ** 2; if (d < d0) { d0 = d; pick = q; } }
-    for (const q of c) to[q] = pick;
-  }
-  const vert = (i: number) => {
-    const t = twins[to[point[i]]]; if (t.length === 1 || !U) return t[0];
-    let pick = t[0], d0 = Infinity; for (const k of t) { const d = (U.getX(k) - U.getX(i)) ** 2 + (U.getY(k) - U.getY(i)) ** 2; if (d < d0) { d0 = d; pick = k; } } return pick;
-  };
-  const build = (from: number, n: number, out: number[]) => { for (let f = from; f < from + n; f += 3) { const a = ix.getX(f), b = ix.getX(f + 1), c = ix.getX(f + 2); if (hidden && hidden(a) && hidden(b) && hidden(c)) continue; const A = to[point[a]], Bq = to[point[b]], C = to[point[c]]; if (A !== Bq && Bq !== C && A !== C) out.push(vert(a), vert(b), vert(c)); } };
-  const o = new T.BufferGeometry(), out: number[] = []; for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]);
-  if (g.groups?.length) for (const q of g.groups) { const was = out.length; build(q.start, q.count, out); o.addGroup(was, out.length - was, q.materialIndex); } else build(0, ix.count, out);
   o.setIndex(out); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
 }
 
@@ -44,8 +25,8 @@ export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => 
  * His shadow from the lighter man: YOU are drawn whole, every triangle, always; only the second drawing of you, the one
  * the sun's shadow is made from (nobody sees more of it than its outline), uses the short list. Same points, same bones.
  */
-export function thinShadow(T: any, mesh: any, cube: number): boolean {
-  const far = thinSkin(T, mesh, cube); if (!far) return false; const thin = far.index; let full: any = null;
+export function thinShadow(T: any, mesh: any, off: number): boolean {
+  const far = thinSkin(T, mesh, off); if (!far) return false; const thin = far.index; let full: any = null;
   mesh.onBeforeShadow = (_r: any, _o: any, _c: any, _s: any, g: any) => { full = g.index; g.setIndex(thin); };
   mesh.onAfterShadow = (_r: any, _o: any, _c: any, _s: any, g: any) => { if (full) g.setIndex(full); full = null; };
   return true;

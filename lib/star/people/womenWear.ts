@@ -148,6 +148,24 @@ function armsIn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buffe
   ARMS.set(g0, g); return g;
 }
 
+/** Holes of a few millimetres in the cloth, left where the body's smallest triangles were cut: the white tee showed through them as specks. Each small ring is closed. */
+function closePinholes(g: THREE.BufferGeometry) {
+  const P = g.getAttribute("position"), I = Array.from(g.index!.array), at = new Map<string, number>(), id: number[] = [];
+  for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`; if (!at.has(k)) at.set(k, i); id[i] = at.get(k)!; }
+  const seen = new Set<string>(), next = new Map<number, number>(), flat = (t: number) => id[I[t]] === id[I[t + 1]] || id[I[t + 1]] === id[I[t + 2]] || id[I[t]] === id[I[t + 2]];
+  for (let t = 0; t < I.length; t += 3) if (!flat(t)) for (let e = 0; e < 3; e++) seen.add(`${id[I[t + e]]}>${id[I[t + (e + 1) % 3]]}`);
+  for (let t = 0; t < I.length; t += 3) if (!flat(t)) for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3]; if (!seen.has(`${id[b]}>${id[a]}`)) next.set(id[b], a); }
+  const far = (a: number, b: number) => Math.hypot(P.getX(a) - P.getX(b), P.getY(a) - P.getY(b), P.getZ(a) - P.getZ(b)), done = new Set<number>();
+  for (const from of Array.from(next.keys())) {
+    if (done.has(from)) continue;
+    const ring = [from]; let len = 0, closed = false;
+    for (let k = from; ring.length < 24 && len < 0.05;) { const n = next.get(k); if (n === undefined) break; len += far(k, n); k = id[n]; if (k === from) { closed = true; break; } ring.push(n); }
+    if (!closed || ring.length < 3 || len >= 0.05) continue;
+    ring.forEach((i) => done.add(id[i])); for (let k = 1; k + 1 < ring.length; k++) I.push(ring[0], ring[k], ring[k + 1]);
+  }
+  g.setIndex(I);
+}
+
 function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot): THREE.Object3D[] {
   const whole = WHOLE.get(p) ?? p.body.geometry, own = (n: string) => p.body.parent!.children.find((o) => o.name === n) as THREE.SkinnedMesh | undefined;
   const key = `${String(p.meta.file)}|${kind}`;
@@ -158,6 +176,7 @@ function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot)
     // (her neck and shoulders in smaller triangles first, so the V and the armholes are lines)
     const nk = p.meta.joints.neck ?? [0, 1.4, 0]; src.geometry = finer(T, finer(T, whole, (_x, y) => y > nk[1] - 0.75 && y < nk[1] - 0.15, 0.035), (x, y) => y > nk[1] - 0.2 && y < nk[1] + 0.06 && Math.abs(x) < 0.3);
     built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p));
+    closePinholes(built.cloth);
     CACHE.set(key, built as Built);
   }
   if (kind === "tabard") {

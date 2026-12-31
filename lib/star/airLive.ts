@@ -12,6 +12,7 @@ import type { Vec2, Viewport } from "./canvasEngine";
 import { airZOf, type AirHeighted } from "./airDrawings";
 import { syntheticCross, type CrossPath } from "./headerBeat";
 import { CX, GOAL_W } from "./pitch";
+import { servedFlight } from "./style3d/ballTypes";
 
 /** You always see at least this much of the cross (s), so there is time to read it. */
 export const AIR_MIN_SEEN_S = 1.1;
@@ -49,6 +50,8 @@ export function shortThrow(from: Vec2, to: Vec2, endZ: number): CrossPath {
 /** The ball coming to you when no build-up played it: thrown from close by, crossed from the crosser, or lofted in from the side. */
 export function airPathFor(sc: AirChance): CrossPath {
   if (sc.airFrom) return shortThrow(sc.airFrom, sc.ball, airZOf(sc));
+  const own = servedFlight(sc);
+  if (own) return own;
   const cross = syntheticCross(sc);
   if (cross) return cross;
   const c = sc.teammates[0], near = c && Math.hypot(c.x - sc.ball.x, c.y - sc.ball.y) >= 2.5 ? c : null;

@@ -44,7 +44,7 @@ export interface CrowdBudget {
   newHeads: number;
   women: readonly WomanBody[];
   kids: readonly ("k1")[];
-  /** Real people further than this from the camera draw their coarse triangles (world3d/farBodies.ts). */
+  /** Real people further than this from the camera draw their lighter triangles (world3d/farBodies.ts). */
   coarseM: number;
 }
 export const CROWD_BUDGET: Record<Quality3d, CrowdBudget> = {

@@ -1,20 +1,9 @@
-/* "Choose a save to replace" (ReplaceSaves.tsx, card E3): the menu's sheet, in its brown and gold. */
-.mm-root .rs-note { line-height: 1.45; }
-.rs-list { display: grid; gap: 8px; }
-.rs-save { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255,240,210,.07), rgba(255,240,210,.025)); box-shadow: inset 0 0 0 1px rgba(255,214,120,.16); }
-.rs-save[data-on] { background: linear-gradient(90deg, rgba(245,184,61,.3), rgba(245,184,61,.1)); box-shadow: inset 0 0 0 1px rgba(245,184,61,.7); }
-.rs-no { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; font-size: 15px; font-weight: 900; color: rgba(255,255,255,.7); background: rgba(0,0,0,.45); }
-.rs-save[data-on] .rs-no { color: #2a1500; background: linear-gradient(180deg, #ffe07a, #e2a021); }
-.rs-who { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.rs-top { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #ffe7a8; }
-.rs-top i { padding: 2px 6px; border-radius: 999px; font-style: normal; font-size: 9px; letter-spacing: .1em; color: #c9f7dc; background: rgba(16,120,70,.55); }
-.rs-name { font-size: 14px; font-weight: 900; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
-.rs-sub { font-size: 11.5px; font-weight: 800; line-height: 1.3; color: rgba(255,240,215,.85); }
-.rs-sub b { color: #ffd24a; }
-.mm-root .rs-go { flex-shrink: 0; min-width: 84px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; cursor: pointer; font-size: 13px; font-weight: 900; color: #ffe2e2;
-  background: linear-gradient(180deg, rgba(248,113,113,.34), rgba(200,38,38,.22)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(248,113,113,.6); }
-.mm-root .rs-go[data-armed] { color: #fff; background: linear-gradient(180deg, #ef4444, #b91c1c); }
-.mm-root .rs-go:active { transform: scale(.97); }
-.mm-root .rs-go:disabled { opacity: .75; }
-.rs-refused { flex-basis: 100%; margin: 0; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; line-height: 1.35; color: #ffe7a8; background: rgba(255,190,60,.15); }
+/* "Pick a career to put away" (ReplaceSaves.tsx): rows on the saves' own page (careers/careers.css YOUR GROUND). */
+.rs-note { margin: 0; padding: 14px 16px; border-radius: 18px; font-size: 16px; font-weight: 700; line-height: 1.4; color: #f6e9d0; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.rs-note b { color: #ffd24a; }
+.rs-save { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 84px; padding: 13px 14px 13px 16px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.rs-save[data-on] { background: var(--lead); box-shadow: var(--rim); }
+.rs-who { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .rs-who b { font-size: 23px; line-height: 1.08; font-weight: 400; color: #fff; overflow-wrap: anywhere; }
+.rs-who > span { margin-top: 3px; font-size: 15px; font-weight: 700; color: #f0e3c8; } .rs-who small { margin-top: 3px; font-size: 14px; font-weight: 800; color: #ffd566; }
+.yc-root .rs-save > button { flex: none; width: 118px; min-height: 50px; }
+.rs-refused { flex-basis: 100%; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: #ffb4a2; }

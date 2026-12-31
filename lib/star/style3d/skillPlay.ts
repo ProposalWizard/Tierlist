@@ -16,6 +16,7 @@ import type { EngineFrame, EngineFrameFigure, EngineFrameRun } from "../engineFr
 import { isSold, skillMove, SOLD_PLAY } from "../skillMoves";
 import { addClips, type ClipPlayer } from "../three3d/footballAnims";
 import type { Person3D } from "../people3d";
+import { dropOff, seenFrom } from "./keepApart";
 import { clipToSide, loadSkillSet, MIRROR, nudgeAt, skillBallAt, type SkillInfo, type SkillSet } from "./skillClips";
 
 type Three = typeof import("three");
@@ -29,6 +30,8 @@ export interface SkillBody {
   x: number; y: number; vx: number; vy: number; yaw: number;
   pinUntil?: number;
   turn?: unknown;
+  /** He steps aside this much this frame (m): keepApart.ts. */
+  aside?: { x: number; y: number };
 }
 
 export const SKILL_PLAY = {
@@ -50,6 +53,20 @@ export const SKILL_PLAY = {
 const CX = 34;
 const wrap = (d: number) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const smooth = (u: number) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+
+/** The dashes of the line to reach (m): how long, how wide, and one every so far. */
+export const DASH = { long: 0.9, wide: 0.12, every: 1.7 };
+/** A row of them right across the pitch, flat on the grass: one shape, so one draw. */
+const dashes = (T: typeof THREE): THREE.BufferGeometry => {
+  const at: number[] = [], ix: number[] = [], n = Math.floor((CX * 2) / DASH.every);
+  for (let i = 0; i < n; i++) {
+    const a = i * DASH.every + (DASH.every - DASH.long) / 2 - CX, b = a + DASH.long, w = DASH.wide / 2, k = i * 4;
+    at.push(a, 0, -w, a, 0, w, b, 0, w, b, 0, -w); ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(at, 3)); g.setIndex(ix);
+  return g;
+};
 
 /** When the run loop takes over: the first boot down after the last touch. */
 export function leaveAt(i: SkillInfo, feint = false): { t: number; foot: "L" | "R" } {
@@ -80,6 +97,8 @@ interface Playing {
   leave: { t: number; foot: "L" | "R" };
   /** Real seconds since it began; since he left it (-1: still in it); and how far the clip had turned him by then. */
   age: number; out: number; turned: number;
+  /** After you: his pace (m/s), and when his loop last changed. */
+  sp?: number; loopT?: number; side?: 1 | -1; nth?: number;
   /** Where he stands, the pace he came in with, and the way the clip's straight on points. */
   x: number; y: number; vx: number; vy: number; yaw: number;
   /** Where the clip had his hips a frame ago (his frame, metres). */
@@ -92,6 +111,8 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   let set: SkillSet | null = given ?? null, asked = !!given;
   let run: EngineFrameRun | null = null, now = 0;
   let you: { x: number; y: number } | null = null, dressed = false;
+  /** You as you are drawn, and your pace (a frame old for the men before you). */
+  let me: SkillBody | null = null, lens: { x: number; y: number } | null = null;
   const plays = new Map<SkillBody, Playing>(), done = new WeakMap<SkillBody, number>();
   const ready = new WeakSet<Person3D>();
   const q = new T.Quaternion(), v = new T.Vector3();
@@ -100,8 +121,9 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   const marks = new T.Group();
   marks.name = "skill-run-marks"; marks.visible = false; root.add(marks);
   const mat = (color: string, opacity: number) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true });
-  const line = new T.Mesh(new T.PlaneGeometry(1, 1), mat("#34d399", 0.3));
-  line.rotation.x = -Math.PI / 2; line.renderOrder = 3; marks.add(line);
+  // the line to reach: painted dashes in the white of the pitch's own lines, half see-through (until 30 Dec 2026 a flat green block 2.2 m deep)
+  const line = new T.Mesh(dashes(T), mat("#ffffff", 0.5));
+  line.renderOrder = 3; marks.add(line);
   const headGeo = new T.BufferGeometry();
   headGeo.setAttribute("position", new T.Float32BufferAttribute([1, 0, 0, -0.45, 0, -0.6, -0.45, 0, 0.6], 3));
   headGeo.setIndex([0, 1, 2]);
@@ -118,8 +140,10 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     if (!run) return;
     const { y, x0, x1 } = run.line;
     line.visible = !run.bare;
-    line.position.set((x0 + x1) / 2 - CX, 0.015, y - 1.1);
-    line.scale.set(Math.max(1, x1 - x0), 2.2, 1);
+    line.position.set(0, 0.015, y);
+    // only the dashes between its two ends, never past the touchlines
+    const n = line.geometry.index!.count / 6, from = Math.max(0, Math.ceil(x0 / DASH.every)), to = Math.min(n, Math.floor(x1 / DASH.every));
+    line.geometry.setDrawRange(from * 6, Math.max(0, to - from) * 6);
     heads.forEach((m, i) => {
       const a = run!.arrows[i];
       m.visible = !!a;
@@ -229,15 +253,25 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     }
     // up, round and after you
     P.out += dt;
-    const w = Math.max(0, 1 - P.out / S.fadeOut), to = you ? Math.atan2(you.x - P.x, you.y - P.y) : Math.PI;
-    let head = P.yaw + P.turned;
+    const w = Math.max(0, 1 - P.out / S.fadeOut), at = me ?? you, most = (k.chase ?? SOLD_PLAY.chase) * run!.rate;
+    let head = P.yaw + P.turned, to = at ? Math.atan2(at.x - P.x, at.y - P.y) : Math.PI, sp = most;
+    if (at && lens) {
+      // out of it: he drops off, out to his own side, and jogs after you behind (keepApart.ts)
+      const size = b.p.root.scale.x || 1, s = seenFrom(lens, at, P);
+      if (!P.side) { P.side = Math.abs(s.out) > 0.2 ? (s.out > 0 ? 1 : -1) : k.dir; P.nth = Array.from(plays.values()).filter((o) => o !== P && o.side === P!.side).length; }
+      const go = dropOff(lens, at, P, P.side, P.nth!, me ? -(me.vx * s.bx + me.vy * s.by) : 0, size), v = Math.hypot(go.x, go.y);
+      if (v > 0.5) to = Math.atan2(go.x, go.y);
+      P.sp = (P.sp ?? most) + (v * Math.max(0, Math.cos(wrap(to - head))) - (P.sp ?? most)) * Math.min(1, dt * 7);
+      sp = P.sp;
+    }
     const turn = Math.max(-S.hunt * dt, Math.min(S.hunt * dt, wrap(to - head)));
     P.yaw += turn; head += turn;
-    const sp = (k.chase ?? SOLD_PLAY.chase) * run!.rate;
     b.vx = Math.sin(head) * sp; b.vy = Math.cos(head) * sp;
-    b.x = P.x += b.vx * dt; b.y = P.y += b.vy * dt;
+    b.x = P.x += b.vx * dt + (b.aside?.x ?? 0); b.y = P.y += b.vy * dt + (b.aside?.y ?? 0);
     b.yaw = P.yaw + P.turned * (1 - w);                         // as the clip fades his root takes over the turn it had given him
     if (b.state !== P.state) { b.play.play(P.state, { fade: 0 }); b.state = P.state; } // the run put him back on its own spot
+    const loop = sp > 2.2 ? (/^(run|jog|sprint)$/.test(P.state) ? P.state : b.play.has("run") ? "run" : "jog") : sp > 0.4 ? "walk" : "idle"; // at your back he slows with you
+    if (loop !== P.state && P.out > S.fadeOut && now - (P.loopT ?? -9) > 0.3 && b.play.has(loop)) { P.loopT = now; b.play.play(loop, { fade: 0.25 }); b.state = P.state = loop; }
     const own = info(P.state)?.speed, a = b.p.actions[P.state];
     if (a && typeof own === "number") a.timeScale = Math.max(0.5, Math.min(1.8, sp / own));
     b.play.update(dt);
@@ -251,18 +285,20 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
 
   return {
     /** Once a frame, before the men. The clips load when a run begins (under 250 KB, once). */
-    frame(f: EngineFrame) {
+    frame(f: EngineFrame, from?: { x: number; y: number }) {
+      lens = from ?? null;
       now = f.t;
       run = f.run ?? null;
       dressed = false;
       you = run ? f.figures?.find((g) => g.sid === "you") ?? null : null;
       if (run && !asked) { asked = true; loadSkillSet(T, loader).then((s) => { set = s; }).catch((e) => { console.error("skill moves", e); }); }
       drawMarks();
-      if (!run) plays.clear();
+      if (!run) { plays.clear(); me = null; }
     },
     /** One man, one frame. True: he is posed, turned and stood (b.x, b.y, b.yaw); there is nothing else to do. */
     step(b: SkillBody, fig: EngineFrameFigure, dt: number): boolean {
       if (!run) return false;
+      if (fig.sid === "you") me = b;
       const mine = fig.sid === "you", his = !mine && /^td\d+$/.test(fig.sid);
       if (!mine && !his && !fig.skill) return false;
       if (!ready.has(b.p)) {                                    // one man a frame: no hitch as a run begins

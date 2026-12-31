@@ -1,6 +1,8 @@
 /**
  * GAME MUSIC — Settings → "Game music" (Mikey, 21 Oct 2026). Off by default.
  *
+ * PARKED since 30 Dec 2026: see MUSIC_IN_GAME below. One line brings all of it back.
+ *
  * Mikey: "apply it to the game in the scenarios that are relevant and also
  * maybe have some of it as regular music during games and the home screen
  * … they shouldn't be too overpowering to take away from the game … it
@@ -117,13 +119,32 @@ let fadeEndAt = 0;
 /** A bed stays at least this long before the score can swap it (stops flip-flopping). */
 export const MIN_BED_S = 8;
 
+/**
+ * IS THERE MUSIC IN THE GAME AT ALL? Harry, 30 Dec 2026 (card B6): "leave the music out of the game for now. save this
+ * idea for now because we might come back to add it in later on but for now no music."
+ *
+ * false: nothing here plays or is fetched, on any device, whatever it had chosen, and no screen offers music (Settings,
+ * the main menus, the sound question, the season reel's bed). Every track, every scene and each device's own choice
+ * (MUSIC_KEY) are kept. To bring it back: true. Crowd, kicks and effects never look at this; nor does the opening
+ * (loading/introSound.ts), a cut scene's own bed (cutscene/music.ts) or story mode's.
+ */
+export const MUSIC_IN_GAME: boolean = false;
+let inGame = MUSIC_IN_GAME;
+/** Ask this before showing any music control or playing any of the game's tracks. */
+export const musicInGame = (): boolean => inGame;
+/** Tests only (tests/star/gameMusic.mts): try the parked music. */
+export function unparkMusicForTest(v: boolean): void { inGame = v; apply(); }
+
 // --- the switch ---------------------------------------------------------
 let on: boolean | undefined;
 const listeners = new Set<() => void>();
 function readOn(): boolean {
   try { return typeof localStorage !== "undefined" && localStorage.getItem(MUSIC_KEY) === "on"; } catch { return false; }
 }
+/** The device's own choice, kept while the music is parked. What plays asks `musicOn`. */
 export function gameMusicOn(): boolean { if (on === undefined) on = readOn(); return on; }
+/** Parked, or switched off on this device: silence. */
+export const musicOn = (): boolean => inGame && gameMusicOn();
 export function setGameMusicOn(v: boolean): void {
   try { localStorage.setItem(MUSIC_KEY, v ? "on" : "off"); } catch { /* in-memory still changes */ }
   on = v; listeners.forEach((f) => f()); apply();
@@ -290,7 +311,9 @@ function apply(): void {
   const ctx = audioContext();
   if (!ctx) return;
   const scene = currentScene();
-  const want = gameMusicOn() && holds.size === 0 ? sceneCue(scene) : null;
+  const want = musicOn() && holds.size === 0 ? sceneCue(scene) : null;
+  // nothing on and nothing wanted (off, or parked): no timer left asking five times a second
+  if (!playing && !want) { if (pending) { clearTimeout(pending); pending = null; } return; }
   const vol = muted ? 0 : sceneVolume(scene);
   const since = playing ? ctx.currentTime - playing.since : 0;
   if (playing && playing.id === want) {
@@ -315,7 +338,7 @@ function apply(): void {
   // the signature's music is one tap away
   if (id === "18-signing") preloadMusic(["19-signed"]);
   void load(id).then((buf) => {
-    if (!buf || !gameMusicOn() || holds.size > 0 || sceneCue(currentScene()) !== id || playing) return;
+    if (!buf || !musicOn() || holds.size > 0 || sceneCue(currentScene()) !== id || playing) return;
     const meta = CUES[id];
     // the opening's own sound hands over to the theme (loading/introSound.ts)
     const hand = id === THEME ? openingHandover(THEME_BAR) : 0;
@@ -365,11 +388,11 @@ export function setMusicMuted(m: boolean): void { if (muted !== m) { muted = m; 
 
 /** The turning-point cue, once, over the bed (the bed dips under it). */
 export function playTurningPoint(): void {
-  if (typeof window === "undefined" || !gameMusicOn() || holds.size > 0 || muted) return;
+  if (typeof window === "undefined" || !musicOn() || holds.size > 0 || muted) return;
   const ctx = audioContext();
   if (!ctx) return;
   void load("01-turning-point").then((buf) => {
-    if (!buf || !gameMusicOn()) return;
+    if (!buf || !musicOn()) return;
     if (sting) fadeOut(sting.gain, sting.src, ctx);
     const src = ctx.createBufferSource(); src.buffer = buf;
     const g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(out(ctx));
@@ -389,7 +412,7 @@ export function playTurningPoint(): void {
 }
 
 /** Warm the files a screen is about to need, so a change of score swaps without a gap. */
-export function preloadMusic(ids: CueId[]): void { if (gameMusicOn()) ids.forEach((id) => { void load(id); }); }
+export function preloadMusic(ids: CueId[]): void { if (musicOn()) ids.forEach((id) => { void load(id); }); }
 
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {

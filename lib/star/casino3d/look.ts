@@ -9,6 +9,7 @@
  * standing rule (3 Oct 2026): every new look gets a toggle and the old one
  * stays playable. Same pattern as lib/star/garden3d/look.ts.
  */
+import { webglAvailable } from "../three3d/webglProbe";
 import { useSyncExternalStore } from "react";
 
 export type Casino3dLook = "3d" | "classic";
@@ -47,18 +48,8 @@ export function useCasino3dLook(): Casino3dLook {
   );
 }
 
-let possible: boolean | undefined;
 /** Can this phone run the 3D room at all (three.js needs WebGL 2)? Asked
  *  once, the first time Home → Casino is opened; no means the classic menu. */
 export function casino3dPossible(): boolean {
-  if (possible !== undefined) return possible;
-  if (typeof document === "undefined") return true;
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    possible = !!gl;
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch {
-    possible = false;
-  }
-  return possible;
+  return webglAvailable();
 }

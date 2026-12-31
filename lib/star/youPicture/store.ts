@@ -4,8 +4,8 @@
  * are kept. No database (a private window): memory only, made again next visit.
  */
 const DB = "star-you-pictures", STORE = "pics";
-/** Three careers, the other side of a "two versions" message, and room for each to have changed its shirt. */
-export const KEEP_YOU_PICTURES = 12;
+/** Three careers, the other side of a "two versions" message, room for each to have changed its shirt, the main menu's own (menu/career/youStill.ts) and a full Hall of Fame. */
+export const KEEP_YOU_PICTURES = 54;
 interface Row { k: string; at: number; blob: Blob }
 
 const memory = new Map<string, string>();

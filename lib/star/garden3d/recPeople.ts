@@ -73,9 +73,9 @@ function paper(P: PaintBag, B: { x: number; z: number; yaw: number }, kit: { shi
 
 export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
-  const looks: { root: any; mesh: any; full: any; far: any }[] = [];
+  const looks: { root: any; mesh: any; full: any; far: any; /** From FARTHER metres from YOU on: the camera is four behind you. */ tiny: any }[] = [], FARTHER = 6;
   const lighten = (root: any, hoodie: boolean, outline?: any) => {
-    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.14 : 0.09) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, c.low ? 0.012 : 0.007, q?.keep, q?.hidden, c.low ? 0.005 : 0.004, c.low ? { hair: 0.011, chest: 0.004, hand: 0.009 } : { hair: 0.008, chest: 0.003, hand: 0.006 }), tiny = far && thinSkin(T, x, 0.022, q?.keep, q?.hidden, 0.006, { hair: 0.014, chest: 0.007, hand: 0.012 }); if (far) { looks.push({ root, mesh: x, full: x.geometry, far, tiny: tiny ?? far }); x.geometry = far; } });
   };
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
@@ -100,14 +100,14 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the whole man for the sun's shadow cost 4,000 triangles a frame, for somebody who does not move)
   if (!c.low && !c.rain) P.in({ at: [B.x, 0, B.z], rot: [0, B.yaw, 0] }, () => {
     const b = (w: number, h: number, d: number, x: number, y: number, z: number) => P.add(new T.BoxGeometry(w, h, d), "#2f5fa8", { at: [-0.36 + x, y, z] });
-    b(0.2, 0.42, 0.08, 0, 0.84, -0.04); b(0.09, 0.12, 0.08, 0, 1.3, -0.01);
+    b(0.2, 0.34, 0.08, 0, 0.89, -0.04); b(0.09, 0.12, 0.08, 0, 1.3, -0.01);
   });
   if (c.rain) umbrella(T, P, grip, lean, { shirt: c.kit.shirt, trim: "#f2bf32" }); else paper(P, B, c.kit);
 
   // ── getting the washing in ──
   const W = SPOTS.washer, wash = make("garden-bench-3", "#8d5524", "#2b1b10", "hoodie", { top: "#c98a2c", trousers: "#5a6a86", shoes: "#cfccc2" }); cull(wash);
   wash.root.rotation.y = W.yaw; wash.root.position.set(W.x, 0, W.z);
-  if (!c.low && !c.rain) for (const q of [-1, 1]) { const at = local(q * 0.09, 0.42, 0, W); P.add(new T.BoxGeometry(0.05, 0.7, 0.05), "#5a6a86", { at: [at.x, at.y, at.z] }); } // (his legs' shadow, the same way)
+  if (!c.low && !c.rain) for (const q of [-1, 1]) { const at = local(q * 0.09, 0.26, -0.04, W); P.add(new T.BoxGeometry(0.04, 0.3, 0.04), "#5a6a86", { at: [at.x, at.y, at.z] }); } // (his legs' shadow, the same way; only the shins: across the knee a fold showed it)
   const idle = wash.actions.idle, pick = wash.actions.pickup; idle.setEffectiveWeight(1); idle.time = 0.8; if (pick) { pick.setEffectiveWeight(0); pick.timeScale = 0; }
   const ROUND = 9.5, tmp = new T.Vector3(), pole = new T.Vector3();
   const arm = (m: Person3D, side: "Left" | "Right", target: any, out: number, at: { x: number; z: number; yaw: number }, w: number) => {
@@ -139,7 +139,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
       sat.root.visible = on[0]; if (c.low) on[1] = false; wash.root.visible = on[1];
       if (groom && (groom.root.visible = seen(G.x, 1, G.z, 1.3))) poseGroom(t, dt);
       const e = c.you?.root.matrixWorld.elements;
-      for (const l of looks) { const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 4; l.mesh.geometry = near ? l.full : l.far; }
+      for (const l of looks) { const d = e ? Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) : 9; l.mesh.geometry = d < 4 ? l.full : d < FARTHER ? l.far : l.tiny; }
       if (on[0]) poseSat(t); if (on[1]) poseWash(t + 0.6, dt);
     },
   };

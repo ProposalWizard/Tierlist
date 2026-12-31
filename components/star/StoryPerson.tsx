@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { headshotKey, type HeadshotLook } from "@/lib/star/headshot3d/look";
 import { headshotFromMemory } from "@/lib/star/headshot3d/store";
-import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
+import { stillOfLook, stillUrl } from "@/lib/star/still3d/still";
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 
 /**
  * THE PERSON BEHIND A STORY CARD (I3, Harry, 25 Dec 2026): head to waist in
@@ -18,8 +19,9 @@ export function useStoryPerson(p?: { id: string; look: HeadshotLook } | null): s
   const [got, setGot] = useState<{ key: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!p || !key || headshotFromMemory(key)) return;
-    if (softwareDrawing()) { setGot({ key, url: null }); return; }
     let dead = false;
+    // no 3D here: the ready-made picture of him 
+    if (lightMode()) { const ask = stillOfLook(p.look, "talk"); void stillUrl(ask).then((url) => { if (!dead) setGot({ key, url }); }); return () => { dead = true; }; }
     void import("@/lib/star/headshot3d/maker")
       .then(({ makeHeadshot }) => makeHeadshot(p.id, p.look, "talk"))
       .catch(() => null)

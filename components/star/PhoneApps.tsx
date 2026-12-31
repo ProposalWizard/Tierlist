@@ -30,6 +30,7 @@
  * Text is bigger than the full screens' (the glass is drawn at about 0.6 of
  * its size on the hand picture): body 14 px, numbers 20+ px, buttons 44 px tall.
  */
+import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import {
@@ -415,7 +416,7 @@ function GardenApp({ career, onFull }: { career: CareerState; onFull: () => void
       <Card tone="rgba(34,197,94,.18)">
         <div className="text-[30px]">🌳</div>
         <div className="mt-1 text-[17px] font-black text-white">Your garden</div>
-        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">Walk round in 3D. The doors lead to:</div>
+        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">{lightMode() ? "" : "Walk round in 3D. "}The doors lead to:</div>
       </Card>
       <Card>
         <Line label="🛍️ The shop" value="Look round" />
@@ -436,7 +437,7 @@ function HouseApp({ career, onPutDown, onFull }: { career: CareerState; onPutDow
       <Card tone="rgba(245,158,11,.18)">
         <div className="text-[30px]">🏠</div>
         <div className="mt-1 text-[17px] font-black text-white">{homeNameOf(career.ownedItems)}</div>
-        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">{onPutDown ? "You are at home. Put the phone down to walk round." : "Walk round your home in 3D."}</div>
+        <div className="mt-1 text-[13px] font-bold leading-snug text-white/85">{onPutDown ? "You are at home. Put the phone down to walk round." : lightMode() ? "Your clothes, your trophies and your bed." : "Walk round your home in 3D."}</div>
       </Card>
       <Card>
         <Line label="Trophies in the cabinet" value={`${career.trophies.length}`} />

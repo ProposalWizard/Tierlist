@@ -9,11 +9,13 @@ import type { CareerState } from "../types";
 import { yourHairLook3d, hairLookKey } from "../barber";
 import { hasClub } from "../calendar";
 import { kitsOf } from "../kits";
-import { TRIAL_KIT } from "../menu/menuPlayer";
 import { stageOf, type Stage } from "../menu/career/look";
 import { hairColourHex, skinToneHex } from "../playerIdentity";
 import { yourToonBody, yourToonHead, type ToonHead, type ToonPick } from "../style3d/toon/bodies";
 import { bootLookOf, type BootLook } from "../wearables";
+
+/** The plain training kit before there is a club: a white shirt, dark trim. */
+export const TRIAL_KIT = { shirt: "#e9e9e6", trim: "#1d2433" } as const;
 
 /** Change this when the drawing itself changes (pose, light, frame): every kept picture is then made again. */
 export const YOU_PICTURE_VERSION = 1;
@@ -27,7 +29,12 @@ export interface YouLook {
   kit: { shirt: string; trim: string; shorts?: string; socks?: string };
   number: number | null;
   boots: BootLook;
+  /** All of him, boots too (the Hall of Fame's plinths): make.ts YOU_WHOLE instead of the picture cut at the shins. */
+  whole?: true;
 }
+
+/** The same man, all of him. */
+export const wholeYou = (l: YouLook | null): YouLook | null => l && { ...l, whole: true, key: `${l.key}|whole` };
 
 /** Null when the save cannot say who he is (a very old or broken one): the painted player stands there instead. */
 export function youLook(c: CareerState | null | undefined, ground?: Stage): YouLook | null {

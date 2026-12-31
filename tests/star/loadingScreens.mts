@@ -46,9 +46,9 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
 
 // ── the memory ──
 {
-  const a = writeLast(null, "garden", "keepie-garden-day");
+  const a = writeLast(null, "garden", "place-garden-day");
   const b = writeLast(a, "match", "tunnel");
-  check(readLast(b, "garden") === "keepie-garden-day" && readLast(b, "match") === "tunnel", "memory keeps each section");
+  check(readLast(b, "garden") === "place-garden-day" && readLast(b, "match") === "tunnel", "memory keeps each section");
   check(readLast("not json", "garden") === null && readLast(writeLast("[1]", "shop", "x"), "shop") === "x", "a broken memory starts again");
 }
 
@@ -203,7 +203,9 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(upFor(0, I.skipAfter) >= 2000, `shortest intro ${upFor(0, I.skipAfter)} ms`);
   const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
   // the crest went with the old trophy pictures (28 Dec 2026, card B2): every opening now has its own cup and a title that lands
-  check(/<LiftMotion /.test(boot) && /<RoarMotion /.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (the picture, skip hint, last beat)");
+  check(/<LiftMotion /.test(boot) && /<RoarMotion /.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (the picture, last beat)");
+  // Harry, 30 Dec 2026 (card B4): "doesnt need click to skip as well as click to start"
+  check(!/>[^<]*\bskip\b[^<]*</i.test(boot) && !/intro-skip/.test(boot + fs.readFileSync(path.join(root, "components/star/loading/curtain.css"), "utf8")) && !/\b(tap|click) to skip\b/i.test(fs.readFileSync(path.join(root, "components/star/loading/TrophyMotion.tsx"), "utf8")), "no opening shows a skip prompt");
   check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
 }
 
@@ -223,17 +225,22 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
 //    allows it, never late, never out of step, nothing downloaded where it is refused ──
 {
   const vm = await import("node:vm");
-  const { INTRO_SOUND: I, introSoundUrl, introSoundScript } = await import("../../lib/star/loading/introSound");
+  const { INTRO_SOUND: I, OPENING_MUSIC, introSoundUrl, introSoundScript } = await import("../../lib/star/loading/introSound");
   const { OPENINGS } = await import("../../lib/star/loading/openings");
   for (const o of OPENINGS) {
     const f = path.join(root, "public", introSoundUrl(o.id));
-    check(fs.existsSync(f), `${introSoundUrl(o.id)} missing (scripts/loading-stills/intro-sound.py)`);
-    if (fs.existsSync(f)) check(fs.statSync(f).size < 80_000, `${o.name}'s sound is ${Math.round(fs.statSync(f).size / 1024)} KB`);
+    check(fs.existsSync(f), `${introSoundUrl(o.id)} missing (scripts/loading-stills/opening-music.py)`);
+    if (fs.existsSync(f)) check(fs.statSync(f).size < 100_000, `${o.name}'s sound is ${Math.round(fs.statSync(f).size / 1024)} KB`);
   }
+  // Harry, 30 Dec 2026 (card B1): "music needs changing for the opening". Three to pick from, the first one kept
+  check(OPENING_MUSIC !== "first" && introSoundUrl("boot-icon-motion") === `/star/loading/intro-music-${OPENING_MUSIC}-icon.mp3`, "the opening plays new music");
+  for (const o of ["icon", "lift", "roar"]) for (const f of [`music-piano-${o}`, `music-choir-${o}`, `music-drums-${o}`, `sound-${o}`]) check(fs.existsSync(path.join(root, `public/star/loading/intro-${f}.mp3`)), `intro-${f}.mp3 missing`);
   const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), css = fs.readFileSync(path.join(root, "components/star/loading/curtain.css"), "utf8");
+  check(/stage === "fading" \|\| stage === "gone"\) stopIntroMusic\(INTRO\.fade\)/.test(boot) && I.tapLength <= 1, "the opening's music goes with the picture: none of it over the menu");
+  check(!/gameMusic"|musicInGame/.test(fs.readFileSync(path.join(root, "lib/star/loading/introSound.ts"), "utf8")), "taking music out of the game does not silence the opening (card B6)");
   // the hit is where the title lands: its punch starts at .95 s and hits its size 70 % of the way through 620 ms
   check(/lc-im-punch 620ms [^;]* \.95s/.test(css) && Math.abs(0.95 + 0.62 * 0.7 - I.hit) < 0.05 && I.join < I.hit, "the hit lands with the title");
-  check(I.flash >= I.length && I.length <= 6, "the last beat's flash is its own piece of the file");
+  check(I.flash >= I.length && I.length <= 9.2, "the last beat's flash is its own piece of the file");
 
   // the page's own script, in a pretend browser: what it plays, and when
   const run = async (o: { state: "running" | "suspended"; store?: Record<string, string>; opening?: string; up: number; runsAt?: number }) => {
@@ -301,7 +308,7 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(!/app-icon-master/.test(boot + css), "the master icon is never shipped");
   check(!/import[^\n]*\.webp/.test(boot), "no picture imported into the JS");
   // the same clock as the trophy lift: holds >= 2.8 s, skip after 1 s, never a blink (it is the one intro clock)
-  check(/data-v="boot-icon-motion"/.test(boot) && /lc-intro-skip/.test(boot), "it plays inside the one opening (the intro clock, the skip hint)");
+  check(/data-v="boot-icon-motion"/.test(boot) && /stage === "finale"/.test(boot), "it plays inside the one opening (the intro clock)");
   let on = 0; for (let t = 0; t < 10_000; t += 5) if (introStage({ readyAt: 0, skippedAt: null }, t) !== "gone") on += 5;
   check(on >= I.minHold + I.fade, `icon intro up ${on} ms`);
   // light: a dark frame until both pictures are decoded, then the lights come up (never a pop, never a blink)

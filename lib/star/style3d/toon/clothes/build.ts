@@ -358,6 +358,14 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     o.skin = { P, idx };
     o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs, gm.edge);
     if (gm.name === "trousers") o.ankles();   // (once more: pushed off the skin along its own slope, the edge was uneven again)
+    // where the body under it had a ledge (its painted shorts' end) the leg's tube doubled back over itself, and the layer in between
+    // showed its dark inside: black marks on the thigh. It is turned to face out like the cloth round it (taking it away left holes)
+    if (gm.shape?.legs) for (let t = 0; t < o.ind.length; t += 3) {
+      const [a, b, c] = [o.ind[t], o.ind[t + 1], o.ind[t + 2]];
+      if (o.lip[a] || o.lip[b] || o.lip[c] || Math.max(o.pos[a * 3 + 1], o.pos[b * 3 + 1], o.pos[c * 3 + 1]) > L("LeftUpLeg")[1] + 0.03) continue;   // (the legs only)
+      const P = (i: number, q: number) => o.pos[i * 3 + q], u = [0, 1, 2].map((q) => P(b, q) - P(a, q)), v = [0, 1, 2].map((q) => P(c, q) - P(a, q)), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (n.reduce((d, x, q) => d + x * (o.nor[a * 3 + q] + o.nor[b * 3 + q] + o.nor[c * 3 + q]), 0) < 0) { o.ind[t + 1] = c; o.ind[t + 2] = b; }
+    }
     if (gm.tie) o.addTie(gm.tie);
     const geo = o.geometry(T, false);
     stats[`${gm.name}Tris`] = geo.index!.count / 3;
@@ -416,11 +424,11 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
   };
   const legLine = sh.legs ? [0, 1].map((i) => tube(S.legR[i], 0.55, 1.3, 1.88, sh.legs!.top, sh.legs!.hem, sh.legs!.straight ?? false, sh.legs!.cuff)) : null;
   const armLine = sh.arms ? [0, 1].map((i) => tube(S.armR[i], 0.45, 1.2, 1.85, sh.arms!.top, sh.arms!.cuff, false)) : null;
-  /** The straight limb line: param u (0 top joint .. 1 end joint), the point on it and the way across. */
-  const onLine = (A: readonly V3[], q: number[]) => {
+  /** The straight limb line: param u (0 top joint .. 1 end joint), the point on it and the way across (from `off`, x and z beside the line, if told). */
+  const onLine = (A: readonly V3[], q: number[], off?: (t: number) => readonly [number, number]) => {
     const a = A[0], b = A[2], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
     const t = ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1] + (q[2] - a[2]) * d[2]) / L2;
-    const c = [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t], r = [q[0] - c[0], q[1] - c[1], q[2] - c[2]], rl = Math.hypot(r[0], r[1], r[2]) || 1;
+    const m = off?.(t), c = [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t], r = [q[0] - c[0] - (m ? m[0] : 0), q[1] - c[1], q[2] - c[2] - (m ? m[1] : 0)], rl = Math.hypot(r[0], r[1], r[2]) || 1;
     return { u: Math.max(0, Math.min(1, t)), c, r: [r[0] / rl, r[1] / rl, r[2] / rl], s: t * 2 };
   };
   // the torso's ellipse per slice: the body's extents, smoothed into an envelope; boxy = held at the chest's size below it
@@ -463,6 +471,19 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
     for (let it = 0; it < 7; it++) { const N = R.slice(); for (let b = 0; b < HB; b++) for (let a = 0; a < HA; a++) { let t = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const v = b + y; if (v < 0 || v >= HB) continue; const k = (2 - Math.abs(x)) * (2 - Math.abs(y)); t += R[at(a + x, v)] * k; w += k; } N[at(a, b)] = t / w; } R = N; }
     return (x: number, y: number, z: number) => { const f = ((Math.atan2(x, z) + Math.PI) / (2 * Math.PI)) * HA - 0.5, a = Math.floor(f), u = f - a, g = Math.max(0, Math.min(HB - 1.001, ((y - hy0) / (hy1 - hy0)) * HB - 0.5)), b = Math.floor(g), v = g - b; return (R[at(a, b)] * (1 - u) + R[at(a + 1, b)] * u) * (1 - v) + (R[at(a, b + 1)] * (1 - u) + R[at(a + 1, b + 1)] * u) * v; };
   })() : null;
+  // the middle of the leg ITSELF beside that line, slice by slice: behind the knee the whole leg lies in front of the line, so
+  // the way across, taken from the line, sent the back of the knee to the front and the tube folded in (30 Dec 2026)
+  const LS = 24, midOf = (A: readonly V3[], side: string) => {
+    const at: number[][] = Array.from({ length: LS + 1 }, () => [1e9, -1e9, 1e9, -1e9]), H = A[0][1] - A[2][1] || 1;
+    for (let i = 0; i < o.n; i++) {
+      let w = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith(side)) w += o.sw[i * 4 + q]; if (w <= 0.5) continue;
+      const t = (A[0][1] - o.pos[i * 3 + 1]) / H, b0 = Math.round(t * LS), x = o.pos[i * 3] - (A[0][0] + (A[2][0] - A[0][0]) * t), z = o.pos[i * 3 + 2] - (A[0][2] + (A[2][2] - A[0][2]) * t);
+      for (let b = Math.max(0, b0 - 1); b <= Math.min(LS, b0 + 1); b++) { const e = at[b]; e[0] = Math.min(e[0], x); e[1] = Math.max(e[1], x); e[2] = Math.min(e[2], z); e[3] = Math.max(e[3], z); }
+    }
+    const mid = at.map((e) => (e[0] > e[1] ? null : [(e[0] + e[1]) / 2, (e[2] + e[3]) / 2])), even = mid.map((_, b) => { let x = 0, z = 0, n = 0; for (let k = -2; k <= 2; k++) { const v = mid[b + k]; if (v) { x += v[0]; z += v[1]; n++; } } return [n ? x / n : 0, n ? z / n : 0] as const; });
+    return (t: number) => { const f = Math.max(0, Math.min(LS - 1e-6, t * LS)), b = Math.floor(f), k = f - b, w = ss(0.22, 0.42, t); /* (the top of the thigh stays on the line: there it runs into the seat) */ return [(even[b][0] + (even[b + 1][0] - even[b][0]) * k) * w, (even[b][1] + (even[b + 1][1] - even[b][1]) * k) * w] as const; };
+  };
+  const legMid = legLine ? [midOf(legL, "legL"), midOf(legR, "legR")] : null;
   for (let i = 0; i < o.n; i++) {
     p.x = o.rest[i * 3]; p.y = o.rest[i * 3 + 1]; p.z = o.rest[i * 3 + 2];
     let aL = 0, aR = 0, lL = 0, lR = 0;
@@ -485,7 +506,7 @@ function shapeGarment(o: Out, sh: NonNullable<GarmentSpec["shape"]>, k: { rig: R
     }
     if (legLine && Math.max(lL, lR) > 0.5) {
       const A = lL >= lR ? legL : legR, ki = A === legL ? 0 : 1;
-      const L3 = onLine(A, base);
+      const L3 = onLine(A, base, legMid![ki]);
       // the leg is the garment's own tube (the body under it is cut away, so a muscle or the old shorts edge never shows)
       let R = legLine[ki](L3.u);
       const ease = sh.legs!.ease ?? 0, dn = ease ? (S.crotch + 0.02 - p.y) / ease : 1;

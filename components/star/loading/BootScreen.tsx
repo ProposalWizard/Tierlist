@@ -17,17 +17,19 @@
  * picture opens from black, the title lands on the peak), holds at least 2.8 s
  * (lib/star/loading/intro.ts), keeps moving while the game still loads,
  * then its last beat (a gold flash, the title steps up) and one clean fade.
- * A tap skips it after 1 s. app/star-dev/page.tsx's Boot runs the clock and
+ * A tap jumps to its end after 1 s; no words say so (Harry, 30 Dec 2026, card B4: "only one is necesarry click to
+ * start should stay"). app/star-dev/page.tsx's Boot runs the clock and
  * passes the stage.
  *
- * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (card B3): a five second
- * track per opening, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
+ * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (cards B3 and B1): a
+ * track per opening, gone when the menu comes, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
  */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
 import { OPENINGS, currentOpening, openingKit, openingScript } from "@/lib/star/loading/openings";
-import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash } from "@/lib/star/loading/introSound";
+import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash, stopIntroMusic } from "@/lib/star/loading/introSound";
+import { INTRO } from "@/lib/star/loading/intro";
 import { LiftMotion, RoarMotion, Title, wake } from "./TrophyMotion";
 import "./curtain.css";
 
@@ -46,8 +48,8 @@ const CONFETTI: [number, number, number, string, number][] = Array.from({ length
 
 /** "Tap to start" on a phone or a tablet, "Click to start" with a mouse (card B4). Both words are drawn and the
  *  stylesheet shows one (curtain.css .lc-word-*), so it is right from the first frame, before any code has loaded. */
-function PressTo({ what }: { what: string }) {
-  return <><span className="lc-word-tap">Tap to {what}</span><span className="lc-word-click">Click to {what}</span></>;
+function PressToStart() {
+  return <><span className="lc-word-tap">Tap to start</span><span className="lc-word-click">Click to start</span></>;
 }
 
 /** The opening's pictures, asked for first (the stills are the first thing it draws): only the chosen look's. */
@@ -118,7 +120,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
   /** The intro's stage (lib/star/loading/intro.ts): "finale" plays the last beat, "tap" holds its final frame with
    *  "Tap to start", "fading" the fade into the game. */
   stage?: "intro" | "finale" | "tap" | "fading" | "gone";
-  /** A tap on it (skip, once allowed). */
+  /** A tap on it (straight to the end, once allowed). */
   onTap?: () => void;
 }) {
   const keep = (id: string) => (show ? show === id : IDS.includes(id));
@@ -135,7 +137,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
     introSoundHere(fresh);
     if (id !== "boot-icon-motion") wake(r.querySelector(`[data-v="${id}"]`));
   }, [show]);
-  useEffect(() => { if (stage === "finale") playIntroFlash(); }, [stage]);
+  useEffect(() => { if (stage === "finale") playIntroFlash(); else if (stage === "fading" || stage === "gone") stopIntroMusic(INTRO.fade); }, [stage]);
   return (
     <div ref={root} className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
       {!show && <script dangerouslySetInnerHTML={{ __html: openingScript + introSoundScript }} />}
@@ -148,11 +150,9 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
           god rays and a glint across the cup, confetti and camera flashes, then the title punches in with a gold
           shine; the last beat is a gold flash from the cup. */}
       {keep("boot-icon-motion") && <IconMotion style={on("boot-icon-motion")} />}
-      {/* the intro over every opening: the skip hint, the open from black */}
-      <div className="lc-intro-skip" data-intro-skip><PressTo what="skip" /></div>
       {/* TAP TO START (28 Nov 2026, 14:05): after the last beat the final frame holds, still moving, until a tap; then
-          the fade, onto the main menu (components/star/menu/MainMenu.tsx). */}
-      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start><PressTo what="start" /></button>}
+          the fade, onto the main menu (components/star/menu/career/CareerMenu.tsx). */}
+      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start><PressToStart /></button>}
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>

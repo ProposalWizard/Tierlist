@@ -104,7 +104,7 @@ export default function World3D({ options, clean, onGo, onBack, backLabel = "Bac
   return (
     <div style={{ position: "absolute", inset: 0, background: "#0b0d12", overflow: "hidden", fontFamily: "system-ui, sans-serif", touchAction: "none", userSelect: "none" }} data-world3d={state}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
-      {/* the compound opens behind its own loading screen (keepie-uppies over a still of the compound) */}
+      {/* the compound opens behind its own loading screen (a still of the compound) */}
       {(options.place === "compound" || room) && !options.demo && <LoadingCurtain section="compound" loading={state === "loading"} box />}
       {state !== "ready" && ((options.place !== "compound" && !room) || options.demo) && state !== "failed" && (
         <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#cbd5e1", fontWeight: 800, fontSize: 14, background: "#0b0d12" }}>

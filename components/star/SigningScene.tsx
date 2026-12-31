@@ -17,6 +17,7 @@ import { useSignedMusic } from "./useSignedMusic";
 import { MONEY_SIGN } from "@/lib/star/money";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { yourDrawnHead } from "@/lib/star/yourDrawnHead";
+import { OFFICE, officeMen, paintOfficeStill, type OfficeMen } from "@/lib/star/still3d/office";
 
 /**
  * THE SIGNING — you and the manager, sat across a desk, and you sign.
@@ -43,7 +44,7 @@ import { yourDrawnHead } from "@/lib/star/yourDrawnHead";
  */
 
 /** The stage, in its own units; scaled to the screen's width. */
-const SW = 360, SH = 430;
+const SW = 360, SH_DRAWN = 430;
 /** Figure scale on the stage, and where each man's shoulders sit. */
 const FIG_S = 0.9;
 const YOU_AT: P = [92, 172];
@@ -51,7 +52,7 @@ const BOSS_AT: P = [268, 172];
 /** Where the desk's back edge is: everything below is desk. */
 const DESK_Y = 240;
 /** The contract on the desk, in stage units. */
-const PAPER = { x: 54, y: 250, w: 242, h: 176 };
+const PAPER_DRAWN = { x: 54, y: 250, w: 242, h: 176 };
 /** The signature line on the contract (paper units): where the pen writes. */
 const SIG = { x: 132, y: 134, w: 80, h: 22 };
 /** The handshake: the far arm held out, in figure design units. */
@@ -149,9 +150,9 @@ function paintOffice(
   ctx.restore();
 
   // ── The desk: a dark wood top running to the bottom of the frame ──
-  const top = ctx.createLinearGradient(0, DESK_Y, 0, SH);
+  const top = ctx.createLinearGradient(0, DESK_Y, 0, SH_DRAWN);
   top.addColorStop(0, "#4a2e1b"); top.addColorStop(0.35, "#5c3a22"); top.addColorStop(1, "#6e4528");
-  ctx.fillStyle = top; ctx.fillRect(0, DESK_Y, SW, SH - DESK_Y);
+  ctx.fillStyle = top; ctx.fillRect(0, DESK_Y, SW, SH_DRAWN - DESK_Y);
   // The back edge catches the lamp; the men cast a soft shadow on the wood.
   ctx.fillStyle = "rgba(255,214,160,0.28)"; ctx.fillRect(0, DESK_Y, SW, 2);
   for (const [cx] of [YOU_AT, BOSS_AT]) {
@@ -188,6 +189,15 @@ export default function SigningScene({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [k, setK] = useState(1);
   const [beat, setBeat] = useState<Beat>("idle");
+  // This screen is only seen when the 3D one cannot play (card E8): the 3D office as a ready-made picture, the whole screen of it, with the two of you in it. Not yet or not at all: the drawn office.
+  const [men, setMen] = useState<OfficeMen | null | undefined>(undefined);
+  useEffect(() => {
+    let dead = false;
+    void officeMen(career, kitsOf(club, career.clubKits?.[club]).home, managerName).catch(() => null).then((m) => { if (!dead) setMen(m); });
+    return () => { dead = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [club, managerName]);
+  const SH = men ? OFFICE.h : SH_DRAWN, PAPER = men ? { ...PAPER_DRAWN, ...OFFICE.paper } : PAPER_DRAWN;
   useSignedMusic(beat === "shake" || beat === "done");
   const timers = useRef<number[]>([]);
 
@@ -227,12 +237,12 @@ export default function SigningScene({
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const fit = () => setK(el.clientWidth / SW);
+    const fit = () => setK(men ? Math.max(el.clientWidth / SW, el.clientHeight / OFFICE.h) : el.clientWidth / SW);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [men]);
 
   // Paint: on a size change, when a face arrives, and once more for the handshake.
   const shake = beat === "shake" || beat === "done";
@@ -246,6 +256,7 @@ export default function SigningScene({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(px, 0, 0, px, 0, 0);
+    if (men) { paintOfficeStill(ctx, men); return; }
     const youFit = PHOTO_FACES ? getFittedHead(youFace) : null; // photo faces off: the drawn head
     paintOffice(ctx, {
       club: kit,
@@ -263,7 +274,7 @@ export default function SigningScene({
         drawHead: (c) => drawManagerHead(c, 101, HERO_CHIN_Y, HERO_FACE_H, bossLook),
       },
     });
-  }, [k, tick, shake, kit.shirt, kit.trim, youFace, number, career.player.skinTone, managerName, kit, bossLook]);
+  }, [k, tick, shake, kit.shirt, kit.trim, youFace, number, career.player.skinTone, managerName, kit, bossLook, men, SH]);
 
   useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); }, []);
 
@@ -295,11 +306,13 @@ export default function SigningScene({
 
 
   return (
-    <div className="min-h-screen bg-gray-950 px-4 pb-8 pt-4 text-white">
+    <div className={men ? "fixed inset-0 overflow-hidden bg-[#1a0d06] text-white" : "min-h-screen bg-gray-950 px-4 pb-8 pt-4 text-white"} data-signing-still={men ? "" : undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {men && <img src={men.room.src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />}
       <KitStyles />
       <style>{SCENE_CSS}</style>
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-2 flex items-center justify-between gap-2">
+      <div className={men ? "relative mx-auto h-full w-full" : "mx-auto w-full max-w-md"} style={men ? { maxWidth: "56vh" } : undefined}>
+        <div className={men ? "absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent px-3 pb-6 pt-[max(10px,env(safe-area-inset-top))]" : "mb-2 flex items-center justify-between gap-2"}>
           <div className="min-w-0 truncate text-[13px] font-black uppercase tracking-[0.14em] text-amber-300">
             Signing for {club}
           </div>
@@ -310,26 +323,26 @@ export default function SigningScene({
           </button>
         </div>
 
-        <div ref={wrapRef} className="relative w-full overflow-hidden rounded-2xl" style={{ height: SH * k, boxShadow: "0 18px 40px -16px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.08)" }}>
+        <div ref={wrapRef} className={men ? "absolute inset-0 overflow-hidden" : "relative w-full overflow-hidden rounded-2xl"} style={men ? undefined : { height: SH * k, visibility: men === undefined ? "hidden" : undefined, boxShadow: "0 18px 40px -16px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.08)" }}>
           <div
             data-signing-scene
             role="button"
             aria-label={beat === "idle" ? "Tap to sign the contract" : beat === "done" ? "Continue" : "Signing"}
             onClick={onStage}
-            className="absolute left-0 top-0 cursor-pointer select-none"
-            style={{ width: SW, height: SH, transform: `scale(${k})`, transformOrigin: "0 0" }}
+            className={men ? "absolute bottom-0 left-1/2 cursor-pointer select-none" : "absolute left-0 top-0 cursor-pointer select-none"}
+            style={men ? { width: SW, height: SH, marginLeft: -SW / 2, transform: `scale(${k})`, transformOrigin: "50% 100%" } : { width: SW, height: SH, transform: `scale(${k})`, transformOrigin: "0 0" }}
           >
             <div className="absolute inset-0" style={camera}>
               <canvas ref={canvasRef} style={{ width: SW, height: SH, display: "block" }} />
 
               {/* The crest on the wall. */}
-              <div className="absolute transition-opacity duration-300" style={{ opacity: shake ? 0 : 1, left: SW / 2 - 30, top: 34, filter: "drop-shadow(0 0 14px rgba(255,220,160,.35)) drop-shadow(0 3px 4px rgba(0,0,0,.7))" }}>
+              {!men && <div className="absolute transition-opacity duration-300" style={{ opacity: shake ? 0 : 1, left: SW / 2 - 30, top: 34, filter: "drop-shadow(0 0 14px rgba(255,220,160,.35)) drop-shadow(0 3px 4px rgba(0,0,0,.7))" }}>
                 <ClubBadge club={club} kit={kit} size={60} />
-              </div>
+              </div>}
 
               {/* The manager's name plate on the desk. */}
               <div className="absolute rounded-[3px] px-1.5 py-[2px] text-center font-serif text-[8.5px] font-bold leading-tight"
-                style={{ left: 300, top: DESK_Y + 6, width: 58, background: "linear-gradient(180deg,#e7c86f,#b8913d)", color: "#2a1c08", boxShadow: "0 2px 3px rgba(0,0,0,.5)" }}>
+                style={{ left: men ? 258 : 300, top: men ? OFFICE.desk + 2 : DESK_Y + 6, width: men ? 84 : 58, background: "linear-gradient(180deg,#e7c86f,#b8913d)", color: "#2a1c08", boxShadow: "0 2px 3px rgba(0,0,0,.5)" }}>
                 <div className="truncate">{plateName(managerName)}</div>
                 <div className="text-[6.5px] uppercase tracking-[0.12em] opacity-80">Manager</div>
               </div>
@@ -408,7 +421,7 @@ export default function SigningScene({
             {(beat === "shake" || beat === "done") && (
               <>
                 <Burst trigger={1} colors={[kit.shirt, kit.trim, "#fde047", "#ffffff"]} count={30} spread={1.3} className="left-1/2 top-[44%]" />
-                <div className="welcome-in pointer-events-none absolute inset-x-0 top-[22px] text-center">
+                <div className={`welcome-in pointer-events-none absolute inset-x-0 ${men ? "top-[84px]" : "top-[22px]"} text-center`}>
                   <div className="text-[20px] font-black uppercase leading-none tracking-tight text-amber-300"
                     style={{ textShadow: "-2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 14px rgba(0,0,0,.8)" }}>
                     Welcome to
@@ -426,7 +439,7 @@ export default function SigningScene({
         <button
           onClick={beat === "done" ? onDone : start}
           disabled={beat !== "idle" && beat !== "done"}
-          className="mt-4 min-h-[52px] w-full rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-[15px] font-black uppercase tracking-widest text-amber-950 shadow-[0_6px_18px_-4px_rgba(251,191,36,0.6)] transition active:scale-[0.99] disabled:opacity-50"
+          className={`${men ? "absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-10 !w-auto" : "mt-4"} min-h-[52px] w-full rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-[15px] font-black uppercase tracking-widest text-amber-950 shadow-[0_6px_18px_-4px_rgba(251,191,36,0.6)] transition active:scale-[0.99] disabled:opacity-50`}
         >
           {beat === "idle" ? "Tap to sign" : beat === "done" ? "Continue" : "Signing…"}
         </button>

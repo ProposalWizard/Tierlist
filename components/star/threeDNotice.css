@@ -1,19 +1,12 @@
-/* The "3D is slow" line (ThreeDNotice.tsx, card E8): one small line under the title or in Home's empty sky. */
-.td-line { position: absolute; left: 0; right: 0; z-index: 6; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.td-line[data-open] { z-index: 20; }
-.td-line.td-home { position: fixed; z-index: 69; }
-.td-box { pointer-events: auto; width: 100%; max-width: 428px; max-height: inherit; overflow-y: auto; border-radius: 14px; padding: 5px 5px 5px 12px; color: #fff; text-align: left;
-  background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(148,163,184,.55), 0 10px 22px -10px rgba(0,0,0,.85); }
-.td-row { display: flex; align-items: center; gap: 6px; }
-.td-words { flex: 1; min-width: 0; font-size: 13px; font-weight: 900; line-height: 1.25; }
-.td-words small { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; }
-.td-box .td-fix { flex-shrink: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 900; color: #0f172a; background: linear-gradient(180deg, #e2e8f0, #cbd5e1 55%, #94a3b8); }
-.td-box .td-x { flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 10px; cursor: pointer; font-size: 17px; font-weight: 900; color: #fff; background: none; }
-.td-box ol { margin: 4px 10px 8px 0; padding-left: 20px; list-style: decimal; display: grid; gap: 6px; font-size: 13px; font-weight: 700; line-height: 1.35; color: #e2e8f0; }
-/* while the line is there your player stands a little smaller, so it never covers his head or the cup he lifts,
-   and the club banners hang below it */
-@media (min-height: 701px) {
-  .mm-root[data-mm-notice] { --mm-ph: 335px; }
-  .mm-root[data-mm-notice][data-mm-tier="legend"] { --mm-ph: 292px; }
-}
-.mm-root[data-mm-notice] .mm-banner { top: calc(var(--td-foot, 212px) + 10px); }
+/* "Playing in light mode. Want full 3D?" (ThreeDNotice.tsx, card E8): one small line under the main menu's title, and in Settings, Graphics. */
+.td-line { position: absolute; left: 0; right: 0; z-index: 20; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.td-set { margin-bottom: 14px; }
+.td-box { pointer-events: auto; width: 100%; max-width: 428px; max-height: 60vh; overflow-y: auto; border-radius: 14px; padding: 2px 4px 2px 14px; color: #fff; text-align: left; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: rgba(12,16,24,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.td-set .td-box { max-width: none; border-radius: 18px; padding: 4px 6px 4px 16px; background: var(--panel, rgba(12,16,24,.72)); box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.16)), 0 14px 30px -18px #000; -webkit-backdrop-filter: none; backdrop-filter: none; } /* (the page's own card) */
+.td-set .td-words, .td-set .td-fix { font-size: 15px; }
+.td-row { display: flex; align-items: center; gap: 4px; }
+.td-words { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.td-box .td-fix { flex-shrink: 0; min-height: 44px; padding: 0 10px; border: 0; cursor: pointer; font-size: 13px; font-weight: 800; color: #ffd873; background: none; }
+.td-box .td-x { flex-shrink: 0; width: 44px; height: 44px; border: 0; cursor: pointer; font-size: 15px; font-weight: 700; color: rgba(255,255,255,.75); background: none; }
+.td-box ol { margin: 2px 10px 10px 0; padding-left: 18px; list-style: decimal; display: grid; gap: 6px; font-size: 13px; font-weight: 500; line-height: 1.4; color: rgba(255,255,255,.9); }

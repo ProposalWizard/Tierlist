@@ -26,6 +26,8 @@ const JOBS = [
   ...["family", "hatch", "suv", "sports", "classic", "super"].map((c) => [`car-${c}-hf.glb`, `car-${c}-lod.glb`, 4000]),
   ...["starter", "speed", "control", "elite", "classic", "maestro"].map((b) => [`boot-${b}-hf.glb`, `boot-${b}-lod.glb`, 2500]),
   ["boot-hf.glb", "boot-power-lod.glb", 2500],
+  // the garage's middle copies: four grand cars parked side by side, close up (30 Dec 2026: at 4000 their roofs and wheels looked dented)
+  ...["suv", "sports", "classic", "super"].map((c) => [`car-${c}-hf.glb`, `../shop3d/items/car-${c}-mid.glb`, 8800]),
   // the garage's motorbike and the jet out on the estate's lawn (Oct 2026)
   ["bike-hf.glb", "bike-lod.glb", 7500], // 4000 left eight-sided wheels (look check, 30 Dec 2026)
   ["jet-hf.glb", "jet-lod.glb", 4000],
@@ -34,7 +36,7 @@ const JOBS = [
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 
 for (const [src, out, maxTris] of JOBS) {
-  if (ONLY.length && !ONLY.some((o) => out.startsWith(o))) continue;
+  if (ONLY.length && !ONLY.some((o) => out.split("/").pop().startsWith(o))) continue;
   const doc = await io.read(SRC + src);
   const r = doc.getRoot();
   // written unpacked: shrink-models.mjs packs it again

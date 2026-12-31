@@ -162,7 +162,9 @@ export function hairSpring(T: Three, p: Person3D, sw: SwingUniforms | null, shou
 /** The men's own hair: quick and small. It settles in under half a second (tests/star/hairMove.mts); `max` by head below. */
 export const MEN_HAIR_SWING: SwingDials = { stiffness: 210, damping: 17, amount: 1.3, max: 0.03, length: 0.16, lift: 0.012, follow: 0.96, flare: 1 };
 /** The heads with loose hair, and the most a tip may move on each (metres). */
-export const MOVING_HAIR: Partial<Record<string, number>> = { h12: 0.052, h13: 0.05, h15: 0.016 };
+export const MOVING_HAIR: Partial<Record<string, number>> = { h12: 0.052, h13: 0.05, h15: 0.016, h25: 0.012 };
+/** One head's own dials: hair that may move little also swings less for the same step, or it would sit at its limit and settle late. */
+export const menSwing = (head: string): SwingDials => { const max = MOVING_HAIR[head] ?? 0; return { ...MEN_HAIR_SWING, max, amount: MEN_HAIR_SWING.amount * Math.min(1, max / 0.03) }; };
 /** A man drawn smaller than this (screen pixels, his whole height) has still hair; full movement from `full`. */
 export const FAR_PX = { none: 110, full: 170 };
 
@@ -182,7 +184,7 @@ export function moveHair(T: Three, p: Person3D): void {
   const max = MOVING_HAIR[p.toonHead ?? ""], patch = (p.meta as { hairPatch?: number[] }).hairPatch;
   if (!max || !patch || !p.bones.Head || quality3dTier() === "low") return;
   markLoose(T, p.body.geometry, patch);
-  const sw = swingUniforms(T, p), spring = hairSpring(T, p, sw, 0.8, { ...MEN_HAIR_SWING, max });
+  const sw = swingUniforms(T, p), spring = hairSpring(T, p, sw, 0.8, menSwing(p.toonHead!));
   swingOn(p.body.material as THREE.Material, sw); swingOn(p.outline.material as THREE.Material, sw);
   let geo: Geo = p.body.geometry, last = -1, still = true; const at = new T.Vector3(), eye = new T.Vector3(), size = new T.Vector2();
   const tick = (r: THREE.WebGLRenderer, cam: THREE.Camera) => {

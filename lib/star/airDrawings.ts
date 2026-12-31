@@ -224,7 +224,11 @@ export const REAL_HEADER_Z_DECILES: readonly number[] = [1.5, 1.5, 1.7, 1.9, 2.0
 const clampZ = (z: number, r: readonly [number, number]) => Math.min(r[1], Math.max(r[0], z));
 
 /** A chance that may carry its own air height. */
-export interface AirHeighted { kind: string; airZ?: number }
+export interface AirHeighted {
+  kind: string; airZ?: number;
+  /** Which of the eight balls comes (style3d/ballTypes.ts), and how fast: 0 the bottom of the ladder … 1 the top. */
+  airBall?: { id: string; level: number };
+}
 
 /** How high this chance's ball is when it reaches you (m). */
 export function airZOf(sc: AirHeighted): number {
@@ -232,6 +236,8 @@ export function airZOf(sc: AirHeighted): number {
   if (!airHeightVaries() || !isAirKind(sc.kind)) return base;
   const z = sc.airZ;
   if (typeof z !== "number" || !Number.isFinite(z)) return base;
+  if (sc.airBall && z === 0) return 0; // along the grass
+  if (sc.airBall && sc.kind === "volley") return clampZ(z!, [AIR_VOLLEY_MIN_Z, VOLLEY_TOP_RANGE[1]]); // the height its kind has (ballTypes.ts): a driven ball at the shin, a bouncing one at the knee
   return clampZ(z, sc.kind === "header" ? HEADER_Z_RANGE : VOLLEY_TOP_RANGE);
 }
 

@@ -2,8 +2,7 @@
 
 /**
  * THE NEW SETTINGS WITH THE REAL GAME BEHIND THEM: who is signed in, whether this career is saved, signing in and out.
- * SettingsScreen (in a career) and GlobalSettingsScreen (from the main menu) open it once lib/star/settings/look.ts names
- * a look. Nothing about how a save is kept lives here: it asks the careers page's own functions (lib/star/myCareers/ways.ts).
+ * SettingsScreen (in a career) and GlobalSettingsScreen (from the main menu) open it. Nothing about how a save is kept lives here: it asks the careers page's own functions (lib/star/myCareers/ways.ts).
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
@@ -27,7 +26,7 @@ import type { PageId } from "@/lib/star/settings/pages";
 /** Back from the barber's chair lands on Your player, not at the top (card F7). */
 let openNext: PageId | null = null;
 
-export default function SettingsInGame({ slot, scope = ANON_SCOPE, onImported, team, you, ...p }: Pick<SettingsProps, "look" | "place" | "career" | "fullscreen" | "onBack" | "onMainMenu" | "onExit" | "onCareers" | "you"> & {
+export default function SettingsInGame({ slot, scope = ANON_SCOPE, onImported, team, you, ...p }: Pick<SettingsProps, "place" | "career" | "fullscreen" | "onBack" | "onMainMenu" | "onExit" | "onCareers" | "you"> & {
   slot: number;
   /** Whose saves. */
   scope?: string;
@@ -88,7 +87,7 @@ export default function SettingsInGame({ slot, scope = ANON_SCOPE, onImported, t
       slots={{
         team,
         appAccount: APP_SIGN_IN ? <AppBackupCard /> : undefined,
-        code: onImported && moveSavesShown() ? <MoveSavesPanel scope={scope} onImported={onImported} glow="#a46d17" /> : undefined,
+        code: onImported && moveSavesShown() ? <MoveSavesPanel scope={scope} onImported={onImported} /> : undefined,
       }} />
   );
 }
