@@ -4,6 +4,7 @@ import base64, hashlib, json, os, subprocess, sys, urllib.request
 from multiprocessing.pool import ThreadPool
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H + "/.."); import align; g = sys.argv[1]; D = json.load(open(f"{H}/games/{g}.json")); KEEP = os.path.abspath(H + f"/../../../../../.recordings/fulltime/{g}"); RUN = f"/dev/shm/ft/{g}/run"; V = "NCPfSStnNUHip7Uya6Vh"; only = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None; seed = int(os.environ.get("SEED", "21"))
 os.makedirs(RUN + "/lines", exist_ok=True); os.makedirs(KEEP, exist_ok=True); chs = [("open." + k, [("open." + k, t)]) for k, t in D["open"].items()]
+T_ = f"{H}/games/{g}.today.json"; D["lines"] = (json.load(open(T_)) if os.path.exists(T_) else []) + D["lines"]          # the match itself, written at full time
 for k, c, t in D["lines"]:
     if not chs or chs[-1][0] != c: chs.append((c, []))
     chs[-1][1].append((k, t))

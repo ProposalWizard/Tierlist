@@ -4,7 +4,7 @@ OPEN = dict(home=P(296), away=P(317), draw=P(288), level=P(282), past=P(282), mi
 SHOTS = [
  ("H2", versus("RAPHINHA", 104, "NEYMAR", 105, wa="hundred", wb="neymar", title="GOALS FOR BARCELONA")),
  ("A1", P(316, ("GAME 200", "hundredth", 960, 770, 84, YEL))),
- ("A2", tiles([("ESPANYOL'S LAST 30 LEAGUE DERBIES", "D" * 7 + "L" * 23, "thirty", 330)], ("NO WINS", "league", 960, 640, 84, YEL))),
+ ("A2", tiles([("ESPANYOL'S LAST 30 LEAGUE DERBIES", "D" * 7 + "L" * 23, "derby", 330)], ("NO WINS", "league", 960, 640, 84, YEL))),
  ("C1", P(288, ("ALVAREZ: NO", "couldnt", 330, 560, 62), ("NO MONEY LEFT", ("money", 0), 330, 680, 62, YEL), fx=.7)),
  ("C2", switch("paris", "barca", "espanyol", ("BASEL, 16 AUGUST", "basel", 420, 262, 54), ("LEFT WING TO STRIKER", "front", 1330, 262, 56, YEL), off="winger", to="front")),
  ("C2", number(0, ("GOALS THAT NIGHT", "score", 960, 660, 64), w="score"), "doesnt", -.4),
