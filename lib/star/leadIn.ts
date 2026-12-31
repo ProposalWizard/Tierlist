@@ -176,7 +176,9 @@ export function leadInEntities(sc: Scenario): LeadEntity[] {
  */
 export function leadTrack(lead: LeadIn, keys: readonly string[]) {
   const ours = [...keys.filter((k) => k !== "keeper" && !k.startsWith("def") && !k.startsWith("opp")), ...Array.from({ length: lead.extraMates ?? 0 }, (_, i) => `extra${i}`)].filter((k, i, a) => a.indexOf(k) === i);
-  const n = lead.passStart?.length ?? 0;
+  // the last PASS: the build-up's list has your own carry after it too (passMen: nobody hits that one)
+  let n = lead.passStart?.length ?? 0;
+  while (n > 1 && lead.passMen && !lead.passMen[n - 1]) n--;
   return {
     durS: lead.durS, lastPass: n ? lead.passStart![n - 1] : Math.max(0, lead.durS - 1),
     gets: n ? lead.passEnd?.[n - 1] : undefined,
