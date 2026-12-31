@@ -1,0 +1,79 @@
+{
+ "open": {
+  "home": "Arsenal have just beaten Ipswich.",
+  "away": "Ipswich have just won at Arsenal.",
+  "draw": "Arsenal and Ipswich have just drawn."
+ },
+ "lines": [
+  [
+   "H2",
+   "HALF-TIME",
+   "If every league game this season had stopped at half-time, Arsenal would've started today fifth. And Bournemouth would've been top of the league."
+  ],
+  [
+   "A1",
+   "HALF-TIME",
+   "I went through all hundred and eighty games, and I added up the half-time scores."
+  ],
+  [
+   "A2",
+   "HALF-TIME",
+   "Arsenal would've had thirty points. They actually had forty-one, and nobody else picks up that many after the break."
+  ],
+  [
+   "B1",
+   "THE SECOND HALF",
+   "They'd gone in level at half-time nine times, and they'd won seven of those."
+  ],
+  [
+   "B2",
+   "THE SECOND HALF",
+   "At Villa, Saka scores on fifty-nine. Against Chelsea, it's Odegaard on fifty. And at Sunderland, Guimaraes hits one in from outside the box on fifty-eight."
+  ],
+  [
+   "B3",
+   "THE SECOND HALF",
+   "Leeds actually go in front just after half-time, and then Arsenal score twice in eight minutes."
+  ],
+  [
+   "B4",
+   "THE SECOND HALF",
+   "Hull hold on for seventy-two minutes, and it's Odegaard again. Forest get to eighty before Madueke scores."
+  ],
+  [
+   "B5",
+   "THE SECOND HALF",
+   "Bournemouth are level at the break too, and Arsenal put three past them."
+  ],
+  [
+   "C1",
+   "THE OTHER WAY",
+   "And that's Bournemouth's problem all over. They'd be top at half-time, and they started today tenth."
+  ],
+  [
+   "C2",
+   "THE OTHER WAY",
+   "Fulham are even worse. They'd have eight more points if everybody just went home at the break."
+  ],
+  [
+   "D1",
+   "IPSWICH",
+   "Then there's Ipswich. They started today bottom, and they'd been losing at half-time in eleven of their eighteen games. They didn't win any of those."
+  ],
+  [
+   "D2",
+   "IPSWICH",
+   "They'd let in eleven goals in the first fifteen minutes this season, so Arsenal didn't have to wait around for once."
+  ],
+  [
+   "D3",
+   "IPSWICH",
+   "They do score late, though. Six of their eighteen goals had come after the seventy-fifth minute."
+  ],
+  [
+   "L42",
+   "THE END",
+   "Would your team be better off if games stopped at half-time? Tell me in the comments, and follow Knowitball for more."
+  ]
+ ]
+}

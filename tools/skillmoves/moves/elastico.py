@@ -4,6 +4,7 @@ both times. (SM1 #61, 10:14 to 10:16.)"""
 from engine import P, V, T, run, feet, roll
 NAME, LABEL, ORDER = "elastico", "Elastico", 4
 GO, EXIT = 0.433, 48
+PEEL = False
 DUR = 1.13
 V_IN, V_OUT = (0.0, 2.0), (3.0, 2.9)
 FACE = [(0.40, 0), (0.66, 18), (0.92, 48)]

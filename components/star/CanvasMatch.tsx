@@ -62,7 +62,8 @@ import { mulberry32 } from "@/lib/star/season";
 import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
-import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, type Carry } from "@/lib/star/carry";
+import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
+import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
 import { bootPace } from "@/lib/star/bootPace";
@@ -1563,6 +1564,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     stick: { id: number; cx: number; cy: number; hist: { x: number; y: number; t: number }[] } | null; aim: { id: number; x: number; y: number; path: Vec2[] } | null } | null>(null);
   /** The chance a run has been given to already (one each), and your pace as the pass reached you. */
   const carryHadRef = useRef<{ sc: Scenario | null; v: Vec2 | null }>({ sc: null, v: null });
+  const carryOutRef = useRef<{ sc: Scenario; /** In 3D: the ball is held this long (s, 0.12 at most) after letting go, while his leg comes through (carryKick.ts). */ hold: number; shot: { from: Vec2; dir: Vec2 }; men: { o: Vec2; v: Vec2 }[] } | null>(null);
   /** The run going on now, or the one just lost while the result shows; null on every other picture. */
   const carryNow = () => {
     const k = carryRef.current;
@@ -7164,7 +7166,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
     const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y };
-    carryRef.current = null;
+    carryRef.current = null; carryOutRef.current = { sc, hold: three ? throughS(pullBack((now - k.press) / 1000, power)) : 0, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x, y: m.v.y } })) };
     for (const q of sc.defenders) { q.homeX = q.x; q.homeY = q.y; }
     c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + m.v.x * 1.2, y: Math.max(1, r.pos.y + m.v.y * 1.2) }; r.moving = false; } });
     if (sc.passTarget && sc.runner) sc.passTarget = { ...sc.runner.to };
@@ -7768,7 +7770,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // Match feel (lib/star/matchFeel.ts) — the picture holds at the
       // contact (the wind-up, then the hit-stop). Nothing is stepped while it
       // holds: the flight starts, step for step the same, when it lets go.
-      if (feelTick(dt)) { render(); rafRef.current = requestAnimationFrame(loop); return; }
+      if (feelTick(dt)) {
+        const out = carryOutRef.current; // (a kick on the run: the men run on while the leg comes through)
+        if (out?.hold && out.sc === scenarioRef.current) runOut(out.men, out.shot, dt);
+        render(); rafRef.current = requestAnimationFrame(loop); return; }
       showClockRef.current += dt;
       keeperShowTick();
 
@@ -8044,6 +8049,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           // Everyone reacts to the ball, and only to the ball: a player moves
           // when it comes inside his radius and not before, slowly, and both
           // sides at the same pace. See stepReactions.
+          if (carryOutRef.current?.sc === scenarioRef.current) runOut(carryOutRef.current.men, carryOutRef.current.shot, h); // (only after a run with the ball: they run out of their pace)
           stepDefenders(scenarioRef.current, h, ballRef.current.pos, false, ballRef.current);
           stepKeeper(scenarioRef.current, h);
           stepReactions(scenarioRef.current, ballRef.current, h, rngRef.current);
@@ -11730,7 +11736,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const fl = feelRef.current;
       fl.pending = { f, x: bl.pos.x, y: bl.pos.y, z: bl.z, vx: bl.vel.x, vy: bl.vel.y };
       // Your header: the wind-up is the time you take to rise to the ball (headerBeat.ts HEADER_RISE_S).
-      const windUpS = headerBeatRef.current ? Math.max(f.windUpS, HEADER_RISE_S) : f.windUpS;
+      const windUpS = headerBeatRef.current ? Math.max(f.windUpS, HEADER_RISE_S) : carryOutRef.current?.sc === scenarioRef.current && carryOutRef.current.hold ? Math.max(0, carryOutRef.current.hold - f.hitStopS) : f.windUpS;
       // Your aerial move: the touch is held through the wind-up and the freeze, then the follow-through.
       if (aerNow?.struck) aerNow.struck.holdS = windUpS + f.hitStopS;
       fl.windUp = windUpS;

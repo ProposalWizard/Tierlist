@@ -91,6 +91,8 @@ export const FHR_MIN_S = 4;
 export const FHR_MAX_S = 8;
 /** A break is shorter: its longest, seconds. */
 export const FHR_BREAK_MAX_S = 6.5;
+/** Your one run onto the pass (oneRun): how long before it is played he goes (s), how long the run may be, how fast (m/s), his walk before it, how much he eases off to take it standing; and onto a cross (m/s): a shorter run, so the picture need not fly in to reach your eyes. */
+export const YOUR_RUN = { early: 0.4, minS: 0.9, maxS: 2.3, v: 6.4, walk: 1.1, ease: 0.45, air: 4.4 } as const;
 /** After the last touch reaches you: the moment before the chance is yours, seconds. */
 export const FHR_TAIL_S = 0.25;
 /** Nobody runs faster than this (m/s), whatever his pace. */
@@ -1570,8 +1572,53 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
   const extrasAt: { spell: number }[] = [];
   const taken = new Set<string>(["you"]);
   const problems: string[] = [];
+  // YOU NEVER CHASE IT (Harry, 31 Dec 2026, RUL-3D-045: "your player is chasing the ball around on the highlights before it
+  // gets to you"). The shape slides about with the ball, and you slid with it. Instead: find space, walk, watch it, and make
+  // ONE run onto the pass, starting as it is about to be played. The way he comes from is the one that keeps him off the ball,
+  // onside, clear of everybody, and running forward rather than at the ball.
+  const oneRun = (): boolean => {
+    const tIn = youSpell.tIn, last = acts[youSpell.first - 1];
+    if (tIn < 0.9 || !last || last.type !== "pass") return false;
+    const iIn = idx(tIn), T = spotFor("you", youSpell)(tIn), goesOn = youSpell.last < acts.length && acts[youSpell.last].type === "carry";
+    const runT = clamp(tIn - last.t0 + YOUR_RUN.early, YOUR_RUN.minS, Math.min(YOUR_RUN.maxS, tIn)), t0 = tIn - runT, v = Math.min(last.endZ ? YOUR_RUN.air : YOUR_RUN.v, you.vmax * 0.82);
+    const others = people.filter((p) => p !== you), foes = others.filter((p) => p.side === "opp" || p.side === "keeper"), iP = idx(last.t0);
+    const ys = foes.map((p) => p.path[iP].y).sort((a, b) => a - b), line = Math.min(ys[1] ?? 0, last.from.y, HALF_LEN);
+    const plan = (deg: number, side: number): Vec2[] | null => {
+      const a = (deg * Math.PI) / 180, u = { x: Math.sin(a), y: Math.cos(a) }, w = { x: u.y * side, y: -u.x * side }, out = you.path.slice();
+      let q = { ...T };
+      for (let i = iIn; i >= 0; i--) {
+        out[i] = { ...q };
+        const t = tOf(i), g = smooth((t - t0) / 0.6), end = goesOn ? 1 : 1 - YOUR_RUN.ease * smooth((t - tIn + 0.45) / 0.45), sp = YOUR_RUN.walk + (v * end - YOUR_RUN.walk) * g;
+        const x = w.x + (u.x - w.x) * g, y = w.y + (u.y - w.y) * g, n = Math.hypot(x, y) || 1;
+        q = { x: q.x + (x / n) * sp / HZ, y: q.y + (y / n) * sp / HZ };
+        if (q.x < 1.5 || q.x > PITCH_W - 1.5 || q.y < 3 || q.y > LEN - 3) return null;
+      }
+      return out;
+    };
+    const ways: { path: Vec2[]; cost: number }[] = [];
+    for (let deg = -180; deg < 180; deg += 15) for (const side of [1, -1]) {
+      const path = plan(deg, side);
+      if (!path) continue;
+      let nearBall = 0, at = 0, runs = 0, close = 0;
+      for (let i = 1; i < iIn; i += 2) {
+        const b = ballAt(tOf(i)), q = path[i], bx = b.x - q.x, by = b.y - q.y, d = Math.hypot(bx, by) || 1, vx = q.x - path[i - 1].x, vy = q.y - path[i - 1].y, sp = Math.hypot(vx, vy);
+        if (i < iP) nearBall += Math.max(0, 9 - d);
+        if (sp * HZ > 2) { runs++; at += Math.max(0, (vx * bx + vy * by) / (sp * d) - 0.35); }
+        for (const o2 of others) close = Math.max(close, 2.2 - dist(q, o2.path[i]));
+      }
+      // A cross: not further across from the crosser than need be, or the picture must stand far back to hold you both and then fly in.
+      const off = Math.max(0, line - path[iP].y), across = last.endZ ? Math.max(0, Math.abs(path[iP].x - last.from.x) - 14) + Math.max(0, path[iP].y - T.y - 4) : 0;
+      const cost = across * 0.7 + nearBall / Math.max(1, iP / 2) * 1.2 + (at / Math.max(1, runs)) * 9 + close * 2 + Math.min(4, off) * 1.5 + (1 - Math.cos((deg * Math.PI) / 180)) * 1.1 + dist(path[0], you.path[0]) * 0.03;
+      ways.push({ path, cost });
+    }
+    // The best one he can really take the touch from; none: he comes from his place in the shape, as before.
+    const shape = you.path;
+    for (const w of ways.sort((a, b) => a.cost - b.cost).slice(0, 12)) { you.path = w.path; if (put(you, youSpell, false)) return true; }
+    you.path = shape;
+    return false;
+  };
   // You run onto the last pass (or are on the ball already for your carry).
-  if (!put(you, youSpell, false)) problems.push("you can't get onto the last touch in time");
+  if (!oneRun() && !put(you, youSpell, false)) problems.push("you can't get onto the last touch in time");
   // B10: a header or volley's cross is played by the crosser the chance has out
   // wide (teammates[0], who ends exactly where he crosses it). He comes down the
   // wing onto the ball (CROSSER_RUN of his top speed) and waits for it
@@ -1616,13 +1663,13 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
     for (const p of ours) {
       // A whole short move (o.style): a man may have the ball twice (pass and move:
       // tiki-taka's triangles), as long as the touches he already has stay exactly where they are.
-      const again = taken.has(p.key) && p.key !== "you";
+      const again = taken.has(p.key);
       if (again && !o.style) continue;
-      // You may give it and go (a one-two): only the touch before the one you get back.
-      if (p.key === "you" && (j !== spells.length - 3 || (!o.style && r() < 0.4))) continue;
+      // Never you: going to the ball, giving it and coming back for it read as chasing it (Harry, 31 Dec 2026, RUL-3D-045).
+      if (p.key === "you") { if (j === spells.length - 3 && !o.style) r(); continue; }
       const res = onSpell(pressed(p.path, s, p.key), p.vmax, s, spotFor(p.key, s), true);
       if (!res) continue;
-      if (o.style && (again || p.key === "you") && p.pin.some((pn, i) => pn && dist(res.path[i], p.path[i]) > 1e-6)) continue;
+      if (o.style && again && p.pin.some((pn, i) => pn && dist(res.path[i], p.path[i]) > 1e-6)) continue;
       const skill = carry ? stat(p.who, "dribbling") : passLen > 22 ? stat(p.who, "passing") : 65;
       const cost = dist(p.path[idx(s.tIn)], spotFor(p.key, s)(s.tIn)) - (skill - 65) * 0.08;
       if (cost < bestCost) { bestCost = cost; best = p; }
