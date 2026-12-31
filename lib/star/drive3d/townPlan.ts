@@ -159,21 +159,22 @@ export interface PaveBit { pos: number[]; nrm: number[]; uv: number[]; top: numb
 export const PAVE_Y = 0.12;
 
 /**
- * Raised pavements along every street with a kerb down to the road, cut where another road crosses. Two meet at a
- * corner a hair apart in height, so neither flickers.
+ * Raised pavements along every street with a kerb down to the road. They stop short of where another road comes in, and
+ * from there the corner is laid as one piece, right round it from kerb to kerb (`corners`).
  */
 export function townPaves(R: Route, roads: Frontage[]): PaveBit[] {
   const out: PaveBit[] = [], I = R.island, drive: number[] = [];
   for (const p of R.pts) if (!drive.length || Math.hypot(p.x - drive[drive.length - 2], p.z - drive[drive.length - 1]) > 1.9) drive.push(p.x, p.z);
   const cutters = [...roads.filter((f) => f.kind !== "ring" && f.kind !== "drive").map((f) => ({ f, pts: f.pts, half: f.half })), { f: null as Frontage | null, pts: drive, half: ROAD_HALF }].map((c) => ({ ...c, b: bound(c.pts) }));
+  const NEAR = 3.4, CELL = 0.8, zone = new Set<number>(), mark = (x: number, z: number) => { const a = Math.floor(x / CELL), b = Math.floor(z / CELL), n = Math.ceil(4.4 / CELL); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (i * i + j * j <= n * n) zone.add((a + i + 4096) * 8192 + b + j + 4096); };
   roads.forEach((f, k) => {
     if (f.pave <= 0) return;
     const rows = (f.rows ?? rowsOf(f.pts, f.half, f.pave, 0, () => false)), y = PAVE_Y + (k % 9) * 0.0011;
-    const on = (x: number, z: number) => {
-      if (f.kind !== "ring" && Math.hypot(x - I.x, z - I.z) < I.ringOuter) return true;
-      for (const c of cutters) { if (c.f === f || (f.kind === "drive" && !c.f)) continue; if (f.kind === "behind" && !c.f && f.rows) continue; const h = c.half - 0.02; if (!inside(c.b, x, z, h + 1.8)) continue; if (offLine(c.pts, x, z) < h) return true;
+    const on = (x: number, z: number) => { // this near another road the corner takes over
+      if (f.kind !== "ring" && Math.hypot(x - I.x, z - I.z) < I.ringOuter + NEAR) return true;
+      for (const c of cutters) { if (c.f === f || (f.kind === "drive" && !c.f)) continue; if (f.kind === "behind" && !c.f && f.rows) continue; const h = c.half + NEAR; if (!inside(c.b, x, z, h + 1.8)) continue; if (offLine(c.pts, x, z) < h) return true;
         // where a street opens out into the one it meets
-        const w = c.f?.rows; if (w) for (const q of w) if (q.half > c.half + 0.05 && Math.hypot(q.x - x, q.z - z) < q.half) return true; }
+        const w = c.f?.rows; if (w) for (const q of w) if (q.half > c.half + 0.05 && Math.hypot(q.x - x, q.z - z) < q.half + NEAR) return true; }
       return false;
     };
     for (const side of [1, -1] as const) {
@@ -201,7 +202,7 @@ export function townPaves(R: Route, roads: Frontage[]): PaveBit[] {
       };
       let was = false;
       for (let i = 0; i < rows.length; i++) {
-        const p = at(rows[i], rows[i], 0), c = cut(p);
+        const p = at(rows[i], rows[i], 0), c = cut(p); if (c) mark(p.x + p.nx * side * (p.half + p.w / 2), p.z + p.nz * side * (p.half + p.w / 2));
         // the very spot where the other road starts or stops
         if (i && c !== was) { let a = 0, b = 1; for (let q = 0; q < 5; q++) { const m = (a + b) / 2; if (cut(at(rows[i - 1], rows[i], m)) === was) a = m; else b = m; } run.push(at(rows[i - 1], rows[i], was ? b : a)); if (c) lay(); }
         if (!c) run.push(p); was = c;
@@ -209,5 +210,37 @@ export function townPaves(R: Route, roads: Frontage[]): PaveBit[] {
       lay();
     }
   });
+  corners(R, roads, zone, CELL, out);
   return out;
+}
+
+/** The corners: everywhere marked that is off every road and no further from one than its pavement is wide. */
+function corners(R: Route, roads: Frontage[], zone: Set<number>, CELL: number, out: PaveBit[]) {
+  type S = { x: number; z: number; half: number; pave: number };
+  const I = R.island, shop = roads.filter((f) => f.kind === "drive"), lines: S[][] = roads.filter((f) => f.kind !== "ring" && f.kind !== "drive").map((f) => f.rows ? f.rows.map((q) => ({ x: q.x, z: q.z, half: q.half, pave: f.kind === "behind" ? Math.max(1.5, q.pave) : f.pave })) : f.pts.flatMap((x, i) => (i % 2 ? [] : [{ x, z: f.pts[i + 1], half: f.half, pave: f.pave }])));
+  lines.push(R.pts.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, z: p.z, half: ROAD_HALF, pave: p.kind === "street" ? 2.2 : shop.some((f) => offLine(f.pts, p.x, p.z) < 0.5) ? 2.4 : 0 })));
+  const grid = new Map<number, [S, S][]>(), G = 10, key = (a: number, b: number) => (a + 512) * 1024 + b + 512;
+  for (const l of lines) for (let i = 0; i + 1 < l.length; i++) { const a = l[i], b = l[i + 1], m = 8; for (let x = Math.floor((Math.min(a.x, b.x) - m) / G); x <= Math.floor((Math.max(a.x, b.x) + m) / G); x++) for (let z = Math.floor((Math.min(a.z, b.z) - m) / G); z <= Math.floor((Math.max(a.z, b.z) + m) / G); z++) { const k = key(x, z), q = grid.get(k); if (q) q.push([a, b]); else grid.set(k, [[a, b]]); } }
+  /** g: metres off the nearest road's edge; h: metres inside a pavement's back edge; t: the way that road runs. */
+  type F = { x: number; z: number; g: number; h: number; t: number };
+  const seen = new Map<number, F>(), field = (i: number, j: number): F => {
+    const k = (i + 4096) * 8192 + j + 4096, was = seen.get(k); if (was) return was;
+    const x = i * CELL, z = j * CELL, D = Math.hypot(x - I.x, z - I.z) - I.ringOuter, f: F = { x, z, g: D, h: 2.2 - D, t: Math.atan2(x - I.x, z - I.z) + Math.PI / 2 };
+    for (const [a, b] of grid.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []) { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L)), d = Math.hypot(x - a.x - dx * u, z - a.z - dz * u) - a.half - (b.half - a.half) * u; if (d < f.g) { f.g = d; f.t = Math.atan2(dx, dz); } f.h = Math.max(f.h, a.pave > 0 ? a.pave - d : -9); }
+    seen.set(k, f); return f;
+  };
+  const mix = (a: F, b: F, k: "g" | "h"): F => { const q = a[k] / (a[k] - b[k]); return { x: a.x + (b.x - a.x) * q, z: a.z + (b.z - a.z) * q, g: k === "g" ? 0 : a.g + (b.g - a.g) * q, h: k === "h" ? 0 : a.h + (b.h - a.h) * q, t: a.t }; };
+  const clip = (p: F[], k: "g" | "h") => { const o: F[] = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; if (a[k] >= 0) o.push(a); if (a[k] >= 0 !== b[k] >= 0) o.push(mix(a, b, k)); }); return o; };
+  const Y = PAVE_Y + 0.011, bits = new Map<string, { top: PaveBit; side: [number[], number[], number[]] }>();
+  zone.forEach((k) => {
+    const i = Math.floor(k / 8192) - 4096, j = (k % 8192) - 4096, q = [field(i, j), field(i, j + 1), field(i + 1, j + 1), field(i + 1, j)]; if (q.every((f) => f.g < 0) || q.every((f) => f.h < 0)) return;
+    // the stones run along the nearest road
+    const t = q[0].t, sx = Math.sin(t), sz = Math.cos(t), uv = (f: F, y = 0) => [f.x * sz - f.z * sx + y, f.x * sx + f.z * sz], n = `${Math.floor((i * CELL) / 9)},${Math.floor((j * CELL) / 9)}`; let b = bits.get(n); if (!b) { b = { top: { pos: [], nrm: [], uv: [], top: 0 }, side: [[], [], []] }; bits.set(n, b); }
+    for (const T of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) {
+      const p = clip(clip(T, "g"), "h"); if (p.length < 3) continue;
+      for (let a = 1; a + 1 < p.length; a++) for (const f of [p[0], p[a], p[a + 1]]) { b.top.pos.push(f.x, Y, f.z); b.top.nrm.push(0, 1, 0); b.top.uv.push(...uv(f)); }
+      for (let a = 0; a < p.length; a++) { const e = p[a], f = p[(a + 1) % p.length]; if (e.g > 1e-6 || f.g > 1e-6) continue; const L = Math.hypot(f.x - e.x, f.z - e.z); if (L < 0.01) continue; const nx = -(f.z - e.z) / L, nz = (f.x - e.x) / L; for (const [v, y] of [[e, 0], [f, 0], [f, Y], [e, 0], [f, Y], [e, Y]] as const) { b.side[0].push(v.x, y, v.z); b.side[1].push(nx, 0, nz); b.side[2].push(...uv(v, y)); } }
+    }
+  });
+  bits.forEach(({ top, side }) => { if (!top.pos.length) return; top.top = top.pos.length / 9; top.pos.push(...side[0]); top.nrm.push(...side[1]); top.uv.push(...side[2]); out.push(top); });
 }

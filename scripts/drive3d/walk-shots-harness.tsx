@@ -17,10 +17,10 @@ const q = new URLSearchParams(window.location.search);
 const kit = kitsOf("Arsenal").home;
 const start = (q.get("start") ?? "home") as "home" | "compound" | "highstreet" | "casino";
 const options: DriveSceneOptions = {
-  car: (q.get("car") ?? "hatch") as DriveSceneOptions["car"], leg: "in", mode: "lanes", quality: (q.get("q") as any) || undefined, call: "none", event: "none", seed: 7, wage: 24000,
-  free: { start, unlocked: [], wanted: null, dest: null, noFoot: q.get("nofoot") === "1", storyDeadline: q.get("deadline") === "1" },
+  car: (q.get("car") ?? "hatch") as DriveSceneOptions["car"], leg: q.get("leg") === "back" ? "back" : "in", mode: "lanes", quality: (q.get("q") as any) || undefined, call: "none", event: "none", seed: 7, wage: 24000,
+  free: q.get("guided") === "1" ? undefined : { start, unlocked: [], wanted: null, dest: (q.get("dest") as any) || null, noFoot: q.get("nofoot") === "1", storyDeadline: q.get("deadline") === "1" },
   names: { mate: "Kai", mate2: "Marcus", car: DRIVE_CARS.hatch.name.toLowerCase(), club: "Aston Villa" },
   kit: { shirt: kit.shirt, trim: kit.trim },
-  film: q.get("film") === "1",
+  film: q.get("film") === "1", area: (q.get("area") as any) || undefined,
 };
 createRoot(document.getElementById("host")!).render(<Drive3D options={options} job={q.get("job") === "boots" ? "boots" : undefined} />);
