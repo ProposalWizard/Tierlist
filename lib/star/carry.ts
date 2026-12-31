@@ -27,6 +27,8 @@ export const CARRY = {
   grip: [12, 23] as const, spin: 9,
   /** A bend bigger than `soft` (rad) costs him pace, all but `slow` of it by the time it is right round: he sits down on the outside foot and pushes off. */
   soft: 0.45, slow: 0.26,
+  /** A TURN ON A PLANTED FOOT: his way asked this far round (degrees; the second: right round) at more than this pace (m/s), held this long (s). The outside boot goes down, the ball is cut, he pushes off. Not again for `turnAgain` s. */
+  turnAt: [66, 122] as const, turnV: 3.4, turnHeld: 0.05, turnAgain: 0.5,
   /** No thumb on the glass: he eases down to this share of his run, the ball close. */
   coast: 0.55,
   burstS: 0.95, burstCost: 0.2, refill: 0.06,
@@ -84,16 +86,18 @@ export interface CarryMan {
   close: number; pace: number; gap: number; react: number; reach: number; wait: number;
   eyes: Vec2; sees: Vec2; phase: "shape" | "holds" | "wind" | "lunge" | "down" | "chase"; t: number; to: Vec2; at: number; near: boolean; past: boolean; touch: number;
 }
-export interface CarryMove { id: string; dir: 1 | -1; n: number }
+export interface CarryMove { id: string; dir: 1 | -1; n: number; /** A plain turn, not a trick. */ turn?: boolean }
 export interface Carry {
   p: Vec2; v: Vec2; ball: Vec2; head: Vec2; stick: Vec2 | null; bar: number;
   run: number; burst: number; tech: number; pace: number; opp: number; foot: number;
   /** The ball's own roll (m/s), how long since a boot met it (s), how many times one has, and how hard he is turning now (rad/s, + to his right). */
   roll: Vec2; since: number; touches: number; turning: number;
   /** Where he is asked to go against where he is going (rad): what his feet have to do. */
-  ask: number;
+  ask: number; askT: number;
+  /** After a turn on a planted foot: how long till the next (s), which it was, and how much of a turn the next touch comes out of. */
+  turnT: number; lastTurn: string; out: number;
   men: CarryMan[]; mates: { o: Vec2; v: Vec2; lane: number; pace: number; ahead: number }[]; keeper: Vec2;
-  move: { id: string; t: number; len: number; from: Vec2; to: Vec2 } | null; burstT: number; coolT: number; knock: number;
+  move: { id: string; t: number; len: number; from: Vec2; to: Vec2; turn?: boolean } | null; burstT: number; coolT: number; knock: number;
   /** The last move drawn, and all of them ("knock": a touch and pace, no trick). */
   shown: CarryMove | null; did: string[];
   aiming: boolean; rate: number; t: number; pastT: number | null; beaten: number;
@@ -117,7 +121,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
   const v = o.v && len(o.v) > 1 && o.v.y < 1 ? { ...o.v } : { x: o.v ? clamp(o.v.x, -3, 3) : 0, y: -3.5 };
   return {
     p: o.you, v, ball: o.ball, head: unit({ x: v.x * 0.5, y: Math.min(v.y, -2) }), stick: null, bar: 1,
-    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), pace: p, opp: q, roll: { ...v }, since: 9, touches: 0, turning: 0, ask: 0, foot: o.you.x < CX - 3 ? -1 : 1,
+    run: CARRY.run[0] + (CARRY.run[1] - CARRY.run[0]) * p, burst: CARRY.burst[0] + (CARRY.burst[1] - CARRY.burst[0]) * p, tech: clamp(T.technique, 0, 100), pace: p, opp: q, roll: { ...v }, since: 9, touches: 0, turning: 0, ask: 0, askT: 0, turnT: 0, lastTurn: "", out: 0, foot: o.you.x < CX - 3 ? -1 : 1,
     men: o.men.map((m) => {
       const bold = rng();                                       // 0 holds you up .. 1 dives in
       return {
@@ -201,12 +205,14 @@ function stepYou(c: Carry, dt: number): void {
   if (M) {
     // in a trick his feet do what the trick does
     M.t += dt;
-    const u = clamp(M.t / M.len, 0, 1), k = clamp((u - 0.3) / 0.45, 0, 1), s = k * k * (3 - 2 * k);
+    const u = clamp(M.t / M.len, 0, 1), k = M.turn ? clamp(u / 0.75, 0, 1) : clamp((u - 0.3) / 0.45, 0, 1), s = k * k * (3 - 2 * k);
     c.head = unit({ x: M.from.x + (M.to.x - M.from.x) * s, y: M.from.y + (M.to.y - M.from.y) * s + 1e-4 });
-    const w = c.head, sp = Math.min(speed, C.into) + (u > 0.6 ? 2 : 0);
-    toward(c.v, { x: w.x * sp, y: w.y * sp }, 26 * dt);
+    const w = c.head, sp = (M.turn ? Math.min(speed, C.into * (1 - 0.45 * clamp(1 - (M.from.x * M.to.x + M.from.y * M.to.y), 0, 2) * 0.5)) + (u > 0.6 ? 1.2 + tech : 0) : Math.min(speed, C.into) + (u > 0.6 ? 2 : 0));
+    toward(c.v, { x: w.x * sp, y: w.y * sp }, (M.turn ? 16 + 18 * tech : 26) * dt); // (the better he is the sooner his weight is over the boot)
     c.turning = 0; c.ask = 0;
-    if (u >= 1) { c.move = null; c.burstT = C.burstS; c.coolT = C.again; c.head = { ...M.to }; c.since = 9; }
+    // a turn goes where the thumb has got to by the time the boot is down
+    if (M.turn && u < 0.45 && c.stick && len(c.stick) > 0.15) M.to = unit(c.stick);
+    if (u >= 1) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else c.burstT = C.burstS; c.coolT = C.again; c.head = { ...M.to }; c.since = 9; }
   } else {
     c.burstT = Math.max(0, c.burstT - dt);
     const st = c.stick && len(c.stick) > 0.15 ? c.stick : null, off = c.t < C.offS;
@@ -216,7 +222,14 @@ function stepYou(c: Carry, dt: number): void {
     const wide = c.since > 0.3 ? far * (1 - (bx * want.x + by * want.y) / (Math.hypot(bx, by) || 1)) : 0, get = clamp(Math.max((far - 1.7) / 0.8, (wide - 0.5) / 0.6, c.touches ? 0 : 0.75), 0, 1);
     if (get > 0 && !c.aiming) want = unit({ x: want.x * (1 - get) + (bx / (Math.hypot(bx, by) || 1)) * get, y: want.y * (1 - get) + (by / (Math.hypot(bx, by) || 1)) * get + 1e-4 });
     const go = speed > 0.6 ? { x: c.v.x / speed, y: c.v.y / speed } : want, a = (angle(go, want) * Math.PI) / 180, bend = Math.abs(a);
-    c.ask = a;
+    c.ask = a; c.turnT = Math.max(0, c.turnT - dt);
+    c.askT = st && !c.aiming && c.burstT <= 0 && speed > C.turnV && far < C.reach && bend * 57.3 > C.turnAt[0] ? c.askT + dt : 0;
+    if (c.askT > C.turnHeld && c.turnT <= 0) {
+      const deg = bend * 57.3, id = deg > C.turnAt[1] ? "cruyff" : c.lastTurn === "chop" ? "heelchop" : "chop";
+      c.move = { id, t: 0, len: TURNS[id][1] * (1.25 - 0.3 * tech), from: { ...go }, to: want, turn: true }; c.lastTurn = id; c.askT = 0;
+      c.shown = { id, dir: a > 0 ? 1 : -1, n: (c.shown?.n ?? 0) + 1, turn: true };
+      return stepYou(c, dt);
+    }
     const push = st ? 0.35 + 0.65 * clamp(len(st) * 1.25, 0, 1) : c.live && !c.aiming ? C.coast : 1;
     const top = (c.burstT > 0 && c.bar > 0.02 ? c.burst : c.run * push) * (1 - (1 - C.slow) * clamp((bend - C.soft) / 1.7, 0, 1));
     // round: what his boots can push, at this pace; then up or down to the pace this bend allows
@@ -246,10 +259,10 @@ function stepYou(c: Carry, dt: number): void {
     const sooner = Math.abs(c.ask) > 0.35 ? 0.1 : every, first = c.knock === 1;
     if (d < C.reach && (first || c.since >= sooner)) {
       const T = every * (first ? 2 : 1), w = clamp(c.turning, -C.spin, C.spin), most = Math.min(Math.abs(c.ask), (mix(C.grip, tech) / Math.max(sp, 1.6)) * T), th = Math.sign(c.ask) * Math.min(1.4, most), mid = turned(c.v, th * 0.5), end = turned(sp > 0.6 ? unit(c.v) : c.head, th);
-      const miss = mix(C.heavy, tech) * (C.always + Math.min(2, Math.abs(c.ask) + Math.abs(w) * 0.12)) * (sp / 6), e = c.rng(), s = c.rng() - 0.5;
+      const miss = mix(C.heavy, tech) * (C.always + Math.min(2, Math.abs(c.ask) + Math.abs(w) * 0.12 + c.out)) * (sp / 6), e = c.rng(), s = c.rng() - 0.5;
       const lead = C.ahead + mix(C.perV, tech) * sp + e * e * miss * 2 + (first ? mix(C.knockOn, tech) : 0), wide = C.side * c.foot + s * miss;
       const to = { x: c.p.x + mid.x * T + end.x * lead - end.y * wide, y: c.p.y + mid.y * T + end.y * lead + end.x * wide }, gx = to.x - c.ball.x, gy = to.y - c.ball.y, g = Math.hypot(gx, gy) || 1e-6, v = Math.min(g / T + 0.5 * C.grass * T, Math.max(sp + (first ? 5 : 3), Math.abs(c.ask) > 0.35 ? 9 : 0));
-      c.roll = { x: (gx / g) * v, y: (gy / g) * v }; c.since = 0; c.touches++;
+      c.roll = { x: (gx / g) * v, y: (gy / g) * v }; c.since = 0; c.touches++; c.out = 0;
       if (first) c.knock = 0.999;
     }
     const v = len(c.roll), k = v > 1e-6 ? Math.max(0, v - C.grass * dt) / v : 0;

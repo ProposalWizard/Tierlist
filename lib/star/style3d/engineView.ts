@@ -1315,7 +1315,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const d = wrapPi(want - b.yaw);
       const aiming = fig.sid === "you" && (!!f.aim || f.phase === "aim" || f.phase === "runup" || f.phase === "contact");
       if (!aiming && !fig.shields && !fig.tell && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
-      else turnTo(b, want, dt, onRun && fig.sid === "you" ? 5 : fig.shields ? 11 : sp > 0.7 ? 7 : 4);
+      else turnTo(b, want, dt, onRun && fig.sid === "you" ? 9 : fig.shields ? 11 : sp > 0.7 ? 7 : 4);
     }
     // After your goal (lib/star/celebration.ts): the move you equipped, at exactly the 2D's moment
     // in it. The 2D moves him along the grass (a knee slide, a jog with his arms up); his hips stay put.
@@ -1630,7 +1630,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const m = b.feel = feelStep(b.feel ?? newFeel(), b.vx, b.vy, b.yaw + (b.turn?.h ?? 0), bl && far > 0.8 && far < 45 ? yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) : null, free ? 1 : 0, dt);
     const deg = 180 / Math.PI, low = deg * (b.sid === "you" && f.run?.carry ? 0.45 : 1); // (running with the ball his head is up over it: seen from behind and above, a full lean folds him flat)
     if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * low); lean1(b.p, "Spine02", [1, 0, 0], m.lean * 0.55 * low); }
-    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * low); lean1(b.p, "Spine02", [0, 0, 1], -m.bank * 0.4 * low); }
+    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * deg); lean1(b.p, "Spine02", [0, 0, 1], -m.bank * 0.4 * deg); }
     if (b.trip !== undefined && dt > 0) {
       const tp = tripAt(b.trip += dt);
       if (tp) {

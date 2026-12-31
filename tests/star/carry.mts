@@ -40,7 +40,7 @@ const go = (c: ReturnType<typeof alone>, s: { x: number; y: number }, t: number,
 const bend = (technique: number, deg: number) => {
   const c = alone(technique, 65); go(c, { x: 0, y: -1 }, 1.2);
   const x0 = c.p.x, y0 = c.p.y, a = (deg * Math.PI) / 180, to = { x: Math.sin(a), y: -Math.cos(a) }; let slow = 99, far = 0, on = 0, k = 0;
-  go(c, to, 1.4, () => { slow = Math.min(slow, Math.hypot(c.v.x, c.v.y)); far = Math.max(far, y0 - c.p.y); if (++k === 6) on = (Math.atan2(c.head.x, -c.head.y) * 180) / Math.PI; });
+  go(c, to, 1.4, () => { slow = Math.min(slow, Math.hypot(c.v.x, c.v.y)); far = Math.max(far, y0 - c.p.y); if (++k === 6) on = c.move?.turn ? 90 : (Math.atan2(c.head.x, -c.head.y) * 180) / Math.PI; /* the boot is going down */ });
   return { slow, far, on, x: c.p.x - x0, end: (Math.atan2(c.v.x, -c.v.y) * 180) / Math.PI };
 };
 const soft = bend(65, 30), sharp = bend(65, 90), back = bend(65, 178);
