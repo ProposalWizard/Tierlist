@@ -33,6 +33,28 @@ assert(lost > 3, "you can lose it");
   assert(c.rate < 0.4, `slow in a tenth of a second: ${c.rate}`);
 }
 { const { c } = fresh(4); c.did.push("chop"); for (let k = 0; k < 50; k++) assert.notEqual(pickMove(c, 80, 3), "chop"); }
+// HE HAS A WEIGHT, and the ball is only his when a boot meets it. On his own on the grass:
+const alone = (technique: number, pace: number) => newCarry({ you: { x: 34, y: 70 }, ball: { x: 34, y: 69 }, v: { x: 0, y: -5 }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique, pace, opp: 65 }, rng: mulberry32(5) });
+const go = (c: ReturnType<typeof alone>, s: { x: number; y: number }, t: number, f?: () => void) => { c.stick = s; for (let k = 0; k < t * 60; k++) { stepCarry(c, 1 / 60); f?.(); } };
+/** Running flat out, then round by `deg`: how wide he goes (m), how slow he gets, and how much his shoulders have turned a tenth of a second in. */
+const bend = (technique: number, deg: number) => {
+  const c = alone(technique, 65); go(c, { x: 0, y: -1 }, 1.2);
+  const x0 = c.p.x, y0 = c.p.y, a = (deg * Math.PI) / 180, to = { x: Math.sin(a), y: -Math.cos(a) }; let slow = 99, far = 0, on = 0, k = 0;
+  go(c, to, 1.4, () => { slow = Math.min(slow, Math.hypot(c.v.x, c.v.y)); far = Math.max(far, y0 - c.p.y); if (++k === 6) on = (Math.atan2(c.head.x, -c.head.y) * 180) / Math.PI; });
+  return { slow, far, on, x: c.p.x - x0, end: (Math.atan2(c.v.x, -c.v.y) * 180) / Math.PI };
+};
+const soft = bend(65, 30), sharp = bend(65, 90), back = bend(65, 178);
+assert(soft.slow > 6 && sharp.slow < 5 && back.slow < sharp.slow, `a sharp turn costs pace, a bend does not: ${soft.slow.toFixed(1)} ${sharp.slow.toFixed(1)} ${back.slow.toFixed(1)}`);
+assert(sharp.on > 25, `seen in a tenth of a second: ${sharp.on.toFixed(0)}`);
+assert(Math.abs(sharp.end - 90) < 12 && Math.abs(Math.abs(back.end) - 178) < 14, `and he gets there: ${sharp.end.toFixed(0)} ${back.end.toFixed(0)}`);
+assert(bend(30, 90).far > bend(95, 90).far + 0.3, `technique turns tighter: ${bend(30, 90).far.toFixed(2)} ${bend(95, 90).far.toFixed(2)}`);
+/** On a run that bends to and fro: how far ahead the ball is (m) as a rule and at its worst, and how many touches a second. */
+const dribble = (technique: number) => { const c = alone(technique, 65), d: number[] = []; for (let i = 0; i < 8; i++) go(c, { x: i % 2 ? 0.8 : -0.8, y: -0.7 }, 0.8, () => d.push(Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y))); d.sort((a, b) => a - b); return { mid: d[d.length >> 1], worst: d[d.length - 1], n: c.touches / c.t }; };
+const poor = dribble(30), fine = dribble(95);
+assert(poor.mid > fine.mid + 0.15 && poor.worst > fine.worst + 0.3, `technique keeps it close: ${JSON.stringify([poor, fine])}`);
+assert(fine.n > 2 && fine.n < 8, `it is touched, not glued: ${fine.n.toFixed(1)} a second`);
+const slowMan = alone(65, 30), quick = alone(65, 95); go(slowMan, { x: 0, y: -1 }, 2); go(quick, { x: 0, y: -1 }, 2); assert(slowMan.p.y - quick.p.y > 1.8, `pace gets away: ${(slowMan.p.y - quick.p.y).toFixed(1)} m in 2 s`);
+{ const c = alone(65, 65); go(c, { x: 0, y: -1 }, 1); const v = Math.hypot(c.v.x, c.v.y); c.stick = null; for (let k = 0; k < 60; k++) stepCarry(c, 1 / 60); assert(Math.hypot(c.v.x, c.v.y) < v * 0.7, "thumb off: he eases down"); }
 assert.equal(bowOf([{ x: 0, y: 0 }, { x: 0, y: 30 }, { x: 0, y: 60 }, { x: 0, y: 90 }]), 0);
 assert(bowOf([{ x: 0, y: 0 }, { x: 20, y: 30 }, { x: 20, y: 60 }, { x: 0, y: 90 }]) * bowOf([{ x: 0, y: 0 }, { x: -20, y: 30 }, { x: -20, y: 60 }, { x: 0, y: 90 }]) < 0);
 console.log("carry: ok");
