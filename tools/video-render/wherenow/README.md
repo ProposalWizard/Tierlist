@@ -64,5 +64,13 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - Thumbnail: `split` (people.jpg x) puts the half-and-half line on the middle of his body when he leans; two rows of players fill the picture better than one.
 - A remade video under the same name: `helpers/relist.py <id>` before `ship.sh`.
 
-## Tottenham 2019 Champions League final: waiting for a photo (31 Dec 2026)
-Final eleven: Lloris; Trippier, Alderweireld, Vertonghen, Rose; Sissoko, Winks; Alli, Eriksen, Son; Kane. The team photo exists (Getty lists it) but no usable copy was found. Looked at: UEFA, CNN, Yahoo, Anadolu (Liverpool only, watermarked), Euronews, Sky TG24, GiveMeSport, FourFourTwo, Goal, Football365, Korean news sites. Not seen: Sky Sport Italia's gallery (/2019/06/01/tottenham-liverpool-finale-champions-foto), which answered with an error page three times; Mikey can open it in a browser.
+## Tottenham 2019 Champions League final, with the manager at the end (31 Dec 2026)
+Mikey sent the team photo himself (no web search tool here shows pictures, so when a photo exists but no page of it opens, ask him for it early). Final eleven: Lloris; Trippier, Alderweireld, Vertonghen, Rose; Sissoko, Winks; Alli, Eriksen, Son; Kane.
+**A manager as twelfth man** (Mikey: "add Pochettino on the end and have him transform as well"). Scripts in `helpers/manager/`:
+- Only a real, free photo of him in that job, whole body, facing the camera. Pochettino: Wikimedia Commons "Mauricio Pochettino 2016.jpg", credit "Дмитрий Голубович, soccer.ru, CC BY-SA 3.0". Say the credit to Mikey for the caption.
+- Not enough grass at the side: klein extends the picture (`totx`: a 3:4 crop, the new part flat grey), blended in over 100 px with the light matched row by row.
+- `cut.py` cuts him out by a hand line (dark coat on a dark crowd beats the automatic outline), `place.py` puts him beside the last man at the same height with a small shadow. When the picture gets wider, every polygon in team.json scales by old width / new width.
+- He changes into the club's jacket of this season, not a match shirt. Old coat tails: put the real background back (`post.py`), and match the trousers above and below the edit's edge.
+- `make.py` gives a twelfth man his own beat; the video is 15.0 s instead of 13.9.
+**Hand repairs that saved a new run:** Bayern's T came out as "ATA" (old AIA letters kept): columns filled from the shirt's own stripes, squares drawn from the real shirt (`kane_son.py`). Wipe the old SPONSOR from `in/<k>.png` as well as the crest next time.
+
