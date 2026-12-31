@@ -82,9 +82,8 @@ def data(w,week=None):
     json.dump(D,open(w+'/week.json','w'),indent=1);n=[t['name'] for t in D['teams']];a,b=D['states'][0]['order'],D['states'][-1]['order']
     print(f"MATCHWEEK {D['week']}: both sources agree on every score and the whole table");[print(' ',m['day'],m['time'],n[m['h']],f"{m['hs']}-{m['as_']}",n[m['a']]) for m in D['matches']]
     [print(f"{i:3} {n[t]:12} {D['states'][-1]['s'][t][1]:3} pts  {a.index(t)+1-i:+d}") for i,t in enumerate(b,1)];[print('NOTE:',x) for x in notes]
-def ship(w):
-    w=os.path.abspath(w);D=json.load(open(w+'/week.json'));k=D['week'];y=D['title'][-5:].replace('/','');n=f'b-plweek{k}' if y=='2627' else f'b-plweek{k}-{y}';B=VR+'/idea-board/';mp4,jpg=w+'/video.mp4',w+'/thumb.jpg'
-    d0,d1=[dt.date.fromisoformat(f(m['date'] for m in D['matches'])) for f in(min,max)];when=f'{d1.day} {d1:%B %Y}' if d0==d1 else f'{d0.day}-{d1.day} {d1:%B %Y}' if d0.month==d1.month else f'{d0.day} {d0:%B} - {d1.day} {d1:%B %Y}'
+def put(n,title,tag,mp4,jpg,w):      # one finished video -> board preview, card, thumbnail sheet, Cloudflare, board page (used by ../matchweek too)
+    B=VR+'/idea-board/'
     run=lambda *c:subprocess.run(c,check=True);sec=round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp4])))
     run('ffmpeg','-v','error','-y','-i',mp4,'-vf','scale=360:640','-crf','33','-preset','veryslow','-c:a','aac','-ac','1','-b:a','32k','-movflags','+faststart',B+f'clips/{n}.mp4')
     from PIL import Image;im=B+f'img/{n}.jpg';was=open(im,'rb').read() if os.path.exists(im) else b'';Image.open(jpg).resize((540,960),Image.LANCZOS).save(im,quality=88)
@@ -92,7 +91,7 @@ def ship(w):
         th=json.load(open(B+'thumbs.json'));q=[x for x in th if n+'.jpg' in x or x==n]
         for x in q:del th[x]
         json.dump(th,open(B+'thumbs.json','w'))
-    I=json.load(open(B+'ideas.json'));c=dict(title=f'Premier League matchweek {k}: fixtures, results and the new table ({when})',len=f'{sec} s',video=f'clips/{n}.mp4',thumb=f'img/{n}.jpg',tag='Matchweek: results to new table')
+    I=json.load(open(B+'ideas.json'));c=dict(title=title,len=f'{sec} s',video=f'clips/{n}.mp4',thumb=f'img/{n}.jpg',tag=tag)
     at=next((i for i,x in enumerate(I['made']) if x.get('video')==c['video']),None)
     if at is None:I['made'].insert(0,c)
     else:I['made'][at]=c
@@ -102,4 +101,8 @@ def ship(w):
         if key in man and man[key].get('sha256')!=hashlib.sha256(open(f,'rb').read()).hexdigest()[:16]:man[key]['ok']=False
     json.dump(man,open(mf,'w'),indent=1);json.dump(plan,open(w+'/plan.json','w'));os.chdir(B);run(sys.executable,'upload_r2.py',w+'/plan.json');run(sys.executable,'thumb_sheets.py');run(sys.executable,'-W','ignore','build_board.py')
     print('SHIPPED to Cloudflare and the board folder. Still by hand (README step 5): the live board, the Hub, commit.\nCard:',c['title'],'\nBoard files: index.html,',f'clips/{n}.mp4, and any new sheets/ file')
+def ship(w):
+    w=os.path.abspath(w);D=json.load(open(w+'/week.json'));k=D['week'];y=D['title'][-5:].replace('/','');n=f'b-plweek{k}' if y=='2627' else f'b-plweek{k}-{y}';mp4,jpg=w+'/video.mp4',w+'/thumb.jpg'
+    d0,d1=[dt.date.fromisoformat(f(m['date'] for m in D['matches'])) for f in(min,max)];when=f'{d1.day} {d1:%B %Y}' if d0==d1 else f'{d0.day}-{d1.day} {d1:%B %Y}' if d0.month==d1.month else f'{d0.day} {d0:%B} - {d1.day} {d1:%B %Y}'
+    put(n,f'Premier League matchweek {k}: fixtures, results and the new table ({when})','Matchweek: results to new table',mp4,jpg,w)
 if __name__=='__main__':{'data':data,'ship':ship}[sys.argv[1]](*sys.argv[2:])

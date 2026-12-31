@@ -7,4 +7,5 @@ for i in $(seq 0 $((P-1))); do echo "file p$i.mp4" >> parts.txt; HTML=mwsim.html
 for p in $ids; do wait $p; done
 python3 $H/matchweek.py sound $W s.wav
 ffmpeg -v error -y -f concat -i parts.txt -i s.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart video.mp4
-node $H/thumb.mjs data.json thumb.jpg; ffprobe -v error -show_entries stream=codec_name,nb_frames,duration -of csv video.mp4; echo ALL_END
+node $H/thumb.mjs data.json thumb.jpg; ffprobe -v error -show_entries stream=codec_name,nb_frames,duration -of csv video.mp4
+python3 $H/matchweek.py sheet $W; echo ALL_END
