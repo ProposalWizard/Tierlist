@@ -11,6 +11,7 @@ Mikey, 31 Dec 2026: "if it's already a perfected one, then what you should be do
 | Mikey says | Type | Open this |
 |---|---|---|
 | "matchweek 20 predictions" | Score predictions, ten games at once | `batch/matchweek/README.md` |
+| "world score predictions", big games from any league | The same video, world version | `batch/matchweek/README.md` |
 | "matchweek 19 results", "the new table" | Fixtures, results, new table | `batch/matchresults/README.md` |
 | "where are they now <team> <year>" | Line-up photo, men change shirts | `wherenow/README.md` |
 | "every finish for <club>" | Every league finish | `batch/everyfinish/HANDOFF_LEAGUE.md` |

@@ -30,6 +30,14 @@ Leeds ?-? Everton                              simulated
 6. **Send** `video.mp4` and `thumb.jpg` in the chat with a table: game, score, what happens. Say which scores were simulated and that open minutes, cards and subs are made up. Say it was checked by eye and not heard.
 7. `python3 tools/video-render/batch/matchweek/matchweek.py ship tools/video-render/batch/matchweek/lists/mw20.txt .recordings/mw20p`, then the live Video Board, the Hub ("Matchweek 20 Score Predictions", short, Mikey, review; a new version if it is there already), commit and push: same as step 5 in `../matchresults/README.md`. It must be posted before the first kick-off. Nothing is posted without Mikey's yes.
 
+## World version: big games from any league (Mikey, 31 Dec 2026)
+Mikey names up to ten games. Same video, same steps, ask once in the same way.
+1. `matchweek.py world lists/world-<first date>.txt "Brighton v Man United" "Espanyol v Barcelona" ...` in the order for the screen, top first. It looks up who is really at home, the days and UK times, and the deadline. If Mikey had home and away the wrong way round, use the real one and say so.
+2. Header reads WORLD FOOTBALL / SCORE PREDICTIONS / BIG GAMES • dates (lines `League` and `Week` in the list).
+3. A Premier League game Mikey already predicted that week keeps the same score and minutes in both videos.
+4. Clubs outside the Premier League are in `world.py` (name, colour, league); a new club or league is one line there. Look at its badge on the dark blue: too dark = turn on the white edge.
+5. Each league is simulated from its own results this season. Hub title "World Score Predictions, <dates>".
+
 ## How the simulation works
 Scores: goals for and against of every club this season, newer games count more, plus the home edge. It draws likely scores, not always the same ones, and the week as a whole has to look like a real week (home wins, draws, goals). Checked over 380 games: 44% home, 21% draw, 35% away, 2.8 goals a game (the real season: 41 / 29 / 30, 2.8). Same week = same scores until new results come in.
 Open goal minutes: spread so one lands about every second, never two at once, never close together in one game (Mikey, 31 Dec 2026: "flow nicer").
@@ -46,8 +54,8 @@ Open goal minutes: spread so one lands about every second, never two at once, ne
 
 ## Themes (only when Mikey asks, or offer one when the date fits)
 - `xmas`: lights, snow, trees, snow on the cards.
-- `newyear`: fireworks (one goes up for every goal, a show at full time), London skyline, gold confetti and trim, "HAPPY NEW YEAR 2027" garland (`Year 28` in the list changes it).
+- `newyear`: fireworks only while the games come up and again from the full-time whistle, never during the matches (Mikey, 31 Dec 2026), London skyline, gold confetti and trim, "HAPPY NEW YEAR 2027" garland (`Year 28` in the list changes it).
 
 ## Files
-`matchweek.py` (fixtures, simulation, spacing, checks, sound, shipping), `../../tally/mwsim.html` (drawing), `make.sh`, `thumb.mjs`, `lists/` (every week made; `mw19.txt` is the model).
+`world.py` (clubs of other leagues), `matchweek.py` (fixtures, simulation, spacing, checks, sound, shipping), `../../tally/mwsim.html` (drawing), `make.sh`, `thumb.mjs`, `lists/` (every week made; `mw19.txt` is the model).
 Results after the games: `../matchresults/README.md`.

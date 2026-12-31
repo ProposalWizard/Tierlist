@@ -1,5 +1,6 @@
 """Matchweek simulator: ten games on one 90-minute clock (Mikey, 29 Dec 2026; perfected type 31 Dec 2026). Read README.md first.
 matchweek.py new [week] [list.txt]      that week's real fixtures as a blank list (no week = the next one to start); prints them and the deadline
+matchweek.py world <list.txt> "Espanyol v Barcelona" ...   big games around the world: finds who is home, the days and times, writes the blank list in that order
 matchweek.py data <list.txt> <work>     read the list, simulate every "?-?", fill in anything left out -> <work>/data.json
 matchweek.py sound <work> <out.wav>     our own crowd, whistles and goal cheers, timed to data.json
 matchweek.py ship <list.txt> <work>     board preview, card, Cloudflare, board page
@@ -7,9 +8,13 @@ The list: "Home 2-1 Away" (or ?-?), then optional "Team: goal 23, goal 1-5, pen 
 import json,os,re,sys,random,subprocess
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.abspath(HERE+'/../../../..');sys.path.insert(0,HERE+'/..')
 from pl_table import C,API,BAD,get
+from world import W,games,badge
+C=dict(C,**{k:v[:2] for k,v in W.items()})
 SHOW={6:'TOTTENHAM'}
 ALIAS={'tottenham':6,'spurs':6,'hull':88,'hull city':88,'forest':17,'nottingham forest':17,"nott'm forest":17,'palace':31,'crystal palace':31,'villa':7,'aston villa':7,'man utd':1,'manchester united':1,'man united':1,'united':1,'manchester city':43,'man city':43,'city':43,'leeds united':2,'newcastle united':4,'ipswich town':40,'wolves':39,'coventry city':9,'afc bournemouth':91}
 for k,(n,_) in C.items():ALIAS.setdefault(n.lower(),k)
+for k,v in W.items():
+    for n in v[3]:ALIAS.setdefault(n,k)
 KIND={'goal':'goal','pen':'pen','penalty':'pen','og':'og','own goal':'og','yellow':'yellow','red':'red','sub':'sub'};SCORE={'goal','pen','og'}
 T0,RATE,HT,END=.5,2.13,2.0,3.2      # clock start (s), match minutes per second, half-time (s), after the whistle (s)
 def club(s):
@@ -34,17 +39,41 @@ def new(week=None,out=None):
     else:open(out,'w').write(f'Matchweek {week}\nDates {ds}\n\n'+'\n'.join(f"{n(f['team_h'])} ?-? {n(f['team_a'])}" for f in F)+'\n')
     for f,k in zip(F,K):print(k.strftime('%a %-d %b %H:%M'),n(f['team_h']),'v',n(f['team_a']))
     print('Post before',a.strftime('%A %-d %B, %H:%M'),'UK time\nList:',out)
+def world(out,*pairs):
+    import datetime as dt;from zoneinfo import ZoneInfo
+    now=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M');R=[];P=lambda t:dt.datetime.fromisoformat(t.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/London'))
+    for q in pairs:
+        a,b=(club(x) for x in re.split(r'\s+vs?\s+',q,flags=re.I))
+        if isinstance(a,int)!=isinstance(b,int):raise SystemExit(f'"{q}": those two are not in one league, look it up by hand')
+        if isinstance(a,int):T,A=feed();G=[(f['kickoff_time'] or '9',T[f['team_h']],T[f['team_a']]) for f in A]
+        else:G=[g[:3] for g in games(W[a][2])]
+        g=sorted(g for g in G if {g[1],g[2]}=={a,b} and now<g[0]<'9')
+        if not g:raise SystemExit(f'"{q}": no game left this season')
+        R.append(g[0])
+    K=sorted(P(g[0]) for g in R);a,b=K[0],K[-1];n=lambda c:C[c][0].title() if c!='f9847' else 'PSG'
+    if (b-a).days>4:print('NOTE: these games are more than five days apart. Tell Mikey.')
+    ds=a.strftime('%-d %b').upper() if a.date()==b.date() else (f"{a.day} - {b.strftime('%-d %b').upper()}" if a.month==b.month else f"{a.strftime('%-d %b').upper()} - {b.strftime('%-d %b').upper()}")
+    if os.path.exists(out):print('NOTE: there is already a list, left as it is:',out)
+    else:open(out,'w').write(f"Matchweek world-{a.strftime('%Y-%m-%d')}\nLeague WORLD FOOTBALL\nWeek BIG GAMES\nDates {ds}\n\n"+'\n'.join(f'{n(g[1])} ?-? {n(g[2])}' for g in R)+'\n')
+    for g in R:print(P(g[0]).strftime('%a %-d %b %H:%M'),n(g[1]),'v',n(g[2]))
+    print('Post before',a.strftime('%A %-d %B, %H:%M'),'UK time\nList:',out)
 def simulate(M,week):      # every ?-? gets a score from this season's results: goals for and against, newer games count more, home edge; a likely score, not always the same one
     import math
-    T,A=feed();P=sorted((f for f in A if f['finished_provisional']),key=lambda f:f['kickoff_time']);S={c:[1.5*4,1.5*4,4] for c in T.values()};hg=ag=n=0
-    for i,f in enumerate(P):
-        q=.985**((len(P)-1-i)/10*2);h,a,x,y=T[f['team_h']],T[f['team_a']],f['team_h_score'],f['team_a_score']
-        for c,u,v in((h,x,y),(a,y,x)):S[c][0]+=q*u;S[c][1]+=q*v;S[c][2]+=q
-        hg+=x;ag+=y;n+=1
-    m=(hg+ag)/2/n if n>=20 else 1.45;e=(hg/max(1,ag))**.5 if n>=20 else 1.1;po=lambda l,k:math.exp(-l)*l**k/math.factorial(k);todo=[]
+    po=lambda l,k:math.exp(-l)*l**k/math.factorial(k);todo=[];Z={}
+    def league(lg):      # each league by its own results only
+        if lg not in Z:
+            if lg=='pl':T,A=feed();P=[(T[f['team_h']],T[f['team_a']],f['team_h_score'],f['team_a_score']) for f in sorted((f for f in A if f['finished_provisional']),key=lambda f:f['kickoff_time'])];cl=list(T.values())
+            else:P=[(h,a,*z) for _,h,a,z in games(lg) if z];cl={c for g in games(lg) for c in g[1:3]}
+            S={c:[1.5*4,1.5*4,4] for c in cl};hg=ag=n=0
+            for i,(h,a,x,y) in enumerate(P):
+                q=.985**((len(P)-1-i)/len(S)*4)
+                for c,u,v in((h,x,y),(a,y,x)):S[c][0]+=q*u;S[c][1]+=q*v;S[c][2]+=q
+                hg+=x;ag+=y;n+=1
+            Z[lg]=S,((hg+ag)/2/n if n>=20 else 1.45),((hg/max(1,ag))**.5 if n>=20 else 1.1)
+        return Z[lg]
     for g in M:
         if g['hs'] is not None:continue
-        (fa,ga,na),(fb,gb,nb)=S[g['h']],S[g['a']];lh=fa/na*gb/nb/m*e;la=fb/nb*ga/na/m/e;G={(x,y):po(lh,x)*po(la,y) for x in range(7) for y in range(7)}
+        S,m,e=league('pl' if isinstance(g['h'],int) else W[g['h']][2]);(fa,ga,na),(fb,gb,nb)=S[g['h']],S[g['a']];lh=fa/na*gb/nb/m*e;la=fb/nb*ga/na/m/e;G={(x,y):po(lh,x)*po(la,y) for x in range(7) for y in range(7)}
         # whatever Mikey did say about goals must fit
         for sd in(0,1):
             k=len([v for v in g['ev'] if v['side']==sd and v['k'] in SCORE]);G={s_:v for s_,v in G.items() if s_[sd]>=k}
@@ -75,12 +104,12 @@ def spread(M,U,sec,week):      # goals without a fixed minute: one about every s
         if k<=c or r.random()<2.718281828**((c-k)/max(1e-6,6*(1-i/N)**2)):c=k
         else:e['n']=o
 def data(lst,w):
-    D=dict(week='',dates='',theme='',year='',title='SCORE PREDICTIONS');M=[]
+    D=dict(week='',dates='',theme='',year='',league='PREMIER LEAGUE',weekline='',title='SCORE PREDICTIONS');M=[]
     for ln in open(lst,encoding='utf8'):
         s=ln.split('#')[0].strip()
         if not s:continue
-        h=re.match(r'(matchweek|dates|theme|year|title)\s+(.+)$',s,re.I);g=re.match(r'(.+?)\s+(\d+|\?)\s*-\s*(\d+|\?)\s+(.+)$',s);e=re.match(r'([^:]+):\s*(.*)$',s)
-        if h:D[{'matchweek':'week'}.get(h[1].lower(),h[1].lower())]=h[2]
+        h=re.match(r'(matchweek|week|league|dates|theme|year|title)\s+(.+)$',s,re.I);g=re.match(r'(.+?)\s+(\d+|\?)\s*-\s*(\d+|\?)\s+(.+)$',s);e=re.match(r'([^:]+):\s*(.*)$',s)
+        if h:D[{'matchweek':'week','week':'weekline'}.get(h[1].lower(),h[1].lower())]=h[2]
         elif g:M.append(dict(h=club(g[1]),a=club(g[4]),hs=None if '?' in g[2]+g[3] else int(g[2]),as_=None if '?' in g[2]+g[3] else int(g[3]),ev=[],made=[]))
         elif e:
             c=club(e[1]);m=M[-1]
@@ -128,11 +157,13 @@ def data(lst,w):
     if len(M)!=10:print('NOTE: ten games expected, got',len(M))
     os.makedirs(w+'/b',exist_ok=True)
     for c in used:
-        if not os.path.exists(f'{w}/b/{c}.svg'):get(f'{BAD}{c}.svg',f'{w}/b/{c}.svg')
-    club_=lambda c:dict(name=SHOW.get(c,C[c][0]),color=C[c][1],badge=f'{w}/b/{c}.svg')
+        if isinstance(c,str):
+            if not os.path.exists(f'{w}/b/{c}.png'):badge(c,f'{w}/b/{c}.png')
+        elif not os.path.exists(f'{w}/b/{c}.svg'):get(f'{BAD}{c}.svg',f'{w}/b/{c}.svg')
+    club_=lambda c:dict(name=SHOW.get(c,C[c][0]),color=C[c][1],badge=f"{w}/b/{c}.{'png' if isinstance(c,str) else 'svg'}")
     th=D['theme'].lower()
     if th not in('','xmas','newyear'):raise SystemExit(f'I do not know the theme "{th}". Known: xmas, newyear')
-    out=dict(D,xmas=th=='xmas',ny=th=='newyear',brand=HERE+'/../ucl/brand.png',a1=a1,a2=a2,L=L,T0=T0,rate=RATE,ht=HT,end=END,matches=[dict(m,h=club_(m['h']),a=club_(m['a'])) for m in M]);json.dump(out,open(w+'/data.json','w'))
+    D['weekline']=D['weekline'] or f"MATCHWEEK {D['week']}";out=dict(D,xmas=th=='xmas',ny=th=='newyear',brand=HERE+'/../ucl/brand.png',a1=a1,a2=a2,L=L,T0=T0,rate=RATE,ht=HT,end=END,matches=[dict(m,h=club_(m['h']),a=club_(m['a'])) for m in M]);json.dump(out,open(w+'/data.json','w'))
     lab=lambda e:f"{e['n']}{'+'+str(e['p']) if e['p'] else ''}'"
     for m in out['matches']:
         print(f"{m['h']['name']} {m['hs']}-{m['as_']} {m['a']['name']}{'   (simulated)' if m.get('sim') else ''}")
@@ -145,7 +176,7 @@ def sheet(w):      # stills to look at: start, first goals, half time, late on, 
 def ship(lst,w):
     sys.path.insert(0,HERE+'/../matchresults');from matchresults import put
     D=json.load(open(w+'/data.json'));s=[m for m in D['matches'] if m.get('sim')];who='simulated scores' if len(s)==len(D['matches']) else "Mikey's scores" if not s else "Mikey's scores and simulated ones"
-    put(f"b-mwsim{D['week']}",f"Matchweek {D['week']} score predictions, ten games at once ({who})",'Matchweek simulator',os.path.abspath(w+'/video.mp4'),os.path.abspath(w+'/thumb.jpg'),os.path.abspath(w))
+    put(f"b-mwsim{D['week']}",f"{'World big games, '+D['dates'].title() if D['week'].startswith('world') else 'Matchweek '+D['week']} score predictions, ten games at once ({who})",'Matchweek simulator',os.path.abspath(w+'/video.mp4'),os.path.abspath(w+'/thumb.jpg'),os.path.abspath(w))
 def sound(w,out):
     import numpy as np;from scipy.io import wavfile
     D=json.load(open(w+'/data.json'));sr=44100;S=ROOT+'/public/sfx/';ft=tm(D,D['L']);dur=ft+.4+D['end'];N=int(sr*dur);x=np.zeros((N,2),np.float32)

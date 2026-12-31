@@ -1,0 +1,23 @@
+# Premier League games: same scores and minutes as Mikey gave for matchweek 19 (mw19.txt).
+Matchweek world-2027-01-01
+League WORLD FOOTBALL
+Week BIG GAMES
+Dates 1 - 3 JAN
+Theme newyear
+
+Brighton 2-3 Man United
+  Man United: goal 3, goal 45+1, goal 87
+  Brighton: goal 27, goal 58
+Espanyol ?-? Barcelona
+Liverpool 3-0 Coventry
+  Liverpool: goal 6, goal 30, goal 73
+Inter ?-? Sassuolo
+Rangers ?-? Celtic
+Arsenal 2-1 Ipswich
+  Arsenal: goal 37, goal 90+3
+  Ipswich: goal 67
+Real Madrid ?-? Getafe
+Lens ?-? PSG
+Man City 0-2 Spurs
+  Spurs: goal 32, goal 71
+Al Nassr ?-? Al Hilal
