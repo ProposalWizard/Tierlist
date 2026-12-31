@@ -59,7 +59,7 @@ import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from 
 import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
-import { createSkillPlay } from "./skillPlay";
+import { createSkillPlay, SKILL_PLAY } from "./skillPlay";
 import { APART, BEATEN, both, clearLens, seenFrom, stepAside, type Stands } from "./keepApart";
 import { MIRROR, mirrorClip } from "./skillClips";
 import { faceFromUrl } from "../three3d/faceFromUrl";
@@ -1308,7 +1308,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const pullsOnRun = (b: Body | undefined, f: EngineFrame): boolean => !!f.run?.carry && f.phase === "tdDribble" && (f.run.rate < 0.34 || f.run.rate < (b?.lastRate ?? 1) - 1e-6);
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     const pulling = fig.sid === "you" && pullsOnRun(b, f);
-    if (skills.step(b, fig, dt, pulling)) { sell(b); return; } // a skill move on a dribble run (skillPlay.ts)
+    if (skills.step(b, fig, dt, pulling)) return; // a skill move on a dribble run (skillPlay.ts)
     if (fig.sid === "you" && upForIt(b, f, fig, dt)) return;
     const u = sp / (b.k * figNow() * legs);
     const onceActive = () => {
@@ -1633,10 +1633,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
   const lowQ = new THREE.Quaternion();
   /** Your move on the run, sold with the shoulders (skillPlay.ts SHOW): through the back, the head staying more upright than they do. */
+  const sellA = new THREE.Vector3(), sellB = new THREE.Vector3();
   const sell = (b: Body) => {
     const s = skills.show(b); if (!s) return;
     for (const n of ["Spine", "Spine01", "Spine02"]) { lean1(b.p, n, [0, 1, 0], s[1] / 3); lean1(b.p, n, [1, 0, 0], s[0] / 3); lean1(b.p, n, [0, 0, 1], -s[2] / 3); }
     lean1(b.p, "neck", [0, 0, 1], s[2] * 0.45); lean1(b.p, "neck", [1, 0, 0], -s[0] * 0.4);
+  };
+  /** Never further over than a man can be and stay up (SKILL_PLAY.leanMost), whatever his clip, his weight and the move add up to: what is too much comes off his back. Last of all, once he is stood. */
+  const upright = (b: Body) => {
+    for (let i = 0; i < 4; i++) {
+      b.p.root.updateMatrixWorld(true);
+      const up = b.p.bones.neck!.getWorldPosition(sellA).sub(b.p.bones.Hips!.getWorldPosition(sellB)).normalize(), over = (Math.acos(Math.min(1, up.y)) * 180) / Math.PI - SKILL_PLAY.leanMost;
+      if (over < 0.5) return;
+      const ry = b.p.root.rotation.y, c = Math.cos(ry), n = Math.sin(ry), x = up.x * c - up.z * n, z = up.x * n + up.z * c, l = Math.hypot(x, z) || 1; // (the way he leans: his own left, and forward)
+      lean1(b.p, "Spine", [z / l, 0, -x / l], -over * 0.7); lean1(b.p, "Spine01", [z / l, 0, -x / l], -over * 0.5); if (!i) lean1(b.p, "neck", [z / l, 0, -x / l], over * 0.4);
+    }
   };
   const weigh = (b: Body, f: EngineFrame, dt: number) => {
     if (b.sid === "you") sell(b);
@@ -1952,6 +1963,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.p.root.position.set(b.x - CX - ox + (sh?.x ?? 0) + (lp3?.x ?? 0), hop + airUp + (sh?.y ?? 0) + (lp3?.up ?? 0), b.y - oz + (sh?.z ?? 0) + (lp3?.y ?? 0));
     b.p.root.rotation.set(0, ry, 0);
     b.p.root.scale.setScalar(fs);
+    if (dt > 0 && fig.sid === "you" && f.run?.carry && skills.show(b)) upright(b);
     if (dt > 0 && b.air && !b.air.gone && AIR_MOVES[b.air.clip].ankle) {
       // the last of the way: his own boot onto the ball
       const m = b.air, k = airAnkle(m.clip, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), c = Math.cos(b.yaw), q = Math.sin(b.yaw), r = b.p.root.position, dx = m.ball.x - CX - r.x, dz = m.ball.y - r.z;
@@ -2732,11 +2744,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const r = b.p.root;
     return { state: b.state, turns, at, hips: b.p.bones.Hips.position.toArray(), root: [r.position.x, r.position.y, r.position.z, 2 * Math.atan2(r.quaternion.y, r.quaternion.w), r.scale.x], ball: ball.position.toArray(), toon: b.p.toonHead, clip: b.windup ?? b.kickStyle?.clip ?? null, t: b.p.actions[b.state.replace(/^\w+:/, "")]?.time ?? null, contact: info(b.windup ?? b.kickStyle?.clip ?? "")?.contact ?? null, kickIn: lastFrame?.figures.find((g) => g.sid === sid)?.kickIn ?? null };
   };
-  /** Dev/test: every man just now: his loop, how fast it runs, his pace, and how far apart his feet are along the grass (m, at his drawn size). */
+  /** Dev/test: every man just now: his loop, how fast it runs, his pace, and how far apart his feet are along the grass (m, at his drawn size), how far over he leans (degrees), and for you and the men by you every joint (m). */
   const gaitsNow = () => Array.from(bodies, ([sid, b]) => {
     const l = b.p.bones.LeftFoot, r = b.p.bones.RightFoot; if (!b.p.root.visible || !l || !r) return null;
     b.p.root.updateMatrixWorld(true); const p = l.getWorldPosition(new THREE.Vector3()), q = r.getWorldPosition(new THREE.Vector3());
-    return { sid, state: b.state, ts: +(b.p.actions[b.state.replace("once:", "")]?.timeScale ?? 0).toFixed(2), sp: +Math.hypot(b.vx, b.vy).toFixed(1), apart: +Math.hypot(p.x - q.x, p.z - q.z).toFixed(2), x: +b.x.toFixed(1), y: +b.y.toFixed(1) };
+    const you = bodies.get("you"), at = (n: string) => b.p.bones[n]!.getWorldPosition(new THREE.Vector3()), up = at("neck").sub(at("Hips")).normalize(), lean = (Math.acos(Math.min(1, up.y)) * 180) / Math.PI;
+    const joints = (o: Body) => Object.fromEntries(["Hips", "neck", "Head", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"].filter((n) => o.p.bones[n]).map((n) => [n, o.p.bones[n]!.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3))]));
+    return { sid, state: b.state, ts: +(b.p.actions[b.state.replace("once:", "")]?.timeScale ?? 0).toFixed(2), sp: +Math.hypot(b.vx, b.vy).toFixed(1), apart: +Math.hypot(p.x - q.x, p.z - q.z).toFixed(2), x: +b.x.toFixed(1), y: +b.y.toFixed(1), lean: +lean.toFixed(0), j: you && Math.hypot(b.x - you.x, b.y - you.y) < 2.2 ? joints(b) : undefined };
   }).filter(Boolean);
   // dev/test: what the touch handling holds right now (scripts/star-sandbox/switch3d.mjs)
   (window as unknown as { __cam3dInput?: () => unknown }).__cam3dInput = () => ({ limbs: limbGap, pose: poseNow, gaits: gaitsNow, visible, orbit: orbit.target, tilt: orbit.tiltTarget, zoom: camZoom(), pinchOn: pinch.on, pinchPts: pinch.pts.size, touchId: touch.id, pend: touch.pend, shot: touch.shot, mate: touch.mate, phase: lastFrame?.phase ?? null, grabAt: lastFrame?.grabAt ?? null, ball: ballOnGlass() });

@@ -1,6 +1,7 @@
 "use client";
 import { setActiveFoot } from "@/lib/star/kickFoot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import MovesPage from "./MovesPage";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import type { Scenario } from "@/lib/star/canvasEngine";
@@ -22,7 +23,7 @@ const WHO = [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const;
 const MEN = [["Easy men", 45], ["Normal men", 65], ["Top men", 85]] as const;
 
 export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
-  const [who, setWho] = useState(1), [men, setMen] = useState(1), [three, setThree] = useState(true), [at, setAt] = useState(0), [run, setRun] = useState(0);
+  const [who, setWho] = useState(1), [men, setMen] = useState(1), [three, setThree] = useState(true), [at, setAt] = useState(0), [run, setRun] = useState(0), [moves, setMoves] = useState(false);
   const [pool, setPool] = useState<ServedChance[]>([]), [ready, setReady] = useState(false);
   // 3D while here, the phone's own choice back after
   useEffect(() => {
@@ -69,9 +70,10 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
       <div className="space-y-3 px-3 pt-3">
         <div className="flex gap-2">{WHO.map(([n], i) => pick(who === i, n, () => setWho(i)))}</div>
         <div className="flex gap-2">{MEN.map(([n], i) => pick(men === i, n, () => setMen(i)))}</div>
-        <div className="flex gap-2">{pick(three, "3D", () => setThree(true))}{pick(!three, "2D", () => setThree(false))}</div>
+        <div className="flex gap-2">{pick(false, "Moves", () => setMoves(true))}{pick(three, "3D", () => setThree(true))}{pick(!three, "2D", () => setThree(false))}</div>
         <div className="flex gap-2">{pick(false, "Next", () => setAt((a) => a + 1))}{pick(false, "Again", () => setRun((r) => r + 1))}{pick(false, "Older tries", onOlder)}</div>
       </div>
+      {moves && <MovesPage technique={technique} onClose={() => setMoves(false)} />}
     </div>
   );
 }
