@@ -121,12 +121,66 @@ def _lit(fn):
         a = np.asarray(im.convert("RGB"), np.float32) / 255; return Image.fromarray((255 * (1 - (1 - a) ** 1.32)).clip(0, 255).astype(np.uint8)).convert("RGBA")
     f.__name__ = fn.__name__; return f
 s_early2, s_low2, s_smash, s_assist, s_short, s_move, s_inbehind = map(_lit, (s_early2, s_low2, s_smash, s_assist, s_short, s_move, s_inbehind))
-SHOTS = [("qN1", s_n1, None, 0, 0), ("H1", s_onrash, None, 0, 0), ("H1", s_harsher, "and", -.05, .3), ("qK1", s_k1, None, 0, 0), ("H2", s_sun, None, 0, .3), ("H2", s_wed, "three", -.1, .3), ("H2", s_wrong, "so", -.1, .3),
-    ("W0", s_fair, None, 0, .3), ("W1", s_last, None, 0, .3), ("W2", s_amo, None, 0, .3), ("W2", s_gone, "rashford", -.25, 0), ("W4", s_vil, None, 0, .3), ("W4", s_bar, "then", -.05, .3), ("W4", s_no, "and", 0, .3), ("W5", s_hip, None, 0, .3),
-    ("R1", s_pal, None, 0, 0), ("M1", s_board, None, 0, .3), ("M2", s_mint, None, 0, .3), ("qM", s_mq, None, 0, 0), ("R2", s_ars, None, 0, .3), ("R2", s_miss, "but", -.1, .3), ("K1", s_goes, None, 0, .3), ("qK2", s_k2, None, 0, 0), ("K2", s_duel, None, 0, .3), ("qK3", s_q3, None, 0, 0), ("qR", s_qr, None, 0, 0), ("qK4", s_q4, None, 0, 0),
+# ---- version 3 (Harry, 31 Dec: "the rashy one was missing 3d animations like the tactics and goals more so"). Every one from ESPN's match reports 401879207 (Palace), 401879204 (Arsenal), 704407 (Everton, 1 Dec 2024).
+K("palace", (242, 242, 246), (242, 242, 246), (242, 242, 246), (30, 60, 170)); F.KITS.update(arash=_aw(MD, "9", "RASHFORD"), arash1=_aw(MD, "9", "RASHFORD"), arash0=F.KITS["a0"], arash2=F.KITS["a2"], sund0=F.KITS["sund"], sund1=F.KITS["sund"], sund2=F.KITS["sund"])
+s_h1 = nm(G(OT, "rash1", "kgreen", ("MAN UNITED", 1, "FOREST", 0), 0, .42, "R CORNERBOX NPOST", ("SUNDAY", .1, 1560, 330, 84, YEL), foe="forw", view="behind"), "h1")
+s_h2 = nm(G(OT, "rash1", "kgreen", ("MAN UNITED", 0, "SUNDERLAND", 0), 0, "scores", "L BOX TL", ("WEDNESDAY", .1, 1560, 330, 84, YEL), ("+ ASSIST", "one", 1560, 450, 72, KT.CREAM), foe="sund"), "h2")
+s_ev = nm(G(OT, "rash1", "kgreen", ("MAN UNITED", 2, "EVERTON", 0), 0, ("goal", .15), "R RIGHT BR", ("LAST UNITED GOAL", "last", 1480, 330, 66, KT.CREAM), ("1 DECEMBER 2024", "december", 1480, 440, 62, YEL), minute="46 MINUTES", foe="everton"), "ev")
+def feed(place, n1, n2, t1n, t2n, gk, foe, bug, side, P1, E, end, w1, dt, how, eyes, minute, *L, head=False, T=.42):
+    """One man makes it, the other finishes it: n1 plays it from P1 at w1, n2 meets it at E dt later (left foot, right foot or his head), it goes in at end."""
+    P1, E, end = (np.array(x, float) for x in (P1, E, end))
+    def f(u, c):
+        t1 = max(.45, _t(c, w1)); t2 = t1 + dt; y1 = -math.degrees(math.atan2(E[2] - P1[2], E[0] - P1[0])); y2 = -math.degrees(math.atan2(end[2] - E[2], end[0] - E[0])) * .8; a, b_ = A.TC + (u - t1), A.TC + (u - t2)
+        J1 = _strike(_go(max(.2, a), P1[0]), False, P1[0], P1[2], y1)
+        if head:
+            q = min(1, max(0, (u - t1) / dt)); hop = .42 * math.sin(math.pi * min(1, max(0, (u - t2 + .28) / .56))); x = E[0] - .32 - 3.2 * (1 - q); J2 = A.pose_at(A.run_p(u, 1.5, .8), x, E[2] - .05, 0) if u < t2 - .28 else A.pose_at(A.ps(A.STAND, pitch=10 + 22 * min(1, max(0, (u - t2 + .1) / .2)), nod=10, aLf=40, aLab=50, aRf=40, aRab=50, Lk=30, Rk=45), E[0] - .32, E[2] - .05, 0); J2 = {k: v + np.array([0, hop, 0]) for k, v in J2.items()}
+        else: J2 = _strike(_go(max(.2, b_), E[0]), how == "L", E[0], E[2], y2)
+        if u < t1: d = 5. * (t1 - u) * .55; yr = math.radians(y1); b, tr = P1 - d * np.array([math.cos(yr), 0, -math.sin(yr)]), None
+        elif u < t2: b, tr = fly(P1, E, (u - t1) / dt, 1.6 if head else .05), None
+        else: (b, _), tr = ball_kick(b_, A.TC, E, end, T, .05, 0)
+        goal = u > t2 + T; C = cm(u, t2 + T + .3, *eyes, cy=570); im = pic(place, C, [(J1, n1, "p"), (J2, n2, "s"), (idle(E[0] - .6, E[2] + 1.9, 180, u), foe + "0", "d0"), (idle((P1[0] + E[0]) / 2 + 1.6, (P1[2] + E[2]) / 2 + 1.2, 190, u, 2), foe + "1", "d1"), (A.run(max(.1, min(u, t2 + .5)), P1[0] - 9, P1[2] + 3.2, 0, v=5.0), foe + "2", "d2")], balls=[(b, (0, 0, -20 * u))], trail=tr, t=u, cheer=sstep(t2 + T, t2 + T + .5, u), far=[(A.keeper(u, t2 + .08, -.9 if end[2] < 0 else .9), gk)])
+        if u < t2: tag(im, C, "p", t1n)
+        if u > t1 - .1: tag(im, C, "s", t2n)
+        q = list(bug); q[1 + 2 * side] += int(goal); score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6); at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn"); labels(im, u, c, L); illus16(im); return im
+    return f
+s_pal3 = nm(feed("paris", "rash", "mbeu", "RASHFORD", "MBEUMO", "kgreen", "palace", ("PALACE", 2, "MAN UNITED", 0), 1, (-7.5, .11, -11.0), (-3.2, .11, -.6), (.5, .45, -2.8), ("sets", .3), .62, "R", (((-19, 3.0, -15.5), (-6, .8, -4.5), 1300), ((-15.5, 2.3, -12.0), (-3, .9, -2.6), 1400)), "81 MINUTES", ("OFF THE BENCH", .1, 1560, 330, 62, KT.CREAM)), "pal3")
+s_ars3 = nm(feed("red", "arash", "abr", "RASHFORD", "BRUNO", "kgreen", "arsenal", ("ARSENAL", 3, "MAN UNITED", 1), 1, (-8.0, .11, -17.5), (-3.4, 2.05, .5), (.5, 1.1, .5), ("rashford", -.35), 1.0, "H", (((-20, 3.0, -28), (-5.5, 1.0, -18.5), 1050), ((-15, 2.6, -13), (-3, 1.3, -1.6), 1380)), "52 MINUTES", head=True, T=.3), "ars3")
+s_miss3 = nm(G("red", "arash1", "kgreen", ("ARSENAL", 3, "MAN UNITED", 2), 2, ("misses", .2), "R BOX C", ("SAVED", ("misses", 1.0), 1560, 330, 96, RED), ("IT ENDS 3-2", ("three-two", -.1), 1560, 460, 66, KT.CREAM), minute="69 MINUTES", foe="arsenal"), "miss3")
+def _shape(names, foe, place, p, u, k, C, away):
+    """United's front men and the back four they face."""
+    nm_ = dict(rw="a2", br="abr", dm1="a1", dm2="a2") if away else dict(rw="mbeu", br="br", dm1="u1", dm2="u2"); S = dict(rw=(-25, 19), br=(-30, 4), dm1=(-41, -7), dm2=(-41, 8)); men = [(idle(x, z, 0, u, i), nm_[n], n) for i, (n, (x, z)) in enumerate(S.items())] + [(idle(x, z, 180, u, i + 5), foe + str(i % 3), "f%d" % i) for i, (x, z) in enumerate([(-17.5, -17), (-15.5, -5), (-15.5, 5), (-17.5, 17)])]
+    J = A.pose_at(A.run_p(u, 1.4, .85), p[0], p[1], 55) if .02 < k < .98 else idle(p[0], p[1], 0, u); return pic(place, C, men + [(J, "arash" if away else "rash", "r")], t=u, ap=0.0, under=rings([tuple(p)], r=1.7))
+def s_front3(u, c):
+    """Pochettino's gamble: off the left wing, up front, between Arsenal's centre-backs."""
+    t = c.w("starts") - .1; k = sstep(t, t + 1.3, u); a, b = np.array([-29., -15.]), np.array([-19.0, 0.]); p = a + (b - a) * k; C = cm(u, c.D, ((-53, 13.5, -15), (-23, 0, -5), 1240), ((-46, 10.5, -11), (-20, 0, -2.5), 1330), cy=560); im = _shape(None, "arsenal", "red", p, u, k, C, True)
+    if k > .02: ln(im, C, curve(a, p, .12), YEL, 9)
+    tag(im, C, "r", "RASHFORD"); at(im, u, .15, "HIS USUAL SPOT: THE LEFT", 1480, 250, 54, KT.CREAM, name="us") if k < .5 else None; at(im, u, c.w("front") - .1, "RASHFORD UP FRONT", 1480, 250, 70, YEL, name="ru"); at(im, u, c.w("arsenal") - .1, "ARSENAL AWAY", 1480, 360, 54, KT.CREAM, name="aa"); illus16(im); return im
+def s_between(u, c):
+    """Right up against the centre-backs: low, just behind him."""
+    p = np.array([-17.2, .3]); C = cm(u, c.D, ((-29, 3.6, -7.5), (-15, 1.0, .4), 1250), ((-25, 2.6, -4.5), (-14, 1.1, .3), 1330), cy=560); men = [(idle(p[0], p[1], 0, u), "rash", "r"), (idle(-15.4, -2.0, 178, u, 1), "sund0", "x"), (idle(-15.4, 2.7, 184, u, 2), "sund2", "y"), (idle(-17, -14, 180, u, 3), "sund1", "z"), (idle(-26, 9, 0, u, 4), "br", "b")]
+    im = pic(OT, C, men, t=u, far=[(A.keeper(u, 99, 1), "kgreen")], under=rings([tuple(p)], r=1.5)); tag(im, C, "r", "RASHFORD"); t = c.w("against") - .1
+    if u > t: k = sstep(t, t + .5, u); ln(im, C, [(-15.4, -2.0), (-15.4, -2.0 + 4.7 * k)], RED, 8, head=False)
+    at(im, u, t, "UP AGAINST THE CENTRE-BACKS", 1400, 250, 58, YEL, name="ua"); illus16(im); return im
+def s_space(u, c):
+    """They have dropped off with Rashford; Bruno gets it in the gap and turns."""
+    t = c.w("space") - .55; B0, B1 = np.array([-27.5, 6.5]), np.array([-22.0, 2.5]); k = sstep(.0, t + .5, u); p = B0 + (B1 - B0) * k; C = cm(u, c.D, ((-37, 3.4, -3.5), (-18, .8, 1.5), 1230), ((-32.5, 2.6, -2.0), (-15, 1.0, .8), 1330), cy=560); q = min(1, max(0, (u - .1) / max(.4, t + .4))); b = fly((-38, .11, -9), (B1[0] + .4, .11, B1[1] - .1), q)
+    J = A.pose_at(A.run_p(u, 1.5, .85), p[0], p[1], 30 - 30 * k) if k < .98 else idle(p[0], p[1], 0, u); im = pic(OT, C, [(J, "br", "b"), (A.run(min(u, 1.6), -14.5, -3.5, 0, v=4.5), "rash", "r"), (A.run(min(u, 1.6), -12.8, -5.4, 0, v=4.2), "sund0", "x"), (A.run(min(u, 1.6), -12.6, 1.2, 0, v=3.6), "sund2", "y")], balls=[(b, (0, 0, -20 * u))], t=u, far=[(A.keeper(u, 99, 1), "kgreen")], under=rings([(-20.5, 1.5)], (80, 220, 130), 4.2) if u > t else None)
+    tag(im, C, "b", "BRUNO"); tag(im, C, "r", "RASHFORD"); at(im, u, t, "SPACE", 1560, 280, 96, GREEN, name="spc"); illus16(im); return im
+def s_four3(u, c):
+    """The same chance four times: one goes in."""
+    t = c.w("one") - .1; E = np.array([-12.0, .11, .8]); J = _strike(min(max(.3, A.TC + (u - .75) * .6), A.TC + .5), True, E[0], E[2], 12); C = cm(u, c.D, ((-24.5, 3.6, 5.5), (-5, 1.5, -.4), 1180), ((-22.0, 3.0, 4.6), (-4, 1.6, -.4), 1250), cy=600); im = pic(OT, C, [(J, "rash", "r"), (idle(-7.5, 4.6, 180, u), "sund0", "x"), (idle(-7.8, -4.8, 170, u, 2), "sund2", "y")], t=u, far=[(A.keeper(u, 1.0, .3), "kgreen")]); d = ImageDraw.Draw(im)
+    for i, (e, col, w0) in enumerate((((-.6, .9, .5), (150, 156, 168), .8), ((0, 3.6, 1.6), (150, 156, 168), 1.1), ((0, 1.0, 5.4), (150, 156, 168), 1.4), ((.3, 2.1, -2.9), YEL, max(1.7, t)))):
+        k = sstep(w0, w0 + .35, u)
+        if k <= 0: continue
+        P = [C.p(tuple(fly(E, e, q, .25))) for q in np.linspace(0, k, 20)]; P = [(p[0], p[1]) for p in P]; d.line([(x + 3, y + 4) for x, y in P], fill=(14, 17, 22), width=13, joint="curve"); d.line(P, fill=col, width=11 if col == YEL else 8, joint="curve"); x, y = P[-1]; r = 17 if col == YEL else 13; d.ellipse([x - r, y - r, x + r, y + r], fill=col, outline=(14, 17, 22), width=3)
+    at(im, u, .05, "A CHANCE LIKE THAT", 430, 250, 60, KT.CREAM, name="ch"); at(im, u, c.w("four") - .1, "1 IN 4 GOES IN", 1500, 250, 84, YEL, name="f4"); src(im, "ESPN, 0.24 expected goals"); illus16(im); return im
+s_h1, s_h2, s_ev, s_pal3, s_ars3, s_miss3 = map(_lit, (s_h1, s_h2, s_ev, s_pal3, s_ars3, s_miss3)); s_front3, s_between, s_space, s_four3 = map(_lit, (s_front3, s_between, s_space, s_four3))
+SHOTS = [("qN1", s_n1, None, 0, 0), ("H1", s_onrash, None, 0, 0), ("H1", s_harsher, "and", -.05, .3), ("qK1", s_k1, None, 0, 0), ("H2", s_h1, None, 0, .3), ("H2", s_h2, "three", -.1, .3), ("H2", s_wrong, "so", -.1, .3),
+    ("W0", s_fair, None, 0, .3), ("W1", s_ev, None, 0, .3), ("W2", s_amo, None, 0, .3), ("W2", s_gone, "rashford", -.25, 0), ("W4", s_vil, None, 0, .3), ("W4", s_bar, "then", -.05, .3), ("W4", s_no, "and", 0, .3), ("W5", s_hip, None, 0, .3),
+    ("R1", s_pal, None, 0, 0), ("R1", s_pal3, "united", -.1, .3), ("M1", s_front3, None, 0, .3), ("M2", s_mint, None, 0, .3), ("qM", s_mq, None, 0, 0), ("R2", s_ars3, None, 0, .3), ("R2", s_miss3, "but", -.1, .3), ("K1", s_goes, None, 0, .3), ("qK2", s_k2, None, 0, 0), ("K2", s_duel, None, 0, .3), ("qK3", s_q3, None, 0, 0), ("qR", s_qr, None, 0, 0), ("qK4", s_q4, None, 0, 0),
     ("F0", s_out, None, 0, 0), ("F0", s_only, "sesko's", -.15, .3), ("F1", s_early2, None, 0, .3), ("F2", s_short, None, 0, .3), ("F3", s_low2, None, 0, 0), ("F4", s_done, None, 0, .3), ("F5", s_listen, None, 0, .3), ("qN2", s_n2, None, 0, .3), ("K3", s_onew, None, 0, .3), ("qK5", s_k5, None, 0, 0), ("K4", s_still, None, 0, 0), ("qK6", s_k6, None, 0, 0),
-    ("S1", s_tonight2, None, 0, 0), ("S2", s_smash, None, 0, .3), ("S3", s_four, None, 0, .3), ("S4", s_assist, None, 0, .3), ("S5", s_count, None, 0, .3),
-    ("Y1", s_move, None, 0, 0), ("Y2", s_inbehind, None, 0, .3), ("Y3", s_bay, None, 0, .3), ("V0", s_come, None, 0, .3), ("qN3", s_n3, None, 0, 0), ("V1", s_even, None, 0, .3), ("qF", s_f1, None, 0, 0), ("N10", s_isback, None, 0, .3), ("L42", s_who2, None, 0, .3), ("L42", s_foll, "tell", -.1, .3)]
+    ("S1", s_tonight2, None, 0, 0), ("S2", s_smash, None, 0, .3), ("S3", s_four3, None, 0, .3), ("S4", s_assist, None, 0, .3), ("S5", s_count, None, 0, .3),
+    ("Y1", s_move, None, 0, 0), ("Y1", s_between, "right", -.15, 0), ("Y2", s_inbehind, None, 0, .3), ("Y2", s_space, "and", -.1, 0), ("Y3", s_bay, None, 0, .3), ("V0", s_come, None, 0, .3), ("qN3", s_n3, None, 0, 0), ("V1", s_even, None, 0, .3), ("qF", s_f1, None, 0, 0), ("N10", s_isback, None, 0, .3), ("L42", s_who2, None, 0, .3), ("L42", s_foll, "tell", -.1, .3)]
 def build_list():
     out = [dict(start=0.0 if i == 0 else S5.B.S(k) - .12 if wd is None else S5.B.wt(k, wd) + off, fn=fn, name=fn.__name__[2:], key=k, whip=wh) for i, (k, fn, wd, off, wh) in enumerate(SHOTS)]
     out.sort(key=lambda s: s["start"]); return out
