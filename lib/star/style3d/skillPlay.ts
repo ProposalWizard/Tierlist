@@ -111,7 +111,7 @@ interface Playing {
   /** Sold and running after you: the loop he is in. */
   state: string;
   /** A plain turn: it is made from the way he was running, not from straight up the pitch. */
-  turn?: boolean;
+  turn?: boolean; own?: boolean;
 }
 
 export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAsync(url: string): Promise<unknown> }, info: (loop: string) => LoopInfo, given?: SkillSet) {
@@ -201,7 +201,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     if (!b.play.play(clip, { fade: SKILL_PLAY.fadeIn, from: t, once: true })) return false;
     plays.set(b, {
       ...(was ?? { age: 0, out: -1, turned: 0, state: "", x: b.x, y: b.y, vx: b.vx, vy: b.vy, yaw: b.yaw }),
-      n: skill.n, id: skill.id, turn: skill.turn, sold, clip, info, t, rate, ...leadIn(info, t, rate), leave: leaveAt(info, skill.feint), hx: h.x, hz: h.z,
+      n: skill.n, id: skill.id, turn: skill.turn, own: skill.own || skill.turn, sold, clip, info, t, rate, ...leadIn(info, t, rate), leave: leaveAt(info, skill.feint), hx: h.x, hz: h.z,
     });
     b.state = `skill:${clip}`;
     b.turn = undefined;
@@ -328,7 +328,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       // you are pulling the ball back: the rest of his touches a little quicker than time is, then straight into the kick
       const last = P.info.touches.length ? P.info.touches[P.info.touches.length - 1][0] : P.info.go;
       if (pulling && P.t > last + 0.03) { P.out = 0; P.turned = hipsAt(b, P.clip, P.t).yaw; b.state = ""; return false; }
-      const turned = carry(b, P, fig, pulling ? (dt * CARRY_KICK.finish) / Math.max(0.1, run.rate) : dt, P.turn ? P.yaw : Math.PI, true);
+      const turned = carry(b, P, fig, pulling ? (dt * CARRY_KICK.finish) / Math.max(0.1, run.rate) : dt, P.own ? P.yaw : Math.PI, true);
       if (P.t >= Math.min(P.leave.t + 0.02, P.info.duration - 0.02) - 1e-6) { P.out = 0; P.turned = turned; if (P.turn) b.roundT = S.turnSlow; handBack(b, P.leave.foot, Math.hypot(b.vx, b.vy) > 5, P.turn); }
       return true;
     },

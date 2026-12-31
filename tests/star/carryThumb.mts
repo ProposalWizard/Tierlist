@@ -1,0 +1,25 @@
+/** The thumb on the run (lib/star/carryThumb.ts): flicks are found, slow and quick, and plain steering does not set one off. */
+import assert from "node:assert";
+import { thumbDown, thumbMove, thumbUp, THUMB } from "../../lib/star/carryThumb";
+import { mulberry32 } from "../../lib/star/season";
+const W = 390, R = THUMB.ring * W, ease = (u: number) => u * u * u * (10 - 15 * u + 6 * u * u); // a hand sets off and stops gently
+type P = { x: number; y: number };
+/** From a to b in `ms`, a touch every 1/60 s; how many flicks came of it. */
+const slide = (st: ReturnType<typeof thumbDown>, a: P, b: P, ms: number, t0: number, w = 0) => { let n = 0; const k = Math.max(2, Math.round(ms / 16.7)); for (let i = 1; i <= k; i++) { const u = ease(i / k), bow = Math.sin(u * Math.PI) * w; if (thumbMove(st, { x: a.x + (b.x - a.x) * u + bow, y: a.y + (b.y - a.y) * u + bow, t: t0 + i * 16.7 }, W)) n++; } return n; };
+// flicks from the stick, in every direction, quick to slow, with a thumb's own length
+const miss = [0, 0], tried = [0, 0]; let got = 0, twice = 0, all = 0; const r = mulberry32(4);
+for (let i = 0; i < 400; i++) {
+  const st = thumbDown({ x: 100, y: 600, t: 0 }), a0 = r() * 6.28, from = { x: 100 + Math.cos(a0) * R * 0.8, y: 600 + Math.sin(a0) * R * 0.8 }; slide(st, { x: 100, y: 600 }, from, 300, 0);
+  const a = r() * 6.28, l = 70 + r() * 60, ms = 90 + r() * 170; let n = slide(st, from, { x: from.x + Math.cos(a) * l, y: from.y + Math.sin(a) * l }, ms, 700); all++; const back = Math.cos(a - a0) < -0.5 ? 1 : 0; tried[back]++; if (n) got++; else miss[back]++; if (n > 1) twice++;
+}
+// a swipe on its own: down, across, up
+let own = 0; for (let i = 0; i < 200; i++) { const a = r() * 6.28, l = 34 + r() * 70, ms = 90 + r() * 260, st = thumbDown({ x: 200, y: 600, t: 0 }), b = { x: 200 + Math.cos(a) * l, y: 600 + Math.sin(a) * l }, n = slide(st, { x: 200, y: 600 }, b, ms, 0); if (n || thumbUp(st, { ...b, t: ms + 16 }, W)) own++; if (n > 1) twice++; }
+// steering: a thumb that wanders the ring, sweeps across it and circles it. Seconds of it, and what it set off
+let wrong = 0, secs = 0;
+for (let i = 0; i < 60; i++) {
+  let t = 0, p = { x: 100, y: 600 }; const st = thumbDown({ ...p, t });
+  for (let k = 0; k < 14; k++) { const a = r() * 6.28, q = R * (0.6 + r() * 0.7), b = { x: 100 + Math.cos(a) * q, y: 600 + Math.sin(a) * q }, ms = 220 + r() * 380; wrong += slide(st, p, b, ms, t, (r() - 0.5) * 16); t += ms + 40 + r() * 300; p = b; }
+  secs += t / 1000;
+}
+console.log(`flicks from the stick found ${got}/${all}  (back over the middle: ${tried[1] - miss[1]}/${tried[1]}); swipes alone ${own}/200; counted twice ${twice}; steering set off ${wrong} in ${secs.toFixed(0)} s`);
+assert((tried[0] - miss[0]) / tried[0] > 0.95); assert((tried[1] - miss[1]) / tried[1] > 0.5); assert(own >= 196); assert.equal(twice, 0); assert(wrong / secs < 1 / 25, `false ones: ${wrong}`);
