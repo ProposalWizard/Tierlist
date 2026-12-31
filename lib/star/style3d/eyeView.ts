@@ -36,12 +36,14 @@ export const EYE = {
   landFr: 0.26, /** ...and the foot of the boards round it no further down than this, while no high ball needs more. */ crowdFr: 0.19, /** (as you hit it, so the bar is in:) */ crowdHit: 0.25, topFr: 0.1, topHit: 0.19, /** ...and a lens wide enough for a high ball that the horizon stays this far down at most: */ skyFr: 0.42,
   /** A header: you jump, and your eyes go up this much (m) by the time you hit it. */
   jump: 0.45,
+  /** You tap early: at once he drops to spring (this much, m, in this long, s), and is on his way up this long before he meets it. */
+  dip: 0.15, dipVolley: 0.09, dipS: 0.13, springS: 0.46,
   /** The picture opens this long before the ball is struck (s). */
   preS: 0.6,
 };
 
 type P2 = { x: number; y: number };
-export interface EyeBall { t: number; D: number; spot: P2; from: P2; /** The match's own ball, u seconds after it was struck. */ at: (u: number) => P2 & { z: number }; /** How this kind of ball is met (ballTypes.ts). */ feel?: EyeFeel }
+export interface EyeBall { t: number; D: number; spot: P2; from: P2; /** The match's own ball, u seconds after it was struck. */ at: (u: number) => P2 & { z: number }; /** How this kind of ball is met (ballTypes.ts). */ feel?: EyeFeel; /** The moment you tapped (on `t`'s clock): he goes for it from then. */ go?: number }
 /** What makes one ball unlike another as you hit it: how far to the crosser's side it is (degrees; under 0 = across your body), how far your head tilts (degrees; + = towards the side it comes from), how much lower your eyes go (m). */
 export interface EyeFeel { side?: number; lean?: number; down?: number; /** This many of the men nearest you go up with you (a corner). */ jumpers?: number }
 export interface EyeCam { pos: [number, number, number]; look: [number, number, number]; fov: number; /** Which way it looks (degrees from straight at the goal; + = right). */ yaw: number; /** Your head tilts this much (degrees; + = to the right). */ roll: number }
@@ -111,6 +113,13 @@ function eyeAt(a: EyeBall, s: Set, t: number): P2 {
   return { x: a.spot.x - Math.sin(A) * b, y: a.spot.y + Math.cos(A) * b };
 }
 
+/** How far he has dropped to spring (m) since you tapped: at once, held while the ball comes, gone as he meets it. */
+function dipOf(a: EyeBall, head: boolean): number {
+  if (a.go === undefined || a.t <= a.go) return 0;
+  const up = Math.max(a.go + 0.05, a.D - EYE.springS);
+  return (head ? EYE.dip : EYE.dipVolley) * smooth((a.t - a.go) / EYE.dipS) * (1 - smooth((a.t - up) / Math.max(0.05, a.D - up)));
+}
+
 const N = 120, SOFT = 11;
 /** Your head's turn for the whole ball, worked back from the goal so that it never has to hurry. */
 function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
@@ -136,7 +145,7 @@ function headTurn(a: EyeBall, s: Set, rate: number): (t: number) => number {
 /** How high your eyes are and how far up or down they look (radians), through a lens of `fov`, your head at `turn`. */
 function upDown(a: EyeBall, s: Set, t: number, fov: number, turn: number, ballR: number, aspect: number): { up: number; pitch: number; late: number } {
   const q = eyeAt(a, s, t), k = smooth((t - 0.45 * a.D) / (0.55 * a.D)), yaw = s.g0 + turn * RAD;
-  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, late = smooth((t - 0.6 * a.D) / (0.4 * a.D)), up = EYE.up + (head ? EYE.jump : -(a.feel?.down ?? 0)) * late;
+  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, late = smooth((t - 0.6 * a.D) / (0.4 * a.D)), up = EYE.up + (head ? EYE.jump : -(a.feel?.down ?? 0)) * late - (s.still ? 0 : dipOf({ ...a, t }, head));
   const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
   const at = Math.min(s.still && !head ? lift(0.31) : 9, Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), s.still ? EYE.calmBack : s.back ?? EYE.back) + lift(head ? EYE.highFr : EYE.lowFr))), land = lift(EYE.landFr);
   const b = a.at(eyeBallT(t, a.D)), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr + (EYE.topHit - EYE.topFr) * k), out = Math.atan(half * Math.min(aspect, 1)) * 0.6;
@@ -184,7 +193,7 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
  * from you to the goal, never in front of or behind a man he was not in front of or behind. Where that is not enough he is
  * drawn part see-through while he is in your face (`eyeFade`). The move is there from the first picture, so nobody slides.
  */
-export const EDGE = { near: 4.5, half: 0.78, room: 1.8, roomTo: 2.6, apart: 0.85, max: 2, wide: 1.1, fadeAt: 1.3, fadeTo: 2.2, fade: 0.35, /** Once you have hit it he goes back to his own place at this pace (m/s). */ back: 2.5 };
+export const EDGE = { /** Men this near you (m) go up for a corner. */ jump: 9, near: 4.5, half: 0.78, room: 1.8, roomTo: 2.6, apart: 0.85, max: 2, wide: 1.1, fadeAt: 1.3, fadeTo: 2.2, fade: 0.35, /** Once you have hit it he goes back to his own place at this pace (m/s). */ back: 2.5 };
 export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49, calm = false): (P2 | null)[] {
   const LK = { yaw: 0, pitch: 0 }, v = eyeCam({ ...a, t: a.D }, ballR, calm, LK, aspect);
   const yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect), sn = Math.sin(yaw), cs = Math.cos(yaw);
@@ -196,6 +205,9 @@ export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect =
   const seen = (m: P2) => { const dx = m.x - v.pos[0], dy = v.pos[2] - m.y; return { fw: dx * sn + dy * cs, sd: dx * cs - dy * sn }; };
   const side = (m: P2) => Math.sign((CX - v.pos[0]) * (m.y - v.pos[2]) + v.pos[2] * (m.x - v.pos[0]));
   const at0 = men.map(seen), out = men.map((m) => ({ x: m.x, y: m.y }));
+  /** Standing at `p` he would be on another man, or pass in front of or behind one he was not in front of or behind. */
+  const inWay = (i: number, p: P2, e: { fw: number; sd: number }) => men.some((o, j) => { if (j === i) return false; const w = seen(out[j]), was = at0[i].fw - at0[j].fw, real = Math.hypot(o.x - men[i].x, o.y - men[i].y);
+    return Math.hypot(out[j].x - p.x, out[j].y - p.y) < Math.min(EDGE.apart, real) - 1e-9 || (Math.abs(e.sd - w.sd) < EDGE.wide && was * (e.fw - w.fw) < 0); });
   men.forEach((m, i) => {
     let x = m.x, y = m.y; const pass = passes(m);
     for (let n = 0; n < 3 && pass > 0; n++) { // (again where that puts him beside a later bit of your way)
@@ -211,13 +223,28 @@ export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect =
     const full = Math.min(1, (EDGE.max - 1e-6) / far), here = side(m);
     for (let n = 10; n > 0; n--) { // as much of it as is true to where he is
       const k = (full * n) / 10, p = { x: m.x + (x - m.x) * k, y: m.y + (y - m.y) * k }, e = seen(p);
-      if (side(p) !== here) continue;
-      if (men.some((o, j) => { if (j === i) return false; const w = seen(out[j]), was = at0[i].fw - at0[j].fw, real = Math.hypot(o.x - m.x, o.y - m.y);
-        return Math.hypot(out[j].x - p.x, out[j].y - p.y) < Math.min(EDGE.apart, real) - 1e-9 || (Math.abs(e.sd - w.sd) < EDGE.wide && was * (e.fw - w.fw) < 0); })) continue;
+      if (side(p) !== here || inWay(i, p, e)) continue;
       out[i] = p; break;
     }
   });
+  // a corner: at least two of the men who go up with you are where you see them as you head it, if up to `max` brings them there
+  if (a.feel?.jumpers) {
+    const lim = Math.tan(edge), short = (p: P2) => { const e = seen(p), fw = Math.max(e.fw, 1.3); return { fw, sd: Math.max(-lim * fw + 0.4, Math.min(lim * fw - 0.4, e.sd)), e }; };
+    const near = men.map((m, i) => ({ i, d: Math.hypot(m.x - a.spot.x, m.y - a.spot.y) })).filter((q) => q.d > 0.9 && q.d < EDGE.jump).map((q) => { const w = short(out[q.i]); return { ...q, w, by: Math.hypot(w.fw - w.e.fw, w.sd - w.e.sd) }; }).sort((x, y) => x.by - y.by);
+    let up = near.filter((q) => q.by < 0.2).length;
+    for (const q of near) {
+      if (up >= 2 || q.by < 0.2) continue;
+      const m = men[q.i], dy = q.w.fw - q.w.e.fw, dx = q.w.sd - q.w.e.sd, p = { x: out[q.i].x + sn * dy + cs * dx, y: out[q.i].y - cs * dy + sn * dx };
+      if (Math.hypot(p.x - m.x, p.y - m.y) > EDGE.max - 1e-6 || side(p) !== side(m) || inWay(q.i, p, seen(p))) continue;
+      out[q.i] = p; up++;
+    }
+  }
   return men.map((m, i) => (Math.hypot(out[i].x - m.x, out[i].y - m.y) < 1e-6 ? null : { x: out[i].x - m.x, y: out[i].y - m.y }));
+}
+/** Which of the men (where they are drawn) you see as you hit it. */
+export function eyeSees(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49, calm = false): boolean[] {
+  const v = eyeCam({ ...a, t: a.D }, ballR, calm, { yaw: 0, pitch: 0 }, aspect), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), lim = Math.tan((v.fov / 2) * RAD) * aspect, sn = Math.sin(yaw), cs = Math.cos(yaw);
+  return men.map((m) => { const dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * sn + dy * cs; return fw > 0.9 && Math.abs(dx * cs - dy * sn) < lim * fw - 0.1; });
 }
 /** How solid a man this far from your eyes (m) is drawn: 1, down to `EDGE.fade` when he is in your face. */
 export const eyeFade = (d: number) => EDGE.fade + (1 - EDGE.fade) * smooth((d - EDGE.fadeAt) / (EDGE.fadeTo - EDGE.fadeAt));

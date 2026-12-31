@@ -105,3 +105,18 @@ export function runBlend(runS: number, t: number, hold: number): number {
   const lead = Math.min(hold, SET_PIECE_3D.maxRunClipS);
   return rem >= lead ? 0 : 1 - rem / lead;
 }
+
+/**
+ * May the 3D stand you by the ball, for the kick? In a build-up the match says "aim" too, but the ball is another man's:
+ * there you are drawn where the match has you. (Until 31 Dec 2026 you were drawn beside the ball through the whole
+ * build-up, running after it from man to man, up to 38 m from your real place.) A cross in the air: you wait where you meet it.
+ */
+export function ballIsYours(f: { leadIn?: unknown; air?: unknown }): boolean { return !f.leadIn || !!f.air; }
+
+/** A kick from a standing ball: your last steps of the build-up bring you to the side of the ball you kick it from (0: the match's own spot, 1: there). */
+export const JOIN_KICK = { fromS: 1.5, byS: 0.1 };
+export function joinsKick(lead: { t: number; track: { durS: number }; /** You run on with this ball: you never stand over it. */ runs?: boolean }): number {
+  if (lead.runs) return 0;
+  const u = Math.max(0, Math.min(1, (lead.t - (lead.track.durS - JOIN_KICK.fromS)) / (JOIN_KICK.fromS - JOIN_KICK.byS)));
+  return u * u * (3 - 2 * u);
+}

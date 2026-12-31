@@ -8,10 +8,10 @@ Everything goes to .recordings/v64-ai-skill-move/<NAME>/ (never git). It never w
 import importlib, math, os, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../.."); V55 = ROOT + "/docs/marketing/videos/v55-slip-part2/long"
-for p in (V55, ROOT + "/tools/anims3d", HERE): sys.path.insert(0, p)
+for p in (V55, ROOT + "/tools/anims3d", HERE, os.environ.get("MOVES", HERE)): sys.path.insert(0, p)   # MOVES=<folder>: where the move files are
 from rig import Rig, solve, qrot, CANON
 MV = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "move_test")
-OUT = f"{ROOT}/.recordings/v64-ai-skill-move/{MV.NAME}"; os.makedirs(OUT, exist_ok=True)
+OUT = f"{ROOT}/.recordings/{os.environ.get('MOVES_OUT', 'v64-ai-skill-move')}/{MV.NAME}"; os.makedirs(OUT, exist_ok=True)
 RIG = Rig("p3", ROOT + "/public/star/people3d/anims.glb"); FPS = 30; BR = 0.11
 BOOT = 0.044                                                        # the boot's half width in the film
 
@@ -36,7 +36,7 @@ def to_world(J):                                                    # the defend
     x, z, a = MV.DEF_AT; c, s = math.cos(a), math.sin(a); return {k: np.array([v[0] * c + v[2] * s + x, v[1], v[2] * c - v[0] * s + z]) for k, v in J.items()}
 def men(t): return joints(solved("a", t)[2]), to_world(joints(solved("d", t)[2]))
 def seg(p, a, b): v = b - a; k = np.clip(float((p - a) @ v) / max(1e-9, float(v @ v)), 0, 1); return float(np.linalg.norm(p - a - v * k))
-def ballpos(t): b = MV.ball(t); return np.array([b[0], BR, b[1]])
+def ballpos(t): b = MV.ball(t); return np.array([b[0], BR + (max(0.0, float(b[2])) if len(b) > 2 else 0.0), b[1]])   # ball(t) = (x, z) or (x, z, height off the grass)
 def segseg(a, b, c, d):
     K = np.linspace(0, 1, 13); P = a + (b - a) * K[:, None]; Q = c + (d - c) * K[:, None]; return float(np.linalg.norm(P[:, None] - Q[None], axis=2).min())
 LIMB = [("pelvis", "chest", 0.13), ("neck", "head", 0.10)] + [(a + s, b + s, r) for s in "LR" for a, b, r in (("hip", "knee", 0.08), ("knee", "ank", 0.06), ("ank", "toe", BOOT), ("sho", "elb", 0.055), ("elb", "hand", 0.04))]
@@ -85,6 +85,8 @@ def frame(shot_i, t, half=False, place="usa"):
     for i in range(n):                                              # the ball turns exactly as far as it rolls
         b1 = MV.ball((i + 1) * t / n); d = W3((b1[0], 0, b1[1])) - W3((b0[0], 0, b0[1])); L = float(np.linalg.norm(d)); b0 = b1
         if L > 1e-6: R = F._rot(np.cross([0, 1, 0], d), L / BR) @ R
+    if hasattr(MV, "SPIN"):                                         # SPIN(t) = turns so far, + forward, - backspin: for a ball that slides or flies
+        w = MV.SPIN(t) * 2 * math.pi; R = F._rot(np.cross([0, 1, 0], W3((0, 0, 1)) - W3((0, 0, 0))), w)
     a = math.acos(np.clip((np.trace(R) - 1) / 2, -1, 1)); ax = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]); spin = ax / max(1e-9, np.linalg.norm(ax)) * a
     return F.shot(place, C, [(film_world(A), kits["a"]), (film_world(D), kits["d"])], balls=[(W3(ballpos(t)), spin)], t=t, goals=(0.0,), ink=k)
 def label(im):
