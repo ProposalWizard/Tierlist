@@ -1,10 +1,8 @@
-/** The picture of an away day: one scene for the way in and the match, evening light, and a camera that always knows what matters. */
+/** The picture of a match or a drill: evening light, and a camera that always knows what matters. */
 import * as THREE from "three";
-import type { Ground } from "@/lib/club/awayday/ground";
-import type { GetIn } from "@/lib/club/awayday/getin";
-import { crossing, GOAL, struck, type Match } from "@/lib/club/awayday/match";
+import { crossing, GOAL, struck, type Match } from "@/lib/club/pitch/match";
 import { stepBall3d } from "@/lib/star/play3d/ball";
-import type { Footballer } from "@/lib/club/awayday/teams";
+import type { Footballer } from "@/lib/club/pitch/teams";
 import { ClubSet } from "../../view/set";
 import { leafDepth, loadSkins, shared, skinMaterial } from "../../view/skin";
 import { Smoke } from "../../view/ruin";
@@ -15,7 +13,7 @@ import { U } from "./shape";
 
 const NIGHT = 0.42;
 function sky() { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: "varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec3 p; float lamp(vec3 d, vec3 to, float s){ return smoothstep(s, s + .03, dot(d, normalize(to))); } void main(){ vec3 d = normalize(p); vec3 c = mix(vec3(.30, .22, .16), vec3(.34, .40, .56), smoothstep(-.15, .35, d.y)); c = mix(c, vec3(.16, .22, .42), smoothstep(.4, 1., d.y)); c += vec3(1., .82, .6) * 7. * lamp(d, vec3(-.5, .55, .6), .93); c += vec3(.8, .9, 1.1) * 3. * lamp(d, vec3(.8, .6, -.3), .95); gl_FragColor = vec4(c, 1.); }" }))); return s; }
-export type Shot = "far" | "in" | "walk" | "match" | "end";
+export type Shot = "walk" | "match" | "end";
 export class Stage {
   readonly gl: THREE.WebGLRenderer; readonly scene = new THREE.Scene(); readonly cam = new THREE.PerspectiveCamera(30, 1, 1, 520); private u = shared(); private set = new ClubSet(); private mat = skinMaterial(this.u); private leaf = skinMaterial(this.u, true); private leafD = leafDepth(this.u); private sun = new THREE.DirectionalLight("#ffd9a8", 2.4); private fill = new THREE.HemisphereLight("#b9ccff", "#7a5a3a", 0.75); place: Place | null = null; men: Men | null = null; private crowd: THREE.InstancedMesh | null = null; readonly smoke = new Smoke(); private paper: THREE.InstancedMesh; private bits: { p: THREE.Vector3; v: THREE.Vector3; t: number; s: number }[] = [];
   private dots: THREE.InstancedMesh; private hoop: THREE.Mesh; private W = 1; private H = 1; private eye = new THREE.Vector3(0, 60, 60); private look = new THREE.Vector3(); private eye2 = new THREE.Vector3(); private look2 = new THREE.Vector3(); private fov = 30; time = 0; private trauma = 0; private cut = true; private o = new THREE.Object3D(); private slow = 0; private fps = 60; private dpr = 2; private calm = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches; /** how much of the bottom of the screen a panel covers, 0 to 1 */ under = 0; private cheer = 0; private keep = new THREE.Vector2();
@@ -26,14 +24,15 @@ export class Stage {
     this.dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13 * U, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), 40); this.dots.count = 0; this.dots.frustumCulled = false; this.scene.add(this.dots); this.hoop = new THREE.Mesh(new THREE.TorusGeometry(0.36 * U, 0.055 * U, 10, 36), new THREE.MeshBasicMaterial({ color: "#e6ff4d", toneMapped: false, depthTest: false, transparent: true })); this.hoop.visible = false; this.hoop.renderOrder = 9; this.scene.add(this.hoop);
   }
   /** Fetch what the picture needs; throws if a file does not come, so the page can say so and try again. */
-  async load(step: (k: number) => void) { let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { step(++n / 3); return v; }); await Promise.all([tick(loadSkins(this.u, 512)), this.set.models.size ? Promise.resolve() : this.set.open().then(() => { step(++n / 3); return tick(this.set.need(new Set(["oak.1", "bush.1", "person.1", "fan.1", ...["ball", "barrel", "crate", "box", "toolbox", "basket", "chalk", "chair", "bucket", "bike"].map((k) => `thing.${k}`)]))); })]); }
-  lay(g: Ground) {
-    if (this.place) { this.scene.remove(this.place.group); this.place.dispose(); } if (this.men) { this.scene.remove(this.men.group); this.men.dispose(); } this.u.uKit1.value.set(g.kit[0]); this.u.uKit2.value.set(g.kit[1]); this.place = new Place(g, this.set, this.mat, this.leaf, this.leafD); this.men = new Men(g, this.set, this.u, this.mat); this.scene.add(this.place.group, this.men.group); this.fans(g); this.cut = true; this.light(0, 28, 42);
+  async load(step: (k: number) => void) { let n = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { step(++n / 3); return v; }); await Promise.all([tick(loadSkins(this.u, 512)), this.set.models.size ? Promise.resolve() : this.set.open().then(() => { step(++n / 3); return tick(this.set.need(new Set(["oak.1", "bush.1", "person.1", "fan.1", "thing.ball"]))); })]); }
+  lay(kits: [[string, string], [string, string]]) {
+    const k = kits[1];
+    if (this.place) { this.scene.remove(this.place.group); this.place.dispose(); } if (this.men) { this.scene.remove(this.men.group); this.men.dispose(); } this.u.uKit1.value.set(k[0]); this.u.uKit2.value.set(k[1]); this.place = new Place(this.set, this.mat, this.leaf, this.leafD); this.men = new Men(kits, this.set, this.u, this.mat); this.scene.add(this.place.group, this.men.group); this.fans(k); this.cut = true; this.light(0, (OURS + THEIR) / 2, 33);
   }
-  private fans(g: Ground) {
+  private fans(k: [string, string]) {
     if (this.crowd) { this.scene.remove(this.crowd); this.crowd.dispose(); } const seats = this.place!.seats(), geo = this.set.models.get("fan.1")!.geo, mat = new THREE.MeshStandardMaterial({ roughness: 0.9 }), R = rng(3), c = new THREE.Color(), o = this.o, q = new THREE.InstancedMesh(geo, mat, seats.length); const u = this.u, T = { value: 0 }; this.beat = T;
     mat.onBeforeCompile = (s) => { s.uniforms.uTime = u.uTime; s.uniforms.uUp = T; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aCol, aExt; varying vec3 vC; varying float vS; uniform float uTime, uUp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nfloat id = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9, 78.2))) * 43758.5); transformed.y += abs(sin(uTime * (6. + id * 3.) + id * 20.)) * uUp * .55; vS = aExt.y / 255.; vC = aCol.b > .9 && aCol.r < .1 ? mix(vec3(.86, .55, .36), vec3(.16, .07, .03), id * id) : aCol.b > .9 ? mix(vec3(.02), vec3(.22, .12, .05), fract(id * 7.)) : aCol.g > .9 ? vec3(.05, .06, .09) : vec3(-1.);"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vC; varying float vS;").replace("#include <color_fragment>", "diffuseColor.rgb = vC.r < 0. ? vColor : vC; diffuseColor.rgb *= .55 + .45 * vS;"); };
-    seats.forEach(([x, y, z, ry], i) => { o.position.set(x * U, y * U, z * U); o.rotation.set(0, ry + (R() - 0.5) * 0.4, 0); o.scale.setScalar(1.5 + R() * 0.14); o.updateMatrix(); q.setMatrixAt(i, o.matrix); const p = R(); q.setColorAt(i, p < 0.5 ? c.set(g.kit[0]) : p < 0.72 ? c.set(g.kit[1]) : c.setHSL(R(), 0.25, 0.22 + R() * 0.3)); }); q.frustumCulled = false; q.receiveShadow = true; this.crowd = q; this.scene.add(q);
+    seats.forEach(([x, y, z, ry], i) => { o.position.set(x * U, y * U, z * U); o.rotation.set(0, ry + (R() - 0.5) * 0.4, 0); o.scale.setScalar(1.5 + R() * 0.14); o.updateMatrix(); q.setMatrixAt(i, o.matrix); const p = R(); q.setColorAt(i, p < 0.5 ? c.set(k[0]) : p < 0.72 ? c.set(k[1]) : c.setHSL(R(), 0.25, 0.22 + R() * 0.3)); }); q.frustumCulled = false; q.receiveShadow = true; this.crowd = q; this.scene.add(q);
   }
   private beat = { value: 0 };
   /** The one light with shadows covers the part of the ground in play. */
@@ -54,11 +53,9 @@ export class Stage {
   private coming(m: Match) { const k = m.keeper, p = !m.now.mine && m.flying === "shot" && m.phase === "play" ? m.meets(k) : null, c = p && crossing({ ...m.ball }); if (!p || !c || Math.abs(c.x) > GOAL.x2 + 0.3 || c.z > GOAL.h + 0.3) { this.hoop.visible = false; return; } const cs = Math.cos(k.turn), sn = Math.sin(k.turn), [x, z] = Men.at(false, k.x + cs * p.side, k.y - sn * p.side); this.hoop.visible = true; this.hoop.position.set(x * U, Math.max(0.3, p.z) * U, z * U); this.hoop.scale.setScalar(1 + Math.max(0, p.t) * 2.4); (this.hoop.material as THREE.MeshBasicMaterial).color.set(k.dive ? "#ffffff" : "#ffd23a"); }
   private goTo(ex: number, eh: number, ez: number, lx: number, lh: number, lz: number, fov: number, k: number, dt: number) { this.eye2.set(ex * U, eh * U, ez * U); this.look2.set(lx * U, lh * U, lz * U); const a = this.cut ? 1 : 1 - Math.exp(-k * dt); this.eye.lerp(this.eye2, a); this.look.lerp(this.look2, a); this.fov += (fov - this.fov) * a; this.cut = false; }
   /** One picture. */
-  frame(dt: number, shot: Shot, s: GetIn | null, m: Match | null, us: Footballer[], them: Footballer[], t: number, aiming: { ang: number; pull: number } | null) {
-    this.time += dt; this.u.uTime.value = this.time; const tall = this.H / this.W, P = this.place, M = this.men; if (!P || !M) return; P.near(shot !== "walk"); P.arch.visible = shot === "in" || shot === "far" || shot === "walk"; P.step(s, dt, shot !== "in" && shot !== "far"); if (this.smoke.busy) this.smoke.step(dt);
-    if (shot === "far") { M.getin(s!, this.time); const a = Math.sin(this.time * 0.18) * 0.16; this.goTo(Math.sin(a) * 60, 78, -40 + Math.cos(a) * 58, 0, 0, -47, 48, 3, dt); }
-    else if (shot === "in") { M.getin(s!, this.time); const l = s!.lead ?? s!.got[0] ?? s!.men[0], y = Math.min(l.y, 48), wide = tall > 1.9 ? 1 : 0.96, h = 29 * wide; this.goTo(l.x * 0.66, h, -y + 14.6, l.x * 0.66, 0, -y - 4.4, 38, 4.2, dt); }
-    else if (shot === "walk") { M.walk(us, them, t); this.goTo(0.9, 5 + t * 0.9, -48 - t * 4.5, 0, 0.6, -66 - t * 2, 52, this.cut ? 1 : 6, dt); }
+  frame(dt: number, shot: Shot, m: Match | null, us: Footballer[], them: Footballer[], t: number, aiming: { ang: number; pull: number } | null) {
+    this.time += dt; this.u.uTime.value = this.time; const tall = this.H / this.W, P = this.place, M = this.men; if (!P || !M) return; P.near(shot !== "walk"); P.step(dt); if (this.smoke.busy) this.smoke.step(dt);
+    if (shot === "walk") { M.walk(us, them, t); this.goTo(0.9, 5 + t * 0.9, -48 - t * 4.5, 0, 0.6, -66 - t * 2, 52, this.cut ? 1 : 6, dt); }
     else if (m) {
       M.match(m, this.time, dt, shot === "end"); const b = m.ball, mine = m.now.mine; const end = m.phase === "after"; if (mine) { const by = end ? this.keep.y : Math.max(7, Math.min(b.y, 26)), bx = end ? this.keep.x : Math.max(-11, Math.min(11, b.x)), z = -(THEIR - by); if (!end) this.keep.set(bx, by); if (shot === "end") this.goTo(Math.sin(this.time * 0.25) * 9, 7, z + 15, 0, 0.8, -(THEIR - 3), 50, 2, dt); else this.goTo(bx * 0.8, 10.2 + by * 0.36, z + 13.4, bx * (0.36 + Math.min(by, 20) * 0.017), 0, z - by * 0.34 - 1.2, 57, m.phase === "ready" ? 5 : 3.4, dt); } else { const bx = end ? this.keep.x : b.x; if (!end) this.keep.set(b.x, b.y); const cx = bx * 0.2; this.goTo(cx, 7.1, -(OURS - 8.5), cx * 1.9, 0, -(OURS + 7.9), 60, 4, dt); }
       if (aiming && mine) this.aim(m, aiming.ang, aiming.pull); else { this.dots.count = 0; if (mine) this.hoop.visible = false; else this.coming(m); }
@@ -70,7 +67,5 @@ export class Stage {
     // too slow for this phone: fewer dots, not fewer things
     if (dt > 0) { this.fps += (1 / dt - this.fps) * 0.04; if (this.fps < 42 && this.dpr > 1.1) { if ((this.slow += dt) > 2.2) { this.dpr = this.dpr > 1.5 ? 1.5 : 1.1; this.slow = 0; this.fps = 60; this.fit(this.W, this.H); } } else this.slow = 0; }
   }
-  /** Which half of the ground the shadows are kept for. */
-  half(pitch: boolean) { if (pitch) this.light(0, (OURS + THEIR) / 2, 33); else this.light(0, 24, 36); }
-  dispose() { this.place?.dispose(); this.men?.dispose(); this.set.dispose(); this.gl.dispose(); }
+  dispose() { this.place?.dispose(); this.men?.dispose(); this.set.dispose(); this.gl.dispose(); this.gl.forceContextLoss(); }
 }

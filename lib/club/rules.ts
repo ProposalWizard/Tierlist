@@ -7,13 +7,14 @@
 import { AGAIN, BAG, CAPTAIN, CLUB_KITS, CLUB_NAMES, CUPS, DIVISIONS, MATCH, RISE, REFILL, THEIRS, VISIT, BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, FOOT, HUT_TICKETS, LAND, LANDS, PLAYERS, PLAYER_IDS, REGROW, REST, STADIUM_WANTS, START, TICKET_SECS, TOP_STADIUM, type BuildingId, type ClearId, type Coin, type PlayerId, type Price } from "./data";
 import { GOALS } from "./goals";
 import { FOES, type Ground } from "./foes";
+import { drillCost, MINE, topWork } from "./pitch/teams";
 import { invade, play, type Outcome, type Send } from "./raid";
 
 /**
  * A PLAYER'S CLUB MUST SURVIVE EVERY UPDATE. Adding or changing anything in Club: raise this by one and add the step
  * that turns the old shape into the new one to STEPS in saves.ts. tests/club/saves holds one real save of every version.
  */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export type Size = "short" | "long";
 export interface Job { start: number; end: number }
 export interface Baking extends Job { size: Size; pay: number }
@@ -65,6 +66,8 @@ export interface Club {
   bag: { stars: number; from: number };
   /** Home matches: when the next can kick off, how many played, how many won. */
   match: { next: number; played: number; won: number };
+  /** Your five: how much work each has put in on the training pitch. */
+  five: number[];
 }
 export interface Visit { foe: number; at: number; ground: Ground; squad: Record<PlayerId, number>; log: Send[]; end: number; stars: number; cash: number; talent: number; beaten: number }
 
@@ -81,7 +84,9 @@ export type Action =
   | { do: "finish"; id: number }
   | { do: "claim"; goal: string }
   /** An away day that has been played: who went on when, and the step it ended. */
-  | { do: "raid"; foe: number; log: Send[]; end: number }
+  | { do: "raid"; foe: number; log: Send[]; end: number; /** goals for and against in the match, if you broke in and played it */ match?: [number, number] }
+  /** One of your five has done his drill: how many of the three went well. */
+  | { do: "drill"; who: number; good: number }
   /** A new name, new colours. */
   | { do: "name"; name: string } | { do: "kit"; kit: number }
   /** The captain gets better. */
@@ -103,7 +108,7 @@ export type No = "money" | "land" | "tickets" | "builders" | "limit" | "stadium"
 export type Result = { ok: true; club: Club; id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit; won?: Won; happened: Happening[] } | { ok: false; why: No; club: Club; happened: Happening[] };
 
 /** What an away day brought home. */
-export interface Trip extends Outcome { foe: number; cash: number; talent: number; tickets: number; /** some cash was left behind for want of room */ full: boolean; best: number; /** cups won or lost */ cups: number }
+export interface Trip extends Outcome { foe: number; /** how the match went, if there was one */ match?: [number, number]; cash: number; talent: number; tickets: number; /** some cash was left behind for want of room */ full: boolean; best: number; /** cups won or lost */ cups: number }
 /** What a home match or a kit bag brought. */
 export interface Won { cash: number; talent: number; tickets: number; theirs?: number }
 
@@ -143,6 +148,9 @@ export const limitOf = (c: Club, type: BuildingId) => BUILDINGS[type].limit[stad
 export const buildersOf = (c: Club) => { const total = c.buildings.filter((b) => b.type === "hut" && b.level > 0).length, busy = c.buildings.filter((b) => b.job && b.type !== "hut").length + c.obstacles.filter((o) => o.job).length; return { total, free: Math.max(0, total - busy) }; };
 export const holds = (c: Club, coin: Coin) => c.buildings.reduce((n, b) => { const s = BUILDINGS[b.type].store; return s && s.coin === coin && b.level > 0 ? n + s.adds[b.level - 1] : n; }, BASE_HOLDS[stadiumLevel(c) - 1]);
 export const squadRoom = (c: Club) => c.buildings.reduce((n, b) => n + (b.level > 0 ? BUILDINGS[b.type].room?.[b.level - 1] ?? 0 : 0), 0);
+/** The best training pitch you have: how far your five can go. */
+export const pitchLevel = (c: Club) => c.buildings.reduce((n, b) => (b.type === "training" ? Math.max(n, b.level) : n), 0);
+export function whyNotDrill(c: Club, who: number): No | null { const work = c.five[who]; if (work === undefined) return "what"; if (pitchLevel(c) < 1) return "locked"; if (work >= topWork(pitchLevel(c))) return "top"; return c.talent < drillCost(work) ? "money" : null; }
 export const squadSize = (c: Club) => PLAYER_IDS.reduce((n, p) => n + c.players[p] * PLAYERS[p].size, 0) + c.resting.reduce((n, r) => n + r.n * PLAYERS[r.player].size, 0) + c.buildings.reduce((n, b) => n + (b.queue ?? []).reduce((m, q) => m + PLAYERS[q.player].size, 0), 0);
 /** Everything but the stadium and the walls that is standing. */
 export const standing = (c: Club) => c.buildings.filter((b) => b.type !== "stadium" && b.type !== "wall" && b.level > 0).length;
@@ -300,14 +308,21 @@ export function act(club: Club, a: Action, time: number): Result {
     const squad = Object.fromEntries(PLAYER_IDS.map((p) => [p, Math.round(THEIRS[lv - 1][p] * k)])) as Record<PlayerId, number>, ground = groundOf(c), out = invade(ground, squad, luck), s = out.score, visit: Visit = { foe, at: t, ground, squad, log: out.log, end: out.steps, stars: s.stars, cash: s.stars ? s.cash : 0, talent: s.stars ? s.talent : 0, beaten: PLAYER_IDS.reduce((n, p) => n + out.beaten[p], 0) };
     c.cash -= visit.cash; c.talent -= visit.talent; if (s.stars) c.owed[foe] = true; else c.tickets++; c.cups = Math.max(0, c.cups + (s.stars ? CUPS.got : CUPS.held)); c.visits = [visit, ...c.visits].slice(0, VISIT.keeps); c.nextVisit = t + (s.stars ? VISIT.sorry : VISIT.after) * 1000; return yes({ visit });
   }
+  if (a.do === "drill") {
+    const work = c.five[a.who], why = whyNotDrill(c, a.who); if (why) return no(why); if (!Number.isInteger(a.good) || a.good < 0 || a.good > 3) return no("what");
+    c.talent -= drillCost(work); c.five = c.five.map((n, i) => (i === a.who ? Math.min(topWork(pitchLevel(c)), n + Math.max(1, a.good)) : n)); return yes({});
+  }
   if (a.do === "raid") {
     if (!Number.isInteger(a.foe) || a.foe < 0 || a.foe >= openFoes(c)) return no("locked"); const out = play(FOES[a.foe].ground, c.players, a.log, a.end, captainReady(c, t) ? captainLevel(c) : 0); if (!out) return no("what");
+    // the third star is the football: only for those who broke in
+    const m = a.match; if (m && (!out.score.stadium || !Array.isArray(m) || m.length !== 2 || !m.every((n) => Number.isInteger(n) && n >= 0 && n <= 4))) return no("what");
+    out.score = { ...out.score, stars: +out.score.half + +out.score.stadium + +(!!m && m[0] > m[1]) };
     const room = (coin: Coin, n: number) => Math.max(0, Math.min(pot(c, a.foe, n, t), holds(c, coin) - c[coin])), cash = room("cash", out.score.cash), talent = room("talent", out.score.talent), was = c.stars[a.foe] ?? 0, tickets = Math.max(0, out.score.stars - was), full = cash < pot(c, a.foe, out.score.cash, t), g = FOES[a.foe].ground;
     c.purse[a.foe] = { left: purse(c, a.foe, t) * (1 - (out.score.cash / Math.max(1, g.cash) + out.score.talent / Math.max(1, g.talent)) / 2), at: t }; delete c.owed[a.foe];
     c.cash += cash; c.talent += talent; c.tickets += tickets; c.tally.cash += cash; c.tally.talent += talent; c.stars[a.foe] = Math.max(was, out.score.stars);
     const s = out.score.stars, had = c.cups, fresh = Math.max(0, s - was); c.cups = Math.max(0, had + (s ? fresh * CUPS.fresh(a.foe) + (s - fresh) * CUPS.again : CUPS.none)); if (t >= c.bag.from) c.bag.stars = Math.min(BAG.stars, c.bag.stars + s); if (out.captain) c.captain.end = t + CAPTAIN.rest[out.captain] * 1000;
     for (const p of PLAYER_IDS) { c.players[p] -= out.sent[p]; for (const [n, secs] of [[out.sent[p] - out.beaten[p], REST.fine], [out.beaten[p], REST.beaten]]) if (n && secs) c.resting.push({ player: p, n, end: t + secs * 1000 }); else c.players[p] += n; }
-    return yes({ trip: { ...out, foe: a.foe, cash, talent, tickets, full, best: Math.max(was, out.score.stars), cups: c.cups - had } });
+    return yes({ trip: { ...out, match: m, foe: a.foe, cash, talent, tickets, full, best: Math.max(was, out.score.stars), cups: c.cups - had } });
   }
   if (a.do === "clear") {
     const o = c.obstacles.find((k) => k.id === a.id); if (!o) return no("what"); const why = whyNotClear(c, o); if (why) return no(why);
@@ -334,7 +349,7 @@ export function act(club: Club, a: Action, time: number): Result {
 /** A brand-new club at time t: the park pitch, one builder, and a lot of rubbish to clear. */
 export function newClub(t: number, seed: number): Club {
   const w0 = LANDS[0].wide, w1 = LANDS[1].wide, from = (LAND - w0) / 2, to = from + w0;
-  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, land: 0, ...START, players: { sunday: 3, winger: 0, centrehalf: 0 }, resting: [], stars: {}, purse: {}, visits: [], nextVisit: 0, owed: {}, name: CLUB_NAMES[Math.floor(roll(seed, 4242) * CLUB_NAMES.length)], kit: 0, captain: { level: 0, end: 0 }, cups: 0, rose: 0, bag: { stars: 0, from: 0 }, match: { next: 0, played: 0, won: 0 }, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
+  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, land: 0, ...START, players: { sunday: 3, winger: 0, centrehalf: 0 }, resting: [], stars: {}, purse: {}, visits: [], nextVisit: 0, owed: {}, name: CLUB_NAMES[Math.floor(roll(seed, 4242) * CLUB_NAMES.length)], kit: 0, captain: { level: 0, end: 0 }, cups: 0, rose: 0, bag: { stars: 0, from: 0 }, match: { next: 0, played: 0, won: 0 }, five: MINE.map(() => 0), claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
     // The pitch sits at the back of the land, so nothing you build stands in front of it by accident.
     buildings: [{ id: 1, type: "stadium", x: from + 2, y: from + 2, level: 1 }, { id: 2, type: "hut", x: from + 1, y: to - 4, level: 1 }] };
   // Inside the fence: a handful of small things round the edges. Outside: thicker, and the big jobs.
@@ -347,4 +362,4 @@ export function newClub(t: number, seed: number): Club {
   for (const [type, many] of wild) for (let i = 0; i < many; i++) put(type, false);
   return c;
 }
-export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && !!LANDS[k.land] && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.purse && Array.isArray(k.visits) && Number.isFinite(k.nextVisit) && typeof k.name === "string" && !!CLUB_KITS[k.kit] && !!k.captain && Number.isFinite(k.cups) && !!k.bag && !!k.match && !!k.owed && !!k.tally; };
+export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && !!LANDS[k.land] && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.purse && Array.isArray(k.visits) && Number.isFinite(k.nextVisit) && typeof k.name === "string" && !!CLUB_KITS[k.kit] && !!k.captain && Number.isFinite(k.cups) && !!k.bag && !!k.match && !!k.owed && !!k.tally && Array.isArray(k.five) && k.five.length === MINE.length && k.five.every((n) => Number.isInteger(n) && n >= 0); };

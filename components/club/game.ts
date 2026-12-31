@@ -7,10 +7,12 @@ import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { lesson, type Lesson } from "../../lib/club/lessons";
 import { FOES, openOf, type Ground } from "../../lib/club/foes";
 import { footpaths, greenery } from "../../lib/club/dress";
+import { drill, goesFor, mine, theirs } from "../../lib/club/pitch/teams";
 import { carries, score, type Score, type Who } from "../../lib/club/raid";
-import { act, advance, boostAt, captainLevel, captainReady, visitors, buildersOf, byId, clashes, nextTime, openLand, spotFor, squadRoom, stadiumLevel, waiting, wallLevel, whyNotLand, nextLand, whyNotPlace, type Action, type Building, type Club, type Happening, type No, type Trip, type Visit, type Won } from "../../lib/club/rules";
+import { act, advance, boostAt, captainLevel, captainReady, visitors, buildersOf, byId, clashes, nextTime, openLand, spotFor, squadRoom, stadiumLevel, waiting, wallLevel, whyNotLand, nextLand, whyNotDrill, whyNotPlace, type Action, type Building, type Club, type Happening, type No, type Trip, type Visit, type Won } from "../../lib/club/rules";
 import { asset } from "./asset";
 import { Away as AwayDay } from "./trip";
+import type { Fixture } from "./pitch/day";
 import { lookOf } from "./view/set";
 import { RAID_MOST as MOST } from "../../lib/club/view-api";
 import type { ClubState, ClubView, CreateClubView, Quality, Thing } from "../../lib/club/view-api";
@@ -24,7 +26,7 @@ export const PLAN = { chance: [4.2, 9.4, 14.6], close: 1.35, slack: 0.17, theirs
 export interface Placing { type: BuildingId; x: number; y: number; of: number | null; ok: boolean; more: number }
 export interface Away { ms: number; done: Happening[]; cash: number; talent: number; /** somebody came round */ visit?: Visit }
 export interface Shot {
-  club: Club; t: number; up: boolean; /** the picture would not load */ broke?: boolean; sel: number | null; sheet: null | "build" | "goals" | "attack" | "club" | "land"; match: Matchday | null; /** a kit bag or a new division, just opened */ won: { why: "bag" | "rise"; won: Won } | null; /** an away day: looking round, playing, and what it brought */ trip: { foe: number; phase: "look" | "play" | "end"; pick: Who; bench: Record<PlayerId, number>; captain: AwayDay["captain"]; where: { x: number; y: number } | null; score: Score; left: number; fast: boolean; got: Trip | null; /** somebody else on your ground, shown again */ watch: Visit | null } | null; /** a star has just lit */ lit: { which: number; n: number } | null; placing: Placing | null;
+  club: Club; t: number; up: boolean; /** the picture would not load */ broke?: boolean; sel: number | null; sheet: null | "build" | "goals" | "attack" | "club" | "land" | "five"; /** football on the screen: a match at a ground you broke into, or a drill */ pitch: { fix: Fixture; drill: number | null } | null; /** a drill just done: who, how many went well, his work before and after */ drilled: { who: number; good: number; was: number; now: number } | null; match: Matchday | null; /** a kit bag or a new division, just opened */ won: { why: "bag" | "rise"; won: Won } | null; /** an away day: looking round, playing, and what it brought */ trip: { foe: number; phase: "look" | "play" | "in" | "end"; pick: Who; bench: Record<PlayerId, number>; captain: AwayDay["captain"]; where: { x: number; y: number } | null; score: Score; left: number; fast: boolean; got: Trip | null; /** somebody else on your ground, shown again */ watch: Visit | null } | null; /** a star has just lit */ lit: { which: number; n: number } | null; placing: Placing | null;
   toast: { text: string; n: number } | null; away: Away | null; party: { level: number; n: number } | null; muted: boolean; lesson: Lesson | null; wobble: number;
 }
 export const SAY: Record<No, string> = { money: "Not enough yet", tickets: "Not enough gold tickets", builders: "All your builders are busy", limit: "That is all you can have", stadium: "Needs a bigger stadium", land: "Outside your land", space: "It doesn't fit there", busy: "Not finished yet", empty: "Nothing to collect yet", full: "No room for more", room: "Changing rooms are full", top: "Top level", wants: "Build more first", locked: "Not yet", done: "Already done", what: "Not now" };
@@ -40,6 +42,8 @@ export function signs(c: Club, t: number, spare?: number | null): Map<number, nu
   return out;
 }
 type XY = { x: number; y: number };
+/** Their colours, turned round if they are too close to yours. */
+const unlike = (us: [string, string], them: [string, string]): [string, string] => { const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), far = (a: string, b: string) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }; return far(us[0], them[0]) > 130 ? them : far(us[0], them[1]) > 130 ? [them[1], them[0]] : ["#f4f0e2", "#26303c"]; };
 const onLand = (v: number, n: number) => Math.min(LAND - n, Math.max(0, Math.round(v)));
 
 export class Game {
@@ -58,12 +62,12 @@ export class Game {
     // A club this game could not open once (a page left open from before an update) is kept, and comes back as soon as it can be opened.
     try { const kept = localStorage.getItem(`${KEY}:broken`); if (kept && !s.broken) { const old = unpack(kept, now, 1); if (!old.broken) { localStorage.removeItem(`${KEY}:broken`); if (old.club.buildings.length > s.club.buildings.length) s = old; } } } catch { /* fine */ }
     this.club = s.club; this.wall = s.wall; this.sound = new Sound(muted);
-    this.shot = { club: s.club, t: s.club.t, up: false, sel: null, sheet: null, placing: null, toast: null, away: null, party: null, muted, match: null, won: null, trip: null, lit: null, lesson: null, wobble: 0 };
+    this.shot = { club: s.club, t: s.club.t, up: false, sel: null, sheet: null, placing: null, toast: null, away: null, party: null, muted, match: null, won: null, pitch: null, drilled: null, trip: null, lit: null, lesson: null, wobble: 0 };
     if (!s.fresh) this.comeBack();
   }
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
   get = () => this.shot;
-  private tell(p: Partial<Shot> = {}) { if (this.gone) return; const s = { ...this.shot, club: this.club, t: this.now(), ...p }; s.lesson = s.up && !s.away && !s.match ? lesson(this.club) : null; this.shot = s; this.listeners.forEach((f) => f()); }
+  private tell(p: Partial<Shot> = {}) { if (this.gone) return; const s = { ...this.shot, club: this.club, t: this.now(), ...p }; s.lesson = s.up && !s.away && !s.match && !s.pitch ? lesson(this.club) : null; this.shot = s; this.listeners.forEach((f) => f()); }
   now() { return gameTime(this.club.t, this.wall, Date.now()); }
 
   async start(make: CreateClubView) {
@@ -84,6 +88,7 @@ export class Game {
     if (Date.now() < this.wall) this.wall = Date.now(); // the phone's clock went back: carry on from here
     const t = this.now(); if (!this.day && t >= nextTime(this.club)) { const r = advance(this.club, t); this.set(r.club); this.show(); for (const h of r.happened) this.happen(h); this.tell(); }
     if (n - this.look > 250) { this.look = n; this.tell(); if (!this.day && ++this.beat % 4 === 0) this.show(); } if (n - this.saved > 8000) this.save();
+    if (this.shot.pitch) return; // the football has the screen: nothing behind it is drawn
     this.edge(dt); if (this.day) this.play(dt); if (this.shot.match) this.matchday(dt); this.view?.step(dt); this.ride();
   };
   /** The club has moved on. Its time and the phone's are read together, so the two never drift. */
@@ -147,7 +152,7 @@ export class Game {
   private follow(dt: number) {
     const d = this.day!, v = this.view!, now = performance.now(); if (this.shot.trip?.phase !== "play" || this.touches.size || now - this.mine < 2600) return; let m = d.middle(); if (!m) return; if (this.thick) { const far = Math.hypot(this.thick.x - m.x, this.thick.y - m.y) || 1, k = Math.min(4.5, far * 0.5) / far; m = { x: m.x + (this.thick.x - m.x) * k, y: m.y + (this.thick.y - m.y) * k }; } const at = v.camera.get(), k = 1 - Math.exp(-dt * 0.9); if (Math.hypot(m.x - at.x, m.y - at.y) < 1.2 && Math.abs(at.zoom - 0.36) < 0.03) return; v.camera.set({ x: at.x + (m.x - at.x) * k, y: at.y + (m.y - at.y) * k, zoom: at.zoom + (0.36 - at.zoom) * k * 0.6 });
   }
-  private trip(phase: "look" | "play" | "end", got: Trip | null = null) { const d = this.day!; this.tell({ sheet: null, party: null, trip: { foe: d.foe, phase, pick: d.pick, bench: { ...d.f.bench }, captain: d.captain, where: null, score: score(d.f), left: Math.max(0, (1800 - d.f.step) / 10), fast: d.fast, got, watch: this.seen } }); }
+  private trip(phase: "look" | "play" | "in" | "end", got: Trip | null = null) { const d = this.day!; this.tell({ sheet: null, party: null, trip: { foe: d.foe, phase, pick: d.pick, bench: { ...d.f.bench }, captain: d.captain, where: null, score: score(d.f), left: Math.max(0, (1800 - d.f.step) / 10), fast: d.fast, got, watch: this.seen } }); }
   private play(dt: number) {
     const d = this.day!; if (this.pour && performance.now() - this.poured > 140) { this.poured = performance.now(); this.sendOn(this.pour); }
     const was = Math.floor(d.f.step / 2); d.go(dt); this.view!.raid(d.picture()); this.follow(dt); if (this.shot.trip?.phase === "play" && Math.floor(d.f.step / 2) !== was) this.trip("play");
@@ -166,8 +171,31 @@ export class Game {
   whistle() {
     if (this.seen && this.day) { this.day.f.over = true; clearTimeout(this.curtain); this.curtain = 0; if (this.shot.trip?.phase !== "end") { this.trip("end"); const st = this.day.ground.buildings.find((b) => b.type === "stadium")!; this.view!.camera.set({ x: st.x + 9, y: st.y + 9, zoom: 0.2 }, 1400); if (!this.seen.stars) { this.sound.play("cheer", 0.6); this.view!.celebrate(String(st.id)); } } return; }
     const d = this.day; clearTimeout(this.curtain); this.curtain = 0; if (!d || this.shot.trip?.phase === "end") return; if (!d.started) { this.back(); return; }
-    d.f.over = true; this.pour = null; const r = act(this.club, { do: "raid", foe: d.foe, log: d.f.log, end: d.f.step }, this.now()); this.set(r.club); this.store(); try { localStorage.removeItem(`${KEY}:trip`); } catch { /* fine */ }
-    if (!r.ok) { this.back(); this.no(SAY[r.why]); return; } this.trip("end", r.trip!); const st = d.f.ground.buildings.find((b) => b.type === "stadium")!, wins = [r.trip!.score.half, r.trip!.score.stadium, r.trip!.score.all]; if (!r.trip!.score.stars) this.sound.play("thump", 0.5);
+    d.f.over = true; this.pour = null; if (score(d.f).stadium && this.shot.trip?.phase !== "in") { this.trip("in"); this.sound.play("crowd", 0.6); const st = d.ground.buildings.find((b) => b.type === "stadium")!; this.view!.camera.set({ x: st.x + 7, y: st.y + 7, zoom: 0.34 }, 1200); this.view!.celebrate(String(st.id)); return; }
+    this.full();
+  }
+  /** Your five against theirs, on their pitch. */
+  playThem() {
+    const d = this.day; if (!d || this.shot.trip?.phase !== "in") return; const f = FOES[d.foe], kit = this.kit;
+    this.sound.play("tap", 0.5); this.tell({ pitch: { drill: null, fix: { us: mine(this.club.five), them: theirs(d.foe, FOES.length), kits: [kit, unlike(kit, f.kit)], names: [this.club.name, f.name], goes: goesFor(score(d.f).all), seed: (Date.now() & 0xffff) + 1, muted: this.shot.muted } } });
+  }
+  /** The football is over (or you walked off). */
+  played(goals: [number, number], good: number) {
+    const p = this.shot.pitch; if (!p) return; this.last = performance.now();
+    if (p.drill === null) { this.tell({ pitch: null }); this.full(goals); return; }
+    const who = p.drill, was = this.club.five[who], r = act(this.club, { do: "drill", who, good }, this.now()); if (!r.ok) { this.tell({ pitch: null }); this.no(SAY[r.why]); return; }
+    this.set(r.club); this.store(); this.sound.play("up", 0.5); buzz(20); this.tell({ pitch: null, drilled: { who, good, was, now: this.club.five[who] } });
+  }
+  leave() { const p = this.shot.pitch; if (!p) return; this.last = performance.now(); this.tell({ pitch: null }); if (p.drill === null) this.full(); }
+  /** One of your five to the training pitch. */
+  drill(who: number) {
+    const why = whyNotDrill(this.club, who); if (why) { this.no(why === "locked" ? "Build a training pitch first" : why === "top" ? "Needs a bigger training pitch" : "Not enough talent"); return; }
+    const d = drill(who, this.club.five), kit = this.kit; this.sound.play("tap", 0.5); this.tell({ drilled: null, pitch: { drill: who, fix: { us: d.us, them: d.them, kits: [kit, unlike(kit, ["#f4f0e2", "#26303c"])], names: [this.club.name, ""], goes: Array(3).fill(d.good === "goal"), seed: (Date.now() & 0xffff) + 1, drill: d, muted: this.shot.muted } } });
+  }
+  /** The day is done: the club plays the log for itself, and keeps what that and the match say. */
+  private full(match?: [number, number]) {
+    const d = this.day!, r = act(this.club, { do: "raid", foe: d.foe, log: d.f.log, end: d.f.step, ...(match ? { match } : {}) }, this.now()); this.set(r.club); this.store(); try { localStorage.removeItem(`${KEY}:trip`); } catch { /* fine */ }
+    if (!r.ok) { this.back(); this.no(SAY[r.why]); return; } this.trip("end", r.trip!); const st = d.f.ground.buildings.find((b) => b.type === "stadium")!, wins = [r.trip!.score.half, r.trip!.score.stadium, !!match && match[0] > match[1]]; if (!r.trip!.score.stars) this.sound.play("thump", 0.5);
     this.view!.camera.set({ x: st.x + 9, y: st.y + 9, zoom: 0.2 }, 1600); wins.forEach((w, i) => { if (w) this.landing.push(window.setTimeout(() => { this.sound.play("thump", 0.7, 0.6); this.sound.play(i === 2 ? "crowd" : "cheer", 0.35 + i * 0.12); this.sound.play("up", 0.35, 1 + i * 0.12); buzz(30); this.view?.celebrate(String(st.id)); }, 620 + i * 620)); });
   }
   private landing: number[] = [];
@@ -376,7 +404,7 @@ export class Game {
     const o = c.obstacles.find((k) => k.id === id), { from, to } = openLand(c); this.pick(o && o.x + FOOT[o.type][0] > from && o.y + FOOT[o.type][1] > from && o.x < to && o.y < to ? o.id : null);
   }
   wheel(e: WheelEvent) { e.preventDefault(); this.mine = performance.now(); const p = this.xy(e); this.view?.camera.set({}); this.view?.camera.zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }
-  key(e: KeyboardEvent) { if (this.day) { if (e.key === "Escape") { if (this.shot.trip?.phase === "end" || !this.day.started) this.back(); } return; } if (e.key === "Escape") { if (this.shot.placing) this.drop(); else { this.tell({ sheet: null, away: null }); this.pick(null); } } if (e.key === "Enter" && this.shot.placing && !(e.target instanceof HTMLButtonElement)) this.put(); }
+  key(e: KeyboardEvent) { if (this.shot.pitch) return; if (this.day) { if (e.key === "Escape") { if (this.shot.trip?.phase === "end" || !this.day.started) this.back(); } return; } if (e.key === "Escape") { if (this.shot.placing) this.drop(); else { this.tell({ sheet: null, away: null }); this.pick(null); } } if (e.key === "Enter" && this.shot.placing && !(e.target instanceof HTMLButtonElement)) this.put(); }
   fit() { this.view?.resize(); }
   dispose() { this.save(); this.gone = true; cancelAnimationFrame(this.raf); clearTimeout(this.toastOff); clearTimeout(this.partyOff); clearTimeout(this.longer); this.view?.dispose(); this.sound.dispose(); }
   /** For tests. */

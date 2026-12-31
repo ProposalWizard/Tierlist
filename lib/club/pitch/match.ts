@@ -1,5 +1,5 @@
 /**
- * THE MATCH once you are in: three attacks for you, two for them, on their pitch. Its own small-sided rules (a fully 3D game,
+ * THE MATCH once you have broken in: you attack, they attack, on their pitch. Also every drill. Its own small-sided rules (a fully 3D game,
  * RUL-3D-001) on the shared ball: size, gravity, bounce and how a skill strikes a ball come from lib/star/play3d.
  * Every attack is played towards y = 0; metres. No dice decide a save, a block or a tackle: only where bodies and the ball are.
  */
@@ -119,4 +119,3 @@ export class Match {
     if (this.hold > this.plan || close < 1.5) { let to = -1, v = 0.8; this.atk.forEach((q, i) => { if (i === this.has) return; const w = Math.min(this.lane(i), 2.5) + Math.min(this.near(q.x, q.y).d, 4) * 0.35 - q.y * 0.05; if (this.lane(i) > 0.85 && w > v) { v = w; to = i; } }); if (to >= 0) this.pass(to); else this.plan = this.hold + 0.3; }
   }
 }
-export const stars = (men: number, us: number, them: number) => (men < 1 ? 0 : us - them >= 2 ? 3 : us > them ? 2 : 1);

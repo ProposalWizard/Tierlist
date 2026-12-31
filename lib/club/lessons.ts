@@ -13,7 +13,7 @@ const first = (c: Club, type: BuildingId) => c.buildings.find((b) => b.type === 
 const buy = (type: BuildingId, say: string, many = 1): Lesson => ({ id: type, say, done: (c) => countOf(c, type) >= many, point: () => ({ buy: type }), robot: (c) => { const at = spotFor(c, type, LAND / 2 + 2, LAND / 2 + 8); return at && { do: "place", type, ...at }; } });
 export const LESSONS: Lesson[] = [
   // Play first, build second: three mates are there from the start and the first ground is a sure win.
-  { id: "attack", say: "Your first away day", done: (c) => (c.stars[0] ?? 0) > 0, point: (c) => (c.players.sunday + c.players.winger + c.players.centrehalf >= 3 ? { go: "attack" } : null), robot: (c) => (c.players.sunday >= 3 ? { do: "raid", foe: 0, end: LENGTH, log: [[0, "sunday", 470, 470], [2, "sunday", 474, 470], [4, "sunday", 470, 474]] } : null) },
+  { id: "attack", say: "Your first away day", done: (c) => (c.stars[0] ?? 0) > 0, point: (c) => (c.players.sunday + c.players.winger + c.players.centrehalf >= 3 ? { go: "attack" } : null), robot: (c) => (c.players.sunday >= 3 ? { do: "raid", foe: 0, end: LENGTH, match: [2, 1], log: [[0, "sunday", 470, 470], [2, "sunday", 474, 470], [4, "sunday", 470, 474]] } : null) },
   buy("turnstiles", "Let the fans in"),
   buy("hut", "Hire a second builder", 2),
   { id: "collect", say: "Take the gate money", done: (c) => c.tally.cash > FOES[0].ground.cash, point: (c, t) => { const b = first(c, "turnstiles"), w = b && waiting(c, b, t); return b && w && w.n >= 10 ? { pick: b.id } : null; }, robot: (c, t) => { const b = first(c, "turnstiles")!; return (waiting(c, b, t)?.n ?? 0) >= 10 ? { do: "collect", id: b.id } : null; } },

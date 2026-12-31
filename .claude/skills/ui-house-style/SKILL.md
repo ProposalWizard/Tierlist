@@ -41,6 +41,14 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 31 Dec 2026 — Stadium Royale: adapt Clash of Clans, never swap in another game (Harry)
+- **"The idea was to adapt clash of clans not make a completely new game."** / **"nah the away day attack
+  sucks, where did sneaking in come from??"** "Breaking in" means smashing through walls and defences with
+  your squad, as in Clash. Never stealth, never a side game. Football goes on top of the raid: break in,
+  then play their team for the third star (lib/club/pitch/, components/club/pitch/).
+- **"It just looks too packed, like in clash of clans u build walls, defences etc."** Fewer buildings asked
+  for per stadium (stadium 6 asks 29, was 36), walls from stadium 2 (was 3).
+
 ### 30 Dec 2026 — Mo and Barry: clean, bright and the same everywhere (Mikey)
 - **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like
   it's sort of messy."** No grain, no mottling, no photographed surface on anything: smooth colour, one simple pattern

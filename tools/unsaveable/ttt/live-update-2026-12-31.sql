@@ -1,4 +1,4 @@
--- CHANGES THE DATABASE. Not run yet: needs a yes from Harry, Mikey or Leo.
+-- CHANGES THE DATABASE. Run on 31 Dec 2026 with Harry's yes. Do not run it again.
 -- What: tic-tac-toe boards only. Adds right answers that were missing, takes out 5 wrong ones, and rewords 8 headings that go out of date.
 -- Why: the boards were written in April and May 2026; transfers and winners since then were marked wrong.
 -- Undo: the first statement keeps a full copy in tictactoe_puzzles_backup_20261231.

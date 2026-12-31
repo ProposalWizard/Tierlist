@@ -17,8 +17,10 @@ type Line = [x0: number, y0: number, x1: number, y1: number, level: number];
 const lay = (list: [BuildingId, number, number, number][], walls: Line[]) => { const full = new Set(list.flatMap(([t, x, y]) => Array.from({ length: FOOT[t][0] * FOOT[t][1] }, (_, i) => (y + Math.floor(i / FOOT[t][0])) * LAND + x + (i % FOOT[t][0])))), out: [BuildingId, number, number, number][] = []; for (const [x0, y0, x1, y1, level] of walls) for (let i = 0, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), x = x0, y = y0; i <= n; i++, x += Math.sign(x1 - x0), y += Math.sign(y1 - y0)) if (!full.has(y * LAND + x)) { full.add(y * LAND + x); out.push(["wall", x, y, level]); } return out; };
 /** The maps below are drawn on a sheet 44 squares wide; it lies in the middle of the land. */
 const IN = (LAND - 44) / 2;
+/** A club that has not thought about walls yet at least puts one round its stadium: that is what you have to break through. The pub does not. */
+const round = (list: [BuildingId, number, number, number][], stadium: number): Line[] => { const [, x, y, level] = list.find((b) => b[0] === "stadium")!, w = FOOT.stadium[0], lo = (44 - THEIR_LAND[stadium - 1]) / 2, hi = 43 - lo, a = Math.max(lo, x - 1), b = Math.max(lo, y - 1), c = Math.min(hi, x + w), d = Math.min(hi, y + w), l = Math.max(1, Math.min(3, Math.floor(level / 2))); return [[a, b, c, b, l], [a, d, c, d, l], [a, b, a, d, l], [c, b, c, d, l]]; };
 const foe = (name: string, kit: [string, string], land: LandLook, trick: string, stadium: number, cash: number, talent: number, list: [BuildingId, number, number, number][], walls: Line[] = []): Foe =>
-  ({ name, kit, land, trick, ground: { cash, talent, open: THEIR_LAND[stadium - 1], buildings: [...list, ...lay(list, walls)].map(([type, x, y, level], i) => ({ id: i + 1, type, x: x + IN, y: y + IN, level })) } });
+  ({ name, kit, land, trick, ground: { cash, talent, open: THEIR_LAND[stadium - 1], buildings: [...list, ...lay(list, walls.length || name === "The Dog and Whistle" ? walls : round(list, stadium))].map(([type, x, y, level], i) => ({ id: i + 1, type, x: x + IN, y: y + IN, level })) } });
 
 export const FOES: Foe[] = [
   foe("The Dog and Whistle", ["#2f6fd0", "#ffffff"], "summer", "Nobody is guarding anything. Send them all.", 1, 320, 200, [

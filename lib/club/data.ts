@@ -126,7 +126,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   },
   wall: {
     name: "Wall", group: "defend", about: "They go round it, or lose time kicking it down. Drag to lay a line.",
-    coin: "cash", cost: [50, 100, 220, 450, 800, 1300, 2000, 3000], secs: [0, 0, 0, 0, 0, 0, 0, 0], needs: [3, 3, 4, 5, 6, 7, 8, 9], limit: [0, 0, 30, 50, 70, 90, 110, 130, 150, 170],
+    coin: "cash", cost: [50, 100, 220, 450, 800, 1300, 2000, 3000], secs: [0, 0, 0, 0, 0, 0, 0, 0], needs: [2, 3, 4, 5, 6, 7, 8, 9], limit: [0, 30, 45, 60, 80, 100, 120, 140, 160, 180],
   },
   hut: {
     name: "Builder's hut", group: "looks", about: "One more builder, for good.",
@@ -147,7 +147,7 @@ export const HUT_TICKETS = [0, 5, 15, 35, 60];
 export const BASE_HOLDS = [1500, 12000, 45000, 120000, 250000, 400000, 650000, 950000, 1400000, 2000000];
 
 /** Buildings standing (the stadium not counted) before the stadium can go up to each level, 2 to 10. */
-export const STADIUM_WANTS = [0, 7, 16, 25, 34, 36, 40, 44, 48, 52];
+export const STADIUM_WANTS = [0, 7, 13, 19, 25, 29, 33, 37, 41, 45];
 
 export interface ClearDef { name: string; cost: number; secs: number; talent: number; tickets: number }
 /** Things in the way. Paid in cash; each one gives a little back. */

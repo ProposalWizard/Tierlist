@@ -19,6 +19,8 @@ const STEPS: Record<number, (c: Old) => Old> = {
    * You keep at least what your stadium had opened (22, 28, 34, 40, then 42). Old visits were drawn on the old land: they go.
    */
   5: (c) => { const at = (k: { x: number; y: number }) => ({ ...k, x: k.x + 10, y: k.y + 10 }), all = c.buildings as { type: string; level: number; x: number; y: number }[]; return { ...c, v: 6, land: Math.min(4, Math.max(0, (all.find((b) => b.type === "stadium")?.level ?? 1) - 1)), visits: [], buildings: all.map(at), obstacles: (c.obstacles as { x: number; y: number }[]).map(at) }; },
+  /** 6 to 7: your five, who play the match once you have broken in. */
+  6: (c) => ({ ...c, v: 7, five: [0, 0, 0, 0, 0] }),
 };
 /** The club in today's shape, or null if this is not a club (or is from a newer game than this one). */
 export function upgrade(raw: unknown): Club | null {
