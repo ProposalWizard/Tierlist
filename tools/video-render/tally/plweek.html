@@ -9,10 +9,10 @@ body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canv
 // One matchweek: ten fixture cards, each flips to its score, then last week's table takes the results one game at a time and becomes the new one. (Mikey, 28 Dec 2026)
 // data: batch/pl_table.py week -> {title,week,brand,teams,matches:[{h,a,hs,as_,g:[pts,pts],day,time}],states:[{order,s:[[p,pts,gd]]}] (0 = before, n = after game n),step,tail}
 const X=document.getElementById('c').getContext('2d'),W=1080,H=1920;let D,IM={},E={};
-const CT=392,CP=112,CH=98,RT=506,RP=51;       // cards: first centre, spacing, height · rows: first centre, spacing
+let CT=392,CP=112,CH=98;const RT=506,RP=51;       // cards: first centre, spacing, height · rows: first centre, spacing
 const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
 window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');d.teams.forEach((t,i)=>t.i=i);for(const t of d.teams){const i=await load(t.badge),c=document.createElement('canvas'),q=300/Math.max(i.width,i.height);c.width=c.height=320;c.getContext('2d').drawImage(i,160-i.width*q/2,160-i.height*q/2,i.width*q,i.height*q);IM[t.name]=trim(c)}IM.brand=await load(d.brand);
- const n=d.matches.length;E.cards=[...Array(n).keys()].map(i=>.1+i*.07);E.flip0=1.15;E.flips=[...Array(n).keys()].map(i=>E.flip0+i*.42);E.swap=E.flips[n-1]+1.35;E.t0=E.swap+1.1;E.hits=[...Array(n).keys()].map(i=>E.t0+i*d.step+.42);
+ const n=d.matches.length;if(n>10){CP=1008/(n-1);CH=CP-13}else CT=392+(10-n)*56;E.cards=[...Array(n).keys()].map(i=>.1+i*.07);E.flip0=1.15;E.flips=[...Array(n).keys()].map(i=>E.flip0+i*.42);E.swap=E.flips[n-1]+1.35;E.t0=E.swap+1.1;E.hits=[...Array(n).keys()].map(i=>E.t0+i*d.step+.42);
  E.moves=d.matches.map((m,k)=>[m.h,m.a].reduce((s,t)=>s+Math.abs(d.states[k].order.indexOf(t)-d.states[k+1].order.indexOf(t)),0));E.end=E.t0+n*d.step+.1;E.arrows=[...Array(20).keys()].map(i=>E.end+.35+i*.045);E.dur=E.arrows[19]+.15+(d.tail||1.2)};
 function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,320,320).data;let x0=320,x1=0,y0=320,y1=0;for(let y=0;y<320;y++)for(let x=0;x<320;x++)if(a[(y*320+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o}
 window.DUR=()=>E.dur;window.EVENTS=()=>E;
@@ -32,7 +32,7 @@ function card(m,cx,cy,f,al,s=1){const w=W-128,h=CH,back=f>.5,sy=Math.max(.02,Mat
  rr(-w/2,-h/2,w,h,26);X.shadowColor='rgba(0,0,0,.35)';X.shadowBlur=14;X.fillStyle='rgba(26,15,86,.97)';X.fill();X.shadowBlur=0;X.save();X.clip();const e=back?.5:.32;
  for(const[T,sx,dim]of[[A,-1,dh],[B,1,da]]){const g=X.createLinearGradient(sx*w/2,0,sx*60,0);g.addColorStop(0,T.color);g.addColorStop(1,T.color+'00');X.globalAlpha=al*(dim?.1:e);X.fillStyle=g;X.fillRect(sx<0?-w/2:0,-h/2,w/2,h)}X.restore();
  if(sy<.99){X.globalAlpha=al*.35*(1-sy);X.fillStyle='#fff';rr(-w/2,-h/2,w,h,26);X.fill()}X.restore();
- X.save();X.translate(cx,cy);X.scale(s,s*sy);
+ X.save();X.translate(cx,cy);s*=Math.min(1,CH/98);X.scale(s,s*sy);
  txt(A.name,-190,2,36,'right',{al:al*(dh?.5:1),sh:8,maxW:268});txt(B.name,190,2,36,'left',{al:al*(da?.5:1),sh:8,maxW:268});X.save();X.globalAlpha=al*(dh?.6:1);badge(A,-137,0,70);X.globalAlpha=al*(da?.6:1);badge(B,137,0,70);X.restore();
  X.globalAlpha=al;if(back){rr(-84,-36,168,72,20);const g=X.createLinearGradient(0,-36,0,36);g.addColorStop(0,'#fff0a8');g.addColorStop(1,'#f0b32a');X.fillStyle=g;X.fill();txt(m.hs,-44,3,54,'center',{w:900,col:'#1d1259',al});txt('-',0,0,44,'center',{w:900,col:'#1d1259',al});txt(m.as_,44,3,54,'center',{w:900,col:'#1d1259',al})}
  else{txt(m.day,0,-19,25,'center',{w:900,col:'#ffd65a',al});txt(m.time,0,16,36,'center',{w:900,al})}X.restore()}
@@ -58,8 +58,8 @@ window.draw=t=>{bg(t);const n=D.matches.length,sw=ss((t-E.swap)/.6);
   if(t>E.end){const o=D.states[0].order.indexOf(i)-b,k=cl((t-E.arrows[b])/.15);if(k>0){const c=o>0?'#4be39a':o<0?'#ff6478':'#a79cd8';X.save();X.globalAlpha=k;X.fillStyle=c;X.translate(o?930:950,y);X.beginPath();if(o>0){X.moveTo(-13,9);X.lineTo(13,9);X.lineTo(0,-12)}else if(o<0){X.moveTo(-13,-9);X.lineTo(13,-9);X.lineTo(0,12)}else X.rect(-12,-3,24,6);X.fill();X.restore();if(o)txt(Math.abs(o),952,y+2,30,'left',{w:900,al:k,col:c})}}}
  X.restore();
  if(live){const p=back((t-E.t0-g*D.step)/.22),q=cl((E.t0+(g+1)*D.step-t)/.1);card(m,W/2,378,1,cl(p)*q,.86+.14*p)}
- if(t>=E.swap+.4){const a=cl((t-E.swap-.4)/.2)*cl((E.t0-t)/.15);if(a>0)txt('AFTER '+(D.week-1)+' GAMES',W/2,378,46,'center',{w:900,col:'#ffd65a',al:a})}
- if(t>E.end){txt('AFTER '+D.week+' GAMES',W/2,378,46,'center',{w:900,col:'#ffd65a',al:cl((t-E.end-.1)/.2)})}
+ if(t>=E.swap+.4){const a=cl((t-E.swap-.4)/.2)*cl((E.t0-t)/.15);if(a>0)txt(D.labels?D.labels[0]:'AFTER '+(D.week-1)+' GAMES',W/2,378,46,'center',{w:900,col:'#ffd65a',al:a})}
+ if(t>E.end){txt(D.labels?D.labels[1]:'AFTER '+D.week+' GAMES',W/2,378,46,'center',{w:900,col:'#ffd65a',al:cl((t-E.end-.1)/.2)})}
  brand()};
 function brand(){const b=IM.brand,h=78,bw=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=14;X.drawImage(b,W/2-bw/2,1735-h/2,bw,h);X.restore()}
 </script>

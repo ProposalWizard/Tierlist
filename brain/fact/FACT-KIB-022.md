@@ -3,7 +3,8 @@ id: FACT-KIB-022
 type: fact
 client: kib
 tags: [career, data, client-kib]
-status: live
+status: superseded
+superseded_by: FACT-KIB-023
 date: 2026-12-28
 source: "tools/video-render/batch/pl_table.py"
 summary: The "Matchweek, results to new table" video is a type; ten fixture cards flip to scores, then each result is applied to the table in playing order; made for Premier League 2026/27 week 17, scripts pl_table.py week and tally/plweek.html.
