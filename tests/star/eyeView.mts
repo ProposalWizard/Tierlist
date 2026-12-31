@@ -1,5 +1,5 @@
 /** A ball that comes to you, from your own eyes (style3d/eyeView.ts, ballTypes.ts): npx tsx tests/star/eyeView.mts */
-import { EYE, eyeBall, eyeBallT, eyeCam, type EyeBall, EDGE, eyeClear, eyeFade } from "../../lib/star/style3d/eyeView";
+import { EYE, eyeBall, eyeBallT, eyeCam, type EyeBall, EDGE, eyeClear, eyeFade, eyeSees } from "../../lib/star/style3d/eyeView";
 import { BALL_TYPES, ballPath } from "../../lib/star/style3d/ballTypes";
 import { AIR_TAP_POWER, airTapAimX } from "../../lib/star/airTap";
 import { airStrike, eyesStrike } from "../../lib/star/airControl";
@@ -85,6 +85,16 @@ lines.push(`Cut by the edge as you hit it (2 m was not enough): ${cut} of ${cut 
   const see = (m: { x: number; y: number }) => { const dx = m.x - v.pos[0], dy = v.pos[2] - m.y; return [dx * Math.sin(yaw) + dy * Math.cos(yaw), dx * Math.cos(yaw) - dy * Math.sin(yaw)]; };
   for (let k = 0; k < 4000; k++) { const R = (n: number) => { const s = Math.sin((k + 1) * n) * 43758.5; return s - Math.floor(s); }, men = [0, 1, 2, 3].map((i) => ({ x: 28 + 12 * R(12.9 + i * 3.1), y: 4 + 14 * R(78.2 + i * 5.7) })), o = eyeClear(men, a, 0.15, ASP), at = men.map((m, i) => ({ x: m.x + (o[i]?.x ?? 0), y: m.y + (o[i]?.y ?? 0) }));
     for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const was = Math.hypot(men[i].x - men[j].x, men[i].y - men[j].y), now = Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y); ok(now >= Math.min(EDGE.apart, was) - 1e-6, "two men on one spot"); const A = see(at[i]), B = see(at[j]), a0 = see(men[i])[0] - see(men[j])[0]; if ((o[i] || o[j]) && Math.abs(A[1] - B[1]) < EDGE.wide) ok(a0 * (A[0] - B[0]) >= 0, "one man in front of another he was behind"); } } }
+// you tap early: he goes for it at once, never a jolt, and meets the ball from exactly where he would have
+for (const b of BALL_TYPES) { const spot = { x: 34, y: 10 }, p = ballPath(b, spot, 1, 0), D = p.durS;
+  for (const go of [0.1, D - 0.9, D - 0.45, D - 0.15]) { const at = (t: number, g?: number, calm = false) => eyeCam({ t, D, spot, from: p.at(0), at: p.at, feel: b.eye, go: g }, 0.15, calm, undefined, ASP);
+    for (const t of [go, D]) ok(at(t, go).pos.every((v, i) => Math.abs(v - at(t).pos[i]) < 1e-9) && at(t, go).look.every((v, i) => Math.abs(v - at(t).look[i]) < 1e-9), b.id + ": the same picture as you tap and as he meets it");
+    ok(at(go + 0.1, go).pos[1] < at(go + 0.1).pos[1] - (D - go > 0.3 ? 0.05 : 0.005), `${b.id}: something happens within a tenth of a second (${go.toFixed(2)})`);
+    for (let t = go; t < D; t += DT) ok(Math.abs(at(t + DT, go).pos[1] - at(t, go).pos[1]) < 0.045, b.id + ": no jolt");
+    ok(at(go + 0.1, go, true).pos[1] === at(go + 0.1, undefined, true).pos[1], b.id + ": reduced motion never bobs"); } }
+// a corner: two of three men near you are where you see them, if 2 m does it
+{ const b = BALL_TYPES.find((q) => q.id === "corner")!, spot = { x: 34, y: 9 }, p = ballPath(b, spot, 1, 0), a: EyeBall = { t: 0, D: p.durS, spot, from: p.at(0), at: p.at, feel: b.eye };
+  const men = [{ x: 33, y: 6.5 }, { x: 30.5, y: 5 }, { x: 37.5, y: 5 }], o = eyeClear(men, a, 0.15, ASP), n2 = eyeSees(men.map((m, i) => ({ x: m.x + (o[i]?.x ?? 0), y: m.y + (o[i]?.y ?? 0) })), a, 0.15, ASP).filter(Boolean).length; ok(n2 >= 2, `corner: two in view (${n2})`); }
 ok(eyeFade(3) === 1 && eyeFade(1) === EDGE.fade && eyeFade(1.8) > EDGE.fade && eyeFade(1.8) < 1, "a man in your face is part see-through, one further off is solid");
 // the drawn clock: 0 at 0, there at D, only ever forward
 for (const D of [0.6, 1, 1.5, 2.2]) { ok(Math.abs(eyeBallT(D, D) - D) < 1e-9 && eyeBallT(0, D) === 0, "clock ends"); let l = -1; for (let t = 0; t < D + 0.3; t += 0.01) { const u = eyeBallT(t, D); ok(u >= l && u - l < 0.05 || l < 0, "clock runs on"); l = u; } }

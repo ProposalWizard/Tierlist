@@ -40,7 +40,7 @@ import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp 
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
 import { cullWhole } from "../three3d/cullPeople";
-import { eyeBall, eyeCam, eyeClear, eyeFade, EDGE } from "./eyeView";
+import { eyeBall, eyeCam, eyeClear, eyeFade, eyeSees, EDGE } from "./eyeView";
 import { fadeMan } from "./fadeMan";
 import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
 import { smallBodies, MATCH_FIT } from "../world3d/farBodies";
@@ -1200,7 +1200,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const bl = f.ball, wait = f.phase === "aim" && f.air?.eyes && f.air.feel?.jumpers ? f.air : null;
     if (mo && wait && wait.D - wait.t > 0 && wait.D - wait.t < 1.2) { // a corner to your head: the men round you go up with you, each where he stands
       const near = f.figures.map((g) => ({ sid: g.sid, b: bodies.get(g.sid) })).filter((q) => q.sid !== "you" && q.b?.init && !q.b.dive && q.sid !== "keeper").map((q) => ({ sid: q.sid, d: Math.hypot(q.b!.x - wait.spot.x, q.b!.y - wait.spot.y) }));
-      near.sort((a, b) => a.d - b.d).slice(0, wait.feel!.jumpers).forEach((q, i) => { if (q.d < 6) reach.set(q.sid, { soon: wait.D - wait.t + [0, 0.07, -0.05][i % 3], z: 2.1, air: true, up: true }); });
+      near.sort((a, b) => (eyeSeen.has(b.sid) ? 1 : 0) - (eyeSeen.has(a.sid) ? 1 : 0) || a.d - b.d).slice(0, wait.feel!.jumpers).forEach((q, i) => { if (q.d < (eyeSeen.has(q.sid) ? EDGE.jump : 6)) reach.set(q.sid, { soon: wait.D - wait.t + [0, 0.07, -0.05][i % 3], z: 2.1, air: true, up: true }); });
     }
     if (!mo || !bl?.live || bl.inNet || f.phase !== "flight" || f.goalSide) return;
     // a ball struck at the goal: your own men step out of its way
@@ -2824,7 +2824,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
    * (or the full-time screen) starts every man on his new mark, standing, as the camera cuts to it.
    */
   let prevPhase: string | null = null;
-  /** From your own eyes: men drawn a little to the side (m), see eyeClear. */
+  /** From your own eyes: men drawn a little to the side (m), see eyeClear; and the men you see as you hit it (a corner: those are the ones who go up with you). */
+  const eyeSeen = new Set<string>();
   const eyeSide = new Map<string, { x: number; y: number }>();
   let chanceCut = false;
   /** Seconds since this chance's first picture. */
@@ -2921,6 +2922,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const e = f.air, br = BALL_R * SIZE3D.ball;
         const by = eyeClear(f.figures, { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm);
         eyeSide.clear(); f.figures.forEach((g, i) => { const b = by[i]; if (b && g.sid !== "you") eyeSide.set(g.sid, b); });
+        eyeSeen.clear(); if (e.feel?.jumpers) eyeSees(f.figures.map((g, i) => ({ x: g.x + (by[i]?.x ?? 0), y: g.y + (by[i]?.y ?? 0) })), { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm).forEach((q, i) => { if (q) eyeSeen.add(f.figures[i].sid); });
       } else if (eyeSide.size) eyeSide.forEach((b, id) => { const d = Math.hypot(b.x, b.y), q = f.phase === "aim" || d < 0.01 ? 0 : Math.max(0, 1 - (EDGE.back * dt) / d); b.x *= q; b.y *= q; if (!q) eyeSide.delete(id); }); // (at a jog, never a slide)
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
       chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
