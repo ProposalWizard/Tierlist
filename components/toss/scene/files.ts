@@ -17,7 +17,12 @@ export async function file(url: string): Promise<Blob> {
   }
   throw new Error(`${url.split("/").slice(-2).join("/")}: ${why}`);
 }
-export const shape = async (loader: GLTFLoader, url: string): Promise<GLTF> => loader.parseAsync(await new Response(await file(url)).arrayBuffer(), "");
+export const shape = async (loader: GLTFLoader, url: string): Promise<GLTF> => loader.parseAsync(await bytes(url), "");
+/** On a page that treats 3D files as downloads they travel as plain text beside it (tools/toss/page.mjs --folder sets __TOSS_TEXT). */
+async function bytes(url: string): Promise<ArrayBuffer> {
+  if (!(globalThis as { __TOSS_TEXT?: unknown }).__TOSS_TEXT) return new Response(await file(url)).arrayBuffer();
+  const s = atob((await new Response(await file(`${url}.txt`)).text()).trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer;
+}
 /** Wait for this, but not for ever. True if it came. */
 export const atMost = (p: Promise<unknown> | undefined, ms: number): Promise<boolean> => (p ? Promise.race([p.then(() => true, () => false), new Promise<boolean>((f) => setTimeout(() => f(false), ms))]) : Promise.resolve(true));
 

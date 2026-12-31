@@ -70,7 +70,7 @@ Needs Python 3.13 with `bpy==5.3.1`, `numpy`, `pillow`; and `esbuild`, `sharp`, 
 ## Look and check
 - `node tools/toss/page.mjs --tools=DIR --out=OUT --serve=3111` : the game on a plain page, no Next.js.
 - `npx tsx tools/toss/cold.mts --url=…` : opens every level straight from another world's map with the game running by itself, and fails on any page error (the thumb test asks for each frame, so it cannot see faults while a world loads).
-- `node tools/toss/page.mjs --tools=DIR --out=OUT --folder` : everything in one folder with relative addresses, to put on any page. On these pages every level is open (`__TOSS_EVERY`), so any of them can be tried; the site and the app keep their locks.
+- `node tools/toss/page.mjs --tools=DIR --out=OUT --folder` : everything in one folder with relative addresses, to put on any page. On these pages every level is open (`__TOSS_EVERY`), so any of them can be tried; the site and the app keep their locks. The 3D files travel as text (`x.glb.txt`), because Claude pages hand a .glb out as a download.
 - `npx tsx tools/toss/drive.mts --url=http://localhost:3111/` : plays every level with a thumb and checks every star (`--levels=street` for one world).
 - Address extras: `?level=5`, `?flick`, `?gov=0` (picture quality stays put), `?film` (time moves only by `__frameStep`).
 
