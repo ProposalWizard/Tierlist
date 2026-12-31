@@ -32,6 +32,7 @@ for (const night of [true, false]) { const kb = size(kickStillFile(night, "groun
 for (const h of TOON_ALL_HEADS) for (const pose of STILL_POSES) check(existsSync(at("public" + stillFile(stillHead(h, pose), pose, "l", "dark"))), `${h}: a man with this head has a ${pose} picture`);
 
 for (const c of BUILT_IN_CATALOGUE) if (c.art.live) { const f = `/star/still3d/prize-${c.art.live.item.split("/").pop()!.replace(/^reward-|\.glb$/g, "")}.webp`; check(size(f) > 0, `${f}: missing (node scripts/still3d/bake.mjs --prizes)`); }
+for (const f of ["office", "gym", "gala-ball", "gala-awards"]) { const kb = size(`/star/still3d/${f}.webp`); check(kb > 0 && kb < 70_000, `the picture of the ${f}: ${kb} bytes`); }
 for (const f of ["shop", "street", "house", "gym", "garden-day", "garden-sunset", "garden-night"]) check(size(`/star/loading/${f}.webp`) > 0, `the picture of the ${f} is missing`);
 
 // ── the colours ──
@@ -72,7 +73,14 @@ for (const [f, how] of [
   ["components/star/YouPicture.tsx", /stillUrl\(stillOfYou\(look, "home", \{ cut: YOU_CUT \}\)\)/], // Load career, Settings
   ["components/star/menu/career/YouStanding.tsx", /return readyMade\(\)[\s\S]*stillUrl\(stillOnMenu\(look\)\)/], // the main menu
   ["components/star/StoryPerson.tsx", /if \(lightMode\(\)\) \{ const ask = stillOfLook/],
-  ...["Garden3D", "Street3D", "Shop3D", "Home3D", "Barber3D", "Gym3D"].map((f) => [`components/star/${f}.tsx`, /lightMode\(\)\) \{ set[\s\S]*<StillPlace id=/] as const), // the 3D places: a picture of the place with him in it
+  ...["Garden3D", "Street3D", "Shop3D", "Home3D", "Barber3D"].map((f) => [`components/star/${f}.tsx`, /lightMode\(\)\) \{ set[\s\S]*<StillPlace id=/] as const), // the 3D places: a picture of the place with him in it
+  ["components/star/Gym3D.tsx", /lightMode\(\)\) \{ set[\s\S]*<GymLight [\s\S]*onExercise=/], // the gym: every machine and its thumb game work without 3D
+  ["components/star/GymLight.tsx", /<StillPlayer ask=\{stillOf\(career, "home"/],
+  ["components/star/SigningScene.tsx", /paintOfficeStill\(ctx, men\)/], // signing: the 3D office, you and the boss
+  ["components/star/TransferSigning.tsx", /<SigningScene /],
+  ["components/star/BallonDorNight.tsx", /<BallNightStill /], // the big nights (StageStill.tsx)
+  ["components/star/SeasonAwardsNight.tsx", /<AwardsNightStill /],
+  ["components/star/Farewell.tsx", /<FarewellStill [\s\S]*<FarewellStill /],
   ["components/star/Podium3D.tsx", /src=\{prizeStill\(cfg\)\}/],
   ["components/star/ContactBall.tsx", /!see3d && wantsKickStill\(\)/],
 ] as const) check(how.test(read(f)), `${f}: no longer uses the ready-made picture without 3D`);

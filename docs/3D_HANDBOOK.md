@@ -217,6 +217,12 @@ exactly today's bodies. You never pick a file yourself:
 
 Every 3D place shows the ONE loading screen while it builds: `<LoadingCurtain section="garden" loading={status === "loading"} />` (`components/star/loading/LoadingCurtain.tsx`; `box` covers only the parent, e.g. a drill's pitch box). Harry: "loading screens must match the section you're going into, with several options per section"; "a plain moving bar … that's dead". The section picks the screen (`lib/star/loading/pick.ts`: keepie-uppies over a real still of the place, the matchday programme or the tunnel for a match, the drill board for training, the gala for the award nights), never the same one twice in a row. It runs no 3D and no JS loop (CSS transforms only, `curtain.css`), so it does not slow the build; it lifts the moment `loading` is false. A new place: add a section and its variants in `pick.ts`, shoot its backdrop (`node scripts/loading-stills/shoot.mjs`, people hidden), and pass the curtain. A lazy screen gets the same screen from the tap: `lazyScreen(load, { fallback: loadingCover("garden") })` in `app/star-dev/page.tsx`. All screens: `/star-loading-dev`.
 
+### Without 3D (30 Dec 2026, FACT-UI-070, FACT-UI-071)
+
+A phone with no 3D gets ready-made pictures of the 3D, never a drawn man: `<StillPlayer ask={stillOf(career, "home")} />`, `StillPlace` for a place,
+`StageStill` for the big nights, `GymLight` for the gym. A new 3D screen asks `lightMode()` (`lib/star/three3d/webglProbe.ts`) first and shows one of these.
+A new or changed head, body, kit cut or light: bake its pictures again (`scripts/still3d/README.md`).
+
 ### Kits
 
 - `lib/star/kits.ts` — `kitsOf(club)` gives a club's real colours.

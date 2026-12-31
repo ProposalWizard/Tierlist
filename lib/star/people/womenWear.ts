@@ -34,11 +34,13 @@ const CACHE = new Map<string, Built>();
 /** Her own clothes as they lie under a tabard (style3d/toon/clothes/layers.ts), by the clothes they were. */
 const UNDER = new WeakMap<THREE.BufferGeometry, ReturnType<typeof wearUnder>>();
 
-function specs(p: Person3D, whole: THREE.BufferGeometry): GarmentSpec[] {
+function specs(p: Person3D): GarmentSpec[] {
   const j = (n: string) => (p.meta.joints[n] ?? [0, 0, 0]) as V3;
   const neck = j("neck"), hips = j("Hips");
   const mk = p.meta.kit as Person3D["meta"]["kit"] & { collarY?: number };
   const collarY = mk.collarY ?? neck[1] - 0.03;
+  // (a heavier woman's stops 2 cm higher: any lower it was cut from between her legs, and hung there in torn folds)
+  const heavier = !!(p.meta as { heavier?: boolean }).heavier, drop = heavier ? 0.05 : 0.07;
   // the neck: a wide ring at the back and sides, a V down the front
   const ring = (pt: THREE.Vector3) => {
     const dx = pt.x - neck[0], dz = pt.z - (neck[2] + 0.012);
@@ -48,26 +50,11 @@ function specs(p: Person3D, whole: THREE.BufferGeometry): GarmentSpec[] {
     // (the ring counts at the neckline only: under her bust the cloth comes back inside it, and the edging was painted there, a jagged patch)
     return Math.max(Math.min((1 - e) * 0.07, pt.y - (collarY - 0.025 - 0.105 * front)), pt.y - Math.min(collarY - 0.01, vY + 0.07 * (1 - front)), (pt.y - vY) * 0.7);
   };
-  // the armhole: one plane from the top of the shoulder to her own armpit (cut by the arm's bones, the edge wandered from triangle to
-  // triangle and the strap was torn); under the armpit, where her side can be wider than that, whatever is arm
-  const sh = j("LeftArm"), el = j("LeftForeArm"), R = whole.getAttribute("aRest") ?? whole.getAttribute("position"), SI = whole.getAttribute("skinIndex"), SW = whole.getAttribute("skinWeight"), isArm = p.body.skeleton.bones.map((b) => /Arm|Hand/.test(b.name));
-  const crease: { x: number; y: number }[] = [];
-  for (let i = 0; i < R.count; i++) { let a = 0; for (let q = 0; q < 4; q++) if (isArm[SI.getComponent(i, q)]) a += SW.getComponent(i, q); if (a > 0.2 && a < 0.4 && R.getY(i) < sh[1] - 0.05) crease.push({ x: Math.abs(R.getX(i)), y: R.getY(i) }); }
-  crease.sort((a, b) => a.y - b.y); const low = crease.slice(0, Math.max(3, Math.ceil(crease.length * 0.2)));
-  const px = low.length ? low.reduce((t, q) => t + q.x, 0) / low.length : Math.abs(sh[0]), py = low.length ? low.reduce((t, q) => t + q.y, 0) / low.length : sh[1] - 0.1;
-  const tx = Math.abs(sh[0]) - 0.012, ty = sh[1] + 0.04, len = Math.hypot(px - tx, ty - py) || 1;
-  const armhole = (pt: THREE.Vector3, arm: number) => {
-    const plane = ((Math.abs(pt.x) - tx) * (ty - py) - (ty - pt.y) * (px - tx)) / len, k = Math.max(0, Math.min(1, (pt.y - py + 0.015) / 0.02));
-    // (a wide bust goes past that plane, and is part arm by its bones: in front, only what lies round the arm itself is cut)
-    const d = [0, 1, 2].map((q) => el[q] - sh[q]), v = [Math.abs(pt.x) - Math.abs(sh[0]), pt.y - sh[1], pt.z - sh[2]], ax = [Math.abs(el[0]) - Math.abs(sh[0]), d[1], d[2]];
-    const t = Math.max(0, Math.min(1, (v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2]) / (ax[0] ** 2 + ax[1] ** 2 + ax[2] ** 2))), round = 0.1 - Math.hypot(v[0] - ax[0] * t, v[1] - ax[1] * t, v[2] - ax[2] * t);
-    return Math.min((arm - 0.3) * 0.1 * (1 - k) + plane * k, round + Math.max(0, sh[2] + 0.05 - pt.z) * 3 + Math.max(0, arm - 0.5) * 0.6);
-  };
   return [{
-    name: "tabard", edge: 30, offset: 0.024, lip: 0.005, relax: [3, 10],
-    // its own swept shape, bigger than the tee and the trousers' seat under it at every height (nothing pokes through)
-    shape: { torso: { knots: [[0, 1.14, 1.14], [0.45, 1.08, 1.08], [1, 1.05, 1.05]], hold: true } },
-    fields: (pt, arm) => ({ neck: ring(pt), sleeve: armhole(pt, arm), hem: arm > 0.3 ? NONE : hips[1] - 0.07 - pt.y, leg: NONE }),
+    name: "tabard", drape: heavier, edge: 30, offset: 0.016, lip: 0.005, relax: [3, 24],
+    // it follows her own figure (31 Dec 2026: swept as a tube 5 to 17 cm wider than her clothes it had no waist, and she read as a block); what is under it is laid inside it
+    shape: { torso: { knots: [[0, 1, 1], [1, 1, 1]], hang: true } },
+    fields: (pt, arm) => ({ neck: ring(pt), sleeve: (arm - 0.3) * 0.1, hem: arm > 0.3 ? NONE : hips[1] - drop - pt.y, leg: NONE }),
   }];
 }
 
@@ -121,8 +108,9 @@ function scarfOn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buff
     return z;
   };
   // the two ends, out from under the loop at the throat: flat, laid on her front, falling straight past what is under them
+  // (the one on the badge side hangs by the middle: the badge starts 4.8 cm out, and the scarf covered a third of it)
   const y0 = Y[0] - 0.004 * k, front = Math.max(...[0, 1, NB - 1].map((b) => mid[b][2]));
-  for (const [side, len, out, up] of [[-1, 0.27, 0.05, 0], [1, 0.235, 0.036, 0.007]] as const) {
+  for (const [side, len, out, up] of [[-1, 0.27, 0.06, 0], [1, 0.235, 0.005, 0.007]] as const) {
     const Q = 22, W = 0.034 * k, C7 = [-1, -0.94, -0.5, 0, 0.5, 0.94, 1], grid: { p: number[]; skin: [number, number][] }[][] = [];
     for (let q = 0; q <= Q; q++) { const f = q / Q, cx = C[0] + side * (0.014 + (out - 0.014) * Math.min(1, f * 1.5)) * k; grid.push(C7.map((c, e) => {
       const x = cx + c * W * (0.8 + 0.2 * Math.min(1, f * 4)), y = y0 - len * k * f, z = Math.max(...[-0.01, 0, 0.01].map((dx) => outer(x + dx, y))), at = on([x, y, z > -1 ? z : front], 0);
@@ -160,6 +148,24 @@ function armsIn(T: Three, p: Person3D, cloth: THREE.BufferGeometry): THREE.Buffe
   ARMS.set(g0, g); return g;
 }
 
+/** Holes of a few millimetres in the cloth, left where the body's smallest triangles were cut: the white tee showed through them as specks. Each small ring is closed. */
+function closePinholes(g: THREE.BufferGeometry) {
+  const P = g.getAttribute("position"), I = Array.from(g.index!.array), at = new Map<string, number>(), id: number[] = [];
+  for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`; if (!at.has(k)) at.set(k, i); id[i] = at.get(k)!; }
+  const seen = new Set<string>(), next = new Map<number, number>(), flat = (t: number) => id[I[t]] === id[I[t + 1]] || id[I[t + 1]] === id[I[t + 2]] || id[I[t]] === id[I[t + 2]];
+  for (let t = 0; t < I.length; t += 3) if (!flat(t)) for (let e = 0; e < 3; e++) seen.add(`${id[I[t + e]]}>${id[I[t + (e + 1) % 3]]}`);
+  for (let t = 0; t < I.length; t += 3) if (!flat(t)) for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3]; if (!seen.has(`${id[b]}>${id[a]}`)) next.set(id[b], a); }
+  const far = (a: number, b: number) => Math.hypot(P.getX(a) - P.getX(b), P.getY(a) - P.getY(b), P.getZ(a) - P.getZ(b)), done = new Set<number>();
+  for (const from of Array.from(next.keys())) {
+    if (done.has(from)) continue;
+    const ring = [from]; let len = 0, closed = false;
+    for (let k = from; ring.length < 24 && len < 0.05;) { const n = next.get(k); if (n === undefined) break; len += far(k, n); k = id[n]; if (k === from) { closed = true; break; } ring.push(n); }
+    if (!closed || ring.length < 3 || len >= 0.05) continue;
+    ring.forEach((i) => done.add(id[i])); for (let k = 1; k + 1 < ring.length; k++) I.push(ring[0], ring[k], ring[k + 1]);
+  }
+  g.setIndex(I);
+}
+
 function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot): THREE.Object3D[] {
   const whole = WHOLE.get(p) ?? p.body.geometry, own = (n: string) => p.body.parent!.children.find((o) => o.name === n) as THREE.SkinnedMesh | undefined;
   const key = `${String(p.meta.file)}|${kind}`;
@@ -168,13 +174,14 @@ function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot)
   if (!built) {
     const src = { geometry: whole, skeleton: p.body.skeleton } as unknown as THREE.SkinnedMesh;
     // (her neck and shoulders in smaller triangles first, so the V and the armholes are lines)
-    const nk = p.meta.joints.neck ?? [0, 1.4, 0]; src.geometry = finer(T, whole, (x, y) => y > nk[1] - 0.2 && y < nk[1] + 0.06 && Math.abs(x) < 0.3);
-    built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p, whole));
+    const nk = p.meta.joints.neck ?? [0, 1.4, 0]; src.geometry = finer(T, finer(T, whole, (_x, y) => y > nk[1] - 0.75 && y < nk[1] - 0.15, 0.035), (x, y) => y > nk[1] - 0.2 && y < nk[1] + 0.06 && Math.abs(x) < 0.3);
+    built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p));
+    closePinholes(built.cloth);
     CACHE.set(key, built as Built);
   }
   if (kind === "tabard") {
     const cloth = own("Cloth"), line = own("ClothInk");
-    if (cloth && line) { let u = UNDER.get(cloth.geometry); if (!u) UNDER.set(cloth.geometry, (u = wearUnder(T, cloth.geometry, line.geometry, built.cloth, 0.009))); cloth.geometry = u.cloth; line.geometry = u.ink; p.body.geometry = p.outline.geometry = armsIn(T, p, u.cloth); }
+    if (cloth && line) { let u = UNDER.get(cloth.geometry); if (!u) UNDER.set(cloth.geometry, (u = wearUnder(T, cloth.geometry, line.geometry, built.cloth, 0.009, undefined, (p.meta as { heavier?: boolean }).heavier ? 0.2 : 0))); cloth.geometry = u.cloth; line.geometry = u.ink; p.body.geometry = p.outline.geometry = armsIn(T, p, u.cloth); }
   }
   const mat = clothMaterial(T, [slot], []);
   const m = new T.SkinnedMesh(built.cloth, mat);

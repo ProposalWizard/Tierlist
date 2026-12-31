@@ -26,6 +26,7 @@ import { gentleRenderer, spareContext } from "@/lib/star/three3d/gentleContext";
 import { lightMode } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
+import { wornExtras } from "@/lib/star/wearables";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
 import { Burst } from "./ui";
 import { afterLoss, healReset, healSoon, newHealState } from "@/lib/star/three3d/autoHeal";
@@ -53,8 +54,11 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   const num = career.squadNumber ?? 9;
   // the boots you bought, on his feet (lib/star/wearables.ts; Harry, 28 Nov 2026): the pair and its level
   const bootKey = career.currentBoot?.id ? `${career.currentBoot.id}:${career.currentBoot.level ?? ""}` : "plain";
+  // your watch, chain, sunglasses and cap from the wardrobe, the same ones the garden shows (Harry, 30 Dec 2026)
+  const extras = wornExtras({ ownedItems: career.ownedItems ?? [] }, career.outfit?.extras);
+  const extrasKey = extras.map((x) => `${x.kind}${x.level}${x.main}`).join(",");
   // what he looks like now: the kept picture is shown only while it still matches
-  const sig = [where, width, height, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey].join("|");
+  const sig = ["match-build", where, width, height, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey, extrasKey].join("|");
   const [snap, setSnap] = useState<string | null>(null);
   useEffect(() => { setSnap(readSnap(where, sig)); }, [where, sig]);
 
@@ -91,13 +95,16 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
         const SkeletonUtils = await import("three/examples/jsm/utils/SkeletonUtils.js");
         const { withMeshopt } = await import("@/lib/star/three3d/meshopt");
-        const { loadToonHead, loadPeople3d, makePerson3d, dressPerson3d, poseClips, relaxToonArms, turnBoneInBody } = await import("@/lib/star/people3d");
+        const { loadToonHead, loadPeople3d, makePerson3d, dressPerson3d, poseClips } = await import("@/lib/star/people3d");
         const { loadAnims3d, addClips, clipInfo } = await import("@/lib/star/three3d/footballAnims");
         const { addToonFace, toonFaceFor, blinkAt, wanderGaze } = await import("@/lib/star/style3d/toon/face");
         const { setToonRim } = await import("@/lib/star/style3d/toon/shader");
-        const { homeIdleAt, homeSway, homeCheerAt, homeCheerClip, HOME_IDLE_BEATS, HOME_IDLE_ROUND, HOME_BALL_REST } = await import("@/lib/star/homeIdle");
+        const { homeIdleAt, homeCheerAt, homeCheerClip, HOME_IDLE_BEATS, HOME_IDLE_ROUND, HOME_BALL_REST, homeRollBall } = await import("@/lib/star/homeIdle");
         const jb = HOME_IDLE_BEATS.find((b) => b.clip === "juggle");
         const JUGGLE_BEAT = { from: jb?.from ?? 6, dur: jb?.dur ?? 6, round: HOME_IDLE_ROUND };
+        const { homePose } = await import("@/lib/star/homePose");
+        // the man on the pitch: his build and no line round him (Harry, 31 Dec 2026: "skinny and not like our models")
+        const { MATCH_BUILD_OPTS, wearMatchBuild } = await import("@/lib/star/style3d/toon/matchBuild");
         const { makeHomeSet, homeBallAt } = await import("@/lib/star/homeSet3d");
         const { numberTexture } = await import("@/lib/star/style3d/gameplay");
         const { bootLookOf, bootWorn } = await import("@/lib/star/wearables");
@@ -134,8 +141,13 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         ]);
         if (dead) { renderer.dispose(); renderer.forceContextLoss(); return; }
         const SK = (SkeletonUtils as unknown as { default?: unknown }).default ?? SkeletonUtils;
-        const p = makePerson3d(THREE, SK as never, g, anims, { outline: 0.006, you: true });
+        const p = makePerson3d(THREE, SK as never, g, anims, { ...MATCH_BUILD_OPTS, you: true });
+        wearMatchBuild(THREE, p);
         dressPerson3d(THREE, p, { skin: you.skin, hair: you.hair, kit: { shirt: kitShirt, trim: kitTrim }, number: numberTexture(THREE, num), accessories: [bootWorn(bootLookOf(career.currentBoot))] });
+        if (extras.length) {
+          try { (await import("@/lib/star/style3d/toon/accessories")).wearAccessories(THREE, p, extras); } catch (e) { console.error("accessories failed", e); }
+          if (dead) { renderer.dispose(); renderer.forceContextLoss(); return; }
+        }
         if (fb) addClips(THREE, p, fb);
         scene.add(p.root);
         // his face moves: blinks, eyes that look round, lips when he talks (toon/face.ts)
@@ -143,10 +155,10 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         const homeSet = makeHomeSet(THREE, scene);
         const jInfo = clipInfo(fb, "juggle");
         // frame him: boots on the bottom edge, head near the top; the camera a little under his eyes (a hero's angle)
-        const tall = 1.83 * (p.root.children[0]?.scale.y ?? 1);
+        const tall = 1.89 * (p.root.children[0]?.scale.y ?? 1);
         const cam = new THREE.PerspectiveCamera(18, width / height, 0.1, 40);
         const fit = (tall * 1.08) / 2 / Math.tan((18 * Math.PI) / 360);
-        const fitW = (0.95 / (width / height)) / 2 / Math.tan((18 * Math.PI) / 360);
+        const fitW = (1.02 / (width / height)) / 2 / Math.tan((18 * Math.PI) / 360);
         cam.position.set(0, tall * 0.47, Math.max(fit, fitW));
         cam.lookAt(0, tall * 0.535, 0);
         renderer.domElement.style.width = `${width}px`;
@@ -190,25 +202,19 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
           const lit = cheer ? homeCheerAt(base, cheer.clip, now - cheer.at, cheer.dur) : null;
           const st = lit ?? base;
           poseClips(p, st.clips);
-          // the stance on the standing idle: feet a little apart, arms loose off the hips, his weight shifting
-          if (st.idle > 0.01) {
-            turnBoneInBody(THREE, p, "LeftUpLeg", [0, 0, 1], 3.2 * st.idle);
-            turnBoneInBody(THREE, p, "RightUpLeg", [0, 0, 1], -3.2 * st.idle);
-            relaxToonArms(THREE, p, 5 * st.idle, 9 * st.idle);
-            const hips = p.bones.Hips;
-            if (hips) { hips.position.x += (homeSway(t) / (p.unit || 0.01)) * st.idle; hips.updateMatrixWorld(true); }
-          }
+          homePose(THREE, p, st, t); // his stance, his arms clear of his body, no arm or wrist held stiff
           const tr = tr0;
           if (where === "home") tr.yaw += (restYaw - tr.yaw) * 0.04; // drifts back to his pose
           p.root.rotation.y = tr.yaw;
           p.root.updateMatrixWorld(true);
           // the face: the beat's look, the eyes wandering (down to his ball in the keepy-uppies), blinks, the lips
           const gz = wanderGaze(t, 11);
-          face?.set({ face: toonFaceFor(st.face), blink: blinkAt(t, 5), talk: st.talk, gaze: st.juggle > 0.5 ? [gz[0] * 0.3, -0.75] : gz });
+          face?.set({ face: toonFaceFor(st.face), blink: blinkAt(t, 5), talk: st.talk, gaze: st.juggle > 0.5 ? [gz[0] * 0.3, -0.75] : [gz[0], gz[1] + (-0.7 - gz[1]) * st.down] });
           // the ball moves like a ball: flicked up, kept up, dropped with a bounce (homeBallAt)
           { const bp: [number, number, number] = [...homeBallAt(jInfo, t, JUGGLE_BEAT)];
             if (lit) for (let i = 0; i < 3; i++) bp[i] += (HOME_BALL_REST[i] - bp[i]) * lit.drop;
-            homeSet.place(p, tr.yaw, 1, bp, t, bp[1] > 0.115 ? 1 : 0); }
+            if (st.roll > 0.001) { const r = homeRollBall(st); for (let i = 0; i < 3; i++) bp[i] = r[i]; }
+            homeSet.place(p, tr.yaw, 1, bp, t, bp[1] > 0.115 ? 1 : 0, bp[2]); }
           renderer.render(scene, cam);
           // keep this first picture for the next visit's wait (read straight after the draw),
           // only when the kept one is missing or out of date: encoding it cost 1.6 s on every
@@ -292,7 +298,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
     })();
     return () => { dead = true; if (!entry) cancelAnimationFrame(raf); dispose(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, where, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey, gen]);
+  }, [width, height, where, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey, extrasKey, gen]);
 
   // A win in your last match (HomeHub decides when): asked for now, done on his first frame on screen.
   useEffect(() => { if (celebrate) turn.current.want = true; }, [celebrate]);

@@ -8,7 +8,7 @@ import * as THREE from "three";
 import * as SK from "three/examples/jsm/utils/SkeletonUtils.js";
 import { loadAll, nodeLoader } from "../../scripts/walk3d/lib.mts";
 import { loadPeople3d, makePerson3d, type Person3D } from "../../lib/star/people3d";
-import { hairSpring, MEN_HAIR_SWING, MOVING_HAIR, swingUniforms, type SwingUniforms } from "../../lib/star/style3d/toon/hairMove";
+import { hairSpring, menSwing, MOVING_HAIR, swingUniforms, type SwingUniforms } from "../../lib/star/style3d/toon/hairMove";
 
 const problems: string[] = [], V = () => new THREE.Vector3();
 /** SWING_VERT, point by point. */
@@ -29,7 +29,7 @@ for (const head of Object.keys(MOVING_HAIR)) {
   const M = p.meta as { hairPatch?: number[] }, uv = g.getAttribute("uv"), [hx, hy, hw] = M.hairPatch!;
   for (let i = 0; i < P.count; i++) { const a = A.getX(i); top = Math.max(top, a); if (a > 0.15) loose.push(i); else if (P.getY(i) > 1.28 && Math.abs(P.getX(i)) < 0.3 && !(uv.getX(i) > hx - 0.003 && uv.getX(i) < hx + hw + 0.003 && uv.getY(i) > hy - 0.003 && uv.getY(i) < hy + hw + 0.003)) skin.push(i); }
   if (top < 0.5 || loose.length < 40) problems.push(`${head}: only ${loose.length} loose points, the loosest ${top.toFixed(2)}`);
-  const sw = swingUniforms(THREE, p), S = { ...MEN_HAIR_SWING, max: MOVING_HAIR[head]! }, sp = hairSpring(THREE, p, sw, 0.8, S);
+  const sw = swingUniforms(THREE, p), S = menSwing(head), sp = hairSpring(THREE, p, sw, 0.8, S);
   const run = p.actions.sprint ?? p.actions.run ?? p.actions.Sprint_Loop ?? p.actions.jog; if (!run) { problems.push(`no run clip: ${Object.keys(p.actions)}`); break; } run.setEffectiveWeight(1); run.timeScale = 1.5;   // (his run is the jog, quicker)
   const dt = 1 / 60; let deeper = 0, where = "", most = 0, least = 9, settled = -1; const lens: number[] = [];
   const tip = V(), pt = V(), sk: THREE.Vector3[] = skin.map(V), sn: THREE.Vector3[] = skin.map(V), nm = new THREE.Matrix4(), idx = g.getAttribute("skinIndex"), wt = g.getAttribute("skinWeight");

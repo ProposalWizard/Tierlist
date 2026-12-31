@@ -4,9 +4,14 @@
  *   - a small man draws his own lighter body, whole and in place; a big one his full body;
  *   - after he is drawn the geometry is as every other scene expects it (the full body);
  *   - when a crowd's much coarser body was there first, the match never draws that one.
+ * And everybody in a street, a compound or a seated crowd (FAR_FIT): 3,300 triangles or less with all he wears ("nothing
+ * heavier than now"), and no crack opened in his head by it.
  */
 import * as THREE from "three";
-import { farBodies, smallBodies, MATCH_FIT } from "../../lib/star/world3d/farBodies";
+import { loadAll, person } from "../../scripts/walk3d/lib.mts";
+import { dressCloth } from "../../lib/star/style3d/toon/clothes";
+import { ALLOWED_HEADS } from "../../lib/star/people/allowedLooks";
+import { FAR_FIT, farBodies, smallBodies, MATCH_FIT } from "../../lib/star/world3d/farBodies";
 import { thinReady } from "../../lib/star/three3d/thinBody";
 
 const problems: string[] = [];
@@ -65,6 +70,27 @@ for (const [name, before, after] of [["alone", false, false], ["a celebration af
   // (each has its own list now, so the match draws its own finer one, not none: its shape says which)
   const own = man(); smallBodies(THREE, own, { under: 150, fit: MATCH_FIT }); const want = drawn(own, 60);
   check(small.was.count === want.was.count && small.was.start > full, `a plain crowd first: the match draws the crowd's coarse man (${JSON.stringify(small.was)})`);
+}
+{ // real people, every head men wear, in each kind of clothes
+  const F = await loadAll(), kinds = ["kit", "suit", "hoodie", "tracksuit"] as const; let most = 0, n = 0;
+  /** Open edges on his head (points in one place count as one). */
+  const open = (g: THREE.BufferGeometry, from: number, count: number, top: number): number => {
+    const P = g.attributes.position, key = (i: number) => `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`, e = new Map<string, number>();
+    for (let t = from; t < from + count; t += 3) { const v = [0, 1, 2].map((k) => g.index!.getX(t + k)); if (v.some((i) => P.getY(i) < top)) continue; const q = v.map(key); for (let k = 0; k < 3; k++) { const a = q[k], b = q[(k + 1) % 3]; if (a !== b) { const id = a < b ? a + "|" + b : b + "|" + a; e.set(id, (e.get(id) ?? 0) + 1); } } }
+    return Array.from(e.values()).filter((x) => x === 1).length;
+  };
+  for (const [k, head] of Object.keys(ALLOWED_HEADS).entries()) {
+    const kind = kinds[k % 4], m = await person(F as never, head as never, "c1" as never, false, `far-${head}`); if (kind !== "kit") dressCloth(THREE, m.p, kind, "t");
+    const worn: THREE.SkinnedMesh[] = []; m.p.root.traverse((o: THREE.Object3D) => { const q = o as THREE.SkinnedMesh; if (q.isMesh && q.visible) { q.geometry = q.geometry.clone(); q.onBeforeRender = () => {}; worn.push(q); } });
+    const full = worn.map((q) => q.geometry.index!.count), f = farBodies(THREE, [{ root: m.p.root, where: () => [0, 0] }], { far: 5, fit: FAR_FIT }); f.update({ x: 0, y: 1, z: 9 });
+    let sum = 0; worn.forEach((q, j) => {
+      (q.onBeforeRender as unknown as () => void)(); const r = q.geometry.drawRange; sum += Math.min(r.count, full[j]) / 3;
+      if (q !== m.p.body || r.start === 0) return; const b = q.geometry.boundingBox!, top = b.max.y - (b.max.y - b.min.y) * 0.13, was = open(q.geometry, 0, full[j], top), now = open(q.geometry, r.start, r.count, top);
+      check(now <= was + 8, `${head}: ${now} open edges on his head far away, ${was} close up`);
+    });
+    most = Math.max(most, sum); n++; check(sum <= FAR_FIT.max!, `${head} in a ${kind}: ${sum} triangles far away, more than ${FAR_FIT.max}`);
+  }
+  console.log(`  ${n} men far away: ${most} triangles at the most`);
 }
 if (problems.length) { console.error("smallBodies: " + problems.length + " problem(s)\n - " + problems.join("\n - ")); process.exit(1); }
 console.log("smallBodies: ok");

@@ -100,7 +100,7 @@ export function makeHomeSet(T: Three, scene: THREE.Scene) {
   let spinAngle = 0, lastT = 0;
   return {
     /** Each frame, after he is posed: his shadow under his hips, the ball `juggle` (0 rest … 1 kept up) of the way to `up`. */
-    place(p: Person3D, yaw: number, juggle: number, up: V3, t: number, spin?: number) {
+    place(p: Person3D, yaw: number, juggle: number, up: V3, t: number, spin?: number, along?: number) {
       const r = HOME_BALL_REST, k = Math.max(0, Math.min(1, juggle));
       // the flick up and the drop: an arc between the ground and the touches
       const arc = k > 0 && k < 1 ? Math.sin(k * Math.PI) * 0.25 : 0;
@@ -110,7 +110,7 @@ export function makeHomeSet(T: Three, scene: THREE.Scene) {
       // spin builds up while it flies and stops when it rests (no jump in the angle)
       const dt = Math.max(0, Math.min(0.1, t - lastT)); lastT = t;
       spinAngle += dt * 8.5 * (spin ?? k);
-      ball.rotation.x = spinAngle;
+      ball.rotation.x = spinAngle + (along !== undefined && Math.max(0.11, ly) < 0.112 ? along / 0.11 : 0); // (rolled along the grass it turns as far as it goes)
       ballShadow.position.set(ball.position.x, 0.004, ball.position.z);
       ballShadow.scale.setScalar(Math.max(0.45, 1.1 - (ball.position.y - 0.11) * 0.8));
       p.bones.Hips?.getWorldPosition(hp);

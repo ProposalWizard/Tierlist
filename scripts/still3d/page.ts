@@ -342,24 +342,60 @@ Object.assign(window, { __still: still, __stillTrue: stillTrue, __stillPainted: 
   return prizeStill(cfg).split("/").pop()!;
 };
 
-/** The 3D signing office (signing3dScene.ts) with nobody in it, seen from across the desk: what SigningStill.tsx puts the two men in. */
-(window as unknown as { __office: () => Promise<string> }).__office = async () => {
+const NOBODY = { skin: "#b9805a", face: null, accessories: [], aviators: false, kit: { shirt: "#333333", trim: "#ffffff" }, number: null, hairStyle: "short", hair: "#222222" } as never;
+/** Builds one of the game's own 3D rooms on this page and says what is in it, so a part can be left out of the picture. */
+async function room(build: (el: HTMLElement) => Promise<unknown>): Promise<THREE.Object3D[]> {
   const scenes = new Set<THREE.Object3D>(), add = THREE.Object3D.prototype.add;
   THREE.Scene.prototype.add = function (this: THREE.Scene, ...a: THREE.Object3D[]) { scenes.add(this); return add.apply(this, a) as THREE.Scene; };
   document.body.style.margin = "0";
   document.body.innerHTML = '<div id="office" style="position:absolute;left:0;top:0;width:480px;height:1000px"></div>';
+  await build(document.getElementById("office")!);
+  const all: THREE.Object3D[] = [];
+  for (const s of Array.from(scenes)) s.traverse((o) => { all.push(o); });
+  for (const o of all) if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.layers.disableAll();
+  return all;
+}
+const leaveOut = (o: THREE.Object3D) => o.traverse((m) => m.layers.disableAll());
+const sizeOf = (o: THREE.Object3D) => ((o as THREE.Mesh).geometry as unknown as { parameters?: Record<string, number> } | undefined)?.parameters ?? {};
+/** The Golden Ball's stage and the awards room with nobody in them, at one moment of the night (`t`). */
+(window as unknown as { __gala: (which: string, t: number) => Promise<number> }).__gala = async (which, t) => {
+  let seek: ((t: number) => void) | null = null;
+  const man = (rank: number) => ({ rank, isPlayer: false, name: `A${rank}`, club: "Arsenal", goals: 1, assists: 1, rating: 7, ratingIsReal: false, trophies: [], score: 1 });
+  const all = await room(async (el) => {
+    if (which === "ball") {
+      const [{ createNightScene }, { nightPlan }] = await Promise.all([import("@/lib/star/ballonDor3d"), import("@/lib/star/ballonDorNight")]), kit = { shirt: "#333333", trim: "#ffffff" }, plan = nightPlan([1, 2, 3].map(man) as never, 0, 1);
+      const h = await createNightScene(el, { plan, you: NOBODY, kits: { 1: kit, 2: kit, 3: kit }, seed: 7, clock: () => t, tier: "high" });
+      seek = (x) => h.debugSeek(x < 0 ? plan.pauseAt : x);
+    } else {
+      const [{ createAwardsScene }, { awardsPlan }] = await Promise.all([import("@/lib/star/awardsNight3d"), import("@/lib/star/awardsNight")]);
+      const w = { name: "A", club: "Arsenal", isYou: false, value: 1 }, plan = awardsPlan({ season: 1, leagueName: "Premier League", goldenBoot: w, assistKing: w, goldenGlove: w, youngPlayerOfSeason: w, playerOfSeason: w } as never, 1);
+      const h = await createAwardsScene(el, { plan, you: NOBODY, kits: {}, seed: 7, seasonLabel: " ", clock: () => t, tier: "high" });
+      seek = (x) => h.debugSeek(x < 0 ? plan.awards[0].walkTo + 0.8 : x);
+    }
+  });
+  for (const o of all) {
+    const s = sizeOf(o);
+    if (s.radiusTop === 0.62 || (s.radiusTop === 0.18 && s.radiusBottom === 0.95) || (s.radius === 0.63 && s.tube === 0.025)) leaveOut(o); // the podiums and their beams: they move
+  }
+  for (let i = 0; i < 3; i++) { seek!(t); await wait(1200); }
+  return all.length;
+};
+/** The 3D signing office (signing3dScene.ts) with nobody in it, seen from across the desk: what SigningScene.tsx puts the two men in. */
+(window as unknown as { __office: () => Promise<string> }).__office = async () => {
+  let h!: import("@/lib/star/signing3dScene").SigningSceneHandle;
+  const all = await room(async (el) => {
   const { createSigningScene } = await import("@/lib/star/signing3dScene");
-  const h = await createSigningScene(document.getElementById("office")!, {
-    you: { skin: "#b9805a", face: null, accessories: [], aviators: false, kit: { shirt: "#333333", trim: "#ffffff" }, number: null, hairStyle: "short", hair: "#222222" } as never,
+  h = await createSigningScene(el, {
+    you: NOBODY,
     manager: { skin: "#b9805a", hairColour: "#222222", grey: 0, beard: false, bald: false, buzz: false },
     contract: { club: "", playerName: "", managerName: "", shirt: "#6b4a2a", trim: "#d8b46a", rows: [] }, signaturePath: "M0 0", quality: "high",
   } as never);
-  for (const s of Array.from(scenes)) s.traverse((o) => {
-    if ((o as THREE.SkinnedMesh).isSkinnedMesh) { o.visible = false; o.layers.disableAll(); }
-    const near = o.position, g = (o as THREE.Mesh).geometry as unknown as { parameters?: { width?: number; height?: number } } | undefined;
-    if (o.type === "Group" && Math.abs(Math.abs(near.z) - 0.42) < 0.01) o.traverse((m) => m.layers.disableAll()); // both chairs: they stand up to sign
-    if (g?.parameters?.width === 0.26 || (Math.abs(near.x - 0.2) < 0.01 && Math.abs(near.z - 0.2) < 0.06)) o.traverse((m) => m.layers.disableAll()); // the contract and the pen: the screen lays its own
   });
+  for (const o of all) {
+    const near = o.position;
+    if (o.type === "Group" && Math.abs(Math.abs(near.z) - 0.42) < 0.01) leaveOut(o); // both chairs: they stand up to sign
+    if (sizeOf(o).width === 0.26 || (Math.abs(near.x - 0.2) < 0.01 && Math.abs(near.z - 0.2) < 0.06)) leaveOut(o); // the contract and the pen: the screen lays its own
+  }
   h.debugCamera([0, 1.75, 0.95], [0, 0.95, -0.6], 68);
   await wait(4000);
   const c = document.querySelector("#office canvas") as HTMLCanvasElement;

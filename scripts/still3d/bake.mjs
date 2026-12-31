@@ -9,6 +9,7 @@
  *   node scripts/still3d/bake.mjs --keep             all again, but the patterns and the number's place as they are
  *   node scripts/still3d/bake.mjs --ball             the ball at his feet
  *   node scripts/still3d/bake.mjs --office           the signing office with nobody in it
+ *   node scripts/still3d/bake.mjs --gala=ball|awards  the Golden Ball's stage, the awards room: empty
  *   node scripts/still3d/bake.mjs --prizes           the Star Pass prizes that are live 3D
  */
 import { createRequire } from "node:module";
@@ -72,13 +73,20 @@ else: im.save(sys.argv[2],"WEBP",quality=int(sys.argv[4]),method=6,exact=True,al
   return fs.statSync(file).size;
 }
 try {
-  const page = await browser.newPage({ viewport: { width: 400, height: 420 }, deviceScaleFactor: args.includes("--prizes") || args.includes("--office") ? 2 : 1 });
+  const page = await browser.newPage({ viewport: { width: 400, height: 420 }, deviceScaleFactor: args.includes("--prizes") || args.includes("--office") || flag("gala") ? 2 : 1 });
   page.on("pageerror", (e) => { failed++; console.log("page error:", e.message.slice(0, 300)); });
   page.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 300)); });
   page.setDefaultTimeout(600000);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => !!window.__heads, null, { timeout: 60000 });
-  if (args.includes("--office")) {
+  const gala = flag("gala"); // ball | awards, "--gala=ball:12.5" for another moment
+  if (gala) {
+    const [which, t] = gala.split(":");
+    await page.setViewportSize({ width: 480, height: 1000 });
+    console.log(await page.evaluate(([a, b]) => window.__gala(a, b), [which, t === undefined ? -1 : +t]));
+    const f = path.join(js, "gala.png"); await page.locator("#office").screenshot({ path: f, timeout: 90000 });
+    console.log(which, (pack(fs.readFileSync(f), path.join(OUT, `gala-${which}.webp`), "light") / 1024).toFixed(0), "KB");
+  } else if (args.includes("--office")) {
     await page.setViewportSize({ width: 480, height: 1000 });
     console.log(await page.evaluate(() => window.__office()));
     const f = path.join(js, "office.png"); await page.locator("#office").screenshot({ path: f, timeout: 60000 });

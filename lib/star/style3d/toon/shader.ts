@@ -66,7 +66,8 @@ uniform float uShaven;    // 1 = a shaved head: no hair above his brows
 uniform float uSoftHair;  // 1 = a head sculpted by tools/heads3d: clean skin under a soft hair mask, mixed as it is (no crisp edge)
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
-uniform vec4 uShade;      // soft bands (0/1), face lift, hair sheen (0/1), -
+uniform vec4 uShade;      // soft bands (0/1, to 2 = round), face lift, hair sheen (0/1), -
+uniform vec2 uJaw;        // the shade under his jaw, close up (matchBuild.ts): the chin's height, how strong (0: none)
 uniform sampler2D uName;
 uniform float uNameOn;
 uniform vec4 uNameBox;    // the name on the back: centre x, centre y, width, height
@@ -169,8 +170,9 @@ vec3 toonStep(float d) {
     // two soft bands: the shade side stays warm and readable, never a hard dark stripe
     // the face's lift (no dark band across it) on all bare skin with the even paint: the neck, arms and
     // hands took the shade band while the face sat in the lit one, so they read a darker, different skin
+    float tnRound = max(uShade.x - 1.0, 0.0) * (1.0 - 0.7 * max(tnFace, tnSkin));   // (over 1: that much rounder, a slope from light to shade in place of the band: your own man close up, matchBuild.ts)
     float dd = clamp(d + max(tnFace, tnSkin * uSkinFx.w) * uShade.y, 0.0, 1.0);
-    return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)}, ${TOON_SOFT.edge[1].toFixed(3)}, dd));
+    return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)} - 0.3 * tnRound, ${TOON_SOFT.edge[1].toFixed(3)} + 0.55 * tnRound, d + (dd - d) * (1.0 - 0.45 * tnRound)));
   }
   return d < ${TOON_BANDS.shadowBelow.toFixed(3)} ? vec3(0.0) : d < ${TOON_BANDS.midBelow.toFixed(3)} ? ${v3(TOON_BANDS.mid)} : ${v3(TOON_BANDS.lit)};
 }`;
@@ -376,6 +378,9 @@ const TOON_BODY = `
     float eW = clamp(fwidth(kit), 0.02, 0.5), sharp = smoothstep(0.5 - eW, 0.5 + eW, kit);
     float eA = clamp(fwidth(eT), 0.002, 0.03);
     kit = mix(sharp, 1.0 - smoothstep(TN_CUFF - eA, TN_CUFF + eA, eT), eArm);
+    // (below the elbow, in short sleeves, it is all skin: a crumb of the mask at the wrist was a red fleck in a red kit)
+    float eF = step(1.0, eT) * step(0.23, abs(r.x)) * step(p3SegD(r, eE, r.x > 0.0 ? uWrL : uWrR, 0.0, 2.0), 0.11) * (1.0 - eArm);
+    c = mix(c, uSkinAvg, eF * smoothstep(0.02, 0.3, was)); kit *= 1.0 - eF; skin = mix(skin, 1.0, eF); hairM *= 1.0 - eF; was *= 1.0 - eF;
     // (no bare skin on the body between the collar and the hem: a hole in the mask there is a white fleck)
     kit = max(kit, (1.0 - eArm) * step(abs(r.x), 0.2) * step(uLines.x + 0.004, r.y) * step(r.y, uKit2.x - 0.035));
     // the neck: the edge as measured round each file's own picture (4.5 cm under the collar line at the throat on every body, rising to the back with the angle), as one clean line
@@ -390,7 +395,7 @@ const TOON_BODY = `
     { float hr = eArm > 0.5 ? 0.0 : hairM / max(skin + hairM, 1e-3); hairM = (1.0 - kit) * hr; skin = (1.0 - kit) * (1.0 - hr); } tnMade = kit - was;
     // what was painted the other thing in the file's own picture: plain cloth, or his plain skin (and the first centimetres below the cuff, where the file's shirt bled into the arm)
     c = mix(c, vec3(0.456), clamp(tnMade, 0.0, 1.0));
-    if (tnNeckF > 0.0 && tnNeckF < 0.006) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
+    if (tnNeckF > 0.0 && tnNeckF < 0.014) c = mix(c, uSkinAvg, skin * step(dot(c, vec3(1.0)), 0.45 * dot(uSkinAvg, vec3(1.0))));   // (dark crumbs of the file's own collar line)
     c = mix(c, uSkinAvg, skin * max(clamp(-tnMade * 3.0, 0.0, 1.0), eArm * (1.0 - smoothstep(TN_CUFF + 0.04, TN_CUFF + 0.16, eT))));
   }
 #endif
@@ -724,6 +729,11 @@ ${TOON_FACE}
   }
   tnSkin *= 1.0 - kit;
 ${INK_BODY}
+  // under the jaw: without the line round him his chin and his neck were one flat piece
+  if (uJaw.y > 0.0) {
+    float jd = uJaw.x + 0.35 * max(0.0, 0.15 - r.z) - r.y;
+    col *= mix(vec3(1.0), vec3(0.6, 0.5, 0.48), uJaw.y * tnSkin * (1.0 - kit) * smoothstep(-0.002, 0.007, jd) * (1.0 - smoothstep(0.02, 0.08, jd)) * step(-0.06, r.z));
+  }
   tnTone = max(tnSkin, tfEyesK);
   // the head's hair, and how light its paint is here; on a sculpted head its soft edge is toned with the skin (switched
   // half way across, the skin under a beard's edge went through the other tone curve: a red line round it on dark skin)
@@ -915,7 +925,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uHairCut: { value: new T.Vector4(0, 0, 0, 0) }, uNeckY: { value: new T.Vector2(0, 0) },
     uSoftHair: { value: 0 }, uShaven: { value: 0 }, uIrisBrown: { value: 0 },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },
-    uShade: { value: new T.Vector4(0, 0.35, 0, 0) },
+    uShade: { value: new T.Vector4(0, 0.35, 0, 0) }, uJaw: { value: new T.Vector2(0, 0) },
     uName: { value: blank as THREE.Texture }, uNameOn: { value: 0 },
     uNameBox: { value: new T.Vector4(0, 1.37, 0.3, 0.075) },
     uFrontNum: { value: new T.Vector4(-0.085, (kit.collarY ?? neckY - 0.03) - 0.1, 0.075, 1) },
@@ -936,7 +946,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     // the drawn face (TOON_FACEID, faceIdApply.ts): read only by a person given a FaceId
     uFiLm1: { value: new T.Vector4(0, 0.046, 1.65, 1.68) }, uFiLm2: { value: new T.Vector4(1.6, 0.19, 1.57, 1.51) }, uFiLm3: { value: new T.Vector4(0.028, 0.045, 0, 1) },
     uFiEye: { value: new T.Vector4(0.0178, 0.0085, 0.0052, 0.06) }, uFiEye2: { value: new T.Vector4(0, 0, 0.0074, 1) }, uFiEye3: { value: new T.Vector4(0, 0.3, 1, 0) }, uFiEye4: { value: new T.Vector4(0.6, 0, 0, 0) },
-    uFiBrL: { value: new T.Vector4() }, uFiBrS: { value: new T.Vector3(1, 1, 1) }, uFiBrM: { value: new T.Vector4(0.0042, 0.5, 0, 0) }, uFiBrN: { value: new T.Vector4(0, 1, 0.9, 0) },
+    uFiBrL: { value: new T.Vector4() }, uFiBrS: { value: new T.Vector3(1, 1, 1) }, uFiBrM: { value: new T.Vector4(0.0042, 0.5, 0, 0) }, uFiBrN: { value: new T.Vector4(0, 1, 0.9, 0) }, uFiBrR: { value: new T.Vector2(1, 0) },
     uFiBrowA: { value: new T.Vector4(0.0215, 0.0058, 0.0035, 0.003) }, uFiBrowB: { value: new T.Vector4(2.3, 0.02, 0.45, 0.8) },
     uFiMouth: { value: new T.Vector4(0.028, 0.0045, 0.006, 0.8) }, uFiMarks: { value: new T.Vector4(0, 0, 0, 0) }, uFiGrey: { value: 0 }, uFiSoft: { value: 0 }, uFiFringe: { value: 0 }, uFiMole: { value: new T.Vector4(0, 0, 0, 1) },
     uFiHair: { value: new T.Vector4(-1, 0, 0, 0) }, uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) }, uFiBeard3: { value: new T.Vector4(0.02, 1.51, 0, 0) },
@@ -991,7 +1001,9 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(0.9, 0.9, 1.06);\nreflectedLight.indirectDiffuse = tnSkinLight(reflectedLight.indirectDiffuse);")
       .replace("#include <opaque_fragment>", `{
   // a warm rim on the lit edge (golden hour)
-  float tnF = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+  // (at a real edge of him only: under a lifted arm the shirt is stretched flat to the camera while its smooth normal still looks away, and that lit up as a pale pink patch)
+  float tnFlat = abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) - 0.12;
+  float tnF = 1.0 - saturate(max(dot(normal, normalize(vViewPosition)), tnFlat));
   float tnRim = step(0.72, tnF) * step(0.05, tnLitEdge);
   tnRim = mix(tnRim, 0.4 * smoothstep(0.55, 1.0, tnF) * step(0.05, tnLitEdge), clamp(max(tnTone, tnSkin), 0.0, 1.0));   // (on skin a soft glow: the hard band was an orange stripe in front of the ear and down the far cheek)
   // capped: a bright lamp close by (the shop's spots) made the rim burn white through the bloom
@@ -1000,6 +1012,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
   // (no light, no draw: so he stands out from the wall or the picture behind him)
   if (uRimFx.w > 0.0) {
     float rNdv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+    rNdv = max(rNdv, tnFlat);
     float rK = pow(1.0 - rNdv, 2.4) * smoothstep(-0.3, 0.55, dot(normal, normalize(uRimDirV)));
     // on skin the rim takes the skin's own colour (a flat 0.3 of white drew a pale ring round a dark jaw)
     outgoingLight += uRimFx.rgb * rK * uRimFx.w * mix(0.3 + diffuseColor.rgb, 1.3 * diffuseColor.rgb, tnTone * uSkinFx.w);
