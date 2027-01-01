@@ -161,7 +161,7 @@ def _stad(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30
 def _bg(u, c, place=None, key=None, side=False):
     k = LOOK["bg"][ORDER.index(CUR[0]) % len(LOOK["bg"])] if CUR[0] in ORDER else LOOK["bg"][0]
     if k.startswith("duo|"): _, i, *q = k.split("|"); _ph(f"p{i}.jpg"); k = "|".join(["duo", f"{PH}p{i}.jpg", *q])
-    im = L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
+    im = _stad(u, c, place) if k == "stad" else L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
     if m:
         i, h = (m, 800) if isinstance(m, int) else m
         if side: SH[0] = -300; L2.man(im, f"p{i}", u, 1500, h, -1)
@@ -250,10 +250,25 @@ def post_(place, man, gk, bug, when, *L, x=-14., z=3.):
     return nm(f, _id("post"))
 def wait_(u, c):
     im = _stad(u, c); at(im, u, .05, "THE GAME GOES IN HERE", W / 2, 430, 110, YEL, name="gh"); at(im, u, .3, "ADDED AT FULL TIME", W / 2, 580, 60, CREAM, name="gh2"); return im
+def fbtn(im, u, t, cx, cy, s=1.0, hit=None):
+    """The follow button: slides up, gets pressed, turns green."""
+    q = u - t
+    if q < 0: return
+    hit = t + .9 if hit is None else hit; on = u > hit; press_ = .94 if -.1 < u - hit < .08 else 1.0; s *= press_; y = cy + (1 - eout(min(1, q / .3))) * 70; d = ImageDraw.Draw(im); h = 92 * s; a, b = PX(int(44 * s)), PX(int(40 * s)); w1 = d.textlength("KNOWITBALL", font=a) + 56 * s; w2 = d.textlength("FOLLOWING", font=b) + 56 * s; x = cx - (w1 + w2) / 2
+    d.rounded_rectangle([x + 6, y - h / 2 + 7, x + w1 + w2 + 6, y + h / 2 + 7], 18 * s, fill=(14, 17, 22)); d.rounded_rectangle([x, y - h / 2, x + w1 + w2, y + h / 2], 18 * s, fill=CREAM); d.rounded_rectangle([x + w1, y - h / 2 + 8 * s, x + w1 + w2 - 8 * s, y + h / 2 - 8 * s], 14 * s, fill=GREEN if on else RED)
+    d.text((x + w1 / 2, y), "KNOWITBALL", font=a, fill=INK, anchor="mm"); d.text((x + w1 + (w2 - 8 * s) / 2, y), "FOLLOWING" if on else "FOLLOW", font=b, fill=WHITE, anchor="mm")
+def FO(scene, when=.6, cx=360, cy=230, s=.9):
+    """Any scene with the follow button laid over it, nothing said."""
+    def f(u, c): im = scene(u, c); fbtn(im, u, _t(c, when), cx, cy, s); return im
+    f.__dict__.update(scene.__dict__); f.__name__ = scene.__name__; return f
+def follow_(place, *L):
+    """The spoken ask: the stadium and a big button, pressed on the word."""
+    def f(u, c): im = _stad(u, c, place); fbtn(im, u, .5, W / 2, 620, 1.7, c.w("follow") + .15); labels(im, u, c, L); return im
+    return nm(f, _id("follow"))
 def end(i, q, *L, fx=.5, fy=.3):
     TEXTS.add(q)
     def f(u, c):
-        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); at(im, u, .1, q, W / 2, 640, 84, YEL, name="q"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 770, 64, CREAM, name="fk"); labels(im, u, c, L); return im
+        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); at(im, u, .1, q, W / 2, 640, 84, YEL, name="q"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 770, 64, CREAM, name="fk") if TALL else fbtn(im, u, c.w("follow") - .4, W / 2, 790, 1.3); labels(im, u, c, L); return im
     TEXTS.add("FOLLOW KNOWITBALL"); return nm(f, _id("end"))
 TALL = bool(os.environ.get("FT_TALL"))
 if TALL:                                                                           # 9:16: the same scenes and goals, framed for a tall picture (words y 470-700, captions y 1240-1430)

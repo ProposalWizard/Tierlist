@@ -9,15 +9,22 @@ def face(n,cx,cy,r,D,ring):   # a round picture
 def pill(im,t,cx,cy,s,fg,bgc):tx(im,t,cx,cy,s,fg,bgc)
 def mai(im,H,cx,top):k=H/(246-26);man(im,"united0",k,int(cx-551*k),int(top-26*k))
 
-def row(im,y,xs,D,ps):
-    for n,c,t,x,ring in(("tiel",(762,158,128),"TIELEMANS",xs[0],WH),("sant",(678,86,86),"SANTOS",xs[2],WH)):
-        o=face(n,c[0],c[1],c[2],D,ring);sh=Image.new("L",(W,H),0);ImageDraw.Draw(sh).ellipse([x-o.width//2,y-o.height//2+6,x+o.width//2,y+o.height//2+8],fill=170);im.paste((0,0,0),(0,0),sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*.7)));im.paste(o,(x-o.width//2,y-o.height//2),o);pill(im,t,x,y+D//2+16,ps,WH,INK)
-    pill(im,"CM",xs[1],y+8,104,INK,YEL)
+RD=(222,26,38)
+def cross(im,x,y,w,h):   # a hand-drawn red cross over a rejected position
+    S=3;o=Image.new("RGBA",(im.width*S,im.height*S),(0,0,0,0));d=ImageDraw.Draw(o)
+    for c,t in((WH,20),(RD,12)):
+        for p,q in(((x-w,y+h),(x+w,y-h)),):
+            d.line([p[0]*S,p[1]*S,q[0]*S,q[1]*S],fill=c,width=t*S)
+            for e in(p,q):d.ellipse([e[0]*S-t*S/2,e[1]*S-t*S/2,e[0]*S+t*S/2,e[1]*S+t*S/2],fill=c)
+    o=o.resize(im.size,Image.LANCZOS);im.paste(o.convert("RGB"),(0,0),o.split()[3])
+def row(im,y,xs,mode):   # CDM and CAM crossed out, CM in the middle
+    for t,x in(("CDM",xs[0]),("CAM",xs[2])):pill(im,t,x,y,80,(95,98,106),WH);cross(im,x,y,84,40)
+    pill(im,"CM",xs[1],y,118 if mode else 104,INK,YEL)
 
 V=[]
 # head centre x, hair top, chin in the photo; head height and place on the thumbnail
-for n,hx,top,chin,hh,X,Y,a in(("po11",650,40,300,320,630,110,.42),("po08",712,80,210,290,640,120,.42),("po17",575,25,300,360,625,50,.42)):
-    im=bg((255,255,255),(214,216,222),420,330);k=hh/(chin-top);faint(im,n,k,int(X-hx*k),int(Y-top*k),a);mai(im,430,270,30);row(im,550,(112,290,468),168,38)
+for n,hx,top,chin,hh,X,Y,a,cfg in(("po11",650,40,300,320,630,110,.42,(600,(104,300,496),1)),("po11",650,40,300,320,630,110,.42,(560,(104,300,496),0))):
+    im=bg((255,255,255),(214,216,222),420,330);k=hh/(chin-top);faint(im,n,k,int(X-hx*k),int(Y-top*k),a);mai(im,430,270,30);row(im,*cfg)
     tx(im,"PROBLEM",1010,215,10,INK,w=430);tx(im,"SOLVED?",1010,405,10,WH,RED,w=400);V.append(im)
 S=Image.new("RGB",(1300,740),(24,24,26))
 for i,v in enumerate(V):v.save(f"mr{i}.jpg",quality=93);S.paste(v.resize((640,360)),(i%2*650,i//2*370));S.paste(v.resize((200,112)),(650+i*210,400))
