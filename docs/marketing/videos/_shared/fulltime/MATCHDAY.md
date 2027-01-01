@@ -18,3 +18,6 @@ A restart wipes /dev/shm: photos, cut-outs and voices are on disk in `.recording
 
 ## The vertical short (made with the long film, posted after full time only)
 `games/<g>_short.py`: SHORT = the long film's lines it re-uses (no new voice), SHOTS = its pictures. Same commands with `FT_TALL=1`; it lives in `/dev/shm/ft/<g>-short`. The match lines and `<g>_today.py` goals go into both by themselves. `FT_TALL=1 bash make.sh <g> <result>` makes it.
+
+## Empty screens (1 Jan 2027)
+A number, tiles or versus scene shows only its background until its word is spoken. On the Mainoo film that left 5 blank seconds on the hook, and no test caught it. Give the first thing on such a scene `.1`, or put a photo before it. Look at the finished film every 2.5 s: `ffmpeg -i film.mp4 -vf "fps=1/2.5,scale=320:-1,tile=8x9" -frames:v 1 all.jpg`.

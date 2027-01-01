@@ -19,7 +19,8 @@ def through(place, a, d, *L, go="fifteen", to="through"):
     return nm(f, _id("through"))
 OPEN = dict(home=P(400, fy=.1, z=(1.0, 1.1)))
 SHOTS = [
- ("H2", tiles([("MAINOO STARTED", "WWWWWWWWWWWWWWWDDDDDDDLLLLLL", "started", 225), ("MAINOO DIDN'T START", "WDDDLLLLL", "start", 525)], ("15 WINS IN 28", "fifteen", 960, 405, 66, YEL), ("1 WIN IN 9", "one", 960, 775, 66, YEL))),
+ ("H2", P(424, ("2026: 37 LEAGUE GAMES", "thirty-seven", 960, 790, 64), fy=0)),
+ ("H2", tiles([("MAINOO STARTED", "WWWWWWWWWWWWWWWDDDDDDDLLLLLL", .1, 225), ("MAINOO DIDN'T START", "WDDDLLLLL", "didn't", 525)], ("15 WINS IN 28", "fifteen", 960, 405, 66, YEL), ("1 WIN IN 9", "one", 960, 775, 66, YEL)), "mainoo", -.15),
  ("A1", P(402, ("20 YEARS OLD", "twenty", 560, 560, 62), ("SCORED IN AN FA CUP FINAL", "scored", 560, 670, 50), ("STARTED A EUROS FINAL", "euros", 560, 770, 54, YEL), fx=.9, fy=0)),
  ("A2", P(408, ("UNITED'S BENCH", "twenty", 960, 230, 60), fy=.4)),
  ("A2", number(0, ("LEAGUE STARTS UNDER AMORIM", "none", 960, 690, 60), ("FROM 20 GAMES", "none", 960, 790, 56, YEL), w="started"), "mainoo", -.15),
@@ -41,9 +42,10 @@ SHOTS = [
  ("B6", P(428, ("SIGNED UNTIL 2031", "contract", 960, 790, 70, YEL), fy=.1)),
  ("C1", P(436, sc=("LIVERPOOL", 4, UTD, 0), fy=0)),
  ("C1", P(410, sc=(UTD, 0, "BRENTFORD", 4), fy=0), "home", -.9),
- ("C2", tiles([("MAINOO'S LEAGUE STARTS THIS SEASON", "WDLDDDLLLLWW", "twelve", 330)], ("3 WINS IN 12", "three", 960, 640, 84, YEL))),
- ("C3", tiles([("THIS SEASON, NOT STARTING", "LDLLWL", "without", 330)], ("1 WIN, 5 GOALS", "five", 960, 640, 84, YEL))),
- ("D1", number(59, ("PASSES V FOREST", "passes", 960, 690, 64), ("MOST AT UNITED", "more", 960, 790, 56, YEL), w="fifty-nine")),
+ ("C2", tiles([("MAINOO'S LEAGUE STARTS THIS SEASON", "WDLDDDLLLLWW", .1, 330)], ("3 WINS IN 12", "three", 960, 640, 84, YEL))),
+ ("C3", tiles([("THIS SEASON, NOT STARTING", "LDLLWL", .1, 330)], ("1 WIN, 5 GOALS", "five", 960, 640, 84, YEL))),
+ ("D1", P(425, ("THIS WEEK", "week", 960, 800, 66, YEL), fy=0)),
+ ("D1", number(59, ("PASSES V FOREST", "passes", 960, 690, 64), ("MOST AT UNITED", "more", 960, 790, 56, YEL), w=.1), "completed", -.1),
  ("D1", G("red", "united2", "kgreen", (UTD, 1, "FOREST", 0), 0, "two-nil", "R OUT BL", minute="RASHFORD 51'", foe="forestaway"), "anybody", .1),
  ("D2", P(438, ("102 TOUCHES", "hundred", 540, 690, 84, YEL), ("MOST ON THE PITCH", "nobody", 540, 800, 54), fx=.5, fy=0)),
  ("D3", versus("TRIED", 84, "GOT THERE", 79, wa="eighty-four", wb="seventy-nine", title="PASSES V SUNDERLAND")),
