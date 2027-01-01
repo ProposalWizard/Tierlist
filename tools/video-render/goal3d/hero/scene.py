@@ -33,6 +33,9 @@ G=lambda n:np.load(D+n+'.npz');O={}
 skin=mat('skin',img=D+'face.png',rough=.47,sss=.12,spec=.42,bump=(0,.35,'img'),gain=.84 if BARE else 1.)
 tone=(np.load(D+'tone.npy')/255)**2.2
 z=G('head');O['head']=(mesh('head',z['v'],z['t'],uv=z['uv'],mat=skin),None)
+if __import__('os').path.exists(D+'mouth.npz'):
+    MO=np.load(D+'mouth.npz');ho_=O['head'][0].data;ho_.materials.append(mat('mouth',(.045,.008,.007),rough=.35,spec=.4));ho_.polygons.foreach_set('material_index',MO['inside'].astype(np.int32))
+    O['teeth']=(mesh('teeth',MO['tv'],MO['tt'],mat=mat('teeth',(.62,.57,.49),rough=.25,coat=.3)),None);O['tongue']=(mesh('tongue',MO['gv'],MO['gt'],mat=mat('tongue',(.25,.055,.05),rough=.4,sss=.1)),None)
 O['legs']=(mesh('legs',G('legs')['v'],G('legs')['t'],mat=mat('leg',tuple(tone*.72),rough=.62,sss=.1,spec=.3,bump=(220,.15,'n'))),None)
 for n in('shirt','shorts'):
     z=G(n);u=np.load(D+n+'_uv.npz');O[n]=(mesh(n,z['v'][u['src']],u['t'],uv=u['uv'],mat=mat(n,img=D+n+'.png',rough=.78,sheen=.06,spec=.22,bump=(1500,.10,'n'))),u['src'])
@@ -81,7 +84,7 @@ for f in FR:
     c=C[f];w=c[7];i=0 if w<50 else int(np.argmin(abs(FW-w)));
     dn=-HM[i][:3,1]/np.linalg.norm(HM[i][:3,1])*.017  # his neck is a little shorter than the body we dress
     for n_,(o,src) in O.items():
-        v=np.array(FM[n_][i],float)+(dn*NK if n_=='head' else 0);setpos(o,v if src is None else v[src])
+        v=np.array(FM[n_][i],float)+(dn*NK if n_=='head' else dn if n_ in('teeth','tongue') else 0);setpos(o,v if src is None else v[src])
     HK=HM[i].copy();HK[:3,3]+=dn;H=S3@HK@S3.T;bo.matrix_world=Matrix(H)
     gz=json.load(open(D+'gaze.json')) if __import__('os').path.exists(D+'gaze.json') else {};yaw,pit=gz.get('A' if w<50 else 'B',[0,0])
     for o,e_ in zip(eyes,EY):p=sw(e_[:3]);R=Matrix.Rotation(math.radians(yaw),4,'Z')@Matrix.Rotation(math.radians(90+pit),4,'X');o.matrix_world=Matrix(H)@Matrix.Translation(p)@R@Matrix.Scale(e_[3]*.985,4)

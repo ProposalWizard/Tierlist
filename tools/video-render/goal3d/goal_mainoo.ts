@@ -1,10 +1,10 @@
 // Kobbie Mainoo's goal for Manchester United v Manchester City, FA Cup final, 25 May 2024 (39th minute): his own pass out, Rashford's long switch, Garnacho, Fernandes first time, Mainoo.
 // Everybody plays back his own movement, read from two TV angles (move_mainoo.json). World time w = TV time - 5.8; the strike is w 12.94. Generic men: no badges, makers or sponsors.
-import type { Actor } from "./goal_rashford"; import MOVE from "./move_mainoo.json"; import BK from "./ball_mainoo.json"; import POS from "./pos_mainoo.json"; import CAM from "./cam_mainoo.json";
+import type { Actor } from "./goal_rashford"; import MOVE from "./move_mainoo.json"; import BK from "./ball_mainoo.json"; import POS from "./pos_mainoo.json"; import CAM from "./cam_mainoo.json"; import CEL from "./cel_mainoo.json";
 export type { Actor };
 const C1 = 13.8, C2 = 19.4, C3 = 21.0, C4 = 26.1;
 export const DUR = 29.4, CUTS = [0, C1, C2, C3, C4], STR = 12.94;
-export const GOAL = { follow: 1, ring: 1.0, strike: STR, at: [-6.5, 0.14, 9.8], net: 13.56, netAt: [2.41, 0.3, -1.4], pinFrom: 11.95, pin: 12.8, count: 21.55, beat: 0.82, reveal: 24.1, ask: 26.8, real: C3, pics: "hero_mai", who: "KOBBIE MAINOO", game: "MAN CITY 1–2 MAN UNITED", when: "FA CUP FINAL, MAY 2024, 39TH MINUTE", ball: [[250, 250, 250], [222, 52, 110]], ground: { band: 0x8a1a22, glow: 0x4a0c11, wall: 0x3a0d12, board: "#8f0f1a", flash: "#e0303a" } };
+export const GOAL = { follow: 1, ring: 1.0, strike: STR, at: [-6.5, 0.14, 9.8], net: 13.56, netAt: [2.41, 0.3, -1.4], pinFrom: 11.95, pin: 12.8, count: 21.55, beat: 0.82, reveal: 24.1, ask: 28.4, real: C3, ownCel: true, askY: 1660, pics: "hero_mai", who: "KOBBIE MAINOO", game: "MAN CITY 1–2 MAN UNITED", when: "FA CUP FINAL, MAY 2024, 39TH MINUTE", ball: [[250, 250, 250], [222, 52, 110]], ground: { band: 0x8a1a22, glow: 0x4a0c11, wall: 0x3a0d12, board: "#8f0f1a", flash: "#e0303a" } };
 export function world(t: number) { if (t < C1) return t; if (t < C2) return 12.22 + ((t - C1) / (C2 - C1)) * 1.04; if (t < C3) return 13.26 + (t - C2) * 0.44; if (t < C4) return STR; return 100 + (t - C4); }
 export function ballAt(w: number): number[] { if (w > 50) return [0, 0.115, 60]; const K = BK as number[][]; let i = 0, j = K.length - 2; while (i < j) { const m = (i + j + 1) >> 1; if (K[m][0] <= w) i = m; else j = m - 1; } const a = K[i], b = K[i + 1], u = Math.min(1, Math.max(0, (w - a[0]) / (b[0] - a[0] || 1))); return [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * u); }
 const UTD = { kit: { shirt: "#cf1f2c", trim: "#15161c", shorts: "#15161c", socks: "#15161c" }, k: 4, dark: "#15161c", num: "#f6f6f6" }, CTY = { kit: { shirt: "#7db7ea", trim: "#f4f6fa", shorts: "#f1f4f8", socks: "#7db7ea" }, k: 4, dark: "#2b4f86", num: "#1b2f5c" };
@@ -19,7 +19,7 @@ function run(id: string, team: object, n: string, skin: string, spec: object, ex
   return { id, ...(team as any), n, skin, spec, path, segs, caps, ...extra }; }
 const WHITE = { heritage: { caucasian: 0.9 } }, AFR = { heritage: { african: 0.9 } };
 const hero: Actor = { ...run("mai", UTD, "37", "#6b4433", { height: 1.85, hair: "crop", build: -0.02, muscle: 0.34, heritage: { african: 0.95 }, facialHair: "none" }), hero: true, scale: 0.946, hair: "#0d0907", boots: "#c9ccd2" } as any;
-hero.path.push([99, 8.35, 41.0, 3.46], [100, 7.3, 37.7, 3.46], [101.7, 5.52, 32.2, 3.46], [103.4, 3.74, 26.7, 3.46]); hero.segs.push({ t: 99, c: "run", o: 0.1, k: 0.94, f: 0.1 });
+hero.path.push([99, 8.35, 41.0, 3.46], [100, 7.3, 37.7, 3.46], [101.7, 5.52, 32.2, 3.46], [103.4, 3.74, 26.7, 3.46]); (hero as any).caps.push(CEL); hero.segs.push({ t: 99, c: "run", o: 0.1, k: 0.94, f: 0.1 });
 const all = { cut: [0, 1, 3] }, one = { cut: [0] };
 export const ACTORS: Actor[] = [hero,
   run("uras", UTD, "10", B2, { height: 1.85, hair: "crop", ...AFR }, { ...one, boots: "#f4f4f4" }), run("ugar", UTD, "17", W2, { height: 1.8, hair: "short", ...WHITE }, { ...one, boots: "#f4f4f4" }),
@@ -35,7 +35,7 @@ export const CAMS = [CAM as number[][],
   [[C1, -3.7, 0.6, 7.6, -7.2, 1.0, 12.6, 47], [15.9, -3.6, 0.58, 7.0, -7.1, 1.0, 11.5, 46], [17.9, -3.45, 0.56, 6.6, -6.95, 0.98, 10.4, 46], [C2, -3.4, 0.56, 6.5, -6.75, 0.95, 10.0, 45]],
   [[C2, -1.4, 1.1, -6.4, -1.8, 1.0, 0, 58], [20.2, -1.0, 1.05, -6.3, -1.2, 0.95, 0, 57], [C3, -0.6, 1.0, -6.2, -0.6, 0.95, 0, 55]],
   [[C3, -3.3, 0.6, 6.5, -6.85, 1.0, 10.15, 46], [24.1, -3.8, 0.58, 7.0, -6.85, 1.02, 10.15, 45], [C4, -4.9, 1.2, 8.1, -6.85, 1.2, 10.15, 42]],
-  [[C4, 6.0, 1.42, 33.8, 7.25, 1.23, 37.6, 47], [27.7, 4.35, 1.44, 28.85, 5.5, 1.26, 32.3, 46], [DUR, 2.85, 1.47, 24.15, 3.8, 1.36, 26.95, 44]]];
+  [[C4, 5.85, 1.15, 33.5, 7.25, 1.3, 37.6, 48], [26.9, 4.95, 1.05, 30.45, 6.25, 1.42, 34.4, 46], [27.3, 4.45, 1.0, 28.95, 5.95, 1.46, 33.5, 46], [27.75, 4.35, 1.05, 28.65, 5.65, 1.36, 32.6, 46], [28.4, 4.45, 1.2, 29.1, 5.5, 1.32, 32.2, 44], [DUR, 4.6, 1.3, 29.5, 5.4, 1.4, 31.9, 43]]];
 export const CAPS = [
   { t: 2.3, e: 3.9, y: 360, a: "FA CUP FINAL", b: "39TH MINUTE, 1–0 UP" }, { t: 4.3, e: 5.9, y: 1465, a: "THE SWITCH", b: "RIGHT ACROSS THE PITCH" }, { t: 8.3, e: 9.9, y: 1465, a: "HE STARTED IT", b: "AND KEPT ON RUNNING" }, { t: 12.98, e: 13.75, y: 360, a: "SIDE FOOT", b: "INTO THE CORNER" }, { t: 14.0, e: 15.5, y: 360, a: "HE WAS 19", b: "IN A WEMBLEY FINAL" },
   { t: 15.7, e: 17.2, y: 360, a: "FIRST TEENAGERS", b: "TO SCORE SINCE RONALDO IN 2004" }, { t: 17.4, e: 19.1, y: 360, a: "PLAYER OF THE MATCH", b: "HE WON THAT TOO" }, { t: 19.5, e: 20.9, y: 360, a: "THE WINNER", b: "IT FINISHED 2–1" }, { t: 21.1, e: 22.6, y: 360, a: "ACADEMY BOY", b: "BORN IN STOCKPORT" }];
