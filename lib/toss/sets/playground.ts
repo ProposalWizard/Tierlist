@@ -7,6 +7,8 @@ import { ToyBody } from "../toybody";
 import { cross, type Mat3, norm, sub, v3, type V3 } from "../vec";
 import { PLAYGROUND_TOYS } from "../toys/playground";
 import g from "./playground.json";
+import { BIG_MAKERS } from "../toys/big";
+import { STREET_MAKERS } from "../toys/street";
 import type { SetRules } from "./rules";
 
 export const PLAYGROUND = g;
@@ -95,12 +97,12 @@ const E_ = S.eave;
 
 const inBox = (p: { x: number; z: number }, a: readonly number[], b: readonly number[], m: number) => p.x > a[0] - m && p.x < a[1] + m && p.z > b[0] - m && p.z < b[1] + m;
 export const PLAYGROUND_RULES: SetRules = {
-  ground, parts, always: holes, toys: PLAYGROUND_TOYS, posts: Object.fromEntries(g.trees.map((t, i) => [i ? "tree2" : "tree", [t.at[0], t.at[1]] as [number, number]])),
+  ground, parts, always: holes, toys: { ...PLAYGROUND_TOYS, ...BIG_MAKERS, bus: STREET_MAKERS.bus, skip: STREET_MAKERS.skip }, posts: Object.fromEntries(g.trees.map((t, i) => [i ? "tree2" : "tree", [t.at[0], t.at[1]] as [number, number]])),
   room(p) {
-    if (p.z < A.z[1] - 0.5 && p.y > A.h + 0.5 && p.y < 7 && p.x > -13 && p.x <= S.x[0] - 0.9 && p.z > A.z[0]) return true; // over the flat roof, and just off the end of it
+    if (p.z < A.z[1] - 0.5 && p.y > A.h + 0.5 && p.y < 7 && p.x > -13 && p.x <= S.x[0] - 0.9 && p.z > A.z[0] - 3.5) return true; // over the flat roof, and just off the end of it
     if (p.x < Y.x[0] + 0.3 || p.x > Y.x[1] - 0.3 || p.z < Y.z[0] + 0.35 || p.z > Y.z[1] - 0.3 || p.y < 0.12) return false;
-    if (inBox(p, S.x, S.z, 0.35)) { if (p.y > E_ - 0.2 && p.y < S.ridge + 0.5) return false; if (p.y < E_ && (!inBox(p, S.x, S.z, -T - 0.2) || p.y < S.floor + 0.3)) return false; if (Math.abs(p.z - D.z) < D.w / 2 + 0.15 && p.y < D.top + 0.35) return false; }
-    if (inBox(p, A.x, A.z, 0.3) && p.y < A.h + 0.25) return false; if (inBox(p, TW.x, TW.z, 0.25) && p.y < TW.top + 0.1) return false;
+    if (inBox(p, S.x, S.z, 0.1)) { if (p.y > E_ - 0.2 && p.y < S.ridge + 0.5) return false; if (p.y < E_ && (!inBox(p, S.x, S.z, -T - 0.2) || p.y < S.floor + 0.3)) return false; if (Math.abs(p.z - D.z) < D.w / 2 + 0.15 && p.y < D.top + 0.35) return false; }
+    if (inBox(p, A.x, A.z, 0.1) && p.y < A.h + 0.25) return false; if (inBox(p, TW.x, TW.z, 0.25) && p.y < TW.top + 0.1) return false;
     for (const t of g.trees) if (Math.hypot(p.x - t.at[0], p.z - t.at[1]) < 0.5) return false;
     return true;
   },

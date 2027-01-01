@@ -6,6 +6,7 @@ import type { Ball, Sim } from "../sim";
 import { ToyBody } from "../toybody";
 import { axisMat, DEG, v3, yawMat, type V3 } from "../vec";
 import g from "./garden.json";
+import { BIG_MAKERS } from "../toys/big";
 import type { SetRules } from "./rules";
 
 export const GARDEN = g;
@@ -98,6 +99,7 @@ export class KitchenWindow extends ToyBody {
 
 const inside = (x: number, z: number, a: readonly number[], b: readonly number[], m: number) => x > a[0] - m && x < a[1] + m && z > b[0] - m && z < b[1] + m;
 export const GARDEN_RULES: SetRules = {
+  toys: BIG_MAKERS,
   ground, parts, always: () => [new KitchenWindow()], posts: { tree: [g.tree.at[0], g.tree.at[1]] },
   room(p) {
     if (p.x < g.fence.left + 0.3 || p.x > g.fence.right - 0.3 || p.z < g.fence.back + 0.35 || p.z > HZ - 0.35 || p.y < 0.12) return false;

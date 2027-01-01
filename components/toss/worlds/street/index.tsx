@@ -1,4 +1,5 @@
 /** World 3, the Street, as the picture sees it. */
+import { BIG_VIEWS } from "../../scene/big";
 import * as T from "three";
 import L from "../../../../lib/toss/sets/street.light.json";
 import type { WorldArt } from "../art";
@@ -26,7 +27,7 @@ export const STREET_ART: WorldArt = {
   },
   looks: { paint: { rough: 0.17, shine: 1.7, rich: 0.86, def: ["DROPS"] }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, street: DAMP.street, wood: DAMP.wood },
   toy: (kind, u) => (kind === "pane" ? glass(u) : kind === "glow" ? bulb(u, 1.6) : null),
-  dome: dusk, views: STREET_VIEWS, extra: ({ kit, stage }) => new Live(kit, stage),
+  dome: dusk, views: { ...STREET_VIEWS, ...BIG_VIEWS }, extra: ({ kit, stage }) => new Live(kit, stage),
   icons: {
     alarm: <><path d="M4.5 13.5 6.2 9h11.6l1.7 4.5v4H4.5z" /><path d="M7.5 17.5v1.6M16.5 17.5v1.6M9 5.6 8 4M15 5.6 16 4M12 5V3" /></>,
     pipe: <><path d="M6 4h9l-2 4v8a3 3 0 0 1-3 3H6M8 8h5" /><circle cx="18" cy="5" r="1.6" /></>,
@@ -37,7 +38,7 @@ export const STREET_ART: WorldArt = {
     lamp: <><path d="M9 4h6l1.6 7H7.4zM12 11v9M9 20h6" /><path d="M4 7H2.6M21.4 7H20M5 3.4 4 2.6M19 3.4l1-.8" /></>,
     dish: <><path d="M5 5a10.5 10.5 0 0 0 14 14zM12 12l4.5-4.5M10 17l-2 4h6" /><circle cx="17" cy="7" r="1.3" /></>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.5, 0.925], [0.8, 0.9], [0.8, 0.775], [0.5, 0.795], [0.2, 0.77], [0.2, 0.645], [0.5, 0.665], [0.8, 0.65], [0.72, 0.535], [0.45, 0.555], [0.24, 0.515]] },
+  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.915], [0.5, 0.935], [0.8, 0.905], [0.79, 0.805], [0.5, 0.83], [0.21, 0.8], [0.22, 0.7], [0.5, 0.725], [0.78, 0.695], [0.76, 0.595], [0.5, 0.62], [0.25, 0.59]] },
   bed: { file: "street/street", loop: [0.04, 24.04], gain: 0.55 },
   voice: {
     folder: "street", sets: { wet: 3, panel: 2, roof: 2, canvas: 2, slate: 2, seat: 2 }, ones: ["alarm", "pipe", "spout", "gate", "van", "ladder", "lamp", "dish", "switch"],

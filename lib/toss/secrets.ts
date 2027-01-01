@@ -39,10 +39,10 @@ export const SECRETS: Secret[] = [
   { id: "tiers", name: "The Tier Tower", as: "birdbox", game: "Tierlists", href: "/", world: "garden", level: "g11", at: [0.1, 0.72, -6.17], yaw: 0 },
   { id: "board", name: "The Tactics Board", as: "pigeon", game: "Read the Game", href: "/read-the-game", world: "playground", level: "p01", at: [-2.25, 0, -2.05], yaw: 30 },
   { id: "grid", name: "Noughts and Crosses", as: "clock", game: "Tic Tac Toe", href: "/tic-tac-toe", world: "playground", level: "p10", at: [-0.1, 1.55, -5], yaw: 0 },
-  { id: "card", name: "The First Pick", as: "brick", game: "Draft", href: "/draft", world: "street", level: "s04", at: [-5, 1.62, -0.5], yaw: 90 },
+  { id: "card", name: "The First Pick", as: "brick", game: "Draft", href: "/draft", world: "street", level: "s04", at: [-5, 0.75, -2.5], yaw: 90 },
   { id: "stadium", name: "The Little Stadium", as: "alarm", game: "Knowitball Stadium Royale", href: "/stadium-royale", world: "street", level: "s09", at: [-5, 2.78, -10], yaw: 90 },
   { id: "ball", name: "The Golden Ball", as: "gnome", game: "Road to the Golden Ball", href: "/road-to-the-golden-ball", world: "rooftops", level: "r02", at: [4.05, -1.2, -11.1], yaw: -14 },
-  { id: "window", name: "The Golden Window", as: "vent", game: "Mind the Window", href: "", world: "rooftops", level: "r06", at: [3.5, -0.75, -12], yaw: 0 },
+  { id: "window", name: "The Golden Window", as: "vent", game: "Mind the Window", href: "", world: "rooftops", level: "r06", at: [4.2, -0.1, -12], yaw: 0 },
 ];
 /** A level with what is hidden in it. */
 export const hide = (l: Level): Level => { const mine = SECRETS.filter((s) => s.level === l.id); return mine.length ? { ...l, toys: [...l.toys, ...mine.map((s) => ({ kind: "secret" as const, id: `secret-${s.id}`, at: s.at, yaw: s.yaw, as: s.as, shape: s.id }))] } : l; };

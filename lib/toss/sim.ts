@@ -106,7 +106,7 @@ export class Sim {
     const b = level.ball;
     this.ball = { p: v3(b[0], b[1] + BALL_R, b[2]), v: v3(), w: v3() };
     this.prev = { ...this.ball.p };
-    const set = SETS[level.set]; if (!set) throw new Error(`level ${level.id}: no world called ${level.set}`); this.still = set.parts(); this.ground = set.ground; this.gk = pull(level); this.air_ = airOf(level);
+    const set = SETS[level.set]; if (!set) throw new Error(`level ${level.id}: no world called ${level.set}`); this.still = set.parts(); this.ground = level.area ? { ...set.ground, ...level.area } : set.ground; this.gk = pull(level); this.air_ = airOf(level);
     this.toys = buildToys(level);
     this.parts = this.toys.flatMap((t) => t.parts);
     this.target = this.toys.find((t) => t.id === level.target) ?? null;

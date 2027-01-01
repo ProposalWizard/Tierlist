@@ -290,6 +290,16 @@ Newest first. Each is something that was actually said.
   first screen once three levels are done, the same day.
 - (inferred) A missed day never sends you back; helps are offered only after misses.
 
+### 1 Jan 2027 — Mind the Window: one flow, three stars in one go, little blur (Harry)
+- **"Amazing cut scene transition to the next world, don't think people should be taken out to a menu."** Level to
+  level and world to world is one flow: the last shot of a world flies on into the next one (lib/toss/joins.ts).
+- **"Block the last level with a star count."** The last level of a world is locked behind stars, shown as a filling
+  bar with no number, and a button to the easiest star still missing. A world already opened stays open.
+- **"Kind of annoying that some levels you can't get all 3 stars in one shot."** Every level's three stars can be won
+  in one go (tests/toss/stars.mts checks it), and a star once won is kept.
+- **"Make sure camera blur in needed objects is minimal."** Nothing the player needs to see or aim at is out of focus.
+- **Dude Perfect shots: "just sprinkled, maybe as the last shot of each world."** Not a world of their own.
+
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.
 - **"Go back to the previous design for the shop ... just go back to exactly how it is right now."** Every restyle now keeps a frozen original and a one-word switch: `lib/star/screenLooks.ts` (`"new"` | `"old"` per screen), originals in `components/star/legacy-ui-2026-12/` (README). Do this for any future restyle he might want to undo. Not a Settings row (RUL-UI-001).

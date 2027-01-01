@@ -156,7 +156,7 @@ export const STILLS: Record<string, Stuff> = {
 /** Toys that belong here. Shared ones (the wheelie bin) go through the same light. */
 export const TOYS: Record<string, Stuff> = {
   paint: { stay: 0.3, frosty: 0.8, def: ["GLOSS"] }, plain: { rough: 0.45, frosty: 0.8 }, brass: { rough: 0.3, def: ["BRASS"] }, leafy: { stay: 0.6, rough: 0.8, two: true, frosty: 0.7, def: ["THIN"] }, ice: { rough: 0.12, shine: 1.8, def: ["ICE"] },
-  ball: { pic: "ball_d", nr: "ball_nr", bump: 0.7, rough: 0.92, def: ["BALL"] },
+  ball: { pic: "ball_d", nr: "ball_nr", bump: 0.7, rough: 0.92, def: ["BALL"] }, wood: { stay: 0.35, pic: "wood_d", nr: "wood_nr", rough: 0.62, bump: 0.7, frosty: 0.9 },
 };
 
 /** Lamps: the globes in the classroom, the tubes in the corridor. */

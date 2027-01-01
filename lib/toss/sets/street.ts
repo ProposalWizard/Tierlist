@@ -2,6 +2,7 @@
 import { type Collider, collider, frame, type Frame } from "../shapes";
 import type { SurfaceId } from "../surfaces";
 import { Bedroom, Pipe, STREET_MAKERS } from "../toys/street";
+import { BIG_MAKERS } from "../toys/big";
 import { axisMat, v3 } from "../vec";
 import g from "./street.json";
 import type { SetRules } from "./rules";
@@ -38,7 +39,7 @@ function parts(): Collider[] {
   return (made = out);
 }
 export const STREET_RULES: SetRules = {
-  ground, parts, toys: STREET_MAKERS,
+  ground, parts, toys: { ...STREET_MAKERS, ...BIG_MAKERS },
   // if something down the pavement is waiting for the ball, the pipe sends it that way
   always: (l) => [new Bedroom(), new Pipe(l.toys.some((t) => t.kind === "ladder") ? v3(-0.75, 0.2, -5.4) : v3(-4.6, 0.5, 0))],
 };

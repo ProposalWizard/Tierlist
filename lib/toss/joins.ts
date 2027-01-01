@@ -1,0 +1,41 @@
+/**
+ * HOW ONE WORLD TURNS INTO THE NEXT. Landing the last shot of a world is the start of a short film: the same ball
+ * goes on out of this world, the picture is covered for a moment by something that belongs to both places (soot, snow,
+ * sun), and it comes down on the first spot of the next one, ready to be kicked. No menu, no loading page.
+ *
+ * All of it is data. A join has a way OUT (in the old world) and a way IN (in the new one). The ball hops from place to
+ * place in real arcs; the camera goes through its own places meanwhile and looks at the ball. Worlds with no way in of
+ * their own get DROP: the ball falls out of the sky.
+ */
+import type { P3, SetId } from "./types";
+
+/** One hop of the ball: to there, that high above the straight line, that long. `pace`: "in" gathers speed, "out" loses it. */
+export interface Hop { to: P3; h?: number; secs: number; pace?: "in" | "out" }
+/** Where the camera is a share `u` (0..1) of the way through. `by`: measured from the ball, not from the world. `look`/`hold`: how much of its look is there instead of at the ball. */
+export interface Eye { u: number; at: P3; by?: true; look?: P3; hold?: number; fov?: number }
+export interface Way { from?: P3; hops: Hop[]; eyes: Eye[]; /** the ball stays on this toy, and the toy goes along these places */ drives?: { toy: string; path: P3[]; secs: number } }
+export type Cover = "soot" | "snow" | "sun" | "sky";
+export interface Join { out: Way; cover: Cover; into?: Way }
+
+export const JOINS: { [K in SetId]?: Join } = {
+  // down next door's chimney, out of the school's
+  garden: {
+    out: { hops: [{ to: [8.5, 9.95, -28.75], secs: 0.75 }, { to: [8.5, 1.5, -28.75], secs: 1.0, pace: "in" }], eyes: [{ u: 0.46, at: [7.6, 15.6, -27.2] }, { u: 0.78, at: [8.45, 12.6, -28.55] }, { u: 1, at: [8.5, 10.4, -28.7] }] },
+    cover: "soot",
+    into: { from: [1.18, 8.3, -9.1], hops: [{ to: [-0.25, 0.11, 2.9], h: 5.6, secs: 2.3 }, { to: [-0.29, 0.11, 4.75], h: 0.85, secs: 0.72 }, { to: [-0.3, 0.11, 5.4], h: 0.16, secs: 0.36 }], eyes: [{ u: 0, at: [1.55, 10.3, -10.5], look: [1.18, 8.4, -9.1], hold: 1, fov: 62 }, { u: 0.24, at: [2.6, 12.6, -8.6], fov: 62 }, { u: 0.55, at: [4.6, 8.2, 1.5], fov: 62 }, { u: 0.8, at: [2.2, 3.6, 7.6], fov: 60 }] },
+  },
+  // away on the top deck of the bus, over the wall into your own yard
+  playground: {
+    out: { hops: [], drives: { toy: "bus", path: [[2, 0, 27.6], [40, 0, 27.6]], secs: 3.9 }, eyes: [{ u: 0.3, at: [2.2, 4.4, -5.6], by: true, fov: 56 }, { u: 0.62, at: [0.8, 4.9, -4.6], by: true, fov: 56 }, { u: 1, at: [-0.8, 7.5, -4.4], by: true, fov: 58 }] },
+    cover: "snow",
+    into: { from: [-11.2, 5.6, 10.9], hops: [{ to: [-3.2, 0.11, 11.0], h: 1.5, secs: 1.05 }, { to: [0.24, 0.11, 14.95], h: 2.5, secs: 1.15 }, { to: [0.3, 0.11, 15.6], h: 0.3, secs: 0.45 }], eyes: [{ u: 0, at: [-13, 6.5, 11.9], fov: 64 }, { u: 0.36, at: [-6.4, 4.7, 14.6], fov: 64 }, { u: 0.68, at: [-1.2, 4.3, 17.2], fov: 64 }] },
+  },
+  // on through the arch into the sun, down out of the clouds on to a roof
+  street: {
+    out: { hops: [{ to: [0, 7, -96], h: 1.2, secs: 1.1 }, { to: [1, 40, -168], secs: 1.9, pace: "in" }], eyes: [{ u: 0.3, at: [0.5, 4.2, -73], fov: 58 }, { u: 0.55, at: [0.4, 3.6, -86], fov: 60 }, { u: 1, at: [0.6, 17, -126], fov: 48 }] },
+    cover: "sun",
+    into: { from: [3.4, 44, -34], hops: [{ to: [0.8, 0.11, 6.2], h: 5, secs: 2.6, pace: "in" }, { to: [0.55, 0.11, 7.9], h: 1.1, secs: 0.86 }, { to: [0.5, 0.11, 8.4], h: 0.2, secs: 0.4 }], eyes: [{ u: 0, at: [2.0, 2.3, 3.9], by: true, fov: 60 }, { u: 0.3, at: [1.8, 2.1, 4.4], by: true, fov: 62 }, { u: 0.52, at: [1.6, 2.6, 5.2], by: true, fov: 64 }, { u: 0.68, at: [1.7, 4.8, 13.6], fov: 64 }, { u: 0.84, at: [1.4, 3.7, 14.2], fov: 62 }] },
+  },
+};
+/** Out of the sky on to the first spot of a world nobody has written a way in for. */
+export const drop = (b: P3, cam: P3): Way => ({ from: [b[0] + 2, b[1] + 26, b[2] - 9], hops: [{ to: [b[0] + 0.1, b[1] + 0.11, b[2] - 1.2], h: 3, secs: 2, pace: "in" }, { to: [b[0], b[1] + 0.11, b[2]], h: 0.8, secs: 0.8 }], eyes: [{ u: 0, at: [cam[0] + 1, cam[1] + 25, cam[2] + 1] }, { u: 0.6, at: [cam[0] + 0.6, cam[1] + 5, cam[2] + 1.4] }] });

@@ -43,7 +43,7 @@ class SeesawView extends View {
 }
 class CarouselView extends View {
   private spin = new T.Group(); private pot: T.Group | null = null;
-  constructor(kit: Kit, t: ToyOf<"carousel">) { super(t.id); this.spin.add(part(kit, "carousel.deck"), part(kit, t.tub === undefined ? "carousel.rails" : "carousel.wheel")); if (t.tub !== undefined) { this.pot = part(kit, "tub"); this.pot.position.set(Z.tub.out, Z.carousel.h + 0.02, 0); this.spin.add(this.pot); } this.group.position.set(...t.at); this.group.add(this.spin); }
+  constructor(kit: Kit, t: ToyOf<"carousel">) { super(t.id); this.spin.add(part(kit, "carousel.deck"), part(kit, t.tub === undefined ? "carousel.rails" : "carousel.wheel")); if (t.tub !== undefined) { this.pot = part(kit, "tub"); this.pot.scale.set(0.42 / 0.27, 0.36 / 0.32, 0.42 / 0.27); /* a big one: it is a long way off */ this.pot.position.set(Z.tub.out, Z.carousel.h + 0.02, 0); this.spin.add(this.pot); } this.group.position.set(...t.at); this.group.add(this.spin); }
   read(b: ToyBody) { return [(b as Carousel).a]; }
   show(p: Pose) { this.spin.rotation.y = p[0]; }
 }

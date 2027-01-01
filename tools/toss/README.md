@@ -9,6 +9,15 @@ The game is `components/toss` (screens and picture) and `lib/toss` (ball, rules,
 Nothing is baked again: toys are lit live to match the garden.
 4. **The scale steadily increases** (Harry, 31 Dec 2026). `npx tsx tools/toss/scale.mts` prints how far and how high every kick goes; put the level where its size belongs, and `npx tsx tests/toss/scale.mts` checks the order. Stars and hidden things belong to a level's id, so moving one never loses them.
 
+5. **All three stars must be winnable in one go** (Harry, 31 Dec 2026): hit it, a good extra, the perfect version of the same shot. They can still be won on different tries. The robot saves the one kick (or run) that wins all three as the 4th entry in `wins.json`; `tests/toss/stars.mts` checks it, and how steady a thumb it needs. `npx tsx tools/toss/tune.mts p02 hopper 0:0 0:-1` helps to find where a toy should stand.
+6. Look at the camera with numbers first: `npx tsx tools/toss/views.mts p03` (can you take every kick from where you stand?) and `npx tsx tools/toss/camera.mts p03` (is the ball in the picture, not hidden, sharp, no whip-turns, no long waits, from many landing spots?). Then look at it with your eyes.
+
+## The last level of a world, its lock, and the way on
+- The last level is marked `finale: true`: one huge trick shot. It may leap in size; the others climb smoothly.
+- It opens with enough stars from its own world: `lock` in `worlds.ts`. No amounts are ever shown, only a bar. `?lock=0.62` shows the lock on a test page. Pages open every level only when they set `__TOSS_EVERY`.
+- Landing it opens the next world and flies straight there (`lib/toss/joins.ts` says how each join goes; `components/toss/trek.ts` flies it; `ahead.ts` fetches the next world early). If the files never come it ends on the map. The ball must land on the next world's first `ball`: `tests/toss/joins.mts`.
+- Film a join: `npx tsx tools/toss/joins.mts --url=… --out=… g14` (`--slow`, `--fail`, `--skip`, `--calm`).
+
 ## Longer levels
 **The one control is pull back and let go.** No picking where to strike the ball, no power reading (Harry, 30 Dec 2026). A level may give its kicks a curl of their own with `bend` (Banana); the dots show it.
 

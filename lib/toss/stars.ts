@@ -46,7 +46,7 @@ export class Judge {
     if ("off" in n) { const have = this.hits.filter((h) => is(h, n.off)).length, want = n.times ?? 1; return { done: have >= want, dead: this.in && have < want, have: Math.min(have, want), want }; }
     if ("not" in n) { const bad = this.hits.some((h) => n.not.some((x) => is(h, x))); return yes(!bad, bad); }
     if ("bounces" in n) { const have = this.hits.filter((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]).length; return { done: have >= n.bounces, dead: this.in && have < n.bounces, have: Math.min(have, n.bounces), want: n.bounces }; }
-    if ("straight" in n) { const bad = this.hits.some((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]); return yes(!bad, bad); }
+    if ("straight" in n || "most" in n) { const bad = this.hits.filter((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]).length > ("most" in n ? n.most : 0); return yes(!bad, bad); }
     if ("through" in n) return yes(this.other.some((e) => e.e === "through" && e.toy === n.through && this.beforeIn(e)));
     if ("topple" in n) return yes(this.other.some((e) => e.e === "topple" && e.toy === n.topple));
     if ("does" in n) return yes(this.other.some((e) => e.e === "does" && e.toy === n.does && e.what === n.what && this.beforeIn(e)));

@@ -28,7 +28,7 @@ declare module "../types" {
     /** The school bell. When it rings, the doors open and the lights come on. */
     bell: { at: P3; yaw: number };
     /** The double doors under the flat roof. */
-    doors: { open?: true };
+    doors: { open?: true; /** they stay shut whatever the bell does */ stays?: true };
     /** A crash mat, or a drift of frosty leaves: a ball that lands on it stays. */
     mat: { at: P3; yaw: number; w: number; d: number; leaves?: true };
     /** Somebody's old ball, stuck where nobody can reach it. */
@@ -187,12 +187,12 @@ export class Bell extends ToyBody {
 export const DOORS = { x: [-8.25, -6.75] as const, z: -5.06, h: 2.08, t: 0.022 };
 export class Doors extends ToyBody {
   leaves: Frame[]; a: number; private opening: number;
-  constructor(id: string, open: boolean) {
+  constructor(id: string, open: boolean, private stays = false) {
     super(id, "doors"); this.a = open ? 1 : 0; this.opening = open ? 1 : 0; const w = (DOORS.x[1] - DOORS.x[0]) / 2; this.leaves = [frame(v3(DOORS.x[0], 0, DOORS.z)), frame(v3(DOORS.x[1], 0, DOORS.z))];
     this.parts = this.leaves.map((f, i) => collider(f, { k: "box", c: v3((i ? -1 : 1) * (w / 2 - 0.004), DOORS.h / 2, 0), h: v3(w / 2 - 0.004, DOORS.h / 2, DOORS.t) }, id, "door", "wood")); this.pose(0);
   }
   private pose(v: number) { this.leaves.forEach((f, i) => { const s = i ? -1 : 1, e = this.a * this.a * (3 - 2 * this.a) * 96 * DEG; f.m = yawMat(s * e); f.w = v3(0, s * v, 0); }); }
-  hear(e: Ev) { if (e.e === "does" && e.what === "ring") this.opening = 1; }
+  hear(e: Ev) { if (e.e === "does" && e.what === "ring" && !this.stays) this.opening = 1; }
   private told = false;
   step(dt: number, s: Sim) { if (this.a >= this.opening) return; this.a = Math.min(1, this.a + dt / 0.75); this.pose(this.a < 1 ? 1.6 : 0); if (this.a > 0.3 && !this.told) { this.told = true; s.tell({ e: "does", t: s.air, toy: this.id, what: "open", at: v3((DOORS.x[0] + DOORS.x[1]) / 2, 1, DOORS.z) }); } }
 }
@@ -258,6 +258,6 @@ export class Ring extends ToyBody {
 
 export const PLAYGROUND_TOYS: Makers = {
   hoop: (t) => new Hoop(t.id, P(t.at), t.yaw, t.h, !!t.wall), seesaw: (t) => new Seesaw(t.id, P(t.at), t.yaw, t.speed), carousel: (t) => new Carousel(t.id, P(t.at), t.secs, t.tub),
-  swing: (t) => new Swing(t.id, P(t.at), t.yaw, t.deg, t.secs, t.start ?? 0), hopper: (t) => new Hopper(t.id, P(t.at)), bell: (t) => new Bell(t.id, P(t.at), t.yaw), doors: (t) => new Doors(t.id, !!t.open), lights: (t) => new Lights(t.id, !!t.on),
+  swing: (t) => new Swing(t.id, P(t.at), t.yaw, t.deg, t.secs, t.start ?? 0), hopper: (t) => new Hopper(t.id, P(t.at)), bell: (t) => new Bell(t.id, P(t.at), t.yaw), doors: (t) => new Doors(t.id, !!t.open, !!t.stays), lights: (t) => new Lights(t.id, !!t.on),
   mat: (t) => new Mat(t.id, P(t.at), t.yaw, t.w, t.d, !!t.leaves), lost: (t) => new Lost(t.id, P(t.at)), pigeons: (t) => new Pigeons(t.id, t.spots), ring: (t) => new Ring(t.id, P(t.at), t.yaw, t.swing ?? 0),
 };

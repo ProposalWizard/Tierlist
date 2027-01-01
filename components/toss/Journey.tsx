@@ -5,7 +5,7 @@ import type { SetId } from "../../lib/toss/types";
 import { ALL_OPEN, LEVELS, WORLDS } from "../../lib/toss/worlds";
 import { asset } from "./asset";
 import { Back, Locker, Star } from "./icons";
-import { due, isOpen, nearly, type Save, starsOf } from "./save";
+import { due, isOpen, locked, nearly, type Save, starsOf, towards } from "./save";
 import { paidFor } from "./shell";
 import { Beyond } from "./Beyond";
 import { ART } from "./worlds";
@@ -29,9 +29,9 @@ export function Journey({ save, here, live, total, open, go, home, canvas, away,
   const climb = () => { const el = box.current!; to.current = see + 1; setSee(see + 1); setStill(true); el.scrollTo({ top: el.scrollHeight - el.clientHeight * (see + 2), behavior: "smooth" }); };
   return <>
     <div ref={box} className="mw-map">
-      {!alone && <Beyond skip={NEAR - 1} go={go} near={ALL_OPEN ? 1 : nearly(save)} />}
+      {!alone && <Beyond next={NEAR} go={go} near={ALL_OPEN ? 1 : nearly(save)} />}
       {near.map((w, n) => { const { stops } = ART[w.id]!.map, first = LEVELS.indexOf(w.levels[0]), last = Math.max(...w.levels.map((_, i) => (isOpen(save, first + i) ? i : 0)));
-        return <div key={w.id} className="mw-near" data-live={n === up || undefined} style={n === up ? undefined : { backgroundImage: `url(${asset(`/mind-the-window/${w.id}/map.webp`)})` }}><h2>{w.name}</h2>{!paidFor(WORLDS.indexOf(w)) ? <div className="mw-shut"><p>{w.levels.length} levels</p><button className="mw-buy" onClick={unlock}>Unlock</button></div> : <><svg aria-hidden>{paint(stops, last)}</svg>{w.levels.slice(0, stops.length).map((l, k) => { const i = first + k, ok = isOpen(save, i), [x, y] = stops[k]; return <button key={l.id} disabled={!ok} data-here={i === here || undefined} aria-label={`${i + 1}. ${l.name}${ok ? "" : ", locked"}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, transform: `scale(${(0.55 + y * 0.5).toFixed(3)})` }} onClick={() => open(i)}><b>{i + 1}</b>{ok && <span>{starsOf(save, l.id).map((on, j) => <Star key={j} size={19} on={on} />)}</span>}</button>; })}</>}</div>; }).reverse()}
+        return <div key={w.id} className="mw-near" data-live={n === up || undefined} style={n === up ? undefined : { backgroundImage: `url(${asset(`/mind-the-window/${w.id}/map.webp`)})` }}><h2>{w.name}</h2>{!paidFor(WORLDS.indexOf(w)) ? <div className="mw-shut"><p>{w.levels.length} levels</p><button className="mw-buy" onClick={unlock}>Unlock</button></div> : <><svg aria-hidden>{paint(stops, last)}</svg>{w.levels.slice(0, stops.length).map((l, k) => { const i = first + k, ok = isOpen(save, i), shut = locked(save, i) && (k === 0 || isOpen(save, i - 1)), [x, y] = stops[k]; if (l.finale && shut) return <button key={l.id} className="mw-big" aria-label={`${l.name}, locked`} style={{ left: `${x * 100}%`, top: `${y * 100}%` }} onClick={() => open(i)}><svg viewBox="0 0 120 150" width="42" height="52" aria-hidden><path d="M30 66V44a30 30 0 0 1 60 0v22" fill="none" stroke="#fff8ea" strokeWidth="14" /><rect x="12" y="62" width="96" height="80" rx="13" fill="#fff8ea" /><path d="M60 76l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#2a1c0c" /></svg><u><i style={{ width: `${Math.max(6, towards(save, n) * 100)}%` }} /></u></button>; return <button key={l.id} disabled={!ok} data-here={i === here || undefined} aria-label={`${i + 1}. ${l.name}${ok ? "" : ", locked"}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, transform: `scale(${(0.55 + y * 0.5).toFixed(3)})` }} onClick={() => open(i)}><b>{i + 1}</b>{ok && <span>{starsOf(save, l.id).map((on, j) => <Star key={j} size={19} on={on} />)}</span>}</button>; })}</>}</div>; }).reverse()}
     </div>
     {above && <nav className="mw-up" data-still={still || undefined}><button onClick={climb}><Back />{above.name}</button></nav>}
     <div className="mw-top"><button className="mw-name" aria-label="Back" onClick={alone ? () => go(WORLDS[NEAR - 1].id) : home}><Back /></button><span>{total}/{all}<Star size={24} on />{locker && <button aria-label="Locker" data-due={due(save) || undefined} onClick={locker}><Locker /></button>}</span></div>

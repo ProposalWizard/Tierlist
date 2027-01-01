@@ -20,7 +20,7 @@ import { type Kit, type Pose, SHADOW_LAYER, type View, viewOf } from "./toys";
 /** How good the picture is: 0 = everything, 3 = a slow phone. */
 export type Tier = 0 | 1 | 2 | 3;
 
-export interface Shot { at: T.Vector3; look: T.Vector3; fov: number; roll?: number; /** metres: sharp from, sharp to, fully soft */ sharp: [number, number, number] }
+export interface Shot { at: T.Vector3; look: T.Vector3; fov: number; roll?: number; /** metres: sharp from, sharp to, fully soft */ sharp: [number, number, number]; /** a view of everything: nothing in it goes soft */ wide?: true }
 export interface Moment {
   shot: Shot;
   ball: { p: { x: number; y: number; z: number }; q: T.Quaternion; /** pressed flatter along d: k = 1 is round */ squash?: { d: { x: number; y: number; z: number }; k: number }; show?: boolean };

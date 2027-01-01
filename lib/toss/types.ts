@@ -38,8 +38,8 @@ export type ToyKind = keyof ToyKinds;
 export type ToyOf<K extends ToyKind> = { kind: K; id: string } & ToyKinds[K];
 export type Toy = { [K in ToyKind]: ToyOf<K> }[ToyKind];
 
-/** The ten worlds, garden to stadium, and the secret one. */
-export type SetId = "garden" | "street" | "playground" | "rooftops" | "pier" | "station" | "park" | "training" | "tunnel" | "stadium" | "moon";
+/** The worlds in order, and the secret one. */
+export type SetId = "garden" | "street" | "playground" | "rooftops" | "stadium" | "dam" | "moon";
 
 /** One thing a kick has to do. A star needs all of its list, and the ball in the target. */
 export type Need =
@@ -49,6 +49,8 @@ export type Need =
   | { not: string[] }
   /** At least this many bounces before it goes in (off anything). */
   | { bounces: number }
+  /** No more than this many bounces before it goes in. */
+  | { most: number }
   /** Straight in: no bounce at all. */
   | { straight: true }
   /** Go through this ring. */
@@ -86,6 +88,8 @@ export interface Leg {
   loft: [number, number];
   /** The toy (or set piece) to get it in. */
   target: string;
+  /** Where to aim when the target itself is round a corner: the way out of the room it is in. The line is drawn here too. */
+  aim?: P3;
   /** The ball may have stopped anywhere: the camera stands behind it and the reach follows from how far it is (see legs.ts). */
   free?: true | [number, number]; // the two numbers: how far the lightest and the fullest pull carry, as shares of the way there
   /** For a long run: places the camera moves through as the ball goes by them. Without it the camera only leans. */
@@ -105,6 +109,8 @@ export interface NextLeg extends Leg {
 export interface Mood { rain?: number; night?: number; wind?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
 
 export interface Level extends Leg {
+  /** The last one of its world: the huge one. It stays locked until there are enough stars from the rest of the world (World.lock), and landing it flies you on. */
+  finale?: true;
   /** Still being built: not in the game yet (see worlds.ts). */
   held?: boolean;
   id: string;
@@ -117,6 +123,8 @@ export interface Level extends Leg {
   rolls?: boolean;
   /** Seconds a kick may go on for (11 unless told): long rolls need longer. */
   lasts?: number;
+  /** How far the ball may go before it is lost, when that is not simply the world's own edge: a kick over the fence, or a side road nobody could score from. */
+  area?: Partial<Record<"x0" | "x1" | "z0" | "z1", number>>;
   toys: Toy[];
   /** Kicks a good player needs. */
   par: number;

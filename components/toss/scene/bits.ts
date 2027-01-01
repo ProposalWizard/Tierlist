@@ -72,7 +72,8 @@ export class Bits {
   }
   leaf(p: P) { this.chip({ p, v: { x: rnd(-0.2, 0.2), y: rnd(-0.3, 0.1), z: rnd(-0.2, 0.2) }, size: rnd(0.028, 0.042), kind: 1, w: rnd(-3, 3), tw: rnd(-2.4, 2.4), life: rnd(4, 6), drag: 5.5, g: 4.2, col: Math.random() < 0.5 ? [0.62, 0.4, 0.05] : [0.42, 0.4, 0.07] }); }
   /** Three stars: a handful of petals and grass thrown up over the target. */
-  cheer(p: P) { const C: [number, number, number][] = [[0.85, 0.62, 0.12], [0.8, 0.75, 0.62], [0.72, 0.22, 0.08], [0.3, 0.42, 0.1]]; for (let i = 0; i < 60; i++) { const a = rnd(0, 6.28), s = rnd(0.2, 1.7); this.chip({ p: { x: p.x, y: p.y + 0.1, z: p.z }, v: { x: Math.cos(a) * s, y: rnd(2, 4.6), z: Math.sin(a) * s }, size: rnd(0.013, 0.024), kind: 1, col: C[i % 4], life: rnd(1.6, 2.8), drag: 2.4, g: 5.5 }); } }
+  /** Paper in the air. `big`: how many times bigger, for something far off. */
+  cheer(p: P, big = 1) { const C: [number, number, number][] = [[0.85, 0.62, 0.12], [0.8, 0.75, 0.62], [0.72, 0.22, 0.08], [0.3, 0.42, 0.1]]; for (let i = 0; i < 60; i++) { const a = rnd(0, 6.28), s = rnd(0.2, 1.7) * big; this.chip({ p: { x: p.x, y: p.y + 0.1, z: p.z }, v: { x: Math.cos(a) * s, y: rnd(2, 4.6) * (big > 1 ? big * 0.6 : 1), z: Math.sin(a) * s }, size: rnd(0.013, 0.024) * big, kind: 1, col: C[i % 4], life: rnd(1.6, 2.8), drag: 2.4, g: 5.5 }); } }
 
   update(dt: number) {
     const A = this.cA.array as Float32Array, B = this.cB.array as Float32Array, C = this.cC.array as Float32Array; let n = 0;
