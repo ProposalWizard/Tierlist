@@ -117,4 +117,5 @@ Mikey, 1 Jan 2027: "Could you create something like this TikTok for Rashford's g
 2. `saw_time.py VO_DIR` works out every time from how long each spoken line is (`VO_DIR/durs.json`) and prints the measured numbers. **Every number said or shown comes from there**, never from memory.
 3. Voice E, two takes of any line the transcriber is unsure of. Spell hard names by sound (Mukiele = Moo-kee-ella, Roefs = Roofs).
 4. `sound_saw.py VO_DIR OUT.wav`, `GOAL=sawrash node build.mjs film.ts filmsaw.js`, `PAGE=filmsaw node render.cjs`, join, scan every frame.
+Cover: `PAGE=filmsaw node cover.cjs OUT.jpg 8.3` (the two arrows, no captions). Two captions may never overlap. Mikey got the first one on 1 Jan 2027 (Hub short 668); not approved yet.
 Own words, own voice, our logo; nothing of the other channel's.
