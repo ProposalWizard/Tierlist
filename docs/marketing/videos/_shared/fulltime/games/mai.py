@@ -41,14 +41,21 @@ def shape(place, a, d, *L, inn="comes", up="moves", fill="goes"):
         if k1 > .05: tag(im, C, "sa", "SANTOS")
         tag(im, C, "ti", "TIELEMANS"); labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("shape"))
-OPEN = dict(home=P(425, ("THE MAINOO PROBLEM", "problem", 1610, 640, 52, YEL), fy=0))
+def swap(a, b, word, dt=-.12):
+    """Then and now: the old picture, a white flash, the new one, cut on a word."""
+    def f(u, c):
+        t = c.w(word) + dt
+        if u < t: return a(u, c)
+        im = b(u, c); k = max(0., 1 - (u - t) / .22); return Image.blend(im, Image.new(im.mode, im.size, (255,) * len(im.getbands())), .8 * k) if k else im
+    return nm(f, "swap")
+OPEN = dict(home=swap(P(409, ("THE MAINOO PROBLEM", "problem", 420, 760, 62, CREAM), fx=.5, fy=0), P(700, ("PLAYER OF THE MATCH", ("with", .25), 1500, 620, 62, YEL), fx=.5, fy=0, z=(.87, .9)), "with"))
 SHOTS = [
  ("H3", P(400, ("DECEMBER 2025", "year", 960, 800, 58), fy=.1)),
  ("qM1", Q(612, "RUBEN AMORIM", ("“THAT DOESN'T MEAN", "doesn't", 350, 540, 50), ("THAT I NEED TO", "need", 350, 640, 50), ("PUT KOBBIE...”", "put", 350, 745, 54, YEL), fy=0, wx=350)),
  ("H4", P(614, ("MAY 2026", "may", 1500, 780, 58), fy=0)),
  ("qK1", Q(614, "ROY KEANE", ("“STILL NOT", "still", 1500, 540, 66), ("CONVINCED”", "convinced", 1500, 660, 66, YEL), fy=0, wx=1500)),
  ("H2", P(438, ("MAN OF THE MATCH", "man", 540, 690, 70, YEL), ("0 LET IN", "let", 540, 805, 62), fx=.5, fy=0)),
- ("H2", P(609, ("WHAT CHANGED?", "change", 960, 800, 70, YEL), fy=.1), "so", -.1),
+ ("H2", P(701, ("WHAT CHANGED?", "change", 960, 850, 70, YEL), fy=0), "so", -.1),
  ("A1", number(0, ("LEAGUE STARTS UNDER AMORIM", .2, 960, 690, 60), ("FROM 20 GAMES", "twenty", 960, 790, 56, YEL), w=.1)),
  ("A1", P(401, ("LOAN REQUEST: REFUSED", ("said", .1), 960, 790, 62, YEL), fy=.2), "asked", -.2),
  ("A1", P(418, ("DECEMBER 2025", "t-shirt", 480, 800, 58), fy=.2), "then", -.1),
@@ -73,7 +80,7 @@ SHOTS = [
  ("C3", number(21, ("GOALS LET IN TOGETHER", .2, 960, 690, 62), w=.1), "twenty-one", -.5),
  ("C4", G("red", "lfc1", "kgreen", ("LIVERPOOL", 2, UTD, 0), 0, .5, "R BOX C", minute="NGUMOHA 66'", foe="utdwhite")),
  ("C4", P(410, sc=(UTD, 0, "BRENTFORD", 4), fy=0), "brentford", -.2),
- ("C5", P(409, ("STEVEN GERRARD:", .1, 400, 620, 46), ("“LACK SO MUCH ABILITY”", "lack", 400, 730, 52, YEL), fx=.5, fy=0)),
+ ("C5", P(436, ("STEVEN GERRARD:", .1, 400, 620, 46), ("“LACK SO MUCH ABILITY”", "lack", 400, 730, 52, YEL), fx=.5, fy=0)),
  ("C5", P(601, ("CENTRE-HALVES: NO PROTECTION", "protection", 560, 800, 54, YEL), fy=.1), "centre-halves", -.15),
  ("C6", P(605, ("29 NOVEMBER", "day", 420, 760, 58), fy=0)),
  ("qN1", Q(605, "GARY NEVILLE", ("“THE SPACES", "spaces", 420, 560, 66), ("BECOME TOO BIG”", "become", 420, 680, 66, YEL), fy=0)),
@@ -102,5 +109,5 @@ SHOTS = [
  ("E5", P(491, ("“ONE OF THE BEST", "one", 520, 610, 58), ("MIDFIELDERS...", "midfielders", 520, 710, 58), ("IN THE WORLD”", "world", 520, 820, 62, YEL), fx=.6, fy=0)),
  ("E5", P(419, ("“CAN HE BE THE BEST?", "can", 960, 700, 62), ("FOR SURE”", "sure", 960, 810, 76, YEL), fy=0), "but", -.1),
  ("L42", P(608, ("15TH", "fifteenth", 960, 690, 90, YEL), ("2 GOOD GAMES", "two", 960, 810, 60), fy=.1)),
- ("L42", end(438, "HAS POCH SOLVED IT?", fy=0), "solved", -.9),
+ ("L42", end(702, "HAS POCH SOLVED IT?", fy=0), "solved", -.9),
 ]
