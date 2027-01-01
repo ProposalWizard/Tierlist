@@ -1,7 +1,7 @@
 import sys,numpy as np
 from ras import *
 from PIL import Image
-D='/home/user/Tierlist/.recordings/goal3d/hero/'
+D=__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')
 def render(items,yaw=0,c=(0,1.1,0),sc=520,w=520,h=900,pitch=0):
     a=np.radians(yaw);R=np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]]);Zb=np.full((h,w),-1e17);im=np.full((h,w,3),45.)
     for v,f,col in items:

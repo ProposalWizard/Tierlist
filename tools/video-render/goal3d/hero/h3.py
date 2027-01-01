@@ -1,5 +1,5 @@
 import numpy as np,sys,json
-S='/home/user/Tierlist/.recordings/goal3d/hero/work/';sys.path.insert(0,S)
+S=(__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')+'work/');sys.path.insert(0,S)
 from ras import *
 from PIL import Image
 from scipy.interpolate import RBFInterpolator
@@ -17,7 +17,9 @@ def simil(A,Bq,w=None):
     w=np.ones(len(A)) if w is None else w;w=w/w.sum();a,b=(A*w[:,None]).sum(0),(Bq*w[:,None]).sum(0);U,s,Vt=np.linalg.svd(((Bq-b)*w[:,None]).T@(A-a));d=np.sign(np.linalg.det(U@Vt));R=U@np.diag([1,1,d])@Vt;k=(s*[1,1,d]).sum()/((A-a)**2*w[:,None]).sum();return k,R,b-k*R@a
 # views: image points (y up, z towards the camera)
 VW=[]
-for f,wt in(('d4',1.),('d6',.8),('d18',.25)):
+import os
+VIEWS=json.load(open(S+'views.json')) if os.path.exists(S+'views.json') else [['d4',1.],['d6',.8],['d18',.25]]   # photo, how much it counts
+for f,wt in VIEWS:
     q=np.load(S+f'lm_{f}_0.npz');p=q['p'][:n]*[1,-1,-1];VW.append((p,wt))
 # start: average of the 3D guesses brought into the mesh frame
 g=ok&~bad;k,R,t=simil(VW[0][0][g],M3[g]);rr=np.linalg.norm(k*VW[0][0]@R.T+t-M3,axis=1);g&=rr<.022;print('kept',g.sum());X=np.zeros((n,3));tw=0

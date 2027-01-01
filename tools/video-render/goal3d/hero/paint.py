@@ -2,15 +2,17 @@
 import sys,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 from ras import *
-D='/home/user/Tierlist/.recordings/goal3d/hero/';S='/home/user/Tierlist/.recordings/goal3d/hero/work/'
+D=__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/');S=(__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')+'work/')
 RED=np.array([196,18,38.]);WH=np.array([240,240,240.]);BK=np.array([16,16,20.])
-ph=np.array(Image.open(S+'im/d12').convert('RGB')).astype(np.float32)
-def white_on_red(box,ang):
-    x0,y0,x1,y1=box;c=ph[y0:y1,x0:x1];a=np.clip((np.minimum(c[...,1],c[...,2])-95)/95,0,1);h,w=a.shape;M=cv2.getRotationMatrix2D((w/2,h/2),ang,1);return cv2.warpAffine(a,M,(w,h),flags=cv2.INTER_CUBIC).clip(0,1)
-def trim(a):
-    ys,xs=np.where(a>.4);return a[ys.min()-2:ys.max()+3,xs.min()-2:xs.max()+3]
-word=trim(white_on_red((700,810,1160,960),7.2));_h,_w=word.shape;_p=int(_h*.12);word=np.pad(word,((_p,_p),(0,0)));_y,_x=np.mgrid[0:_h+2*_p,0:_w];word=cv2.remap(word.astype(np.float32),_x.astype(np.float32),(_y-_p*(1-((_x/_w-.5)*2)**2)).astype(np.float32),cv2.INTER_LINEAR);swirl=trim(white_on_red((880,665,1040,815),5));bars=trim(white_on_red((715,525,860,612),4));cr=ph[552:674,1050:1168].copy()
-Y,X=np.mgrid[0:cr.shape[0],0:cr.shape[1]];ca=np.clip((1-np.hypot((X-59)/56,(Y-61)/58))*14,0,1);yel=(cr[...,1]>90);
+import os;FIRST=not os.path.exists(D+'kit.json')
+if FIRST:
+    ph=np.array(Image.open(S+'im/d12').convert('RGB')).astype(np.float32)
+    def white_on_red(box,ang):
+        x0,y0,x1,y1=box;c=ph[y0:y1,x0:x1];a=np.clip((np.minimum(c[...,1],c[...,2])-95)/95,0,1);h,w=a.shape;M=cv2.getRotationMatrix2D((w/2,h/2),ang,1);return cv2.warpAffine(a,M,(w,h),flags=cv2.INTER_CUBIC).clip(0,1)
+    def trim(a):
+        ys,xs=np.where(a>.4);return a[ys.min()-2:ys.max()+3,xs.min()-2:xs.max()+3]
+    word=trim(white_on_red((700,810,1160,960),7.2));_h,_w=word.shape;_p=int(_h*.12);word=np.pad(word,((_p,_p),(0,0)));_y,_x=np.mgrid[0:_h+2*_p,0:_w];word=cv2.remap(word.astype(np.float32),_x.astype(np.float32),(_y-_p*(1-((_x/_w-.5)*2)**2)).astype(np.float32),cv2.INTER_LINEAR);swirl=trim(white_on_red((880,665,1040,815),5));bars=trim(white_on_red((715,525,860,612),4));cr=ph[552:674,1050:1168].copy()
+    Y,X=np.mgrid[0:cr.shape[0],0:cr.shape[1]];ca=np.clip((1-np.hypot((X-59)/56,(Y-61)/58))*14,0,1);yel=(cr[...,1]>90);
 def put(img,pos,mask,a,cx,cy,w,col=None,rgb=None,flip=1):
     """a decal w metres wide, centred at (cx,cy) on the cloth"""
     h=w*a.shape[0]/a.shape[1];u=((pos[...,0]-cx)*flip/w+.5)*a.shape[1];v=(.5-(pos[...,1]-cy)/h)*a.shape[0];m=cv2.remap(a.astype(np.float32),u.astype(np.float32),v.astype(np.float32),cv2.INTER_LINEAR,borderValue=0)*mask

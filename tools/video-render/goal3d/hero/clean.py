@@ -1,6 +1,6 @@
 """After run.sh: white specks where the shorts show through a shirt fold are painted over with the red round them. Only tiny spots wholly inside red, below the sponsor."""
 import numpy as np,cv2,glob,sys
-D='/home/user/Tierlist/.recordings/goal3d/hero/r/';n0=0
+D=(__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')+'r/');n0=0
 for f in range(int(sys.argv[1]),int(sys.argv[2])):
     p=D+f'h{f:04d}.png';im=cv2.imread(p,-1);a=im[...,:3].astype(int);al=im[...,3];b,g,r=a[...,0],a[...,1],a[...,2]
     yy=np.where((al>200).any(1))[0];H=yy[-1]-yy[0];white=(al>200)&(g>70)&(b>75);n,l,st,_=cv2.connectedComponentsWithStats(white.astype(np.uint8));red=(r>90)&(g<70)&(b<85)&(al>200)

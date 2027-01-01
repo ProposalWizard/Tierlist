@@ -1,4 +1,4 @@
-import sys;S='/home/user/Tierlist/.recordings/goal3d/hero/work/';sys.path.insert(0,S)
+import sys;S=(__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')+'work/');sys.path.insert(0,S)
 from h4 import *
 C=np.array([0,1.72,.05]);a=np.array([0,.03,.1]);a=a/np.linalg.norm(a);up=np.array([0,1,0])-a*a[1];up/=np.linalg.norm(up);rt=np.array([1.,0,0])
 def polar(P):

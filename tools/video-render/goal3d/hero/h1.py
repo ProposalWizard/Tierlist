@@ -1,5 +1,5 @@
 import json,sys,struct,io,numpy as np
-S='/home/user/Tierlist/.recordings/goal3d/hero/work/';sys.path.insert(0,S)
+S=(__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')+'work/');sys.path.insert(0,S)
 from ras import *
 from PIL import Image
 d=json.load(open(S+'hero.json'));A=lambda k:np.array(d[k]['a'],float).reshape(-1,d[k]['s'])

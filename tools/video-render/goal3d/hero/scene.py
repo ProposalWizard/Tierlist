@@ -1,7 +1,7 @@
 """blender -b -P scene.py -- OUTDIR SAMPLES f0,f1,...   draws the star alone (see-through background) at those film frames. cams.json: [[x,y,z, look x,y,z, lens, world time], ...] one per film frame"""
 import bpy,sys,json,numpy as np,math
 from mathutils import Matrix,Vector
-D='/home/user/Tierlist/.recordings/goal3d/hero/';a=sys.argv[sys.argv.index('--')+1:];OUT,SPP,FR=a[0],int(a[1]),[int(x) for x in a[2].split(',')];SCALE=float(a[3]) if len(a)>3 else 1.;CROP=[float(x) for x in a[5].split(',')] if len(a)>5 else None;MASK=len(a)>4 and a[4]=='mask'
+D=__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/');a=sys.argv[sys.argv.index('--')+1:];OUT,SPP,FR=a[0],int(a[1]),[int(x) for x in a[2].split(',')];SCALE=float(a[3]) if len(a)>3 else 1.;CROP=[float(x) for x in a[5].split(',')] if len(a)>5 else None;MASK=len(a)>4 and a[4]=='mask'
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;C=json.load(open(D+'cams.json'));FW=np.load(D+'F_w.npy');HM=np.load(D+'F_headmat.npy')
 sw=lambda v:np.stack([v[...,0],-v[...,2],v[...,1]],-1)   # film space -> Blender space
 def mesh(name,v,t,uv=None,col=None,mat=None,smooth=True):

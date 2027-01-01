@@ -3,7 +3,7 @@ import json,sys,numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
-D='/home/user/Tierlist/.recordings/goal3d/hero/'
+D=__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')
 J=json.load(open(D+'body.json'));K=J['bare'];A=lambda o,k:np.array(o[k]['a'],float).reshape(-1,o[k]['s'])
 def weld(o,names):
     P,Q,SI,SW=A(o,'position'),A(o,'_part')[:,0].astype(int),A(o,'skinIndex').astype(int),A(o,'skinWeight');F=np.array(o['index']).reshape(-1,3);nm=np.array([J['parts'][q] for q in Q]);F=F[[any(nm[f[0]].startswith(n) for n in names) for f in F]]
@@ -15,6 +15,7 @@ def weld(o,names):
     H=idx[F];H=H[(H[:,0]!=H[:,1])&(H[:,1]!=H[:,2])&(H[:,0]!=H[:,2])];W=np.zeros((len(keep),len(o['bones'])));
     for k in range(4):np.add.at(W,(np.arange(len(keep)),SI[keep,k]),SW[keep,k])
     return P[keep],H,W/W.sum(1,keepdims=True),nm[keep]
+import os;KIT=json.load(open(D+'kit.json')) if os.path.exists(D+'kit.json') else {}   # kit.json: what this player wears that differs from the first one
 if __name__=='__main__':
     P,F,W,nm=weld(K,['skin.']);print(len(P),len(F),{n:int((nm==n).sum()) for n in set(nm)},P.min(0),P.max(0));np.savez(D+'body.npz',P=P,F=F,W=W,nm=nm,bones=K['bones'])
     h=.005;lo=np.array([-.52,.62,-.24]);sh=np.array([208,200,106])
@@ -52,9 +53,11 @@ if __name__=='__main__':
     EL=np.array([.2987,1.2503,-.0104]);HD=np.array([.4089,1.0255,.0829]);ar=(HD-EL)/np.linalg.norm(HD-EL);wrist=lambda v:(abs(v[:,0])<.27)|((np.c_[abs(v[:,0]),v[:,1:]]-EL)@ar<.272)
     # shirt: snug on the shoulders, loose at the waist, hem just below the hips' widest
     off=.013+.006*ss(1.36,1.05,YY)*(ax<.27)+.004*ss(1.42,1.2,YY)*(ax>=.22)
+    if 'sleeve' in KIT:   # short sleeve (metres down the upper arm), then a tight base layer to the wrist
+        sh0=np.array([.2201,1.4825,.0128]);ar0=EL-sh0;ar0/=np.linalg.norm(ar0);down=(ax-sh0[0])*ar0[0]+(YY-sh0[1])*ar0[1]+(ZZ-sh0[2])*ar0[2];off=np.where(ax>.22,np.where(down<KIT['sleeve'],off+.003,.0045),off)
     th=lambda v:np.arctan2(v[:,0],v[:,2]-.005)
     def ks(v):
-        a=abs(th(v));neck=1.516+.066*ss(.15,1.35,a);return (v[:,1]>.895)&~((v[:,1]>neck)&(np.hypot(v[:,0],v[:,2])<.14))&wrist(v)&~((abs(v[:,0])>.235)&(v[:,1]<1.02)) 
+        a=abs(th(v));neck=1.516+.066*ss(.15,1.35,a) if 'sleeve' not in KIT else 1.522+.090*np.clip(a/1.5,0,1)**.85;return (v[:,1]>.895)&~((v[:,1]>neck)&(np.hypot(v[:,0],v[:,2])<.14))&wrist(v)&~((abs(v[:,0])>.235)&(v[:,1]<1.02)) 
     v,t=cut('shirt',off,(.012,.016,.016),ks,add=tube);v,b=relax(v,t,None);print('shirt',v.shape,t.shape);S0=(v,t,b)
     leg=(YY<.90)|(ax<.24);offs=.008+.022*ss(.98,.74,YY);legs=(ax<.25)&(YY<1.10)
     v2,t2=cut('shorts',offs,(.009,.012,.010),lambda v:(v[:,1]<1.035)&(v[:,1]>.715),part=legs);v2,b2=relax(v2,t2,None);print('shorts',v2.shape,t2.shape)

@@ -1,5 +1,5 @@
 import numpy as np,sys,cv2
-S='/home/user/Tierlist/.recordings/goal3d/hero/work/';sys.path.insert(0,S)
+S=(__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')+'work/');sys.path.insert(0,S)
 from ras import *
 from scipy.interpolate import RBFInterpolator
 from PIL import Image

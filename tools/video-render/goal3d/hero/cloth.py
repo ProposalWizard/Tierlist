@@ -4,7 +4,7 @@ import json,sys,numpy as np,time
 from numba import njit
 from scipy.spatial import cKDTree
 from ras import normals
-D='/home/user/Tierlist/.recordings/goal3d/hero/'
+D=__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/')
 b=np.load(D+'body.npz',allow_pickle=True);po=json.load(open(D+'poses.json'));assert list(b['bones'])==po['bones']
 inv=np.array(po['inv']).reshape(-1,4,4).transpose(0,2,1);M=np.array(po['m']).reshape(len(po['w']),-1,4,4).transpose(0,1,3,2);SK=M@inv[None];H=po['bones'].index('Hips')
 def lbs(v,W,f):
