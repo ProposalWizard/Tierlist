@@ -1,0 +1,7 @@
+Football Chess: where the files come from
+
+men.glb        made for this game by tools/footballchess (carve.py, pieces.py, pack.mjs)
+board.webp     made for this game by tools/footballchess/board.mjs
+stone.webp     made for this game by tools/footballchess/board.mjs
+wood.webp      grain from "Fine Grained Wood", Poly Haven (polyhaven.com), CC0
+fonts/         Rokkitt, SIL Open Font License 1.1 (see fonts/OFL.txt)
