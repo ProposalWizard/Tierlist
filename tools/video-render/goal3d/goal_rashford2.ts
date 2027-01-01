@@ -2,9 +2,9 @@
 // Everybody plays back his own movement, read from a sharp angle behind the play (move_rashford2.json). World time w = clip time - 22; the strike is w 11.135. Generic men: no badges, makers or sponsors.
 import type { Actor } from "./goal_rashford"; import MOVE from "./move_rashford2.json"; import BK from "./ball_rashford2.json"; import POS from "./pos_rashford2.json"; import CAM from "./cam_rashford2.json";
 export type { Actor };
-const C1 = 12.0, C2 = 17.6, C3 = 19.2, C4 = 90;
-export const DUR = 25.9, CUTS = [0, C1, C2, C3, C4], STR = 11.135;
-export const GOAL = { follow: 1, ring: 1.0, strike: STR, at: [-5.2, 0.12, 13.0], net: 11.78, netAt: [-2.81, 2.03, -1.95], pinFrom: 10.05, pin: 11.0, count: 19.75, beat: 0.82, reveal: 22.3, ask: 24.0, photo: { src: "/_/ras_photo.png", x: 870, top: 52, at: 585, k: 0.97 }, who: "MARCUS RASHFORD", game: "MAN UNITED 2–0 SUNDERLAND", when: "PREMIER LEAGUE, DECEMBER 2026, 2ND MINUTE", ball: [[255, 224, 20], [40, 44, 52]], ground: { band: 0x8a1a22, glow: 0x4a0c11, wall: 0x3a0d12, board: "#8f0f1a", flash: "#e0303a" } };
+const C1 = 12.0, C2 = 17.6, C3 = 19.2, C4 = 24.3;
+export const DUR = 27.6, CUTS = [0, C1, C2, C3, C4], STR = 11.135;
+export const GOAL = { follow: 1, ring: 1.0, strike: STR, at: [-5.2, 0.12, 13.0], net: 11.78, netAt: [-2.81, 2.03, -1.95], pinFrom: 10.05, pin: 11.0, count: 19.75, beat: 0.82, reveal: 22.3, ask: 25.0, who: "MARCUS RASHFORD", game: "MAN UNITED 2–0 SUNDERLAND", when: "PREMIER LEAGUE, DECEMBER 2026, 2ND MINUTE", ball: [[255, 224, 20], [40, 44, 52]], ground: { band: 0x8a1a22, glow: 0x4a0c11, wall: 0x3a0d12, board: "#8f0f1a", flash: "#e0303a" } };
 export function world(t: number) { if (t < C1) return t; if (t < C2) return 10.42 + ((t - C1) / (C2 - C1)) * 1.04; if (t < C3) return 11.46 + (t - C2) * 0.44; if (t < C4) return STR; return 100 + (t - C4); }
 export function ballAt(w: number): number[] { if (w > 50) return [0, 0.115, 60]; const K = BK as number[][]; let i = 0, j = K.length - 2; while (i < j) { const m = (i + j + 1) >> 1; if (K[m][0] <= w) i = m; else j = m - 1; } const a = K[i], b = K[i + 1], u = Math.min(1, Math.max(0, (w - a[0]) / (b[0] - a[0] || 1))); return [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * u); }
 const UTD = { kit: { shirt: "#d62733", trim: "#f4f4f4", shorts: "#f3f3f3", socks: "#111216" }, k: 4, dark: "#7d0a12", num: "#f6f6f6" }, SUN = { kit: { shirt: "#1a2446", trim: "#0f1630", shorts: "#1a2446", socks: "#1a2446" }, k: 4, dark: "#10182f", num: "#eef0f4" };
@@ -36,8 +36,8 @@ export const ACTORS: Actor[] = [hero,
 export const CAMS = [CAM as number[][],
   [[C1, -8.9, 0.6, 9.6, -4, 1.1, 18, 47], [14.2, -8.6, 0.58, 9.0, -4.5, 1.1, 15.5, 46], [16.2, -8.2, 0.56, 8.7, -5, 1.05, 13.3, 46], [C2, -8.0, 0.56, 8.5, -5.3, 1.0, 12.5, 45]],
   [[C2, 0.2, 1.2, -6.6, -1.2, 1.5, 0, 58], [18.4, 0.5, 1.15, -6.5, -1.6, 1.55, 0, 57], [C3, 0.8, 1.1, -6.4, -1.9, 1.55, 0, 55]],
-  [[C3, -8.6, 0.6, 9.6, -5.2, 1.08, 13.3, 46], [22.3, -7.4, 0.58, 8.6, -5.2, 1.1, 13.3, 45], [24.3, -6.9, 0.6, 8.4, -5.2, 1.1, 13.3, 45]],
-  [[C4, 5.0, 0.95, 31.0, 7.3, 1.22, 38, 46], [C4 + 1.6, 3.4, 0.95, 26.2, 5.6, 1.22, 33, 46], [C4 + 3.3, 1.8, 0.95, 21.2, 3.8, 1.22, 27.7, 46]]];
+  [[C3, -8.6, 0.6, 9.6, -5.2, 1.08, 13.3, 46], [22.3, -7.4, 0.58, 8.6, -5.2, 1.1, 13.3, 45], [C4, -6.9, 0.6, 8.4, -5.2, 1.1, 13.3, 45]],
+  [[C4, 5.0, 0.95, 31.0, 7.3, 1.22, 38, 46], [25.9, 3.4, 0.95, 26.2, 5.6, 1.22, 33, 46], [DUR, 1.8, 0.95, 21.2, 3.8, 1.22, 27.7, 46]]];
 export const CAPS = [
   { t: 2.3, e: 3.9, y: 360, a: "2ND MINUTE", b: "THE SCORE IS 0–0" }, { t: 4.3, e: 5.9, y: 1465, a: "THE BUILD-UP", b: "HE HASN'T TOUCHED IT YET" }, { t: 7.2, e: 8.8, y: 1465, a: "WATCH THE RUN", b: "35 METRES WITH HIS MAN ON HIM" }, { t: 11.15, e: 12.0, y: 360, a: "FIRST TIME", b: "WITH HIS LEFT FOOT" }, { t: 12.2, e: 13.7, y: 360, a: "101 SECONDS", b: "AFTER KICK-OFF" },
   { t: 13.9, e: 15.4, y: 360, a: "ONE TOUCH", b: "THAT'S ALL HE NEEDED" }, { t: 15.6, e: 17.3, y: 360, a: "HE ALSO SET UP", b: "THE SECOND GOAL" }, { t: 17.7, e: 19.1, y: 360, a: "TOP CORNER", b: "OVER THE KEEPER'S DIVE" }, { t: 19.3, e: 20.8, y: 360, a: "OUT ON LOAN", b: "LAST SEASON" }];

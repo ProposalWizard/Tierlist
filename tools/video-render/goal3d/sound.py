@@ -1,7 +1,7 @@
 """sound.py OUT.wav [goal] : our own match sound (public/sfx), timed to goal_<goal>.ts. No music, nothing from anyone else's video."""
 import sys,subprocess,numpy as np
 from scipy.signal import fftconvolve
-MB='mbappe' in sys.argv[2:];R2='rashford2' in sys.argv[2:];SR=44100;D=28.5 if MB else 25.9 if R2 else 23.1;S='/home/user/Tierlist/public/sfx/';x=np.zeros((int(SR*D),2),np.float32);R=np.random.default_rng(3)
+MB='mbappe' in sys.argv[2:];R2='rashford2' in sys.argv[2:];SR=44100;D=28.5 if MB else 27.6 if R2 else 23.1;S='/home/user/Tierlist/public/sfx/';x=np.zeros((int(SR*D),2),np.float32);R=np.random.default_rng(3)
 def ld(f,db,rate=1.):
     a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',S+f,'-af',f'asetrate={int(44100*rate)},aresample={SR}' if rate!=1 else 'anull','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy();k=np.abs(a).max();i=int(np.argmax(np.abs(a).max(1)>.06*k));a=a[i:];r=np.sqrt((a[:SR]**2).mean());return a*(10**(db/20)/r)
 def add(t,a,g=1.):
@@ -35,13 +35,13 @@ if MB:
     add(21.8,noise(1.4,200,5200,.16));add(23.2,tone(52,1.,.55,4,-14));add(23.02,noise(.5,900,5200,.25))
     for k,q in enumerate((523.25,659.25,783.99,1046.5)):add(23.25+k*.05,tone(q,.9,.07,4))
 elif R2:
-    x+=b*env(n,(0,1.05),(3.6,1.1),(6.7,1.3),(9.6,1.6),(11.1,1.9),(11.5,2.1),(11.85,1.7),(12.0,.55),(17.5,.7),(17.7,1.1),(19.1,1.1),(19.25,.28),(22.0,.28),(22.35,1.5),(25.9,1.3))
+    x+=b*env(n,(0,1.05),(3.6,1.1),(6.7,1.3),(9.6,1.6),(11.1,1.9),(11.5,2.1),(11.85,1.7),(12.0,.55),(17.5,.7),(17.7,1.1),(19.1,1.1),(19.25,.28),(22.0,.28),(22.35,1.5),(27.6,1.3))
     soft=ld('kick-soft.mp3',-17);hard=ld('kick-hard.mp3',-10);ps=ld('match-pass.mp3',-15);net=ld('goal-net.mp3',-13);ch=level(ld('crowd-cheer-stadium.mp3',-13),.5);W=lambda w:12+(w-10.42)/1.04*5.6;C=lambda w:17.6+(w-11.46)/.44
     for t,g in((.38,.8),(2.85,.5),(3.68,.8),(6.72,.7),(8.08,.8),(8.8,.8)):add(t,soft,g)
     add(2.06,ps,1.2);add(9.61,ps,1.1);add(11.135,hard);add(11.77,net);m=int(.6*SR);add(11.55,ch[:m],env(m,(0,0),(.12,.9),(.38,.9),(.6,0)))
     add(W(11.135),ld('kick-hard.mp3',-11,.6));add(C(11.78),ld('goal-net.mp3',-13,.85))
     for t in(2.3,4.3,7.2,11.15,12.2,13.9,15.6,17.7,19.3):add(t-.07,noise(.24,500,3200,.17));add(t+.1,tone(150,.16,.13,24))
-    for t in(12.0,17.6,19.2):add(t-.16,noise(.34,2600,300,.2))
+    for t in(12.0,17.6,19.2,24.3):add(t-.16,noise(.34,2600,300,.2))
     for i in range(3):t=19.75+.82*i;add(t,tone(62,.55,.5,8,-30));add(t,tone(660+110*i,.16,.13,22));add(t+.28,tone(55,.4,.26,10,-20))
     add(20.9,noise(1.4,200,5200,.16));add(22.3,tone(52,1.,.55,4,-14));add(22.12,noise(.5,900,5200,.25))
     for k,q in enumerate((523.25,659.25,783.99,1046.5)):add(22.35+k*.05,tone(q,.9,.07,4))

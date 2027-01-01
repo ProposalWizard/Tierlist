@@ -1,4 +1,4 @@
-{"sub": "JAN 2027", "from": "2026-08-01", "order":[
+{"sub": "DEC 2026", "from": "2026-08-01", "order":[
 ["Raphinha", "Raphinha", "barcelona", "br"],
 ["Lamine Yamal", "Lamine_Yamal", "barcelona", "es"],
 ["Kylian Mbappé", "Kylian_Mbappé", "realmadrid", "fr"],
@@ -18,4 +18,4 @@
 ["Martin Ødegaard", "Martin_Ødegaard", "arsenal", "no"],
 ["Gabriel", "Gabriel", "arsenal", "br"],
 ["Adrien Rabiot", "Adrien_Rabiot", "milan", "fr"],
-["Maxim De Cuyper", null, "brighton", "be"]], "stats": "/home/user/Tierlist/tools/video-render/ranking/stats_jan27.json", "fit": {"Martin Ødegaard": {"dx": 80}, "Fermín López": {"dx": -45}, "Elliot Anderson": {"dx": 145}, "Florian Wirtz": {"dx": 25, "dy": -35}, "Michael Olise": {"dx": 20, "dy": -40}, "Harry Kane": {"zoom": 1.5, "dx": -80, "dy": 30}, "Declan Rice": {"zoom": 1.1, "dy": -40, "dx": 25}, "Erling Haaland": {"zoom": 1.36, "dx": -245, "dy": -20}}}
+["Maxim De Cuyper", null, "brighton", "be"]], "stats": "/home/user/Tierlist/tools/video-render/ranking/stats_dec26.json", "fit": {"Martin Ødegaard": {"dx": 80}, "Fermín López": {"dx": -45}, "Elliot Anderson": {"dx": 145}, "Florian Wirtz": {"dx": 25, "dy": -35}, "Michael Olise": {"dx": 20, "dy": -40}, "Harry Kane": {"zoom": 1.5, "dx": -80, "dy": 30}, "Declan Rice": {"zoom": 1.1, "dy": -40, "dx": 25}, "Erling Haaland": {"zoom": 1.36, "dx": -245, "dy": -20}}}
