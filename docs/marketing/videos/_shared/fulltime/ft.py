@@ -13,7 +13,7 @@ def load(n, f): s = importlib.util.spec_from_file_location(n, f); m = importlib.
 if cmd == "time":
     D = json.load(open(f"{H}/games/{g}.json")); T_ = f"{H}/games/{g}.today.json"; today = json.load(open(T_)) if os.path.exists(T_) and "--preview" not in A_ else []; pre = "--preview" in A_
     for e in (".wav", ".json"): shutil.copy(f"{RUN}/lines/open.{A_[1]}{e}", f"{RUN}/lines/H1{e}")
-    json.dump([["H1", "FULL TIME", D["open"][A_[1]]]] + today + D["lines"][:-1] + [[D["lines"][-1][0], D["lines"][-2][1], D["lines"][-1][2]]], open(RUN + "/lines.json", "w")); json.dump(dict(res=A_[1], preview=pre), open(RUN + "/state.json", "w"))
+    json.dump([["H1", D.get("first", "FULL TIME"), D["open"][A_[1]]]] + today + D["lines"][:-1] + [[D["lines"][-1][0], D["lines"][-2][1], D["lines"][-1][2]]], open(RUN + "/lines.json", "w")); json.dump(dict(res=A_[1], preview=pre), open(RUN + "/state.json", "w"))
     if TALL:                                                                       # the vertical short: the match and a few of the long film's own lines (games/<g>_short.py), one chapter, short gaps
         SHORT = re.search(r'^SHORT = (\[.*?\])', open(f"{H}/games/{g}_short.py").read(), re.M)[1]; SHORT = json.loads(SHORT.replace("'", '"')); keep = {"H1"} | {x[0] for x in today} | set(SHORT)
         Q = [[k, "SHORT", w] for k, _, w in json.load(open(RUN + "/lines.json")) if k in keep]; json.dump(Q, open(RUN + "/lines.json", "w")); import timings55 as T; T.TAIL = 1.0; T.build(RUN, RUN, {"H1": 2.0 if pre else .1}); sys.exit()
