@@ -62,7 +62,11 @@ import { mulberry32 } from "@/lib/star/season";
 import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
-import { bowOf, carryMates, carryTest, flickCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
+import { stickRest, snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb, type ThumbAt } from "@/lib/star/carryThumb";
+import { SkillZoom } from "@/lib/star/skillZoom";
+import { ballToBig, dribblePitch, fromBig, leadOnBig, onBig } from "@/lib/star/dribblePitch";
+import { bowOf, setCarrySides, carryMates, carryTest, flickCarry, skillCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
+import { drawDown, drawMove, drawRest, drawUp, keyPress, keyWay, runWay, type Drawing, type KeyDraw } from "@/lib/star/skillInputs";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
@@ -172,7 +176,7 @@ import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that br
 import { clearOf } from "@/lib/star/clearOf";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
-import DribbleStick from "./DribbleStick";
+import DribbleStick, { type StickLook } from "./DribbleStick";
 import { aerialMovesOn, forcedAerialMove, pickAerialMove, aerialFacing, aerialRise, aerialFollow, aerialStrikeTint, liftToMeet, AERIAL_SPECS, CONTACT_SHOW_S, type AerialMove } from "@/lib/star/aerialMoves";
 import { spritePoints, type SpritePoint } from "@/lib/star/sprites";
 import { type BannerSide } from "./ArcadeBanner";
@@ -1543,7 +1547,19 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const dribbleDrill = () => (typeof dribbleOnlyRef.current === "object" ? dribbleOnlyRef.current : null);
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
-  const tdStickLook = useCallback(() => tdStickRef.current, []);
+  /** The joystick (DribbleStick.tsx), whoever has it: the ball at your feet, the top-down run, or running on after a pass. Undefined: no stick just now. */
+  const stickLook = useCallback((): StickLook | null | undefined => {
+    const k = carryRef.current;
+    if (k && k.sc === scenarioRef.current && k.lostAt === null && !leadRef.current) {
+      if (phaseRef.current !== "aim") return undefined;
+      const st = k.stick; if (!st) return null;
+      const e = st.th.hist[st.th.hist.length - 1];
+      return { cx: st.th.cx, cy: st.th.cy, vx: (e.x - st.th.cx) / st.r, vy: (e.y - st.th.cy) / st.r, r: st.r };
+    }
+    if (phaseRef.current === "tdDribble" && tdRef.current?.stick) return tdStickRef.current;
+    if (phaseRef.current === "flight" && playOnRef.current?.stick?.thumb) return poStickUiRef.current;
+    return undefined;
+  }, []);
   /** A dead-centre hit knuckles: your matches only, like the power shot. Never a header or volley, where every well-timed one is dead centre. */
   const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle") && !isAirKind(scenarioRef.current.kind);
   /** The key handler's way to the step-over and the flick's picture. */
@@ -1560,10 +1576,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /** Taken off you on the match's own run: the man who won it goes away with the ball while the match says so. Looks only. */
   const tdTakenRef = useRef<Taken | null>(null);
   /** Running with the ball in the chance itself (lib/star/carry.ts; the dribble test page only). `aim`: the finger pulling the ball back, and where it has been. */
-  const carryRef = useRef<{ sc: Scenario; c: Carry; shown: number; lostAt: number | null; lunge: Map<number, number>; keyed: boolean; press: number;
-    stick: { id: number; cx: number; cy: number; hist: { x: number; y: number; t: number }[] } | null; aim: { id: number; x: number; y: number; path: Vec2[] } | null } | null>(null);
+  const carryRef = useRef<{ sc: Scenario; c: Carry; shown: number; lostAt: number | null; lunge: Map<number, number>; press: number;
+    stick: { id: number; th: Thumb; r: number } | null; /** The other thumb: the finger that draws, and what it has drawn. */ skill: number | null; draw: Drawing | null; keyDraw: KeyDraw; aim: { id: number; x: number; y: number; path: ThumbAt[] } | null } | null>(null);
   /** The chance a run has been given to already (one each), and your pace as the pass reached you. */
   const carryHadRef = useRef<{ sc: Scenario | null; v: Vec2 | null }>({ sc: null, v: null });
+  /** The picture coming in, and time easing down, for the skill move that is on (lib/star/skillZoom.ts). */
+  const skillZoomRef = useRef(new SkillZoom());
   const carryOutRef = useRef<{ sc: Scenario; /** In 3D: the ball is held this long (s, 0.12 at most) after letting go, while his leg comes through (carryKick.ts). */ hold: number; shot: { from: Vec2; dir: Vec2 }; men: { o: Vec2; v: Vec2 }[] } | null>(null);
   /** The run going on now, or the one just lost while the result shows; null on every other picture. */
   const carryNow = () => {
@@ -1580,7 +1598,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const [tdReady, setTdReady] = useState(false);
   /** Top-down with a 3D picture of it (lib/star/engineFrame.ts) only: the skill move the last flick showed
    *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and the men who have gone in. */
-  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean; turn?: boolean } | null>(null);
+  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean; turn?: boolean; own?: boolean; slow?: number; join?: boolean } | null>(null);
   const tdFlicksRef = useRef(0);
   const tdPathRef = useRef<ThumbPoint[]>([]);
   const tdGoneInRef = useRef<GoneIn>(new Map());
@@ -1738,6 +1756,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // ── B14 THE RUN (lib/star/playOn.ts startPlayOnRun, lib/star/legs.ts) ──
   /** A run is live (any pass in open play): the stamina bar shows, keys steer. */
   const [runLive, setRunLive] = useState(false);
+  /** The one line of help, on the first run with the ball ever on this phone. */
+  const [carryHelp, setCarryHelp] = useState(false);
+  const carryHelpEnd = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (carryHelpEnd.current) clearTimeout(carryHelpEnd.current); }, []);
   /** The stamina bar on screen: how full (0..1), the cap your energy sets (0..1), sprinting. */
   const [stamUi, setStamUi] = useState<{ v: number; cap: number; sprint: boolean; auto: boolean } | null>(null);
   const stamUiAtRef = useRef(0);
@@ -1774,6 +1796,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       }
     };
     const onDown = (e: KeyboardEvent) => {
+      // Running with the ball in the chance itself: the arrow keys draw his skills, the same drawings as the thumb's.
+      const way = keyWay(e.code), k0 = carryRef.current;
+      if (way !== null && k0 && k0.lostAt === null && phaseRef.current === "aim" && k0.sc === scenarioRef.current && !leadRef.current && !typing(e.target)) {
+        e.preventDefault(); if (e.repeat) return;
+        const r = keyPress(k0.keyDraw, way, performance.now(), runWay(k0.c.was[0].h));
+        if (r) inRun(k0.c, () => skillCarry(k0.c, r, k0.keyDraw.more)); return;
+      }
       // Running with the ball: Space knocks it past him, the way you are pressing (else away from him).
       const run = tdRef.current;
       if (run?.takeOn && phaseRef.current === "tdDribble" && !typing(e.target) && (e.code === "Space" || e.code.startsWith("Arrow"))) {
@@ -5935,7 +5964,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // B10: a header or volley chance — the ball is IN THE AIR while you aim,
     // its shadow on the grass under it (the gap is the height): a header hangs
     // at your head, a volley bounces (lib/star/airDrawings.ts airWaitZ).
-    let airZ = 0;
+    let airZ = carryNow()?.c.air?.z ?? 0; // (a rainbow flick is in the air)
     // A header's cross still coming in (headerBeat.ts): drawn where it is now, not on the spot.
     let crossAt: { x: number; y: number; z: number } | null = null;
     if (onTheSpot && !leadRef.current && isAirKind(sc.kind)) {
@@ -6102,36 +6131,6 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         });
       }
       vfxFxRef.current = live;
-    }
-
-    // "After you pass: Joystick" (lib/star/afterPass.ts): the stick, bottom-left,
-    // in the match's own picture (the same stick the top-down dribble draws).
-    if (phaseRef.current === "flight" && playOnRef.current?.stick?.thumb) {
-      const st = poStickUiRef.current;
-      const rr = Math.min(W, H) * 0.13;
-      // Resting above the commentary box, which covers the bottom of the pitch.
-      const ox = st ? st.fx * W : Math.max(rr * 1.25, W * 0.27), oy = st ? st.fy * H : H * 0.72;
-      ctx.beginPath(); ctx.arc(ox, oy, rr, 0, Math.PI * 2);
-      ctx.fillStyle = st ? "rgba(0,0,0,0.3)" : "rgba(0,0,0,0.22)"; ctx.fill();
-      ctx.lineWidth = Math.max(2, rr * 0.06); ctx.strokeStyle = st ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.45)"; ctx.stroke();
-      const kx = ox + (st ? st.vx : 0) * rr, ky = oy + (st ? st.vy : 0) * rr;
-      ctx.beginPath(); ctx.arc(kx, ky, rr * 0.42, 0, Math.PI * 2);
-      ctx.fillStyle = st ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.5)"; ctx.fill();
-      if (!st) {
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.font = `700 ${Math.max(11, Math.round(W * 0.03))}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillText("Keep running", ox, oy - rr - 8 - Math.max(12, Math.round(W * 0.032)));
-        // What the run is for (Mikey's playtest, 21 Oct 2026: "what does the
-        // running even do if you can't get the ball?"): steer into space, and
-        // the man on the ball may give it back to you.
-        ctx.font = `600 ${Math.max(10, Math.round(W * 0.026))}px system-ui, sans-serif`;
-        ctx.fillStyle = "rgba(255,255,255,0.8)";
-        const hint = "Steer into space: he may pass it back";
-        const hx = Math.max(ox, ctx.measureText(hint).width / 2 + 6);
-        ctx.fillText(hint, hx, oy - rr - 8);
-        ctx.textAlign = "left";
-      }
     }
 
     // --- Curve boots: a live guide line while the swipe is in progress ---
@@ -6393,7 +6392,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       obs.onFrame({
         t: performance.now() / 1000,
         phase: run && phaseRef.current === "aim" ? "tdDribble" : phaseRef.current,
-        ...(run ? { run: { line: { y: 0, x0: 0, x1: PITCH_W }, arrows: [], rings: [], rate: phaseRef.current === "aim" ? run.c.rate : 1, bare: true, carry: true } } : {}),
+        ...(run ? { run: { line: { y: 0, x0: 0, x1: PITCH_W }, arrows: [], rings: [], rate: phaseRef.current === "aim" ? run.c.rate * skillZoomRef.current.rate : 1, zoom: skillZoomRef.current.in, bare: true, carry: true } } : {}),
         kind: sc.kind,
         clubs: kitsRef.current,
         cam: { viewport: { ...viewportRef.current }, facing: facingRef.current, tilt: tiltGeomRef.current, W: box.width, H: box.height },
@@ -7028,6 +7027,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     };
     try { lead = build(sc, moment ?? opening); } catch (e) { console.error("Lead-in could not be built (the chance plays as normal)", e); }
     if (!lead || !(lead.durS > 0)) return;
+    if (carryFor(sc)) lead = leadOnBig(lead, pitchNow());
     lead = leadWithBall(lead, sc, leadInEntities(sc).map((e) => e.key)); // the last pass is the ball this chance has (ballTypes.ts)
     runOnRef.current = null;
     liveRef.current = null;
@@ -7075,19 +7075,29 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setLeadInOn(true);
     applyLeadIn();
   };
+  /** Does this chance have a run with the ball in it? */
+  const carryFor = (sc: Scenario) => !!carryTest() && !autoKickOf(sc) && !hasRunup(sc.kind) && !isAirKind(sc.kind) && (sc.facing ?? "up") === "up";
+  /** How much bigger the pitch is while you have it (lib/star/dribblePitch.ts): the run and the 3D picture only, never the match's own rules. */
+  const pitchNow = () => (frameObsRef.current?.hide2D ? dribblePitch() : 1);
+  /** A step of the run, in the big pitch's metres. */
+  const inRun = <T,>(c: Carry, fn: () => T): T => { const k = pitchNow(); return onBig(k, [c.p, c.ball, c.keeper, ...c.men.map((m) => m.o), ...c.mates.map((m) => m.o)], fn, setCarrySides); };
   /** The pass is at your feet and you are away with it (lib/star/carry.ts). */
   const startCarry = () => {
     const sc = scenarioRef.current, t = carryTest();
-    if (!t || carryHadRef.current.sc === sc || phaseRef.current !== "aim" || autoKickOf(sc) || hasRunup(sc.kind) || isAirKind(sc.kind) || (sc.facing ?? "up") !== "up") return;
-    const v = carryHadRef.current.v;
+    if (!t || carryHadRef.current.sc === sc || phaseRef.current !== "aim" || !carryFor(sc)) return;
+    const big = pitchNow(), v0 = carryHadRef.current.v, v = v0 && { x: v0.x * big, y: v0.y * big }, mates = carryMates(sc);
     carryHadRef.current = { sc, v: null };
-    runOnRef.current = null; presserRef.current = null; tdSkillRef.current = null;
+    runOnRef.current = null; presserRef.current = null; tdSkillRef.current = null; skillZoomRef.current = new SkillZoom();
     // Not only the chance's own frame any more: the ball is out where the pitch ends.
     if (sc.viewport) sc.viewport = { x1: -1, x2: PITCH_W + 1, y1: -4, y2: Math.max(sc.viewport.y2, sc.ball.y + 30) };
+    if (big !== 1) Object.assign(sc.ball, fromBig(ballToBig(sc.ball, [sc.player, ...sc.defenders, ...mates], big), big)); // the ball stays where it is drawn, by your boot
     carryRef.current = {
-      sc, c: newCarry({ you: sc.player, ball: sc.ball, v: v ?? undefined, men: sc.defenders, mates: carryMates(sc), keeper: sc.keeper, test: t, rng: mulberry32((seedRef.current ^ Math.round(sc.ball.x * 971) ^ Math.round(sc.ball.y * 7919)) >>> 0) }),
-      shown: 0, lostAt: null, lunge: new Map(), keyed: false, press: 0, stick: null, aim: null,
+      sc, c: onBig(big, [sc.player, sc.ball, sc.keeper, ...sc.defenders, ...mates], () => newCarry({ you: sc.player, ball: sc.ball, v: v ?? undefined, men: sc.defenders, mates, keeper: sc.keeper, test: t, rng: mulberry32((seedRef.current ^ Math.round(sc.ball.x * 971) ^ Math.round(sc.ball.y * 7919)) >>> 0) }), setCarrySides),
+      shown: 0, lostAt: null, lunge: new Map(), press: 0, stick: null, skill: null, draw: null, keyDraw: { ways: [], t: 0, more: false }, aim: null,
     };
+    try {
+      if (!localStorage.getItem("kib-carry-help")) { localStorage.setItem("kib-carry-help", "1"); setCarryHelp(true); carryHelpEnd.current = setTimeout(() => setCarryHelp(false), 6000); }
+    } catch { /* private window: no help line */ }
   };
   /** A push on the glass as a push on the pitch (3D: the camera is behind you, so up is up the pitch). */
   const glassToPitch = (dx: number, dy: number): Vec2 => {
@@ -7100,19 +7110,20 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const k = carryRef.current, sc = scenarioRef.current;
     if (!k || k.sc !== sc) { carryRef.current = null; return; }
     const c = k.c;
-    if (k.lostAt !== null) { if (phaseRef.current === "result") stepLost(c, dt); }
+    if (k.lostAt !== null) { if (phaseRef.current === "result") inRun(c, () => stepLost(c, dt)); }
     else if (phaseRef.current === "aim") {
-      // W A S D run him; Shift or Space is the flick, the way you are pushing.
-      const keys = keysRef.current, d = keysScreenDir(keys), any = d.x !== 0 || d.y !== 0;
-      if (!k.stick) c.stick = any ? glassToPitch(d.x, d.y) : null;
-      if (keys.sprint && !k.keyed) flickCarry(c, any ? glassToPitch(d.x, d.y) : { x: c.head.x, y: c.head.y });
-      k.keyed = keys.sprint;
-      stepCarry(c, dt);
+      // W A S D run him, Shift flat out; the arrow keys draw his skills (below).
+      const keys = keysRef.current, d = keysScreenDir(keys), any = d.x !== 0 || d.y !== 0, go = keys.sprint ? 1 : 0.75;
+      if (!k.stick) c.stick = any ? glassToPitch(d.x * go, d.y * go) : null;
+      const rest = k.draw && drawRest(k.draw, performance.now()); if (rest) inRun(c, () => skillCarry(c, rest, true)); // (the thumb has stopped: that was the whole drawing)
+      skillZoomRef.current.step(dt, c.move, !!c.next, c.aiming);
+      inRun(c, () => stepCarry(c, dt * skillZoomRef.current.rate));
       if (c.shown && c.shown.n !== k.shown) {
         k.shown = c.shown.n;
-        tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn };
+        tdSkillRef.current = { id: c.shown.id, name: skillMove(c.shown.id)?.name ?? "", dir: c.shown.dir, n: ++tdFlicksRef.current, at: performance.now(), turn: c.shown.turn, own: true, slow: c.shown.slow, join: c.shown.join };
       }
-      c.men.forEach((m, i) => { if (m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000 - 0.1); } else k.lunge.delete(i); });
+      c.men.forEach((m, i) => { if (m.phase === "wind" || m.phase === "lunge" || m.phase === "down") { if (!k.lunge.has(i)) k.lunge.set(i, performance.now() / 1000); } // (from the moment he plants: the whole way in is seen)
+      else k.lunge.delete(i); });
       // The finger has not moved but the ball has: the pull stays the finger's own.
       if (k.aim && thumbOriginClientRef.current) {
         const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current;
@@ -7120,7 +7131,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       }
       if (c.end) {
         const saved = c.end.by < 0;
-        k.lostAt = performance.now(); k.stick = null; k.aim = null;
+        k.lostAt = performance.now(); k.stick = null; k.skill = null; k.aim = null;
         draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null; setAim(null);
         if (saved) { const g = sc.keeper; g.dive = 0; g.saveKind = "low"; g.saveDir = sc.player.x >= g.x ? 1 : -1; g.saveLunge = 0.6; }
         resolveOutcome(saved ? "caught" : "tackled", saved ? CAUGHT_WORD : "TACKLED");
@@ -7133,49 +7144,64 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     baseViewportRef.current = followRun(baseViewportRef.current, want, dt);
     viewportRef.current = baseViewportRef.current;
   };
-  /** One finger runs him (where it lands is the middle of the stick), a snap of it is a move or a burst; a finger on the ball pulls it back, and letting go kicks. */
+  /** What a thumb's travel is measured on: the phone's width. */
+  const thumbW = () => Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480);
+  /** RUL-3D-049. The left thumb runs him (where it lands is the middle of the stick; a snap of it is a move too); the right thumb's swipes are moves; either on the ball pulls it back, and letting go kicks. All at once if you like. */
   const carryInput = (kind: "down" | "move" | "up", e: React.PointerEvent): boolean => {
     const k = carryNow();
     if (!k || phaseRef.current !== "aim") return false;
     const c = k.c, sc = k.sc, now = performance.now(), three = !!frameObsRef.current?.hide2D;
     if (kind === "down") {
-      const b = pitchToClient(sc.ball);
-      if (!k.aim && Math.hypot(e.clientX - b.x, e.clientY - b.y) <= (three ? 4 : 44)) {   // (3D has put a press near its ball exactly on ours)
-        k.aim = { id: e.pointerId, x: e.clientX, y: e.clientY, path: [{ x: e.clientX, y: e.clientY }] }; k.stick = null; k.press = now;
-        c.aiming = true; c.stick = null;
+      const b = pitchToClient(sc.ball), box = canvasRef.current!.getBoundingClientRect(), rest = stickRest(box.width, box.height);
+      const onStick = !three && !k.stick && e.pointerType === "touch" && Math.hypot(e.clientX - box.left - rest.x, e.clientY - box.top - rest.y) <= rest.r; // (3D has settled that already)
+      if (!k.aim && !c.air && !onStick && Math.hypot(e.clientX - b.x, e.clientY - b.y) <= (three ? 4 : 44)) {   // (3D has put a press near its ball exactly on ours)
+        k.aim = { id: e.pointerId, x: e.clientX, y: e.clientY, path: [{ x: e.clientX, y: e.clientY, t: now }] }; k.press = now;
+        c.aiming = true;
         draggingRef.current = true; dragT0Ref.current = now;
         thumbOriginRef.current = pitchFromPointer(e.clientX, e.clientY); thumbOriginClientRef.current = { x: e.clientX, y: e.clientY };
         dragRef.current = { x: sc.ball.x, y: sc.ball.y };
-      } else if (!k.stick && !k.aim) k.stick = { id: e.pointerId, cx: e.clientX, cy: e.clientY, hist: [{ x: e.clientX, y: e.clientY, t: now }] };
+      } else if (e.pointerType !== "mouse" && e.clientX - box.left < box.width / 2 && !k.stick) k.stick = { id: e.pointerId, th: thumbDown({ x: e.clientX, y: e.clientY, t: now }), r: thumbW() * THUMB.ring };
+      else { k.skill = e.pointerId; // (the newest finger draws: one whose lift never came back must not lock him)
+        k.draw = drawDown({ x: e.clientX, y: e.clientY, t: now }, runWay(c.was[0].h), k.draw); }
       try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       return true;
     }
     const st = k.stick, a = k.aim;
+    // the other thumb draws skills (skillInputs.ts): the first stroke starts its own easy move, a second one turns it into the bigger one
+    if (k.skill === e.pointerId && k.draw) {
+      const first = !k.draw.got, at = { x: e.clientX, y: e.clientY, t: now }, r = (kind === "up" ? drawUp : drawMove)(k.draw, at, thumbW());
+      if (r) inRun(c, () => skillCarry(c, r, !first));
+      if (kind === "up") k.skill = null;
+      return true;
+    }
     if (st?.id === e.pointerId) {
-      if (kind === "up") { k.stick = null; c.stick = null; return true; }
-      st.hist.push({ x: e.clientX, y: e.clientY, t: now });
-      while (st.hist.length > 1 && now - st.hist[0].t > 130) st.hist.shift();
-      const o = st.hist[0], w = Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480), dx = e.clientX - o.x, dy = e.clientY - o.y, R = w * 0.12; // (under the 3D our own glass is wider than the phone: a thumb's snap is measured on the phone's)
-      if (Math.hypot(dx, dy) > w * 0.11 && flickCarry(c, glassToPitch(dx, dy))) {
-        const l = Math.hypot(dx, dy); // the stick is out that way now, so he keeps going
-        st.cx = e.clientX - (dx / l) * R; st.cy = e.clientY - (dy / l) * R; st.hist = [{ x: e.clientX, y: e.clientY, t: now }];
+      const w = thumbW(), R = w * THUMB.ring, at = { x: e.clientX, y: e.clientY, t: now }; // (under the 3D our own glass is wider than the phone: a thumb's snap is measured on the phone's)
+      if (kind === "up") {
+        const f = thumbUp(st.th, at, w);
+        if (f) inRun(c, () => flickCarry(c, glassToPitch(f.x, f.y)));
+        k.stick = null; c.stick = null; return true;
       }
-      const p = glassToPitch((e.clientX - st.cx) / R, (e.clientY - st.cy) / R);
+      const f = thumbMove(st.th, at, w);
+      if (f) inRun(c, () => flickCarry(c, glassToPitch(f.x, f.y)));
+      const p = glassToPitch((e.clientX - st.th.cx) / R, (e.clientY - st.th.cy) / R);
       c.stick = Math.hypot(p.x, p.y) < 0.2 ? null : p;
       return true;
     }
     if (a?.id !== e.pointerId) return true;
-    a.x = e.clientX; a.y = e.clientY; a.path.push({ x: e.clientX, y: e.clientY });
+    a.x = e.clientX; a.y = e.clientY; a.path.push({ x: e.clientX, y: e.clientY, t: now });
     const b = pitchToClient(sc.ball), o = thumbOriginClientRef.current ?? b, d = pitchFromPointer(b.x + (a.x - o.x), b.y + (a.y - o.y));
     if (kind === "move") { dragRef.current = d; return true; }
     k.aim = null; c.aiming = false; draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null;
+    const sx = a.x - a.path[0].x, sy = a.y - a.path[0].y;
+    const gw = thumbW(), sw = e.type === "pointercancel" ? null : swipeOnBall(now - k.press, sx, sy, gw) ? { x: sx, y: sy } : snapOffBall(a.path, now, gw);
+    if (sw) { inRun(c, () => flickCarry(c, glassToPitch(sw.x, sw.y))); return true; } // a swipe that began on the ball is a move, not a kick
     const power = powerFromDrag(d, sc.ball);
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
-    const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y };
-    carryRef.current = null; carryOutRef.current = { sc, hold: three ? throughS(pullBack((now - k.press) / 1000, power)) : 0, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x, y: m.v.y } })) };
+    const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y }, big = pitchNow();
+    carryRef.current = null; carryOutRef.current = { sc, hold: three ? throughS(pullBack((now - k.press) / 1000, power)) : 0, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x / big, y: m.v.y / big } })) };
     for (const q of sc.defenders) { q.homeX = q.x; q.homeY = q.y; }
-    c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + m.v.x * 1.2, y: Math.max(1, r.pos.y + m.v.y * 1.2) }; r.moving = false; } });
+    c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + (m.v.x / big) * 1.2, y: Math.max(1, r.pos.y + (m.v.y / big) * 1.2) }; r.moving = false; } });
     if (sc.passTarget && sc.runner) sc.passTarget = { ...sc.runner.to };
     if (offlineDevPlayEnabled()) (window as unknown as { __carryKick?: unknown }).__carryKick = { pressed: k.press, struck: performance.now(), dir, power, bow: bowOf(a.path) };
     setAim({ dir, power }); setPowerStrike(false);
@@ -12156,7 +12182,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         {/* The top-down dribble (Dribble style: Top-down): words over the
             canvas only — the run itself is drawn on the canvas. Never takes
             a touch (the canvas does). */}
-        {phase === "tdDribble" && tdRef.current?.stick && <DribbleStick get={tdStickLook} keys={pcKeys} />}
+        {(phase === "tdDribble" || phase === "aim" || phase === "flight") && <DribbleStick get={stickLook} keys={pcKeys} word={phase === "flight" ? "Keep running" : "Run"} />}
+        {carryHelp && phase === "aim" && (
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-30 mx-auto max-w-[360px] rounded-xl bg-black/75 px-3 py-2 text-center text-[14px] font-bold leading-snug text-white" data-carry-help>
+            {pcKeys ? "W A S D runs. Arrow keys do skills. Pull the ball back to shoot." : "Left thumb runs. Right thumb does skills. Pull the ball back to shoot."}
+          </div>
+        )}
         {phase === "tdDribble" && (
           <div className="pointer-events-none absolute inset-0 z-20" data-td-dribble>
             {tdNote && !tdReady && (

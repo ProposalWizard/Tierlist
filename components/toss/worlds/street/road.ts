@@ -48,19 +48,22 @@ void main() {
   m.toneMapped = false; return m;
 }
 
-const MESH = /^(tar|pave|slab@g|plain@g|slab@y)/;
+const UP = new T.Vector3(0, 1, 0), MESH = /^(tar|pave|slab@g|plain@g|slab@y)/;
 /** Draws the street upside down, once a frame, into a small picture the road reads. */
 export class Mirror {
   private cam = new T.PerspectiveCamera(); private rt: T.WebGLRenderTarget | null = null; private flat: T.Object3D[] | null = null; private share = 0.5; private on = true; private look = new T.Vector3(); private M = new T.Matrix4();
-  constructor(private stage: Stage) {}
+  /** `flat`: which pieces are the mirror (not drawn in it). `y`: how high it lies. `clip`: leave out what is under it (needed when there is a lot down there). */
+  constructor(private stage: Stage, private mesh = MESH, public y = 0, private clip = false) {}
+  private plane = new T.Plane(); private cp = new T.Vector4(); private q = new T.Vector4();
   tier(t: Tier) { this.on = t < 3; this.share = [0.5, 0.42, 0.3, 0.3][t]; this.stage.u.uMirOn.value = this.on ? 1 : 0; }
   draw() {
-    const { gl, scene, u, cam } = this.stage; if (!this.on || cam.position.y < 0.05) return; const W = gl.domElement.width, H = gl.domElement.height, w = Math.max(64, Math.round(W * this.share)), h = Math.max(64, Math.round(H * this.share));
+    const { gl, scene, u, cam } = this.stage; if (!this.on || cam.position.y < this.y + 0.05) return; const W = gl.domElement.width, H = gl.domElement.height, w = Math.max(64, Math.round(W * this.share)), h = Math.max(64, Math.round(H * this.share));
     if (!this.rt || this.rt.width !== w || this.rt.height !== h) { this.rt?.dispose(); this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, samples: 0 }); u.uMir.value = this.rt.texture; }
-    if (!this.flat) { this.flat = []; scene.traverse((o) => { if (MESH.test((o.userData.name as string) ?? "")) this.flat!.push(o); }); }
+    if (!this.flat) { this.flat = []; scene.traverse((o) => { if (this.mesh.test((o.userData.name as string) ?? "")) this.flat!.push(o); }); }
     // stand under the road, looking up at what it mirrors
-    const c = this.cam; c.position.copy(cam.position); c.position.y *= -1; cam.getWorldDirection(this.look); this.look.y *= -1; this.look.add(c.position); c.up.set(0, 1, 0); c.lookAt(this.look); c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse); c.updateMatrixWorld(true);
+    const c = this.cam; c.position.copy(cam.position); c.position.y = 2 * this.y - c.position.y; cam.getWorldDirection(this.look); this.look.y *= -1; this.look.add(c.position); c.up.set(0, 1, 0); c.lookAt(this.look); c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse); c.updateMatrixWorld(true);
     (u.uMirM.value as T.Matrix4).set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(this.M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
+    if (this.clip) { const p = this.plane.set(UP, -this.y + 0.02).applyMatrix4(c.matrixWorldInverse), k = this.cp.set(p.normal.x, p.normal.y, p.normal.z, p.constant), e = c.projectionMatrix.elements, q = this.q.set((Math.sign(k.x) + e[8]) / e[0], (Math.sign(k.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); k.multiplyScalar(2 / k.dot(q)); e[2] = k.x; e[6] = k.y; e[10] = k.z + 1; e[14] = k.w; }
     const eye = u.uEye.value as T.Vector3, keep = eye.clone(), hid = u.uFocus.value.w; eye.copy(c.position); u.uFocus.value.w = 0; this.stage.cull(c); for (const o of this.flat) o.visible = false; const tex = u.uMir.value; u.uMir.value = null;
     gl.setRenderTarget(this.rt); gl.clear(); gl.render(scene, c); gl.setRenderTarget(null); u.uMir.value = tex; eye.copy(keep); u.uFocus.value.w = hid; for (const o of this.flat) o.visible = true;
   }

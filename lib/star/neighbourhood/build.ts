@@ -324,7 +324,7 @@ export async function drawLayout(T: any, L: Layout, opts: DrawOpts): Promise<Nei
       let tris: number[][] = [];
       try { tris = T.ShapeUtils.triangulateShape(contour, []); } catch { continue; }
       const kind = a.kind === "grass" || a.kind === "park" ? a.kind : a.kind;
-      const col = hexRGB(T, kind === "grass" ? style.lawn : AREA_COL[kind] ?? "#8fb06a");
+      const col = hexRGB(T, kind === "parking" && opts.leaveOut ? "#57504f" : kind === "grass" ? style.lawn : AREA_COL[kind] ?? "#8fb06a");
       const y = AREA_Y[kind] ?? -0.017;
       for (const [i0, i1, i2] of tris) {
         const P = (k: number): V3 => [a.ring[k * 2], y, a.ring[k * 2 + 1]];

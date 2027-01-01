@@ -39,10 +39,13 @@
    "ok": [
     "He has weight now: he plants a foot to turn sharply, and the ball rolls between touches",
     "One defender takes you on at a time, with more grass to run into",
+    "A joystick for your left thumb, and right thumb swipes for different skill moves",
+    "Defenders hold you up and cover each other, and team-mates make runs",
     "Better stats get you past more men"
    ],
    "todo": [
-    "A defender throws his arms straight out when you turn him: being fixed",
+    "Coming next: a bigger pitch, and its own input for each move",
+    "He leans too far on some moves: being fixed",
     "Only a computer player has tested how hard it is, so your feel matters most",
     "It is not in normal matches yet"
    ],
@@ -55,25 +58,25 @@
    "pic": null,
    "note": null,
    "clip": "clips/dribble-new-feel.mp4",
-   "clipNote": "A sharp turn, a bend, then turning back. Three short clips",
+   "clipNote": "Filmed before the joystick and the new moves. Play it to see those",
    "go": "/star-dribble-dev",
-   "where": "Run at a defender, then shoot"
+   "where": "Left thumb runs, right thumb swipes for skills, pull back on the ball to shoot"
   },
   {
    "id": "2",
    "g": "match",
    "title": "Dribble camera",
-   "state": "look",
-   "said": "the dribble camera is also too high still",
+   "state": "work",
+   "said": "camera still looks a bit high, zoomed, maybe it should zoom slow if you're doing a skill",
    "ok": [
-    "Much lower and further behind you",
-    "You can see the whole goal and the space ahead"
+    "Lower than it was at first"
    ],
    "todo": [
-    "Lower means a bit more crowd at the top",
-    "Not tried on a real phone by me"
+    "You said it is still too high and zoomed. A lower, wider one is being built",
+    "It will zoom in slowly while you do a skill",
+    "The test link still has the old one"
    ],
-   "q": "How is the camera now?",
+   "q": "How is the camera in the test link?",
    "options": [
     "About right",
     "Still too high",
@@ -82,7 +85,7 @@
    "pic": "img/dribble-camera-heights.jpg",
    "note": "The old height, then two lower ones. The game now sits between those two",
    "clip": "clips/dribble-low-camera.mp4",
-   "clipNote": "The new height in a real run",
+   "clipNote": "The camera in the test link",
    "go": "/star-dribble-dev",
    "where": "Any run",
    "w": 1440,
@@ -278,25 +281,28 @@
   {
    "id": "10",
    "g": "kick",
-   "title": "No circles on headers and volleys",
+   "title": "Hitting headers and volleys",
    "state": "look",
-   "said": "I dont like the yellow and green circle for the headers and volleys, just let the user shoot",
+   "said": "that volley/header is kind of impossible to hit, feel like we need to tweak until you can actually perfectly hit the ball",
    "ok": [
-    "The circles are gone in 3D and 2D"
+    "Time slows as the ball reaches you, so you can pick your spot",
+    "About three times longer to hit it perfectly",
+    "Better in the air means even longer",
+    "No circles at all"
    ],
    "todo": [
-    "Without a circle, the moment to tap may be harder to read"
+    "Tested by a computer player, not a real thumb"
    ],
-   "q": "Is it clear when to hit it without a circle?",
+   "q": "Can you hit it perfectly now?",
    "options": [
     "Yes",
-    "I need a small hint",
-    "Not tried yet"
+    "Still too hard",
+    "Too easy now"
    ],
    "pic": null,
    "note": null,
-   "clip": null,
-   "clipNote": null,
+   "clip": "clips/volley-slow-hit.mp4",
+   "clipNote": "A perfect volley at real speed",
    "go": "/star-play-dev?match=volley",
    "where": "One volley after another"
   },
@@ -355,16 +361,16 @@
   {
    "id": "13",
    "g": "kick",
-   "title": "Headers score a little more often",
+   "title": "More volleys go in now",
    "state": "you",
    "said": null,
    "ok": [
-    "Without the circle, headers go in slightly more"
+    "An average player scores about 33 volleys in 100, up from 19. Headers go from 16 to 19"
    ],
    "todo": [
-    "Left as it is until you say"
+    "These come from a computer player, so yours will differ"
    ],
-   "q": "Make headers harder?",
+   "q": "Is that too many goals?",
    "options": [
     "Leave it",
     "Make them a bit harder",
@@ -374,8 +380,8 @@
    "note": null,
    "clip": null,
    "clipNote": null,
-   "go": "/star-play-dev?match=header",
-   "where": "One header after another"
+   "go": "/star-play-dev?match=volley",
+   "where": "One volley after another"
   },
   {
    "id": "14",
@@ -712,14 +718,18 @@
   {
    "id": "26",
    "g": "street",
-   "title": "The street's new look",
-   "state": "you",
+   "title": "The town's new look",
+   "state": "look",
    "said": "the streets/houses don't look like the new 3d",
    "ok": [
-    "One street is done in the garden's look"
+    "You said yes, so the whole town has it now",
+    "The high street has proper rows of shops",
+    "The car keeps left and goes round the roundabout the right way"
    ],
    "todo": [
-    "The rest of the town still has the old look"
+    "Speed on slower phones is still being checked",
+    "A few road patches need tidying",
+    "Driving is off for players"
    ],
    "q": "Use this look for the whole town?",
    "options": [
@@ -729,8 +739,8 @@
    ],
    "pic": "img/street-garden-look.jpg",
    "note": "Before on the left, then three views of it now",
-   "clip": "clips/street-drive-new-look.mp4",
-   "clipNote": "Driving down it",
+   "clip": "clips/town-drive.mp4",
+   "clipNote": "Home to the high street. Filmed before the car kept left and the extra shops",
    "go": "/star-drive3d-dev?bare=1&free=home&steer=stick",
    "where": "Drive off",
    "w": 1500,

@@ -99,6 +99,15 @@ How it stays as light as now:
 - Limits: Medium 51 things drawn and 76,500 triangles, Low 41 and 25,000, download 3,950 KB. None is raised.
 - Order: the block loader first, then A, then B. Each one is filmed and shown before the next.
 
+**Step 2, built so far (31 Dec 2026; Harry: yes to "Use this look for the whole town?").** Every other street has his street's
+houses, shops, garden walls, trees and stone pavements (`lib/star/drive3d/townPlan.ts` where, `lib/star/drive3d/town.ts` how).
+Pavements go right round every corner. The roundabout has flower beds, a low brick wall and a stone football. The lane has long
+grass and wild flowers under its hedges. The guided drive has the same town, both ways. The high street is a row of
+shops on both sides, and every end wall has a painted board, ivy or a side window. The way on the road keeps to the left lane and
+goes round the roundabout with the island on your right (`leftLane`, `keepOn` in `lib/star/drive3d/freeRoads.ts`). On foot you
+stand on the pavements, not in them. Still open: corners with a pub, a bus
+stop or a small green; the park and the estate; a check on a real phone.
+
 **Step 2. The town.** The same quality along every street you can drive: high street, terraces, the park, the estate, the
 stadium outside with its car park on match day. Day, evening and rain. Every place on the map has a real building.
 

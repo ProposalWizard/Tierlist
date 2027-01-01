@@ -18,7 +18,7 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { buildRoute, DRIVE_IN, at } from "../../lib/star/drive3d/route";
-import { buildRoadNet } from "../../lib/star/drive3d/freeRoads";
+import { buildRoadNet, keepOn, leftLane } from "../../lib/star/drive3d/freeRoads";
 import { startFreeCar, stepFreeCar, followInput } from "../../lib/star/drive3d/freeCar";
 import { mapPlaces, bayAt, mapPlaceForWord, siteModels, modelUnit, BAY_APART, MAP_UNLOCKS, type MapPlace, type PlacedInput } from "../../lib/star/drive3d/mapPlaces";
 import { PLACE_DEFS } from "../../lib/star/drive3d/placeDefs";
@@ -36,10 +36,12 @@ const STEP = 1 / 60;
 
 function drive(net: ReturnType<typeof buildRoadNet>, from: { x: number; z: number; yaw: number }, to: MapPlace, places: MapPlace[]) {
   const c = startFreeCar(from.x, from.z, from.yaw);
-  let pth = net.path(c.x, c.z, to.x, to.z);
+  // as the scene does it: the left lane, kept until the car leaves it
+  const way = (was?: { pts: number[] } | null) => { const on = was && keepOn(was.pts, c.x, c.z); if (on) return { pts: on }; const w = net.path(c.x, c.z, to.x, to.z), l = w && leftLane(w.pts, w.half); return l && { pts: keepOn(l, c.x, c.z, 1e9) ?? l }; };
+  let pth = way();
   let t = 0, off = 0, kerb = 0;
   while (pth && t < 240) {
-    if (Math.round(t / STEP) % 60 === 0) pth = net.path(c.x, c.z, to.x, to.z) ?? pth;
+    if (Math.round(t / STEP) % 60 === 0) pth = way(pth) ?? pth;
     const line = pth.pts.concat([to.x, to.z]);
     const inp = followInput(c, line);
     stepFreeCar(c, inp, net, STEP);
@@ -64,6 +66,18 @@ for (const area of BUILT_AREA_TYPES) {
   console.log(`  ${net.lines.length} roads, ${km.toFixed(1)} km, ${net.nodeCount} points, ${(100 * reach / net.nodeCount).toFixed(0)}% reachable from your street, ${net.deadEnds().length} dead ends`);
   check(side.length >= 10 && reach / net.nodeCount > 0.5, "1. side streets are in the network and most of it can be reached");
   check(!net.lines.some((l) => l.kind === "path"), "1. no footpath is drivable");
+  { // England: the left lane, and round the roundabout with the island on your right, both ways
+    for (const back of [false, true]) {
+      const A = at(R, 20), B = at(R, 200), w = back ? net.path(B.x, B.z, A.x, A.z)! : net.path(A.x, A.z, B.x, B.z)!, l = leftLane(w.pts, w.half); let left = 0, n = 0, round = 0;
+      for (let i = 0; i + 3 < l.length; i += 2) {
+        const x = l[i], z = l[i + 1], ix = x - R.island.x, iz = z - R.island.z, dx = l[i + 2] - x, dz = l[i + 3] - z;
+        if (Math.hypot(ix, iz) < R.island.ringOuter) { round += ix * dz - iz * dx; continue; }
+        let q = R.pts[0]; for (const p of R.pts) if (Math.hypot(p.x - x, p.z - z) < Math.hypot(q.x - x, q.z - z)) q = p;
+        const o = ((x - q.x) * Math.cos(q.h) - (z - q.z) * Math.sin(q.h)) * (back ? -1 : 1); n++; if (o > 0.9 && o < 2.6) left++;
+      }
+      check(left / n > 0.9 && round > 0, `2. the way ${back ? "home" : "there"} keeps left (${left} of ${n} points) and goes round the island the right way`);
+    }
+  }
   const mid = at(R, 40);
   check(!net.clamp(mid.x, mid.z).hit, "2. the middle of your street is road");
   const offR = net.clamp(mid.x + 30, mid.z);

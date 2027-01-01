@@ -33,7 +33,8 @@ export interface RoadNet {
   clamp: (x: number, z: number, m?: number) => { x: number; z: number; hit: boolean; nx: number; nz: number; tx: number; tz: number };
   nearestNode: (x: number, z: number, maxR?: number) => number;
   /** The shortest way by road from one spot to another: x, z pairs (from first), and its length. Null: no way. */
-  path: (fx: number, fz: number, tx: number, tz: number) => { pts: number[]; length: number } | null;
+  /** The way there. `half`: half the road's width at each point (for `leftLane`). It goes round the roundabout the British way. */
+  path: (fx: number, fz: number, tx: number, tz: number) => { pts: number[]; half: number[]; length: number } | null;
   /** Graph points with one road out (dead ends), away from the drive's own road: where a story place can stand. */
   deadEnds: () => { x: number; z: number; h: number; far: number }[];
   /** Can you get from the drive's own road to this graph point? */
@@ -97,6 +98,7 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
     adj[a].push(b, d); adj[b].push(a, d);
   };
   lines.forEach((_, li) => { for (let n = first[li]; n < last[li]; n++) link(n, n + 1); });
+  lines.forEach((L, li) => { if (L.kind === "ring") link(last[li], first[li]); }); // the roundabout goes all the way round
   // points of different roads that touch
   const CELL = 8;
   const ng = new Map<number, number[]>();
@@ -193,6 +195,11 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
 
   lines.forEach((L, li) => { L.reach = li < first.length ? !!reach[first[li]] : true; });
 
+  /** Round the roundabout with the island on your right: is this step the other way? */
+  const wrongWay = (a: number, b: number) => {
+    const I = R.island, px = (nodes[a * 2] + nodes[b * 2]) / 2 - I.x, pz = (nodes[a * 2 + 1] + nodes[b * 2 + 1]) / 2 - I.z, d = Math.hypot(px, pz); if (d > I.ringOuter) return false;
+    const dx = nodes[b * 2] - nodes[a * 2], dz = nodes[b * 2 + 1] - nodes[a * 2 + 1], l = Math.hypot(dx, dz); return l > 0.2 && (px * dz - pz * dx) / (d * l || 1) < -0.5;
+  };
   const path: RoadNet["path"] = (fx, fz, tx, tz) => {
     const a = nearestNode(fx, fz), b = nearestNode(tx, tz);
     if (a < 0 || b < 0) return null;
@@ -212,13 +219,13 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
       if (d > dist[v]) continue;
       if (v === b) break;
       const e = adj[v];
-      for (let i = 0; i < e.length; i += 2) { const nd = d + e[i + 1]; if (nd < dist[e[i]]) { dist[e[i]] = nd; prev[e[i]] = v; push(nd, e[i]); } }
+      for (let i = 0; i < e.length; i += 2) { const nd = d + e[i + 1] * (wrongWay(v, e[i]) ? 8 : 1); if (nd < dist[e[i]]) { dist[e[i]] = nd; prev[e[i]] = v; push(nd, e[i]); } }
     }
     if (!isFinite(dist[b])) return null;
-    const out: number[] = [];
-    for (let v = b; v >= 0; v = prev[v]) out.push(nodes[v * 2 + 1], nodes[v * 2]);
-    out.reverse();
-    return { pts: out, length: dist[b] };
+    const out: number[] = [], half: number[] = []; let length = 0;
+    for (let v = b; v >= 0; v = prev[v]) { out.push(nodes[v * 2 + 1], nodes[v * 2]); half.push(lines[lineOf[v]].w / 2); const p = prev[v]; if (p >= 0) length += Math.hypot(nodes[p * 2] - nodes[v * 2], nodes[p * 2 + 1] - nodes[v * 2 + 1]); }
+    out.reverse(); half.reverse();
+    return { pts: out, half, length };
   };
 
   const deadEnds: RoadNet["deadEnds"] = () => {
@@ -235,4 +242,32 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
   };
 
   return { lines, bounds: [mnx, mnz, mxx, mxz], nodes, nodeCount: N(), clamp, nearestNode, path, deadEnds, reachable: (n) => !!reach[n] };
+}
+
+/** The same way, but in the left lane (this is England): off the middle by half a lane where the road is wide enough
+ *  for two. */
+export function leftLane(pts: number[], half: number[]): number[] {
+  const n = half.length, out: number[] = [], X = (i: number) => pts[i * 2], Z = (i: number) => pts[i * 2 + 1];
+  if (n < 2) return pts.slice();
+  const off = half.map((h) => (h < 2.2 ? 0 : Math.min(1.75, h / 2)));
+  for (let i = 0; i < n; i++) {
+    // the way the road runs over a few points, so a joint never throws the line sideways
+    const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = X(b) - X(a), dz = Z(b) - Z(a), l = Math.hypot(dx, dz); if (l < 0.05) continue;
+    let o = 0, k = 0; for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) { o += off[j]; k++; }
+    const x = X(i) + (dz / l) * (o / k), z = Z(i) - (dx / l) * (o / k), m = out.length;
+    // the inside of a tight turn folds back on itself: leave those points out
+    if (m >= 2 && i < n - 1 && ((x - out[m - 2]) * dx + (z - out[m - 1]) * dz) / l < 0.3) continue;
+    out.push(x, z);
+  }
+  // two roads' points never quite meet: ease the kinks out
+  const s = out.slice(); for (let i = 2; i + 3 < out.length; i++) s[i] = (out[i - 2] + out[i] * 2 + out[i + 2]) / 4;
+  return s;
+}
+
+/** The line from beside the car on, or null when the car has left it (then the way is worked out afresh). Kept while you
+ *  follow it: a street right beside yours never steals the route. */
+export function keepOn(line: number[], x: number, z: number, near = 5): number[] | null {
+  let best = Infinity, cut = 0, d = 0;
+  for (let i = 0; i + 3 < line.length && d < 30; i += 2) { const dx = line[i + 2] - line[i], dz = line[i + 3] - line[i + 1], L2 = dx * dx + dz * dz || 1e-6, t = Math.max(0, Math.min(1, ((x - line[i]) * dx + (z - line[i + 1]) * dz) / L2)), q = Math.hypot(x - line[i] - dx * t, z - line[i + 1] - dz * t); if (q < best - 0.01) { best = q; cut = t > 0 ? i + 2 : i; } d += Math.sqrt(L2); }
+  return best < near ? line.slice(cut) : null;
 }

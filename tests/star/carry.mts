@@ -1,7 +1,8 @@
 /** Running with the ball in the chance itself (lib/star/carry.ts). */
 import assert from "node:assert";
-import { newCarry, stepCarry, stepLost, flickCarry, fillTeams, carryMates, pickMove, bowOf, CARRY } from "../../lib/star/carry";
+import { newCarry, stepCarry, stepLost, flickCarry, fillTeams, carryMates, bowOf, skillCarry, CARRY } from "../../lib/star/carry";
 import { servedChances } from "../../lib/star/fhr/servedChances";
+import { INPUTS } from "../../lib/star/skillInputs";
 import { mulberry32 } from "../../lib/star/season";
 const pool = servedChances({ count: 120, seed: 29 }).filter((c) => c.sc.kind === "long_range" || c.sc.kind === "through_ball");
 assert(pool.length > 8);
@@ -23,7 +24,6 @@ for (let i = 0; i < 30; i++) {
     assert(Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < 3, "the ball stays his");
     for (const m of c.men) assert(Math.hypot(m.o.x - c.p.x, m.o.y - c.p.y) > CARRY.body - 0.12, "nobody inside you");
   }
-  for (let j = 1; j < c.did.length; j++) assert(c.did[j] !== c.did[j - 1] || c.did[j] === "knock", "never the same move twice running");
   if (c.end && c.end.by >= 0) { lost++; const w = c.men[c.end.by]; for (let k = 0; k < 60; k++) stepLost(c, 1 / 60); assert(Math.hypot(c.ball.x - w.o.x, c.ball.y - w.o.y) < 1.4, "the ball goes with the winner"); }
 }
 assert(lost > 3, "you can lose it");
@@ -32,7 +32,27 @@ assert(lost > 3, "you can lose it");
   c.aiming = true; for (let k = 0; k < 6; k++) stepCarry(c, 1 / 60);
   assert(c.rate < 0.4, `slow in a tenth of a second: ${c.rate}`);
 }
-{ const { c } = fresh(4); c.did.push("chop"); for (let k = 0; k < 50; k++) assert.notEqual(pickMove(c, 80, 3), "chop"); }
+{ // THE SAME INPUT IS THE SAME MOVE (RUL-3D-050), man near or not, whatever he did before; not got it: the easy one; both sides
+  const run = (technique: number) => { const c = newCarry({ you: { x: 34, y: 80 }, ball: { x: 34, y: 79.2 }, v: { x: 0, y: -5 }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique, pace: 65, opp: 65 }, rng: mulberry32(5) }); c.stick = { x: 0, y: -1 }; for (let k = 0; k < 40; k++) stepCarry(c, 1 / 60); return c; };
+  for (const technique of [40, 65, 90]) for (const input of INPUTS) for (const side of [-1, 1] as const) {
+    const c = run(technique); let up = 0, far = 0; const secs: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      c.stick = null; assert(skillCarry(c, { input, side, off: 0 })); let k = 0; const n = c.did.length;
+      for (; k < 150; k++) { stepCarry(c, 1 / 60); up = Math.max(up, c.air?.z ?? 0); far = Math.max(far, Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y)); if (c.did.length >= n && c.move) secs[i] = c.move.len; }
+      assert.equal(c.did.length, i + 1, `${input.id} ${technique}: one move`);
+    }
+    const did = new Set(c.did); assert.equal(did.size, 1, `${input.id}: ${c.did}`);
+    if (technique >= input.needs) assert(did.has(input.id)); else assert(INPUTS.find((q) => did.has(q.id))!.strokes.length === 1);
+    if (did.has("rainbow")) { assert(up > 1.95 && up < 3.4, `over a head: ${up}`); assert(far > 0.8 && far < 4, `it goes on ahead of him, never out of his reach: ${far}`); assert(Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) < 2.2, "and has it again"); } else assert.equal(up, 0);
+  }
+  // the first stroke starts at once and turns into the bigger one, one move in all
+  const q = (id: string) => INPUTS.find((i) => i.id === id)!;
+  for (const [a, b] of [["stopgo", "dragback"], ["stopgo", "rainbow"], ["stepover", "fakeshot"], ["ballroll", "elastico"]]) { const c = run(90); skillCarry(c, { input: q(a), side: 1, off: 0 }); stepCarry(c, 1 / 60); assert.equal(c.move!.id, a); for (let k = 0; k < 9; k++) stepCarry(c, 1 / 60); skillCarry(c, { input: q(b), side: 1, off: 0 }, true); assert.equal(c.move!.id, b); assert.deepEqual(c.did, [b]); }
+  // better: the same move, quicker
+  const len = (t: number) => { const c = run(t); skillCarry(c, { input: q("stepover"), side: 1, off: 0 }); return c.move!.len; }; assert(len(90) < len(65) && len(65) < len(40));
+  const c = run(65), n = c.did.length;
+  flickCarry(c, { x: 0.7, y: -0.7 }); for (let k = 0; k < 8; k++) stepCarry(c, 1 / 60); flickCarry(c, { x: -0.7, y: -0.7 }); for (let k = 0; k < 60; k++) stepCarry(c, 1 / 60); assert.equal(c.did.length, n + 2, "one into the next");
+}
 // HE HAS A WEIGHT, and the ball is only his when a boot meets it. On his own on the grass:
 const alone = (technique: number, pace: number) => newCarry({ you: { x: 34, y: 70 }, ball: { x: 34, y: 69 }, v: { x: 0, y: -5 }, men: [], mates: [], keeper: { x: 34, y: 1 }, test: { technique, pace, opp: 65 }, rng: mulberry32(5) });
 const go = (c: ReturnType<typeof alone>, s: { x: number; y: number }, t: number, f?: () => void) => { c.stick = s; for (let k = 0; k < t * 60; k++) { stepCarry(c, 1 / 60); f?.(); } };

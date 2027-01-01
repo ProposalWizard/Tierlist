@@ -2,6 +2,13 @@
 import os, sys, functools
 from PIL import ImageOps
 _S = open(os.path.dirname(os.path.abspath(__file__)) + "/../../v86-poch-turnaround/long/scenes86.py").read(); exec(compile(_S, "scenes86.py", "exec"))
+_eg = KT.engraving
+def _engraving(*a, **k):
+    """The sketch behind the chapter cards: our own 3D ground (games/card.jpg, in git). The old photo was lost with the machine, 31 Dec."""
+    o = Image.open; me = os.path.dirname(os.path.abspath(__file__)) + "/games/card.jpg"; Image.open = lambda p, *q, **r: o(me if str(p).endswith("bay_cbs.jpg") else p, *q, **r)
+    try: return _eg(*a, **k)
+    finally: Image.open = o
+KT.engraving = _engraving
 GAME = os.environ["FT"]; PH = "/dev/shm/ft/"; _PJ = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/photos.json")); CRED = {k: v["credit"] for k, v in _PJ.items()}
 @functools.lru_cache(4)
 def _ph(n):
@@ -78,13 +85,38 @@ def G(place, man, gk, bug, side, when, how, *L, minute=None, wall=None, foe=None
         if mate and not pen and not fk: men.append((A.run(max(.1, _go(t, px)), px - 7.0, zz - 7.0 * s, 0, v=5.2), club + "2", "mt"))
         if wall:
             y = math.atan2(gz * .4 - zz, -px); wx, wz = px + 9.15 * math.cos(y), zz + 9.15 * math.sin(y); men += [(idle(wx, wz + .62 * (i - 1.5), 180, u, i), wall + str(i % 3), "w%d" % i) for i in range(4)]
-        C = cm(u, tk + T, *E, cy=570); im = pic(place, C, men, balls=[(b, sp)], trail=tr, t=u, cheer=sstep(tk + T, tk + T + .5, u), far=[(A.keeper(t, A.TC + (.12 if pen else .16), (gz * .62 if not pen else -gz * .8) if abs(gz) > 1 else 1.2), gk)])
+        C = cm(u, tk + T, *E, cy=570); im = pic(place, C, men, balls=[(b, sp)], trail=tr, t=u, **(dict(ap=0.0) if pen else {}), cheer=sstep(tk + T, tk + T + .5, u), far=[(A.keeper(t, A.TC + (.12 if pen else .16), (gz * .62 if not pen else -gz * .8) if abs(gz) > 1 else 1.2), gk)])
         q = list(bug)
         if goal: q[1 + 2 * side] += 1
         score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6)
         if minute: at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn")
         labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("goal"))
+def _feed(place, n1, n2, t1n, t2n, gk, foe, bug, side, P1, E, end, w1, dt, how, eyes, minute, *L, head=False, T=.42):
+    """One man makes it, the other finishes it: n1 plays it from P1 at w1, n2 meets it at E dt later (left foot, right foot or his head), it goes in at end."""
+    P1, E, end = (np.array(x, float) for x in (P1, E, end))
+    def f(u, c):
+        t1 = max(.45, _t(c, w1)); t2 = t1 + dt; y1 = -math.degrees(math.atan2(E[2] - P1[2], E[0] - P1[0])); y2 = -math.degrees(math.atan2(end[2] - E[2], end[0] - E[0])) * .8; a, b_ = A.TC + (u - t1), A.TC + (u - t2)
+        J1 = _strike(_go(max(.2, a), P1[0]), False, P1[0], P1[2], y1)
+        if head:
+            q = min(1, max(0, (u - t1) / dt)); hop = .42 * math.sin(math.pi * min(1, max(0, (u - t2 + .28) / .56))); x = E[0] - .32 - 3.2 * (1 - q); J2 = A.pose_at(A.run_p(u, 1.5, .8), x, E[2] - .05, 0) if u < t2 - .28 else A.pose_at(A.ps(A.STAND, pitch=10 + 22 * min(1, max(0, (u - t2 + .1) / .2)), nod=10, aLf=40, aLab=50, aRf=40, aRab=50, Lk=30, Rk=45), E[0] - .32, E[2] - .05, 0); J2 = {k: v + np.array([0, hop, 0]) for k, v in J2.items()}
+        else: J2 = _strike(_go(max(.2, b_), E[0]), how == "L", E[0], E[2], y2)
+        if u < t1: d = 5. * (t1 - u) * .55; yr = math.radians(y1); b, tr = P1 - d * np.array([math.cos(yr), 0, -math.sin(yr)]), None
+        elif u < t2: b, tr = fly(P1, E, (u - t1) / dt, 1.6 if head else .05), None
+        else: (b, _), tr = ball_kick(b_, A.TC, E, end, T, .05, 0)
+        goal = u > t2 + T; C = cm(u, t2 + T + .3, *eyes, cy=570); im = pic(place, C, [(J1, n1, "p"), (J2, n2, "s"), (idle(E[0] - .6, E[2] + 1.9, 180, u), foe + "0", "d0"), (idle((P1[0] + E[0]) / 2 + 1.6, (P1[2] + E[2]) / 2 + 1.2, 190, u, 2), foe + "1", "d1"), (A.run(max(.1, min(u, t2 + .5)), P1[0] - 9, P1[2] + 3.2, 0, v=5.0), foe + "2", "d2")], balls=[(b, (0, 0, -20 * u))], trail=tr, t=u, cheer=sstep(t2 + T, t2 + T + .5, u), far=[(A.keeper(u, t2 + .08, -.9 if end[2] < 0 else .9), gk)])
+        if u < t2: tag(im, C, "p", t1n)
+        if u > t1 - .1: tag(im, C, "s", t2n)
+        q = list(bug); q[1 + 2 * side] += int(goal); score(im, u + 1, *q, x=SAFE[0] + 20, y=190, big=1.6); at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn"); labels(im, u, c, L); illus16(im); return im
+    return f
+def feed(place, *a, **k):
+    """One man makes it, another finishes it (see _feed): for goals with an assist, and headers."""
+    P1, E, end = a[8:11]; GOALS_FED.append(dict(minute=a[14], start=E, end=end)); return nm(_feed(place, *a, **k), _id("feed"))
+GOALS_FED = []
+def HD(place, club, foe, bug, side, w, crosser, scorer, corner, minute, *L, wing=-1, gk="kgreen", dt=.8):
+    """A header from a cross (wing -1 = his left, +1 = his right). w = the moment he heads it."""
+    gy, gz = CORNER[corner]; w1 = (w[0], w[1] - dt) if isinstance(w, tuple) else (w, -dt - .1) if isinstance(w, str) else w - dt; m = wing
+    return feed(place, club + "2", club + "1", crosser, scorer, gk, foe, bug, side, (-8.5, .11, 17.5 * m), (-8.0, 2.05, -.4 * m), (.5, max(.5, gy), gz), w1, dt, "H", (((-22, 3.0, 27 * m), (-6.5, 1.0, 17.5 * m), 1050), ((-19, 2.7, 11 * m), (-5, 1.3, -.2 * m), 1250)), minute, *L, head=True, T=.35)
 def brk(place, a, d, *L, x=-52., v=6.6, n=2, mates=1):
     """A break at speed: a man with the ball, a team-mate outside him, defenders chasing."""
     def f(u, c):
@@ -119,7 +151,7 @@ def switch(place, a, d, *L, off="takes", to="front"):
     return nm(f, _id("switch"))
 # The look (Harry, 31 Dec: "the cuts seem a bit flatter ... not as many cutouts relevant, same backgrounds consistently"): games/looks.json gives each game its backgrounds, one after another, and the man each number is about.
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../v87-rashford-756/long"); import look2 as L2
-L2.CUT = "/dev/shm/ft/cut/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
+L2.CUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/fulltime-cuts") + "/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
 def _stad(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30), (-44, 5, -14), 1050), ((-53, 7.5, 26), (-44, 5, -14), 1090))
 def _bg(u, c, place=None, key=None, side=False):
     k = LOOK["bg"][ORDER.index(CUR[0]) % len(LOOK["bg"])] if CUR[0] in ORDER else LOOK["bg"][0]
@@ -127,8 +159,8 @@ def _bg(u, c, place=None, key=None, side=False):
     im = L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
     if m:
         i, h = (m, 800) if isinstance(m, int) else m
-        if side: SH[0] = -300; L2.man(im, str(i), u, 1500, h, -1)
-        else: L2.man(im, str(i), u, W / 2, h - 60, -1, drift=0)
+        if side: SH[0] = -300; L2.man(im, f"p{i}", u, 1500, h, -1)
+        else: L2.man(im, f"p{i}", u, W / 2, h - 60, -1, drift=0)
         cr = CRED.get(str(i), ""); cr and L2.cred(im, cr)
     return im
 ORDER = []
@@ -158,7 +190,7 @@ def tiles(groups, *L, place=None):
     def f(u, c):
         im = _bg(u, c, place, groups[0][0] if len(groups) == 1 else None, True); d = ImageDraw.Draw(im)
         for g, (hd, s, w, y) in enumerate(groups):
-            t = _t(c, w); TEXTS.add(hd); at(im, u, t, hd, W / 2 + SH[0], y, 50, CREAM, name="g%d" % g); n = len(s); sz = min(110, 1450 // n - 12); x = W / 2 + SH[0] - n * (sz + 12) / 2 + 6
+            t = _t(c, w); TEXTS.add(hd); at(im, u, t, hd, W / 2 + SH[0], y, 50, CREAM, name="g%d" % g); n = len(s); sz = min(110, (1080 if SH[0] else 1450) // n - 12); x = W / 2 + SH[0] - n * (sz + 12) / 2 + 6
             for i, r in enumerate(s):
                 q = u - t - .15 - .06 * i
                 if q < 0: continue
@@ -218,9 +250,46 @@ def end(i, q, *L, fx=.5, fy=.3):
     def f(u, c):
         im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); at(im, u, .1, q, W / 2, 640, 84, YEL, name="q"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 770, 64, CREAM, name="fk"); labels(im, u, c, L); return im
     TEXTS.add("FOLLOW KNOWITBALL"); return nm(f, _id("end"))
-STATE = json.load(open(f"/dev/shm/ft/{GAME}/run/state.json")); OPEN = {}; TODAY = []
+TALL = bool(os.environ.get("FT_TALL"))
+if TALL:                                                                           # 9:16: the same scenes and goals, framed for a tall picture (words y 470-700, captions y 1240-1430)
+    _cm, _score, _at = cm, score, at
+    _pic = pic; _SHOT = [None]
+    def cm(u, D, a, b=None, hand=0.018, roll=0.0, cy=520, z=1.18): _SHOT[0] = (u, D, a, b, hand, roll, z); return _cm(u, D, a, b, hand, roll, 980, z * 1.15)
+    def pic(place, C, men, *a, balls=(), **k):
+        """A narrow frame has to follow the ball: the camera stays where it is and turns with it."""
+        if balls and _SHOT[0]:
+            u, D, A_, B_, hand, roll, z = _SHOT[0]; q = np.array(balls[0][0], float); q[0] = min(q[0], .3); q[1] = 1.0; mix = lambda e: (e[0], tuple(np.array(e[1], float) * .3 + q * .7), e[2])
+            C2 = _cm(u, D, mix(A_), mix(B_ or A_), hand, roll, 980, z * 1.15); C.__dict__.update(C2.__dict__)          # the same camera object, so the name tags follow too
+        return _pic(place, C, men, *a, balls=balls, **k)
+    def score(im, u, a, sa, b, sb, clock=None, x=0, y=0, big=1.0):
+        d = ImageDraw.Draw(im); big = 1.6
+        while d.textlength(a + b, font=PX(int(34 * big))) + 80 + int(120 * big) > 940: big -= .05
+        _score(im, u, a, sa, b, sb, clock, (W - (d.textlength(a, font=PX(int(34 * big))) + d.textlength(b, font=PX(int(34 * big))) + 80 + int(120 * big))) / 2, 290, big)
+    def at(im, u, t, txt, cx, cy, size=52, bg=YEL, fg=INK, name=None):
+        if name == "mn": cx, cy = W / 2, 455
+        elif name in ("q", "gh"): cy = 1040
+        elif name in ("fk", "gh2"): cy = 1160
+        elif cx != 540: cx, cy = W / 2, 1180          # a scene borrowed from the wide film: its words go under the faces, over the captions
+        while AN(int(size)).getlength(txt) > 860: size -= 2
+        _at(im, u, t, txt, cx, cy, size, bg, fg, name)
+    def photo(n, u, D, fx=.5, fy=.5, z0=1.0, z1=1.1, credit="", low=True):
+        if F.shot is not _SHOT0: return Image.new("RGBA", (W, H))
+        m = _ph(n); k = z0 + (z1 - z0) * min(1.0, u / max(.1, D)); h = m.height / 1.02 / k; w = h * W / H; x, y = (m.width - w) * fx, (m.height - h) * fy
+        im = m.transform((W, H), Image.AFFINE, (w / W, 0, x, 0, h / H, y), Image.BICUBIC); im = Image.fromarray((np.asarray(im, np.float32) * _shade(low)).clip(0, 255).astype(np.uint8)).convert("RGBA")
+        if credit: ImageDraw.Draw(im).text((SAFE[2], 1450), "Photo: " + credit, font=PX(20), fill=(235, 235, 235), anchor="ra", stroke_width=2, stroke_fill=(14, 17, 22))
+        return im
+def TP(i, c, *L):
+    """The short's photo: c = where the man stands in it (0 left, 1 right). Its words go under the face: (text, when, [colour]) stacked, the last one lowest."""
+    n = len(L); return P(i, *[(w[0], w[1], 540, 1180 - 105 * (n - 1 - k), 68, *w[2:]) for k, w in enumerate(L)], fx=min(1, max(0, (c * 2208 - 371) / 1465)), fy=0)
+def TN(i, c, num, when, label, w2):
+    """A photo with one big number under the face."""
+    return P(i, (num, when, 540, 1035, 190, YEL), (label, w2, 540, 1185, 58), fx=min(1, max(0, (c * 2208 - 371) / 1465)), fy=0)
+def TE(i, c, q): return end(i, q, fx=min(1, max(0, (c * 2208 - 371) / 1465)), fy=0)
+def OLD(key, *names): return [x for x in SHOTS if x[0] == key and x[1].__name__[2:].rstrip("0123456789") in names]
+STATE = json.load(open(f"/dev/shm/ft/{GAME}{'-short' if TALL else ''}/run/state.json")); OPEN = {}; TODAY = []
 _G = os.path.dirname(os.path.abspath(__file__)) + f"/games/{GAME}"; exec(open(os.path.dirname(_G) + "/facts.py").read()); exec(open(_G + ".py").read())
 if os.path.exists(_G + "_today.py") and not STATE["preview"]: exec(open(_G + "_today.py").read())
+if TALL: exec(open(_G + "_short.py").read())
 ORDER += [n for n in (x[1].__name__[2:] for x in SHOTS + TODAY) if n.rstrip("0123456789") in ("number", "versus", "tiles", "bars", "gbar", "table", "clock")]
 def build_list():
     """SHOTS: (line, scene, word to start on or None, seconds off it). OPEN[result] = the first scene; TODAY = the match, made at full time."""

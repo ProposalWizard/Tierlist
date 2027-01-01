@@ -13,8 +13,8 @@ const v3 = q => `vec3(${q.map(x => x.toFixed(4)).join(", ")})`, mix = (low, top)
 fs.writeFileSync(page, js.replace(sky, () => `${sky}\n  if (v < 1.0) { float up = pow(clamp(d.y, 0.0, 1.0), 0.6); c = gain < 0.5 ? ${mix([.008, .014, .036], [.002, .0045, .014])} : ${mix([.42, .62, .86], [.16, .36, .7])}; }`));
 fs.copyFileSync("/home/user/Tierlist/.recordings/pl-past-present/moves-www/index.html", path.join(out, "index.html"));
 // the picture on an advertising board lay 1 mm in front of the board: from far away the two mixed and boards went dark and striped for single
-// pictures. 4 cm here (lib/star/style3d/real/arena.ts has 0.091 and stays as it is)
-const p2 = fs.readFileSync(page, "utf8"), board = "translate(0,0,.091)"; if (p2.split(board).length !== 2) throw new Error("the page's boards have changed: look again at arena.ts ledBoard");
+// pictures. 4 cm here (arena.ts has 0.11 since 28 Dec, and stays as it is)
+const p2 = fs.readFileSync(page, "utf8"), board = "translate(0,0,.11)"; if (p2.split(board).length !== 2) throw new Error("the page's boards have changed: look again at arena.ts ledBoard");
 fs.writeFileSync(page, p2.replace(board, "translate(0,0,.13)"));
 // Fair, ginger and dyed-blond men had no eyes and yellow brows (25 Dec 2026). The people code darkens a fair man's brows (browDark), but its next
 // step paints everything the mask calls hair flat in the hair's colour, and the line round the eyes is hair in that mask too. Painted again after

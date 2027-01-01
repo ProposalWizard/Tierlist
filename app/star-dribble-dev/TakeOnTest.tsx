@@ -1,6 +1,7 @@
 "use client";
 import { setActiveFoot } from "@/lib/star/kickFoot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import MovesPage from "./MovesPage";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import type { Scenario } from "@/lib/star/canvasEngine";
@@ -22,7 +23,7 @@ const WHO = [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const;
 const MEN = [["Easy men", 45], ["Normal men", 65], ["Top men", 85]] as const;
 
 export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
-  const [who, setWho] = useState(1), [men, setMen] = useState(1), [three, setThree] = useState(true), [at, setAt] = useState(0), [run, setRun] = useState(0);
+  const [who, setWho] = useState(1), [men, setMen] = useState(1), [three, setThree] = useState(true), [at, setAt] = useState(0), [run, setRun] = useState(0), [moves, setMoves] = useState(false);
   const [pool, setPool] = useState<ServedChance[]>([]), [ready, setReady] = useState(false);
   // 3D while here, the phone's own choice back after
   useEffect(() => {
@@ -39,26 +40,15 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
   const [, technique, pace] = WHO[who], opp = MEN[men][1];
   setCarryTest({ technique, pace, opp });
   const chance = pool.length ? pool[at % pool.length] : null;
-  const had = useRef({ defenders: 99, mates: 99 });
   const openOn = useMemo(() => () => {
     const sc = JSON.parse(JSON.stringify((chance ?? pool[0]).sc)) as Scenario;
-    had.current = fillTeams(sc, mulberry32(700 + at));
+    fillTeams(sc, mulberry32(700 + at));
     return sc;
   }, [chance, pool, at]);
-  // The build-up moves the chance's own men; the rest of both sides come up the pitch with the play.
+  // The build-up moves everybody, the men filled in too (openOn put them there first): he passes to them, and keeps them clear of you.
   const leadIn = useCallback((sc: Scenario, m?: LeadMoment): LeadIn | null => {
     void m;
-    const L = chance && fhrBuildUpFor(sc, chance.moment);
-    if (!L) return null;
-    const posAt = L.posAt.bind(L), h = had.current;
-    return Object.assign(Object.create(Object.getPrototypeOf(L)), L, {
-      posAt: (key: string, t: number) => {
-        const i = /^(def|sec)(\d+)$/.exec(key), n = i ? +i[2] : -1, extra = i && n >= (i[1] === "def" ? h.defenders : h.mates);
-        if (!extra) return posAt(key, t);
-        const p = i[1] === "def" ? sc.defenders[n] : sc.secondaryRunners[n].pos, end = home(p);
-        return { x: end.x + Math.sin(n * 2.1) * 0.25 * Math.max(0, L.durS - t), y: end.y + (i[1] === "def" ? 1.5 : 2.1) * Math.max(0, L.durS - t) };
-      },
-    });
+    return chance && fhrBuildUpFor(sc, chance.moment);
   }, [chance]);
   const key = `${who}-${men}-${three}-${at}-${run}`, over = useRef(""), now = useRef(key); now.current = key;
   useEffect(() => {
@@ -76,21 +66,14 @@ export default function TakeOnTest({ onOlder }: { onOlder: () => void }) {
         <Match3DLayer key={`3d-${key}`} tod="day">
           <EnginePlay key={key} seed={11} bare openOn={openOn} leadIn={leadIn} settings={settings} onChanceResolved={() => { over.current = now.current; }} />
         </Match3DLayer>
-        {at + run === 0 && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-[15px] font-bold leading-snug text-white">
-            Push your thumb to run. Snap it to beat a man.<br />Pull the ball back to shoot or pass, any time.
-          </div>
-        )}
       </div>)}
       <div className="space-y-3 px-3 pt-3">
         <div className="flex gap-2">{WHO.map(([n], i) => pick(who === i, n, () => setWho(i)))}</div>
         <div className="flex gap-2">{MEN.map(([n], i) => pick(men === i, n, () => setMen(i)))}</div>
-        <div className="flex gap-2">{pick(three, "3D", () => setThree(true))}{pick(!three, "2D", () => setThree(false))}</div>
+        <div className="flex gap-2">{pick(false, "Moves", () => setMoves(true))}{pick(three, "3D", () => setThree(true))}{pick(!three, "2D", () => setThree(false))}</div>
         <div className="flex gap-2">{pick(false, "Next", () => setAt((a) => a + 1))}{pick(false, "Again", () => setRun((r) => r + 1))}{pick(false, "Older tries", onOlder)}</div>
       </div>
+      {moves && <MovesPage technique={technique} onClose={() => setMoves(false)} />}
     </div>
   );
 }
-const homes = new WeakMap<object, { x: number; y: number }>();
-/** Where he stands when the pass arrives: his place the first time he is asked about. */
-function home(p: { x: number; y: number }) { let h = homes.get(p); if (!h) homes.set(p, h = { x: p.x, y: p.y }); return h; }

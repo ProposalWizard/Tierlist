@@ -8,16 +8,20 @@
  */
 import { servedChances } from "../lib/star/fhr/servedChances";
 import * as now from "../lib/star/carry";
+import { INPUTS } from "../lib/star/skillInputs";
 import { mulberry32 } from "../lib/star/season";
 const K: typeof now = process.env.OLD ? await import(process.env.OLD) : now;
+if (process.env.BTUNE) Object.assign((await import("../lib/star/carryBrain")).BRAIN, JSON.parse(process.env.BTUNE));
 if (process.env.TUNE) Object.assign(K.CARRY, JSON.parse(process.env.TUNE));
 const { newCarry, stepCarry, flickCarry, fillTeams, carryMates } = K, N = Number(process.argv[2]) || 300;
 const far = !process.env.OLD, all = servedChances({ count: far ? 900 : 300, seed: 29 }).filter((c) => (far ? ["long_range", "through_ball", "midfield_pass", "buildup"] : ["long_range", "through_ball"]).includes(c.sc.kind) && (c.sc.facing ?? "up") === "up" && c.sc.ball.y >= 23);
 const good = (K as { roomToRun?: (sc: never) => boolean }).roomToRun, pool = good && !process.env.ALL ? all.filter((c) => good(c.sc as never)) : all;
+/** MOVE=elastico: FLICK does this one every time (the first stroke's own move if he has not got it). */
+const MOVE = INPUTS.find((i) => i.id === process.env.MOVE);
 const med = (a: number[]) => [...a].sort((p, q) => p - q)[a.length >> 1]?.toFixed(1) ?? "-";
 const start = pool.map((c) => c.sc.ball.y), ahead = pool.map((c) => Math.min(...c.sc.defenders.filter((d) => d.y < c.sc.ball.y).map((d) => Math.hypot(d.x - c.sc.ball.x, d.y - c.sc.ball.y))));
 console.log(`${pool.length} of ${all.length} chances; ball ${med(start)} m out (middle one), nearest man in front ${med(ahead)} m`);
-for (const bot of (process.env.BOTS ?? "straight,plain,flick,hand").split(",")) for (const [who, technique, pace] of [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const) for (const [men, opp] of [["Easy", 45], ["Normal", 65], ["Top", 85]] as const) {
+for (const bot of (process.env.BOTS ?? "straight,plain,flick,hand").split(",")) for (const [who, technique, pace] of ([["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const).filter(([n]) => !process.env.WHO || n === process.env.WHO)) for (const [men, opp] of [["Easy", 45], ["Normal", 65], ["Top", 85]] as const) {
   let past = 0, shot = 0, near = 0, went = 0, dive = 0, ran = 0, keep = 0, two = 0, all = 0; const on: number[] = [], sp: number[] = [], gap: number[] = [];
   for (let i = 0; i < N; i++) {
     const sc = JSON.parse(JSON.stringify(pool[i % pool.length].sc)); fillTeams(sc, mulberry32(700 + i));
@@ -29,7 +33,7 @@ for (const bot of (process.env.BOTS ?? "straight,plain,flick,hand").split(",")) 
       if (m) {
         if (c.t - sideT > 0.7) { const s = m.o.x + m.v.x * 0.25 > c.p.x ? -1 : 1; if (s !== side) { side = s; sideT = c.t; } }
         const wall = c.p.x < 5 ? 1 : c.p.x > 63 ? -1 : side; w = { x: wall * (d < 4.5 ? 1.2 : 0.6), y: -1 };
-        if (bot === "flick" && !flicked && d < 3.6 && c.t > 0.5) flicked = flickCarry(c, { x: wall, y: -0.7 });
+        if (bot === "flick" && !flicked && d < 3.6 && c.t > 0.5) flicked = MOVE ? K.skillCarry(c, { input: MOVE, side: wall > 0 ? 1 : -1, off: 0 }) : flickCarry(c, { x: wall, y: -0.7 });
       }
       if (first < 0) first = c.men.findIndex((q) => q.near); else if (by < 0 && c.men[first].past) by = c.t;
       if (bot === "straight") w = goal;

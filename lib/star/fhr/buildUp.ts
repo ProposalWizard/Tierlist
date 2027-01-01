@@ -64,7 +64,7 @@ import type { Zone } from "../hiddenMatch";
 import { leadInEntities, leadInCamera, ballAlong, LEAD_MAX_RUN, type LeadIn, type LeadMoment, type LeadBallKey } from "../leadIn";
 import { fhrIntel, type FhrIntel } from "./intel";
 import { PITCH_W, CX, HALF_LEN, GOAL_W } from "../pitch";
-import PJ from "./patterns.json";
+import { lateValue } from "../lateData";
 import { airArrival } from "../airDrawings";
 import { playstyleForClub } from "../playstyle";
 
@@ -78,9 +78,10 @@ interface Patterns {
   press: number[][];
   credit: string[];
 }
-const P = PJ as unknown as Patterns;
+/** Read when a build-up is first made, not in the page's first download (lib/star/lateData.ts). */
+const P = () => lateValue<Patterns>("fhr-patterns");
 /** The credit lines the data asks for (data/opendata/LICENCES.md). */
-export const FHR_DATA_CREDIT: readonly string[] = P.credit;
+export const fhrDataCredit = (): readonly string[] => P().credit ?? [];
 
 // ─────────────────────────────────────────────────────────────────────────
 //  The numbers
@@ -101,6 +102,8 @@ export const FHR_TOP_SPEED = LEAD_MAX_RUN;
 export const FHR_SPACE_M = 1.6;
 /** The checks call two men "through each other" below this (m). */
 export const FHR_OVERLAP_M = 1.0;
+/** Nobody comes this near you (m) in your last seconds before it is yours, but the man marking you (RUL-3D-045's run is yours alone). */
+export const YOUR_ROOM = { m: 1.2, s: 1.5 };
 /** Tries with the next seed before the best one is kept. */
 export const FHR_TRIES = 24;
 /** …and for each fallback (without the regain, without the covering defender). */
@@ -290,25 +293,26 @@ const fromData = (X: number, Y: number): Vec2 => ({ x: Y * 0.68, y: LEN - X * 1.
 /** The defending team's frame back to the pitch (their own goal is our y = 0). */
 const fromDataDef = (X: number, Y: number): Vec2 => ({ x: PITCH_W - Y * 0.68, y: X * 1.05 });
 
-const XE = P.xEdges, YE = P.yEdges;
+const XE = () => P().xEdges, YE = () => P().yEdges;
 const binOf = (v: number, edges: number[]) => { for (let i = 1; i < edges.length - 1; i++) if (v < edges[i]) return i - 1; return edges.length - 2; };
 /** The coarse zone (0..29) a pitch point is in, our frame. */
-export function zoneOf(p: Vec2): number { const d = toData(p); return binOf(d.X, XE) * 5 + binOf(d.Y, YE); }
+export function zoneOf(p: Vec2): number { const d = toData(p); return binOf(d.X, XE()) * 5 + binOf(d.Y, YE()); }
 const mirrorZone = (z: number) => Math.floor(z / 5) * 5 + (4 - (z % 5));
 /** A zone's box on the pitch. */
 function zoneBox(z: number) {
   const ix = Math.floor(z / 5), iy = z % 5;
-  const a = fromData(XE[ix], YE[iy]), b = fromData(XE[ix + 1], YE[iy + 1]);
+  const a = fromData(XE()[ix], YE()[iy]), b = fromData(XE()[ix + 1], YE()[iy + 1]);
   return { x1: Math.min(a.x, b.x), x2: Math.max(a.x, b.x), y1: Math.min(a.y, b.y), y2: Math.max(a.y, b.y) };
 }
 const zoneCentre = (z: number): Vec2 => { const b = zoneBox(z); return { x: (b.x1 + b.x2) / 2, y: (b.y1 + b.y2) / 2 }; };
 const inPitch = (p: Vec2, m = 2): Vec2 => ({ x: clamp(p.x, m, PITCH_W - m), y: clamp(p.y, m + 1, LEN - m) });
 
 // Zone centres (data units) for the role spots, which are kept per zone.
-const XC = XE.slice(0, -1).map((e, i) => (e + XE[i + 1]) / 2);
-const YC = YE.slice(0, -1).map((e, i) => (e + YE[i + 1]) / 2);
+const mids = (e: number[]) => e.slice(0, -1).map((v, i) => (v + e[i + 1]) / 2);
+let xc: number[] | null = null, yc: number[] | null = null;
+const XC = () => (xc ??= mids(XE())), YC = () => (yc ??= mids(YE()));
 type RoleTable = Record<string, number[][]>;
-const ROLES = P.roles as { in: RoleTable; out: RoleTable };
+const ROLES = () => P().roles as { in: RoleTable; out: RoleTable };
 /** A role's average spot (and spread) for a ball at (X, Y), both in the team's own frame: blended between zone centres. */
 /** Which two zone centres `v` falls between, and how far along (written out, not a closure: roleSpot runs ~100k times a build-up). */
 function bracket(v: number, c: number[], out: number[]) {
@@ -318,8 +322,8 @@ function bracket(v: number, c: number[], out: number[]) {
 }
 const BX = [0, 0, 0], BY = [0, 0, 0];
 function roleSpot(phase: "in" | "out", role: string, X: number, Y: number): [number, number, number, number] {
-  const tab = ROLES[phase][role] ?? ROLES[phase].CM ?? ROLES[phase].DM;
-  bracket(X, XC, BX); bracket(Y, YC, BY);
+  const tab = ROLES()[phase][role] ?? ROLES()[phase].CM ?? ROLES()[phase].DM;
+  bracket(X, XC(), BX); bracket(Y, YC(), BY);
   const x0 = BX[0], x1 = BX[1], fx = BX[2], y0 = BY[0], y1 = BY[1], fy = BY[2];
   const a0 = tab[x0 * 5 + y0], a1 = tab[x0 * 5 + y1], b0 = tab[x1 * 5 + y0], b1 = tab[x1 * 5 + y1];
   const out: [number, number, number, number] = [0, 0, 0, 0];
@@ -382,10 +386,10 @@ const drawBetween = (q: number[], lo: number, hi: number, r: Rng) => {
 
 type Tier = "top" | "mid" | "bottom" | "all";
 type Moves = { pass: number[][]; carry: number[][]; passLen: number[][] };
-const MOVES = P.moves as Record<Tier, Moves>;
+const MOVES = () => P().moves as Record<Tier, Moves>;
 type Chain = { acts: [string, number][]; end: number; endType: string; n: number };
-const CHAINS = P.chains as Chain[];
-const ATTACK = P.attack as Record<Tier, { seconds: number[]; speed: number[]; counterShare: number }>;
+const CHAINS = () => P().chains as Chain[];
+const ATTACK = () => P().attack as Record<Tier, { seconds: number[]; speed: number[]; counterShare: number }>;
 
 /**
  * B2b: the real teams the route is drawn from, blended by how the two sides
@@ -397,23 +401,23 @@ const ATTACK = P.attack as Record<Tier, { seconds: number[]; speed: number[]; co
  */
 const blendCache = new Map<string, { mv: Moves; at: { seconds: number[]; speed: number[] } }>();
 function dataFor(ix: FhrIntel): { mv: Moves; at: { seconds: number[]; speed: number[] } } {
-  if (!ix.known) return { mv: MOVES.all, at: ATTACK.all };
+  if (!ix.known) return { mv: MOVES().all, at: ATTACK().all };
   const key = `${ix.tiers.top.toFixed(2)}/${ix.tiers.bottom.toFixed(2)}`;
   const hit = blendCache.get(key);
   if (hit) return hit;
   const ws: [Tier, number][] = (["top", "mid", "bottom"] as Tier[]).map((t) => [t, ix.tiers[t as "top" | "mid" | "bottom"]]);
-  const tot = (t: Tier) => { let n = 0; for (const r of MOVES[t].pass) for (const v of r) n += v; for (const r of MOVES[t].carry) for (const v of r) n += v; return n || 1; };
-  const grid = (pick: (m: Moves) => number[][]) => pick(MOVES.mid).map((row, i) => row.map((_, j) => ws.reduce((s0, [t, w]) => s0 + (w ? (w * pick(MOVES[t])[i][j]) / tot(t) : 0), 0) * 1e6));
+  const tot = (t: Tier) => { let n = 0; for (const r of MOVES()[t].pass) for (const v of r) n += v; for (const r of MOVES()[t].carry) for (const v of r) n += v; return n || 1; };
+  const grid = (pick: (m: Moves) => number[][]) => pick(MOVES().mid).map((row, i) => row.map((_, j) => ws.reduce((s0, [t, w]) => s0 + (w ? (w * pick(MOVES()[t])[i][j]) / tot(t) : 0), 0) * 1e6));
   const avg = (pick: (t: Tier) => number[]) => pick("mid").map((_, i) => ws.reduce((s0, [t, w]) => s0 + w * pick(t)[i], 0));
   const out = {
-    mv: { pass: grid((m) => m.pass), carry: grid((m) => m.carry), passLen: MOVES.mid.passLen.map((row, i) => row.map((_, j) => ws.reduce((s0, [t, w]) => s0 + w * MOVES[t].passLen[i][j], 0))) },
-    at: { seconds: avg((t) => ATTACK[t].seconds), speed: avg((t) => ATTACK[t].speed) },
+    mv: { pass: grid((m) => m.pass), carry: grid((m) => m.carry), passLen: MOVES().mid.passLen.map((row, i) => row.map((_, j) => ws.reduce((s0, [t, w]) => s0 + w * MOVES()[t].passLen[i][j], 0))) },
+    at: { seconds: avg((t) => ATTACK()[t].seconds), speed: avg((t) => ATTACK()[t].speed) },
   };
   blendCache.set(key, out);
   return out;
 }
-const SPEEDS = P.speeds as Record<string, [number, number]>;
-const PRESS = P.press as number[][];
+const SPEEDS = () => P().speeds as Record<string, [number, number]>;
+const PRESS = () => P().press as number[][];
 
 /** A chain's action type → how the ball moves. */
 const isCarryType = (t: string) => t === "touch" || t === "dribble" || t === "acceleration";
@@ -557,7 +561,7 @@ function routeFor(sc: Scenario, moment: LeadMoment, r: Rng, frame: Viewport, tp:
   const zR = zoneOf(cur);
   const endType = air || sc.kind === "byline_cross" || sc.kind === "cutback" ? "cross" : (sc.kind === "one_on_one" || sc.kind === "tight_angle" || sc.kind === "long_range") ? "shot" : null;
   if (endType && r() < 0.8) {
-    const cands = CHAINS.flatMap((c) => c.endType !== endType ? [] : c.end === zR ? [{ c, m: false }] : mirrorZone(c.end) === zR ? [{ c, m: true }] : []);
+    const cands = CHAINS().flatMap((c) => c.endType !== endType ? [] : c.end === zR ? [{ c, m: false }] : mirrorZone(c.end) === zR ? [{ c, m: true }] : []);
     if (cands.length) {
       const { c, m } = pick(cands, cands.map((x) => x.c.n), r);
       for (let i = c.acts.length - 1; i >= 0; i--) {
@@ -948,7 +952,7 @@ function identityOf(sc: Scenario, key: string): Identity | undefined {
 const stat = (who: Identity | undefined, k: "pace" | "passing" | "dribbling") => who?.[k] ?? who?.overall ?? 65;
 
 /** The role's top speed (data p50), moved by his pace, never past FHR_TOP_SPEED. */
-const topSpeedOf = (role: string, who?: Identity) => Math.min(FHR_TOP_SPEED, (SPEEDS[role]?.[0] ?? 8.2) + ((stat(who, "pace") - 65) / 35) * 0.6);
+const topSpeedOf = (role: string, who?: Identity) => Math.min(FHR_TOP_SPEED, (SPEEDS()[role]?.[0] ?? 8.2) + ((stat(who, "pace") - 65) / 35) * 0.6);
 
 /** A finished generated build-up. */
 export interface FhrBuildUp extends LeadIn {
@@ -1405,7 +1409,7 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
     const iP = idx(acts[k].t0);
     if (iP > N - Math.round(1.1 * HZ)) break;
     const zDef = zoneOf({ x: PITCH_W - b0.x, y: LEN - b0.y }); // the ball's zone in the defending team's frame
-    const q = PRESS[zDef] ?? [3, 5, 8];
+    const q = PRESS()[zDef] ?? [3, 5, 8];
     const want = clamp((q[0] + (q[2] - q[0]) * r()) * tp.press * o.intel.pressOnUs, 1.8, 12);
     let near: Person | null = null, nd = Infinity;
     for (const p of theirs) { if (p === loser) continue; const d = dist(p.path[iP], b0); if (d < nd) { nd = d; near = p; } }
@@ -1950,6 +1954,15 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
   if (problems.length >= giveUpAt) return null;
   const overlap = minGap(all, Math.max(...all.map((p) => p.path.length - 1)), durS, spell && loser ? { a: loser.key, b: owners[0], until: Math.round((spell.tackleT + 0.5) * HZ) } : null);
   if (overlap.d < FHR_OVERLAP_M) problems.push(`${overlap.a} and ${overlap.b} ${overlap.d.toFixed(2)} m apart at ${(overlap.i / HZ).toFixed(1)} s`);
+  // Your run onto it is clear: nobody within YOUR_ROOM but the man marking you (their nearest at the end).
+  if (!called) {
+    const gets = [...acts].reverse().find((a) => a.type === "pass")?.t1 ?? durS, i0 = idx(Math.max(0, gets - YOUR_ROOM.s)), end = (p: Person) => dist(p.path[N], you.path[N]);
+    const marks = people.filter((p) => p.side === "opp").sort((a, b) => end(a) - end(b))[0];
+    for (const p of all) {
+      if (p === you || p === marks) continue;
+      for (let i = i0; i <= N; i++) if (dist(p.path[i], you.path[i]) < YOUR_ROOM.m) { problems.push(`${p.key} runs into you at ${(i / HZ).toFixed(1)} s`); break; }
+    }
+  }
   // Nobody between the keeper and his goal (unless the drawing has him there at the end).
   for (const p of all) {
     if (p === keeper) continue;

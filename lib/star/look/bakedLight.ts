@@ -61,6 +61,8 @@ export interface BakedLight {
   /** The direct light's colour × strength (the bounce is that light, thrown back). */
   setLight(color: any, intensity: number): void;
   setStrength(s: Partial<BakeStrength>): void;
+  /** The same place, wider and longer (lib/star/dribblePitch.ts): the baked shade is stretched with it. */
+  spread(x: number, z: number): void;
   dispose(): void;
 }
 
@@ -192,20 +194,21 @@ export function bakedLightNow(T: any, set: BakeSet, tod: BakeTod, strength: Part
   const st: BakeStrength = { ao: 1, shade: 1, bounce: 1, ...strength };
   const light = { color: new T.Color(1, 1, 1), intensity: 1 };
   let bounceScale = { v: 0, f: 0 };
+  const wide = { x: 1, z: 1 };
   const setMeta = (m: BakeMeta) => {
     meta = m;
     if (m.volume) {
       const v = m.volume;
-      U.uBkVMin.value.set(...v.min);
-      U.uBkVSize.value.set(v.max[0] - v.min[0], v.max[1] - v.min[1], v.max[2] - v.min[2]);
+      U.uBkVMin.value.set(v.min[0] * wide.x, v.min[1], v.min[2] * wide.z);
+      U.uBkVSize.value.set((v.max[0] - v.min[0]) * wide.x, v.max[1] - v.min[1], (v.max[2] - v.min[2]) * wide.z);
       // sample half a cell out from the surface, so a wall does not read the inside of itself
       const cell = Math.min((v.max[0] - v.min[0]) / (v.dims[0] - 1), (v.max[2] - v.min[2]) / (v.dims[2] - 1));
       U.uBkOff.value = cell * 0.6;
     }
     if (m.floor) {
       const f = m.floor;
-      U.uBkFMin.value.set(f.min[0], f.min[2]);
-      U.uBkFSize.value.set(f.max[0] - f.min[0], f.max[2] - f.min[2]);
+      U.uBkFMin.value.set(f.min[0] * wide.x, f.min[2] * wide.z);
+      U.uBkFSize.value.set((f.max[0] - f.min[0]) * wide.x, (f.max[2] - f.min[2]) * wide.z);
       U.uBkFloorY.value = (f.y ?? 0) + 0.15;
     }
   };
@@ -300,6 +303,7 @@ export function bakedLightNow(T: any, set: BakeSet, tod: BakeTod, strength: Part
         for (const m of ms) patch(m);
       });
     },
+    spread(x, z) { wide.x = x; wide.z = z; if (meta) setMeta(meta); },
     setTod: (t) => load(t),
     setLight(color, intensity) { light.color.copy(color); light.intensity = intensity; refresh(); },
     setStrength(s) { Object.assign(st, s); refresh(); },
