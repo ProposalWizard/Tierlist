@@ -1,5 +1,5 @@
 // Plays a captured movement (joints in world metres, from capture_*.py) on our own body: every bone is turned to match, so the run-up, the strike and the fall are the real ones.
-import * as T from "three";
+import * as T from "three"; import { shrug } from "./flesh";
 type Cap = { t0: number; dt: number; names: string[]; hips: number[][]; j: number[][][]; in?: number; out?: number };
 const V = () => new T.Vector3(), cl = (x: number) => Math.min(1, Math.max(0, x)), sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
 const frame = (up: T.Vector3, lat: T.Vector3) => { const y = up.clone().normalize(), x = lat.clone().addScaledVector(y, -lat.dot(y)).normalize(), z = x.clone().cross(y); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); };
@@ -23,7 +23,7 @@ export function rider(p: any, cap: Cap, rest: () => void) {
       { const ax = hg.clone().addScaledVector(sn, -hg.dot(sn)).normalize(), n0 = d0(s + "Foot", s + "ToeBase").normalize().applyQuaternion(G[s + "Leg"]); n0.addScaledVector(ax, -n0.dot(ax)).normalize(); ft.addScaledVector(ax, -ft.dot(ax)); if (ft.length() < 0.3) ft.copy(n0); ft.normalize(); let an2 = Math.atan2(n0.clone().cross(ft).dot(ax), n0.dot(ft)); const dn = new T.Vector3().crossVectors(n0, sn).dot(ax) > 0 ? 1 : -1; an2 = dn * Math.min(0.85, Math.max(-0.25, an2 * dn)); ft.copy(n0).applyAxisAngle(ax, an2); G[s + "Foot"] = frame(ft, hg).multiply(L0[s].ft); } }
     // body first, then each bone down the chain, in the parent's own terms
     const q = new T.Quaternion(), h0 = B.Hips.getWorldPosition(V()), tgt = hc.clone().add(off0.clone().applyQuaternion(hip)); h0.lerp(tgt, wt); B.Hips.parent.worldToLocal(h0); B.Hips.position.copy(h0);
-    for (const n of chain) { B[n].parent.getWorldQuaternion(q); const loc = q.invert().multiply(G[n].clone().multiply(Q0[n])); B[n].quaternion.slerp(loc, wt); B[n].updateMatrixWorld(true); }
+    const qc = chest.clone(); for (const n of chain) { if (wt > 0.5 && (n === "LeftArm" || n === "RightArm")) { const sd = n === "LeftArm" ? "Left" : "Right", kk = sd === "Left" ? "l" : "r"; shrug(p, sd, qc, get(kk + "e").sub(get(kk + "s")).normalize()); } B[n].parent.getWorldQuaternion(q); const loc = q.invert().multiply(G[n].clone().multiply(Q0[n])); B[n].quaternion.slerp(loc, wt); B[n].updateMatrixWorld(true); }
     ["LeftToeBase", "RightToeBase"].forEach((n, k) => { B[n].quaternion.slerp(toe0[k], wt); B[n].updateMatrixWorld(true); });
     // nothing goes through the grass, and he is always standing or sitting on it
     let low = 9; const y = (n: string, r: number) => (low = Math.min(low, B[n].getWorldPosition(V()).y - r)); for (const s of ["Left", "Right"]) { y(s + "ToeBase", 0.03); y(s + "Foot", 0.07); y(s + "Leg", 0.06); y(s + "Hand", 0.05); } y("Hips", 0.13);
