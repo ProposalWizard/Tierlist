@@ -10,7 +10,7 @@ def steps(t0,t1,w0,w1,g):    # his own boots on the grass, every 0.23 s of the r
     w=w0
     while w<w1:add(t0+(w-w0)/(w1-w0)*(t1-t0),ld('kick-soft.mp3',-26,.75),g);w+=.235
 steps(0.02,F,7.8,11.0,.9);steps(PV,PV+3,8.0,11.0,.9)
-add(1.81-.0,ps,.8)                                  # Mbeumo's pass (w 9.61) in the opening, heard from far off
+add(F-1.39,ps,.8)                                  # Mbeumo's pass (w 9.61) in the opening, heard from far off
 add(F-.12,noise(.5,4200,160,.3));add(F,tone(52,1.3,.6,3.2,-12))                       # the freeze
 hm=int((R1-F)*SR);t=np.arange(hm)/SR;h=(np.sin(2*np.pi*55*t)*.5+np.sin(2*np.pi*82.6*t)*.3+np.sin(2*np.pi*110.4*t)*.18)*(.8+.2*np.sin(2*np.pi*.35*t))*.05*np.minimum(1,t/.5)*np.minimum(1,t[::-1]/.3);add(F,np.repeat(h[:,None],2,1).astype(np.float32))   # the blueprint's hum
 for s in list(J["show"].values()):add(s,tone(1250,.12,.06,26));add(s+.07,tone(1670,.14,.06,24))
