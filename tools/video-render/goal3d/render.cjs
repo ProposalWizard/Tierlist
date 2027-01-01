@@ -1,0 +1,6 @@
+// node render.cjs OUT.mp4 FROM TO   one part, frames FROM..TO at 30 a second, piped straight to ffmpeg
+const { chromium } = require("playwright"), { spawn } = require("child_process"), [, , out, A, B] = process.argv;
+(async () => { const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), p = await b.newPage(); await p.goto("http://localhost:8791/?p=film"); await p.waitForFunction("window.ready||window.err", null, { timeout: 120000 }); const e = await p.evaluate("window.err"); if (e) { console.log(e); process.exit(1); }
+  const f = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-pix_fmt", "yuv420p", out]), t0 = Date.now();
+  for (let i = +A; i < +B; i++) { const d = await p.evaluate(`frame(${i}/30)`); if (!f.stdin.write(Buffer.from(d.split(",")[1], "base64"))) await new Promise((r) => f.stdin.once("drain", r)); if (i % 20 === 0) console.log(i, ((Date.now() - t0) / 1000) | 0); }
+  f.stdin.end(); await new Promise((r) => f.on("close", r)); await b.close(); console.log("done", out); })();
