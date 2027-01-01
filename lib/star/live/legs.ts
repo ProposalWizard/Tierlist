@@ -48,7 +48,7 @@ export class Legs {
     if (s.show && s.show.i === i && near) { const a = s.show.a; return s.show.plant ? g(m.x + fx * 0.5 - fy * 0.13 * sd, m.y + fy * 0.5 + fx * 0.13 * sd, ANKLE, 20) : g(b.x + Math.cos(a) * 0.31, b.y + Math.sin(a) * 0.31, ANKLE + 0.05 + Math.max(0, Math.cos(a - m.face)) * 0.12, 22, 0.3); }
     if (i === 1 && s.wind && s.wind > 0 && near) { const k = clamp(1 - (sp - 1.5) / 3, 0, 1); if (k > 0) return g(m.x - fx * (0.12 + 0.42 * s.wind) - fy * 0.16, m.y - fy * (0.12 + 0.42 * s.wind) + fx * 0.16, ANKLE + 0.1 + 0.36 * s.wind, 14, 0.1, 0.6, k); }
     // the running touch: his right foot comes through as the ball comes back to him
-    if (i === 1 && near && F.on === AT && sp > 0.7 && !m.shield) { const u = F.ph > Math.PI ? F.ph - Math.PI * 2 : F.ph, w = u < 0 ? smooth((u + 1.5) / 0.9) : 1 - smooth((u - 0.35) / 0.8); if (w > 0.01) { const q = behind(m.face, 40, w); const late = clamp((-0.15 - u) / 1.35, 0, 1) * 0.32 - 0.05; q.x -= fx * late; q.y -= fy * late; return q; } }
+    if (i === 1 && near && F.on === AT && sp > 0.7 && !m.shield) { const u = F.ph > Math.PI ? F.ph - Math.PI * 2 : F.ph, w = u < 0 ? smooth((u + 1.5) / 0.9) : 1 - smooth((u - 0.35) / 0.8); if (w > 0.01) { const q = behind(m.face, 40, w); const late = clamp((-0.15 - u) / 1.35, 0, 1) * 0.32 - 0.05 - clamp((sp - 5) / 3, 0, 1) * 0.09; /* the quicker he goes, the further he stretches for it */ q.x -= fx * late; q.y -= fy * late; return q; } }
     return null;
   }
   /** After his clips have posed him and he has been put in his place. */
@@ -65,7 +65,7 @@ export class Legs {
       p.bones[`${SIDE[i]}UpLeg`].getWorldPosition(hip); p.bones[`${SIDE[i]}Leg`].getWorldPosition(kn); const r = hip.distanceTo(kn) + kn.distanceTo(ank[i]) - 0.01, h = Math.hypot(want[i].x - hip.x, want[i].z - hip.z), up = Math.sqrt(Math.max(0.05, r * r - Math.min(h * h, r * r * 0.9))); need = Math.max(need, (hip.y - want[i].y - up) * this.w[i]);
     }
     // not far enough down to reach it: he sinks a little
-    this.drop += (clamp(need, 0, 0.17) - this.drop) * (1 - Math.exp(-dt * (need > this.drop ? 24 : 9))); p.root.position.y -= this.drop; p.root.updateMatrixWorld(true); p.root.getWorldQuaternion(rq);
+    this.drop += (clamp(need, 0, 0.19) - this.drop) * (1 - Math.exp(-dt * (need > this.drop ? 24 : 9))); p.root.position.y -= this.drop; p.root.updateMatrixWorld(true); p.root.getWorldQuaternion(rq);
     const bend = (bone: any, from: any, to: any, a: any) => { dir.subVectors(from, a).normalize(); tmp.subVectors(to, a).normalize(); dq.setFromUnitVectors(dir, tmp); bone.parent.getWorldQuaternion(pq); wq.copy(pq).invert().multiply(dq).multiply(pq); bone.quaternion.premultiply(wq); bone.updateMatrixWorld(true); };
     for (const i of [0, 1]) {
       const up = p.bones[`${SIDE[i]}UpLeg`], lo = p.bones[`${SIDE[i]}Leg`], ft = p.bones[`${SIDE[i]}Foot`]; up.getWorldPosition(hip); lo.getWorldPosition(kn); ft.getWorldPosition(an); ft.getWorldQuaternion(fq); const l1 = hip.distanceTo(kn), l2 = kn.distanceTo(an);

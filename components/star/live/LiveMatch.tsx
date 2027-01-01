@@ -210,7 +210,7 @@ function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow, 
   };
   useEffect(() => {
     const up = (e: MouseEvent) => { const k = click.current.get(e.button), s = ses.current; if (!k) return; click.current.delete(e.button); if (k === "look") s?.lookHold(false); else s?.press(k, false); };
-    const mv = (e: MouseEvent) => { if (performance.now() - lastTouch.current < 1500 || !e.movementX && !e.movementY) return; const s = ses.current; if (!s) return; if (fHeld.current) { const g = flicked(flk.current, e.clientX, e.clientY, performance.now(), 30); if (g) { fHeld.current.used = true; s.swipe(g.x, g.y, g.v); } return; } if (click.current.get(1) === "look") s.look(e.movementX, e.movementY); if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { lastMouse.current = performance.now(); setDev((d) => (d === "keys" || d === "touch" ? "mouse" : d)); } if (devNow.current === "mouse") mouseAt(e); };
+    const mv = (e: MouseEvent) => { if (performance.now() - lastTouch.current < 1500 || !e.movementX && !e.movementY) return; const s = ses.current; if (!s) return; if (fHeld.current) { const g = flicked(flk.current, e.clientX, e.clientY, e.timeStamp, 30); if (g) { fHeld.current.used = true; s.swipe(g.x, g.y, g.v); } return; } if (click.current.get(1) === "look") s.look(e.movementX, e.movementY); if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { lastMouse.current = performance.now(); setDev((d) => (d === "keys" || d === "touch" ? "mouse" : d)); } if (devNow.current === "mouse") mouseAt(e); };
     window.addEventListener("mouseup", up); window.addEventListener("mousemove", mv); return () => { window.removeEventListener("mouseup", up); window.removeEventListener("mousemove", mv); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -219,7 +219,7 @@ function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow, 
   const down = (e: React.PointerEvent) => {
     const s = ses.current; if (!s || e.pointerType === "mouse") return; lastTouch.current = performance.now(); s.snd.start(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* gone */ } const { x, y, w, h } = at(e); s.mouse.on = false; setDev("touch");
     if (x < w * 0.44 && y > h * 0.3 && !stickP.current) { stickP.current = { id: e.pointerId, x, y }; setStick({ x, y, dx: 0, dy: 0 }); return; }
-    const aim = s.point(x, y, false) === "aim"; looks.current.set(e.pointerId, { x, y, far: 0, aim, at: performance.now(), f: newFlicker(), swiped: false }); flicked(looks.current.get(e.pointerId)!.f, e.clientX, e.clientY, performance.now(), 30); if (!aim) s.lookHold(true);
+    const aim = s.point(x, y, false) === "aim"; looks.current.set(e.pointerId, { x, y, far: 0, aim, at: e.timeStamp, f: newFlicker(), swiped: false }); flicked(looks.current.get(e.pointerId)!.f, e.clientX, e.clientY, e.timeStamp, 30); if (!aim) s.lookHold(true);
   };
   const moveP = (e: React.PointerEvent) => {
     const s = ses.current; if (!s) return; const { x, y } = at(e), st = stickP.current, a = looks.current.get(e.pointerId);
@@ -227,7 +227,7 @@ function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow, 
     else if (a) {
       const dx = x - a.x, dy = y - a.y; if (a.aim) { s.pointMove(x, y); return; } a.far += Math.hypot(dx, dy);
       // with the ball, a quick swipe is a touch. A slow drag still looks round
-      if (s.dribbling && looks.current.size === 1 || a.swiped) { const g = flicked(a.f, e.clientX, e.clientY, performance.now(), 30); if (g) { a.swiped = true; s.swipe(g.x, g.y, g.v); } a.x = x; a.y = y; if (a.swiped || performance.now() - a.at < 170) return; }
+      if (s.dribbling && looks.current.size === 1 || a.swiped) { const g = flicked(a.f, e.clientX, e.clientY, e.timeStamp, 30); if (g) { a.swiped = true; s.swipe(g.x, g.y, g.v); } a.x = x; a.y = y; if (a.swiped || e.timeStamp - a.at < 170) return; }
       if (a.far < 8) return;
       const two = Array.from(looks.current.values()).filter((q) => !q.aim); if (two.length > 1) { const b = two.find((q) => q !== a)!, was = Math.hypot(a.x - b.x, a.y - b.y), now = Math.hypot(x - b.x, y - b.y); if (was > 10) s.zoom(was / Math.max(10, now)); } else s.look(dx, dy); a.x = x; a.y = y;
     }
