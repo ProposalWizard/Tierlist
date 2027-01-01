@@ -10,13 +10,15 @@ export function paintKit(p: any, kind: number, n: string, dark: string, hem: { h
  if(vHumKit>.5&&r.y>uLines.x){ float ax=abs(r.x),back=step(vRestN.z,-.05),sl=smoothstep(.175,.18,ax); float e=fwidth(r.x);
   if(kK>.5&&kK<1.5){ float s1=smoothstep(.021-e,.021+e,abs(fract(r.x/.104+.5)-.5)*.104); s1=1.-s1; float torso=1.-sl; float lower=step(r.y,uLines.x+.19); float st=back>.5?lower*(1.-smoothstep(.10,.103,ax))*.97:s1; diffuseColor.rgb=mix(diffuseColor.rgb,kD*shade,st*torso); diffuseColor.rgb=mix(diffuseColor.rgb,kD,smoothstep(.325,.33,ax)); }
   if(kK>2.5&&kK<3.5){ float s1=1.-smoothstep(.031-e,.031+e,abs(fract(r.x/.128+.5)-.5)*.128); diffuseColor.rgb=mix(diffuseColor.rgb,kD*shade,s1*(1.-sl)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.014,.02),smoothstep(.325,.33,ax)); }
-  if(kK>3.5){ diffuseColor.rgb=mix(diffuseColor.rgb,kC,max(smoothstep(kS.x-.017,kS.x-.013,ax),step(ax,.13)*smoothstep(kS.y-.018,kS.y-.013,r.y))*.9); }
   if(kK>1.5&&kK<2.5){ float yoke=back*smoothstep(uLines.x+.40,uLines.x+.405,r.y)*(1.-smoothstep(.16,.17,ax)); diffuseColor.rgb=mix(diffuseColor.rgb,kD*shade,yoke*.95); diffuseColor.rgb=mix(diffuseColor.rgb,kD,smoothstep(.325,.33,ax)); float pipe=1.-smoothstep(.0025,.005,abs(ax-.135-.10*(uLines.x+.42-r.y))); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55,pipe*step(uLines.x+.18,r.y)*(1.-back)); vec2 b=vec2(r.x-.07,r.y-uLines.x-.36); diffuseColor.rgb=mix(diffuseColor.rgb,kD,(1.-back)*(1.-smoothstep(.019,.022,length(b)))); }
   vec2 q=vec2(.5-r.x/.24*(back>.5?1.:-1.),(r.y-uLines.x-(kK>1.5&&kK<2.5?.24:.30))/.24+.5); if(back>.5&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) diffuseColor.rgb=mix(diffuseColor.rgb,kC,texture2D(kN,q).a); }
- if(kK>3.5&&vHumKit>.5&&r.y<kH.x+.022&&r.y>uLines.y&&abs(r.x)>.155) diffuseColor.rgb=r.z>0.01?vec3(.62,.03,.05):vec3(.8);
  if(vHumKit>.5&&r.y<uLines.x&&r.y>uLines.y&&vRestN.z>0.){ vec2 q=vec2((r.x+.10)/.085+.5,(r.y-uLines.y-.07)/.085+.5); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) diffuseColor.rgb=mix(diffuseColor.rgb,kK>.5&&kK<1.5?vec3(.85):kC,texture2D(kN,q).a); } }
-#include <roughnessmap_fragment>`); };
-    m.customProgramCacheKey = () => (key ? key() : "") + "-g3k3"; m.needsUpdate = true; } }
+#include <roughnessmap_fragment>`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+ if(vHumKit>.5){ // cloth folds: soft creases that gather at the waist, the armpit and the seat
+  vec3 r=vRest; float low=r.y<uLines.x?1.:0.; vec2 q=low>.5?vec2(r.x*7.+sin(r.y*17.)*.5,r.y*13.+sin(r.x*21.)*.6):vec2(r.x*6.+sin(r.y*11.+r.z*9.)*.7,r.y*15.+abs(r.x)*16.+sin(r.x*15.)*.7);
+  float f=(sin(q.y*1.9+q.x)*.5+sin(q.y*3.1-q.x*1.7+1.3)*.32+sin(q.y*5.3+q.x*2.3)*.16); f*=f>0.?1.:.55; float a=low>.5?.0055:mix(.0028,.0062,smoothstep(.02,.16,abs(r.x))); float hgt=f*a;
+  vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); vec3 R1=cross(sy,normal),R2=cross(normal,sx); float det=dot(sx,R1); vec3 gr=sign(det)*(dFdx(hgt)*R1+dFdy(hgt)*R2); normal=normalize(abs(det)*normal-gr); }`); };
+    m.customProgramCacheKey = () => (key ? key() : "") + "-g3k5"; m.needsUpdate = true; } }
 export function blackout(p: any, res: { value: T.Vector2 }) {
   const real = p.body.material as any[], blk = new T.MeshBasicMaterial({ color: 0x020203, side: T.DoubleSide }), hid = new T.MeshBasicMaterial({ visible: false });
   blk.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight=vec3(.0035,.0036,.0045);\n#include <opaque_fragment>"); };
