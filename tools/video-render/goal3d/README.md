@@ -89,4 +89,13 @@ Only inferred: the scorer's run before w 10.3 (one TV frame has a United man 37 
 
 **Mikey's two corrections (1 Jan 2027), for every goal film:**
 - **Start on a touch.** Open on the frame where the first man has the ball at his feet, not on the run before it. Here that is 0.7 s in. Cut it at the join: `trim=start_frame=21` on the picture and `-ss 0.7` on the sound, so every time in the code stays the same.
-- **The reveal must be instantly recognisable.** The 3D man's face never is ("no one's instantly thinking, oh, that's Marcus Rashford"). Use a real, unaltered photo of the scorer celebrating, cut out, big, in front of the softened stadium: `GOAL.photo` in the goal file (`x` = his middle, `top` = his hair in the picture, `at` = where the hair sits on screen, `k` = size). Best source: the match report pictures on skysports.com. Look at the cut-out on a plain colour first: lights behind him get kept by mistake, so keep only the biggest piece. The photo stays to the end (3.6 s), no 3D celebration run.
+- **The reveal is the 3D man himself, and he must look just like the real player.** Silhouette, then the same model in the same pose turns into him, then his celebration run. Mikey: "I don't want an image to pop up. I want it exactly how it was before, where it reveals itself as Rashford ... I want the model to be upgraded so it looks like a realistic model". Never swap the model for a photo (tried once, rejected). Face, hair and the real kit he wore (crest, sponsor, sleeve badges, number, gloves, sock bands, boots) must all match.
+
+## The lifelike star (`hero/`)
+Free tools only. Order for a new player (photos of him in that kit go in `.recordings/goal3d/hero/work/im`, taken from match reports):
+1. `lm.py` finds 478 face points on every photo and on our head; `h1.py`, `h2.py` fit all photos together and push the head into his shape; `h3.py`, `h4.py`, `h5.py` lay the photos' skin round it (`face.png`).
+2. `scalp.py`, `parts.py`: braids raised on his own partings, collar, gloves, socks, boots, eyes. Another hairstyle needs a new hair step.
+3. `node export_body.cjs` (bones at every moment), `garments.py` (shirt and shorts pattern), `cloth.py A` and `cloth.py B` (the cloth moves on his real run), `frames.py`, `paint.py` (the printed kit).
+4. `node hero/cams.cjs` after EVERY camera change, then `hero/run.sh`: Blender 4.2 (official download in `.recordings/blender`; Ubuntu's own has no noise cleaner) draws him alone, about 15 s a picture. `GOAL.real` is the second he takes over from the plain man; before the reveal the film uses only his outline.
+5. `finish2.sh LOG` draws the film with him in it and joins it to the unchanged start.
+Look at: skin coming through the shirt, badges the right way round, his head clear of the title, the sole in the grass.

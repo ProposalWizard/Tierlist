@@ -1,0 +1,3 @@
+// GOAL=... node cams.cjs : the film camera at every frame -> hero/cams.json
+const { chromium } = require("playwright"), fs = require("fs"); (async () => { const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), p = await b.newPage(); await p.goto("http://localhost:8791/?p=film"); await p.waitForFunction("window.ready||window.err", null, { timeout: 90000 });
+  const r = await p.evaluate(() => { const o = []; for (let i = 0; i < Math.round(DUR * 30); i++) o.push(camAt(i / 30)); return o; }); fs.writeFileSync("/home/user/Tierlist/.recordings/goal3d/hero/cams.json", JSON.stringify(r)); console.log(r.length, r[680], r[780]); await b.close(); })();
