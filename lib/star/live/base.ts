@@ -14,6 +14,8 @@
  * numbers inside it. So a moment can be copied and played again ("What if?"),
  * and a test can run a whole match with no screen.
  */
+import type { Feet } from "./feet";
+
 export const W = 68, L = 105, CX = 34;
 export const GOAL_W = 7.32, GOAL_H = 2.44, POST1 = CX - GOAL_W / 2, POST2 = CX + GOAL_W / 2;
 export const BALL_R = 0.11, BOX_D = 16.5, BOX_HALF = 20.16, SIX_D = 5.5, SIX_HALF = 9.16, PEN_Y = 11;
@@ -132,11 +134,11 @@ export interface YouStats {
 }
 
 /** Your thumbs. */
-export interface Ctl { mx: number; my: number; sprint: boolean; shield: boolean; /** Held: run at the man with the ball and stay in his way. */ press?: boolean; /** Seconds since you last touched a control. */ idle?: number }
+export interface Ctl { mx: number; my: number; sprint: boolean; shield: boolean; /** Held: run at the man with the ball and stay in his way. */ press?: boolean; /** Seconds since you last touched a control. */ idle?: number; /** Your sticks are your feet just now: no running, you glide. */ feet?: boolean }
 export interface Queued { kind: ShotKind | "auto"; dx: number; dy: number; power: number; curl: number; at: number; hold: boolean }
 
 /** The other person's side of everything that is about "you" (two.ts). */
-export type Pal = Pick<State, "you" | "human" | "ctl" | "queued" | "call" | "dummy" | "lunge" | "lungeOk" | "slide" | "seen" | "still" | "straight" | "wayA" | "habits" | "me" | "rival" | "rivalDuels" | "help">;
+export type Pal = Pick<State, "you" | "human" | "ctl" | "queued" | "call" | "dummy" | "lunge" | "lungeOk" | "slide" | "seen" | "still" | "straight" | "wayA" | "habits" | "feet" | "me" | "rival" | "rivalDuels" | "help">;
 export interface State {
   seed: number; r: number; t: number;
   /** The match clock in seconds (0..5400 plus added time), and which half. */
@@ -172,6 +174,7 @@ export interface State {
   slide: { until: number; hit: boolean } | null;
   /** How much the game helps you: 1 plenty .. 0 none. */
   help: number; /** When you last had the ball (or play stopped). */ seen?: number; /** How the other side plays (see Way). */ way?: Way; /** Which lesson this is: no offside, and your team-mate behaves. */ lesson?: string; /** Seconds you have stood still with the ball. */ still?: number; /** Seconds you have sprinted the same way with it, and which way. */ straight?: number; wayA?: number;
+  /** Your feet and the ball (feet.ts). */ feet: Feet;
   habits: Habits; rival: number; rivalDuels: [number, number];
   momentum: number; rain: number; wear: number;
   ev: Ev[]; stats: [TeamStats, TeamStats]; me: YouStats;

@@ -9,10 +9,11 @@
 import { L, W, other, type Ev, type Man, type Pal, type Side, type State } from "./base";
 
 const N = 11, id = (i: number) => (i < 0 ? i : i < N ? i + N : i - N), at = (o: { x: number; y: number }) => { o.x = W - o.x; o.y = L - o.y; }, go = (o: { vx: number; vy: number }) => { o.vx = -o.vx; o.vy = -o.vy; };
-export const PAL_KEYS = ["you", "human", "ctl", "queued", "call", "dummy", "lunge", "lungeOk", "slide", "seen", "still", "straight", "wayA", "habits", "me", "rival", "rivalDuels", "help"] as const;
+export const PAL_KEYS = ["you", "human", "ctl", "queued", "call", "dummy", "lunge", "lungeOk", "slide", "seen", "still", "straight", "wayA", "habits", "feet", "me", "rival", "rivalDuels", "help"] as const;
+const half = (a: number) => (a > 0 ? a - Math.PI : a + Math.PI);
 function round(p: Pal) {
   p.you = id(p.you); p.rival = id(p.rival); p.ctl.mx = -p.ctl.mx; p.ctl.my = -p.ctl.my; if (p.queued) { p.queued.dx = -p.queued.dx; p.queued.dy = -p.queued.dy; }
-  if (p.call) at(p.call); if (p.lunge) { p.lunge.by = id(p.lunge.by); go(p.lunge); } if (p.wayA !== undefined) p.wayA = p.wayA > 0 ? p.wayA - Math.PI : p.wayA + Math.PI;
+  if (p.call) at(p.call); if (p.lunge) { p.lunge.by = id(p.lunge.by); go(p.lunge); } if (p.wayA !== undefined) p.wayA = half(p.wayA); const f = p.feet; f.oa = half(f.oa); f.a = half(f.a); f.f = half(f.f); f.ty = half(f.ty); f.nut = id(f.nut);
 }
 export const flipEv = (e: Ev): Ev => ({ ...e, who: e.who === undefined ? undefined : id(e.who), to: e.to === undefined ? undefined : id(e.to), team: e.team === undefined ? undefined : other(e.team) });
 const swap = <T>(a: [T, T]) => { const t = a[0]; a[0] = a[1]; a[1] = t; };

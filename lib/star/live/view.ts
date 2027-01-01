@@ -21,11 +21,12 @@ import { createStadium } from "./stadium";
 import { farBodies } from "../world3d/farBodies";
 import { CX, L, angDiff, clamp, hyp, type Act, type Ball, type Man } from "./base";
 import type { Cam } from "./camera";
+import { Legs, type Stepping } from "./legs";
 
 export interface Kit { shirt: string; trim: string; shorts?: string; socks?: string }
 export interface ViewLook { kits: [Kit, Kit]; keepers: [Kit, Kit]; tod: TimeOfDay; rain: number; quality?: Quality3d }
 /** What the picture needs to know: the match itself, or one frame of a replay. */
-export interface Seen { /** Somebody else is playing one of them. */ pal?: { you: number }; men: Man[]; ball: Ball; owner: number }
+export interface Seen { /** Somebody else is playing one of them. */ pal?: { you: number }; men: Man[]; ball: Ball; owner: number; /** The feet of whoever is played by a person (feet.ts). */ steps?: Stepping[] }
 export interface Marks {
   /** Dots along the way your shot will go. */
   path: { x: number; y: number; z: number }[]; pathColor: string;
@@ -101,7 +102,7 @@ const FIRM = new Set<Act>(["slide", "fall", "dive-header", "overhead", "smother"
 
 interface Body {
   p: Person3D; play: ClipPlayer; id: number; k: number; ys: YawState; state: string; left: number; act: Act; actT: number; since: number; off: any; offT: number; owed: number; n: number;
-  x: number; y: number; vx: number; vy: number; roll: number; pitch: number; sy: number; sx: number; tilt: any;
+  x: number; y: number; vx: number; vy: number; roll: number; pitch: number; sy: number; sx: number; tilt: any; legs: Legs | null;
 }
 
 const yawOf = (f: number) => Math.PI / 2 - f;
@@ -148,7 +149,7 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
     const play = new ClipPlayer(T, p.actions); play.play("idle", { fade: 0 });
     const rest = p.rest.get(p.bones.Hips)?.[0].y ?? p.bones.Hips.position.y, k = (hipsY > 0 ? rest / hipsY : 1) * sy;
     play.setLoco(["walk", "jog", "run", "sprint"].filter((n) => play.has(n)).map((n) => ({ name: n, speed: ((info(n)?.speed as number | undefined) ?? 0) * k })), "idle");
-    bodies.push({ p, play, id: m.id, k, ys: { yaw: yawOf(m.face), vel: 0 }, state: "", left: 0, act: "none", actT: 9, since: 9, off: new T.Vector3(), offT: 0, owed: 0, n: m.id, x: m.x, y: m.y, vx: 0, vy: 0, roll: 0, pitch: 0, sy, sx, tilt: new T.Vector3() });
+    bodies.push({ p, play, id: m.id, k, ys: { yaw: yawOf(m.face), vel: 0 }, state: "", left: 0, act: "none", actT: 9, since: 9, off: new T.Vector3(), offT: 0, owed: 0, n: m.id, x: m.x, y: m.y, vx: 0, vy: 0, roll: 0, pitch: 0, sy, sx, tilt: new T.Vector3(), legs: m.you || first.pal?.you === m.id ? new Legs(T, p) : null });
     if (m.id % 6 === 5) { await new Promise((r) => setTimeout(r, 0)); if (o.isDead()) { release(root); throw abandonedSceneError(); } o.onStep?.("Teams in the tunnel", 0.5 + m.id / 70); }
   }
   for (const b of bodies) for (const mt of [(b.p.body as any).material].flat()) if (mt) { mt.roughness = 0.8; mt.metalness = 0; }
@@ -196,6 +197,8 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
       V2.y = a.full ? clamp(V2.y, -0.3, 0.5) : 0; const h = Math.hypot(V2.x, V2.z); const most = m.act === "chest" || m.act === "thigh" ? 0.12 : 0.6; if (h > most) { V2.x *= most / h; V2.z *= most / h; } b.off.copy(V2); b.offT = 0.42;
     }
   };
+  /** His feet, when he has the ball at them (or has only just let it go). */
+  const stepsOf = (b: Body, m: Man, s: Seen) => { const q = b.legs ? s.steps?.find((x) => x.id === m.id) : undefined; return q && !m.gk && m.stun <= 0 && (s.owner === m.id || q.f.on === 3) && !b.state.startsWith("once:") ? q : null; };
   const animate = (b: Body, m: Man, s: Seen, dt: number) => {
     const sp = hyp(m.vx, m.vy), fresh = m.act !== b.act || m.actT < b.actT - 1e-6; b.act = m.act; b.actT = m.actT; b.since += dt;
     const g = m.gk;
@@ -204,20 +207,23 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
       const base = left, hi = g.up > 0.55 ? `${base}_high` : g.up < 0.2 ? `${base}_low` : base, clip = b.play.has(hi) ? hi : base, ci = info(clip);
       if (ci) { const la = (ci.launch as number) ?? 0.12, re = ci.contact ?? 0.42; if (b.state !== `dive:${clip}`) { b.play.play(clip, { fade: 0.06, from: la, once: true }); b.state = `dive:${clip}`; b.left = ci.duration - la; } if (g.prog < 1) b.p.actions[clip].time = la + g.prog * (re - la); }
     } else {
-      b.left -= dt; const o1 = fresh && m.actT < 0.3 ? onceFor(m.act, sp, s.ball.z) : null;
+      b.left -= dt; const feet = !!b.legs && s.owner === m.id && !!s.steps, o1 = fresh && m.actT < 0.3 && !(feet && m.act === "touch") ? onceFor(m.act, sp, s.ball.z) : null;
       if (o1) startOnce(b, m, o1, s.ball);
       else {
         const busy = b.state.startsWith("once:") || b.state.startsWith("dive:"), firm = FIRM.has(m.act);
         // a man running doesn't glide through the end of a kick
         const done = b.left <= 0 || busy && !firm && b.since > 0.3 && sp > 3.2;
         if (!busy || done) {
-          const want = g?.mode === "hold" ? "hold" : m.keeper && sp < 2.4 ? "ready_shuffle" : s.owner === m.id && sp > 1.6 && sp < 6.4 && b.play.has("dribble_run") ? "dribble_run" : "loco";
+          const want = g?.mode === "hold" ? "hold" : m.keeper && sp < 2.4 ? "ready_shuffle" : !feet && s.owner === m.id && sp > 1.6 && sp < 6.4 && b.play.has("dribble_run") ? "dribble_run" : "loco";
           if (want !== b.state) {
             const f = busy && firm ? 0.35 : 0.2; b.state = want; if (want === "loco") b.play.loco(sp, { fade: f }); else if (want === "hold") b.play.play("throw_out", { fade: 0.2, from: 0.1, speed: 0 }); else b.play.play(b.play.has(want) ? want : "idle", { fade: f });
           }
         }
       }
-      if (b.state === "loco") b.play.loco(sp); else if (b.state === "dribble_run") { const a = b.p.actions.dribble_run; if (a) a.timeScale = clamp(sp / (((info("dribble_run")?.speed as number) || 4.6) * b.k), 0.6, 1.6); }
+      if (b.state === "loco") { b.play.loco(sp);
+        // his arms and his run keep time with the touches: right foot forward as it meets the ball
+        if (feet && sp > 0.7) { const f = s.steps!.find((x) => x.id === m.id)?.f, c = (b.play as unknown as { phase: { phase: number } }).phase; if (f) { let e = (f.ph / (Math.PI * 2) + 0.5 - c.phase) % 1; if (e > 0.5) e -= 1; if (e < -0.5) e += 1; c.phase = (c.phase + e * (1 - Math.exp(-dt * 14)) + 1) % 1; } }
+      } else if (b.state === "dribble_run") { const a = b.p.actions.dribble_run; if (a) a.timeScale = clamp(sp / (((info("dribble_run")?.speed as number) || 4.6) * b.k), 0.6, 1.6); }
     }
     b.play.update(dt); b.p.mixer.update(dt); keepHome(b);
   };
@@ -248,7 +254,7 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
     const t = m.actT, turn = (n: string, ax: [number, number, number], d: number) => turnBoneInBody(T, b.p, n, ax, d);
     if (m.act === "backheel" && t < 0.4) { const e = Math.sin(clamp(t / 0.4 + 0.25, 0, 1) * Math.PI); turn("RightUpLeg", [1, 0, 0], 32 * e); turn("RightLeg", [1, 0, 0], 70 * e); }
     else if (m.act === "outside" && t < 0.3) turn("RightFoot", [0, 1, 0], -30);
-    else if (m.act === "stepover" && t < 0.6) { const e = Math.sin(t / 0.6 * Math.PI); turn("RightUpLeg", [0, 1, 0], -34 * e); turn("RightUpLeg", [1, 0, 0], -26 * e); }
+    else if (m.act === "stepover" && t < 0.6 && !b.legs) { const e = Math.sin(t / 0.6 * Math.PI); turn("RightUpLeg", [0, 1, 0], -34 * e); turn("RightUpLeg", [1, 0, 0], -26 * e); }
     else if (m.act === "dragback" && t < 0.5) { const e = Math.sin(t / 0.5 * Math.PI), z = Math.cos(t / 0.5 * Math.PI); turn("RightUpLeg", [1, 0, 0], -48 * e * z - 14 * e); turn("RightLeg", [1, 0, 0], 30 * e); turn("LeftArm", [0, 0, 1], 40 * e); turn("RightArm", [0, 0, 1], -40 * e); }
     else if (m.act === "nutmeg" && t < 0.35) turn("RightUpLeg", [1, 0, 0], -46 * Math.sin(t / 0.35 * Math.PI));
     else if (m.act === "cut" && t < 0.4) { const e = Math.sin(t / 0.4 * Math.PI); turn("RightUpLeg", [0, 1, 0], 36 * e); turn("RightLeg", [1, 0, 0], 30 * e); turn("LeftArm", [0, 0, 1], 34 * e); }
@@ -281,9 +287,9 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
       { const h = b.p.root.position.y, len = 0.9 + m.tall * real.shade.long; E1.set(0, shA, 0); Q1.setFromEuler(E1); V2.set(1.05, 1, len); V3.set(m.x - CX + real.shade.x * (len * 0.5 - 0.42 + h), 0.015, m.y + real.shade.z * (len * 0.5 - 0.42 + h)); M4.compose(V3, Q1, V2); shades.setMatrixAt(i, M4); }
       b.owed += dt; b.n++;
       // far men move their limbs every other or every third frame; you can't tell
-      const every = m.you || m.act === "dive" ? 1 : behind ? 6 : d < 24 ? 1 : d < 46 ? 2 : 3;
-      if (b.n % every === 0) { animate(b, m, s, b.owed); b.owed = 0; if (d < 26 && !behind) { place(b, m, s, dt); extras(b, m, s); continue; } }
-      place(b, m, s, dt);
+      const every = m.you || b.legs || m.act === "dive" ? 1 : behind ? 6 : d < 24 ? 1 : d < 46 ? 2 : 3;
+      if (b.n % every === 0) { animate(b, m, s, b.owed); b.owed = 0; if (d < 26 && !behind) { place(b, m, s, dt); extras(b, m, s); b.legs?.fit(m, stepsOf(b, m, s), s.ball, b.sy, dt); continue; } }
+      place(b, m, s, dt); b.legs?.fit(m, stepsOf(b, m, s), s.ball, b.sy, dt);
     }
     far.update(camera.position); shades.count = bodies.length; shades.instanceMatrix.needsUpdate = true;
     // the ball rolls the way it goes
@@ -318,7 +324,7 @@ export async function createLiveView(box: HTMLElement, first: Seen, look: ViewLo
     goal(sx, sy) { near.set(sx / W1 * 2 - 1, 1 - sy / H1 * 2, -1).unproject(camera); farV.set(sx / W1 * 2 - 1, 1 - sy / H1 * 2, 1).unproject(camera); const dz = farV.z - near.z; if (dz >= -1e-6) return null; const k = -near.z / dz; if (k < 0) return null; return { x: near.x + (farV.x - near.x) * k + CX, z: near.y + (farV.y - near.y) * k }; },
     screen(x, y, z) { PV.set(x - CX, z, y).project(camera); let px = (PV.x + 1) / 2 * W1, py = (1 - PV.y) / 2 * H1; const back = PV.z > 1; if (back) { px = W1 - px; py = H1 * 2; } return { x: px, y: py, off: back || px < 0 || px > W1 || py < 0 || py > H1 }; },
     cheer: (v) => real.cheer(v), net: (z, x, y, h) => real.net(z, x, y, h), size: () => ({ w: W1, h: H1 }),
-    ...(process.env.NODE_ENV === "development" ? { scene } : {}),
+    ...(process.env.NODE_ENV === "development" ? { scene, legs: () => bodies.find((b) => b.legs)?.legs } : {}),
     loop(f) { fn = f; lastNow = performance.now(); if (isOwner()) renderer.setAnimationLoop(f ? frame : null); },
     info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tier, rung: "", ratio }),
     dispose() { fn = null; ro?.disconnect(); renderer.domElement.removeEventListener("webglcontextlost", onLost); if (isOwner()) renderer.setAnimationLoop(null); real.dispose(); nums.forEach((t) => t.dispose()); release(root); },
