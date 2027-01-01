@@ -26,6 +26,146 @@ import type { PatchNote } from "./patchNotes";
 
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
+  {
+    "version": "0.148",
+    "title": "Leo's patch notes: Weekly round-ups",
+    "author": "Leo",
+    "publishedAt": "2026-10-23T16:40:00Z",
+    "updatedAt": "2027-01-01T17:50:00Z",
+    "artifactUrl": null,
+    "updateNote": "Round 10 (25 Dec to 1 Jan) added: Mo and Barry, Pro Career, Stadium Royale, Rooftops.",
+    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Week 11 (25 Dec to 1 Jan): 28 PRs (#855 to #882) and 117 commits. Most of it is Leo's Mo and Barry (was Moss & Bramble, v0.166): 18 PRs, with eight worlds, up to four players online and a new ending. Pro Career, a new team-only career played as one man, came in 6 PRs with no patch note yet. Also: Stadium Royale got its own address and tile, Mind the Window's Rooftops world was shown but held back, and online rooms no longer get stuck on Connecting.",
+    "stats": [
+      {
+        "value": "10",
+        "label": "rounds in this one note"
+      },
+      {
+        "value": "28",
+        "label": "PRs merged this week (#855 to #882)"
+      },
+      {
+        "value": "117",
+        "label": "commits on main this week"
+      },
+      {
+        "value": "18",
+        "label": "of those PRs are Mo and Barry"
+      }
+    ],
+    "sections": [
+      {
+        "kind": "added",
+        "title": "Check these",
+        "items": [
+          {
+            "title": "Mo and Barry (Leo, v0.166, rounds 3 to 10), at /mb",
+            "detail": "The new name for Moss & Bramble. Eight worlds with a walkable map and a story, up to four players online, voice chat, choose your character, phone controls with no buttons, saved worlds, a shared team bag, boss fights, and a new ending: a night party with fireworks and The End."
+          },
+          {
+            "title": "Pro Career (from the commit list, no patch note yet), at /pro-career",
+            "detail": "Team only. A whole match played as one man, then a real career from 17 to retirement: a title screen, a playable trial, a story, growth, an endless league, a rival, offers from bigger clubs, a table against your mates and live one-against-one online. Leo's dribbling, touches and shooting feel landed on 1 Jan (#882)."
+          },
+          {
+            "title": "Stadium Royale",
+            "detail": "The club builder now has its own address and home tile: walls laid with a finger, floodlights, cannon towers, a keeper's goal, a land for each club and menu pictures for every level."
+          },
+          {
+            "title": "Online rooms (#881)",
+            "detail": "No more getting stuck on \"Connecting\"."
+          }
+        ]
+      },
+      {
+        "kind": "changed",
+        "title": "Also this week (from the commit list)",
+        "items": [
+          {
+            "title": "Mind the Window: Rooftops",
+            "detail": "A fourth world (streets with cars, the city coming back on, a train ride out), first look and rules. Held back from the game for now."
+          },
+          {
+            "title": "Game thumbnails",
+            "detail": "Final pictures for all ten games."
+          },
+          {
+            "title": "Team notes",
+            "detail": "PRO-TEAM-010 (Mikey, 30 Dec): every video goes through the Knowitball Hub. The private patch notes page is recorded."
+          }
+        ]
+      },
+      {
+        "kind": "known",
+        "title": "Still open (not rechecked today)",
+        "items": [
+          {
+            "title": "Not tried on a real phone",
+            "detail": "Mo and Barry's note still says so."
+          },
+          {
+            "title": "Pro Career",
+            "detail": "13 commits and 6 PRs, but no patch note of its own yet."
+          },
+          {
+            "title": "From earlier rounds",
+            "detail": "Live share's voice fixes not proved, the hub has no posting account, lighter job timings SQL (not run), Fans FC migration, Chemistry board SQL."
+          }
+        ]
+      }
+    ],
+    "updates": [
+      {
+        "at": "2026-10-23T16:40:00Z",
+        "where": "Week 1, 16 to 23 Oct (was 0.127, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-10-30T17:50:00Z",
+        "where": "Week 2, 23 to 30 Oct (was 0.128, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-06T17:50:00Z",
+        "where": "Week 3, 30 Oct to 6 Nov (was 0.141, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-13T17:50:00Z",
+        "where": "Week 4, 6 to 13 Nov (was 0.142, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-20T17:50:00Z",
+        "where": "Week 5, 13 to 20 Nov (was 0.143, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-27T17:50:00Z",
+        "where": "Week 6 round + page",
+        "note": "Week 6 (20 to 27 Nov) added. One note for the weekly round-ups from now on (RUL-TEAM-034); weeks 1 to 5 folded in."
+      },
+      {
+        "at": "2026-12-04T17:50:00Z",
+        "where": "Week 7 round + page",
+        "note": "Week 7 (27 Nov to 4 Dec) added."
+      },
+      {
+        "at": "2026-12-18T17:50:00Z",
+        "where": "Round 8 + page",
+        "note": "Round 8 (4 to 18 Dec) added: one commit, admin pages refresh less often."
+      },
+      {
+        "at": "2026-12-25T17:50:00Z",
+        "where": "Round 9 + page",
+        "note": "Round 9 (18 to 25 Dec) added: Gaffers, Moss & Bramble, Live share talks back, the content hub, Mind the Window, Read the Game."
+      },
+      {
+        "at": "2027-01-01T17:50:00Z",
+        "where": "Round 10 + page",
+        "note": "Round 10 (25 Dec to 1 Jan) added: Mo and Barry, Pro Career, Stadium Royale, Rooftops."
+      }
+    ]
+  },
     {
       "version": "0.158",
       "title": "Harry's patch notes: One website for every video",
