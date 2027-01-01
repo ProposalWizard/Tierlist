@@ -1,5 +1,21 @@
-{"sub":"JAN 2027","dx":{"Martin Ødegaard":55,"Fermín López":-45},"from":"2026-08-01","order":[
-["Raphinha","Raphinha","barcelona","br"],["Lamine Yamal","Lamine_Yamal","barcelona","es"],["Kylian Mbappé","Kylian_Mbappé","realmadrid","fr"],["Arda Güler","Arda_Güler_hd","realmadrid","tr"],["Jude Bellingham","Jude_Bellingham","realmadrid","gb-eng"],
-["Michael Olise","Michael_Olise","bayern","fr"],["Donyell Malen","Donyell_Malen","roma","nl"],["Erling Haaland","Erling_Haaland","mancity","no"],["Nico Paz","Nico_Paz","como","ar"],["Pascal Groß","Pascal_Groß","brighton","de"],
-["Declan Rice","Declan_Rice","arsenal","gb-eng"],["Fermín López","Fermín_López","barcelona","es"],["Florian Wirtz","Wirtz_club","liverpool","de"],["Elliot Anderson","Elliot_Anderson","mancity","gb-eng"],["Harry Kane","Harry_Kane","bayern","gb-eng"],
-["Pedri","Pedri_club","barcelona","es"],["Martin Ødegaard","Martin_Ødegaard","arsenal","no"],["Gabriel","Gabriel","arsenal","br"],["Adrien Rabiot","Adrien_Rabiot","milan","fr"],["Maxim De Cuyper",null,"brighton","be"]]}
+{"sub": "JAN 2027", "from": "2026-08-01", "order":[
+["Raphinha", "Raphinha", "barcelona", "br"],
+["Lamine Yamal", "Lamine_Yamal", "barcelona", "es"],
+["Kylian Mbappé", "Kylian_Mbappé", "realmadrid", "fr"],
+["Arda Güler", "Arda_Güler_hd", "realmadrid", "tr"],
+["Jude Bellingham", "Jude_Bellingham", "realmadrid", "gb-eng"],
+["Michael Olise", "Michael_Olise", "bayern", "fr"],
+["Donyell Malen", "Donyell_Malen", "roma", "nl"],
+["Erling Haaland", "Erling_Haaland_jan27", "mancity", "no"],
+["Nico Paz", "Nico_Paz", "como", "ar"],
+["Pascal Groß", "Pascal_Groß", "brighton", "de"],
+["Declan Rice", "Declan_Rice_jan27", "arsenal", "gb-eng"],
+["Fermín López", "Fermín_López", "barcelona", "es"],
+["Elliot Anderson", "Elliot_Anderson", "mancity", "gb-eng"],
+["Florian Wirtz", "Wirtz_club", "liverpool", "de"],
+["Harry Kane", "Harry_Kane_jan27", "bayern", "gb-eng"],
+["Pedri", "Pedri_club", "barcelona", "es"],
+["Martin Ødegaard", "Martin_Ødegaard", "arsenal", "no"],
+["Gabriel", "Gabriel", "arsenal", "br"],
+["Adrien Rabiot", "Adrien_Rabiot", "milan", "fr"],
+["Maxim De Cuyper", null, "brighton", "be"]], "stats": "/home/user/Tierlist/tools/video-render/ranking/stats_jan27.json", "fit": {"Martin Ødegaard": {"dx": 55}, "Fermín López": {"dx": -45}, "Elliot Anderson": {"dx": 120}, "Florian Wirtz": {"dx": 25, "dy": -35}, "Michael Olise": {"dx": 20, "dy": -40}, "Harry Kane": {"zoom": 1.5, "dx": -80, "dy": 30}, "Declan Rice": {"zoom": 1.1, "dy": -40}, "Erling Haaland": {"zoom": 1.36, "dx": -270, "dy": -20}}}

@@ -108,15 +108,15 @@ function drawCount(t) {
   const order = D.rows.filter(r => r.rank <= D.top - D.shown && r.rank > 5).sort((a, b) => b.rank - a.rank);
   const t0 = D.t0 ?? 0.35, step = D.step, n = order.length, endAt = t0 + n * step, ending = t >= endAt;
   const cur = Math.max(0, Math.min(n - 1, Math.floor((t - t0) / step))), phase = t < t0 ? 0 : t - t0 - cur * step;
-  const showR = t < t0 ? pre[pre.length - 1] : order[cur], e = ending ? ez((t - endAt) * 1.6) : 0;
+  const showR = t < t0 ? pre[pre.length - 1] : order[cur], Q = D.endHold < 2 ? 3 : 1, et = (t - endAt) * Q, e = ending ? ez(et * 1.6) : 0;
   g.fillStyle = "#0a0805"; g.fillRect(0, 0, W, H);
   const bgp = (t < t0 ? t : phase) / step; cover(IM.st[showR.rank % IM.st.length], 540 + 50 * bgp, 960, 1.12, 9, 1 - e);
   if (e > 0) { const gr = g.createRadialGradient(840, 900, 50, 840, 900, 1000); gr.addColorStop(0, `rgba(110,72,22,${0.9 * e})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(0,0,0,.25)"); gr.addColorStop(0.55, "rgba(0,0,0,.05)"); gr.addColorStop(1, "rgba(0,0,0,.7)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   if (!ending) sparkles(t);
   if (!ending) { const im = IM["c" + showR.rank]; if (im) { const p = t < t0 ? 1 : phase, fade = t < t0 ? 1 : cl(p * 5) * (1 - cl((p - step + 0.12) * 9));
-      figure(im, p, step, PC, showR.zoom || 1, showR.dx || 0); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
-  else silhouettes(t, (t - endAt) * 1.2);
+      figure(im, p, step, PC, showR.zoom || 1, showR.dx || 0, showR.dy || 0); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
+  else silhouettes(t, et * 1.2);
   goldPanel(t);
   header(t);
   g.save(); rr(BX - 12, BY - 12, BW + 24, RH * D.top + 14, 22); g.fillStyle = "rgba(8,6,4,.45)"; g.fill(); g.restore();
@@ -126,18 +126,18 @@ function drawCount(t) {
     row(rk, info);
     if (info && oi === cur && !ending) { g.fillStyle = "#fff"; rr(BX - 24, BY + (rk - 1) * RH + 10, 9, RH - 30, 5); g.fill(); }
     g.restore(); }
-  if (ending) { const k = pop(cl((t - endAt) * 2.6)); if (k > 0) { const y0 = BY - 4, h5 = RH * 5 - 6; g.save(); g.translate(BX + BW / 2, y0 + h5 / 2); g.scale(k, k);
+  if (ending) { const k = pop(cl(et * 2.6)); if (k > 0) { const y0 = BY - 4, h5 = RH * 5 - 6; g.save(); g.translate(BX + BW / 2, y0 + h5 / 2); g.scale(k, k);
       rr(-BW / 2 - 4, -h5 / 2, BW + 8, h5, 18); g.fillStyle = "rgba(12,9,5,.97)"; g.fill(); g.strokeStyle = GOLD2; g.lineWidth = 4; g.stroke();
       const gg = g.createLinearGradient(0, -90, 0, -10); gg.addColorStop(0, GOLD1); gg.addColorStop(1, GOLD2); txt("TOP 5", 0, -52, 118, gg, { a: "center", w: 900 });
       txt("REVEALED", 0, 44, 50, "#fff", { a: "center", w: 900, ls: 3 }); txt("TOMORROW", 0, 104, 50, "#fff", { a: "center", w: 900, ls: 3 }); g.restore(); }
-    podium(840, 820 * (0.92 + 0.08 * ez((t - endAt) * 2)), cl((t - endAt - 0.3) * 2));
-    const k2 = pop(cl((t - endAt - 1.0) * 3)); if (k2 > 0) { g.save(); g.translate(540, 1832); g.scale(k2, k2); rr(-360, -50, 720, 100, 26); const b2 = g.createLinearGradient(0, -50, 0, 50); b2.addColorStop(0, GOLD1); b2.addColorStop(1, GOLD2); g.fillStyle = b2; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); txt("WHO'S YOUR TOP 5?", 0, 0, 48, INK, { a: "center", w: 900, ls: 1 }); g.restore(); } }
-  else podium(860, 820, 0.3 + 0.15 * Math.sin(t * 2.5));
+    podium(840, 820 * (0.92 + 0.08 * ez(et * 2)), cl((et - 0.3) * 2));
+    const k2 = pop(cl(((t - endAt) - 1.0 / (Q * Q)) * 3 * Q)); if (k2 > 0) { g.save(); g.translate(540, 1832); g.scale(k2, k2); rr(-360, -50, 720, 100, 26); const b2 = g.createLinearGradient(0, -50, 0, 50); b2.addColorStop(0, GOLD1); b2.addColorStop(1, GOLD2); g.fillStyle = b2; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); txt("WHO'S YOUR TOP 5?", 0, 0, 48, INK, { a: "center", w: 900, ls: 1 }); g.restore(); } }
+  else { podium(860, 820, 0.3 + 0.15 * Math.sin(t * 2.5)); if (D.stats) engrave(cur === 0 ? phase + 1 : phase, statItems(D.stats[showR.rank]), true); }
   if (D.credit) txt(D.credit, 1062, 1906, 14, "rgba(255,255,255,.55)", { w: 800, a: "right" });
 }
 // the player: the cut-out slides in, then drifts the other way; drawn on a spare canvas so its bottom fades softly into the dark
-function figure(im, p, step, cv, zoom = 1, dx = 0) { const cx = cv.getContext("2d"), k = ez(p * 3), asp = im.width / im.height, h = Math.min(D.playerH || 1456, (D.playerW || 1160) / asp) * zoom, w = h * asp,
-    x = (D.playerX || 825) + dx + 260 * (1 - k) - 40 * (p / step), top = D.playerTop || 300;
+function figure(im, p, step, cv, zoom = 1, dx = 0, dy = 0) { const cx = cv.getContext("2d"), k = ez(p * 3), asp = im.width / im.height, h = Math.min(D.playerH || 1456, (D.playerW || 1160) / asp) * zoom, w = h * asp,
+    x = (D.playerX || 825) + dx + 260 * (1 - k) - 40 * (p / step), top = (D.playerTop || 300) + dy;
   cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = "source-over"; cx.drawImage(im, x - w / 2, top, w, h); cx.globalCompositeOperation = "destination-in";
   const mk = cx.createLinearGradient(0, top + h - 300, 0, top + h - 20); mk.addColorStop(0, "rgba(0,0,0,1)"); mk.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = mk; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = "source-over"; }
 // ---- the TOP 5 video: rows 20 to 6 already on the board, then 5, 4, 3, 2, 1 each with its season stats ----
@@ -153,11 +153,11 @@ function glitchFigure(a, b, gp, t, zb = 1, dxa = 0, dxb = 0) { figure(a, 1, 1, P
   if (gp < 0.1 || (gp > 0.45 && gp < 0.55)) { g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(0, 0, W, H); } }
 const scr = (word, gp, frame) => { const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%@&"; return word.split("").map((ch, i) => ch === " " ? " " : (hash(i * 3.3 + frame * 1.9) < gp ? chars[Math.floor(hash(i + frame * 7.7) * chars.length)] : ch)).join(""); };
 // the stats engraved into the plinth: goals, assists, games; each counts up from 0 when its rank is revealed
-const statItems = st => st && [[st.g, "GOALS"], [st.a, "ASSISTS"], [st.rows.reduce((q, r) => q + (r.n || 0), 0), "GAMES"]];
-function engrave(ph, items) { if (!items || ph < 0) return; const k = cl(ph * 4); if (k <= 0) return;
+const statItems = st => st && [[st.g, st.g === 1 ? "GOAL" : "GOALS"], [st.a, st.a === 1 ? "ASSIST" : "ASSISTS"], [st.rows.reduce((q, r) => q + (r.n || 0), 0), "GAMES"]];
+function engrave(ph, items, quick) { if (!items || ph < 0) return; const k = cl(ph * 4); if (k <= 0) return;
   const cx = 857, y0 = 1494, gap = 130;
-  g.save(); g.globalAlpha = k;
-  items.forEach(([v, lab], i) => { const y = y0 + i * gap, val = Math.round(v * ez(cl((ph - 0.3 - i * 0.18) / 1.1))), n = String(val);
+  g.save(); g.globalAlpha = quick ? cl(ph * 9) : k;
+  items.forEach(([v, lab], i) => { const y = y0 + i * gap, val = Math.round(v * (quick ? ez(cl((ph - 0.05 - i * 0.07) / 0.35)) : ez(cl((ph - 0.3 - i * 0.18) / 1.1)))), n = String(val);
     // engraved: a dark edge above, a light edge below, gold in the cut
     [[0, -2.5, "rgba(0,0,0,.95)"], [0, 2.5, "rgba(255,226,160,.28)"], [0, 0, "#d9ae55"]].forEach(([dx, dy, c]) => { txt(n, cx + dx, y + 38 + dy, 88, c, { a: "center", w: 900 }); txt(lab, cx + dx, y + 100 + dy, 21, c, { a: "center", w: 900, ls: 4, maxW: 188 }); });
     if (i < 2) { const ly = y + gap - 16; g.fillStyle = "rgba(0,0,0,.9)"; g.fillRect(cx - 78, ly - 1.5, 156, 2); g.fillStyle = "rgba(255,226,160,.3)"; g.fillRect(cx - 78, ly + 1, 156, 2); } });
@@ -171,10 +171,10 @@ function drawTop5(t) { const T = D.timing, order = [5, 4, 3, 2, 1], len = { 5: T
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(0,0,0,.25)"); gr.addColorStop(0.55, "rgba(0,0,0,.05)"); gr.addColorStop(1, "rgba(0,0,0,.7)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   sparkles(t);
   // the player (rank 1: Madueke, then the glitch, then Yamal)
-  if (sub === "n") { const im = IM["c" + cur]; if (im) { const fade = cl(ph * 5) * (1 - cl((ph - step + 0.12) * 9)); figure(im, ph, step, PC, rowOf(cur).zoom || 1, rowOf(cur).dx || 0); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
+  if (sub === "n") { const im = IM["c" + cur]; if (im) { const fade = cl(ph * 5) * (1 - cl((ph - step + 0.12) * 9)); figure(im, ph, step, PC, rowOf(cur).zoom || 1, rowOf(cur).dx || 0, rowOf(cur).dy || 0); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
   else if (sub === "mad") { if (IM.mad) { figure(IM.mad, ph, step, PC, 1, D.madueke.dx || 0); g.save(); g.globalAlpha = cl(ph * 5); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
   else if (sub === "gl") glitchFigure(IM.mad, IM.c1, gp, t, rowOf(1).zoom || 1, D.madueke.dx || 0, rowOf(1).dx || 0);
-  else { figure(IM.c1, 0.5 + py, step, PC, rowOf(1).zoom || 1, rowOf(1).dx || 0); g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); }
+  else { figure(IM.c1, 0.5 + py, step, PC, rowOf(1).zoom || 1, rowOf(1).dx || 0, rowOf(1).dy || 0); g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); }
   goldPanel(t); header(t);
   g.save(); rr(BX - 12, BY - 12, BW + 24, RH * D.top + 14, 22); g.fillStyle = "rgba(8,6,4,.45)"; g.fill(); g.restore();
   for (let rk = 1; rk <= D.top; rk++) { const r = rowOf(rk); let info = null;
