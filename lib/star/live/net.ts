@@ -6,14 +6,16 @@
  * messages travel (online.ts), so a test can run both ends in one go.
  */
 import { clamp, type Act, type Ctl, type Ev, type GkMode, type RunKind, type State } from "./base";
-import { asPal, repath, step, turn, userCall, userCelebrate, userPlay, userShoot, userSkill, userSlide, userTackle, type HitAsk, type Target } from "./sim";
+import { TRICKS, type Trick } from "./feet";
+import { asPal, repath, step, turn, userCall, userCelebrate, userPlay, userShoot, userSkill, userSlide, userTackle, userTake, userTouch, userTrick, type HitAsk, type Target } from "./sim";
 import { flipEv } from "./two";
 
 /** Something you did, as a thing that can be sent. */
-export type Do = { k: "play"; t: Target } | { k: "shoot"; a: HitAsk } | { k: "skill" } | { k: "slide" } | { k: "tackle" } | { k: "call"; x?: number; y?: number } | { k: "party"; a: Act };
+export type Do = { k: "play"; t: Target } | { k: "shoot"; a: HitAsk } | { k: "skill" } | { k: "slide" } | { k: "tackle" } | { k: "call"; x?: number; y?: number } | { k: "party"; a: Act } | { k: "touch"; a: number; v: number; i: number } | { k: "take" } | { k: "trick"; m: Trick; d: number; i: number; f: number };
 export function doIt(S: State, d: Do): boolean {
   switch (d.k) {
     case "play": return userPlay(S, d.t); case "shoot": return userShoot(S, d.a); case "skill": return userSkill(S) !== "none"; case "slide": return userSlide(S); case "tackle": return userTackle(S);
+    case "touch": return userTouch(S, d.a, d.v, d.i); case "take": return userTake(S); case "trick": return TRICKS.includes(d.m) && userTrick(S, d.m, d.d, d.i, d.f);
     case "call": userCall(S, d.x === undefined ? undefined : { x: d.x, y: d.y! }); return true; case "party": if (S.phase !== "goal" || S.kickTeam !== 1) return false; userCelebrate(S, d.a); return true;
   }
 }
@@ -22,7 +24,7 @@ export function doIt(S: State, d: Do): boolean {
 const NUMS = ["x", "y", "vx", "vy", "face", "energy", "cool", "stun", "actT", "tx", "ty", "sp", "lx", "ly", "think", "runCool", "mark", "tackleAt", "burst"] as const;
 const ACTS: Act[] = ["none", "touch", "pass", "loft", "shot", "finesse", "volley", "header", "dive-header", "overhead", "backheel", "outside", "toe", "chip", "chest", "thigh", "tackle", "slide", "stumble", "fall", "block", "feint", "stepover", "dragback", "nutmeg", "cut", "dive", "catch", "smother", "throw", "punch", "throw-in", "point", "despair", "celebrate", "knee-slide", "airplane", "backflip", "statue", "roar", "hug", "applause"];
 const RUNS: RunKind[] = ["behind", "short", "overlap", "near", "far", "edge", "decoy"], MODES: GkMode[] = ["set", "rush", "dive", "block", "down", "hold"], GKN = ["t", "shot", "tx", "tz", "react", "x0", "y0", "stretch", "close", "side", "up", "prog"] as const;
-const KEYS = ["t", "r", "clock", "half", "added", "over", "golden", "pens", "score", "ball", "owner", "last", "lastTeam", "prevToucher", "ownT", "pass", "shot", "shotSeq", "offs", "phase", "phaseT", "restart", "kickTeam", "first", "momentum", "plan", "planT", "scorer", "assist", "lastPasser", "lastMinute", "quiet", "ctl", "queued", "call", "dummy", "lunge", "lungeOk", "slide", "seen", "still", "straight", "wayA", "habits"] as const, MINE = ["ctl", "queued", "call", "dummy", "lunge", "lungeOk", "slide", "seen", "still", "straight", "wayA", "habits"] as const, SLOW = ["stats", "me", "rivalDuels"] as const;
+const KEYS = ["t", "r", "clock", "half", "added", "over", "golden", "pens", "score", "ball", "owner", "last", "lastTeam", "prevToucher", "ownT", "pass", "shot", "shotSeq", "offs", "phase", "phaseT", "restart", "kickTeam", "first", "momentum", "plan", "planT", "scorer", "assist", "lastPasser", "lastMinute", "quiet", "ctl", "queued", "call", "dummy", "lunge", "lungeOk", "slide", "seen", "still", "straight", "wayA", "habits", "feet"] as const, MINE = ["ctl", "queued", "call", "dummy", "lunge", "lungeOk", "slide", "seen", "still", "straight", "wayA", "habits", "feet"] as const, SLOW = ["stats", "me", "rivalDuels"] as const;
 type Any = Record<string, unknown>; const pick = (o: object, k: readonly string[]) => { const v: Any = {}; for (const q of k) v[q] = (o as Any)[q]; return v; }, r3 = (_: string, v: unknown) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v);
 /** `all`: the counts for the end of the match as well. */
 export function pack(S: State, all: boolean): string {
@@ -37,7 +39,7 @@ export function unpack(S: State, text: string) {
 
 // ───────── the two ends ─────────
 type In = [number, number, number, number]; // across, up, buttons, seconds since you touched anything
-const small = (c: Ctl): In => [Math.round(c.mx * 100) / 100, Math.round(c.my * 100) / 100, (c.sprint ? 1 : 0) | (c.shield ? 2 : 0) | (c.press ? 4 : 0), Math.min(9, Math.round((c.idle ?? 0) * 10) / 10)], wide = (i: In): Ctl => ({ mx: clamp(i[0], -1, 1), my: clamp(i[1], -1, 1), sprint: !!(i[2] & 1), shield: !!(i[2] & 2), press: !!(i[2] & 4), idle: i[3] });
+const small = (c: Ctl): In => [Math.round(c.mx * 100) / 100, Math.round(c.my * 100) / 100, (c.sprint ? 1 : 0) | (c.shield ? 2 : 0) | (c.press ? 4 : 0) | (c.feet ? 8 : 0), Math.min(9, Math.round((c.idle ?? 0) * 10) / 10)], wide = (i: In): Ctl => ({ mx: clamp(i[0], -1, 1), my: clamp(i[1], -1, 1), sprint: !!(i[2] & 1), shield: !!(i[2] & 2), press: !!(i[2] & 4), feet: !!(i[2] & 8), idle: i[3] });
 interface Deed { q: number; n: number; d: Do }
 /** From the guest: his thumbs for steps up to n (oldest first), what he did, and the last event he has. */
 export interface Up { k: "up"; n: number; i: In[]; d: Deed[]; e: number }

@@ -16,7 +16,7 @@ function run(name: string, o: { x: number; d: number; tx: number; power: number;
     const gk = S.men.find((m) => m.keeper && m.team === 1)!; gk.sk.keep += 12; /* a match keeper: set-up moments use an easier one */ gk.x = CX + (o.x - CX) * 0.16; gk.y = 1.6 + Math.min(2.2, o.d * 0.09); gk.vx = gk.vy = 0; if (gk.gk) gk.gk.mode = "set";
     y.x = o.x; y.y = o.d; y.vx = y.vy = 0; y.face = Math.atan2(-o.d, o.tx - o.x); b.x = y.x + Math.cos(y.face) * 0.4; b.y = y.y + Math.sin(y.face) * 0.4; b.z = 0.11; b.vx = b.vy = b.vz = 0; S.owner = S.you; S.human = true; S.pass = null;
     if (o.foe) { const f = S.men.find((m) => m.team === 1 && !m.keeper)!; f.x = o.x + 0.8; f.y = o.d + o.foe; }
-    const aim = Math.atan2(-b.y, o.tx - b.x); for (let k = 0; k < 6; k++) step(S, 1 / 60);
+    for (let k = 0; k < 6; k++) step(S, 1 / 60); const aim = Math.atan2(-b.y, o.tx - b.x); /* from where it is when he hits it, as the real buttons do */
     userShoot(S, { kind: o.kind ?? "auto", dx: Math.cos(aim), dy: Math.sin(aim), power: o.power, curl: o.curl ?? 0 }); let done = "";
     for (let k = 0; k < 150 && !done; k++) { S.ev.length = 0; step(S, 1 / 60); for (const e of S.ev) { if (e.k === "goal") done = "goal"; else if (e.k === "save" || e.k === "spill") done = "save"; else if (e.k === "post" || e.k === "whistle") done ||= "off"; } if (S.phase === "goal") done = "goal"; }
     if (done === "goal") { goal++; on++; } else if (done === "save") { saved++; on++; }
