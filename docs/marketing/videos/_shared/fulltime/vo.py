@@ -6,6 +6,7 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H + "/.."); i
 os.makedirs(RUN + "/lines", exist_ok=True); os.makedirs(KEEP, exist_ok=True); chs = [("open." + k, [("open." + k, t)]) for k, t in D["open"].items()]
 T_ = f"{H}/games/{g}.today.json"; D["lines"] = (json.load(open(T_)) if os.path.exists(T_) else []) + D["lines"]          # the match itself, written at full time
 WHO = dict(N="c8MZcZcr0JnMAwkwnTIu", K="tRqj2rLkZmeP61CMmIX4", M="trcwiHs0Dae0uwr9BzJR", F="eXmAcXLnEWP4OWensAKS", R="rqS9lblGYuqIe8qE5ok2")          # a pundit's REAL words, key qN1, qK1 ...: a stock voice, never a copy of the man, and the screen says so (Q in scenes_ft.py)
+assert "H1" not in [l[0] for l in D["lines"]], "H1 is the opening's own key: call the line something else"
 for k, c, t in D["lines"]:
     if k[0] == "q": quotes = globals().setdefault("quotes", []); quotes.append((k, [(k, t)])); continue
     if not chs or chs[-1][0] != c: chs.append((c, []))
