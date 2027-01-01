@@ -58,20 +58,36 @@ print("close turn",round(np.degrees(best)),"swapped",sw,"dropped",bad,"start",pa
 out["coman"]=[np.r_[g,g2],np.r_[np.c_[path[:,0],hy,path[:,1]],h2],np.r_[O,O2]]
 BALL=np.array(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ball_mbappe.json"))));bl=lambda t:np.array([np.interp(t-OFF,BALL[:,0],BALL[:,j]) for j in(1,2,3)])
 # where a boot meets the ball: (moment, foot). The picture shows which foot; the man is out by up to half a metre, the ball is not
-TOUCH=dict(coman=[(5.325,1)],rabiot=[(6.14,1),(7.47,0)])
+# Coman's dribble, read frame by frame: -1 = whichever boot is nearer. Between 1.05-1.7 and 1.95-3.0 he really does knock it ahead and chase it
+TOUCH=dict(coman=[(.05,-1),(.44,-1),(.74,-1),(.92,-1),(1.8,-1),(3.1,-1),(3.43,1),(3.62,1),(3.9,1),(4.2,1),(4.44,1),(5.325,1)],rabiot=[(6.14,1),(7.47,0)])
 def toball(t):b=bl(t);v=bl(t+.06)-b;v[1]=0;v/=max(np.linalg.norm(v),1e-6);return b-v*.16
+CLOSE=dict(coman=[(0,1.0,.52),(1.72,1.86,.55),(3.06,5.33,.5)])
+def hug(n,g,h):
+    """while the ball is at his feet in the picture, his hips stay within reach of it"""
+    h=h.copy();sp=CLOSE.get(n)
+    if not sp:return h
+    for _ in range(3):
+        T_,V_=[g[0]-1],[np.zeros(2)]
+        for a,b,mxd in sp:
+            for t in np.arange(a,b+1e-6,.04):
+                q=np.array([np.interp(t,g,h[:,c]) for c in(0,2)]);d=bl(t)[[0,2]]-q;L_=np.linalg.norm(d);T_.append(t);V_.append(d*max(0,1-mxd/L_))
+        T_.append(g[-1]+1);V_.append(V_[-1]);V_=np.array(V_);V_[0]=V_[1];mv=np.stack([G(np.interp(g,T_,V_[:,c]),5) for c in(0,1)],1);h[:,[0,2]]+=mv
+    return h
 def near(n,g,h):
+    h=hug(n,g,h)
     """first bring the man close enough to reach it"""
     h=h.copy()
     for t,f in TOUCH.get(n,[]):
-        q=np.array([np.interp(t,g,h[:,a]) for a in(0,2)]);d=toball(t)[[0,2]]-q;L_=np.linalg.norm(d);mv=d*max(0,1-.52/L_);h[:,[0,2]]+=mv*np.exp(-((g-t)/.32)**2/2)[:,None];print(n,t,"moved",round(float(np.linalg.norm(mv)),2),"m")
+        q=np.array([np.interp(t,g,h[:,a]) for a in(0,2)]);d=toball(t)[[0,2]]-q;L_=np.linalg.norm(d);mv=d*max(0,1-.52/L_);h[:,[0,2]]+=mv*np.exp(-((g-t)/(.32 if n!="coman" else .14))**2/2)[:,None]
     return h
 def strike(n,g,h,O,k):
     """then swing that boot to the ball and away again, knee bending to suit"""
     O=O.copy();TH,SH=LEN["th"]*k,LEN["sh"]*k
     for t,f in TOUCH.get(n,[]):
-        a,kn,hp,to=[(I["la"],I["lk"],I["lh"],I["lt"]),(I["ra"],I["rk"],I["rh"],I["rt"])][f];i=int(np.argmin(abs(g-t)));mid=(O[i,a]+O[i,to])/2+h[i];d=toball(t)-mid;d[1]=max(.09-mid[1],-.3)
-        w=np.exp(-((g-t)/.085)**2/2);H0=O[:,hp];r=O[:,a]+w[:,None]*d-H0;L0=np.linalg.norm(r,axis=1);r*=(np.minimum(L0,(TH+SH)*.998)/L0)[:,None];L1=np.linalg.norm(r,axis=1);u=r/L1[:,None]
+        i=int(np.argmin(abs(g-t)));LG=[(I["la"],I["lk"],I["lh"],I["lt"]),(I["ra"],I["rk"],I["rh"],I["rt"])]
+        if f<0:f=int(np.argmin([np.linalg.norm(((O[i,q[0]]+O[i,q[3]])/2+h[i]-bl(t))[[0,2]]) for q in LG]))
+        a,kn,hp,to=LG[f];mid=(O[i,a]+O[i,to])/2+h[i];d=toball(t)-mid;d[1]=max(.09-mid[1],-.3)
+        w=np.exp(-((g-t)/(.085 if t in(5.325,6.14,7.47) else .065))**2/2);H0=O[:,hp];r=O[:,a]+w[:,None]*d-H0;L0=np.linalg.norm(r,axis=1);r*=(np.minimum(L0,(TH+SH)*.998)/L0)[:,None];L1=np.linalg.norm(r,axis=1);u=r/L1[:,None]
         b=O[:,kn]-H0;b=b-(b*u).sum(1)[:,None]*u;fw=O[:,to]-O[:,a];fw=fw-(fw*u).sum(1)[:,None]*u;b=b+.05*fw;b/=np.maximum(np.linalg.norm(b,axis=1),1e-6)[:,None]
         x=(TH**2-SH**2+L1**2)/(2*L1);y=np.sqrt(np.maximum(0,TH**2-x**2));ft=O[:,to]-O[:,a];on=(w>.01)[:,None];O[:,kn]=np.where(on,H0+u*x[:,None]+b*y[:,None],O[:,kn]);O[:,a]=np.where(on,H0+r,O[:,a]);O[:,to]=O[:,a]+ft
         m=(O[i,a]+O[i,to])/2+h[i];print(n,t,"boot to ball",round(float(np.linalg.norm((m-bl(t))[[0,2]])),2),"m, boot height",m[1].round(2))
@@ -82,7 +98,7 @@ def lock(g,h,O,k,kick=()):
     for a in A:
         p=W[:,a];v=G(np.linalg.norm(np.gradient(p[:,[0,2]],dt,axis=0),axis=1),1.5);lo=p[:,1]<np.minimum(W[:,A[0],1],W[:,A[1],1])+.05+.02;on=lo&(v<.55*hv+.9)&(p[:,1]<.2)
         for kt,kf in kick:
-            if A[kf]==a:on&=abs(g-kt)>.14
+            if kf<0 or A[kf]==a:on&=abs(g-kt)>.14
         runs=[];i=0
         while i<n:
             if on[i]:
@@ -118,10 +134,18 @@ def lock(g,h,O,k,kick=()):
     for f,a in enumerate(A):
         for i,j in P[f]:rep+=list(np.linalg.norm(np.diff(W[i:j+1,a][:,[0,2]],axis=0),axis=1)/dt)
     return h,O,(np.median(rep) if rep else 0,np.percentile(rep,90) if rep else 0,sum(len(q) for q in P))
+def easy(O,k,jit=1.3):
+    """no leg snaps straight: a soft limit near full stretch, the knee's direction never flips, and the small shakes are taken out"""
+    O=O.copy();TH,SH=LEN["th"]*k,LEN["sh"]*k;C2=TH+SH;s=.07*C2;mx=.992*C2
+    for a,kn,hp,to in((I["la"],I["lk"],I["lh"],I["lt"]),(I["ra"],I["rk"],I["rh"],I["rt"])):
+        H0=O[:,hp];r=G(O[:,a]-H0,jit,axis=0);ft=G(O[:,to]-O[:,a],jit,axis=0);ft*=(LEN["ft"]*k/np.maximum(np.linalg.norm(ft,axis=1),1e-6))[:,None];L0=np.linalg.norm(r,axis=1);L1=np.where(L0>mx-s,mx-s*np.exp(-(L0-(mx-s))/s),L0);u=r/L0[:,None]
+        b=O[:,kn]-H0;b=b-(b*u).sum(1)[:,None]*u;ln=np.linalg.norm(b,axis=1);fw=ft-(ft*u).sum(1)[:,None]*u;b=b+.09*fw/np.maximum(np.linalg.norm(fw,axis=1),1e-6)[:,None];b=G(b,2.2,axis=0);b=b-(b*u).sum(1)[:,None]*u;b/=np.maximum(np.linalg.norm(b,axis=1),1e-6)[:,None]
+        x=(TH**2-SH**2+L1**2)/(2*L1);y=np.sqrt(np.maximum(0,TH**2-x**2));O[:,kn]=H0+u*x[:,None]+b*y[:,None];O[:,a]=H0+u*L1[:,None];O[:,to]=O[:,a]+ft
+    return O
 res={};import math
 KK=dict(H)
 for n in out:
-    g,h,O=out[n];h=near(n,g,h);h,O,q=lock(g,h,O,KK[n],TOUCH.get(n,()));h[:,1]=G(low(O),2);O=strike(n,g,h,O,KK[n]);out[n]=[g,h,O];print(f"{n:7} standing foot slides {q[0]:.2f} m/s (9 in 10 under {q[1]:.2f}), {q[2]} steps")
+    g,h,O=out[n];h=near(n,g,h);h,O,q=lock(g,h,O,KK[n],TOUCH.get(n,()));h[:,1]=G(low(O),2);O=strike(n,g,h,O,KK[n]);O=easy(O,KK[n]);h[:,1]=G(low(O),1.5);out[n]=[g,h,O];print(f"{n:7} standing foot slides {q[0]:.2f} m/s (9 in 10 under {q[1]:.2f}), {q[2]} steps")
 for n,(g,h,O) in out.items():
     cut=[g[0]-1]+[c for ab in gaps.get(n,[]) for c in ab]+[g[-1]+1];res[n]=[]
     for a,b in zip(cut[::2],cut[1::2]):
