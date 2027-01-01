@@ -9,6 +9,7 @@ Everything here is our own: bodies `public/star/human3d/human.glb`, moves `publi
 | `goal_rashford.ts` | ONE goal: who stands and runs where, the ball, cuts, cameras, clue banners, the answer. **A new goal = a copy of this file** (and its import in `film.ts`) |
 | `film.ts` | plays it: men, ball trail, cameras, banners, countdown, reveal. Any frame from `t` alone |
 | `world.ts` / `look.ts` | stadium, crowd, grass, goals / kits, silhouette, ball |
+| `goal_mbappe.ts`, `locate_mbappe.py`, `capture_mbappe.py`, `cap_mbappe.json`, `capture.ts`, `track/` | a goal rebuilt from TV clips, see below |
 | `sound.py` | our match sound, timed to the goal file |
 
 Set up once: `mkdir -p .recordings/goal3d/env && cd .recordings/goal3d/env && npm i three@0.169 esbuild @fontsource/big-shoulders-display @fontsource/barlow-condensed`, copy `batch/ucl/brand.png` to `.recordings/goal3d/`, then `node serve.mjs &`.
@@ -20,3 +21,17 @@ Learned:
 - Cloth over a bent leg: the skin above the hem is painted in the shorts' colour (`paintKit`), not only tucked in.
 - `celebrate_airplane` turns him round; the celebration is a run with the arms held out (`wings`).
 - Check every clue from two sources. This goal: 18 Sep 2025, 58' and 67', 20 yards in off the bar, Tuchel there, on loan from Manchester United, his first Barcelona goals.
+
+## A real goal from TV clips (Mikey, 1 Jan 2027)
+
+"if I just give you a clip of a goal, then you should be able to recreate it ... so that we have a perfect recreation". First one: `goal_mbappe.ts` (second goal, 2022 World Cup final). Ask for two clips: the whole move from the TV angle, and a close replay (a third, high angle is a gift). The clips are for measuring only: nothing of theirs is shown, and the faces stay generic.
+
+1. Get the clips: `scripts/screen-video/fetch.py` into `.recordings/<name>/` (git-ignored). Find the cuts and the time offset between angles (match the instant of the kick).
+2. `track/grid.py`: stills with a pixel ruler. Read off the pitch-line corners and every man's feet at 5 or 6 moments per angle.
+3. `locate_<goal>.py`: solves where each TV camera stood and how it was turned and zoomed (one spot per angle, so a few lines are enough), then drops the feet onto the grass: real positions in metres. Check: two angles at the same moment must agree (here within about half a metre). Same for the ball; the shot came out at about 124 km/h.
+4. Joints: `track/track.py` (MediaPipe, free, in its own venv) shows what it can find, `track/big.py` enlarges the key frames so the joints can be marked by eye. The tracker alone is not good enough on a blurred, half-hidden player: it was the guide, the marks were made by hand.
+5. `capture_<goal>.py`: one 3D skeleton that fits both angles, fixed bone lengths, no jumps -> `cap_<goal>.json`. Look at it with `track/stick.py` before anything else. Median miss here 4 to 5 cm, worst 30 cm (limbs hidden behind another man).
+6. `capture.ts` plays it on our body (`cap` on the actor). The library clips do the rest of the move and all the other men; `run()` in the goal file turns measured spots into runs.
+7. `GOAL=mbappe node build.mjs ...`, `GOAL=mbappe bash render.sh NAME FRAMES`, `python3 sound.py NAME.wav mbappe`.
+
+Learned: the foot may only hinge at the ankle or the boot twists; keep his lowest point on the grass; both men of a one-two must be inside a tall narrow picture, so stand the camera off to one side; shorts and sock edges look ragged from under a metre or two, so keep cameras 5 m back.
