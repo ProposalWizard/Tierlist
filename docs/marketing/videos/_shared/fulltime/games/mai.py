@@ -41,13 +41,6 @@ def shape(place, a, d, *L, inn="comes", up="moves", fill="goes"):
         if k1 > .05: tag(im, C, "sa", "SANTOS")
         tag(im, C, "ti", "TIELEMANS"); labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("shape"))
-def swap(a, b, word, dt=-.12):
-    """Then and now: the old picture, a white flash, the new one, cut on a word."""
-    def f(u, c):
-        t = c.w(word) + dt
-        if u < t: return a(u, c)
-        im = b(u, c); k = max(0., 1 - (u - t) / .22); return Image.blend(im, Image.new(im.mode, im.size, (255,) * len(im.getbands())), .8 * k) if k else im
-    return nm(f, "swap")
 OPEN = dict(home=swap(P(409, ("THE MAINOO PROBLEM", "problem", 420, 760, 62, CREAM), fx=.5, fy=0), P(700, ("PLAYER OF THE MATCH", ("with", .25), 1500, 620, 62, YEL), fx=.5, fy=0, z=(.87, .9)), "with"))
 SHOTS = [
  ("H3", P(400, ("DECEMBER 2025", "year", 960, 800, 58), fy=.1)),
