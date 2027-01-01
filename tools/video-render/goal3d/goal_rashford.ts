@@ -1,7 +1,7 @@
 // Marcus Rashford's second at Newcastle, 18 Sep 2025 (67th minute, 20 yards, in off the bar). World time = seconds of the move; video time maps onto it with world().
 const PI = Math.PI;
 type Seg = { t: number; c: string; o?: number; r?: number; k?: number; f?: number; fix?: boolean; at?: number[] };
-export type Actor = { id: string; hero?: boolean; spec: object; skin: string; hair?: string; kit: { shirt: string; trim: string; shorts: string; socks: string }; boots?: string; dark?: string; k: number; n: string; path: number[][]; segs: Seg[]; from?: number; to?: number; cut?: number[]; cap?: any; num?: string };
+export type Actor = { id: string; hero?: boolean; spec: object; skin: string; hair?: string; kit: { shirt: string; trim: string; shorts: string; socks: string }; boots?: string; dark?: string; k: number; n: string; path: number[][]; segs: Seg[]; from?: number; to?: number; cut?: number[]; caps?: any[]; cap?: any; num?: string };
 export const DUR = 23.1, CUTS = [0, 8.37, 13.43, 14.8, 19.9];
 export const GOAL = { strike: 6.25, at: [3.0, 0.14, 18.0], bar: 7.1, net: 7.34, netAt: [-2.5, 0.7, -2.0], count: 15.35, beat: 0.82, reveal: 17.9, ask: 20.5, who: "MARCUS RASHFORD", game: "NEWCASTLE 1–2 BARCELONA", when: "CHAMPIONS LEAGUE, SEPTEMBER 2025, 67TH MINUTE" };
 export function world(t: number) { if (t < 8.37) return t; if (t < 13.43) { const u = (t - 8.37) / 5.06; return 4.15 + 2.25 * u; } if (t < 14.8) return 6.68 + (t - 13.43) * 0.66; if (t < 19.9) return 6.25; return 100 + (t - 19.9); }

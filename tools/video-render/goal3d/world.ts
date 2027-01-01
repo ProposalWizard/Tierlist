@@ -34,9 +34,9 @@ export function buildWorld(scene: T.Scene, brand: HTMLImageElement) {
   const gm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
   gm.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xz;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;" + LINES).replace("#include <color_fragment>", `
- float d=length(vViewPosition),near=1.-smoothstep(6.,26.,d); vec2 st=vP; vec2 v=normalize(vP-cameraPosition.xz); vec2 a=vec2(dot(st,vec2(v.y,-v.x)),dot(st,v));
+ float d=length(vViewPosition),near=1.-smoothstep(9.,40.,d); vec2 st=vP; vec2 v=normalize(vP-cameraPosition.xz); vec2 a=vec2(dot(st,vec2(v.y,-v.x)),dot(st,v));
  float n=vn(a*vec2(95.,26.))*.55+vn(a*vec2(190.,60.)+7.)*.45, m=vn(vP*.9)*.6+vn(vP*3.1)*.4;
- vec3 c=mix(vec3(.018,.062,.004),vec3(.060,.150,.010),mix(.5,n,near)); c*=.82+.36*m; c*=mix(1.,.9+.2*step(.5,fract(vP.y/11.)),.55);
+ vec3 c=mix(vec3(.010,.030,.002),vec3(.042,.088,.006),mix(.5,n,near)); c*=.82+.36*m; c*=mix(1.,.9+.2*step(.5,fract(vP.y/11.)),.55);
  c=mix(c,vec3(.72,.78,.70)*(.8+.2*n),pitchLine(vP)*.92); diffuseColor.rgb=c;`); };
   const ground = new T.Mesh(new T.PlaneGeometry(260, 300).rotateX(-Math.PI / 2), gm); ground.position.set(0, 0, CZ); ground.receiveShadow = true; scene.add(ground);
   // blades: a patch that follows the camera's focus, wrapped so no blade ever moves
@@ -46,14 +46,14 @@ export function buildWorld(scene: T.Scene, brand: HTMLImageElement) {
   bg.setAttribute("off", new T.InstancedBufferAttribute(off, 4)); bg.instanceCount = NB;
   const bm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, side: T.DoubleSide });
   bm.onBeforeCompile = (s) => { s.uniforms.focus = U.focus; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 off;uniform vec2 focus;varying vec3 vB;varying vec2 vR;")
-    .replace("#include <begin_vertex>", `vec2 c=focus+mod(off.xy-focus,${SP}.)-${(SP / 2).toFixed(2)}; float e=length(c-focus)/${(SP / 2).toFixed(2)}; float fall=1.-smoothstep(.55,1.,e); float h=(.016+.022*off.z)*fall;
+    .replace("#include <begin_vertex>", `vec2 c=focus+mod(off.xy-focus,${SP}.)-${(SP / 2).toFixed(2)}; float e=length(c-focus)/${(SP / 2).toFixed(2)}; float fall=1.-smoothstep(.55,1.,e); float h=(.020+.026*off.z)*fall;
  float dc=length(vec3(c.x,0.,c.y)-cameraPosition); vec2 v=normalize(c-cameraPosition.xz),sd=vec2(-v.y,v.x); float an=off.w*6.283;
  float w=max(.0016,dc*.00055)*step(.02,fall); vec3 transformed=vec3(c.x+sd.x*position.x*w+cos(an)*.014*position.y,position.y*h,c.y+sd.y*position.x*w+sin(an)*.014*position.y); vB=vec3(position.y,off.z,off.w); vR=c;`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;varying vec2 vR;" + LINES).replace("#include <color_fragment>", `vec3 c=mix(vec3(.018,.066,.004),mix(vec3(.066,.175,.010),vec3(.125,.245,.024),vB.y),vB.x); c*=.82+.36*(vn(vR*.9)*.6+vn(vR*3.1)*.4); diffuseColor.rgb=mix(c,vec3(.72,.78,.70),pitchLine(vR)*.9);`); };
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;varying vec2 vR;" + LINES).replace("#include <color_fragment>", `vec3 c=mix(vec3(.009,.034,.003),mix(vec3(.050,.128,.008),vec3(.115,.205,.022),vB.y*vB.y),vB.x); c*=.82+.36*(vn(vR*.9)*.6+vn(vR*3.1)*.4); diffuseColor.rgb=mix(c,vec3(.72,.78,.70),pitchLine(vR)*.9);`); };
   const blades = new T.Mesh(bg, bm); blades.frustumCulled = false; blades.receiveShadow = true; scene.add(blades);
   // stands
-  const conc = new T.MeshStandardMaterial({ color: 0x15171f, roughness: 1, side: T.DoubleSide }), band = new T.MeshStandardMaterial({ color: 0x6a78c4, roughness: 0.9, emissive: 0x4a5596, emissiveIntensity: 0.5, side: T.DoubleSide }), wall = new T.MeshStandardMaterial({ color: 0x121838, roughness: 0.9, side: T.DoubleSide });
-  const tiers = [{ d: 0.6, y: 1.1, n: 25, dd: 0.78, dy: 0.4 }, { d: 18.4, y: 14.6, n: 5, dd: 0.8, dy: 0.42 }, { d: 20.6, y: 20.2, n: 19, dd: 0.8, dy: 0.56 }];
+  const conc = new T.MeshStandardMaterial({ color: 0x15171f, roughness: 1, side: T.DoubleSide }), band = new T.MeshStandardMaterial({ color: 0x5a68b8, roughness: 0.9, emissive: 0x424e90, emissiveIntensity: 0.42, side: T.DoubleSide }), wall = new T.MeshStandardMaterial({ color: 0x121838, roughness: 0.9, side: T.DoubleSide });
+  const tiers = [{ d: 0.6, y: 1.1, n: 34, dd: 0.573, dy: 0.294 }, { d: 18.4, y: 14.6, n: 7, dd: 0.57, dy: 0.3 }, { d: 20.6, y: 20.2, n: 26, dd: 0.585, dy: 0.41 }];
   for (const q of tiers) scene.add(new T.Mesh(sweep([[q.d - 0.4, q.y - 0.5], [q.d + q.n * q.dd, q.y + q.n * q.dy - 0.5]]), conc));
   scene.add(new T.Mesh(sweep([[0, 0], [0, 1.1]]), wall), new T.Mesh(sweep([[18, 11.6], [17.7, 14.1]]), band), new T.Mesh(sweep([[20.2, 16.9], [20, 19.7]]), band), new T.Mesh(sweep([[35.5, 29], [36, 40]]), conc));
   // roof: dark ribs and white lattice at the back, a glowing skin towards the pitch
@@ -72,8 +72,8 @@ export function buildWorld(scene: T.Scene, brand: HTMLImageElement) {
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vS;varying float vPt;varying vec3 vO;").replace("#include <color_fragment>", "#include <color_fragment>\nif(vPt>.5){ diffuseColor.rgb=vS.rgb; if(vO.y>.90||vO.z<-.03) diffuseColor.rgb=vS.rgb*.16*(.5+vS.w); }"); };
   const cols = [0x1d2436, 0x2a2d36, 0x15171c, 0x2c4aa0, 0x1f3a88, 0xa81f26, 0x7e1a20, 0xa9a9ab, 0xd8d6d0, 0x5c5f66, 0x3b4150, 0x4b3a30, 0x76624c, 0x2d5f8f, 0x8c1f4a], skins = [0xd9a282, 0xc98f6e, 0xe3b294, 0x8a5a3c, 0x5d3a26], r1 = rng(11), M = new T.Matrix4(), C = new T.Color();
   const bins: { m: T.Matrix4; c: T.Color; s: number[] }[][] = Array.from({ length: CROWD_N }, () => []);
-  for (const q of tiers) for (let i = 0; i < q.n; i++) { const d = q.d + i * q.dd + 0.2, y = q.y + i * q.dy - 0.35; for (let s = 0; s < PER; s += 0.47 * (1 - 0.15 * (i / q.n))) { if (r1() < 0.035 || (s % 23) < 0.9) continue; const p = rim(s + r1() * 0.12, d + r1() * 0.1), sc = 1.05 + r1() * 0.2;
-    M.makeRotationY(Math.atan2(-p[2], -p[3]) + (r1() - 0.5) * 0.9).scale(new T.Vector3(sc, sc * (0.92 + r1() * 0.25), sc)); M.setPosition(p[0], y, p[1]); C.set(cols[(r1() * cols.length) | 0]).lerp(new T.Color(0x2c2e38), 0.35).multiplyScalar(0.45 + r1() * 0.55); const k = new T.Color(skins[(r1() * skins.length * 0.999) | 0]); k.multiplyScalar(0.72);bins[Math.min(CROWD_N - 1, ((s / PER) * CROWD_N) | 0)].push({ m: M.clone(), c: C.clone(), s: [k.r, k.g, k.b, r1()] }); } }
+  for (const q of tiers) for (let i = 0; i < q.n; i++) { const d = q.d + i * q.dd + 0.2, y = q.y + i * q.dy - 0.35; for (let s = 0; s < PER; s += 0.36 * (1 - 0.15 * (i / q.n))) { if (r1() < 0.035 || (s % 23) < 0.9) continue; const p = rim(s + r1() * 0.12, d + r1() * 0.1), sc = 0.8 + r1() * 0.14;
+    M.makeRotationY(Math.atan2(-p[2], -p[3]) + (r1() - 0.5) * 0.9).scale(new T.Vector3(sc, sc * (0.92 + r1() * 0.25), sc)); M.setPosition(p[0], y, p[1]); C.set(cols[(r1() * cols.length) | 0]).lerp(new T.Color(0x2c2e38), 0.5).multiplyScalar(0.3 + r1() * 0.42); const k = new T.Color(skins[(r1() * skins.length * 0.999) | 0]); k.multiplyScalar(0.46);bins[Math.min(CROWD_N - 1, ((s / PER) * CROWD_N) | 0)].push({ m: M.clone(), c: C.clone(), s: [k.r, k.g, k.b, r1()] }); } }
   for (const b of bins) { const g = pg.clone(), im = new T.InstancedMesh(g, cm, b.length), sk = new Float32Array(b.length * 4); b.forEach((x, i) => { im.setMatrixAt(i, x.m); im.setColorAt(i, x.c); sk.set(x.s, i * 4); }); g.setAttribute("sk", new T.InstancedBufferAttribute(sk, 4)); im.computeBoundingSphere(); scene.add(im); }
   // boards
   const bc = document.createElement("canvas"); bc.width = 2048; bc.height = 64; const x = bc.getContext("2d")!; x.fillStyle = "#171a44"; x.fillRect(0, 0, 2048, 64);

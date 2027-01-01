@@ -2,20 +2,21 @@
 import * as T from "three";
 const num = (s: string) => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "900 250px BSD"; g.fillText(s, 128, 142); const t = new T.CanvasTexture(c); t.anisotropy = 8; return t; };
 /** kind 1 black and white stripes, 2 coral with navy, 3 wide stripes on white, 4 plain dark with a light number, 0 plain */
-export function paintKit(p: any, kind: number, n: string, dark: string, hem: { hem: number; sock: number }, numCol?: string) {
-  const tx = num(n), u = { kK: { value: kind }, kN: { value: tx }, kD: { value: new T.Color(dark) }, kC: { value: new T.Color(numCol ?? dark) }, kH: { value: new T.Vector2(hem.hem + 0.012, hem.sock - 0.004) } };
+export function paintKit(p: any, kind: number, n: string, dark: string, hem: { hem: number; sock: number; cuff: number; neck: number }, numCol?: string) {
+  const tx = num(n), u = { kK: { value: kind }, kN: { value: tx }, kD: { value: new T.Color(dark) }, kC: { value: new T.Color(numCol ?? dark) }, kS: { value: new T.Vector2(hem.cuff, hem.neck) }, kH: { value: new T.Vector2(hem.hem + 0.012, hem.sock - 0.004) } };
   for (const m of p.body.material as any[]) { const old = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m);
-    m.onBeforeCompile = (s: any, r: any) => { old?.call(m, s, r); Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float kK;uniform sampler2D kN;uniform vec3 kD;uniform vec3 kC;uniform vec2 kH;")
+    m.onBeforeCompile = (s: any, r: any) => { old?.call(m, s, r); Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float kK;uniform sampler2D kN;uniform vec3 kD;uniform vec3 kC;uniform vec2 kH;uniform vec2 kS;")
       .replace("#include <roughnessmap_fragment>", `{ vec3 r=vRest; if(vHumSkin>.5&&abs(r.x)<.27&&kK>-1.){ if(r.y>kH.x&&r.y<uLines.x+.1) diffuseColor.rgb=uShorts*.8; else if(r.y<kH.y) diffuseColor.rgb=uSocks*.8; } float shade=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
  if(vHumKit>.5&&r.y>uLines.x){ float ax=abs(r.x),back=step(vRestN.z,-.05),sl=smoothstep(.175,.18,ax); float e=fwidth(r.x);
   if(kK>.5&&kK<1.5){ float s1=smoothstep(.021-e,.021+e,abs(fract(r.x/.104+.5)-.5)*.104); s1=1.-s1; float torso=1.-sl; float lower=step(r.y,uLines.x+.19); float st=back>.5?lower*(1.-smoothstep(.10,.103,ax))*.97:s1; diffuseColor.rgb=mix(diffuseColor.rgb,kD*shade,st*torso); diffuseColor.rgb=mix(diffuseColor.rgb,kD,smoothstep(.325,.33,ax)); }
   if(kK>2.5&&kK<3.5){ float s1=1.-smoothstep(.031-e,.031+e,abs(fract(r.x/.128+.5)-.5)*.128); diffuseColor.rgb=mix(diffuseColor.rgb,kD*shade,s1*(1.-sl)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.014,.02),smoothstep(.325,.33,ax)); }
-  if(kK>3.5){ diffuseColor.rgb=mix(diffuseColor.rgb,kC,smoothstep(.328,.333,ax)*.9); }
+  if(kK>3.5){ diffuseColor.rgb=mix(diffuseColor.rgb,kC,max(smoothstep(kS.x-.017,kS.x-.013,ax),step(ax,.13)*smoothstep(kS.y-.018,kS.y-.013,r.y))*.9); }
   if(kK>1.5&&kK<2.5){ float yoke=back*smoothstep(uLines.x+.40,uLines.x+.405,r.y)*(1.-smoothstep(.16,.17,ax)); diffuseColor.rgb=mix(diffuseColor.rgb,kD*shade,yoke*.95); diffuseColor.rgb=mix(diffuseColor.rgb,kD,smoothstep(.325,.33,ax)); float pipe=1.-smoothstep(.0025,.005,abs(ax-.135-.10*(uLines.x+.42-r.y))); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55,pipe*step(uLines.x+.18,r.y)*(1.-back)); vec2 b=vec2(r.x-.07,r.y-uLines.x-.36); diffuseColor.rgb=mix(diffuseColor.rgb,kD,(1.-back)*(1.-smoothstep(.019,.022,length(b)))); }
   vec2 q=vec2(.5-r.x/.24*(back>.5?1.:-1.),(r.y-uLines.x-(kK>1.5&&kK<2.5?.24:.30))/.24+.5); if(back>.5&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) diffuseColor.rgb=mix(diffuseColor.rgb,kC,texture2D(kN,q).a); }
+ if(kK>3.5&&vHumKit>.5&&r.y<kH.x+.022&&r.y>uLines.y&&abs(r.x)>.155) diffuseColor.rgb=r.z>0.01?vec3(.62,.03,.05):vec3(.8);
  if(vHumKit>.5&&r.y<uLines.x&&r.y>uLines.y&&vRestN.z>0.){ vec2 q=vec2((r.x+.10)/.085+.5,(r.y-uLines.y-.07)/.085+.5); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) diffuseColor.rgb=mix(diffuseColor.rgb,kK>.5&&kK<1.5?vec3(.85):kC,texture2D(kN,q).a); } }
 #include <roughnessmap_fragment>`); };
-    m.customProgramCacheKey = () => (key ? key() : "") + "-g3k2"; m.needsUpdate = true; } }
+    m.customProgramCacheKey = () => (key ? key() : "") + "-g3k3"; m.needsUpdate = true; } }
 export function blackout(p: any, res: { value: T.Vector2 }) {
   const real = p.body.material as any[], blk = new T.MeshBasicMaterial({ color: 0x020203, side: T.DoubleSide }), hid = new T.MeshBasicMaterial({ visible: false });
   blk.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight=vec3(.0035,.0036,.0045);\n#include <opaque_fragment>"); };
@@ -33,8 +34,8 @@ export function makeBall(cols?: number[][]) { const c = document.createElement("
   g.putImageData(img, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.SphereGeometry(0.115, 48, 32), new T.MeshStandardMaterial({ map: t, roughness: 0.45, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 })); m.castShadow = true; return m; }
 
 /** tuck the skin in under shorts, sleeves and socks so a bent leg never pokes through the cloth */
-export function tuck(p: any, parts: string[]) { const G = p.body.geometry, P = G.attributes.position, N = G.attributes.normal, Q = G.attributes._part; const nm = (i: number) => parts[Math.round(Q.getX(i))] ?? ""; let hem = 9, sock = 0, slv = 9;
-  for (let i = 0; i < P.count; i++) { const n = nm(i), y = P.getY(i); if (n === "kit.teeShorts") hem = Math.min(hem, y); if (n === "kit.socks") sock = Math.max(sock, y); if (n === "kit.tee" && Math.abs(P.getX(i)) > 0.25) slv = Math.min(slv, Math.abs(P.getX(i))); }
+export function tuck(p: any, parts: string[]) { const G = p.body.geometry, P = G.attributes.position, N = G.attributes.normal, Q = G.attributes._part; const nm = (i: number) => parts[Math.round(Q.getX(i))] ?? ""; let hem = 9, sock = 0, slv = 9, cuff = 0, neck = 0;
+  for (let i = 0; i < P.count; i++) { const n = nm(i), y = P.getY(i); if (n === "kit.teeShorts") hem = Math.min(hem, y); if (n === "kit.socks") sock = Math.max(sock, y); if (n === "kit.tee" && Math.abs(P.getX(i)) > 0.25) slv = Math.min(slv, Math.abs(P.getX(i))); if (n === "kit.tee") { cuff = Math.max(cuff, Math.abs(P.getX(i))); if (Math.abs(P.getX(i)) < 0.12) neck = Math.max(neck, y); } }
   const ss = (a: number, b: number, x: number) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   for (let i = 0; i < P.count; i++) { const n = nm(i), y = P.getY(i), ax = Math.abs(P.getX(i)); let k = 0; if (/^skin\.(thigh|knee|shin|hips|torso)/.test(n)) k = -0.02 * ss(hem, hem + 0.05, y) - 0.008 * (1 - ss(sock - 0.01, sock + 0.03, y)); if (n === "kit.teeShorts") k = 0.008 * (1 - ss(hem, hem + 0.22, y)); if (n === "kit.socks") k = 0.005 * ss(sock - 0.05, sock, y); if (!k || ax > 0.3) continue;
-    P.setXYZ(i, P.getX(i) + N.getX(i) * k, y + N.getY(i) * k * 0.3, P.getZ(i) + N.getZ(i) * k); } P.needsUpdate = true; return { hem, sock }; }
+    P.setXYZ(i, P.getX(i) + N.getX(i) * k, y + N.getY(i) * k * 0.3, P.getZ(i) + N.getZ(i) * k); } P.needsUpdate = true; return { hem, sock, cuff, neck }; }

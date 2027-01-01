@@ -35,3 +35,22 @@ Learned:
 7. `GOAL=mbappe node build.mjs ...`, `GOAL=mbappe bash render.sh NAME FRAMES`, `python3 sound.py NAME.wav mbappe`.
 
 Learned: the foot may only hinge at the ankle or the boot twists; keep his lowest point on the grass; both men of a one-two must be inside a tall narrow picture, so stand the camera off to one side; shorts and sock edges look ragged from under a metre or two, so keep cameras 5 m back.
+
+## Version 2: the whole build-up, every man's real movement (Mikey, 1 Jan 2027)
+
+"why it looks so different to the video I sent you originally ... that video showed a lot of the build up to the goal. You've kind of just got rid of the build up" and "yes, go ahead and build version 2 with the full build-up".
+
+So, for every goal: **show the whole move at real speed** (from where the ball is won), low close camera at about 1.4 m following the ball, darker light, long grass, a fine crowd; then replay, net view, freeze, answer.
+
+Order (POSE_DIR = `.recordings/pose`, git-ignored: `locb.json`, `b/*.npz`, MediaPipe in its own venv):
+1. `locate_mbappe_build.py` solves the TV camera from the pitch lines; `track/cams.py` carries it to every frame.
+2. `track/people.py`, once per man: his joints in every frame. 14 men could be read in this clip, even small ones; do not assume they are too small.
+3. `move_mbappe.py POSE_DIR` turns them into moving skeletons (`move_mbappe.json`); `ball_mbappe.py POSE_DIR` the ball. They read each other, so run ball, move, ball, move.
+4. `track/ruler.py VIDEO OUT.jpg COLS times x0,x1,y0,y1 zoom`: stills with a pixel ruler, for every check below.
+
+Learned:
+- **Check every touch against the clip, frame by frame**: which foot, which moment. Coman's pass was first put 0.2 s early and Rabiot's kick had no boot on the ball. The ball is measured well, a man is out by up to half a metre: `near()` brings him to the ball, `strike()` swings the right boot to it (`TOUCH`).
+- Read feet slid at about 3 m/s while on the ground. `lock()` pins a standing foot and lets the hips and knee give.
+- The tracker jumps to a neighbour when men cross: cut those spans and use a library run on the measured path.
+- Men lean sideways when read from one camera: `upright()`.
+- Move the camera only after the kick, or the kicker is out of frame.
