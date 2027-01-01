@@ -27,7 +27,7 @@ float pitchLine(vec2 p){ float w=.06,l=0.; vec2 q=vec2(abs(p.x),p.y>52.5?105.-p.
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
 const CROWD_N = 40;
-export function buildWorld(scene: T.Scene, brand: HTMLImageElement) {
+export function buildWorld(scene: T.Scene, brand: HTMLImageElement, tint: any = {}) {
   const U = { t: { value: 0 }, focus: { value: new T.Vector2(0, 25) } };
   scene.background = new T.Color(0x020612);
   // ground
@@ -52,7 +52,7 @@ export function buildWorld(scene: T.Scene, brand: HTMLImageElement) {
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;varying vec2 vR;" + LINES).replace("#include <color_fragment>", `vec3 c=mix(vec3(.012,.036,.0008),mix(vec3(.066,.140,.002),vec3(.155,.235,.008),vB.y*vB.y),vB.x); c*=.82+.36*(vn(vR*.9)*.6+vn(vR*3.1)*.4); diffuseColor.rgb=mix(c,vec3(.72,.78,.70),pitchLine(vR)*.9);`).replace("#include <lights_fragment_end>","#include <lights_fragment_end>\nreflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.0;"); };
   const blades = new T.Mesh(bg, bm); blades.frustumCulled = false; blades.receiveShadow = true; scene.add(blades);
   // stands
-  const conc = new T.MeshStandardMaterial({ color: 0x15171f, roughness: 1, side: T.DoubleSide }), band = new T.MeshStandardMaterial({ color: 0x5a68b8, roughness: 0.9, emissive: 0x424e90, emissiveIntensity: 0.42, side: T.DoubleSide }), wall = new T.MeshStandardMaterial({ color: 0x121838, roughness: 0.9, side: T.DoubleSide });
+  const conc = new T.MeshStandardMaterial({ color: 0x15171f, roughness: 1, side: T.DoubleSide }), band = new T.MeshStandardMaterial({ color: tint.band ?? 0x5a68b8, roughness: 0.9, emissive: tint.glow ?? 0x424e90, emissiveIntensity: 0.42, side: T.DoubleSide }), wall = new T.MeshStandardMaterial({ color: tint.wall ?? 0x121838, roughness: 0.9, side: T.DoubleSide });
   const tiers = [{ d: 0.6, y: 1.1, n: 34, dd: 0.573, dy: 0.294 }, { d: 18.4, y: 14.6, n: 7, dd: 0.57, dy: 0.3 }, { d: 20.6, y: 20.2, n: 26, dd: 0.585, dy: 0.41 }];
   for (const q of tiers) scene.add(new T.Mesh(sweep([[q.d - 0.4, q.y - 0.5], [q.d + q.n * q.dd, q.y + q.n * q.dy - 0.5]]), conc));
   scene.add(new T.Mesh(sweep([[0, 0], [0, 1.1]]), wall), new T.Mesh(sweep([[18, 11.6], [17.7, 14.1]]), band), new T.Mesh(sweep([[20.2, 16.9], [20, 19.7]]), band), new T.Mesh(sweep([[35.5, 29], [36, 40]]), conc));
@@ -76,8 +76,8 @@ export function buildWorld(scene: T.Scene, brand: HTMLImageElement) {
     M.makeRotationY(Math.atan2(-p[2], -p[3]) + (r1() - 0.5) * 0.9).scale(new T.Vector3(sc, sc * (0.92 + r1() * 0.25), sc)); M.setPosition(p[0], y, p[1]); C.set(cols[(r1() * cols.length) | 0]).lerp(new T.Color(0x565456), 0.56).multiplyScalar(0.6 + r1() * 0.55); const k = new T.Color(skins[(r1() * skins.length * 0.999) | 0]); k.multiplyScalar(0.62);bins[Math.min(CROWD_N - 1, ((s / PER) * CROWD_N) | 0)].push({ m: M.clone(), c: C.clone(), s: [k.r, k.g, k.b, r1()] }); } }
   for (const b of bins) { const g = pg.clone(), im = new T.InstancedMesh(g, cm, b.length), sk = new Float32Array(b.length * 4); b.forEach((x, i) => { im.setMatrixAt(i, x.m); im.setColorAt(i, x.c); sk.set(x.s, i * 4); }); g.setAttribute("sk", new T.InstancedBufferAttribute(sk, 4)); im.computeBoundingSphere(); scene.add(im); }
   // boards
-  const bc = document.createElement("canvas"); bc.width = 2048; bc.height = 64; const x = bc.getContext("2d")!; x.fillStyle = "#171a44"; x.fillRect(0, 0, 2048, 64);
-  for (let i = 0; i < 4; i++) { const X = i * 512; const gr = x.createLinearGradient(X, 0, X + 300, 0); gr.addColorStop(0, "#7a22b8"); gr.addColorStop(1, "#7a22b800"); x.fillStyle = gr; x.beginPath(); x.moveTo(X, 64); x.lineTo(X + 70, 0); x.lineTo(X + 300, 0); x.lineTo(X + 230, 64); x.fill(); x.drawImage(brand, X + 318, 14, (36 * brand.width) / brand.height, 36); }
+  const bc = document.createElement("canvas"); bc.width = 2048; bc.height = 64; const x = bc.getContext("2d")!; x.fillStyle = tint.board ?? "#171a44"; x.fillRect(0, 0, 2048, 64);
+  for (let i = 0; i < 4; i++) { const X = i * 512; const gr = x.createLinearGradient(X, 0, X + 300, 0); gr.addColorStop(0, tint.flash ?? "#7a22b8"); gr.addColorStop(1, (tint.flash ?? "#7a22b8") + "00"); x.fillStyle = gr; x.beginPath(); x.moveTo(X, 64); x.lineTo(X + 70, 0); x.lineTo(X + 300, 0); x.lineTo(X + 230, 64); x.fill(); x.drawImage(brand, X + 318, 14, (36 * brand.width) / brand.height, 36); }
   const bt = new T.CanvasTexture(bc); bt.colorSpace = T.SRGBColorSpace; bt.wrapS = T.RepeatWrapping; bt.anisotropy = 8; bt.generateMipmaps = true;
   const bgeo = sweep([[-2.2, 0], [-2.3, 0.95]], 260), uv = bgeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) / 30);
   scene.add(new T.Mesh(bgeo, new T.MeshBasicMaterial({ map: bt, side: T.DoubleSide, color: 0x9a9aa8 })));

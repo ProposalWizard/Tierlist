@@ -75,3 +75,15 @@ Mikey: passing and shooting are good, the dribble looked weird. One TV angle can
 - The ball follows the boots, not the clip: against the toe at each touch, quick off the foot, slowing, caught up. One touch a stride, and skip one where he knocks it ahead. Match the touch sounds in `sound.py`.
 - Order: ball_mbappe.py, move_mbappe.py (twice), then dribble_mbappe.py last.
 - **Scan every frame before sending** (compare each with its neighbours): one broken pixel turned a whole frame black through the bloom. `ok()` in film.ts now stops it.
+
+## Rashford v Sunderland, 30 Dec 2026 (goal_rashford2): from two angles
+Mikey, 1 Jan 2027: "this exact same style" as Mbappé version 4, from Maguire's pass. Steps, in order (SUN = .recordings/sun, clips from his TikTok links, only ever measured, never shown):
+1. `track/solve.py VIDEO keys.json OUT.json t0 t1`: where the camera was and looked in every frame, from painted lines (keys_rashford2_back.json sharp angle behind the play, keys_rashford2_tv.json TV angle). Write each angle's time against one master clock.
+2. `feet_rashford2.py SUN`: each man's feet at 36 moments, read off ruler stills (`track/ruler2.py`) -> metres.
+3. `track/pose2.py`: his joints in every frame. It follows his shirt colour, so two men shoulder to shoulder don't swap. White numbers look like referee blue: blue never votes against a shirt.
+4. `track/ball2.py` then `ball_rashford2.py SUN`: the ball. Height from both angles; between two touches it is one smooth curve; the shot is fitted to the picture (3 cm).
+5. `PYTHONPATH=. python move_rashford2.py SUN`: bones, feet pinned, boots meet the ball. `turn()` opens the scorer's hips at the strike (a flat angle from behind crosses his legs). `stride.py` puts a recorded footballer's strides under every open run: without it he glides, every time. Shoulder fights, turns, passes and shots stay his own.
+6. `cam_rashford2.py`: the chasing camera; it prints who gets too near the lens and when the ball leaves the picture. Fix those before drawing.
+7. Stills beside the real clip, step-by-step sheets of every run, then `GOAL=rashford2 render.sh`, `sound.py OUT.wav rashford2`, scan every frame.
+Only inferred: the scorer's run before w 10.3 (one TV frame has a United man 37 m out in the middle; joined to where he is first seen).
+
