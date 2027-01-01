@@ -73,8 +73,15 @@ def hug(n,g,h):
                 q=np.array([np.interp(t,g,h[:,c]) for c in(0,2)]);d=bl(t)[[0,2]]-q;L_=np.linalg.norm(d);T_.append(t);V_.append(d*max(0,1-mxd/L_))
         T_.append(g[-1]+1);V_.append(V_[-1]);V_=np.array(V_);V_[0]=V_[1];mv=np.stack([G(np.interp(g,T_,V_[:,c]),5) for c in(0,1)],1);h[:,[0,2]]+=mv
     return h
-def near(n,g,h):
+SIDE=[(3.3,.05),(3.62,.25),(3.9,.34),(4.17,.42),(4.3,.46),(4.44,.38),(4.57,.16),(4.7,.1),(4.84,.1),(5.1,.06),(5.24,.14)]   # metres the ball sits to his right, read off the frames
+def side(g,h,O):
+    """hips go where the clip has them: the ball that far to his right and a short step in front"""
+    h=h.copy();R=O[:,I["rh"]]-O[:,I["lh"]];R=np.stack([G(R[:,0],6),G(R[:,2],6)],1);R/=np.linalg.norm(R,axis=1)[:,None];F=np.stack([R[:,1],-R[:,0]],1)
+    v=np.stack([np.gradient(G(h[:,c],6),g) for c in(0,2)],1);F*=np.sign((F*v)[(g>2)&(g<3)].sum());b=np.array([bl(t)[[0,2]] for t in g]);off=np.interp(g,*zip(*SIDE));w=np.clip((g-3.2)/.25,0,1)*np.clip((5.34-g)/.06,0,1);w=G(w,2)
+    T_=b-R*off[:,None]-F*.28;d=np.stack([G(((T_-h[:,[0,2]])*w[:,None])[:,c],4) for c in(0,1)],1);h[:,[0,2]]+=d;return h
+def near(n,g,h,O):
     h=hug(n,g,h)
+    if n=="coman":h=side(g,h,O)
     """first bring the man close enough to reach it"""
     h=h.copy()
     for t,f in TOUCH.get(n,[]):
@@ -145,7 +152,7 @@ def easy(O,k,jit=1.3):
 res={};import math
 KK=dict(H)
 for n in out:
-    g,h,O=out[n];h=near(n,g,h);h,O,q=lock(g,h,O,KK[n],TOUCH.get(n,()));h[:,1]=G(low(O),2);O=strike(n,g,h,O,KK[n]);O=easy(O,KK[n]);h[:,1]=G(low(O),1.5);out[n]=[g,h,O];print(f"{n:7} standing foot slides {q[0]:.2f} m/s (9 in 10 under {q[1]:.2f}), {q[2]} steps")
+    g,h,O=out[n];h=near(n,g,h,O);h,O,q=lock(g,h,O,KK[n],TOUCH.get(n,()));h[:,1]=G(low(O),2);O=strike(n,g,h,O,KK[n]);O=easy(O,KK[n]);h[:,1]=G(low(O),1.5);out[n]=[g,h,O];print(f"{n:7} standing foot slides {q[0]:.2f} m/s (9 in 10 under {q[1]:.2f}), {q[2]} steps")
 for n,(g,h,O) in out.items():
     cut=[g[0]-1]+[c for ab in gaps.get(n,[]) for c in ab]+[g[-1]+1];res[n]=[]
     for a,b in zip(cut[::2],cut[1::2]):

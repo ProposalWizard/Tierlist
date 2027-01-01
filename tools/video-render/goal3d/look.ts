@@ -26,7 +26,7 @@ export function blackout(p: any, res: { value: T.Vector2 }) {
     m.onBeforeCompile = (s) => { s.uniforms.res = res; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform vec2 res;").replace("#include <project_vertex>", `#include <project_vertex>
  mvPosition.z-=${back.toFixed(3)}; vec4 c2=projectionMatrix*mvPosition; vec2 nn=(projectionMatrix*vec4(transformedNormal,0.)).xy; nn/=max(length(nn),1e-5); gl_Position=vec4(gl_Position.xy-nn*${(px * 2).toFixed(1)}/res*gl_Position.w,c2.z/c2.w*gl_Position.w,gl_Position.w);`); }; m.customProgramCacheKey = () => "hull" + px + back; return m; };
   const names = real.map((m) => m.alphaTest > 0 || false), line = p.body.clone() as T.SkinnedMesh; p.body.parent.add(line); line.bind(p.body.skeleton, p.body.bindMatrix); line.frustumCulled = false; line.castShadow = false;
-  const hm = hull(5, 0.15, 1.25); line.material = real.map((_, i) => (names[i] ? hid : hm)); const bl = real.map((_, i) => (names[i] ? hid : blk));
+  const hm = hull(3.4, 0.15, 0.92); line.material = real.map((_, i) => (names[i] ? hid : hm)); const bl = real.map((_, i) => (names[i] ? hid : blk));
   return (on: boolean) => { p.body.material = on ? bl : real; line.visible = on; }; }
 export function makeBall(cols?: number[][]) { const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const g = c.getContext("2d")!; g.fillStyle = "#ff8a2e"; g.fillRect(0, 0, 1024, 512);
   const ph = (1 + Math.sqrt(5)) / 2, V: number[][] = []; for (const a of [-1, 1]) for (const b of [-ph, ph]) V.push([0, a, b], [a, b, 0], [b, 0, a]); const img = g.getImageData(0, 0, 1024, 512), D = img.data, N = V.map((v) => new T.Vector3(...v).normalize()), q = new T.Vector3();
