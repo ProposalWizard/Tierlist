@@ -108,6 +108,7 @@ Mikey, 1 Jan 2027: "make the same video type ... for Mainoo here". Same order as
 - **At the pass and the strike the camera sits behind the pass**, so scorer, ball and goal are all seen.
 - **Another star**: `hero_NAME/kit.json` (`hair` twists or braids, `bare` hands, `sleeve` length, `scale` height), then `HERO=... GOAL=...` in front of every hero step. Order: export_body, garments, parts, **feet.py** (boots closed at the top, socks cut just under the kneecap), cloth A and B, frames, cams, `run_mai.sh mask`, `run_mai.sh 723`.
 - **Compare the face with a real photo of that day before drawing hundreds of frames.** First try: hair too long at the sides and fringe, eyes too pale, skin too light, boots open, socks over the knee. All five showed only side by side.
+- **Look at the reveal pose large, both arms, before drawing.** The tracker had his right hand inside his body, so at the reveal he seemed to have no forearm. `arm()` puts it where the photo from that match shows it.
 - New readings after the cloth = the cloth must be made again (the pose moved 10 cm).
 
 ## "This is what he saw" (saw.ts): the goal through the scorer's eyes

@@ -121,4 +121,15 @@ def clear(a,b,gap=.66):
             on=(t>=u[0])&(t<=u[-1]+1.2);p=np.stack([np.interp(t,u,q[:,k]) for k in(0,2)],1);d=h[:,[0,2]]-p;L=np.linalg.norm(d,axis=1);n=d/np.maximum(L,1e-6)[:,None];mv+=n*(np.maximum(0,gap-L)*on)[:,None]
         mv=np.stack([G(mv[:,k],3) for k in(0,1)],1)*1.1;m3=np.stack([mv[:,0],0*mv[:,0],mv[:,1]],1);c["hips"]=(h+m3).round(3).tolist();c["j"]=(np.array(c["j"])+m3[:,None]).round(3).tolist();print(a,"moved off",b,"by up to",np.linalg.norm(mv,axis=1).max().round(2))
 clear("s2","mai")
+# the tracker puts his right hand inside his body at the strike. The photo of him in this final shows that arm out to the side, hand up: so it is
+def arm(n,t0,t1,ease=.14):
+    for c in res[n]:
+        N=c["names"];I_={q:N.index(q) for q in("ls","rs","re","rw")};j=np.array(c["j"])
+        for i in range(len(j)):
+            t=c["t0"]+i*c["dt"]+OFF;u=ss3(t0-ease,t0,t)*(1-ss3(t1,t1+ease,t))
+            if u<=0:continue
+            p=j[i];R=p[I_["rs"]]-p[I_["ls"]];R/=np.linalg.norm(R);Fw=np.cross([0,1.,0],R);Fw[1]=0;Fw/=np.linalg.norm(Fw);La=max(.25,np.linalg.norm(p[I_["re"]]-p[I_["rs"]]));Lb=max(.24,np.linalg.norm(p[I_["rw"]]-p[I_["re"]]));d=lambda v:v/np.linalg.norm(v);U=np.array([0,1.,0])
+            a=p[I_["rs"]]+d(R*.80-U*.55-Fw*.10)*La;b=a+d(R*.42+U*.62+Fw*.50)*Lb;j[i,I_["re"]]=p[I_["re"]]*(1-u)+a*u;j[i,I_["rw"]]=p[I_["rw"]]*(1-u)+b*u
+        c["j"]=j.round(3).tolist()
+arm("mai",18.55,19.0)
 json.dump(res,open(H_+"/move_mainoo.json","w"),separators=(",",":"));json.dump(pos,open(H_+"/pos_mainoo.json","w"),separators=(",",":"))
