@@ -54,3 +54,16 @@ Learned:
 - The tracker jumps to a neighbour when men cross: cut those spans and use a library run on the measured path.
 - Men lean sideways when read from one camera: `upright()`.
 - Move the camera only after the kick, or the kicker is out of frame.
+
+## Version 3: what the original does better (Mikey, 1 Jan 2027)
+Mikey cares about how players look, move and touch the ball. Length and brightness do not matter. Before calling one done, lay the original and ours out in the same small steps (8 to 10 a second) and compare each kick.
+- **Joints:** three.js shares `boneInverses` between skeleton clones, so every man got the joints of the last one built. Copy the list right after `makeHuman` (film.ts). Skin weights must add up to 1 (flesh.ts).
+- **Kit:** our own shorts, straight sleeve/sock/hem edges, fitted cuffs, an ironed shirt hem (shorts.ts), cloth smoothed every frame (flesh.ts).
+- **Legs:** never stretch a leg to its full reach; `easy()` gives a soft limit and keeps the knee pointing one way.
+- **Touches:** read every touch off the clip (`track/ruler.py`), list it in `TOUCH`, keep the body close (`CLOSE`) and on the right side of the ball (`SIDE`). If he knocks it ahead and chases it in the clip, leave that in.
+- **After a fall:** check the lowest joint stays on the grass. The volley's marked joints floated 24 cm from w 4.9, so he now stays down.
+- **Framing:** the scorer fills about a quarter to a third of the screen from his first touch. The replay camera follows him (`GOAL.follow`).
+- **Scorer:** solid black, 3.4 px outline just under the bloom level, no coloured cuffs.
+- **Background:** lens blur on far things only (`Dof` in film.ts), paler crowd, yellow-green grass with no shine.
+- **Banners** go at the top whenever a kick happens low in the frame.
+- Full render is 855 frames, about 7 minutes in three parts.
