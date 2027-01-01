@@ -25,7 +25,8 @@ def collide(x,xp,id,B,Bp,N,mg,fr):
             for c in range(3):xp[i,c]+=((x[i,c]-xp[i,c])-(B[b,c]-Bp[b,c]))*fr
 def topo(t,n):
     e=np.sort(np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),1);o=np.r_[t[:,2],t[:,0],t[:,1]];U,iv=np.unique(e,axis=0,return_inverse=True);iv=iv.ravel();s=np.argsort(iv,kind='stable');a=iv[s];same=np.where(a[1:]==a[:-1])[0];bend=np.c_[o[s[same]],o[s[same+1]]];rng=np.random.default_rng(1);return rng.permutation(U),rng.permutation(bend)
-def sim(name,seq,colliders,mg,pin,soft,sub,out_from,scale=1.0,log=True):
+KSC=(json.load(open(D+'kit.json')).get('scale',1.) if __import__('os').path.exists(D+'kit.json') else 1.)
+def sim(name,seq,colliders,mg,pin,soft,sub,out_from,scale=KSC,log=True):
     g=np.load(D+name+'.npz');v,t,W=g['v'],g['t'],g['W'];n=len(v);E,Bn=topo(t,n);L=np.linalg.norm(v[E[:,0]]-v[E[:,1]],axis=1)*scale;LB=np.linalg.norm(v[Bn[:,0]]-v[Bn[:,1]],axis=1)*scale;im=np.ones(n)
     hip=lambda f:M[f][H][:3,3]*[1,0,1];dt=seq['dt']/sub;tg=lbs(v,W,seq['f'][0])-hip(seq['f'][0]);x=tg.copy();vel=np.zeros_like(x);res=[];C0=colliders(seq['f'][0])-hip(seq['f'][0]);tp=tg;t0=time.time();fr=[seq['f'][0]]*seq['settle']+list(seq['f'])
     CF=seq['CF'];wind=seq['wind'];rng=np.random.default_rng(3)
@@ -55,4 +56,6 @@ if __name__=='__main__':
     ss=lambda a,b_,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b_-a),0,1));of=len(fs)-1 if k=='A' else 0
     g=np.load(D+'shorts.npz');v=g['v'];seq['CF']=LF;pin=.6*ss(1.0,1.03,v[:,1]);so=sim('shorts',seq,lambda f:body(f)[legs],np.full(len(v),.005),pin,.02+.0*v[:,1],sub,0);sf=dict(zip(fs,so));np.save(D+f'shorts_{k}.npy',so[of:])
     gs=np.load(D+'shorts.npz');CF=np.vstack([TF,gs['t']+len(trunk)]);seq['CF']=CF;v=np.load(D+'shirt.npz')['v'];r=np.hypot(v[:,0],v[:,2]);nk=ss(1.50,1.535,v[:,1])*(r<.12);ax=abs(v[:,0]);cu=ss(.24,.27,(np.c_[ax,v[:,1:]]-[.2987,1.2503,-.0104])@np.array([.413,-.842,.35]))*(ax>.3)
-    sh=sim('shirt',seq,lambda f:np.vstack([body(f)[trunk],sf[f]]),np.full(len(v),.0045),np.maximum(.7*nk,.25*cu),np.where(ax>.25,.016,.010),sub,0);np.save(D+f'shirt_{k}.npy',sh[of:]);np.save(D+f'frames_{k}.npy',np.array(fs[of:]))
+    KT=json.load(open(D+'kit.json')) if __import__('os').path.exists(D+'kit.json') else {};bl=np.zeros(len(v))
+    if 'sleeve' in KT:s0=np.array([.2201,1.4825,.0128]);a0=np.array([.2987,1.2503,-.0104])-s0;a0/=np.linalg.norm(a0);bl=ss(KT['sleeve']+.005,KT['sleeve']+.045,(np.c_[ax,v[:,1:]]-s0)@a0)*(ax>.22)  # the tight layer under a short sleeve moves with the skin
+    sh=sim('shirt',seq,lambda f:np.vstack([body(f)[trunk],sf[f]]),np.full(len(v),.0045),np.maximum(np.maximum(.7*nk,.25*cu),bl),np.where(ax>.25,.016,.010),sub,0);np.save(D+f'shirt_{k}.npy',sh[of:]);np.save(D+f'frames_{k}.npy',np.array(fs[of:]))

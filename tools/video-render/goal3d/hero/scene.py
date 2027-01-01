@@ -2,7 +2,7 @@
 import bpy,sys,json,numpy as np,math
 from mathutils import Matrix,Vector
 D=__import__('os').environ.get('HERO','/home/user/Tierlist/.recordings/goal3d/hero/');a=sys.argv[sys.argv.index('--')+1:];OUT,SPP,FR=a[0],int(a[1]),[int(x) for x in a[2].split(',')];SCALE=float(a[3]) if len(a)>3 else 1.;CROP=[float(x) for x in a[5].split(',')] if len(a)>5 else None;MASK=len(a)>4 and a[4]=='mask'
-bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;C=json.load(open(D+'cams.json'));FW=np.load(D+'F_w.npy');HM=np.load(D+'F_headmat.npy')
+bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;C=json.load(open(D+'cams.json'));KIT=json.load(open(D+'kit.json')) if __import__('os').path.exists(D+'kit.json') else {};BARE=KIT.get('bare');FW=np.load(D+'F_w.npy');HM=np.load(D+'F_headmat.npy')
 sw=lambda v:np.stack([v[...,0],-v[...,2],v[...,1]],-1)   # film space -> Blender space
 def mesh(name,v,t,uv=None,col=None,mat=None,smooth=True):
     m=bpy.data.meshes.new(name);m.vertices.add(len(v));m.loops.add(len(t)*3);m.polygons.add(len(t));m.vertices.foreach_set('co',sw(v).astype(np.float32).ravel());m.loops.foreach_set('vertex_index',t.astype(np.int32).ravel());m.polygons.foreach_set('loop_start',np.arange(0,len(t)*3,3,dtype=np.int32));m.polygons.foreach_set('use_smooth',np.full(len(t),smooth))
@@ -36,13 +36,20 @@ z=G('head');O['head']=(mesh('head',z['v'],z['t'],uv=z['uv'],mat=skin),None)
 O['legs']=(mesh('legs',G('legs')['v'],G('legs')['t'],mat=mat('leg',tuple(tone*.72),rough=.62,sss=.1,spec=.3,bump=(220,.15,'n'))),None)
 for n in('shirt','shorts'):
     z=G(n);u=np.load(D+n+'_uv.npz');O[n]=(mesh(n,z['v'][u['src']],u['t'],uv=u['uv'],mat=mat(n,img=D+n+'.png',rough=.78,sheen=.06,spec=.22,bump=(1500,.10,'n'))),u['src'])
-z=G('collar');e=z['e'];c=np.broadcast_to((np.array([196,18,38])/255)**2.2,(len(e),3)).copy();c[(e>.90)&(e<.935)]=.85;c[(e>=.935)&(e<.965)]=.006;c[e>=.965]=.85;O['collar']=(mesh('collar',z['v'],z['t'],col=c,mat=mat('collar',vcol=True,rough=.8,sheen=.25,spec=.25,bump=(1100,.25,'n'))),None)
-O['gloves']=(mesh('gloves',G('gloves')['v'],G('gloves')['t'],mat=mat('glove',(.006,.006,.007),rough=.9,sheen=.06,spec=.2,bump=(900,.5,'n'))),None)
+z=G('collar');e=z['e'];c=np.broadcast_to((np.array([196,18,38])/255)**2.2,(len(e),3)).copy();c[(e>.90)&(e<.935)]=.85;c[(e>=.935)&(e<.965)]=.006;c[e>=.965]=.85;c=np.full_like(c,.80) if BARE else c;O['collar']=(mesh('collar',z['v'],z['t'],col=c,mat=mat('collar',vcol=True,rough=.8,sheen=.25,spec=.25,bump=(1100,.25,'n'))),None)
+O['gloves']=(mesh('gloves',G('gloves')['v'],G('gloves')['t'],mat=mat('hand',tuple(tone*.72),rough=.55,sss=.1,spec=.35,bump=(260,.2,'n')) if BARE else mat('glove',(.006,.006,.007),rough=.9,sheen=.06,spec=.2,bump=(900,.5,'n'))),None)
 z=G('socks');y=z['v'][:,1];tp=y.max();sm=mat('sock',vcol=True,rough=.92,sheen=.06,spec=.2,bump=(700,.5,'n'));n_=sm.node_tree.nodes;r_=n_.new('ShaderNodeValToRGB');r_.color_ramp.interpolation='CONSTANT';e_=r_.color_ramp.elements;b_=n_['Principled BSDF'];sm.node_tree.links.new(b_.inputs['Base Color'].links[0].from_socket,r_.inputs[0]);sm.node_tree.links.new(r_.outputs[0],b_.inputs['Base Color'])
-f_=lambda d:1-d/.10;rd=(*((np.array([196,18,38])/255)**2.2),1);bk=(.0055,.0055,.0065,1);wt=(.75,.75,.75,1);e_[0].position=0;e_[0].color=bk;e_[1].position=f_(.056);e_[1].color=wt
-for d_,c_ in((.050,rd),(.011,wt),(.0055,rd)):k_=e_.new(f_(d_));k_.color=c_
-q_=np.clip(1-(tp-y)/.10,0,1);O['socks']=(mesh('socks',z['v'],z['t'],col=np.repeat(q_[:,None],3,1),mat=sm),None)
-z=G('trainers');v=z['v'];c=np.full((len(v),3),.78);c[v[:,1]<.012]=(.35,.62,.70);O['trainers']=(mesh('trainers',z['v'],z['t'],col=c,mat=mat('boot',vcol=True,rough=.35,coat=.3)),None)
+SL=.50 if BARE else .10;f_=lambda d:1-d/SL;rd=(*((np.array([196,18,38])/255)**2.2),1);bk=(.0055,.0055,.0065,1);wt=(.75,.75,.75,1)
+if BARE:  # black, a white band at the top with three thin black lines, a white ankle
+    e_[0].position=0;e_[0].color=(.30,.29,.30,1);e_[1].position=f_(.336);e_[1].color=wt;k_=e_.new(f_(.281));k_.color=bk
+    for d_,c_ in((.060,wt),(.046,bk),(.041,wt),(.034,bk),(.029,wt),(.022,bk),(.017,wt)):k_=e_.new(f_(d_));k_.color=c_
+else:
+    e_[0].position=0;e_[0].color=bk;e_[1].position=f_(.056);e_[1].color=wt
+    for d_,c_ in((.050,rd),(.011,wt),(.0055,rd)):k_=e_.new(f_(d_));k_.color=c_
+q_=np.clip(1-(tp-y)/SL,0,1);O['socks']=(mesh('socks',z['v'],z['t'],col=np.repeat(q_[:,None],3,1),mat=sm),None)
+z=G('trainers');v=z['v'];c=np.full((len(v),3),.78);c[v[:,1]<.012]=(.35,.62,.70)
+if BARE:c[:]=(.30,.29,.30);c[(v[:,1]<.006)]=(.72,.25,.22)
+O['trainers']=(mesh('trainers',z['v'],z['t'],col=c,mat=mat('boot',vcol=True,rough=.35,coat=.3)),None)
 z=G('braids');NK=np.clip((G('head')['v'][:,1]-1.46)/.06,0,1)[:,None];bo=mesh('braids',z['v'],z['t'],col=z['col'],mat=mat('hair',vcol=True,rough=.58,spec=.16))
 # eyes: white, iris, pupil and a wet cornea
 eyes=[];EY=np.load(D+'eyes.npy')

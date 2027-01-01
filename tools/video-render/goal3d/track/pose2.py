@@ -23,8 +23,8 @@ while True:
         if s["last"] is not None:p=p+np.clip(s["last"],-1.2*m,1.2*m)*.8
         if not(-.3*m<p[0]<f.shape[1]+.3*m and -.3*m<p[1]<f.shape[0]+.5*m):s["last"]=None;continue
         best=None;want=WANT.get(n,WANT.get(n[0]))
-        for hk,sx in((1.3,0),(1.0,0),(1.7,0),(1.3,.45),(1.3,-.45)):
-            h=hk*m;S=Z/(2*h);pc=p+[sx*m,0];g=cv2.warpAffine(f,np.array([[S,0,Z/2-pc[0]*S],[0,S,Z/2-pc[1]*S]]),(Z,Z),flags=cv2.INTER_CUBIC if S>1 else cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
+        for hk,sx,sy in((1.3,0,0),(1.05,0,0),(1.6,0,0),(1.2,.2,.2),(1.45,-.3,-.1),(2.,.2,0)):
+            h=hk*m;S=Z/(2*h);pc=p+[sx*m,sy*m];g=cv2.warpAffine(f,np.array([[S,0,Z/2-pc[0]*S],[0,S,Z/2-pc[1]*S]]),(Z,Z),flags=cv2.INTER_CUBIC if S>1 else cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
             r=det.detect(mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(g,cv2.COLOR_BGR2RGB)))
             for L,w in zip(r.pose_landmarks,r.pose_world_landmarks):
                 q=np.array([[k.x,k.y] for k in L])*Z;hp=q[[23,24]].mean(0);fq=(q-Z/2)/S+pc;dm=np.linalg.norm(fq[[23,24]].mean(0)-p)/m
@@ -33,9 +33,9 @@ while True:
                 if len(pa)<9:continue
                 B,G_,Rr=pa.astype(float).T;mx=pa.max(1);fr=dict(red=(Rr>G_+45)&(Rr>B+20),navy=((B>Rr+12)&(B>G_+6)&(Rr<130))|((mx<110)&(B>=Rr-6)&(G_<B+10)),yellow=(Rr>130)&(G_>130)&(B<120),blue=(B>120)&(G_>100)&(Rr<B),sky=(B>Rr+22)&(B>G_-4)&(B>95),green=(G_>Rr+45)&(G_>125)&(B>45)) # share of the shirt in that colour: a white number must not count against him
                 fr={k_:float(v_.mean()) for k_,v_ in fr.items()};ok=fr[want]>.25 and fr[want]>1.5*max(v_ for k_,v_ in fr.items() if k_ not in(want,"blue") and not(want=="sky" and k_=="navy"))
-                tall=(q[[27,28],1].max()-q[[7,8],1].mean())/(m*S);sc=dm+(0 if ok else 9)+abs(hk-1.3)*.1
-                if sc<(best[0] if best else .75):best=(sc,fq,np.array([[k.x,k.y,k.z] for k in w]),np.array([k.visibility for k in L]))
-            if best:break
+                tall=(q[[27,28],1].max()-q[[7,8],1].mean())/(m*S);tor=np.linalg.norm(sh-hp)/(m*S);lg=np.linalg.norm(q[[27,28]]-hp,axis=1).max()/(m*S);ok=ok and np.linalg.norm(q[11]-q[12])<.6*m*S;sc=dm*.5+(0 if ok else 9)+abs(hk-1.3)*.05+4*max(0,.36-tor)+3*max(0,.58-lg)+3*max(0,tor-.64) # a crumpled little figure is no reading
+                if sc<(best[0] if best else .6):best=(sc,fq,np.array([[k.x,k.y,k.z] for k in w]),np.array([k.visibility for k in L]))
+            if best and best[0]<.28:break
         h=1.3*m;S=Z/(2*h);g=cv2.warpAffine(f,np.array([[S,0,Z/2-p[0]*S],[0,S,Z/2-p[1]*S]]),(Z,Z),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         if best:
             q=best[1];qd=(q-p)*S+Z/2;s["last"]=q[[23,24]].mean(0)-C.px([x,.9,z],ct);s["T"].append(t);s["U"].append(q);s["W"].append(best[2]);s["V"].append(best[3])
