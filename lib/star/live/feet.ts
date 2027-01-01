@@ -94,8 +94,8 @@ function move(S: State, m: Man, px: number, py: number, h: number): boolean {
     case "croqueta": return t < 0.1 ? roll(0, 4.6) : go(Math.max(2.4, F.sp) + 2.4, 1.3, 0, 0.16);
     case "elastico": return go(Math.max(1.6, 0.9 * F.sp) + 1, 4.3, 0, 0);
     case "rainbow": {
-      const u = t / 0.3, d = F.d0 - Math.min(1, 1.5 * u) * (F.d0 + 0.24); b.vx = (px + d * fx - b.x) * 30 + m.vx; b.vy = (py + d * fy - b.y) * 30 + m.vy; b.vz = u > 0.66 ? (BALL_R + (u - 0.66) * 1.235 - b.z) * 30 : 0; void h;
-      return u >= 1 ? go(Math.max(1.5, F.sp) + 2.5, 0, 6.7, 0.7) : false;
+      const u = t / 0.3, d = F.d0 - Math.min(1, 1.5 * u) * (F.d0 + 0.5); b.vx = (px + d * fx - b.x) * 30 + m.vx; b.vy = (py + d * fy - b.y) * 30 + m.vy; b.vz = u > 0.66 ? (BALL_R + (u - 0.66) * 1.235 - b.z) * 30 : 0; void h;
+      return u >= 1 ? go(Math.max(1.2, F.sp) + 1.25, 0, 6.9, 0.7) : false;
     }
   }
   F.on = AT; return false;
@@ -117,7 +117,7 @@ export function follow(S: State, m: Man, c: Ctl, cap: number): { x: number; y: n
   // arrive behind it, on the way it is going
   const bs = hyp(b.vx, b.vy), wx = stick ? c.mx / mag : bs > 1 ? b.vx / bs : Math.cos(m.face), wy = stick ? c.my / mag : bs > 1 ? b.vy / bs : Math.sin(m.face); let dx = tx - wx * 0.5 - m.x, dy = ty - wy * 0.5 - m.y; const l = hyp(dx, dy) || 1; dx /= l; dy /= l;
   const ok = stick ? dx * wx + dy * wy : 0; if (stick && ok < -0.35 && S.feet.t > 0.25) return null;
-  let v = stick ? (clamp(1.25 * ok + 0.125, 0, 1) * (cap - 5.2) + 5.2) * Math.max(0.6, mag) : c.feet ? 6.2 : 5.2; v = Math.max(v, Math.min(cap, bs + 1)); /* quick enough to get there */ if (stick && ok > 0.2) { dx = dx * 0.85 + wx * 0.15; dy = dy * 0.85 + wy * 0.15; }
+  let v = stick ? (clamp(1.25 * ok + 0.125, 0, 1) * (cap - 5.2) + 5.2) * Math.max(0.6, mag) : c.feet ? 6.2 : 5.2; v = Math.max(v, Math.min(cap, bs + 1.8)); /* quick enough to get there */ if (stick && ok > 0.2) { dx = dx * 0.85 + wx * 0.15; dy = dy * 0.85 + wy * 0.15; }
   if (l < 0.7) { const k = l / 0.7; return { x: b.vx + (v * dx - b.vx) * k, y: b.vy + (v * dy - b.vy) * k, acc: 30 }; }
   return { x: v * dx, y: v * dy, acc: S.feet.t < 0.5 ? 24 : 20 };
 }

@@ -25,7 +25,12 @@ function play(s: Session, kind: Kind, m: Mind & { skip?: number }, dt: number) {
   }
   // the mixer: touches and tricks as well, when the game has them
   const T = s as unknown as { flick?: (a: number, v: number) => void; trick?: (k: string) => void };
-  if (!s.charge && m.skip <= 0 && T.flick) { const q = S.men.filter((c) => !c.off && c.team === 1 && !c.keeper).sort((a, b) => hyp(a.x - y.x, a.y - y.y) - hyp(b.x - y.x, b.y - y.y))[0], d = q ? hyp(q.x - y.x, q.y - y.y) : 99; if (d < 4.2 && Math.random() < 0.05) { m.skip = 1; const side = Math.random() < 0.5 ? 1 : -1, a = Math.atan2(q.y - y.y, q.x - y.x) + side * (0.7 + Math.random() * 0.6), r = Math.random(); if (r < 0.5 || !T.trick) T.flick(a, 1.8 + Math.random() * 2.8); else T.trick(["stepover", "elastico", "croqueta", "chop", "rainbow"][Math.floor(Math.random() * 5)]); return; } }
+  // a trick for a man who is on him, a touch round one further off; near goal he just shoots
+  if (!s.charge && m.skip <= 0 && T.flick && gd > 17 && !process.env.PLAIN) {
+    const q = S.men.filter((c) => !c.off && c.team === 1 && !c.keeper && c.stun <= 0).sort((a, b) => hyp(a.x - y.x, a.y - y.y) - hyp(b.x - y.x, b.y - y.y))[0], d = q ? hyp(q.x - y.x, q.y - y.y) : 99, a = q ? Math.atan2(q.y - y.y, q.x - y.x) : 0, infront = Math.abs(Math.atan2(Math.sin(a - y.face), Math.cos(a - y.face))) < 1, side = y.x > CX ? -1 : 1;
+    if (infront && d < 2.8 && Math.random() < 0.06) { m.skip = 1.1; T.trick?.(["stepover", "elastico", "croqueta", "chop"][Math.floor(Math.random() * 4)]); return; }
+    if (infront && d < 4.5 && d > 2.8 && Math.random() < 0.03) { m.skip = 1.1; T.flick(a + side * (0.6 + Math.random() * 0.4), 2.4 + Math.random() * 2); return; }
+  }
   robot(s, m, dt);
 }
 if (process.argv[1]?.includes("liveKinds")) {
@@ -38,6 +43,8 @@ if (process.argv[1]?.includes("liveKinds")) {
       while (!end && t < 1500) { play(s, kind, m, 1 / 60); s.frame(1 / 60); t += 1 / 60; } need(!!end, `${kind} ${i} never ended`);
       const [a, b] = s.S.score; if (a > b) w++; else if (a < b) l++; else d++; gf += a; ga += b; const q = s.S.me; mine += q.goals; shots += q.shots; lost += q.lost; beat += q.beaten;
     }
-    pts[kind] = (w * 3 + d) / N; console.log(`${kind.padEnd(8)} won ${w} drew ${d} lost ${l} of ${N} | ${(gf / N).toFixed(2)} - ${(ga / N).toFixed(2)} | you: goals ${(mine / N).toFixed(2)} shots ${(shots / N).toFixed(1)} beaten ${(beat / N).toFixed(1)} lost it ${(lost / N).toFixed(1)}`);
+    pts[kind] = w / N; console.log(`${kind.padEnd(8)} won ${w} drew ${d} lost ${l} of ${N} | ${(gf / N).toFixed(2)} - ${(ga / N).toFixed(2)} | you: goals ${(mine / N).toFixed(2)} shots ${(shots / N).toFixed(1)} beaten ${(beat / N).toFixed(1)} lost it ${(lost / N).toFixed(1)}`);
   }
+  // run dead straight at goal all match and it is no better than playing properly (20 or more matches, or it is only luck)
+  if (N >= 20 && !only) need(pts.sprinter <= pts.mixer + 0.05 && pts.sprinter < 0.66, `sprinting straight at goal wins ${Math.round(pts.sprinter * 100)}%, mixing it up ${Math.round(pts.mixer * 100)}%`);
 }
