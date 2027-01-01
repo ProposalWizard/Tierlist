@@ -382,5 +382,13 @@
   "added": "2026-12-30T19:54:00Z",
   "title": "Progress 30 Dec: Mo and Barry clean look, Pro Career, Stadium Royale, Rooftops",
   "prompt": "Daily progress update, 29 Dec 19:54 to 30 Dec 19:54 (UK).\n\nMikey (PRs #877, #878 and #879, from a Mo and Barry chat):\n- Mo and Barry rebuilt world by world: World 1 around one idea a level, Worlds 2 to 8 built again (mine cart, cable cars, the great wave, the dragon and more), the castle and boss fight in two rooms, and two secret ways on the map.\n- Heroes that notice things, tunes twice as long, a sound for every surface and creature, and a Jump higher switch.\n- 64 levels with places of their own, then the clean look for all 64 levels, the enemies and the four heroes: now on for everybody.\n\nMikey (PRs #880 and #881):\n- Pro Career: a real career from 17 to retirement, a title screen, a playable trial and a story instead of a form, and play somebody live one against one.\n- Online rooms no longer get stuck on \"Connecting\".\n\nStraight to main (merged by a Claude chat, no PR):\n- Knowitball Stadium Royale at /stadium-royale (team only): build your club, stadiums to level 10, all 30 clubs to attack on away days, clubs that come to you, walls, floodlights and a keeper who throws.\n- Mind the Window: Rooftops, its fourth world: streets with cars and shops, the city coming back on, and the train ride out.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new note in Admin today. Mo and Barry's private patch notes page had a second update (listed in tools/mb/PATCHNOTES.md)."
+ },
+ {
+  "id": "progress-2027-01-01",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2027-01-01T19:54:00Z",
+  "title": "Progress 1 Jan: Pro Career dribbling with two feet",
+  "prompt": "Daily progress update, 31 Dec 19:54 to 1 Jan 19:54 (UK). (31 Dec: nothing reached main.)\n\nPro Career (PR #882, built from Leo's dribbling):\n- The ball goes with your stride, and touches really go.\n- Two sticks as two feet, five moves, legs that meet the ball, and steadier shot aim.\n- The boot meets the ball at a sprint, and swipes are timed by the finger.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new note in Admin."
  }
 ]
