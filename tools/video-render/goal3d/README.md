@@ -99,3 +99,21 @@ Free tools only. Order for a new player (photos of him in that kit go in `.recor
 4. `node hero/cams.cjs` after EVERY camera change, then `hero/run.sh`: Blender 4.2 (official download in `.recordings/blender`; Ubuntu's own has no noise cleaner) draws him alone, about 15 s a picture. `GOAL.real` is the second he takes over from the plain man; before the reveal the film uses only his outline.
 5. `finish2.sh LOG` draws the film with him in it and joins it to the unchanged start.
 Look at: skin coming through the shirt, badges the right way round, his head clear of the title, the sole in the grass.
+
+## Mainoo v Man City, FA Cup final 2024 (goal_mainoo): three angles, another player's looks
+Mikey, 1 Jan 2027: "make the same video type ... for Mainoo here". Same order as Rashford, plus (MAI = .recordings/mai, clips only measured):
+- **Three clips, one clock.** tv, hi and rep each get their own camera; write the time gap of each in `move_mainoo.py`. The high camera looks along the grass, so distance drifts: feet say where he is, the high camera only gives the movement.
+- **A reading can be crumpled** (small man, legs hidden): `pose2.py` marks down short trunks and legs. Where nothing is readable, `stride.py` gives recorded strides on his measured feet (`MADE`: Garnacho, a boot on the ball at every touch). The keeper is built from what the clip shows (`keeper()`): on his feet, bent low, shuffling, never a dive he did not make.
+- **`clear()`**: no man stands inside another.
+- **At the pass and the strike the camera sits behind the pass**, so scorer, ball and goal are all seen.
+- **Another star**: `hero_NAME/kit.json` (`hair` twists or braids, `bare` hands, `sleeve` length, `scale` height), then `HERO=... GOAL=...` in front of every hero step. Order: export_body, garments, parts, **feet.py** (boots closed at the top, socks cut just under the kneecap), cloth A and B, frames, cams, `run_mai.sh mask`, `run_mai.sh 723`.
+- **Compare the face with a real photo of that day before drawing hundreds of frames.** First try: hair too long at the sides and fringe, eyes too pale, skin too light, boots open, socks over the knee. All five showed only side by side.
+- New readings after the cloth = the cloth must be made again (the pose moved 10 cm).
+
+## "This is what he saw" (saw.ts): the goal through the scorer's eyes
+Mikey, 1 Jan 2027: "Could you create something like this TikTok for Rashford's goal ... or Mainoo's goal". Any goal already built in 3D can be one. About 39 s: his eyes -> freeze, the world turns into a blueprint (him yellow, rivals blue with name and real distance) -> "So where would you go?" two arrows -> the angle in degrees, the keeper's side in blue, what is left in yellow -> rewind -> the pass with its length -> his speed -> the strike, the ball's line, TOP CORNER -> "Now watch it again, in real time" through his eyes, the score ticks over.
+1. `goal_sawrash.ts` takes a finished goal and hides nothing: people, ball and movement are the same. Slow shots show gliding that real speed hides, so check his legs there.
+2. `saw_time.py VO_DIR` works out every time from how long each spoken line is (`VO_DIR/durs.json`) and prints the measured numbers. **Every number said or shown comes from there**, never from memory.
+3. Voice E, two takes of any line the transcriber is unsure of. Spell hard names by sound (Mukiele = Moo-kee-ella, Roefs = Roofs).
+4. `sound_saw.py VO_DIR OUT.wav`, `GOAL=sawrash node build.mjs film.ts filmsaw.js`, `PAGE=filmsaw node render.cjs`, join, scan every frame.
+Own words, own voice, our logo; nothing of the other channel's.

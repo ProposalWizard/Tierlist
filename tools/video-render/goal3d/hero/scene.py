@@ -30,7 +30,7 @@ def mat(name,col=None,img=None,vcol=False,rough=.6,sss=0,sheen=0,spec=.5,coat=0,
         u=n.new('ShaderNodeBump');u.inputs['Strength'].default_value=st;u.inputs['Distance'].default_value=.001;L.new(o,u.inputs['Height']);L.new(u.outputs['Normal'],b.inputs['Normal'])
     return m
 G=lambda n:np.load(D+n+'.npz');O={}
-skin=mat('skin',img=D+'face.png',rough=.47,sss=.12,spec=.42,bump=(0,.35,'img'),gain=1.)
+skin=mat('skin',img=D+'face.png',rough=.47,sss=.12,spec=.42,bump=(0,.35,'img'),gain=.84 if BARE else 1.)
 tone=(np.load(D+'tone.npy')/255)**2.2
 z=G('head');O['head']=(mesh('head',z['v'],z['t'],uv=z['uv'],mat=skin),None)
 O['legs']=(mesh('legs',G('legs')['v'],G('legs')['t'],mat=mat('leg',tuple(tone*.72),rough=.62,sss=.1,spec=.3,bump=(220,.15,'n'))),None)
@@ -58,7 +58,7 @@ def eye(c,gaze):
     for p in o.data.polygons:p.use_smooth=True
     m=bpy.data.materials.new('eye');m.use_nodes=True;n=m.node_tree.nodes;L=m.node_tree.links;b=n['Principled BSDF'];t=n.new('ShaderNodeTexCoord');s=n.new('ShaderNodeSeparateXYZ');L.new(t.outputs['Object'],s.inputs[0]);r=n.new('ShaderNodeValToRGB');q=n.new('ShaderNodeMapRange');q.inputs[1].default_value=.70;q.inputs[2].default_value=1;L.new(s.outputs['Z'],q.inputs[0]);L.new(q.outputs[0],r.inputs[0]);e=r.color_ramp.elements;e[0].position=0;e[0].color=(.50,.40,.36,1);e[1].position=.999;e[1].color=(.001,.001,.001,1)
     for po_,co in((.42,(.56,.50,.47,1)),(.485,(.010,.006,.004,1)),(.60,(.035,.014,.006,1)),(.86,(.05,.020,.008,1)),(.90,(.001,.001,.001,1))):k=e.new(po_);k.color=co
-    L.new(r.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.25;b.inputs['Coat Weight'].default_value=1;b.inputs['Coat Roughness'].default_value=.015;o.data.materials.append(m);return o
+    L.new(r.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.25;b.inputs['Coat Weight'].default_value=.22 if BARE else 1;b.inputs['Coat Roughness'].default_value=.015;b.inputs['Specular IOR Level'].default_value=.1 if BARE else .5;o.data.materials.append(m);return o
 for e in EY:eyes.append(eye(e,None))
 def setpos(o,v):o.data.vertices.foreach_set('co',sw(v).astype(np.float32).ravel());o.data.update()
 FM={n:np.load(D+f'F_{n}.npy',mmap_mode='r') for n in O}

@@ -28,6 +28,7 @@ Mikey, 31 Dec 2026: "if it's already a perfected one, then what you should be do
 | Stat Twins | `twin/README.md`, PRO-KIB-001 |
 | Team of the Year vote, one position a video | `batch/toty/README.md` |
 | Who scored this goal? (3D, scorer blacked out) | `goal3d/README.md` |
+| This is what he saw (3D, through the scorer's eyes, blueprint) | `goal3d/README.md`, last section |
 | Team of the Week countdown | `totw/README.md` |
 | Top at Christmas | `tally/xmas_top.html` |
 | Every finish, Champions League | not built: `batch/everyfinish/HANDOFF_CHAMPIONS_LEAGUE.md` |
