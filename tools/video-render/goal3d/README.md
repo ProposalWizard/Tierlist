@@ -87,3 +87,6 @@ Mikey, 1 Jan 2027: "this exact same style" as Mbappé version 4, from Maguire's 
 7. Stills beside the real clip, step-by-step sheets of every run, then `GOAL=rashford2 render.sh`, `sound.py OUT.wav rashford2`, scan every frame.
 Only inferred: the scorer's run before w 10.3 (one TV frame has a United man 37 m out in the middle; joined to where he is first seen).
 
+**Mikey's two corrections (1 Jan 2027), for every goal film:**
+- **Start on a touch.** Open on the frame where the first man has the ball at his feet, not on the run before it. Here that is 0.7 s in. Cut it at the join: `trim=start_frame=21` on the picture and `-ss 0.7` on the sound, so every time in the code stays the same.
+- **The reveal must be instantly recognisable.** The 3D man's face never is ("no one's instantly thinking, oh, that's Marcus Rashford"). Use a real, unaltered photo of the scorer celebrating, cut out, big, in front of the softened stadium: `GOAL.photo` in the goal file (`x` = his middle, `top` = his hair in the picture, `at` = where the hair sits on screen, `k` = size). Best source: the match report pictures on skysports.com. Look at the cut-out on a plain colour first: lights behind him get kept by mistake, so keep only the biggest piece. The photo stays to the end (3.6 s), no 3D celebration run.
