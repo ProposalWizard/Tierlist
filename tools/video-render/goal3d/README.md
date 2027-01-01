@@ -67,3 +67,11 @@ Mikey cares about how players look, move and touch the ball. Length and brightne
 - **Background:** lens blur on far things only (`Dof` in film.ts), paler crowd, yellow-green grass with no shine.
 - **Banners** go at the top whenever a kick happens low in the frame.
 - Full render is 855 frames, about 7 minutes in three parts.
+
+## Version 4: dribbling (Mikey, 1 Jan 2027)
+Mikey: passing and shooting are good, the dribble looked weird. One TV angle cannot show a dribbler's legs well enough: both feet stayed within 10 cm of the grass, so he glided.
+- **For any run with the ball, use recorded strides**, not the TV joints: `clips.cjs` saves the game's own motion-captured clips (`dribble_run`, `run`) as joints on that man, `dribble_mbappe.py` lays them along the measured route. Keep the TV joints for tackles, passes and shots.
+- Stride length grows with speed; the foot that is down is pinned; he leans into bends. Check that boots lift to about 50 cm behind him.
+- The ball follows the boots, not the clip: against the toe at each touch, quick off the foot, slowing, caught up. One touch a stride, and skip one where he knocks it ahead. Match the touch sounds in `sound.py`.
+- Order: ball_mbappe.py, move_mbappe.py (twice), then dribble_mbappe.py last.
+- **Scan every frame before sending** (compare each with its neighbours): one broken pixel turned a whole frame black through the bloom. `ok()` in film.ts now stops it.
