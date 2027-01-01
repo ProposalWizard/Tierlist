@@ -18,6 +18,7 @@ PRO-TEAM-006 | Builders check light: ONE quick check per change (loads, no conso
 PRO-TEAM-007 | Ship patch notes alone: node scripts/patch-notes/ship.mjs <versions> --pr makes a patch-notes-only PR to main; feature code waits for Harry's push. | process,deploy
 PRO-TEAM-008 | Patch notes order: stills on the page, ship the notes with ship.mjs, publish; push the feature when Harry says; then film clips. | process,deploy
 PRO-TEAM-009 | Before shipping a patch note, run scripts/patch-notes/squeeze-media.sh <version> (clips CRF 30, stills JPEG ~80%); the patch-notes folder must stay under Vercel's 250 MB route cap. | process,rule
+PRO-TEAM-010 | Every video (short, long or picture) goes through the Knowitball Hub connector: add it, mark who is working on it, keep its note to four lines (Why, Now, Next, Files), put each new cut up as a new version; nothing is posted without a person's yes. | process
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team
@@ -53,3 +54,4 @@ RUL-TEAM-032 | Tell Harry when the connector for Supabase is needed, before star
 RUL-TEAM-033 | Put all images and videos into this chat, even with the test pages. | ui,process,team
 RUL-TEAM-034 | One topic, one patch note (Leo's chats): a job keeps ONE patch note that is updated each round (updatedAt, updateNote, a new updates line, a new round section on its page, newest first) until the job is finished; only the next job gets a new number. | team,process
 RUL-TEAM-035 | "Segmented patch notes" is a named OPTION (the live board page), asked for by that name; normal patch notes stay the default. | process,team
+RUL-TEAM-036 | In Leo's chats, no patch notes on the admin page; the write-up is a private artifact linked in the chat. | admin,team,process,style

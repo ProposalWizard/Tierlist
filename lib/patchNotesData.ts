@@ -31,26 +31,26 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     "title": "Leo's patch notes: Weekly round-ups",
     "author": "Leo",
     "publishedAt": "2026-10-23T16:40:00Z",
-    "updatedAt": "2026-12-25T17:50:00Z",
+    "updatedAt": "2027-01-01T17:50:00Z",
     "artifactUrl": null,
-    "updateNote": "Round 9 (18 to 25 Dec) added: Gaffers, Moss & Bramble, Live share talks back, the content hub, Mind the Window, Read the Game.",
-    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Week 10 (18 to 25 Dec): 5 PRs (#850 to #854) and 62 commits, all on 24 and 25 Dec. Leo's two new team-only games, Gaffers (v0.152) and Moss & Bramble (v0.166). Harry's Live share now answers out loud and makes spoken changes (v0.153, v0.154). The content hub is online (v0.158). From the commit list: two more new games, Mind the Window and Read the Game, plus a team-only row of tiles on the home page.",
+    "updateNote": "Round 10 (25 Dec to 1 Jan) added: Mo and Barry, Pro Career, Stadium Royale, Rooftops.",
+    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Week 11 (25 Dec to 1 Jan): 28 PRs (#855 to #882) and 117 commits. Most of it is Leo's Mo and Barry (was Moss & Bramble, v0.166): 18 PRs, with eight worlds, up to four players online and a new ending. Pro Career, a new team-only career played as one man, came in 6 PRs with no patch note yet. Also: Stadium Royale got its own address and tile, Mind the Window's Rooftops world was shown but held back, and online rooms no longer get stuck on Connecting.",
     "stats": [
       {
-        "value": "9",
+        "value": "10",
         "label": "rounds in this one note"
       },
       {
-        "value": "5",
-        "label": "PRs merged this week (#850 to #854)"
+        "value": "28",
+        "label": "PRs merged this week (#855 to #882)"
       },
       {
-        "value": "62",
+        "value": "117",
         "label": "commits on main this week"
       },
       {
-        "value": "5",
-        "label": "patch notes on main this week (0.152, 0.153, 0.154, 0.158, 0.166)"
+        "value": "18",
+        "label": "of those PRs are Mo and Barry"
       }
     ],
     "sections": [
@@ -59,64 +59,56 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
         "title": "Check these",
         "items": [
           {
-            "title": "Gaffers (Leo, v0.152), at /gaffers",
-            "detail": "A football sticker card battler: pick eight, three-minute matches on a rooftop pitch, against the computer or a friend online with a five-letter room code. Team only."
+            "title": "Mo and Barry (Leo, v0.166, rounds 3 to 10), at /mb",
+            "detail": "The new name for Moss & Bramble. Eight worlds with a walkable map and a story, up to four players online, voice chat, choose your character, phone controls with no buttons, saved worlds, a shared team bag, boss fights, and a new ending: a night party with fireworks and The End."
           },
           {
-            "title": "Moss & Bramble (Leo, v0.166), at /mb",
-            "detail": "An online two-player platformer of our own: eight places, carry and throw your friend, continues. Team and testers only."
+            "title": "Pro Career (from the commit list, no patch note yet), at /pro-career",
+            "detail": "Team only. A whole match played as one man, then a real career from 17 to retirement: a title screen, a playable trial, a story, growth, an endless league, a rival, offers from bigger clubs, a table against your mates and live one-against-one online. Leo's dribbling, touches and shooting feel landed on 1 Jan (#882)."
           },
           {
-            "title": "Live share (Harry, v0.153, v0.154)",
-            "detail": "Admins only, from the top of the Admin home. Say \"Claude, ...\" and it answers out loud. Ask for a change and a Claude chat makes it; \"push it live\" puts it on the site after every check."
+            "title": "Stadium Royale",
+            "detail": "The club builder now has its own address and home tile: walls laid with a finger, floodlights, cannon towers, a keeper's goal, a land for each club and menu pictures for every level."
           },
           {
-            "title": "The content hub (Harry, v0.158)",
-            "detail": "hub.knowitball.workers.dev: swipe file, scripts, review, calendar, posting and results for every video in one place. No account is connected yet, so nothing goes out for real."
-          },
-          {
-            "title": "New games row on the home page",
-            "detail": "A team-only row of tiles for the new games."
+            "title": "Online rooms (#881)",
+            "detail": "No more getting stuck on \"Connecting\"."
           }
         ]
       },
       {
-        "kind": "added",
-        "title": "Also new (from the commit list, no patch note yet)",
+        "kind": "changed",
+        "title": "Also this week (from the commit list)",
         "items": [
           {
-            "title": "Mind the Window",
-            "detail": "A kick-the-ball-through-the-window game in three worlds (the garden, the School Playground, the Street) with 34 levels, a map and slow motion. 25 commits on 25 Dec."
+            "title": "Mind the Window: Rooftops",
+            "detail": "A fourth world (streets with cars, the city coming back on, a train ride out), first look and rules. Held back from the game for now."
           },
           {
-            "title": "Read the Game, round 2",
-            "detail": "A daily football IQ game: seventeen kinds of question, most days built from real professional matches; saves and misses drawn as they really ended."
+            "title": "Game thumbnails",
+            "detail": "Final pictures for all ten games."
           },
           {
-            "title": "Other",
-            "detail": "Unsaveable has a new name and look (floodlit goal, real 3D keeper, TV score). First look at Onion Bag, a rare-answer grid game. The full club builder has a new design. Live share now works on an iPhone."
+            "title": "Team notes",
+            "detail": "PRO-TEAM-010 (Mikey, 30 Dec): every video goes through the Knowitball Hub. The private patch notes page is recorded."
           }
         ]
       },
       {
         "kind": "known",
-        "title": "Still open (from this week's notes, not rechecked today)",
+        "title": "Still open (not rechecked today)",
         "items": [
           {
             "title": "Not tried on a real phone",
-            "detail": "Gaffers and Moss & Bramble both say so in their notes."
+            "detail": "Mo and Barry's note still says so."
           },
           {
-            "title": "Live share",
-            "detail": "The listening fix and a voice-started push are not proved with a real voice yet."
-          },
-          {
-            "title": "Content hub",
-            "detail": "No posting account is connected; the finished videos are still on Frame.io."
+            "title": "Pro Career",
+            "detail": "13 commits and 6 PRs, but no patch note of its own yet."
           },
           {
             "title": "From earlier rounds",
-            "detail": "Lighter job timings SQL (not run), Fans FC migration, Chemistry board SQL, Mikey's yes for Rankings."
+            "detail": "Live share's voice fixes not proved, the hub has no posting account, lighter job timings SQL (not run), Fans FC migration, Chemistry board SQL."
           }
         ]
       }
@@ -166,6 +158,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
         "at": "2026-12-25T17:50:00Z",
         "where": "Round 9 + page",
         "note": "Round 9 (18 to 25 Dec) added: Gaffers, Moss & Bramble, Live share talks back, the content hub, Mind the Window, Read the Game."
+      },
+      {
+        "at": "2027-01-01T17:50:00Z",
+        "where": "Round 10 + page",
+        "note": "Round 10 (25 Dec to 1 Jan) added: Mo and Barry, Pro Career, Stadium Royale, Rooftops."
       }
     ]
   },
@@ -287,12 +284,12 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     },
     {
       "version": "0.166",
-      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "title": "Leo's patch notes: Mo and Barry, an online two-player platformer",
       "author": "Leo",
       "publishedAt": "2026-12-25T13:26:05Z",
-      "updatedAt": "2026-12-25T14:22:39Z",
+      "updatedAt": "2026-12-26T17:21:43Z",
       "artifactUrl": null,
-      "updateNote": "Round 2: lives, a continues count, and carrying and throwing each other.",
+      "updateNote": "Round 7: a clean new drawn look, small see-through controls, a pairs game you climb about in, and a second route for the voice.",
       "updates": [
         {
           "at": "2026-12-25T13:26:05Z",
@@ -303,6 +300,31 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-25T14:22:39Z",
           "where": "Round 2, top of the page",
           "note": "Round 2: lives, a continues count, and carrying and throwing each other."
+        },
+        {
+          "at": "2026-12-25T18:32:51Z",
+          "where": "Round 3, top of the page",
+          "note": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together."
+        },
+        {
+          "at": "2026-12-25T19:47:50Z",
+          "where": "Round 4, top of the page",
+          "note": "Round 4: the game is now called Mo and Barry, and running, jumping and bumping have more weight."
+        },
+        {
+          "at": "2026-12-25T21:52:55Z",
+          "where": "Round 5, top of the page",
+          "note": "Round 5: a completely new look, slopes, swimming, new creatures and bosses, and voice chat."
+        },
+        {
+          "at": "2026-12-26T05:35:14Z",
+          "where": "Round 6, top of the page",
+          "note": "Round 6: two new worlds with a story and a map you walk, bigger items, a boss bar and voice that mends itself."
+        },
+        {
+          "at": "2026-12-26T17:21:43Z",
+          "where": "Round 7, top of the page",
+          "note": "Round 7: a clean new drawn look, small see-through controls, a pairs game you climb about in, and a second route for the voice."
         }
       ],
       "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
@@ -312,11 +334,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "label": "players, online"
         },
         {
-          "value": "8",
-          "label": "places"
+          "value": "16",
+          "label": "new places in two worlds"
         },
         {
-          "value": "24",
+          "value": "48",
           "label": "hidden seeds"
         },
         {
@@ -329,6 +351,122 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "kind": "added",
           "title": "Check these",
           "items": [
+            {
+              "title": "Talk for a whole evening on mobile signal",
+              "detail": "Both turn the mic on once. If the direct call fails, the voice takes a second route by itself."
+            },
+            {
+              "title": "Look at the new style",
+              "detail": "/mb. Refresh first. Any place on the map."
+            },
+            {
+              "title": "Play with the small controls",
+              "detail": "Faint outlines on the picture. Check your thumbs still find them."
+            },
+            {
+              "title": "Play the pairs game",
+              "detail": "The hut on the map. Drag anywhere to climb, tap the hand to knock a disc."
+            },
+            {
+              "title": "Open the gift pot",
+              "detail": "It is on the trellis now too. Knock one disc each."
+            },
+            {
+              "title": "Start a world together",
+              "detail": "/mb. Refresh first. Play with a friend, New world, Send the link. Then you both press I'm ready."
+            },
+            {
+              "title": "Walk the map",
+              "detail": "Mo leads and Barry follows. Walk onto a place, then Go in."
+            },
+            {
+              "title": "Watch a boss's bar",
+              "detail": "Potting Shed Castle, the end of the first world. The bar drops with every hit."
+            },
+            {
+              "title": "Pick up a coat",
+              "detail": "Bean first, then a chilli, a wing or a nut. You grow, then you change."
+            },
+            {
+              "title": "Pick up and throw with one tap",
+              "detail": "Stand next to your friend and tap the hand. Tap again to put them down, or spin to throw."
+            },
+            {
+              "title": "Talk for a whole evening",
+              "detail": "Turn on the mic once and leave it. It should never stay cut out."
+            },
+            {
+              "title": "Hear the place",
+              "detail": "Go under water or into the rain while you talk."
+            },
+            {
+              "title": "Open the gift pot and the pairs game",
+              "detail": "Both are huts on the map. Each opens again when you finish the world."
+            },
+            {
+              "title": "Share one view",
+              "detail": "Settings. Both of you stay on screen at all times."
+            },
+            {
+              "title": "Find the old places",
+              "detail": "Settings, The old places. All sixteen are still there."
+            },
+            {
+              "title": "See the new look",
+              "detail": "/mb. Refresh first. Every place, plant, creature and both heroes have been remade."
+            },
+            {
+              "title": "Slide down a hill",
+              "detail": "Tumbledown Hill, place 13. Run, then hold down on the way downhill."
+            },
+            {
+              "title": "Go for a swim",
+              "detail": "The Sunken Garden, place 14. Press jump to swim up, hold down to dive."
+            },
+            {
+              "title": "Beat the new bosses",
+              "detail": "The ends of Carp Weir, place 15, and The Paper Nest, place 16."
+            },
+            {
+              "title": "Talk to each other",
+              "detail": "In your room, press Talk to each other. Both of you need it on. Try it far apart and inside a puff."
+            },
+            {
+              "title": "Pop your friend's puff",
+              "detail": "It should pop as soon as you touch it."
+            },
+            {
+              "title": "Feel the new running",
+              "detail": "Run, then turn round fast. You skid before you go the other way."
+            },
+            {
+              "title": "Bump your friend at full speed",
+              "detail": "It knocks you both back, and a fast hit pops them off the ground."
+            },
+            {
+              "title": "See the new name",
+              "detail": "/mb. The game is called Mo and Barry."
+            },
+            {
+              "title": "Play a far place",
+              "detail": "Map, Far places. All four are open."
+            },
+            {
+              "title": "Turn on the wide view",
+              "detail": "The wide screen button on the first screen or the pause screen. Then turn your phone on its side."
+            },
+            {
+              "title": "Ring the bell together",
+              "detail": "Jump to ring it high. Your friend has five seconds to ring it too."
+            },
+            {
+              "title": "Find a hidden room",
+              "detail": "Some hills are hollow. Walk into the wall."
+            },
+            {
+              "title": "Catch a chime's drops",
+              "detail": "Touch the chimes, then catch every pink drop before they go. A life each."
+            },
             {
               "title": "Count your continues",
               "detail": "Five lives each. Run out and your continues go up by one. The map shows who has fewest."
@@ -377,7 +515,7 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "items": [
             {
               "title": "Online for two",
-              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+              "detail": "A room with a five-letter code or a link. One is Mo, the other is Barry."
             },
             {
               "title": "You help each other",

@@ -5,6 +5,11 @@
  * saved small in public/admin/previews. A page with no still shows its group's icon.
  */
 export const ADMIN_PREVIEW: Record<string, string> = {
+  "/unsaveable": "/home/thumbs/unsaveable-wide.webp",
+  "/read-the-game": "/home/thumbs/readthegame-wide.webp",
+  "/mind-the-window": "/home/thumbs/mindthewindow-wide.webp",
+  "/gaffers": "/home/thumbs/gaffers-wide.webp",
+  "/mb": "/home/thumbs/mossbramble-wide.webp",
   "/star-retirement-dev": "/admin/previews/star-retirement-dev.webp",
   "/star-relgames-dev": "/admin/previews/star-relgames-dev.webp",
   "/star-goal-clips-dev": "/admin/previews/star-goal-clips-dev.webp",
