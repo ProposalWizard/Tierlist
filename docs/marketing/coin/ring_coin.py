@@ -26,9 +26,9 @@ def nears():      # moments a badge is at the mouth of the gap and stays in, fiv
 class RingJob:
     def __init__(s,J):
         s.J=J;s.end=float(T_END);s.run=dict(ev=[(e[0],900 if e[1]=='out' else e[3]*900) for e in ev if e[1] in('hoop','out')])
-        c=nears();pick=[c[i] for i in sorted({round(x) for x in np.linspace(0,len(c)-1,3)})];s.win=[(q-.2,q+.45) for q in pick]
+        c=nears();pick=[c[i] for i in sorted({round(x) for x in np.linspace(0,len(c)-1,J.get('reacts',3))})];s.win=[(q-.2,q+.45) for q in pick]
         n=int(s.end*200)+1;tau=np.arange(n)/200;sm=lambda a,b,r:np.clip((tau-a)/r+.5,0,1)*np.clip((b-tau)/r+.5,0,1);Wn=sm(-1,J['intro'],.5);SL=sm(s.end-.75,s.end+9,.3)
-        for w in s.win: SL=np.maximum(SL,sm(*w,.2));Wn=np.maximum(Wn,sm(w[0]-.3,w[1]+.25,.35))
+        for w in [(q-.2,q+.45) for q in c]: SL=np.maximum(SL,sm(*w,.15));Wn=np.maximum(Wn,sm(w[0]-.2,w[1]+.15,.25))      # every near miss slows; between them it races
         s.K=J['fast'];v=1+(s.K-1)*(1-Wn);s.v=v*(1-SL)+J['slow']*SL;s.rt=np.concatenate([[0],np.cumsum(1/s.v[:-1]/200)]);s.tau=tau;s.VE=float(s.rt[-1]);s.total=s.VE+J['tail'];s.NF=int(s.total*F.FPS);s.last=J['year']
     sim=F.Job.sim;speed=F.Job.speed;real=F.Job.real
     def year(s,t): return s.last if t>=s.end else 2027+int((s.last-2027)*max(0,t-.75)/(s.end-.75))
@@ -76,6 +76,8 @@ class Ring(F.Draw):
             F.mid(f,s.big,540,990,g,.25+.75*e+.06*math.exp(-p*5)*math.cos(p*20)*(p>.18))
             F.mid(f,s.c('r',lambda:F.out(j.J['line'],F.PX(54),(255,255,255,255),6)),540,478,g);ly=str(j.last);F.mid(f,s.c('l'+ly,lambda:F.out(ly,F.PX(190),(255,206,46,255),12)),540,640,g,1+.9*(1-e))
         s.extra(f,v)
+        fo=j.J.get('cue',{}).get('follow')
+        if fo and fo[0]-.05<=v<fo[1]+.9: F.mid(f,s.c('fm',lambda:F.out('TO SEE YOUR CLUB',F.PX(60),(255,255,255,255),8)),540,1040,1,1+.04*math.sin(v*9))
         return f
 def part(i,n=4):
     d=Ring(RingJob(json.load(open(D+f'/jobs/{key}.json'))));N_=d.j.NF
