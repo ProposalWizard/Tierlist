@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { G } from "@/lib/star/play3d/constants";
 import { plain, Pieces } from "./ground";
-const BITS = 260, MARKS = 72;
+const BITS = 420, MARKS = 110;
 interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; life: number; s: number; a: number; w: number; paper: boolean }
 export class Bits {
   readonly mesh: THREE.InstancedMesh; private l: Bit[] = []; private at = 0; private o = new THREE.Object3D(); private c = new THREE.Color(); busy = false;
@@ -13,7 +13,7 @@ export class Bits {
   step(dt: number) { if (!this.busy) return; let on = false; const o = this.o; for (let i = 0; i < this.mesh.count; i++) { const b = this.l[i]; if (b.t > b.life + 0.1) continue; b.t += dt; on = true; const f = b.paper ? Math.exp(-dt * 1.7) : 1; b.vy -= G * (b.paper ? 0.55 : 1.25) * dt; b.vx *= f; b.vz *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < 0.04) { b.y = 0.04; b.vy *= -0.3; b.vx *= 0.55; b.vz *= 0.55; b.w *= 0.5; } b.a += b.w * dt; const s = b.s * Math.max(0, Math.min(1, (b.life - b.t) * 5)); o.position.set(b.x, b.y, b.z); o.rotation.set(b.a, b.a * 1.3, b.a * 0.6); o.scale.set(s, b.paper ? s * 0.25 : s, s * (b.paper ? 1.5 : 1)); o.updateMatrix(); this.mesh.setMatrixAt(i, o.matrix); } this.mesh.instanceMatrix.needsUpdate = true; this.busy = on; if (!on) { this.at = 0; this.mesh.count = 0; } }
   dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
-export const enum Mark { Ring, Crater, Skid, Lane, Spot, Under, Aim }
+export const enum Mark { Ring, Crater, Skid, Lane, Spot, Under, Aim, Wet, Glow, Turn }
 /** Flat things on the grass, one draw: chalk rings that spread, holes, slide marks, warnings. */
 export class Marks {
   readonly mesh: THREE.Mesh; private g = new THREE.InstancedBufferGeometry(); private A: THREE.InstancedBufferAttribute; private B: THREE.InstancedBufferAttribute; private C: THREE.InstancedBufferAttribute; private l: { k: Mark; x: number; z: number; w: number; h: number; a: number; t: number; life: number; r: number; g: number; b: number }[] = []; private at = 0; private n = 0; private c = new THREE.Color();
@@ -28,6 +28,9 @@ export class Marks {
         else if (k < 3.5) { float ed = min((1. - abs(vQ.x)) * vS.x, (1. - abs(vQ.y)) * vS.y), h = step(.5, fract((m.x + m.y) * .55 - t * 1.5)); a = max(smoothstep(.16, .1, abs(ed - .14)), step(.14, ed) * h * .38 * step(vQ.y, -1. + 2.2 * min(1., t * 1.4))) * step(.28, gr + .1); }
         else if (k < 4.5) { float ed = (1. - r) * vS.x, h = step(.5, fract((m.x + m.y) * .55)); a = max(smoothstep(.16, .1, abs(ed - .14)), step(r, min(1., t * 1.1)) * h * .42) * step(0., ed) * step(.28, gr + .1); }
         else if (k < 5.5) { a = smoothstep(.09, .05, abs(r - .86)) * step(.36, gr + .16) * .9; float an = atan(vQ.x, vQ.y) / 6.2832 + .5; a *= 1.; }
+        else if (k > 6.5 && k < 7.5) { float tm = t * 20., q = r + (noise(m * 1.7 + tm * .25) - .5) * .16, body = smoothstep(.98, .86, q), on = smoothstep(0., .06, t) * smoothstep(1., .88, t); float an = atan(vQ.x, vQ.y), jet = pow(max(0., cos(an * 2. - tm * 5. + r * 2.6)), 9.) * smoothstep(.06, .2, r) * smoothstep(1., .8, r), rip = smoothstep(.72, .95, sin(r * 26. - tm * 9. + noise(m * 2.) * 4.)) * .35; c = mix(vec3(.05, .30, .62), vec3(.55, .88, 1.), rip + smoothstep(.72, .96, q) * .55); c = mix(c, vec3(.96, 1., 1.), jet * (.45 + .55 * noise(m * 9. + tm * 3.))); a = (body * .58 + jet * .5) * on; }
+        else if (k > 7.5 && k < 8.5) { a = (1. - smoothstep(0., 1., r)); a *= a; }
+        else if (k > 8.5) { float an = atan(vQ.x, -vQ.y) / 6.2832 + .5; a = smoothstep(.13, .09, abs(r - .84)) * (an < t ? 1. : .25); }
         else { a = smoothstep(.12, .06, abs(r - .8)) + step(max(abs(vQ.x), abs(vQ.y)), .75) * step(min(abs(vQ.x - vQ.y), abs(vQ.x + vQ.y)), .16) * step(r, .62); }
         a *= vB.w; if (a < .01) discard; gl_FragColor = vec4(c, min(1., a));
         #include <colorspace_fragment>
@@ -40,4 +43,40 @@ export class Marks {
   begin(dt: number) { this.n = 0; for (const q of this.l) { if (q.t >= q.life) continue; q.t += dt; const t = Math.min(1, q.t / q.life), grow = q.k === Mark.Ring ? 0.35 + 0.65 * (1 - Math.pow(1 - t, 3)) : 1; this.put(q.k, q.x, q.z, q.w * grow, q.h * grow, q.a, t, 1, q.r, q.g, q.b); } }
   end() { this.g.instanceCount = this.n; for (const q of [this.A, this.B, this.C]) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; } }
   dispose() { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+}
+
+/** Little pictures that always face you, in one draw: how hard it hit, a burst where it landed, a glow. */
+const GL = 12, NUMS = 90, POPS = 80, QUADS = NUMS * 4 + POPS + 40;
+interface Num { x: number; y: number; z: number; t: number; life: number; n: number; big: boolean; r: number; g: number; b: number; dx: number }
+interface Pop { x: number; y: number; z: number; t: number; life: number; s: number; a: number; k: number; r: number; g: number; b: number }
+export class Pops {
+  readonly mesh: THREE.Mesh; private g = new THREE.InstancedBufferGeometry(); private A: THREE.InstancedBufferAttribute[]; private nums: Num[] = []; private pops: Pop[] = []; private at = 0; private pat = 0; private n = 0; private tex: THREE.CanvasTexture; private paper = document.createElement("canvas"); private c = new THREE.Color(); private live = 0;
+  constructor() {
+    this.paper.width = 96 * GL; this.paper.height = 128; this.tex = new THREE.CanvasTexture(this.paper); this.tex.colorSpace = THREE.NoColorSpace; this.tex.generateMipmaps = true; this.paint(); this.g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 0], 3)); this.g.setIndex([0, 1, 2, 1, 3, 2]); this.A = ["iA", "iB", "iC"].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(QUADS * 4), 4).setUsage(THREE.DynamicDrawUsage); this.g.setAttribute(n, a); return a; }); this.g.instanceCount = 0;
+    for (let i = 0; i < NUMS; i++) this.nums.push({ x: 0, y: 0, z: 0, t: 9, life: 1, n: 0, big: false, r: 1, g: 1, b: 1, dx: 0 }); for (let i = 0; i < POPS; i++) this.pops.push({ x: 0, y: 0, z: 0, t: 9, life: 1, s: 1, a: 0, k: 10, r: 1, g: 1, b: 1 });
+    this.mesh = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ uniforms: { uT: { value: this.tex } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `attribute vec4 iA, iB, iC; varying vec2 vU; varying vec4 vC; varying float vK; void main(){ float k = iB.z; vec2 p = position.xy; vU = vec2((k + .5 + p.x * .96) / ${GL}., p.y + .5); vC = vec4(iC.rgb, iB.w); vK = k; float c = cos(iC.w), s = sin(iC.w); if (k < 9.5) p.x *= .75; p = vec2(c * p.x - s * p.y, s * p.x + c * p.y) + iB.xy; vec4 v = viewMatrix * vec4(iA.xyz, 1.); v.xy += p * iA.w; gl_Position = projectionMatrix * v; }`,
+      fragmentShader: `uniform sampler2D uT; varying vec2 vU; varying vec4 vC; varying float vK; void main(){ vec4 t = texture2D(uT, vU); vec3 c = vK < 9.5 ? mix(vec3(.025, .02, .03), vC.rgb, t.r) : vC.rgb; float a = (vK < 9.5 ? t.a : t.r) * vC.a; if (a < .01) discard; gl_FragColor = vec4(c, a);\n#include <colorspace_fragment>\n}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 9;
+  }
+  /** the digits, once the lettering has arrived */
+  paint() { const x = this.paper.getContext("2d")!; x.clearRect(0, 0, 96 * GL, 128); x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.font = `900 118px SvSofia, "Arial Narrow", Impact, sans-serif`; for (let i = 0; i < 10; i++) { const X = i * 96 + 48; x.lineWidth = 20; x.strokeStyle = "#000"; x.strokeText(String(i), X, 68, 76); x.fillStyle = "#fff"; x.fillText(String(i), X, 68, 76); } const star = (X: number) => { x.save(); x.translate(X, 64); x.scale(0.74, 1); x.fillStyle = "#fff"; x.beginPath(); for (let i = 0; i < 20; i++) { const a = (i / 20) * 6.283, r = i % 2 ? 20 : 44 + (i % 4) * 8; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); x.restore(); }; star(10 * 96 + 48); const g = x.createRadialGradient(11 * 96 + 48, 64, 0, 11 * 96 + 48, 64, 46); g.addColorStop(0, "#fff"); g.addColorStop(0.35, "#888"); g.addColorStop(1, "#000"); x.fillStyle = g; x.fillRect(11 * 96 + 2, 0, 92, 128); this.tex.needsUpdate = true; }
+  /** how hard it hit. When the air is full, only the hard ones are written. */
+  hit(x: number, y: number, z: number, n: number, big: boolean, col: string) { if (!big && this.live > NUMS * 0.55) return; const q = this.nums[this.at++ % NUMS]; q.x = x + (Math.random() - 0.5) * 0.5; q.y = y; q.z = z; q.t = 0; q.life = big ? 0.85 : 0.55; q.n = Math.min(9999, Math.max(1, Math.round(n))); q.big = big; q.dx = (Math.random() - 0.5) * 1.6; this.c.set(col); q.r = this.c.r; q.g = this.c.g; q.b = this.c.b; }
+  burst(x: number, y: number, z: number, s: number, col: string, life = 0.14, glow = false) { const q = this.pops[this.pat++ % POPS]; q.x = x; q.y = y; q.z = z; q.s = s; q.t = 0; q.life = life; q.a = Math.random() * 6.28; q.k = glow ? 11 : 10; this.c.set(col); q.r = this.c.r; q.g = this.c.g; q.b = this.c.b; }
+  private quad(x: number, y: number, z: number, s: number, ox: number, oy: number, k: number, a: number, r: number, g: number, b: number, rot: number) { if (this.n >= QUADS) return; const o = this.n++ * 4, [A, B, C] = this.A.map((q) => q.array as Float32Array); A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = s; B[o] = ox; B[o + 1] = oy; B[o + 2] = k; B[o + 3] = a; C[o] = r; C[o + 1] = g; C[o + 2] = b; C[o + 3] = rot; }
+  glow(x: number, y: number, z: number, s: number, a: number, col: string) { this.c.set(col); this.quad(x, y, z, s, 0, 0, 11, a, this.c.r, this.c.g, this.c.b, 0); }
+  step(dt: number) {
+    for (const q of this.pops) { if (q.t >= q.life) continue; q.t += dt; const t = Math.min(1, q.t / q.life); this.quad(q.x, q.y, q.z, q.s * (0.5 + 0.7 * Math.sqrt(t)), 0, 0, q.k, q.k === 11 ? (1 - t) * 0.8 : 1 - t * t, q.r, q.g, q.b, q.a); }
+    this.live = 0; for (const q of this.nums) { if (q.t >= q.life) continue; q.t += dt; this.live++; const t = Math.min(1, q.t / q.life), up = 1 - Math.pow(1 - t, 3), s = (q.big ? 1.65 : 0.98) * (t < 0.18 ? 0.6 + (t / 0.18) * 0.65 : Math.max(1, 1.25 - (t - 0.18) * 1.6)), a = t > 0.7 ? (1 - t) / 0.3 : 1; let n = q.n, k = n > 999 ? 4 : n > 99 ? 3 : n > 9 ? 2 : 1; const w = 0.56, all = k; for (; k > 0; k--) { this.quad(q.x + q.dx * up, q.y + up * 1.5, q.z, s, (k - (all + 1) / 2) * w, 0, n % 10, a, q.r, q.g, q.b, 0); n = (n / 10) | 0; } }
+    this.g.instanceCount = this.n; for (const q of this.A) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; } this.n = 0;
+  }
+  dispose() { this.g.dispose(); this.tex.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+}
+/** Shafts of light standing on the grass over whatever is worth running to. */
+export class Shafts {
+  readonly mesh: THREE.InstancedMesh; private o = new THREE.Object3D(); private c = new THREE.Color(); private u = { uT: { value: 0 } };
+  constructor() { const g = new THREE.CylinderGeometry(1.25, 0.7, 7, 14, 1, true); g.translate(0, 3.5, 0); this.mesh = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: `varying vec2 vU; varying vec3 vC; void main(){ vU = uv; vC = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`, fragmentShader: `uniform float uT; varying vec2 vU; varying vec3 vC; void main(){ float s = .55 + .45 * sin(vU.x * 44. + uT * 1.6) * sin(vU.x * 19. - uT); gl_FragColor = vec4(vC * (.35 + s * .65), pow(1. - vU.y, 1.7) * .5); }` }), 16); this.mesh.setColorAt(0, this.c); this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 6; }
+  begin(t: number) { this.mesh.count = 0; this.u.uT.value = t; }
+  put(x: number, z: number, s: number, h: number, col: string) { if (this.mesh.count >= 16) return; const o = this.o; o.position.set(x, 0, z); o.scale.set(s, h, s); o.updateMatrix(); this.mesh.setColorAt(this.mesh.count, this.c.set(col)); this.mesh.setMatrixAt(this.mesh.count++, o.matrix); }
+  end() { this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true; }
+  dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
