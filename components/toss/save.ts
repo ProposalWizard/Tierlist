@@ -38,10 +38,13 @@ export function easiest(s: Save, w: number): number {
 }
 /** Your next level is the big one, and it is still locked. */
 export const locked = (s: Save, i: number) => { const l = LEVELS[i]; return !!l?.finale && paidFor(worldOf(l)) && !isOpen(s, i); };
-/** A level opens once the one before it has been done, the last one of a world with enough stars from that world, and the next world when that last one has been landed. What was open once stays open. */
+/** Been there: a star in it, or stood in it. */
+const been = (s: Save, l: Level) => starsOf(s, l.id).some(Boolean) || !!s.met?.includes(l.id);
+/** A level opens once the one before it has been done, the last one of a place with enough stars from there, and the next place when that last one has been landed. What was open once stays open, and so does everything before the furthest you have been: a shut level never stands behind an open one. */
 export function isOpen(s: Save, i: number): boolean {
-  const l = LEVELS[i]; if (!l) return false; const w = worldOf(l); if (!paidFor(w)) return false; if (EVERY_LEVEL || i === 0 || starsOf(s, l.id).some(Boolean) || s.met?.includes(l.id)) return true; /* been there before: it stays open when the order changes */ const first = WORLDS[w].levels[0] === l;
-  if (WORLDS[w].secret && first) return ALL_OPEN || s.worlds.includes(WORLDS[w].id) || nearly(s) >= 1;
+  const l = LEVELS[i]; if (!l) return false; const w = worldOf(l), W = WORLDS[w]; if (!paidFor(w)) return false; if (EVERY_LEVEL || i === 0 || been(s, l)) return true; const first = W.levels[0] === l, done = (j: number) => starsOf(s, LEVELS[j].id).some(Boolean);
   if (l.finale) return towards(s, w) >= 1;
-  if (ALL_OPEN && w > 0 && !WORLDS[w].secret) return true; return first ? s.worlds.includes(WORLDS[w].id) || starsOf(s, LEVELS[i - 1].id).some(Boolean) : starsOf(s, LEVELS[i - 1].id).some(Boolean);
+  if (W.levels.slice(W.levels.indexOf(l) + 1).some((x) => been(s, x) || (x.finale && towards(s, w) >= 1))) return true;
+  if (W.secret && first) return ALL_OPEN || s.worlds.includes(W.id) || nearly(s) >= 1;
+  return (ALL_OPEN && w > 0 && !W.secret) || (first && s.worlds.includes(W.id)) || done(i - 1);
 }

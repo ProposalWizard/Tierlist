@@ -108,7 +108,18 @@ void main() {
     #endif
      soft *= ff; shine *= ff;
   #else
-    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
+    
+    #ifdef OPEN
+      float h_ = 1.15; // out in the open: the sheets only know the garden itself
+    #else
+      float h_ = here(vP);
+    #endif
+    float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_;
+    #ifdef OPEN
+      float sun = 1.;
+    #else
+      float sun = sunAt(vP) * toySun(vP, vN);
+    #endif
   #endif
   sun *= dapple(vP);
   #ifndef BALL

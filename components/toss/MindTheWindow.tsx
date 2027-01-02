@@ -24,13 +24,14 @@ function useFonts() { useEffect(() => { if (fonts || typeof FontFace === "undefi
 
 /** `links`: where Knowitball's other games are ("" on the site itself). Leave it out inside the app. */
 export default function MindTheWindow({ links }: { links?: string } = {}) {
-  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), [game, setGame] = useState<Toss | null>(null); useFonts();
+  const root = useRef<HTMLDivElement>(null), [game, setGame] = useState<Toss | null>(null); useFonts();
   useEffect(() => {
-    const g = new Toss(root.current!, canvas.current!, ((q) => ({ flick: q.has("flick"), film: q.has("film") }))(new URLSearchParams(location.search))); setGame(g); void g.start();
+    const at = root.current!, canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); at.prepend(canvas); /* made here, not below: a canvas whose 3D has been let go can never be drawn on again, and React may mount twice */
+    const g = new Toss(at, canvas, ((q) => ({ flick: q.has("flick"), film: q.has("film") }))(new URLSearchParams(location.search))); setGame(g); void g.start();
     const fit = () => g.fit(), see = () => g.sound.hush(document.hidden), ro = new ResizeObserver(fit); ro.observe(root.current!); document.addEventListener("visibilitychange", see);
-    return () => { ro.disconnect(); document.removeEventListener("visibilitychange", see); g.dispose(); };
+    return () => { ro.disconnect(); document.removeEventListener("visibilitychange", see); g.dispose(); canvas.remove(); };
   }, []);
-  return <div ref={root} className="mw" data-star-game>{<canvas ref={canvas} aria-hidden />}{game && <Over game={game} links={links} />}</div>;
+  return <div ref={root} className="mw" data-star-game>{game && <Over game={game} links={links} />}</div>;
 }
 
 /** Dares you tick off on the way (a bounce, a wall, a ring), against ones you can only lose (never touch…). */
@@ -74,7 +75,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       {s.here && <h2 className="mw-here">{s.here}</h2>}
       {s.cover && <CoverUp {...s.cover} ball={s.save.ball} levels={click(() => location.reload())} />}
       {s.at === "watch" && <div className="mw-watch" aria-hidden />}
-      {s.at === "map" && <Journey save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
+      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
       {s.at === "unlock" && <UnlockPage game={game} click={click} />}
       {s.at === "gift" && <GiftPage game={game} s={s} click={click} />}
       {s.at === "locker" && <LockerPage game={game} s={s} links={links} click={click} />}

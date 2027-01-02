@@ -10,6 +10,7 @@ import { PLAYGROUND_GLSL, Sunlight } from "./light";
 import { MAP, mapShot } from "./shots";
 import { lamp, pane, STILLS, stuff, TOYS } from "./surfaces";
 import { STREET_VIEWS } from "../street/views";
+import { beyond } from "../../scene/beyond";
 import { PLAYGROUND_VIEWS } from "./toys";
 
 const OWN = ["pbrick_d", "pbrick_nr", "tarmac_d", "tarmac_nr", "pslate_d", "pslate_nr", "wood_d", "wood_nr", "parquet_d", "parquet_nr", "school_d", "school_nr", "art_d", "felt_d", "felt_nr", "bark_d", "bark_nr", "paint"];
@@ -19,7 +20,7 @@ let sun: Sunlight | null = null;
 const dot = (x: number, y: number, r = 2.6) => <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
 export const PLAYGROUND_ART: WorldArt = {
   id: "playground",
-  files: { set: "playground/set.glb", shapes: ["toys.glb", "playground/toys.glb", "street/toys.glb"], ground: "playground/ground.webp", pano: "playground/pano.webp", sky: "playground/sky.webp", pics: { ...Object.fromEntries(OWN.map((n) => [n, "playground"])), ball_d: "tex", ball_nr: "tex" } },
+  files: { set: "playground/set.glb", shapes: ["toys.glb", "playground/toys.glb", "street/toys.glb"], ground: "playground/ground.webp", pano: "playground/pano.webp", pics: { ...Object.fromEntries(OWN.map((n) => [n, "playground"])), ball_d: "tex", ball_nr: "tex" } },
   light: L as unknown as WorldArt["light"], glsl: STEADY + PLAYGROUND_GLSL, haze: [0.86, 0.90, 1.0], sharp: /tarmac|pbrick|wood|paint|parquet/,
   still(kind, zone, u, pics) {
     if (kind === "glass") return ["glass", () => pane(u)]; if (kind === "glow") return ["glow", () => lamp(u)];
@@ -27,6 +28,7 @@ export const PLAYGROUND_ART: WorldArt = {
   },
   toy: (kind, u, pics) => kind === "pane" ? pane(u) : kind === "glow" ? lamp(u) : stuff(u, pics, false, TOYS[kind] ?? TOYS.plain),
   uniforms() { sun?.dispose(); sun = new Sunlight(); return sun.u; },
+  dome: (u) => beyond({ u, own: (_n, make) => make() }, { top: [0.16, 0.30, 0.62], low: [0.80, 0.88, 1.0], cloud: [1.15, 1.12, 1.14], leaf: [0.15, 0.14, 0.13], field: [0.50, 0.54, 0.56], frost: 1, air: 0.7, lit: 0.1, face: 1 }),
   views: { ...PLAYGROUND_VIEWS, ...BIG_VIEWS, bus: STREET_VIEWS.bus, skip: STREET_VIEWS.skip },
   extra({ kit, stage }) {
     const g = new Grass(kit.u); sun!.cast(stage); let tier = 0;
