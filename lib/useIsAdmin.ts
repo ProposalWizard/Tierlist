@@ -12,7 +12,8 @@
  * testers AND admins (lib/roles.ts).
  *
  * Asks /api/profile/admin-check once per page load and shares the answer:
- * only for a signed-in person, and kept for 10 minutes per tab.
+ * only for a signed-in person. A yes is kept for 10 minutes per tab; a no is
+ * never kept, and is asked again when the login refreshes (lib/adminAnswer.ts).
  * A local build that allows offline dev play (`next dev`, the sandbox and the
  * playtest agents, who cannot sign in — see lib/star/devMode.ts) always counts
  * as admin; the deployed app never does unless the server says so.
@@ -23,62 +24,50 @@
 import { useEffect, useState } from "react";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { createClient } from "@/lib/supabase/client";
+import { createAdminAnswer, NOBODY, type Answer } from "@/lib/adminAnswer";
 import type { Role } from "@/lib/roles";
 
 const DEV_BUILD = offlineDevPlayEnabled();
 
-interface Answer { isAdmin: boolean; isTester: boolean }
-const NOBODY: Answer = { isAdmin: false, isTester: false };
+const DEV_ANSWER: Answer = { isAdmin: true, isTester: true };
 
-let answer: Answer | null = DEV_BUILD ? { isAdmin: true, isTester: true } : null;
-let pending: Promise<Answer> | null = null;
+// Guests (is_anonymous) are never admins or testers, so they cost no server call.
+type Login = { user: { id: string; is_anonymous?: boolean } } | null;
+const idOf = (s: Login) => (s && s.user.is_anonymous !== true ? s.user.id : null);
 
-// The answer kept for this tab, per account, so moving between pages does not
-// ask the server again each time (Mikey, 6 Nov 2026: server time). 10 minutes,
-// so a role given or taken shows soon enough.
-const KEEP_KEY = "kib-admin-check";
-const KEEP_MS = 10 * 60_000;
-function kept(userId: string): Answer | null {
-  try {
-    const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) ?? "null") as { id: string; at: number; a: Answer } | null;
-    return k && k.id === userId && Date.now() - k.at < KEEP_MS ? k.a : null;
-  } catch { return null; }
-}
-function keep(userId: string, a: Answer) {
-  try { sessionStorage.setItem(KEEP_KEY, JSON.stringify({ id: userId, at: Date.now(), a })); } catch { /* private mode */ }
-}
+const shared = createAdminAnswer({
+  userId: async () => idOf((await createClient().auth.getSession()).data.session),
+  fetchReply: async () => {
+    const res = await fetch("/api/profile/admin-check", { cache: "no-store" });
+    if (!res.ok) return { ...NOBODY, sure: false };
+    const d = await res.json() as { isAdmin?: boolean; isTester?: boolean; sure?: boolean };
+    return { isAdmin: !!d.isAdmin, isTester: !!d.isTester, sure: d.sure === true };
+  },
+  store: () => sessionStorage,
+  now: () => Date.now(),
+  later: (fn, ms) => { setTimeout(fn, ms); },
+});
 
+let watching = false;
 function ask(): Promise<Answer> {
-  if (answer !== null) return Promise.resolve(answer);
-  if (!pending) {
-    // Signed out (most visitors): nobody, with no server call. The login
-    // cookie is read in the browser.
-    pending = createClient().auth.getSession()
-      .then(({ data }) => {
-        const id = data.session?.user.id;
-        if (!id) return (answer = NOBODY);
-        const hit = kept(id);
-        if (hit) return (answer = hit);
-        return fetch("/api/profile/admin-check")
-          .then(res => (res.ok ? res.json() : NOBODY))
-          .then((d: { isAdmin?: boolean; isTester?: boolean }) => {
-            answer = { isAdmin: !!d.isAdmin, isTester: !!d.isAdmin || !!d.isTester };
-            keep(id, answer);
-            return answer;
-          });
-      })
-      .catch(() => NOBODY)
-      .finally(() => { pending = null; });
+  if (DEV_BUILD) return Promise.resolve(DEV_ANSWER);
+  if (!watching) {
+    watching = true;
+    try {
+      createClient().auth.onAuthStateChange((event, s) => shared.onLogin(event, idOf(s)));
+    } catch { /* no Supabase settings: nobody is signed in */ }
   }
-  return pending;
+  return shared.ask();
 }
 
 function useAnswer(): Answer {
-  const [a, setA] = useState<Answer>(answer ?? NOBODY);
+  const [a, setA] = useState<Answer>(DEV_BUILD ? DEV_ANSWER : shared.current() ?? NOBODY);
   useEffect(() => {
+    if (DEV_BUILD) return;
     let live = true;
-    ask().then(v => { if (live) setA(v); });
-    return () => { live = false; };
+    const stop = shared.subscribe(setA);
+    ask().then(v => { if (live) setA(shared.current() ?? v); });
+    return () => { live = false; stop(); };
   }, []);
   return a;
 }

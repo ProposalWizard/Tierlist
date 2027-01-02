@@ -61,15 +61,23 @@ async function ask(client: RoleClient, userId: string, columns: string): Promise
   return client.from("user_roles").select(columns).eq("user_id", userId).maybeSingle();
 }
 
-/** The role of one user. Never throws. */
-export async function readRole(client: RoleClient, userId: string): Promise<Role> {
+/**
+ * The role of one user, and whether the database really answered. Never
+ * throws: a failed read is "player" with `sure` false.
+ */
+export async function readRoleSure(client: RoleClient, userId: string): Promise<{ role: Role; sure: boolean }> {
   try {
     let res = await ask(client, userId, "is_admin, is_tester");
     // is_tester missing (migration not run yet): admins only, nobody is a tester.
     if (res.error) res = await ask(client, userId, "is_admin");
-    if (res.error) return "player";
-    return roleFromRow(res.data);
+    if (res.error) return { role: "player", sure: false };
+    return { role: roleFromRow(res.data), sure: true };
   } catch {
-    return "player";
+    return { role: "player", sure: false };
   }
+}
+
+/** The role of one user. Never throws. */
+export async function readRole(client: RoleClient, userId: string): Promise<Role> {
+  return (await readRoleSure(client, userId)).role;
 }

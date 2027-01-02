@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 2 Jan 2027 — A wrong "not an admin" no longer sticks (Mikey's session)
+
+On 1 Jan an admin saw only the public games until a refresh: the admin check said no (most likely a login that was out of date; not proven) and the page kept that no for up to 10 minutes. Now only a yes is kept. The server says when its no is not certain (`sure: false`: no login seen, or the roles could not be read) and the page asks again after 2 s and 10 s; any no is asked again when the login refreshes or the account changes. Guests make no call. `lib/adminAnswer.ts`, `lib/useIsAdmin.ts`, `lib/roles.ts`, the admin-check route; test `tests/star/adminAnswer.mts`.
+
 ## 2 Jan 2027 — five games updated on the site, team only (Harry's session)
 
 - Mind the Window: "Home for Tea" street race (s13), hanging stars only on 19 levels, the Stadium's Ball Boy removed. The Dam is unfinished and left out: kept in commit a2dcba33e.
