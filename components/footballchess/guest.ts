@@ -41,7 +41,7 @@ class Body {
 }
 
 export class Guest {
-  readonly root = new THREE.Group(); private bodies: Body[] = []; private mood: Mood = "calm"; private clock = Math.random() * 9; private beat = -1; private wait = 1.2; private face = [0, 0, 0]; private look = new THREE.Vector2(); private aim = new THREE.Vector2(); private glance = 1; private blink = 2; private hop = 0; glow = 1.1;
+  readonly root = new THREE.Group(); private bodies: Body[] = []; private mood: Mood = "calm"; private clock = Math.random() * 9; private beat = -1; private wait = 1.2; private face = [0, 0, 0]; private look = new THREE.Vector2(); private aim = new THREE.Vector2(); private seen = new THREE.Vector2(); private glance = 1; private blink = 2; private hop = 0; glow = 1.1; /** how far he looks up at you, in radians */ up = 0;
   private constructor(private who: Who) {}
   static async load(i: number, loader: GLTFLoader): Promise<Guest> {
     const w = WHO[i], g = new Guest(w), pic = (f: string, srgb: boolean) => new THREE.TextureLoader().loadAsync(asset(`/footballchess/who/${f}.webp`)).then((t) => { t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; });
@@ -54,7 +54,7 @@ export class Guest {
     if ((this.glance -= dt) < 0) { this.glance = m === "think" ? 0.9 + Math.random() : 1.5 + Math.random() * 3; this.aim.set((Math.random() - 0.5) * (m === "think" ? 0.34 : 0.22), (m === "think" ? 0.08 : 0) + (Math.random() - 0.4) * 0.1); if (Math.random() < 0.5) this.blink = 0; }
     this.look.lerp(this.aim, 1 - Math.exp(-dt * 5)); if ((this.blink -= dt) < -0.17) this.blink = 1.8 + Math.random() * 3.2; const shut = this.blink < 0 ? 1 - Math.abs(this.blink + 0.085) / 0.085 : 0;
     const to = m === "happy" ? [1, 0, 0.8] : m === "sad" ? [0, 1, 0.3] : m === "think" ? [0, 0.15, -0.3] : [this.beat >= 0 ? 0.25 : 0.1, 0, 0]; for (let i = 0; i < 3; i++) this.face[i] += (to[i] - this.face[i]) * (1 - Math.exp(-dt * 7)); this.hop += dt;
-    this.bodies.forEach((b, i) => { b.root.position.y = m === "happy" ? Math.abs(Math.sin(this.hop * 7 + i)) * 0.045 * Math.max(0, 1 - this.hop / 3.5) : 0; b.tick(dt, this.clock + i * 1.3, this.look, shut, this.face, this.glow); });
+    this.bodies.forEach((b, i) => { b.root.position.y = m === "happy" ? Math.abs(Math.sin(this.hop * 7 + i)) * 0.045 * Math.max(0, 1 - this.hop / 3.5) : 0; b.tick(dt, this.clock + i * 1.3, this.seen.set(this.look.x, this.look.y - this.up), shut, this.face, this.glow); });
   }
   /** the soft dark under his arms, one for each body */
   get many() { return this.bodies.length; }

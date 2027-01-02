@@ -1,5 +1,5 @@
-// Turns what pieces.py or rivals.py carved into public/footballchess/men.glb (or --to=rivals.glb): fewer triangles, packed small.
-//   node tools/footballchess/pack.mjs men.json --tools=<folder with gltf-transform and meshoptimizer> [--to=rivals.glb]
+// Turns what pieces.py carved into public/footballchess/men.glb: fewer triangles, packed small.
+//   node tools/footballchess/pack.mjs men.json --tools=<folder with gltf-transform and meshoptimizer>
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, ROOT = new URL("../../", import.meta.url).pathname, need = createRequire(path.join(path.resolve(arg("tools", ROOT)), "noop.js"));
 const { Document, NodeIO } = need("@gltf-transform/core"), { EXTMeshoptCompression, KHRMeshQuantization } = need("@gltf-transform/extensions"), { meshopt } = need("@gltf-transform/functions"), { MeshoptSimplifier: S, MeshoptEncoder } = need("meshoptimizer"); await S.ready; await MeshoptEncoder.ready;

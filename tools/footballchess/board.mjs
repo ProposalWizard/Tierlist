@@ -1,5 +1,5 @@
-// Cuts the stone: board.webp (the pitch, two green marbles with the lines let in), stone.webp (the park table) and wood.webp (the grain in the men).
-//   node tools/footballchess/board.mjs --tools=<folder with sharp> --wood=<Poly Haven fine_grained_wood Diffuse.jpg>
+// Cuts the stone: board.webp (the pitch, two green marbles with the lines let in).
+//   node tools/footballchess/board.mjs --tools=<folder with sharp>
 import path from "node:path"; import { createRequire } from "node:module";
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, ROOT = new URL("../../", import.meta.url).pathname, sharp = createRequire(path.join(path.resolve(arg("tools", ROOT)), "noop.js"))("sharp"), OUT = path.join(ROOT, "public/footballchess");
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -24,12 +24,3 @@ await sharp(px, { raw: { width: w, height: h, channels: 3 } }).webp({ quality: 8
 for (const [name, W, H, seed, lo, hi, vein] of [["green", 900, 1100, 300, "#0f2a1e", "#1c4431", "#5f8a72"], ["red", 700, 300, 380, "#7d1015", "#a81d1f", "#e08b6c"]]) {
   const q = Buffer.alloc(W * H * 3); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = marble(i / 210, j / 210, seed, hex(lo), hex(hi), hex(vein)), o = (j * W + i) * 3; for (let k = 0; k < 3; k++) q[o + k] = c[k]; } await sharp(q, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 62 }).toFile(path.join(OUT, `ui-${name}.webp`));
 }
-// the table: pale stone with chips in it, repeating
-const N = 1024, st = Buffer.alloc(N * N * 3), chip = [hex("#8d8577"), hex("#e9dfc9"), hex("#a5714e"), hex("#6f7f74"), hex("#f4eee0")];
-for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-  const x = i / N, y = j / N; let c = mix(hex("#b9ad97"), hex("#d3c8b0"), fbm(x * 4, y * 4, 11, 6, 4)); c = c.map((v) => v * (0.94 + 0.12 * noise(x * 256, y * 256, 5, 256)));
-  for (const [n, big, odds, s] of [[26, 0.42, 0.5, 21], [60, 0.4, 0.42, 22]]) { const gx = Math.floor(x * n), gy = Math.floor(y * n); let d1 = 9, d2 = 9, id = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = gx + a, Y = gy + b, mx = ((X % n) + n) % n, my = ((Y % n) + n) % n, d = Math.hypot(X + hash(mx, my, s) - x * n, Y + hash(mx, my, s + 1) - y * n); if (d < d1) { d2 = d1; d1 = d; id = hash(mx, my, s + 2); } else if (d < d2) d2 = d; } if (id < odds && d2 - d1 > 0.12 && d1 < big) c = mix(c, chip[Math.floor((id / odds) * chip.length)], 0.55 * step(0.12, 0.2, d2 - d1)); }
-  const o = (j * N + i) * 3; for (let q = 0; q < 3; q++) st[o + q] = c[q];
-}
-await sharp(st, { raw: { width: N, height: N, channels: 3 } }).webp({ quality: 72 }).toFile(path.join(OUT, "stone.webp"));
-if (arg("wood")) await sharp(arg("wood")).greyscale().normalise().resize(512, 512).webp({ quality: 60 }).toFile(path.join(OUT, "wood.webp"));
