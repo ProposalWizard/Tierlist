@@ -1,0 +1,849 @@
+{
+ "no": 42,
+ "key": "man-city-win-v2",
+ "out": "s_city_win2",
+ "club": "Man City",
+ "badge": "382.png",
+ "col": [
+  100,
+  180,
+  235
+ ],
+ "head": [
+  "HOW LONG UNTIL MAN CITY",
+  "WIN THE PREM!?"
+ ],
+ "it": 0,
+ "line": "Man City win the league in",
+ "intro": 2.6,
+ "tail": 7.325,
+ "group": "league",
+ "seed": 41856,
+ "rate": 1.22,
+ "fast": 2.2,
+ "slow": 0.38,
+ "table": [],
+ "table_of": "prem",
+ "rows": [
+  [
+   "Leeds",
+   2076,
+   "357.png",
+   "leeds-win"
+  ],
+  [
+   "Man United",
+   2074,
+   "360.png",
+   "united-win"
+  ],
+  [
+   "Man City",
+   2048,
+   "382.png",
+   "man-city-win"
+  ]
+ ],
+ "talk": {
+  "seed": 21,
+  "cap": 1.5,
+  "sections": [
+   {
+    "how": "[excited, loud, talking fast]",
+    "must": 3,
+    "lead": 1,
+    "own": [],
+    "say": [
+     "How long until Man City win the Prem?",
+     "@c1 Shoutout Aidan for commenting.",
+     "Comment to see your team!",
+     "When that bar drops in, that's the year.",
+     "Every second's another season gone.",
+     "They were winning this every single year.",
+     "Oh, look at this, look at this, it's going in"
+    ],
+    "miss": "NOOOO! That was going in!",
+    "misshow": "[shouting in disbelief]"
+   },
+   {
+    "how": "[laughing, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "Another one for the pile.",
+     "The parade's at two, about forty people are going.",
+     "They've run out of places to put trophies."
+    ],
+    "say": [
+     "Another one for the pile.",
+     "The parade's at two, about forty people are going.",
+     "They've run out of places to put trophies.",
+     "Still nothing.",
+     "This thing does not want to go in.",
+     "Come on, just drop.",
+     "Look at it bounce.",
+     "This is it, this is it, go on, go on"
+    ],
+    "miss": "OHHHH! You have to be kidding me!",
+    "misshow": "[screaming in disbelief]"
+   },
+   {
+    "how": "[excited, talking fast]",
+    "must": 0,
+    "lead": 1,
+    "own": [
+     "The whole league's groaning.",
+     "Somebody check the Etihad is actually full."
+    ],
+    "say": [
+     "The whole league's groaning.",
+     "Somebody check the Etihad is actually full.",
+     "My heart's going here.",
+     "That was so close, honestly.",
+     "Another season gone.",
+     "Still nothing.",
+     "Here we go, it's in the middle, it's going, it's GOING"
+    ]
+   }
+  ],
+  "follow": "@follow And make sure to follow if you haven't.",
+  "end": [
+   [
+    "[screaming, ecstatic]",
+    "IT'S IN! {y}!"
+   ],
+   [
+    "[shouting, laughing]",
+    "Manchester City win the LEAGUE! I don't believe it!"
+   ],
+   [
+    "[laughing, talking fast]",
+    "@table So Man City go top of the title table."
+   ],
+   [
+    "",
+    "Who's next? Comment your club."
+   ]
+  ]
+ },
+ "comments": [
+  {
+   "user": "@aidanDuggan-zr1gr",
+   "text": "City and Chelsea",
+   "likes": null,
+   "cue": "c1"
+  }
+ ],
+ "last": 2048,
+ "caps": [
+  [
+   0.026,
+   0.585,
+   [
+    [
+     "How",
+     0.026
+    ],
+    [
+     "long",
+     0.236
+    ],
+    [
+     "until",
+     0.375
+    ]
+   ],
+   0
+  ],
+  [
+   0.585,
+   1.2,
+   [
+    [
+     "Man",
+     0.585
+    ],
+    [
+     "City",
+     0.794
+    ],
+    [
+     "win",
+     1.06
+    ]
+   ],
+   0
+  ],
+  [
+   1.2,
+   1.54,
+   [
+    [
+     "the",
+     1.2
+    ],
+    [
+     "Prem?",
+     1.366
+    ]
+   ],
+   0
+  ],
+  [
+   1.54,
+   2.173,
+   [
+    [
+     "Shoutout",
+     1.54
+    ],
+    [
+     "Aidan",
+     1.889
+    ]
+   ],
+   0
+  ],
+  [
+   2.173,
+   2.559,
+   [
+    [
+     "for",
+     2.173
+    ],
+    [
+     "commenting.",
+     2.347
+    ]
+   ],
+   0
+  ],
+  [
+   2.559,
+   2.788,
+   [
+    [
+     "Comment",
+     2.559
+    ],
+    [
+     "to",
+     2.718
+    ]
+   ],
+   0
+  ],
+  [
+   2.788,
+   3.146,
+   [
+    [
+     "see",
+     2.788
+    ],
+    [
+     "your",
+     2.884
+    ],
+    [
+     "team!",
+     3.021
+    ]
+   ],
+   0
+  ],
+  [
+   3.146,
+   3.358,
+   [
+    [
+     "Oh,",
+     3.146
+    ],
+    [
+     "look",
+     3.286
+    ]
+   ],
+   0
+  ],
+  [
+   3.358,
+   3.504,
+   [
+    [
+     "at",
+     3.358
+    ],
+    [
+     "this,",
+     3.425
+    ]
+   ],
+   0
+  ],
+  [
+   3.504,
+   3.721,
+   [
+    [
+     "look",
+     3.504
+    ],
+    [
+     "at",
+     3.571
+    ],
+    [
+     "this,",
+     3.643
+    ]
+   ],
+   0
+  ],
+  [
+   3.721,
+   4.315,
+   [
+    [
+     "it's",
+     3.721
+    ],
+    [
+     "going",
+     3.89
+    ],
+    [
+     "in",
+     4.07
+    ]
+   ],
+   0
+  ],
+  [
+   4.315,
+   5.456,
+   [
+    [
+     "NOOOO!",
+     4.315
+    ]
+   ],
+   1
+  ],
+  [
+   5.456,
+   5.799,
+   [
+    [
+     "That",
+     5.456
+    ],
+    [
+     "was",
+     5.686
+    ]
+   ],
+   1
+  ],
+  [
+   5.799,
+   6.223,
+   [
+    [
+     "going",
+     5.799
+    ],
+    [
+     "in!",
+     5.986
+    ]
+   ],
+   1
+  ],
+  [
+   6.223,
+   6.488,
+   [
+    [
+     "This",
+     6.223
+    ],
+    [
+     "is",
+     6.289
+    ],
+    [
+     "it,",
+     6.401
+    ]
+   ],
+   0
+  ],
+  [
+   6.488,
+   6.738,
+   [
+    [
+     "this",
+     6.488
+    ],
+    [
+     "is",
+     6.564
+    ],
+    [
+     "it,",
+     6.676
+    ]
+   ],
+   0
+  ],
+  [
+   6.738,
+   7.837,
+   [
+    [
+     "go",
+     6.738
+    ],
+    [
+     "on,",
+     6.85
+    ],
+    [
+     "go",
+     7.01
+    ],
+    [
+     "on",
+     7.182
+    ]
+   ],
+   0
+  ],
+  [
+   7.837,
+   8.88,
+   [
+    [
+     "OHHHH!",
+     7.837
+    ]
+   ],
+   1
+  ],
+  [
+   8.88,
+   9.12,
+   [
+    [
+     "You",
+     8.88
+    ],
+    [
+     "have",
+     8.94
+    ],
+    [
+     "to",
+     9.023
+    ]
+   ],
+   1
+  ],
+  [
+   9.12,
+   9.573,
+   [
+    [
+     "be",
+     9.12
+    ],
+    [
+     "kidding",
+     9.17
+    ],
+    [
+     "me!",
+     9.43
+    ]
+   ],
+   1
+  ],
+  [
+   9.573,
+   9.901,
+   [
+    [
+     "The",
+     9.573
+    ],
+    [
+     "whole",
+     9.685
+    ]
+   ],
+   0
+  ],
+  [
+   9.901,
+   10.4,
+   [
+    [
+     "league's",
+     9.901
+    ],
+    [
+     "groaning.",
+     10.13
+    ]
+   ],
+   0
+  ],
+  [
+   10.4,
+   10.725,
+   [
+    [
+     "And",
+     10.4
+    ],
+    [
+     "make",
+     10.508
+    ],
+    [
+     "sure",
+     10.617
+    ]
+   ],
+   0
+  ],
+  [
+   10.725,
+   11.079,
+   [
+    [
+     "to",
+     10.725
+    ],
+    [
+     "follow",
+     10.86
+    ],
+    [
+     "if",
+     11.022
+    ]
+   ],
+   0
+  ],
+  [
+   11.079,
+   11.295,
+   [
+    [
+     "you",
+     11.079
+    ],
+    [
+     "haven't.",
+     11.16
+    ]
+   ],
+   0
+  ],
+  [
+   11.295,
+   11.69,
+   [
+    [
+     "Still",
+     11.295
+    ],
+    [
+     "nothing.",
+     11.676
+    ]
+   ],
+   0
+  ],
+  [
+   11.69,
+   11.994,
+   [
+    [
+     "Here",
+     11.69
+    ],
+    [
+     "we",
+     11.761
+    ],
+    [
+     "go,",
+     11.899
+    ]
+   ],
+   0
+  ],
+  [
+   11.994,
+   12.129,
+   [
+    [
+     "it's",
+     11.994
+    ],
+    [
+     "in",
+     12.078
+    ]
+   ],
+   0
+  ],
+  [
+   12.129,
+   12.413,
+   [
+    [
+     "the",
+     12.129
+    ],
+    [
+     "middle,",
+     12.267
+    ]
+   ],
+   0
+  ],
+  [
+   12.413,
+   13.257,
+   [
+    [
+     "it's",
+     12.413
+    ],
+    [
+     "going,",
+     12.805
+    ]
+   ],
+   0
+  ],
+  [
+   13.257,
+   14.259,
+   [
+    [
+     "it's",
+     13.257
+    ],
+    [
+     "GOING",
+     13.534
+    ]
+   ],
+   0
+  ],
+  [
+   14.259,
+   15.084,
+   [
+    [
+     "IT'S",
+     14.259
+    ],
+    [
+     "IN!",
+     14.574
+    ]
+   ],
+   true
+  ],
+  [
+   15.084,
+   16.224,
+   [
+    [
+     "2048!",
+     15.084
+    ]
+   ],
+   true
+  ],
+  [
+   16.224,
+   16.844,
+   [
+    [
+     "Manchester",
+     16.224
+    ],
+    [
+     "City",
+     16.454
+    ]
+   ],
+   false
+  ],
+  [
+   16.844,
+   17.559,
+   [
+    [
+     "win",
+     16.844
+    ],
+    [
+     "the",
+     16.999
+    ],
+    [
+     "LEAGUE!",
+     17.159
+    ]
+   ],
+   false
+  ],
+  [
+   17.559,
+   17.924,
+   [
+    [
+     "I",
+     17.559
+    ],
+    [
+     "don't",
+     17.624
+    ]
+   ],
+   false
+  ],
+  [
+   17.924,
+   18.509,
+   [
+    [
+     "believe",
+     17.924
+    ],
+    [
+     "it!",
+     18.319
+    ]
+   ],
+   false
+  ],
+  [
+   18.509,
+   19.204,
+   [
+    [
+     "So",
+     18.509
+    ],
+    [
+     "Man",
+     18.669
+    ],
+    [
+     "City",
+     18.909
+    ]
+   ],
+   false
+  ],
+  [
+   19.204,
+   19.694,
+   [
+    [
+     "go",
+     19.204
+    ],
+    [
+     "top",
+     19.424
+    ],
+    [
+     "of",
+     19.609
+    ]
+   ],
+   false
+  ],
+  [
+   19.694,
+   20.414,
+   [
+    [
+     "the",
+     19.694
+    ],
+    [
+     "title",
+     19.814
+    ],
+    [
+     "table.",
+     20.114
+    ]
+   ],
+   false
+  ],
+  [
+   20.414,
+   20.924,
+   [
+    [
+     "Who's",
+     20.414
+    ],
+    [
+     "next?",
+     20.744
+    ]
+   ],
+   false
+  ],
+  [
+   20.924,
+   21.384,
+   [
+    [
+     "Comment",
+     20.924
+    ],
+    [
+     "your",
+     21.124
+    ],
+    [
+     "club.",
+     21.309
+    ]
+   ],
+   false
+  ]
+ ],
+ "cue": {
+  "c1": [
+   1.54,
+   2.53
+  ],
+  "follow": [
+   10.37,
+   11.25
+  ],
+  "table": [
+   18.48,
+   20.4
+  ]
+ },
+ "bg": "bgs/city/etihad.png"
+}

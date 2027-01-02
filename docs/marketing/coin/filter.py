@@ -62,7 +62,11 @@ def bar():
     q=3;w,h=int(2*S.CL*q),int(2*S.CT*q);im=Image.new('RGBA',(w+30*q,w+30*q));g=Image.new('RGBA',(w,h));a=np.zeros((h,w,4),np.float32);u=np.linspace(0,1,w)[None,:,None];k=np.linspace(0,1,h)[:,None,None];a[...,:3]=np.array([255,214,92])*(1-u)+np.array([206,150,40])*u;a[...,:3]*=1.06-.16*k;a[...,:3]=np.where((u+k*.12)%.42<.05,a[...,:3]*1.10,a[...,:3]);a[...,3]=255;g=Image.fromarray(a.clip(0,255).astype(np.uint8),'RGBA');d=ImageDraw.Draw(g);e=6*q
     d.polygon([(0,0),(w,0),(w-e,e),(e,e)],fill=(255,240,150,255));d.polygon([(0,0),(e,e),(e,h-e),(0,h)],fill=(255,232,120,255));d.polygon([(0,h),(e,h-e),(w-e,h-e),(w,h)],fill=(150,100,14,255));d.polygon([(w,0),(w-e,e),(w-e,h-e),(w,h)],fill=(176,122,24,255));d.rectangle([e,e,w-e,h-e],outline=(140,94,14,255),width=q);d.rectangle([0,0,w-1,h-1],outline=(92,58,4,255),width=q);im.alpha_composite(g,((im.width-w)//2,(im.height-h)//2));return spr(im.resize((im.width//q,)*2,Image.LANCZOS))
 def crest(J,z): b=Image.open(BD+J['badge']).convert('RGBA');b=b.crop(b.getchannel('A').getbbox());k=z/max(b.size);return b.resize((int(b.width*k),int(b.height*k)),Image.LANCZOS)
-def wall(J):      # his cream wall, with the club's colours washed over it and the badge up where his face was
+def wall(J):
+    if J.get('bg'):      # a real place instead of the plain wall (Harry, 2 Jan 2027: "why a simple gradient every single time")
+        im=cv2.imread(REPO+'/.recordings/'+J['bg']);h,w=im.shape[:2];z=max(X/w,Y/h);im=cv2.resize(im,(int(w*z)+1,int(h*z)+1),interpolation=cv2.INTER_AREA);x=int((im.shape[1]-X)*J.get('bgx',.5));return im[:Y,x:x+X].copy()
+    return plain(J)
+def plain(J):      # his cream wall, with the club's colours washed over it and the badge up where his face was
     yy,xx=np.mgrid[0:Y,0:X].astype(np.float32);c=np.array(J['col'],np.float32);w=np.array([222,208,188],np.float32);r=np.hypot((xx-540)/760,(yy-780)/820);a=w[None,None]*(1.08-.30*np.clip(r,0,1.6)[...,None]);k=np.clip((r-.42)*.62,0,.55)[...,None];a=a*(1-k)+c*.8*k;a+=np.random.default_rng(1).normal(0,2.2,(Y,X,1));im=Image.fromarray(a.clip(0,255).astype(np.uint8)).convert('RGBA');return np.asarray(im.convert('RGB'))[...,::-1].copy()
 def shadowed(b,bl=16,dy=14,al=120): im=Image.new('RGBA',(b.width+80,b.height+90));s=Image.new('RGBA',im.size);s.paste((30,16,8,al),(40,36+dy),b.getchannel('A'));im.alpha_composite(s.filter(ImageFilter.GaussianBlur(bl)));im.alpha_composite(b,(40,36));return spr(im)
 ORDW=lambda n:f"{n}{'th' if 10<=n%100<=20 else {1:'st',2:'nd',3:'rd'}.get(n%10,'th')}"
