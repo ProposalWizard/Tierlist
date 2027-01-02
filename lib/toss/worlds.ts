@@ -3,6 +3,7 @@ import { GARDEN_LEVELS } from "./levels/garden";
 import { MOON_LEVELS } from "./levels/moon";
 import { PLAYGROUND_LEVELS } from "./levels/playground";
 import { ROOFTOP_LEVELS } from "./levels/rooftops";
+import { STADIUM_LEVELS } from "./levels/stadium";
 import { STREET_LEVELS } from "./levels/street";
 import { hide } from "./secrets";
 import type { Level, SetId } from "./types";
@@ -15,7 +16,7 @@ export const WORLDS: World[] = [
   { id: "playground", name: "Playground", levels: PLAYGROUND_LEVELS.map(hide), lock: 20 },
   { id: "street", name: "The Street", levels: STREET_LEVELS.filter(shown).map(hide), lock: 18 },
   { id: "rooftops", name: "Rooftops", levels: ROOFTOP_LEVELS.filter(shown).map(hide), lock: 14 },
-  { id: "stadium", name: "The Stadium", levels: [] },
+  { id: "stadium", name: "The Stadium", levels: STADIUM_LEVELS.filter(shown).map(hide), lock: 16 },
   { id: "moon", name: "The Moon", secret: true, levels: MOON_LEVELS.map(hide), lock: 13 },
 ];
 export const LEVELS: Level[] = WORLDS.flatMap((w) => w.levels);

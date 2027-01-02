@@ -90,3 +90,11 @@ Run in this order; PACKS is the shared folder of free packs, OWN the ones only t
 3. `playground_toys.py WORK` : the toys.
 4. `playground_pack.mjs WORK --tools=...` : squeezes it all into `public/mind-the-window/playground/`. `--only=tex,light,shape` for a part.
 5. `playground_sounds.py OUT` : its morning and its toys' sounds.
+
+The Stadium (same shape, all from `stadium.py`; one row of people or seats is one strip of triangles, drawn by `worlds/stadium/surfaces.ts`):
+
+1. `stadium_tex.py PACKS WORK` : the grass, and the eight words for the boards, screen and seats.
+2. `stadium.py PACKS WORK bake 1` : the ground and its evening light (about 6 minutes). `stadium.py PACKS WORK look t05` : a quick picture first.
+3. `stadium_toys.py PACKS WORK` : goal, wall, bins, cages, dugout, drum, camera.
+4. `pack.mjs` with the work folder, then `sounds_stadium.py OUT`.
+5. After new cameras: `map.webp` is a 780x1688 picture of the map view with every word hidden.

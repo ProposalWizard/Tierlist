@@ -97,6 +97,8 @@ export class Rig {
   /** Standing still, or on the way here. `seat`: how far the ball's seat has ridden. */
   aiming(dt: number, pull: number | undefined, seat: V, ball: V): Shot { const to = carried(this.lean.update(dt, { pull, home: true }), seat); return (this.last = this.walk(dt, to, ball)); }
   private walk(dt: number, to: Shot, ball: V): Shot { if (!this.trip) return to; const s = this.trip.step(dt, to, ball); if (this.trip.done) this.trip = null; return s; }
+  /** From here on the camera goes with the ball, even if it was still on its way here (or had flown in over the world first). */
+  kicked() { this.trip = null; this.next = null; }
   /** The ball is on its way. */
   following(dt: number, o: Follow): Shot {
     const { f, play, carry: c } = o, less = (p: V) => ({ x: p.x - c.x, y: p.y - c.y, z: p.z - c.z }), b = f.at(play);

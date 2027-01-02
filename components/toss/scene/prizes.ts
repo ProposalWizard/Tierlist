@@ -13,7 +13,7 @@ import type { Kit } from "./toys";
 type C = [number, number, number];
 /** Colours as light, and how much of a metal each is. */
 const GOLD: C = [1, 0.5, 0.085], BLACK: C = [0.012, 0.012, 0.016], WHITE: C = [0.82, 0.8, 0.74], RED: C = [0.6, 0.012, 0.012], BLUE: C = [0.006, 0.06, 0.5], GREEN: C = [0.012, 0.2, 0.035], ORANGE: C = [0.82, 0.13, 0.004], YELLOW: C = [0.85, 0.42, 0.005], CORAL: C = [0.8, 0.045, 0.02], PURPLE: C = [0.085, 0.012, 0.3], SKY: C = [0.08, 0.28, 0.55];
-export const TALL: Record<Shape, number> = { glove: 0.33, tiers: 0.3, board: 0.3, grid: 0.31, card: 0.33, stadium: 0.24, ball: 0.33, window: 0.32 };
+export const TALL: Record<Shape, number> = { glove: 0.33, tiers: 0.3, board: 0.3, grid: 0.31, card: 0.33, stadium: 0.24, ball: 0.33, window: 0.32, ten: 0.33, blind: 0.33 };
 
 /** Gold and enamel that carry a little light of their own, so they read in a dark street as well as in the sun. */
 export const enamel = (kit: Kit) => kit.own("secret-enamel", () => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u }, vertexShader: "attribute vec4 paint; varying vec3 vP, vN; varying vec4 vC; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vC = paint; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }",
@@ -74,6 +74,13 @@ const MAKE: Record<Shape, (add: Add) => void> = {
   },
   // Road to the Golden Ball
   ball: (add) => { foot(add); add(new T.LatheGeometry([[0.045, 0.04], [0.03, 0.05], [0.017, 0.07], [0.015, 0.095], [0.024, 0.118], [0.042, 0.135], [0.04, 0.14], [0, 0.14]].map(([x, y]) => new T.Vector2(x, y)), 48), GOLD); football(add, 0.095, [0, 0.224, 0], GOLD, [0.42, 0.14, 0.012]); },
+  // Ten-A-Ball: ten of them, one on top
+  ten: (add) => { foot(add, 0.09); add(rb(0.235, 0.014, 0.05, 0.006), GOLD, 0, 0.056); const r = 0.0285; for (let row = 0; row < 4; row++) for (let i = 0; i < 4 - row; i++) { const x = (i - (3 - row) / 2) * r * 2, y = 0.063 + r + row * r * 1.732, top = row === 3; football(add, r, [x, y, 0], top ? GOLD : WHITE, top ? [0.42, 0.14, 0.012] : row % 2 ? RED : BLUE); } },
+  // Blind Rankings: first, second, third, and no looking
+  blind: (add) => {
+    foot(add, 0.092); [[-0.062, 0.062, CORAL], [0, 0.1, PURPLE], [0.062, 0.042, SKY]].forEach(([x, h, c]) => { add(rb(0.06, h as number, 0.074, 0.006), c as C, x as number, 0.045 + (h as number) / 2); add(rb(0.063, 0.008, 0.077, 0.003), GOLD, x as number, 0.045 + (h as number)); }); for (const [x, y, n] of [[-0.062, 0.078, 2], [0, 0.1, 1], [0.062, 0.066, 3]]) for (let i = 0; i < n; i++) add(rb(0.0055, 0.024, 0.006, 0.002), WHITE, x + (i - (n - 1) / 2) * 0.011, y, 0.038);
+    football(add, 0.062, [0, 0.211, 0], WHITE, BLACK); add(new T.CylinderGeometry(0.0645, 0.0645, 0.03, 48, 1, true), RED, 0, 0.218, 0, [0.12, 0, 0]); for (const s of [-1, 1]) add(new T.TorusGeometry(0.0645, 0.0025, 8, 48), GOLD, 0, 0.218 + s * 0.015, -s * 0.0018 * -1, [Math.PI / 2 + 0.12, 0, 0]); add(new T.SphereGeometry(0.014, 16, 12), RED, 0.03, 0.222, -0.06); for (const s of [-1, 1]) add(rb(0.02, 0.07, 0.006, 0.003), RED, 0.032 + s * 0.016, 0.19, -0.066, [0.15, 0, s * 0.3]);
+  },
   // Mind the Window: straight through it
   window: (add) => {
     foot(add, 0.085); add(rb(0.21, 0.018, 0.06, 0.006), GOLD, 0, 0.056); const y0 = 0.184; add(rb(0.186, 0.02, 0.03, 0.006), GOLD, 0, 0.3); add(rb(0.02, 0.24, 0.03, 0.006), GOLD, -0.083, y0); add(rb(0.02, 0.24, 0.03, 0.006), GOLD, 0.083, y0); add(rb(0.011, 0.22, 0.018, 0.004), GOLD, 0, y0); add(rb(0.16, 0.011, 0.018, 0.004), GOLD, 0, y0);

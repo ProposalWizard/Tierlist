@@ -106,7 +106,7 @@ export interface NextLeg extends Leg {
 }
 
 /** What it is like out there. A world reads what it understands. All 0..1. */
-export interface Mood { rain?: number; night?: number; wind?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
+export interface Mood { rain?: number; night?: number; wind?: number; /** how full the stands are */ crowd?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
 
 export interface Level extends Leg {
   /** The last one of its world: the huge one. It stays locked until there are enough stars from the rest of the world (World.lock), and landing it flies you on. */

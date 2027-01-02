@@ -31,7 +31,7 @@ const float LMAX = ${f(lmax)};
 float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 
 `;
-const TAIL = (panoMax: number) => /* glsl */ `
+const TAIL = (panoMax: number, thick: number) => /* glsl */ `
 // ---- the ball's own shadow, worked out exactly: soft when it is high, sharp when it is low
 float ballSun(vec3 p) { vec3 c = uBall.xyz - p; float t = dot(c, uSunDir); if (t < 0. || uBall.w <= 0.) return 1.; float w = .004 + t * .02; return smoothstep(uBall.w - w, uBall.w + w, length(c - uSunDir * t)); }
 float ballSky(vec3 p, vec3 n) { vec3 c = uBall.xyz - p; float d2 = max(dot(c, c), uBall.w * uBall.w); return 1. - clamp(max(dot(n, c), 0.) / sqrt(d2) * uBall.w * uBall.w / d2, 0., .94); }
@@ -66,7 +66,7 @@ vec3 lit(vec3 alb, float rough, vec3 n, vec3 v, vec3 soft, float sun, float shin
   return c + mirror(reflect(-v, n), rough) * (.04 * ab.x + max(ab.y, 0.)) * shine;
 }
 // ---- evening air between you and it, warmer towards the sun
-vec3 air(vec3 c, vec3 p) { vec3 d = p - uEye; float l = length(d); d /= l; float g = max(dot(d, uSunDir), 0.), k = 1. - exp(-l * .0075); return mix(c, uHaze * (.22 + 1.0 * g * g * g * g), k); }
+vec3 air(vec3 c, vec3 p) { vec3 d = p - uEye; float l = length(d); d /= l; float g = max(dot(d, uSunDir), 0.), k = 1. - exp(-l * ${f(thick)}); return mix(c, uHaze * (.22 + 1.0 * g * g * g * g), k); }
 float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smoothstep(uFocus.y, uFocus.z, d), .55 * (1. - smoothstep(uFocus.x * .55, uFocus.x, d))); }
 `;
 
@@ -83,7 +83,7 @@ float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smooth
 /** For a world where the light never changes. */
 export const STEADY = "vec3 skyT() { return vec3(1.); } vec3 lampAt(vec3 p, vec3 n) { return vec3(0.); } vec3 spill(vec3 p, vec3 n) { return vec3(0.); } float lampOn(vec3 p) { return 0.; }\n";
 export let LIGHT = "";
-export function useLight(w: { lmax: number; panoMax: number; glsl: string }) { LIGHT = HEAD(w.lmax) + w.glsl + TAIL(w.panoMax); }
+export function useLight(w: { lmax: number; panoMax: number; glsl: string; /** how thick the air is, a metre */ thick?: number }) { LIGHT = HEAD(w.lmax) + w.glsl + TAIL(w.panoMax, w.thick ?? 0.0075); }
 
 /** Film look: the same curve and grade whether it is drawn through the finishing pass or straight to the screen. */
 export const FILM = /* glsl */ `

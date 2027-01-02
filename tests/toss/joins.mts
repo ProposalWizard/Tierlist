@@ -12,5 +12,11 @@ assert.ok(!isOpen(save(some(g.lock! - 1)), last)); assert.ok(locked(save(some(g.
 const one = Object.fromEntries(g.levels.slice(0, -1).map((l) => [l.id, [T, F, F]])) as Save["stars"], e = easiest(save(one), 0); assert.ok(e >= 0 && e < last && !starsOf(save(one), LEVELS[e].id).every(Boolean), "the button leads to a star that can still be won");
 assert.ok(!isOpen(save({ [g.levels[0].id]: [T, T, T] }), 2), "one at a time");
 store.set("mind-the-window:v1", JSON.stringify({ v: 1, stars: { [g.levels[0].id]: [T, T, T], [g.levels[1].id]: [T, T, T], [g.levels[2].id]: [T, T, F] } })); assert.deepEqual(loadSave().worlds, [WORLDS[1].id], "a world that was open stays open"); store.clear();
+{ // a phone that had everything before the Stadium was built keeps the secret world, and can go on into the Stadium
+  const { SECRETS } = await import("../../lib/toss/secrets"), before = LEVELS.filter((l) => l.set !== "stadium" && !WORLDS.find((w) => w.id === l.set)!.secret), all = Object.fromEntries(before.map((l) => [l.id, [T, T, T]])), found = SECRETS.filter((x) => x.world !== "stadium").map((x) => x.id), moon = LEVELS.findIndex((l) => l.set === "moon"), t01 = LEVELS.findIndex((l) => l.id === "t01");
+  const put = (s: object) => { store.set("mind-the-window:v1", JSON.stringify({ v: 1, ...s })); const r = loadSave(); store.clear(); return r; };
+  for (const worlds of [undefined, ["playground", "street", "rooftops"]]) { const s = put({ stars: all, found, worlds }); assert.ok(isOpen(s, moon), "the secret world stays open"); assert.ok(isOpen(s, t01), "and the Stadium opens"); assert.equal(starsOf(s, "g01").filter(Boolean).length, 3); }
+  assert.ok(!isOpen(put({ stars: all, found: found.slice(1), worlds: [] }), moon), "but it was not open yet with one still hidden"); assert.ok(!isOpen(put({ stars: all, found, worlds: [], way: 5 }), moon), "and a phone that starts today has to do the Stadium too");
+}
 assert.ok(isOpen(save({ [LEVELS[last].id]: [T, F, F] }), last), "a last level that was landed stays open"); assert.ok(isOpen(save({ [LEVELS[last].id]: [T, F, F] }), next), "landing it opens the next world");
 console.log("joins: ok");

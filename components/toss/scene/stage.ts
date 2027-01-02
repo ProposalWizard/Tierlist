@@ -65,7 +65,7 @@ export class Stage {
       tick(shape(loader, dir + F.set)), Promise.all(F.shapes.map((x) => tick(shape(loader, dir + x)))),
       Promise.all(flats.map((k) => tick(picture(dir + F[k], HOW[k])))), Promise.all(names.map((n) => tick(picture(`${dir}${F.pics[n]}/${n}.webp`, { srgb: PIC_SRGB.test(n), wrap: true, aniso: art.sharp?.test(n) ? an : 1 })))),
     ]);
-    this.leave(); this.art = art; useLight({ lmax: L.lmax, panoMax: L.panoMax, glsl: art.glsl });
+    this.leave(); this.art = art; useLight({ lmax: L.lmax, panoMax: L.panoMax, glsl: art.glsl, thick: art.thick });
     const u = this.u, S = this.sunDir.set(...L.sunward), V = (x: T.IUniform) => x.value as T.Vector3, sh = u.uSh.value as T.Vector3[]; L.sh.forEach((c, i) => sh[i].set(...c)); V(u.uAcross).set(0, 1, 0).cross(S).normalize(); V(u.uAlong).copy(S).cross(V(u.uAcross)).normalize(); V(u.uSunK).set(...L.sunCol).multiplyScalar(L.sunE / Math.PI); V(u.uHaze).set(...art.haze);
     const mid = sh[0].clone().multiplyScalar(0.282095).addScaledVector(sh[1], 0.488603).addScaledVector(sh[6], -0.315392); /* straight up */ u.uMid.value = mid.x * 0.2126 + mid.y * 0.7152 + mid.z * 0.0722; (this.post.last.sunCol.value as T.Vector3).copy(V(u.uSunK)); Object.assign(u, art.uniforms?.() ?? {}); u.uFloor.value = 0; this.cam.far = art.far ?? 170;
     const B: Partial<Record<(typeof flats)[number], T.Texture>> = {}; flats.forEach((k, i) => (B[k] = big[i])); if (B.pano) B.pano.wrapS = T.RepeatWrapping; if (B.sky) B.sky.wrapS = T.RepeatWrapping; u.uSheet.value = B.sheet ?? null; u.uGround.value = B.ground ?? null; u.uPano.value = B.pano ?? null; this.pics = [...big, ...pics];

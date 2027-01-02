@@ -35,6 +35,8 @@ export interface WorldArt {
   glsl: string;
   /** Colour of the far air towards the sun. */
   haze: C3;
+  /** How thick the air is: 0.0075 unless told (half of what you see is air at 90 m). */
+  thick?: number;
   /** Pictures seen at a slant that need to stay sharp far off. */
   sharp?: RegExp;
   /** Set to false if nothing here throws a hard sun shadow. */

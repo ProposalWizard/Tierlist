@@ -36,6 +36,12 @@ export const JOINS: { [K in SetId]?: Join } = {
     cover: "sun",
     into: { from: [3.4, 44, -34], hops: [{ to: [0.8, 0.11, 6.2], h: 5, secs: 2.6, pace: "in" }, { to: [0.55, 0.11, 7.9], h: 1.1, secs: 0.86 }, { to: [0.5, 0.11, 8.4], h: 0.2, secs: 0.4 }], eyes: [{ u: 0, at: [2.0, 2.3, 3.9], by: true, fov: 60 }, { u: 0.3, at: [1.8, 2.1, 4.4], by: true, fov: 62 }, { u: 0.52, at: [1.6, 2.6, 5.2], by: true, fov: 64 }, { u: 0.68, at: [1.7, 4.8, 13.6], fov: 64 }, { u: 0.84, at: [1.4, 3.7, 14.2], fov: 62 }] },
   },
+  // off on the last goods train, and in over the roof of the ground it was going to: down on to the pitch, and back up the tunnel
+  rooftops: {
+    out: { hops: [], drives: { toy: "train", path: [[-26, -8, -66], [-62, -8, -66]], secs: 4.2 }, eyes: [{ u: 0.3, at: [3.6, 6.4, 6.4], by: true, fov: 58 }, { u: 0.65, at: [7, 9.5, 7.5], by: true, fov: 60 }, { u: 1, at: [13, 19, 14], by: true, fov: 62 }] },
+    cover: "sky",
+    into: { from: [36, 50, -22], hops: [{ to: [-13, 0.11, 1.6], h: 13, secs: 2.3, pace: "in" }, { to: [-30.5, 0.11, 0.7], h: 3.1, secs: 1.25 }, { to: [-39.2, 0.11, 0.35], h: 0.7, secs: 0.72 }, { to: [-43.6, 0.11, 0.2], h: 0.08, secs: 0.75, pace: "out" }], eyes: [{ u: 0, at: [-27, 66, 47], look: [8, 0, -14], hold: 1, fov: 66 }, { u: 0.24, at: [-31, 43, 27], look: [6, 4, -6], hold: 0.6, fov: 66 }, { u: 0.46, at: [-35, 9, 7.5], fov: 62 }, { u: 0.68, at: [-41.5, 2.6, 1.4], fov: 60 }, { u: 0.86, at: [-47, 2.0, 0.7], fov: 56 }] },
+  },
 };
 /** Out of the sky on to the first spot of a world nobody has written a way in for. */
 export const drop = (b: P3, cam: P3): Way => ({ from: [b[0] + 2, b[1] + 26, b[2] - 9], hops: [{ to: [b[0] + 0.1, b[1] + 0.11, b[2] - 1.2], h: 3, secs: 2, pace: "in" }, { to: [b[0], b[1] + 0.11, b[2]], h: 0.8, secs: 0.8 }], eyes: [{ u: 0, at: [cam[0] + 1, cam[1] + 25, cam[2] + 1] }, { u: 0.6, at: [cam[0] + 0.6, cam[1] + 5, cam[2] + 1.4] }] });

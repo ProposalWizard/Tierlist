@@ -15,7 +15,7 @@ function paint(stops: [number, number][], open: number) {
   const out: ReactElement[] = []; for (let i = 0; i < stops.length - 1; i++) { const [ax, ay] = stops[i], [bx, by] = stops[i + 1], n = Math.abs(ax - bx) > 0.1 ? 4 : 2; for (let k = 1; k <= n; k++) { const f = (Math.abs(ax - bx) > 0.1 ? 0.33 : 0.42) + (k - 1) * (Math.abs(ax - bx) > 0.1 ? 0.113 : 0.16), y = ay + (by - ay) * f; out.push(<ellipse key={`${i}.${k}`} cx={`${(ax + (bx - ax) * f) * 100}%`} cy={`${y * 100}%`} rx={1.5 + y * 2.6} ry={0.8 + y * 1.2} fill="#fff8ea" opacity={i < open ? 0.85 : 0.3} />); } } return out;
 }
 /** Worlds that stand one after another from the garden are shown for real; the rest are shapes in the distance. */
-const NEAR = (() => { let n = 0; while (n < WORLDS.length && WORLDS[n].levels.length && ART[WORLDS[n].id]) n++; return n; })();
+const NEAR = (() => { let n = 0; while (n < WORLDS.length && !WORLDS[n].secret && WORLDS[n].levels.length && ART[WORLDS[n].id]) n++; return n; })();
 
 export function Journey({ save, here, live, total, open, go, home, canvas, away, all, locker, unlock }: { /** to the till: a world that has to be paid for (app only) */ unlock: () => void; /** how many stars there are on the numbered way */ all: number; /** only once there is something in it */ locker?: () => void; save: Save; here: number; /** the world whose picture is moving behind the map */ live: SetId; total: number; open: (i: number) => void; go: (w: SetId) => void; home: () => void; canvas: HTMLElement; away: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null), at = WORLDS.findIndex((w) => w.id === live), alone = !!WORLDS[at]?.secret /* the secret world has a map to itself */, up = alone ? 0 : at < NEAR ? at : -1;

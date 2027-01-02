@@ -2,6 +2,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { dress, type Kit, type Painters, pipe, SHADOW_LAYER, View } from "./toys";
+import { beyond } from "./beyond";
 import type { ToyOf } from "../../../lib/toss/types";
 
 type C3 = [number, number, number];
@@ -34,7 +35,7 @@ class ChimneyView extends View {
 }
 class LaneView extends View {
   constructor(kit: Kit, t: ToyOf<"lane">) {
-    super(t.id); const gs = [brick(t.l, 0.04, t.w, 0, 0, 0, [0.12, 0.125, 0.135]), brick(t.l, 0.12, 0.16, 0, 0.02, t.w / 2, [0.5, 0.52, 0.55]), brick(t.l, 0.12, 0.16, 0, 0.02, -t.w / 2, [0.5, 0.52, 0.55])]; for (let x = -t.l / 2 + 1; x < t.l / 2; x += 6) gs.push(brick(3, 0.012, 0.11, x, 0.024, 0, [0.95, 0.95, 0.92])); this.group.add(mesh(kit, gs, "plain")); this.group.position.set(...t.at);
+    super(t.id); const gs = [brick(t.l, 0.04, t.w, 0, 0, 0, [0.12, 0.125, 0.135]), brick(t.l, 0.12, 0.16, 0, 0.02, t.w / 2, [0.5, 0.52, 0.55]), brick(t.l, 0.12, 0.16, 0, 0.02, -t.w / 2, [0.5, 0.52, 0.55])]; for (let x = -t.l / 2 + 1; x < t.l / 2; x += 6) gs.push(brick(3, 0.012, 0.11, x, 0.024, 0, [0.95, 0.95, 0.92])); this.group.add(mesh(kit, gs, "plain"), beyond(kit, { top: [0.07, 0.20, 0.60], low: [0.72, 0.84, 1.02], cloud: [1.25, 1.18, 1.15], leaf: [0.16, 0.14, 0.13], field: [0.52, 0.56, 0.58], frost: 1, air: 0.6, lit: 0.12, face: -1 })); this.group.position.set(...t.at);
   }
 }
 /** Next door, and next door's next door: strips of garden running back from every house, each with its own fence, path, shed and hedge. */
@@ -42,7 +43,7 @@ class YardsView extends View {
   constructor(kit: Kit, t: ToyOf<"yards">) {
     super(t.id); const R = dice(23), gs: T.BufferGeometry[] = [brick(190, 0.1, 150, 0, -0.16, -80, [0.13, 0.15, 0.05])], wood = (): C3 => { const k = 0.6 + R() * 0.6; return [0.3 * k, 0.19 * k, 0.1 * k]; }, bush = (x: number, z: number, r: number) => { const k = 0.6 + R() * 0.7, c: C3 = [0.10 * k, 0.16 * k, 0.045 * k]; for (let j = 0; j < 5; j++) { const q = r * (0.45 + R() * 0.3), g = new T.SphereGeometry(q, 12, 9), p = g.getAttribute("position"), f0 = R() * 9; for (let i = 0; i < p.count; i++) { const n = 1 + 0.13 * Math.sin((p.getX(i) / q) * 5 + f0) * Math.cos((p.getZ(i) / q) * 6 + f0) + 0.07 * Math.sin((p.getY(i) / q) * 11 + (p.getX(i) / q) * 7); p.setXYZ(i, p.getX(i) * n, p.getY(i) * n, p.getZ(i) * n); } g.computeVertexNormals(); const h = dress(g, c, 0.75); h.translate(x + (R() - 0.5) * r, q * 0.7 + R() * r * 0.45, z + (R() - 0.5) * r); gs.push(h); } };
     const row = (z0: number, z1: number, x0: number, n: number, w: number) => { for (let i = 0; i < n; i++) { const x = x0 + i * w, mid = (z0 + z1) / 2, k = 0.75 + R() * 0.5; gs.push(brick(w - 0.12, 0.06, z1 - z0, x + w / 2, -0.06, mid, [0.17 * k, 0.24 * k, 0.065 * k]), brick(0.08, 1.75, z1 - z0, x, 0.87, mid, wood()), brick(w, 1.75, 0.08, x + w / 2, 0.87, z1, wood()), brick(0.7, 0.05, z1 - z0 - 1, x + 0.9 + R(), -0.02, mid, [0.42, 0.38, 0.32])); if (R() > 0.35) { const sx = x + w - 1.6, sz = z1 - 1.6; gs.push(brick(2, 2, 1.7, sx, 1, sz, wood()), brick(2.3, 0.12, 2, sx, 2.05, sz, [0.12, 0.12, 0.12])); } for (let j = 0; j < 4; j++) bush(x + 0.7 + R() * (w - 1.4), z0 + 1 + R() * (z1 - z0 - 2), 0.45 + R() * 0.8); } };
-    row(-24.6, -10.6, -28, 11, 5.6); row(-46.5, -33.5, -40, 15, 5.6); for (let i = 0; i < 46; i++) bush(-70 + i * 3.2 + R() * 2, -58 - R() * 16, 2.2 + R() * 2.4); this.group.add(mesh(kit, gs, "plain")); this.group.position.set(...t.at);
+    row(-24.6, -10.6, -28, 11, 5.6); row(-46.5, -33.5, -40, 15, 5.6); for (let i = 0; i < 46; i++) bush(-70 + i * 3.2 + R() * 2, -58 - R() * 16, 2.2 + R() * 2.4); this.group.add(mesh(kit, gs, "plain"), beyond(kit, { top: [0.10, 0.21, 0.56], low: [0.95, 0.72, 0.50], cloud: [1.5, 1.02, 0.66], leaf: [0.13, 0.15, 0.04], field: [0.26, 0.24, 0.08], frost: 0, air: 0.55, lit: 0.3, face: 1 })); this.group.position.set(...t.at);
   }
 }
 export const BIG_VIEWS: Painters = { yards: (k, t) => new YardsView(k, t), perch: (k, t) => new PerchView(k, t), chimney: (k, t) => new ChimneyView(k, t), lane: (k, t) => new LaneView(k, t), arch: (_k, t) => new (class extends View {})(t.id) };

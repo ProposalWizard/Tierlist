@@ -9,10 +9,7 @@ const W = 390, STEP = 172, TOP = 210;
 /** Each is drawn standing on y = 0, going up to about -120; `lit` are the lamps and windows. */
 interface Far { d: string; line?: string; lit?: [number, number, number, number][]; more?: ReactNode }
 /** The first of these stands for the world after the last one that is built. */
-const FAR: Far[] = [
-  // The Stadium: floodlit
-  { d: "M36 0V-46Q195-92 354-46V0ZM60-50 66-118H72L70-52ZM330-50 324-118H318L320-52ZM126-68 129-126H134L133-70ZM264-68 261-126H256L257-70ZM54-128H84V-114H54ZM306-128H336V-114H306ZM118-136H146V-122H118ZM244-136H272V-122H244Z", more: <><path d="M48-44Q195-84 342-44L330-36Q195-70 60-36Z" fill="#fff3d0" opacity=".85" /></>, lit: [[56, -126, 26, 10], [308, -126, 26, 10], [120, -134, 24, 10], [246, -134, 24, 10]] },
-];
+const FAR: Far[] = []; // none just now: every world on the way is built
 /** Lower ones are nearer and still catch the sunset; higher ones are far off in the dark. */
 const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(" ")})`;
 const tone = (i: number) => mix([38, 30, 44], [15, 18, 33], 0.6 + i * 0.2);
