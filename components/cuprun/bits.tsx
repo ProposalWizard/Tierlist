@@ -2,7 +2,9 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { asset } from "@/lib/gameAsset";
 import { KIND_NAME, MOVE, type Card, type Kind, type MoveId } from "@/lib/cuprun/cards";
-import { MANAGER, MANAGERS, type Owned } from "@/lib/cuprun/managers";
+import { FINS, MANAGER, MANAGERS, model, type Fin, type Gain, type Owned } from "@/lib/cuprun/managers";
+import { LEVELS, type ClubId, type PrizeId } from "@/lib/cuprun/cup";
+import { standing, type Run } from "@/lib/cuprun/run";
 import { ICON, KIND_INK, SIGN } from "./icons";
 
 export const num = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}bn` : n >= 1e6 ? `${(n / 1e6).toFixed(n < 1e7 ? 2 : 1)}m` : Math.floor(n).toLocaleString("en-GB"));
@@ -22,7 +24,18 @@ export const CardArt = memo(function CardArt({ c, deck = "first" }: { c: Pick<Ca
 const WALL = ["#1d4ed8", "#b3122a", "#0f7a4c", "#d9820f", "#5b2a9a", "#12808f", "#c2347a", "#3f5bd0"];
 export const wallOf = (id: string) => WALL[Math.max(0, MANAGERS.findIndex((m) => m.id === id)) % WALL.length];
 /** One of the people. Common has a steel edge, rare gold, the rarest foil. */
-export const Person = memo(function Person({ id, dark, name }: { id: string; dark?: boolean; name?: boolean }) { const m = MANAGER[id]; return <span className="cr-man" data-rare={m?.rarity ?? 1} data-dark={dark || undefined} style={{ ["--wall" as string]: m ? wallOf(id) : "#3a1020" }}><i /><Img src={`who/${id}`} /><u />{name && <b>{dark ? "?" : m?.name}</b>}</span>; });
+export const Person = memo(function Person({ id, dark, name, fin }: { id: string; dark?: boolean; name?: boolean; fin?: Fin }) { const m = MANAGER[id]; return <span className="cr-man" data-rare={m?.rarity ?? 1} data-dark={dark || undefined} data-fin={fin} style={{ ["--wall" as string]: m ? wallOf(id) : "#3a1020" }}><i /><Img src={`who/${id}`} /><u />{fin && <s className="cr-fin">{fin === "signed" ? <Svg h={SIGNED} vb="0 0 100 46" /> : fin === "free" ? "Free agent" : null}</s>}{name && <b>{dark ? "?" : m?.name}</b>}</span>; });
+/** His name on his own card, in felt pen. */
+const SIGNED = `<path d="M5 30C14 4 26 2 24 16 22 30 12 42 8 36 6 28 26 20 34 18M36 30C40 18 46 18 44 28 50 16 56 18 53 29 60 12 70 8 66 22 62 36 72 30 78 20M12 41C40 36 70 34 95 28M80 12 84 30" fill="none" stroke="#0b0b22" stroke-width="8" stroke-linecap="round"/><path d="M5 30C14 4 26 2 24 16 22 30 12 42 8 36 6 28 26 20 34 18M36 30C40 18 46 18 44 28 50 16 56 18 53 29 60 12 70 8 66 22 62 36 72 30 78 20M12 41C40 36 70 34 95 28M80 12 84 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+/** What he adds, printed on his card: what he stands at now, or the number in his line. */
+export function plateOf(r: Run, i: number): { t: string; text: string } {
+  const own = r.managers, o = own[i], j = model(own, i), me = own[j], m = MANAGER[(me ?? o).id]; if (!me) return { t: "ink", text: "Copies" }; const g: Gain | null = standing(r, me); if (g) return g.times ? { t: "mult", text: `×${+g.times.toFixed(1)}` } : g.power ? { t: "power", text: `+${g.power}` } : { t: "mult", text: `+${g.mult ?? 0}` };
+  const from = m.tally && !m.tag ? m.tally(me.n) : m.tag ? "" : m.line, all = from.match(/\{[pmxc][^}]*\}/g) ?? [], c = all.find((x) => x[1] !== "c") ?? all[0]; if (!c) return { t: "ink", text: m.tag ?? "" }; const k = c[1], v = c.slice(2, -1); return { t: k === "p" ? "power" : k === "c" ? "cash" : "mult", text: k === "x" ? `×${v}` : k === "c" ? `£${v.replace("+", "")}m` : v };
+}
+export const finLine = (f?: Fin) => (f ? <span className="cr-finline" data-fin={f}><b>{FINS[f].name}</b> <Words t={FINS[f].line} /></span> : null);
+export const CLUB_PIC: Record<ClubId, string> = { dugout: "seats", window: "shopfront", bank: "safe", bibs: "bibs", lights: "lights", lockers: "locker", scouts: "globe", haggle: "haggle", phone: "handset", academy: "cap", ground: "cones" }, PRIZE_PIC: Record<PrizeId, string> = { money: "coins", free: "free", shiny: "star", pack: "twin", drill: "board", build: "builder", double: "double" };
+/** A cup in its own metal: one for each of the six. */
+export const Trophy = ({ level, off }: { level: number; off?: boolean }) => <span className="cr-trophy" data-metal={LEVELS[level - 1].metal} data-off={off || undefined}><Item id="cup" /></span>;
 export const Rival = ({ id }: { id: string }) => <span className="cr-man cr-foe"><i /><Img src={`who/${id}`} /><u /></span>;
 /** The cards that make a move, fanned out on a tactics board. */
 export const Drill = ({ id, deck }: { id: MoveId; deck?: string }) => { const s = MOVE[id].show; return <span className="cr-drill" data-n={s.length}>{s.map(([kind, n], i) => <span key={i} style={{ ["--i" as string]: i - (s.length - 1) / 2 }}><CardArt c={{ kind, num: n }} deck={deck} /></span>)}</span>; };

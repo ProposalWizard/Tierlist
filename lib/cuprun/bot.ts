@@ -1,7 +1,7 @@
 /** Computer players, for checking the balance. The sensible one tries every attack; the careless one plays the first thing it sees. */
 import { KINDS, readMove, type Card } from "./cards";
 import { MANAGER } from "./managers";
-import { attack, bendOf, blocked, buy, buyPack, cardOf, count, kickOff, lookAgain, looks, onward, sell, seatsOf, skipTalk, swap, take, talk, TALK, toShop, whyNot, worth, PACKS, type Run, type TalkId } from "./run";
+import { attack, upgrade, seated, bendOf, blocked, buy, buyPack, cardOf, count, kickOff, lookAgain, looks, onward, sell, seatsOf, skipTalk, swap, take, talk, TALK, toShop, whyNot, worth, PACKS, type Run, type TalkId } from "./run";
 const SETS: number[][][] = Array.from({ length: 14 }, (_, n) => { const out: number[][] = []; for (let b = 1; b < 1 << n; b++) { const s: number[] = []; for (let i = 0; i < n; i++) if (b & (1 << i)) s.push(i); if (s.length <= 5) out.push(s); } return out; });
 const half = () => 0.5, by = (r: Run, ids: number[]) => ids.map((i) => cardOf(r, i));
 /** Crosses first, a shot last, the biggest number at the end: a sound order for nearly everyone in the dugout. */
@@ -46,9 +46,12 @@ export function playMatch(from: Run): Run {
 function strength(r: Run, hands = 4): number {
   let total = 0; for (let h = 0; h < hands; h++) { const ids = r.deck.map((c) => c.id), pile = ids.map((id) => ({ id, k: Math.sin(id * 12.9898 + (h + 1) * 78.233) * 43758.5453 % 1 })).sort((a, b) => a.k - b.k).map((x) => x.id), t: Run = { ...r, m: { ...r.m, hand: pile.slice(0, 8 + Math.min(1, h % 3)), pile: [], attacks: h % 4 === 3 ? 1 : 3, made: h % 4 === 0 ? 0 : 1, used: [], quiet: -1, swapped: 5, favourite: 8 }, match: 0 }; total += Math.log(Math.max(1, bestAttack(t, 9).score)); } return total / hands;
 }
-const EXTRA_WORTH: Record<string, number> = { agent: 0.75, tout: 0.45, chairman: 0.3, academy: 0.35, groundsman: 0.2, butcher: 0.25, supersub: 0.15, physio: 0.45, kitman: 0.45, engine: 0.6, scout: 0.25, door: 0.1, owner: 0.2, ghost: 0.15, fourfour: 0.2, target: 0.1, late: 0.15 };
+const EXTRA_WORTH: Record<string, number> = { agent: 0.75, tout: 0.45, chairman: 0.3, academy: 0.35, groundsman: 0.2, butcher: 0.25, supersub: 0.15, physio: 0.45, kitman: 0.45, engine: 0.6, scout: 0.25, door: 0.1, owner: 0.2, ghost: 0.15, fourfour: 0.2, target: 0.1, late: 0.15, wonderkid: 0.55, songbook: 0.25, mascot: 0.3, collector: 0.3, mogul: 0.4, binman: 0.15, banker: 0.4, bookie: 0.3, seven: 0.12, analyst: 0.4, lawyer: 0.3, goldman: 0.3, doctor: 0.1, rita: 0.1, shootcoach: 0.1, hatchet: -0.4, referee: 0.3, superfan: 0.1, memory: 0.15, cobbler: 0.1 };
+/** A side he is told to build: these people are worth more to him, all others less. */
+let plan: ReadonlySet<string> | null = null; export const steer = (ids: readonly string[] | null) => { plan = ids && new Set(ids); };
+const taste = (id: string) => (!plan ? 0 : plan.has(id) ? 0.5 : -0.2);
 const early = (r: Run) => Math.max(0, 1 - (r.round - 1) / 5);
-const lift = (r: Run, id: string) => { const now = strength(r), next = strength({ ...r, managers: [...r.managers, { id, n: MANAGER[id].start ?? 0, paid: 5, key: -1 }] }); return next - now + (EXTRA_WORTH[id] ?? 0) * (0.35 + early(r)); };
+const lift = (r: Run, id: string) => { const now = strength(r), next = strength({ ...r, managers: [...r.managers, { id, n: MANAGER[id].start ?? 0, paid: 5, key: -1 }] }); return next - now + taste(id) + (EXTRA_WORTH[id] ?? 0) * (0.35 + early(r)); };
 function talkBest(r: Run): Run {
   if (r.open?.from !== "talk") return r; const { id, cards } = r.open, t = TALK[id as TalkId], cs = by(r, cards), count2 = (n: number) => r.deck.filter((c) => c.num === n).length, high = [...cs].sort((a, b) => count2(b.num) - count2(a.num) || b.num - a.num), low = [...high].reverse(), kinds = KINDS.map((k) => ({ k, n: r.deck.filter((c) => c.kind === k).length })).sort((a, b) => b.n - a.n)[0].k; let use: number[];
   if (id === "release") use = low.slice(0, 2).map((c) => c.id); else if (id === "copy") use = [low[0].id, high[0].id]; else if (id.startsWith("to")) use = low.filter((c) => `to${c.kind}` !== id).slice(0, id === `to${kinds}` ? 3 : 1).map((c) => c.id); else if (id === "older") use = cs.filter((c) => c.num < 11).slice(0, 2).map((c) => c.id); else use = high.slice(0, t.pick).map((c) => c.id);
@@ -60,18 +63,19 @@ export function shopWell(from: Run): Run {
     let bought = false; const save = r.round <= 2 ? 0 : Math.min(15, r.cash > 20 ? 0 : 10);
     const people = r.shop!.goods.map((g, i) => ({ g, i })).filter((x) => x.g?.is === "manager").map((x) => ({ ...x, up: lift(r, x.g!.id) })).sort((a, b) => b.up - a.up);
     for (const { g, i, up } of people) {
-      if (up < 0.12) continue; if (whyNot(r, g!) === "seats") { const worst = r.managers.map((o) => { const less = { ...r, managers: r.managers.filter((x) => x.key !== o.key) }; return { o, loss: strength(r) - strength(less) + (EXTRA_WORTH[o.id] ?? 0) * (0.35 + early(r)) }; }).sort((a, b) => a.loss - b.loss)[0]; if (up > worst.loss + 0.15 && r.cash + worth(worst.o) >= g!.price) r = sell(r, worst.o.key)!; else continue; }
+      if (up < 0.12) continue; if (whyNot(r, g!) === "seats") { const worst = r.managers.map((o) => { const less = { ...r, managers: r.managers.filter((x) => x.key !== o.key) }; return { o, loss: strength(r) - strength(less) + taste(o.id) + (EXTRA_WORTH[o.id] ?? 0) * (0.35 + early(r)) }; }).sort((a, b) => a.loss - b.loss)[0]; if (up > worst.loss + 0.15 && r.cash + worth(worst.o) >= g!.price) r = sell(r, worst.o.key)!; else continue; }
       const n = buy(r, i); if (n) { r = n; bought = true; break; }
     }
     if (bought) continue;
+    if (r.offer?.id && r.managers.length >= 3 && r.cash >= r.offer.price) { r = upgrade(r)!; continue; }
     for (let i = 0; i < r.shop!.goods.length; i++) { const g = r.shop!.goods[i]; if (!g || g.is === "manager" || r.cash - g.price < save) continue; const fav = Object.entries(r.played).sort((a, b) => b[1]! - a[1]!)[0]?.[0]; if (g.is === "training" && g.id !== fav && !["style", "overload", "team", "triangle", "double"].includes(g.id)) continue; const n = buy(r, i); if (n) { r = talkBest(n); bought = true; break; } }
     if (bought) continue;
-    for (let i = 0; i < r.shop!.packs.length; i++) { const p = r.shop!.packs[i]; if (!p || r.cash - p.price < save || (p.id === "dugout" && r.managers.length >= seatsOf(r))) continue; r = buyPack(r, i)!; if (r.open?.from !== "pack") continue; const o = r.open.options; let k = 0; if (p.id === "dugout") k = o.map((x, j) => ({ j, v: x.is === "manager" ? lift(r, x.id) : 0 })).sort((a, b) => b.v - a.v)[0].j; else if (p.id === "players") k = o.map((x, j) => ({ j, v: x.is === "card" ? x.card.num + (x.card.extra ? 12 : 0) : 0 })).sort((a, b) => b.v - a.v)[0].j; else if (p.id === "training") k = o.map((x, j) => ({ j, v: x.is === "training" ? r.played[x.id] ?? 0 : 0 })).sort((a, b) => b.v - a.v)[0].j; r = talkBest(take(r, k)!); bought = true; break; }
+    for (let i = 0; i < r.shop!.packs.length; i++) { const p = r.shop!.packs[i]; if (!p || r.cash - p.price < save || (p.id === "dugout" && seated(r) >= seatsOf(r))) continue; r = buyPack(r, i)!; if (r.open?.from !== "pack") continue; const o = r.open.options; let k = 0; if (p.id === "dugout") k = o.map((x, j) => ({ j, v: x.is === "manager" ? lift(r, x.id) : 0 })).sort((a, b) => b.v - a.v)[0].j; else if (p.id === "players") k = o.map((x, j) => ({ j, v: x.is === "card" ? x.card.num + (x.card.extra ? 12 : 0) : 0 })).sort((a, b) => b.v - a.v)[0].j; else if (p.id === "training") k = o.map((x, j) => ({ j, v: x.is === "training" ? r.played[x.id] ?? 0 : 0 })).sort((a, b) => b.v - a.v)[0].j; r = talkBest(take(r, k)!); bought = true; break; }
     if (bought) continue;
     if (r.cash - looks(r) >= Math.max(save, r.managers.length < 3 ? 4 : 12) && r.shop!.rolls < 5) { r = lookAgain(r)!; continue; } break;
   }
   // Multiplying people belong at the end of the row.
-  const late = (id: string) => (["poacher", "professor", "driver", "stylist", "lone", "purist", "showman", "starter", "late", "loner", "door"].includes(id) ? 2 : id === "copycat" ? 1 : 0); r = { ...r, managers: [...r.managers].sort((a, b) => late(a.id) - late(b.id)) }; return r;
+  const late = (id: string) => (["poacher", "professor", "driver", "stylist", "lone", "purist", "showman", "starter", "late", "loner", "door", "wonderkid", "collector", "cobbler", "mogul", "binman", "skipper"].includes(id) ? 2 : id === "hatchet" ? 3 : id === "copycat" ? 1 : 0); r = { ...r, managers: [...r.managers].sort((a, b) => late(a.id) - late(b.id)) }; return r;
 }
 export function playSensible(start: Run): Run { let r = start; for (;;) { r = playMatch(r); if (r.phase === "lost" || r.phase === "champion") return r; r = onward(shopWell(toShop(r))); } }
 /** Plays the best plain pair or set it notices, swaps badly, and buys whatever is first. */

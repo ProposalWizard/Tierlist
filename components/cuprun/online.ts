@@ -8,7 +8,7 @@ import { Finder, newCode, Party, type MakeWire, type Start } from "@/lib/party/p
 import { bestAttack } from "@/lib/cuprun/bot";
 import { alive, Book, PLAY_S, SHOP_S, type Act, type Entry, type Sab } from "@/lib/cuprun/party";
 import * as R from "@/lib/cuprun/run";
-export const GAME = "cuprun", VERSION = 1, MAX = 4, FACES = ["professor", "gaffer", "ten", "street", "metronome", "thunder", "keeper", "stylist", "ghost", "scout", "veteran", "showman"];
+export const GAME = "cuprun", VERSION = 2, MAX = 4, FACES = ["professor", "gaffer", "ten", "street", "metronome", "thunder", "keeper", "stylist", "ghost", "scout", "veteran", "showman"];
 const BOTS: [string, string][] = [["Marge", "scout"], ["Big Col", "gaffer"], ["Nifty", "street"]], GRACE = 7;
 type Msg = { k: "a"; i: number; e: Entry } | { k: "l"; s: number; i: number; e: Entry } | { k: "n"; n: [number, number][]; t: number; at: string } | { k: "q"; s: number; i: number } | { k: "b"; s: number; i: number; es: Entry[] };
 const sum = (l: Entry[], n = l.length) => { let h = 7; for (const c of JSON.stringify(l.slice(0, n))) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };

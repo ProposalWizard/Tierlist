@@ -3,12 +3,15 @@ import type { Card } from "./cards";
 export const ROUNDS = 8;
 export const ROUND_NAME = ["Round 1", "Round 2", "Round 3", "Round 4", "Round 5", "Quarter-final", "Semi-final", "The Final"];
 export const MATCH_NAME = ["First match", "Second match", "The big tie"];
-const BASE = [130, 370, 1050, 2700, 5800, 11000, 18500, 29000];
-export const targetFor = (round: number, match: number, rule?: Rule): number => { const n = BASE[round - 1] * [1, 1.5, 2][match] * (rule?.target ?? 1); return n < 1000 ? Math.round(n / 10) * 10 : n < 10000 ? Math.round(n / 50) * 50 : Math.round(n / 500) * 500; };
+const BASE = [130, 370, 1050, 2700, 6200, 13500, 26000, 42000];
+/** After the Final the targets run away: every round is a bigger jump than the one before. */
+const base = (round: number) => { let n = BASE[Math.min(round, ROUNDS) - 1]; for (let k = 1; k <= round - ROUNDS; k++) n *= 1.6 + 0.25 * k; return n; };
+export const roundName = (round: number) => ROUND_NAME[round - 1] ?? `Round ${round}`;
+export const targetFor = (round: number, match: number, rule?: Rule, level = 1): number => { const n = base(round) * [1, 1.5, 2][match] * (rule?.target ?? 1) * (level >= 2 ? 1.07 ** (round - 1) : 1); return n < 1000 ? Math.round(n / 10) * 10 : n < 10000 ? Math.round(n / 50) * 50 : n < 1e6 ? Math.round(n / 500) * 500 : +n.toPrecision(3); };
 export const goalsFor = (match: number) => [2, 3, 4][match];
 export const prizeFor = (match: number) => [3, 4, 5][match];
 
-export interface Rule { id: string; name: string; line: string; from: number; last?: boolean; target?: number; cut?: (c: Card, i: number) => boolean; hand?: number; attacks?: number; swaps?: number; half?: boolean; five?: boolean; once?: boolean; kick?: number; fewest?: boolean; mute?: boolean; tax?: boolean }
+export interface Rule { id: string; name: string; line: string; from: number; last?: boolean; target?: number; cut?: (c: Card, i: number) => boolean; hand?: number; attacks?: number; swaps?: number; half?: boolean; five?: boolean; once?: boolean; kick?: number; fewest?: boolean; mute?: boolean; tax?: boolean; off?: boolean }
 export const RULES: readonly Rule[] = [
   { id: "midfield", name: "The Interceptors", line: "They cut out passes. A {pass} scores nothing.", from: 1, cut: (c) => c.kind === "pass" },
   { id: "stoppers", name: "The Hard Tacklers", line: "They tackle hard. A {dribble} scores nothing.", from: 1, cut: (c) => c.kind === "dribble" },
@@ -42,3 +45,24 @@ export const DECKS: readonly DeckDef[] = [
   { id: "money", name: "Big Spenders", line: "Start with {c20}. Only four seats in the dugout.", kit: ["#f2c12e", "#1f5c9e"], cash: 16, seats: -1, make: () => all(K, 1, 11), lock: { stat: "goals", need: 90, say: "Score goals" } },
 ];
 export const DECK = Object.fromEntries(DECKS.map((d) => [d.id, d])) as Record<string, DeckDef>;
+
+/** Harder cups: win one with a deck and the next opens for that deck. Each keeps everything before it. */
+export const LEVELS: readonly { name: string; line: string; metal: string }[] = [
+  { name: "Village Cup", line: "The cup as it is", metal: "gold" }, { name: "County Cup", line: "Targets climb faster", metal: "silver" }, { name: "City Cup", line: "First matches pay no winners' money", metal: "blue" },
+  { name: "Crown Cup", line: "One swap fewer", metal: "green" }, { name: "Giants' Cup", line: "People cost {c2} more", metal: "red" }, { name: "Impossible Cup", line: "Hold one card fewer", metal: "black" },
+];
+export type ClubId = "dugout" | "window" | "bank" | "bibs" | "lights" | "lockers" | "scouts" | "haggle" | "phone" | "academy" | "ground";
+/** Club upgrades: dear, and yours for the whole cup. One is on offer each round. */
+export const CLUB: Record<ClubId, { name: string; line: string; price: number }> = {
+  dugout: { name: "Bigger dugout", line: "One more seat for your people", price: 10 }, window: { name: "Bigger window", line: "Four to choose from, not three", price: 8 }, bank: { name: "Better bank", line: "Interest up to {c10} a match", price: 9 },
+  bibs: { name: "New bibs", line: "One more swap in every match", price: 8 }, lights: { name: "New floodlights", line: "One more attack in every match", price: 10 }, lockers: { name: "Bigger changing room", line: "Hold one more card", price: 10 },
+  scouts: { name: "Scouts abroad", line: "Foil, gold and signed people turn up much more", price: 8 }, haggle: { name: "Hard bargains", line: "Everything in the window costs a quarter less", price: 9 }, phone: { name: "Busy phone", line: "Look again costs {c2} less", price: 7 },
+  academy: { name: "Youth academy", line: "One more to pick from in every pack", price: 7 }, ground: { name: "Training ground", line: "Training counts twice", price: 10 },
+};
+export const CLUBS = Object.keys(CLUB) as ClubId[];
+export type PrizeId = "money" | "free" | "shiny" | "pack" | "drill" | "build" | "double";
+/** What you get for walking past a match. */
+export const PRIZES: Record<PrizeId, { name: string; line: string }> = {
+  money: { name: "A quick £10m", line: "{c10} now" }, free: { name: "On the house", line: "The first person in the next window is free" }, shiny: { name: "A rare finish", line: "The next window has a foil, gold or signed person" },
+  pack: { name: "Free packs", line: "Both packs are free in the next window" }, drill: { name: "Extra training", line: "Your best move goes up two levels now" }, build: { name: "Builders' favour", line: "The next club upgrade is half price" }, double: { name: "Double money", line: "Doubles your money, up to {c20} more" },
+};

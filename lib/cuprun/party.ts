@@ -10,7 +10,7 @@ import { MANAGER } from "./managers";
 import * as R from "./run";
 export const TIES = 5, PLAY_S = 100, SHOP_S = 50, SAB = { kick: { name: "Kick a card", line: "He holds one card fewer next match" }, hush: { name: "Gag his man", line: "One of his people says nothing next match" } } as const;
 export type Sab = keyof typeof SAB;
-export type Act = ["attack", number[]] | ["swap", number[]] | ["buy", number] | ["pack", number] | ["take", number] | ["talk", number[]] | ["skip"] | ["sell", number] | ["seat", number, number] | ["roll"] | ["sab", Sab, number] | ["ready"] | ["auto"] | ["left"];
+export type Act = ["attack", number[]] | ["swap", number[]] | ["buy", number] | ["pack", number] | ["take", number] | ["talk", number[]] | ["skip"] | ["sell", number] | ["seat", number, number] | ["roll"] | ["club"] | ["sab", Sab, number] | ["ready"] | ["auto"] | ["left"];
 /** tie, 0 = match or 1 = window, and what was done */
 export type Entry = [number, 0 | 1, Act];
 export interface Seat { run: R.Run; /** this round's attacks, one after another */ attacks: { score: number; name: string }[]; points: number; rounds: number[]; best: number; done: boolean; out: boolean; outAt: number; left: boolean; used: boolean; /** waiting for him in the next match, and who sent it */ due: { by: number; what: Sab }[]; at: number }
@@ -20,7 +20,7 @@ const spot = (tie: number) => ({ round: tie + 1, match: tie === 0 ? 0 : 2 });
 export const scoreOf = (s: Seat) => s.run.m.score;
 export const alive = (c: Cup) => c.seats.map((_, i) => i).filter((i) => !c.seats[i].out);
 export function newCup(seed: string, n: number): Cup {
-  const c: Cup = { tie: 0, phase: 0, winner: -1, took: [], seats: Array.from({ length: n }, () => ({ run: { ...R.newRun(seed, "first", R.POOL_ALL), party: true }, attacks: [], points: 0, rounds: [], best: 0, done: false, out: false, outAt: -1, left: false, used: false, due: [], at: 0 })) }; c.seats.forEach((s) => kick(c, s)); return c;
+  const c: Cup = { tie: 0, phase: 0, winner: -1, took: [], seats: Array.from({ length: n }, () => ({ run: { ...R.newRun(seed, "first", R.POOL_PARTY), party: true }, attacks: [], points: 0, rounds: [], best: 0, done: false, out: false, outAt: -1, left: false, used: false, due: [], at: 0 })) }; c.seats.forEach((s) => kick(c, s)); return c;
 }
 function kick(c: Cup, s: Seat) { const sab = s.due.length ? { kick: s.due.some((d) => d.what === "kick"), hush: s.due.some((d) => d.what === "hush") } : undefined; s.run = R.kickOff({ ...s.run, ...spot(c.tie), shop: undefined, open: undefined, sab }); s.attacks = []; s.done = false; }
 /** Who goes out after this round: one a round, as late as it can be, so the last two play the final. */
@@ -45,7 +45,7 @@ function move(s: Seat, a: Act): R.Run | null {
   const r = s.run; switch (a[0]) {
     case "attack": { if (!ints(a[1])) return null; const t = R.attack(r, a[1]); if (!t) return null; s.attacks = [...s.attacks, { score: t.tally.score, name: t.tally.read.name }]; return t.run; }
     case "swap": return ints(a[1]) ? R.swap(r, a[1]) : null; case "buy": return int(a[1]) ? R.buy(r, a[1]) : null; case "pack": return int(a[1]) ? R.buyPack(r, a[1]) : null; case "take": return int(a[1]) ? R.take(r, a[1] < 0 ? undefined : a[1]) : null;
-    case "talk": return ints(a[1]) ? R.talk(r, a[1]) : null; case "skip": return R.skipTalk(r); case "sell": return R.sell(r, a[1]); case "seat": return int(a[1]) && int(a[2]) && r.managers.some((o) => o.key === a[1]) ? R.seat(r, a[1], a[2]) : null; case "roll": return R.lookAgain(r); default: return null;
+    case "talk": return ints(a[1]) ? R.talk(r, a[1]) : null; case "skip": return R.skipTalk(r); case "sell": return R.sell(r, a[1]); case "seat": return int(a[1]) && int(a[2]) && r.managers.some((o) => o.key === a[1]) ? R.seat(r, a[1], a[2]) : null; case "roll": return R.lookAgain(r); case "club": return R.upgrade(r); default: return null;
   }
 }
 /** Takes one entry from a seat. Gives back the same cup when it is not allowed; `wait` says it is for later. */
