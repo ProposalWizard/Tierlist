@@ -16,31 +16,31 @@ export const THINGS: Record<Kind, Thing> = {
   office: { name: "Ticket office", says: "Keeps your cash. Raiders want it.", size: 3, job: "cash", hp: [320, 450, 620], cost: [150, 400, 1000], pays: "talent", time: [5, 20, 90], most: [1, 1, 2], holds: [1000, 2500, 5000] },
   scout: { name: "Scout hut", says: "Finds talent all day.", size: 3, job: "talent", hp: [150, 220, 320], cost: [120, 260, 700], pays: "cash", time: [5, 15, 60], most: [1, 2, 3], makes: [900, 1500, 2400], holds: [300, 600, 1200] },
   academy: { name: "Academy", says: "Keeps your talent. Raiders want it.", size: 3, job: "talent", hp: [320, 450, 620], cost: [150, 400, 1000], pays: "cash", time: [5, 20, 90], most: [1, 1, 2], holds: [1000, 2500, 5000] },
-  training: { name: "Training pitch", says: "Signs players for raids. Each level adds a new kind.", size: 4, job: "team", hp: [260, 360, 480], cost: [100, 300, 900], pays: "talent", time: [5, 20, 90], most: [1, 1, 1] },
+  training: { name: "Training pitch", says: "Signs players for raids. Each level makes them stronger.", size: 4, job: "team", hp: [260, 360, 480], cost: [100, 300, 900], pays: "talent", time: [5, 20, 90], most: [1, 1, 1] },
   changing: { name: "Changing room", says: "More room for players.", size: 4, job: "team", hp: [250, 340, 460], cost: [150, 450, 1100], pays: "talent", time: [5, 25, 120], most: [1, 1, 2] },
   range: { name: "Shooting range", says: "Your shots inside the stadium get better.", size: 3, job: "team", hp: [220, 320, 440], cost: [200, 500, 1300], pays: "talent", time: [10, 30, 120], most: [1, 1, 1] },
   keeper: { name: "Keeper school", says: "Trains your keeper. Smash theirs and their keeper is worse.", size: 3, job: "team", hp: [260, 380, 520], cost: [200, 500, 1300], pays: "talent", time: [10, 30, 120], most: [1, 1, 1] },
   tackle: { name: "Tackle yard", says: "Trains your back line. Smash theirs and they are a man short.", size: 3, job: "team", hp: [260, 380, 520], cost: [200, 500, 1300], pays: "talent", time: [10, 30, 120], most: [0, 1, 1] },
   hut: { name: "Builder's hut", says: "One more job at a time.", size: 2, job: "build", hp: [140], cost: [250], pays: "cash", time: [5], most: [1, 2, 3] },
-  cannon: { name: "Ball cannon", says: "Hits one player at a time.", size: 3, job: "defend", hp: [380, 480, 620], cost: [150, 450, 1200], pays: "cash", time: [5, 20, 90], most: [1, 2, 3], gun: { range: 7.5, every: 0.9, hit: [14, 19, 26], fly: 15 } },
-  tower: { name: "Keeper tower", says: "Long throw. Sees over everything.", size: 2, job: "defend", hp: [330, 430, 560], cost: [300, 700, 1500], pays: "cash", time: [10, 30, 120], most: [1, 1, 2], gun: { range: 9.5, every: 0.65, hit: [9, 12, 16], fly: 15 } },
+  cannon: { name: "Ball cannon", says: "Hits one player at a time.", size: 3, job: "defend", hp: [380, 480, 620], cost: [150, 450, 1200], pays: "cash", time: [5, 20, 90], most: [1, 2, 3], gun: { range: 7.5, every: 0.9, hit: [13, 17, 22], fly: 15 } },
+  tower: { name: "Keeper tower", says: "Long throw. Sees over everything.", size: 2, job: "defend", hp: [330, 430, 560], cost: [300, 700, 1500], pays: "cash", time: [10, 30, 120], most: [1, 1, 2], gun: { range: 9.5, every: 0.65, hit: [8, 11, 14], fly: 15 } },
   sprinkler: { name: "Sprinkler", says: "Soaks everyone near it. Wet players are slow.", size: 2, job: "defend", hp: [260, 340, 440], cost: [300, 700, 1500], pays: "cash", time: [10, 30, 120], most: [0, 1, 2], gun: { range: 4.2, every: 0.5, hit: [3, 4, 6], slow: 0.5 } },
-  lobber: { name: "Lobber", says: "Heavy ball from far off. Hurts a crowd. Blind up close.", size: 3, job: "defend", hp: [380, 480, 620], cost: [500, 1000, 2000], pays: "cash", time: [15, 45, 150], most: [0, 1, 1], gun: { range: 11, near: 4, every: 4, hit: [34, 44, 58], splash: 1.9, fly: 7.5 } },
+  lobber: { name: "Lobber", says: "Heavy ball from far off. Hurts a crowd. Blind up close.", size: 3, job: "defend", hp: [380, 480, 620], cost: [500, 1000, 2000], pays: "cash", time: [15, 45, 150], most: [0, 1, 1], gun: { range: 11, near: 4, every: 4, hit: [30, 38, 50], splash: 1.9, fly: 7.5 } },
   flag: { name: "Offside flag", says: "Hidden. The first few who cross it go back to the start.", size: 1, job: "defend", hp: [1], cost: [150], pays: "cash", time: [3], most: [0, 2, 3] },
-  wall: { name: "Hoardings", says: "Stops anyone who cannot kick over it.", size: 1, job: "defend", hp: [170, 320, 560], cost: [10, 40, 120], pays: "cash", time: [0, 0, 0], most: [25, 50, 75] },
+  wall: { name: "Hoardings", says: "Stops anyone who cannot kick over it.", size: 1, job: "defend", hp: [160, 280, 460], cost: [10, 40, 120], pays: "cash", time: [0, 0, 0], most: [25, 50, 75] },
 };
 export const KINDS = Object.keys(THINGS) as Kind[];
 export const MAX = 3;
 
 export type Lad = "leaguer" | "half" | "header" | "kicker" | "winger";
-export interface LadKind { name: string; says: string; space: number; hp: number; hit: number; every: number; speed: number; range: number; wants: "any" | "defend" | "money" | "wall"; cost: number; /** seconds each to sign */ time: number; /** needs a training pitch of this level */ from: number; /** the same man once he is inside the stadium */ skills: { pace: number; pass: number; shot: number; tackle: number; keep: number } }
+export interface LadKind { name: string; short: string; says: string; space: number; hp: number; hit: number; every: number; speed: number; range: number; wants: "any" | "defend" | "money" | "wall"; cost: number; /** seconds each to sign */ time: number; /** needs a training pitch of this level */ from: number; /** the same man once he is inside the stadium */ skills: { pace: number; pass: number; shot: number; tackle: number; keep: number } }
 /** Cheap crowd, tank, wall breaker, shooter from behind, thief: five jobs, so five different drops. */
 export const LADS: Record<Lad, LadKind> = {
-  leaguer: { name: "Sunday Leaguer", says: "Boots the nearest thing", space: 1, hp: 58, hit: 11, every: 1, speed: 2.5, range: 1.7, wants: "any", cost: 10, time: 1.5, from: 1, skills: { pace: 40, pass: 36, shot: 42, tackle: 20, keep: 5 } },
-  half: { name: "Centre-Half", says: "Takes the hits. Defences first", space: 5, hp: 460, hit: 28, every: 1.9, speed: 1.7, range: 0.8, wants: "defend", cost: 70, time: 6, from: 1, skills: { pace: 32, pass: 34, shot: 40, tackle: 60, keep: 5 } },
-  header: { name: "Header", says: "Dives through one hoarding", space: 2, hp: 55, hit: 620, every: 1, speed: 3.3, range: 0.5, wants: "wall", cost: 35, time: 3, from: 1, skills: { pace: 44, pass: 30, shot: 46, tackle: 36, keep: 5 } },
-  kicker: { name: "Free-Kick Man", says: "Bends it over hoardings", space: 2, hp: 50, hit: 21, every: 1.25, speed: 2.1, range: 5.4, wants: "any", cost: 40, time: 3, from: 2, skills: { pace: 44, pass: 60, shot: 66, tackle: 20, keep: 5 } },
-  winger: { name: "Winger", says: "Fast. Goes for the money", space: 2, hp: 70, hit: 17, every: 0.8, speed: 4.3, range: 1.2, wants: "money", cost: 40, time: 3, from: 2, skills: { pace: 72, pass: 50, shot: 50, tackle: 18, keep: 5 } },
+  leaguer: { name: "Sunday Leaguer", short: "Leaguer", says: "Boots the nearest thing", space: 1, hp: 50, hit: 9.5, every: 1, speed: 2.5, range: 1.7, wants: "any", cost: 10, time: 1.5, from: 1, skills: { pace: 40, pass: 36, shot: 42, tackle: 20, keep: 5 } },
+  half: { name: "Centre-Half", short: "Half", says: "Takes the hits. Defences first", space: 5, hp: 500, hit: 32, every: 1.9, speed: 1.7, range: 0.8, wants: "defend", cost: 70, time: 6, from: 1, skills: { pace: 32, pass: 34, shot: 40, tackle: 60, keep: 5 } },
+  header: { name: "Header", short: "Header", says: "Dives through one hoarding", space: 2, hp: 55, hit: 620, every: 1, speed: 3.3, range: 0.5, wants: "wall", cost: 35, time: 3, from: 1, skills: { pace: 44, pass: 30, shot: 46, tackle: 36, keep: 5 } },
+  kicker: { name: "Free-Kick Man", short: "Kicker", says: "Bends it over hoardings", space: 2, hp: 54, hit: 23, every: 1.25, speed: 2.1, range: 5.4, wants: "any", cost: 40, time: 3, from: 2, skills: { pace: 44, pass: 60, shot: 66, tackle: 20, keep: 5 } },
+  winger: { name: "Winger", short: "Winger", says: "Fast. Goes for the money", space: 2, hp: 70, hit: 17, every: 0.8, speed: 4.3, range: 1.2, wants: "money", cost: 40, time: 3, from: 2, skills: { pace: 72, pass: 50, shot: 50, tackle: 18, keep: 5 } },
 };
 export const LAD_IDS = Object.keys(LADS) as Lad[];
 

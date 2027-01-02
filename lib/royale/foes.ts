@@ -21,7 +21,7 @@ export const FOES: Foe[] = [
   ]) },
   { name: "Kingsway", seed: 23, kit: ["#2f6fb5", "#f4ead2"], cups: 140, cash: 2200, talent: 1900, things: once([
     put("stadium", 16, 16, 3), put("cannon", 12, 12, 2), put("cannon", 26, 25, 3), put("cannon", 12, 25, 2), put("tower", 19, 13, 2), put("tower", 26, 20, 3), put("lobber", 25, 12, 2), put("sprinkler", 13, 19, 2), put("sprinkler", 20, 25, 2), put("keeper", 22, 30, 2), put("tackle", 30, 16, 2), put("range", 6, 12, 2),
-    put("office", 16, 28, 3), put("office", 30, 21, 2), put("academy", 22, 12, 3), put("academy", 7, 22, 2), put("turnstile", 4, 17, 3), put("turnstile", 34, 26, 2), put("scout", 33, 9, 3), put("scout", 9, 33, 2), put("training", 17, 4, 3), put("changing", 30, 32, 2), put("changing", 3, 27, 2), put("hut", 26, 6), put("hut", 12, 6), put("hut", 36, 15),
+    put("office", 16, 25, 3), put("office", 30, 21, 2), put("academy", 22, 12, 3), put("academy", 7, 22, 2), put("turnstile", 4, 17, 3), put("turnstile", 34, 26, 2), put("scout", 33, 9, 3), put("scout", 9, 33, 2), put("training", 17, 4, 3), put("changing", 30, 32, 2), put("changing", 3, 27, 2), put("hut", 26, 6), put("hut", 12, 6), put("hut", 36, 15),
     ...ring(11, 11, 29, 29, 3), ...line(15, 15, 24, 15, 3), ...line(15, 24, 24, 24, 3), ...line(15, 15, 15, 24, 3), ...line(24, 15, 24, 24, 3), ...line(12, 17, 14, 17, 3), ...line(25, 18, 28, 18, 3), ...line(19, 25, 19, 28, 3),
     put("flag", 20, 31), put("flag", 9, 19), put("flag", 31, 24),
   ]) },

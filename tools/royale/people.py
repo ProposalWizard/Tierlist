@@ -85,11 +85,11 @@ def place(kind, act, t, rz):
                     with at(*J["shin"], ry=q["knee" + a]): lower_leg(k)
 DIRS = [math.pi / 4, 0, -math.pi / 4, -math.pi / 2, -math.pi * 3 / 4]  # down the screen, down-left, left, up-left, up; the rest are these mirrored
 FRAMES = [("run", i / 6) for i in range(6)] + [("kick", 0.0), ("kick", 0.4), ("kick", 1.0), ("stand", 0.0), ("cheer", 0.25), ("down", 0.0)]
-CELL = 132; UP = 34   # a cell of the sheet, and how far below its middle his feet are
+CELL = 160; TALL = 184; UP = 56   # a cell of the sheet, and how far below its middle his feet are
 def sheet(kind, out):
-    frames = FRAMES if kind not in ("keeper", "builder", "stopper", "stopper2") else [("stand", 0), ("throw", 0.05), ("throw", 0.9), ("cheer", 0.25)] + ([("run", i / 6) for i in range(6)] if kind == "builder" else []); im = Image.new("RGBA", (CELL * len(frames), CELL * 5)); ppu = PPU * 0.8 if kind == "half" else PPU
+    frames = FRAMES if kind not in ("keeper", "builder", "stopper", "stopper2") else [("stand", 0), ("throw", 0.05), ("throw", 0.9), ("cheer", 0.25)] + ([("run", i / 6) for i in range(6)] if kind == "builder" else []); im = Image.new("RGBA", (CELL * len(frames), TALL * 5)); ppu = PPU * 0.8 if kind == "half" else PPU
     for j, rz in enumerate(DIRS):
-        for i, (act, t) in enumerate(frames): reset(); place(kind, act, t, rz); p = shoot(out, CELL, CELL, UP, ppu=ppu, men=True); im.paste(ink(p, line=1.25, dots=4.2), (i * CELL, j * CELL))
+        for i, (act, t) in enumerate(frames): reset(); place(kind, act, t, rz); p = shoot(out, CELL, TALL, UP, ppu=ppu, men=True); im.paste(ink(p, line=1.25, dots=4.2), (i * CELL, j * TALL))
     im.save(f"{out}/man-{kind}.png")
 def portrait(kind, out, act="stand", t=0.0, turn=0.1, name=None):
     reset(); place(kind, act, t, math.pi / 4 + turn); im = ink(shoot(out, 420, 500, 118, ppu=150 if kind == 'half' else 185, men=True), line=2.6, dots=6.5, thin=0.9); im.save(f"{out}/face-{name or kind}.png")

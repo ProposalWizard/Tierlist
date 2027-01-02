@@ -43,6 +43,16 @@ def ringpic(name, col, fill): im, d = new(256, 256); d.ellipse((6 * S, 6 * S, 25
 ringpic("ring-sponge", "lime", "#c8e63c40"); ringpic("ring-roar", "gold", "#ffc93c48"); ringpic("ring-smoke", "tomato", "#e8432e40"); ringpic("ring-range", "white", "#fffaf026"); ringpic("ring-near", "tomato", "#e8432e30")
 im, d = new(8, 8); d.rectangle((0, 0, 32, 32), fill="#ffffff"); keep(im, "white")
 im, d = new(160, 103); poly(d, [(80, 2), (158, 51.5), (80, 101), (2, 51.5)], "#ffffffb0", 0); p = [(80 * S, 4 * S), (155 * S, int(51.5 * S)), (80 * S, 99 * S), (5 * S, int(51.5 * S)), (80 * S, 4 * S)]; d.line(p, fill="#ffffff", width=5 * S, joint="curve"); keep(im, "dia")
+import random as _r
+for i in range(6):   # what grows in the grass: blades, daisies, clover, a worn patch
+    q = _r.Random(i + 5); im, d = new(70, 46)
+    if i < 2:
+        for k in range(5): x = 20 + k * 7 + q.random() * 3; d.line([(x * S, 34 * S), ((x + q.uniform(-5, 5)) * S, (20 + q.random() * 6) * S)], fill="#4f8a3c", width=int(2.6 * S))
+    elif i < 4:
+        for k in range(4 + i): x, y = 12 + q.random() * 46, 10 + q.random() * 26; d.ellipse([(x - 3.4) * S, (y - 2.6) * S, (x + 3.4) * S, (y + 2.6) * S], fill="#fffaf0"); d.ellipse([(x - 1.3) * S, (y - 1) * S, (x + 1.3) * S, (y + 1) * S], fill="#f6b52e")
+    else:
+        for k in range(16): x, y = 8 + q.random() * 54, 8 + q.random() * 30; e = 1 + q.random() * 2.4; d.ellipse([(x - e) * S, (y - e * .7) * S, (x + e) * S, (y + e * .7) * S], fill="#86a94b")
+    keep(im, f"tuft{i}")
 im, d = new(48, 60)   # a pointer
 poly(d, [(24, 57), (4, 27), (16, 27), (16, 4), (32, 4), (32, 27), (44, 27)], "gold", 3.5); keep(im, "arrow")
 im, d = new(44, 44); d.ellipse((4 * S, 4 * S, 40 * S, 40 * S), fill=C["tomato"], outline=C["navy"], width=3 * S); [d.line([(14 * S, a * S), (30 * S, (44 - a) * S)], fill=C["white"], width=5 * S) for a in (14, 30)]; keep(im, "bad")

@@ -2,7 +2,7 @@
 import sys, os, json, glob, math
 import numpy as np
 from PIL import Image
-src, dst = sys.argv[1], sys.argv[2]; K = float(sys.argv[3]) if len(sys.argv) > 3 else 0.86; W = 2048; PAD = 6; CELL = 132; FEET = 100
+src, dst = sys.argv[1], sys.argv[2]; K = float(sys.argv[3]) if len(sys.argv) > 3 else 0.86; W = 2048; PAD = 6; CELL = 160; TALL = 184; FEET = 148
 os.makedirs(dst + "/ui", exist_ok=True); items = []
 def add(name, im, ax, ay, k=K):
     b = im.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox() or (0, 0, 1, 1); im = im.crop(b); ax -= b[0]; ay -= b[1]
@@ -15,10 +15,10 @@ for d in ("out", "out2"):
         im = Image.open(f"{src}/{d}/{n}.png"); add(n, im, ax, ay); ui[n] = im
 for f in sorted(glob.glob(f"{src}/men2/man-*.png")):
     k = os.path.basename(f)[4:-4]; im = Image.open(f)
-    for j in range(im.height // CELL):
+    for j in range(im.height // TALL):
         for i in range(im.width // CELL):
-            c = im.crop((i * CELL, j * CELL, (i + 1) * CELL, (j + 1) * CELL))
-            if k == "keeper": a = np.array(c); a[74:] = 0; c = Image.fromarray(a)   # he stands in a box: only the top of him shows
+            c = im.crop((i * CELL, j * TALL, (i + 1) * CELL, (j + 1) * TALL))
+            if k == "keeper": a = np.array(c); a[122:] = 0; c = Image.fromarray(a)   # he stands in a box: only the top of him shows
             add(f"m-{k}-{j}-{i}", c, CELL / 2, FEET)
 for f in sorted(glob.glob(f"{src}/bits/*.png")): im = Image.open(f); n = os.path.basename(f)[:-4]; add(n, im, im.width / 2, im.height / 2, 1 if n[:2] in ("n-", "w-", "wh") else K)
 items.sort(key=lambda t: -t[1].height); sheets = []; pics = {}
@@ -46,8 +46,8 @@ for name, im, ax, ay, k in items:
         p = s.fit(w, h)
         if p: s.take(*p, w, h); s.im.paste(im, (p[0] + PAD // 2, p[1] + PAD // 2)); pics[name] = [l, p[0] + PAD // 2, p[1] + PAD // 2, im.width, im.height, round(ax, 1), round(ay, 1), round(1 / k, 4)]; break
 for f in glob.glob(dst + "/sheet*.webp"): os.remove(f)
-n = 0
-for i, s in enumerate(sheets): s.im.save(f"{dst}/sheet{i}.webp", quality=82, alpha_quality=90, method=5); n += os.path.getsize(f"{dst}/sheet{i}.webp")
+total = 0
+for i, s in enumerate(sheets): s.im.save(f"{dst}/sheet{i}.webp", quality=82, alpha_quality=90, method=5); total += os.path.getsize(f"{dst}/sheet{i}.webp")
 json.dump(dict(sheets=len(sheets), pics=pics), open(f"{dst}/sheets.json", "w"), separators=(",", ":"))
 def small(im, name, h): im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 150 else 0).getbbox()); k = h / max(im.size); im.convert("RGBa").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert("RGBA").save(f"{dst}/ui/{name}.webp", quality=86, method=5)
 for kind in ("stadium", "turnstile", "office", "scout", "academy", "training", "changing", "range", "keeper", "tackle", "hut", "cannon", "tower", "sprinkler", "lobber", "flag"):
@@ -69,4 +69,4 @@ if "post2" in ui:
         a = np.array(im); a[..., 3] = np.where(a[..., 3] > 150, a[..., 3], 0); small(Image.fromarray(a), f"wall{l}", 180)
 for f in glob.glob(f"{src}/men/face-*.png"): im = Image.open(f); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 150, a[..., 3], 0); small(Image.fromarray(a), "man-" + os.path.basename(f)[5:-4], 260)
 for b in ("coin0", "star", "gstar", "ball0", "sponge", "horn", "can", "burst0"): im = Image.open(f"{src}/bits/{b}.png"); im.save(f"{dst}/ui/{b}.webp", quality=90)
-print(len(items), "pictures on", len(sheets), "sheets,", round(n / 1e6, 2), "MB")
+print(len(items), "pictures on", len(sheets), "sheets,", round(total / 1e6, 2), "MB")
