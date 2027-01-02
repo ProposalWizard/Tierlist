@@ -7,7 +7,7 @@ const got = (l: VideoCard[]) => inHand(l, ["long"], "me", "2027-01-02", () => "2
 
 describe("what an agent has in hand", () => {
   it("shows what is worked on now and what is due close by, worked-on first", () => {
-    expect(got([card({ id: "near", planDate: "2027-01-03" }), card({ id: "now", planDate: "2027-03-01", working: { text: "Cutting", by: "me", via: "mcp", label: null, at: 0 } })])).toEqual(["now", "near"]);
+    expect(got([card({ id: "near", planDate: "2027-01-03" }), card({ id: "now", planDate: "2027-03-01", working: { text: "Cutting", by: "me", via: "claude" as never, label: null, at: 0 } })])).toEqual(["now", "near"]);
   });
   it("leaves out old ideas, far days, gone days, other people's, other kinds and what is put away", () => {
     expect(got([

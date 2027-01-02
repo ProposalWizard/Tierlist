@@ -39,3 +39,7 @@
 video.wide { max-width: 440px; display: block; }
 .doing { color: #1c7a46; font-size: 13px; margin: 4px 0 0; }
 .pick { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.at { border: 0; background: rgba(127,127,127,.18); color: inherit; border-radius: 6px; padding: 1px 7px; margin-right: 8px; font: 600 12px/1.6 inherit; cursor: pointer; }
+.row[data-done] > .note { opacity: .55; }
+.play { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 4px 0; color: inherit; font: 600 13px/1.3 inherit; font-family: inherit; cursor: pointer; }
+.play img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
