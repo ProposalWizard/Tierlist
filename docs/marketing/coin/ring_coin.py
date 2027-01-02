@@ -35,7 +35,10 @@ class RingJob:
 F.Job=RingJob
 class Ring(F.Draw):
     def __init__(s,job):
-        s.j=job;J=s.J=job.J;s.C={};s.bg=F.wall(J);s.hd=F.header(J);sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2
+        s.j=job;J=s.J=job.J;s.C={};s.bg=F.wall(J)
+        if J.get('bg'):
+            im=cv2.imread(REPO+'/.recordings/'+J['bg']);h,w=im.shape[:2];z=max(1080/w,1920/h);im=cv2.resize(im,(int(w*z)+1,int(h*z)+1),interpolation=cv2.INTER_AREA);y=(im.shape[0]-1920)//2;x=(im.shape[1]-1080)//2;s.bg=im[y:y+1920,x:x+1080].copy()
+        s.hd=F.header(J);sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2
         lg=Image.new('RGBA',(F.X,F.Y));kit2.brand_big(lg,cx=250,y=1700,icon=54,size=30);s.lg=F.spr(lg.crop(lg.getbbox()));s.lgp=lg.getbbox()[:2]
         b=E.badge(0,2*E.BR);p=Image.new('RGBA',(b.width+40,b.height+40));sh=Image.new('RGBA',p.size);sh.paste((30,6,6,140),(26,32),b.getchannel('A'));p.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)));p.alpha_composite(b,(20,20));s.ball=F.spr(p)
         s.big=F.spr(E.badge(0,560));import random;rg=random.Random(J['seed'])
