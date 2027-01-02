@@ -17,7 +17,7 @@ RUN = os.environ.get("V55_RUN", REC + "/v6")        # one folder per version (v4
 TARGET = -14.0
 MUSIC = "/home/user/Tierlist/.recordings/v54-live/music/cunha_bed_long.mp3"
 FX_DUCK, FX_ROOM = -5.0, 10.0                             # effects sit this much lower while he talks
-UNDER_TALK, UNDER_GAP = 14.5, 10.0         # music sits this many dB under the voice: while talking / in the pauses
+UNDER_TALK, UNDER_GAP = float(os.environ.get("MUS_TALK", 14.5)), float(os.environ.get("MUS_GAP", 10.0))         # music sits this many dB under the voice: while talking / in the pauses
 
 def load(path):
     out = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout

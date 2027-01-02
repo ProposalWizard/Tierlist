@@ -13,16 +13,18 @@ def load(n, f): s = importlib.util.spec_from_file_location(n, f); m = importlib.
 if cmd == "time":
     D = json.load(open(f"{H}/games/{g}.json")); T_ = f"{H}/games/{g}.today.json"; today = json.load(open(T_)) if os.path.exists(T_) and "--preview" not in A_ else []; pre = "--preview" in A_
     for e in (".wav", ".json"): shutil.copy(f"{RUN}/lines/open.{A_[1]}{e}", f"{RUN}/lines/H1{e}")
-    json.dump([["H1", D.get("first", "FULL TIME"), D["open"][A_[1]]]] + today + D["lines"][:-1] + [[D["lines"][-1][0], D["lines"][-2][1], D["lines"][-1][2]]], open(RUN + "/lines.json", "w")); json.dump(dict(res=A_[1], preview=pre), open(RUN + "/state.json", "w"))
+    n_ = next((i + 1 for i, l in enumerate(D["lines"]) if l[0] == D.get("after")), 0)          # "after": the match goes in after that line, not straight after the opening
+    json.dump([["H1", D.get("first", "FULL TIME"), D["open"][A_[1]]]] + D["lines"][:n_] + today + D["lines"][n_:-1] + [[D["lines"][-1][0], D["lines"][-2][1], D["lines"][-1][2]]], open(RUN + "/lines.json", "w")); json.dump(dict(res=A_[1], preview=pre, wait=pre and not D.get("nowait")), open(RUN + "/state.json", "w"))
     if TALL:                                                                       # the vertical short: the match and a few of the long film's own lines (games/<g>_short.py), one chapter, short gaps
         SHORT = re.search(r'^SHORT = (\[.*?\])', open(f"{H}/games/{g}_short.py").read(), re.M)[1]; SHORT = json.loads(SHORT.replace("'", '"')); keep = {"H1"} | {x[0] for x in today} | set(SHORT)
         Q = [[k, "SHORT", w] for k, _, w in json.load(open(RUN + "/lines.json")) if k in keep]; json.dump(Q, open(RUN + "/lines.json", "w")); import timings55 as T; T.TAIL = 1.0; T.build(RUN, RUN, {"H1": 2.0 if pre else .1}); sys.exit()
-    import timings55 as T; T.build(RUN, RUN, {**{k[0]: .25 for k in D["lines"]}, "H1": 2.6 if pre else .3, D["lines"][-2][0]: .5}); sys.exit()
+    import timings55 as T; T.LEAD = .1; T.build(RUN, RUN, {**{k[0]: .25 for k in D["lines"]}, "H1": 2.6 if pre and not D.get("nowait") else .3, D["lines"][-2][0]: .5}); sys.exit()
 if cmd == "caps": sys.exit(subprocess.run([sys.executable, H + "/caps.py", A_[1], RUN + "/mix.wav", A_[2]]).returncode)
 if TALL:                                                                           # the tall frame goes in first: every module below reads it
     import core_long as KL; KL.W, KL.H, KL.SAFE = 1080, 1920, (60, 268, 1020, 1440); import film55 as F_; F_.W, F_.H = 1080, 1920; F_.Cam.__init__.__defaults__ = (1500, 520, 0.0, 1080, 1920); F_.cam.__defaults__ = (1500, 520, 0.0, 0.0, 0.0, 1080, 1920)
 load("scenes6_real", V + "/scenes6.py"); load("scenes6", H + "/scenes_ft.py")
 if cmd == "mix":
+    os.environ.setdefault("MUS_TALK", "19.5"); os.environ.setdefault("MUS_GAP", "15")          # Harry, 2 Jan 2027: "music is a bit loud"
     import sfx55; SD = H + "/sounds/"; sfx55.SOUNDS = {k: (SD + k + (".wav" if k.startswith("whip") else ".mp3"), 0, .45 if k == "stamp" else .7 if k == "paper" else .3 if k == "tick" else .8 if k == "whistle" else None, v[3]) for k, v in sfx55.SOUNDS.items()}; sfx55.BED = SD + "crowd.mp3"          # every sound is in git since 31 Dec (the old ones were lost with the machine)
     src = "".join(open(f).read() for f in (f"{H}/games/{g}.py", f"{H}/games/{g}_today.py") if os.path.exists(f)); sfx55.STAMPS = set(sfx55.STAMPS) | set(re.findall(r'"([^"a-z]{2,60})"', src)) | {"FOLLOW KNOWITBALL"}
     sys.argv = [V + "/mix55.py", "--music", SD + "music.mp3"]; runpy.run_path(V + "/mix55.py", run_name="__main__"); sys.exit()
