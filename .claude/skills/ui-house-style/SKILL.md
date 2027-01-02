@@ -41,6 +41,36 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 2 Jan 2027 — no paper UI (Harry, on the Stadium Royale remake)
+- **"I don't love the paper ui it's sooo ai looking."** No cream or beige cards, no paper or newsprint, no flat boxes with
+  a dark outline, in any small game. He likes that game's world: the interface should look made from the same world
+  (real objects, depth, strong colour, few boxes). (the how is inferred)
+
+- **Stadium Royale interface: "a is cool for now"** (of three): real things with no boxes (hard hat and hammer, shirt on a
+  peg, team coach), thick outlined numbers, the men standing on a strip of turf. "For now": keep it swappable.
+
+### 2 Jan 2027 — Mind the Window: loaded in, clear, and simple stars (Harry, playing on a PC)
+- **"The functionality on phone and PC both work."** The level map was phone pictures (780 px wide) stretched over a
+  1440 px screen: "more zoomed, even more blurry". A picture for a wide screen is made for a wide screen.
+- **"Houses just floating in the background"; "make sure it's all loaded in … less loaded in but they should still
+  look real."** Look past the fence at every size: no gaps, no smears, nothing floating. The back garden's map is the bar.
+- **"That is too convoluted to get a three star."** One short thing per star, never "do this, but also not that".
+- **"It's not a checkpoint … you've got to do two in one. That's half the fun."** Miss the second kick and it is back to the first.
+- **"No flash or no idea of where I was meant to go."** The target shows itself at the start of every kick.
+- **"Enough space to pull back on the ball."** Flick or aim is a switch the player has.
+- **A first 10 to 15 seconds you play**: break the window, somebody shouts, then level one, then the few things worth
+  knowing. "Really quick, really easy." Transitions must not look 2D. To 100 levels, more worlds between Stadium and Moon.
+- **"All of this can be a 'world 1'"**: garden to Moon is World 1 (its parts are places, not worlds). Finish everything and a
+  portal at the end of the Moon leads to a world picker, the others marked "Coming soon".
+
+### 2 Jan 2027 — the small games: a real phone layout AND a real computer layout (Harry)
+- **"All need massive UI fixes - working on phone and PC - multiplayer lobbies, graphics fixes, quick dopamine
+  tutorials … along with thumbnails."** Said of Last Man On, Football Chess and Cup Run. A small game is not ready
+  to show until it has all five. On a computer it fills the screen with its own wide layout: a phone column in an
+  empty page (Cup Run, 290 of 1440 px) and a top bar over half the width (Stadium Royale) were both on show when he said it.
+- **"Stadium Royale just needs a complete logic, look, and remake."** Patching a game he has rejected twice is
+  the wrong size of answer: start it again. (inferred) Lobbies all use lib/party/party.ts.
+
 ### 31 Dec 2026 — Stadium Royale: adapt Clash of Clans, never swap in another game (Harry)
 - **"The idea was to adapt clash of clans not make a completely new game."** / **"nah the away day attack
   sucks, where did sneaking in come from??"** "Breaking in" means smashing through walls and defences with

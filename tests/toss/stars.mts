@@ -19,7 +19,7 @@ for (const L of LEVELS) for (let k = 0; k < legsOf(L); k++) {
 
 // ---- all three in ONE go, for every level: stars stack, they never fight each other
 /** How steady a thumb the one perfect go needs, 0..1: it still works this often when the pull is shaken by three pixels. Easier early, harder in the last shots. */
-const FLOOR: Record<string, number> = { garden: 0.4, playground: 0.25, street: 0.2, rooftops: 0.2, stadium: 0.2, moon: 0.12 }, soft: string[] = [];
+const FLOOR: Record<string, number> = { garden: 0.4, playground: 0.25, street: 0.2, rooftops: 0.2, stadium: 0.2, dam: 0.2, moon: 0.12 }, soft: string[] = [];
 for (const L of LEVELS) {
   let sim: ReturnType<typeof play>["sim"] | null = null, steady = 1; const got = new Set<number>();
   for (let k = 0; k < legsOf(L); k++) {
