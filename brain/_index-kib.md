@@ -87,3 +87,4 @@ RUL-KIB-027 | [SUPERSEDED] Every Road to the Golden Ball devlog ships with its o
 RUL-KIB-028 | Devlogs and the closed beta never show or mention anything still undecided in the game, and every weekly devlog gets loads of shorts that carry viewers to the next one. | rule,client-kib
 RUL-KIB-029 | A Road to the Golden Ball devlog can be about one feature, say 3D, and does not need its own full build; a playable version comes out only with the devlogs where the game changed enough. | three-d,client-kib
 RUL-KIB-030 | [SUPERSEDED] Every new short starts from the exact template of our best performer in that format, not an older one; where-are-they-nows use wn50/make.py (Liverpool 2022), close crop, title for one second, badges only, no text boxes. | client-kib
+RUL-KIB-031 | No whispery or obviously AI read of Harry's voice; the devlog 1 read was rejected, and no gaming video uses the clone again until Harry picks a read by ear. | client-kib
