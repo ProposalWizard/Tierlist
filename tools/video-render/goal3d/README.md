@@ -125,3 +125,7 @@ Mikey, 1 Jan 2027: "Could you create something like this TikTok for Rashford's g
 4. `sound_saw.py VO_DIR OUT.wav`, `GOAL=sawrash node build.mjs film.ts filmsaw.js`, `PAGE=filmsaw node render.cjs`, join, scan every frame.
 Cover: `PAGE=filmsaw node cover.cjs OUT.jpg 8.3` (the two arrows, no captions). Two captions may never overlap. Mikey got the first one on 1 Jan 2027 (Hub short 668); not approved yet.
 Own words, own voice, our logo; nothing of the other channel's.
+
+## Thumbnails for the goal films
+
+Mikey, 2 Jan 2027: "Make a more entertaining thumbnail ... they don't have to be from the video". `thumbs/mainoo.cjs` makes three: the mystery man (lifelike close-up, head blacked out with a "?"), the leap over the cup (outline only), the ball in your face. Close-ups: copy of the hero folder (links) with its own `cams.json`, then `hero/scene.py` on one frame (20-40 s each); stadium and net views: `PAGE=filmmai node close.cjs`. Never show his face, name or number. Waiting for Mikey to choose.
