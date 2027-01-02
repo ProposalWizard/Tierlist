@@ -10,7 +10,7 @@ const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix = 
 const marble = (x, y, s, lo, hi, vein) => { const a = fbm(x * 1.1, y * 1.1, s) * 2 - 1, b = fbm(x * 1.1 + 7, y * 1.1 + 3, s + 40) * 2 - 1, n = fbm(x * 1.6 + a * 1.4, y * 1.6 + b * 1.4, s + 80, 6), v = 1 - Math.abs(fbm(x * 0.9 + a * 0.9 + 20, y * 1.4 + b * 0.9, s + 120, 5) * 2 - 1), v2 = 1 - Math.abs(fbm(x * 2.1 + b, y * 2.4 + a, s + 160, 4) * 2 - 1); return mix(mix(lo, hi, step(0.3, 0.72, n)), vein, clamp(step(0.955, 1, v) * 0.5 + step(0.97, 1, v2) * 0.2)); };
 // the pitch: 7 by 9 squares, a border of .32, and a bench 1.2 deep at each end
 const K = 140, BX = 0.32, BY = 1.2, WW = 7 + 2 * BX, HH = 9 + 2 * BY, w = Math.round(WW * K), h = Math.round(HH * K), px = Buffer.alloc(w * h * 3);
-const LIGHT = [hex("#79a372"), hex("#9cc08f"), hex("#cfe3bd")], DARK = [hex("#2c6145"), hex("#3f7d5a"), hex("#8cba98")], EDGE = [hex("#15291f"), hex("#24412f"), hex("#5f8069")], LINE = hex("#f3ecd8"), BRASS = hex("#c79a4b");
+const LIGHT = [hex("#5f9468"), hex("#7fae7c"), hex("#b4d2a6")], DARK = [hex("#1d4f39"), hex("#2c6a4b"), hex("#6fa488")], EDGE = [hex("#15291f"), hex("#24412f"), hex("#5f8069")], LINE = hex("#f3ecd8"), BRASS = hex("#c79a4b");
 const seg = (x, y, a, b, c, d) => { const ex = c - a, ey = d - b, t = clamp(((x - a) * ex + (y - b) * ey) / (ex * ex + ey * ey)); return Math.hypot(x - a - ex * t, y - b - ey * t); }, box = (x, y, a, b, c, d) => Math.min(seg(x, y, a, b, c, b), seg(x, y, c, b, c, d), seg(x, y, c, d, a, d), seg(x, y, a, d, a, b));
 for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
   const x = i / K - BX, y = j / K - BY; let c; const on = x >= 0 && x < 7 && y >= 0 && y < 9;
@@ -20,6 +20,10 @@ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
   if (t > 0) c = mix(c, mix(LINE, hex("#cfc6ad"), fbm(x * 6, y * 6, 900, 3) * 0.7), t); const o = (j * w + i) * 3; for (let q = 0; q < 3; q++) px[o + q] = Math.max(0, Math.min(255, c[q]));
 }
 await sharp(px, { raw: { width: w, height: h, channels: 3 } }).webp({ quality: 80 }).toFile(path.join(OUT, "board.webp"));
+// the same stones for the signs, plates and buttons of the screens
+for (const [name, W, H, seed, lo, hi, vein] of [["green", 900, 1100, 300, "#0f2a1e", "#1c4431", "#5f8a72"], ["red", 700, 300, 380, "#7d1015", "#a81d1f", "#e08b6c"]]) {
+  const q = Buffer.alloc(W * H * 3); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = marble(i / 210, j / 210, seed, hex(lo), hex(hi), hex(vein)), o = (j * W + i) * 3; for (let k = 0; k < 3; k++) q[o + k] = c[k]; } await sharp(q, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 62 }).toFile(path.join(OUT, `ui-${name}.webp`));
+}
 // the table: pale stone with chips in it, repeating
 const N = 1024, st = Buffer.alloc(N * N * 3), chip = [hex("#8d8577"), hex("#e9dfc9"), hex("#a5714e"), hex("#6f7f74"), hex("#f4eee0")];
 for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
