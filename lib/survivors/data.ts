@@ -28,12 +28,8 @@ export const KINDS: Kind[] = [
   { name: "The Skipper", hp: 8200, speed: 3.1, hurt: 21, r: 2.1, size: 3.4, heavy: 60, xp: 110, boss: true },
   { name: "Big Bear", hp: 15000, speed: 3.2, hurt: 23, r: 2.5, size: 3.6, heavy: 80, xp: 150, boss: true },
 ];
-/** when the big men come */
-export const BOSSES: [number, number][] = [[92, KIND.trunk], [205, KIND.octopus], [318, KIND.skipper], [418, KIND.bear]];
-/** captains carry a kit bag */
-export const CAPTAINS = [48, 70, 130, 160, 185, 235, 265, 290, 345, 370, 395, 440];
-/** the golden ball: one kick, and the whole screen goes down */
-export const GOLDEN = [11, 112, 226, 340, 436];
+/** who waits at the tunnel of each place, and when you are expected to get there */
+export const BIG_MEN = [KIND.trunk, KIND.octopus, KIND.skipper, KIND.bear], BOSS_AT = [110, 235, 360, 470];
 
 /** Who is on the pitch from when: how many there should be, how many a second can join, and who they are. */
 export interface Wave { at: number; crowd: number; rate: number; who: [KindName, number][] }
@@ -52,22 +48,23 @@ export const WAVES: Wave[] = [
   { at: 395, crowd: 330, rate: 46, who: [["sunday", 4], ["marker", 5], ["winger", 4], ["half", 1.8], ["slider", 2], ["mascot", 0.5]] },
   { at: 440, crowd: 370, rate: 56, who: [["marker", 6], ["winger", 5], ["half", 2.5], ["keeper", 1.6], ["thrower", 1], ["mascot", 0.6]] },
 ];
-/** pitch invaders pour across in one go */
-export const STAMPEDES = [26, 80, 148, 200, 285, 330, 410, 455];
 /** men on the pitch at once, at most */
 export const MOST = 380;
 /** everybody gets harder to knock over as the match goes on */
-export const toughness = (t: number) => { const k = Math.min(1, Math.max(0, (t - 90) / 120)); return 0.95 + t / 190 + k * k * (3 - 2 * k) * 5.4 + Math.pow(t / 120, 3); }; // easy opening, a step up from a minute and a half
-export const meanness = (t: number) => (0.55 + (t / FULL) * 1.7 + Math.pow(t / FULL, 2) * 3) * Math.min(1, 0.45 + t / 90) * 2.05;
+export const toughness = (t: number) => { const k = Math.min(1, Math.max(0, (t - 90) / 120)); return 0.95 + t / 190 + k * k * (3 - 2 * k) * 5.4 + Math.pow(t / 120, 3) * Math.pow(2, Math.max(0, t - FULL - 40) / 60); }; // easy opening, a step up from a minute and a half
+/** how it is going, in a word: the longer you stay the worse it gets */
+export const MOODS = ["Warm-up", "Kick-off", "Hot", "Nasty", "Brutal", "Stoppage time"];
+export const moodAt = (t: number) => { const k = t / 96; return { i: Math.min(5, Math.floor(k)), k: k >= 5 ? 1 : k % 1 }; };
+export const meanness = (t: number) => (0.55 + (t / FULL) * 1.7 + Math.pow(t / FULL, 2) * 3) * Math.min(1, 0.34 + t / 100) * 2.05 * (1 + Math.max(0, t - FULL) / 80); // past full time it runs away from you
 
-/* ---------- where you play ---------- */
+/* ---------- how tough it is ---------- */
 export type GroundId = "park" | "cage" | "snow" | "stadium";
 export interface GroundAt { id: GroundId; name: string; /** how much harder everybody is */ hard: number; /** and how much more it pays */ pay: number; /** who there are more of */ more: KindName; wants?: { feat: "best" | "won"; n: number; says: string } }
 export const GROUNDS: GroundAt[] = [
-  { id: "park", name: "The Park", hard: 1, pay: 1, more: "sunday" },
-  { id: "cage", name: "The Cage", hard: 1.18, pay: 1.3, more: "winger", wants: { feat: "best", n: 240, says: "Last longer at the Park" } },
-  { id: "snow", name: "Snow Day", hard: 1.38, pay: 1.6, more: "slider", wants: { feat: "won", n: 1, says: "Reach full time" } },
-  { id: "stadium", name: "Cup Final", hard: 1.6, pay: 2, more: "marker", wants: { feat: "won", n: 3, says: "Reach full time again" } },
+  { id: "park", name: "Sunday League", hard: 1, pay: 1, more: "sunday" },
+  { id: "cage", name: "Derby Day", hard: 1.18, pay: 1.3, more: "winger", wants: { feat: "best", n: 240, says: "Last longer in the Sunday League" } },
+  { id: "snow", name: "Winter Run-in", hard: 1.38, pay: 1.6, more: "slider", wants: { feat: "won", n: 1, says: "Win the final" } },
+  { id: "stadium", name: "Cup Final", hard: 1.6, pay: 2, more: "marker", wants: { feat: "won", n: 3, says: "Win more finals" } },
 ];
 
 /* ---------- what you can do ---------- */
@@ -87,11 +84,11 @@ export const MOVES: Record<MoveId, Move> = {
   volley: { name: "Volley", great: "Overhead", says: "Drops on a crowd with a thump", greatSays: "Thumps again on every bounce", needs: "bag", col: ["#c24c00", "#ffffff"],
     at: [N(2.3, 22, 1, 0, 2.2, 1), N(2.2, 25, 2, 0, 2.2, 1), N(2.1, 35, 2, 0, 2.55, 1), N(1.95, 39, 3, 0, 2.55, 1), N(1.8, 54, 3, 0, 2.7, 1)], best: N(1.5, 62, 5, 0, 3, 3), up: ["", "One more ball", "Bigger thump", "One more ball", "Harder"] },
   header: { name: "Header", great: "Towering header", says: "Clears everyone round you", greatSays: "Clears half the pitch, tops you up", needs: "stamina", col: ["#15803a", "#ffffff"],
-    at: [N(1.9, 15, 1, 0, 2.7, 0), N(1.75, 20, 1, 0, 3, 0), N(1.65, 29, 1, 0, 3.3, 0), N(1.5, 37, 1, 0, 3.6, 0), N(1.35, 51, 1, 0, 3.9, 0)], best: N(1.05, 88, 1, 0, 5.4, 0), up: ["", "Harder and wider", "Harder", "Quicker and wider", "Harder"] },
+    at: [N(1.9, 26, 1, 0, 3.05, 0), N(1.75, 34, 1, 0, 3.35, 0), N(1.65, 49, 1, 0, 3.65, 0), N(1.5, 63, 1, 0, 3.95, 0), N(1.35, 87, 1, 0, 4.25, 0)], best: N(1.05, 150, 1, 0, 5.75, 0), up: ["", "Harder and wider", "Harder", "Quicker and wider", "Harder"] },
   slide: { name: "Slide tackle", great: "Lawnmower", says: "Slides through them, untouchable", greatSays: "Longer, and it ends with a bang", needs: "pace", col: ["#6d35d6", "#ffffff"],
-    at: [N(3.2, 35, 1, 0, 1.35, 0.42), N(2.9, 46, 1, 0, 1.45, 0.45), N(2.6, 64, 1, 0, 1.55, 0.48), N(2.3, 81, 1, 0, 1.7, 0.52), N(2.0, 110, 1, 0, 1.85, 0.56)], best: N(1.5, 188, 1, 0, 2.2, 0.72), up: ["", "Harder", "Harder and quicker", "Longer and wider", "Harder and quicker"] },
+    at: [N(3.2, 56, 1, 0, 1.5, 0.42), N(2.9, 74, 1, 0, 1.6, 0.45), N(2.6, 102, 1, 0, 1.7, 0.48), N(2.3, 130, 1, 0, 1.85, 0.52), N(2.0, 176, 1, 0, 2, 0.56)], best: N(1.5, 301, 1, 0, 2.35, 0.72), up: ["", "Harder", "Harder and quicker", "Longer and wider", "Harder and quicker"] },
   ups: { name: "Keepie-uppies", great: "Showboat", says: "Balls circle round you", greatSays: "Two rings that never stop", needs: "quick", col: ["#b51e8a", "#ffffff"],
-    at: [N(2.2, 22, 2, 99, 2.1, 4.2), N(2, 28, 3, 99, 2.25, 4.8), N(1.8, 40, 3, 99, 2.4, 5.4), N(1.6, 46, 4, 99, 2.5, 6), N(1.3, 64, 5, 99, 2.6, 6.8)], best: N(0, 100, 10, 99, 2.6, 99), up: ["", "One more ball", "Harder and longer", "One more ball", "One more ball"] },
+    at: [N(2.2, 33, 2, 99, 2.2, 4.2), N(2, 42, 3, 99, 2.35, 4.8), N(1.8, 60, 3, 99, 2.5, 5.4), N(1.6, 69, 4, 99, 2.6, 6), N(1.3, 96, 5, 99, 2.7, 6.8)], best: N(0, 150, 10, 99, 2.7, 99), up: ["", "One more ball", "Harder and longer", "One more ball", "One more ball"] },
   onetwo: { name: "One-two", great: "Tiki-taka", says: "Bounces from man to man", greatSays: "It hardly ever stops", needs: "touch", col: ["#007a80", "#ffffff"],
     at: [N(1.7, 13, 1, 3, 0.35, 0), N(1.6, 14, 1, 5, 0.35, 0), N(1.55, 15, 2, 5, 0.35, 0), N(1.45, 21, 2, 6, 0.35, 0), N(1.35, 24, 3, 7, 0.35, 0)], best: N(1.1, 38, 4, 18, 0.4, 0), up: ["", "Two more bounces", "One more ball", "Harder", "One more ball"] },
   dog: { name: "Dog on the pitch", great: "The whole pack", says: "A dog runs wild at them", greatSays: "Five dogs, and they never tire", needs: "luck", col: ["#a3520a", "#ffffff"],
@@ -131,17 +128,17 @@ export const BETTER: Better[] = [
   { id: "touch", name: "Touch", says: "Pick up from further", cost: [50, 110, 220, 400, 700], each: 0.18 },
   { id: "luck", name: "Luck", says: "More double hits", cost: [60, 150, 300, 520, 900], each: 0.03 },
 ];
-export type Feat = "goals" | "downs" | "bosses" | "minutes";
+export type Feat = "goals" | "downs" | "bosses" | "minutes" | "tunnels" | "pens" | "caught" | "quick" | "finals";
 /** shirt, second colour, shorts, socks; pattern as in components/survivors/view/men.ts */
 export interface OwnKit { c: [string, string, string, string]; pat: number }
 export interface Footballer { id: string; name: string; start: MoveId; no: number; skin: string; hair: string; /** which haircut, see components/survivors/view/figure.ts */ cut: number; kit: OwnKit; /** how big he stands */ tall: number; good: Partial<Record<PassiveId, number>>; /** what he is good at, in three words or so */ says: string; /** what he has to see you do first */ wants?: { feat: Feat; n: number; says: string } }
 export const SQUAD: Footballer[] = [
   { id: "sonny", name: "Sonny", start: "strike", no: 9, skin: "#c98a5e", hair: "#2a1a12", cut: 0, kit: { c: ["#f6efdc", "#c9372c", "#f6efdc", "#c9372c"], pat: 5 }, tall: 1.08, good: {}, says: "Good at everything" },
   { id: "dot", name: "Dot", start: "ups", no: 7, skin: "#f0c4a0", hair: "#b4522a", cut: 1, kit: { c: ["#f2b632", "#5b2b82", "#5b2b82", "#f2b632"], pat: 4 }, tall: 1, good: { touch: 0.3 }, says: "Picks up from far away", wants: { feat: "goals", n: 5, says: "Score goals" } },
-  { id: "mack", name: "Mack", start: "slide", no: 4, skin: "#e8b48c", hair: "#d9a441", cut: 2, kit: { c: ["#2f7d4a", "#f6efdc", "#f6efdc", "#2f7d4a"], pat: 1 }, tall: 1.1, good: { stamina: 0.2 }, says: "Tough, and slides first", wants: { feat: "downs", n: 2200, says: "Knock men over" } },
+  { id: "mack", name: "Mack", start: "slide", no: 4, skin: "#e8b48c", hair: "#d9a441", cut: 2, kit: { c: ["#2f7d4a", "#f6efdc", "#f6efdc", "#2f7d4a"], pat: 1 }, tall: 1.1, good: { stamina: 0.2 }, says: "Tough, and slides first", wants: { feat: "tunnels", n: 1, says: "Get through a tunnel" } },
   { id: "tone", name: "Big Tone", start: "header", no: 5, skin: "#8a5a3a", hair: "#17110e", cut: 3, kit: { c: ["#2b6fc2", "#101a33", "#101a33", "#f6efdc"], pat: 2 }, tall: 1.24, good: { stamina: 0.25, pace: -0.05 }, says: "Huge, a bit slow", wants: { feat: "bosses", n: 4, says: "Beat the big men" } },
-  { id: "zeb", name: "Zeb", start: "curler", no: 10, skin: "#6b432b", hair: "#120d0b", cut: 4, kit: { c: ["#7fd6e8", "#f6efdc", "#173a5c", "#7fd6e8"], pat: 3 }, tall: 1.06, good: { quick: 0.08 }, says: "Kicks more often", wants: { feat: "minutes", n: 2100, says: "Time on the pitch" } },
-  { id: "pip", name: "Pip", start: "dog", no: 11, skin: "#dda279", hair: "#3b2416", cut: 5, kit: { c: ["#ee6f9b", "#f6efdc", "#33234a", "#ee6f9b"], pat: 2 }, tall: 0.98, good: { luck: 0.08, pace: 0.05 }, says: "Lucky, and brings a dog", wants: { feat: "goals", n: 24, says: "Score more goals" } },
-  { id: "wes", name: "Wes", start: "spray", no: 6, skin: "#f2cfb0", hair: "#8b8680", cut: 6, kit: { c: ["#e2662a", "#23344e", "#23344e", "#e2662a"], pat: 0 }, tall: 1.1, good: { power: 0.1 }, says: "The groundsman hits hard", wants: { feat: "downs", n: 12000, says: "Knock more men over" } },
-  { id: "ola", name: "Ola", start: "freekick", no: 8, skin: "#4e301f", hair: "#1a1210", cut: 7, kit: { c: ["#1d1a24", "#e6b64c", "#1d1a24", "#e6b64c"], pat: 4 }, tall: 1.12, good: { power: 0.14, quick: 0.04 }, says: "Hits harder than anyone", wants: { feat: "bosses", n: 14, says: "Beat more big men" } },
+  { id: "zeb", name: "Zeb", start: "curler", no: 10, skin: "#6b432b", hair: "#120d0b", cut: 4, kit: { c: ["#7fd6e8", "#f6efdc", "#173a5c", "#7fd6e8"], pat: 3 }, tall: 1.06, good: { quick: 0.08 }, says: "Kicks more often", wants: { feat: "pens", n: 3, says: "Score from the penalty spot" } },
+  { id: "pip", name: "Pip", start: "dog", no: 11, skin: "#dda279", hair: "#3b2416", cut: 5, kit: { c: ["#ee6f9b", "#f6efdc", "#33234a", "#ee6f9b"], pat: 2 }, tall: 0.98, good: { luck: 0.08, pace: 0.05 }, says: "Lucky, and brings a dog", wants: { feat: "caught", n: 3, says: "Catch whoever runs off with your prize" } },
+  { id: "wes", name: "Wes", start: "spray", no: 6, skin: "#f2cfb0", hair: "#8b8680", cut: 6, kit: { c: ["#e2662a", "#23344e", "#23344e", "#e2662a"], pat: 0 }, tall: 1.1, good: { power: 0.1 }, says: "The groundsman hits hard", wants: { feat: "quick", n: 1, says: "Reach the third place quickly" } },
+  { id: "ola", name: "Ola", start: "freekick", no: 8, skin: "#4e301f", hair: "#1a1210", cut: 7, kit: { c: ["#1d1a24", "#e6b64c", "#1d1a24", "#e6b64c"], pat: 4 }, tall: 1.12, good: { power: 0.14, quick: 0.04 }, says: "Hits harder than anyone", wants: { feat: "finals", n: 1, says: "Win the final" } },
 ];

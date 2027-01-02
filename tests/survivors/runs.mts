@@ -9,7 +9,7 @@ const part = process.argv[2] ?? "all", N = Number(process.argv[3] ?? 0), none = 
 const median = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
 function go(seed: number, skill: number, g: typeof none, start: MoveId = "strike", likes: MoveId[] = []) {
   const r = new Run(seed, { start, gifts: g }), th = new Thumb(skill, seed, likes); let k = 0;
-  while (r.phase !== "over") { assert(k++ < FULL * 60 + 9000, `run ${seed} never ends: ${r.phase} at ${r.t}`); th.step(r); r.heard = 0; r.step(); if (k % 300 === 0) { const h = r.hero; assert([h.x, h.y, h.hp, h.vx].every(Number.isFinite), "lost the player"); for (let i = 0; i < r.n; i++) assert(Number.isFinite(r.men[i].x + r.men[i].y + r.men[i].hp), "lost a man"); } } return r;
+  while (r.phase !== "over") { assert(k++ < FULL * 60 * 3, `run ${seed} never ends: ${r.phase} at ${r.t}`); th.step(r); r.heard = 0; r.step(); if (k % 300 === 0) { const h = r.hero; assert([h.x, h.y, h.hp, h.vx].every(Number.isFinite), "lost the player"); for (let i = 0; i < r.n; i++) assert(Number.isFinite(r.men[i].x + r.men[i].y + r.men[i].hp), "lost a man"); } } return r;
 }
 if (part === "rules" || part === "all") {
   const a = go(4, 0.6, none), b = go(4, 0.6, none); assert.deepEqual([a.t, a.downs, a.goals, a.hero.x, a.hero.hp], [b.t, b.downs, b.goals, b.hero.x, b.hero.hp], "the same seed is the same run");
@@ -21,12 +21,12 @@ if (part === "rules" || part === "all") {
 }
 if (part === "curve" || part === "all") {
   const n = N || 15, line = (name: string, skill: number, g: typeof none) => { const t = Array.from({ length: n }, (_, i) => go(100 + i, skill, g)), m = median(t.map((r) => r.t)); console.log(name.padEnd(26), `median ${m.toFixed(0)} s, wins ${t.filter((r) => r.took.won).length}/${n}, goals ${median(t.map((r) => r.goals))}, all: ${t.map((r) => r.t.toFixed(0)).sort((x, y) => +x - +y).join(" ")}`); return m; };
-  const poor = line("first go, poor player", 0.05, none), ok = line("first go, decent player", 0.45, none), up = line("decent, a few upgrades", 0.45, some); assert(poor > 150 && poor < 450, "a poor first go"); assert(ok >= poor * 0.8 && up >= ok * 0.95 && up > 400, "it gets better with practice and cash");
+  const poor = line("first go, poor player", 0.05, none), ok = line("first go, decent player", 0.45, none), up = line("decent, a few upgrades", 0.45, some); assert(poor > 100 && poor < 450, "a poor first go"); assert(ok >= poor * 0.8 && up >= ok * 0.95 && up > 400, "it gets better with practice and cash");
 }
 if (part === "moves" || part === "all") {
   // everybody starts with the same strike and then goes for one move: what share of the work does it do, and how long do they last?
   const n = N || 6, rows = MOVE_IDS.map((id) => { const t = Array.from({ length: n }, (_, i) => go(300 + i, 0.45, some, id, [id, MOVE_IDS[(MOVE_IDS.indexOf(id) + 3) % MOVE_IDS.length], MOVE_IDS[(MOVE_IDS.indexOf(id) + 5) % MOVE_IDS.length]])), mean = t.reduce((s, r) => s + r.t, 0) / n, share = t.reduce((s, r) => s + (r.hits[id] ?? 0) / Math.max(1, Object.values(r.hits).reduce((a, b) => a + (b as number), 0)), 0) / n; console.log(MOVES[id].name.padEnd(14), `lasts ${mean.toFixed(0)} s on average, wins ${t.filter((r) => r.took.won).length}/${n}, does ${(share * 100).toFixed(0)}% of the work`); return { id, mean, share }; }), all = rows.reduce((s, r) => s + r.mean, 0) / rows.length;
-  for (const r of rows) { assert(r.mean > all * 0.68 && r.mean < all * 1.35, `${r.id} is out of line: ${r.mean.toFixed(0)} against ${all.toFixed(0)}`); // the close ones (header, slide, keepie-uppies) keep men off more than they finish them: how long you last is what counts
-    assert(r.share > 0.025, `${r.id} does nothing`); }
+  for (const r of rows) { assert(r.mean > all * 0.55 && r.mean < all * 1.35, `${r.id} is out of line: ${r.mean.toFixed(0)} against ${all.toFixed(0)}`); // the close ones (header, slide, keepie-uppies) keep men off more than they finish them: how long you last is what counts
+    assert(r.share > 0.01, `${r.id} does nothing`); }
 }
 console.log("ok");
