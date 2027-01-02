@@ -2,16 +2,17 @@
  * A stand-in for the site's live line, on this machine only. It speaks just enough of the real service's language (join, heartbeat, broadcast)
  * for the site's own code, lib/gaffers/net/wire.ts, to work unchanged. Point the site at it and two browsers can meet with no internet:
  *   node tests/survivors/line.mjs 3392 [lag in ms]
+ * Opening http://127.0.0.1:3392/cut pulls the plug on everybody at once, to see them find each other again.
  *   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3392 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy node node_modules/next/dist/bin/next dev -p 3312
  */
 import http from "node:http";
 import { WebSocketServer } from "ws";
 
 const port = Number(process.argv[2] ?? 3392), lag = Number(process.argv[3] ?? 40), rooms = new Map();
-const web = http.createServer((q, r) => { r.writeHead(401, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*" }); r.end("{}"); });
+const web = http.createServer((q, r) => { if (q.url === "/cut") wss.clients.forEach((ws) => ws.terminate()); r.writeHead(401, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*" }); r.end("{}"); });
 const count = { in: 0, out: 0, bytes: 0 };
 const leave = (ws, topic) => { const room = rooms.get(topic); room?.delete(ws); if (room && !room.size) rooms.delete(topic); };
-new WebSocketServer({ server: web }).on("connection", (ws) => {
+const wss = new WebSocketServer({ server: web }); wss.on("connection", (ws) => {
   ws.topics = new Set();
   ws.on("close", () => ws.topics.forEach((t) => leave(ws, t)));
   ws.on("message", (data, binary) => {

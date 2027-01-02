@@ -15,8 +15,10 @@ export function liveWire(code: string, game = "gaffers"): Wire {
     if (shut) return; clearTimeout(timer);
     // the socket is hanging up after its last room: for a tenth of a second it ignores anyone who asks, and never says so
     if (sb.realtime.isDisconnecting()) { timer = setTimeout(open, 50); return; }
-    // the same room, closed a moment ago, may still be there: asking for it again would give back the dead one, which never answers
-    const g = ++gen, name = `${game}-${code}`; ch = null; for (const o of sb.getChannels()) if (o.topic === `realtime:${name}`) void sb.removeChannel(o);
+    // the same room, closed a moment ago, may still be there: asking for it again would give back the dead one, which never answers. And it must be
+    // gone before the new one opens: as it goes it takes every room of that name with it and hangs up, so the new one would drop too
+    const g = ++gen, name = `${game}-${code}`, old = sb.getChannels().filter((o) => o.topic === `realtime:${name}`); ch = null;
+    if (old.length) { void Promise.all(old.map((o) => o.unsubscribe(1500))).then(() => { if (g === gen && !shut) timer = setTimeout(open, 20); }); return; }
     const c = sb.channel(name, { config: { broadcast: { self: false, ack: false } } }); ch = c;
     c.on("broadcast", { event: "m" }, (e: { payload?: unknown }) => { if (g === gen) w.onMessage(e.payload); });
     c.subscribe((s: string) => { if (g !== gen || shut) return; const st: WireState = s === "SUBSCRIBED" ? "on" : "lost"; if (st === "on") tries = 0; else later(); w.onState(st); });

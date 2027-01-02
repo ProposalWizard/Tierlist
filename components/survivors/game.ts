@@ -25,7 +25,7 @@ export class Game {
     this.stage = new Stage(canvas); const save = read(store.get()); this.seed = (Date.now() % 1e9) | 0; this.sound.quiet = !!save.quiet; const q = new URLSearchParams(typeof location === "undefined" ? "" : location.search), code = cleanCode(q.get("join") ?? ""), first = save.played === 0 && !code; if (!save.learnt) save.learnt = save.played ? [...LEARN] : []; if (!groundOpen(save, save.ground ?? "park")) save.ground = "park";
     this.shot = { up: false, shape: "tall", touch: typeof matchMedia === "undefined" || matchMedia("(pointer: coarse)").matches, screen: first ? "play" : "club", phase: "play", paused: false, hint: null, first, minute: 0, level: 1, goals: 0, moves: [], passives: [], choices: [], found: [], cash: 0, again: 0, picked: false, boss: null, banner: null, save, end: null, pick: Math.max(0, SQUAD.findIndex((f) => f.id === save.who)), faces: [], mates: [], online: false, alone: false, party: null, canStart: false, finding: 0, waited: false, canWire: !!makeWire, fail: "" };
     this.fresh(); if (!first) this.room(); const fonts = typeof document !== "undefined" && document.fonts ? Promise.race([document.fonts.load('900 40px "SvSofia"', "9"), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
-    void fonts.then(() => { this.stage.lettering(); if (this.shot.screen === "play") this.stage.players([this.me()]); else this.room(); this.tell({ up: true }); if (code.length === 5) this.enter(code, this.mySeat()?.code === code && !!this.mySeat()?.made); }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+    void fonts.then(() => { if (this.shut) return; this.stage.lettering(); if (this.shot.screen === "play") this.stage.players([this.me()]); else this.room(); this.tell({ up: true }); if (code.length === 5) this.enter(code, this.mySeat()?.code === code && !!this.mySeat()?.made); }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
   }
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   get = () => this.shot;
@@ -172,7 +172,8 @@ export class Game {
       }
     } r.heard = 0; if (this.mile < MILES.length && r.downs >= MILES[this.mile]) { while (this.mile < MILES.length && r.downs >= MILES[this.mile]) this.mile++; if (!this.shot.banner && this.gold.left <= 0) { this.say(`${MILES[this.mile - 1].toLocaleString("en-GB")} down`, "mile", 1.2); S.play("star", 0.4, 1.1); } }
   }
-  dispose() { cancelAnimationFrame(this.raf); this.stopFinding(); if (this.party) { const p = this.party; this.party = null; p.close(); } this.stage.dispose(); this.sound.dispose(); this.subs.clear(); }
+  /** put away: nothing that was still on its way may start a room after this */ private shut = false;
+  dispose() { this.shut = true; cancelAnimationFrame(this.raf); this.stopFinding(); if (this.party) { const p = this.party; this.party = null; p.close(); } this.stage.dispose(); this.sound.dispose(); this.subs.clear(); }
 }
 interface Keep { get(): string | null; set(v: string): void }
 const local: Keep = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: (v) => { try { localStorage.setItem(KEY, v); } catch { /* private window: this visit only */ } } };
