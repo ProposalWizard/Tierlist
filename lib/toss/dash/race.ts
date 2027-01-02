@@ -27,7 +27,7 @@ const near = (a: number, b: number, d: number) => a + clamp(b - a, -d, d);
 type Say = Tell extends infer U ? (U extends Tell ? Omit<U, "t"> : never) : never;
 
 export class Dash {
-  readonly sim: Sim; t = 0; mode: Mode = "ready"; you = kid(0, 0.85); deano = kid(2.2, -0.9); /** where the ball is along the course, and how far off its middle */ sb = FEET; lb = 0.85;
+  readonly sim: Sim; /** the ball as it went in: from here on it is in your room */ inn: { p: V3; v: V3 } | null = null; t = 0; mode: Mode = "ready"; you = kid(0, 0.85); deano = kid(2.2, -0.9); /** where the ball is along the course, and how far off its middle */ sb = FEET; lb = 0.85;
   tells: Tell[] = []; /** Deano's ball */ his: V3 = v3(); stars: [boolean, boolean, boolean] = [false, false, false]; hisHome = -1; yourHome = -1; /** the lamps have been told to come on */ dusk = -1; /** the way out of here that is open now */ gap: Gap | null = null; /** how many goes you have had at the window */ tries = 0;
   private since = 0; private touchAt = -1; private read = 0; private until = 0; private dodge: { x: number; s: number; side: number } | null = null; private slowK = 1; private wet = [false, false]; private used = new Set<string>(); private hisKick = -1; private from = v3(); private dared = false; private passed = false; private megT = -1; private near_ = 0; private idle = 0;
   constructor(readonly level: Level) { this.sim = new Sim(level); this.sim.phase = "fly"; const w = way(FEET); this.sim.ball.p = v3(w.x - w.fz * 0.85, BALL_R, w.z + w.fx * 0.85); this.carry(0); }
@@ -80,7 +80,7 @@ export class Dash {
     if (this.mode === "stand" || this.mode === "home" || (this.gap?.id === "window" && this.mode === "kicked")) v = 0; y.v = near(y.v, v, (v > y.v ? 9 : 14) * STEP); y.s = Math.min(END, y.s + y.v * STEP);
     const to = this.fit(this.mode === "stand" || this.mode === "home" || (this.mode === "kicked" && this.gap?.id === "window") ? 0.05 : this.mode === "feet" ? this.lb - 0.19 : clamp(this.lb, -2.6, 2.6), y.s + 0.25, true), d = this.deano; let l = to;
     if (d.act === "dare" || d.act === "sit") { const off = -(d.x - way(d.s).x) * way(d.s).fz, far = d.s - y.s; if (far > -0.5 && far < 1.6 && Math.abs(l - off) < 0.66) l = off + (this.lb > off || (Math.abs(this.lb - off) < 0.2 && off < 0.4) ? 0.66 : -0.66); } const was = y.lane; y.lane += clamp((l - y.lane) * (1 - Math.exp(-9 * STEP)), -4.6 * STEP, 4.6 * STEP);
-    const w = way(y.s), side = (y.lane - was) / STEP; y.x = w.x - w.fz * y.lane; y.z = w.z + w.fx * y.lane; const face = Math.atan2(w.fx - w.fz * (side / Math.max(3, y.v)) * 0.6, w.fz + w.fx * (side / Math.max(3, y.v)) * 0.6); y.yaw += clamp(Math.atan2(Math.sin(face - y.yaw), Math.cos(face - y.yaw)), -9 * STEP, 9 * STEP); y.lean += (clamp(-side * 0.05, -0.2, 0.2) - y.lean) * 8 * STEP;
+    const w = way(y.s), side = (y.lane - was) / STEP, won = this.mode === "home" && this.t > this.yourHome + 0.35; y.x = w.x - w.fz * y.lane; y.z = w.z + w.fx * y.lane; const face = Math.atan2(w.fx - w.fz * (side / Math.max(3, y.v)) * 0.6, w.fz + w.fx * (side / Math.max(3, y.v)) * 0.6) + (won ? 2.75 : 0); /* and round he turns, to see what Deano makes of that */ y.yaw += clamp(Math.atan2(Math.sin(face - y.yaw), Math.cos(face - y.yaw)), -9 * STEP, 9 * STEP); y.lean += (clamp(-side * 0.05, -0.2, 0.2) - y.lean) * 8 * STEP;
     this.pace(y, 0); if (y.act === "kick" && y.at > 0.5) y.act = "run"; if (y.act === "trip" && y.at > 0.5) y.act = "run"; if (y.v < 0.25 && (y.act === "run" || y.act === "trip")) y.act = "stand"; else if (y.act === "stand" && y.v > 0.5) y.act = "run"; if (y.s >= END - 0.03 && this.mode === "feet") { this.mode = "stand"; this.since = 0; }
   }
   private pace(k: Kid, who: 0 | 1) { const was = k.phase; k.phase = (k.phase + (k.v * STEP) / (k.v > 5.2 ? CYCLE * 1.12 : CYCLE)) % 1; if (k.v > 1 && (Math.floor(was * 2) !== Math.floor(k.phase * 2))) { this.tell({ e: "step", who }); const p = PUDDLES.find((q) => ((k.x - q.x) / q.rx) ** 2 + ((k.z - q.z) / q.rz) ** 2 < 1); if (p) this.tell({ e: "splash", x: k.x, z: k.z, who }); } }
@@ -94,7 +94,7 @@ export class Dash {
     if (d.act === "run" && d.s >= END - 0.03 && this.hisKick < 0) { this.hisKick = this.t + 0.35; d.act = "stand"; d.at = 0; }
     if (this.hisKick >= 0 && d.act === "stand" && this.t >= this.hisKick && this.hisHome < 0 && d.at < 90) { d.act = "kick"; d.at = 0; this.from = { ...this.his }; this.hisKick = this.t; }
     d.v = near(d.v, v, (v > d.v ? 8 : 16) * STEP); d.s = Math.min(END, d.s + d.v * STEP); const was = d.lane; d.lane = d.s >= DARE.s - 0.2 && d.s < DARE.s + 0.2 ? d.lane + (lane(DEANO, d.s) - d.lane) * 6 * STEP : lane(DEANO, d.s); const w = way(d.s), side = d.v > 0.5 ? (d.lane - was) / STEP : 0; d.x = w.x - w.fz * d.lane; d.z = w.z + w.fx * d.lane;
-    let face = Math.atan2(w.fx - w.fz * (side / Math.max(3, d.v)), w.fz + w.fx * (side / Math.max(3, d.v))); if (d.act === "dare" || d.act === "sit") { face += Math.PI; if (d.act === "dare") { const b = this.sim.ball.p; face = this.passed ? face : Math.atan2(b.x - d.x, b.z - d.z); } } d.yaw += clamp(Math.atan2(Math.sin(face - d.yaw), Math.cos(face - d.yaw)), -11 * STEP, 11 * STEP); d.lean += (clamp(-side * 0.05, -0.2, 0.2) - d.lean) * 8 * STEP; this.pace(d, 1);
+    let face = Math.atan2(w.fx - w.fz * (side / Math.max(3, d.v)), w.fz + w.fx * (side / Math.max(3, d.v))); if (d.act === "sad" || d.act === "fist") face -= 2.7; if (d.act === "dare" || d.act === "sit") { face += Math.PI; if (d.act === "dare") { const b = this.sim.ball.p; face = this.passed ? face : Math.atan2(b.x - d.x, b.z - d.z); } } d.yaw += clamp(Math.atan2(Math.sin(face - d.yaw), Math.cos(face - d.yaw)), -11 * STEP, 11 * STEP); d.lean += (clamp(-side * 0.05, -0.2, 0.2) - d.lean) * 8 * STEP; this.pace(d, 1);
     // the moment of truth: where does the ball go by him?
     if (d.act === "dare" && !this.passed && this.sb > d.s && this.mode !== "ready") { this.passed = true; this.near0 = this.t; const p = this.sim.ball.p, off = Math.abs(p.x - d.x); if (p.y < 0.45 && off < NUTMEG) { this.megT = this.t; this.stars[2] = true; this.tell({ e: "meg" }); } else if (off < LUNGE && p.y < 0.6) { const b = this.sim.ball, k = p.x > d.x ? 1 : -1; b.v.x += k * 3.4; b.v.y = 1.3; b.v.z *= 0.45; this.tell({ e: "nick" }); this.lose("deano", 0.5); } }
     if (this.hisKick >= 0 && d.act === "kick" && this.hisHome < 0 && this.t > this.hisKick + 1.3) { this.hisHome = this.t; d.act = this.yourHome >= 0 ? "sad" : "fist"; d.at = 0; this.tell({ e: "home", who: 1 }); } if (this.yourHome >= 0 && d.act === "stand" && d.s >= END - 0.1) { /* still has his kick to take */ }
@@ -109,7 +109,7 @@ export class Dash {
   // ------------------------------------------------------------ everything else
   /** What the ball has run into. */
   private hear() {
-    const ev: Ev[] = this.sim.events; for (; this.read < ev.length; this.read++) { const e = ev[this.read]; if (e.e === "in") { this.yourHome = this.t; this.mode = "home"; this.gap = null; this.stars[0] = true; this.stars[1] = this.hisHome < 0; this.you.act = "fist"; this.you.at = 0; this.tell({ e: "home", who: 0 }); if (this.deano.act !== "sit") { /* he still has to get there */ } continue; } if (e.e !== "hit") continue;
+    const ev: Ev[] = this.sim.events; for (; this.read < ev.length; this.read++) { const e = ev[this.read]; if (e.e === "in") { this.yourHome = this.t; this.inn = { p: { ...this.sim.ball.p }, v: { ...this.sim.ball.v } }; this.mode = "home"; this.gap = null; this.stars[0] = true; this.stars[1] = this.hisHome < 0; this.you.act = "fist"; this.you.at = 0; this.tell({ e: "home", who: 0 }); if (this.deano.act !== "sit") { /* he still has to get there */ } continue; } if (e.e !== "hit") continue;
       const toy = this.sim.toy(e.toy), b = this.sim.ball; if (toy instanceof Wheelie) { const w = way(this.sb), side = b.p.x > toy.at.x ? 1 : -1; if (!toy.down && e.speed > 0.5) { toy.knock(w.fx * 0.8 - side * 0.5, w.fz, this.sim); } if (this.mode !== "kicked" || this.since > 0.3) { b.v.x = side * 2.3; b.v.y = Math.max(b.v.y, 1.5); b.v.z = w.fz * 1.6; this.dodge = { x: toy.at.x, s: this.sb, side: side * (w.fz < 0 ? 1 : -1) }; } this.lose("bin", 0.42); }
       else if (e.toy.startsWith("orange") && this.mode === "feet" && e.speed > 0.9) { b.v.y = Math.max(b.v.y, 1.1); this.lose("orange", 0.28); } else if ((e.toy === "van" || e.toy === "car" || e.toy.startsWith("car")) && this.mode === "feet" && e.speed > 1) this.lose("van", 0.35); }
   }
@@ -129,7 +129,7 @@ export class Dash {
     }
   }
   /** Over: you are in, and so is he (or you have waited long enough to see it). */
-  get over() { return this.yourHome >= 0 && this.t > this.yourHome + 1.15; }
+  get over() { return this.yourHome >= 0 && this.t > this.yourHome + 1.5; }
 }
 export type { Car, HomeWin };
 export { MINE, STAND_Z };

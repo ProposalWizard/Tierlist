@@ -42,7 +42,7 @@ export function room(s: number): [number, number] {
 
 /** What is on the road. `x` and `z` in the street. */
 export const BINS: { id: string; x: number; z: number; yaw: number; blue?: true }[] = [
-  { id: "bin1", x: 1.25, z: 3.1, yaw: 14 }, { id: "bin2", x: -0.75, z: 1.0, yaw: -22, blue: true },
+  { id: "bin1", x: 1.75, z: 1.6, yaw: 14 }, { id: "bin2", x: -0.75, z: 1.0, yaw: -22, blue: true },
   { id: "bin3", x: 0.15, z: -19.0, yaw: 30 }, { id: "bin4", x: 1.15, z: -11.6, yaw: 168, blue: true }, { id: "bin5", x: -0.55, z: -10.2, yaw: 200 },
 ];
 export const PUDDLES: { x: number; z: number; rx: number; rz: number }[] = [{ x: 1.35, z: -1.9, rx: 1.0, rz: 1.25 }, { x: -1.1, z: -20.6, rx: 1.05, rz: 1.5 }, { x: 1.5, z: -5.6, rx: 0.95, rz: 1.4 }];
@@ -62,11 +62,11 @@ export interface Gap { id: "van" | "car" | "window"; a: number; b: number; reach
 export const GAPS: Gap[] = [
   { id: "van", a: out(-1.9), b: out(-4.4), reach: [5, 17], loft: [30, 46], look: [0.1, 1.2, -9], up: 2.5, back: 3.6, fov: 64 },
   { id: "car", a: home(-22.9), b: home(-20.3), reach: [4, 9], loft: [46, 52], look: [-1.1, 0.9, -14], up: 2.5, back: 3.6, fov: 64 },
-  { id: "window", a: END - 2.2, b: 1e9, reach: [16, 25.5], loft: [37, 43], look: [MINE.x * 0.8, 3.0, 19], up: 1.9, back: 3.5, fov: 56 },
+  { id: "window", a: END - 2.2, b: 1e9, reach: [16, 25.5], loft: [37, 43], look: [MINE.x * 0.8, 2.9, 19], up: 2.0, back: 4.7, fov: 58 },
 ];
 
 /** Deano's own line: how far off the middle he runs (+ = his right), by how far along he is. */
-export const DEANO: [number, number][] = [[0, -0.9], [out(4.6), -0.5], [out(3), -0.2], [out(1), 1.0], [out(-0.6), -1.9], [out(-3), -1.0], [out(-7), 2.1], [out(-10.5), 2.1], [out(-15), 1.0], [out(-19), 1.5], [out(-23), 1.3], [out(-27), 0.2], [out(-33), 0.2], [TURN[0], 0.3], [TURN[1], 0.3], [DARE.s - 3, 0.6], [DARE.s, -DARE.x], [DARE.s + 3, -0.3], [home(-20), -1.6], [home(-12), -2.0], [home(-7), -2.1], [home(-3), -1.9], [END, -1.9]];
+export const DEANO: [number, number][] = [[0, -0.9], [out(4.6), -0.5], [out(3), -0.2], [out(1), 1.0], [out(-0.6), -1.9], [out(-3), -1.0], [out(-7), 2.1], [out(-10.5), 2.1], [out(-15), 1.0], [out(-19), 1.5], [out(-23), 1.3], [out(-27), 0.2], [out(-33), 0.2], [TURN[0], 0.3], [TURN[1], 0.3], [DARE.s - 3, 0.6], [DARE.s, -DARE.x], [DARE.s + 3, -0.3], [home(-20), -1.6], [home(-12), -2.0], [home(-7), -2.1], [home(-3), -1.5], [home(0), -0.95], [END, -1.1]];
 export const lane = (keys: [number, number][], s: number) => { let i = keys.findIndex((k) => k[0] > s); if (i < 0) return keys[keys.length - 1][1]; if (!i) return keys[0][1]; const a = keys[i - 1], b = keys[i]; return a[1] + (b[1] - a[1]) * ease((s - a[0]) / (b[0] - a[0])); };
 
 /** A kick out of the run is the game's own kick: this is the level it is struck in. */

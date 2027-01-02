@@ -231,7 +231,7 @@ export class Toss {
   private dashing(dt: number, D: DashPlay) {
     const at = this.snap.at, o = D.step(dt, this.wall), r = D.race, d = this.dial; this.mix = D.poses; this.hums(o.shot); this.bits.update(dt); this.seen = o.shot; this.onHand?.(at === "play" ? D.hand : null); if (d) { d.style.setProperty("--them", D.along("them").toFixed(3)); d.style.setProperty("--you", D.along("you").toFixed(3)); }
     if (at === "play") { const c = this.snap.counts; if (r.stars.some((x, i) => x !== c[i]?.done)) this.set({ counts: r.stars.map((x) => ({ done: x, dead: false, have: x ? 1 : 0, want: 1 })) }); if (D.done) this.take([...r.stars]); } else if (at === "won") this.pop(dt);
-    this.stage.u.uGlow.value = 0; this.tpaint.mesh.visible = false; if (this.lit !== 1) { this.lit = 1; this.stage.lift(1); } this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: o.shot, ball: { p: o.ball, q: o.q, squash: o.squash, size: 1 }, poses: this.mix, t: this.wall, air: 0, dt });
+    this.stage.u.uGlow.value = 0; this.tpaint.mesh.visible = false; if (this.lit !== 1) { this.lit = 1; this.stage.lift(1); } this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: o.shot, ball: { p: o.ball, q: o.q, squash: o.squash, size: 1, show: o.show }, poses: this.mix, t: this.wall, air: 0, dt });
   }
   /** Beat the clock: seconds so far, and whether it has started. */
   private spent = 0; private ticking = false; private tock = 0;
