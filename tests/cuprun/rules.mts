@@ -7,8 +7,7 @@ import { fresh, load, note, open, SAVE_KEY, store } from "../../lib/cuprun/meta"
 import { roll } from "../../lib/cuprun/rng";
 import * as R from "../../lib/cuprun/run";
 import { playSensible } from "../../lib/cuprun/bot";
-import { FACES } from "../../components/cuprun/art/faces";
-import { RULE_SIGN, TALK_ART } from "../../components/cuprun/art/print";
+import fs from "node:fs";
 let n = 0; const ok = (name: string, f: () => void) => { f(); n++; console.log("ok  " + name); };
 let id = 0; const c = (s: string): Card => ({ id: ++id, kind: ({ p: "pass", d: "dribble", c: "cross", s: "shot" } as Record<string, Kind>)[s[0]], num: +s.slice(1) }), hand = (s: string) => s.split(" ").map(c), move = (s: string, b = {}) => readMove(hand(s), b);
 const half = () => 0.5;
@@ -42,8 +41,10 @@ ok("the window: buying, packs, team talks, selling, moving", () => {
   const full: R.Run = { ...r, managers: ["gaffer", "twins", "agent", "tout", "bench"].map((x, i) => ({ id: x, n: 0, paid: 5, key: 900 + i })) }; assert.equal(R.whyNot(full, { is: "manager", price: 1 }), "seats"); assert.equal(R.sell(full, 902)!.managers.length, 4); assert.deepEqual(R.seat(full, 900, 4).managers.map((x) => x.key), [901, 902, 903, 904, 900]);
 });
 ok("a save comes back; a broken one starts afresh", () => { const m = new Map<string, string>(), s = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) } as unknown as Storage, r = R.kickOff(R.newRun("s", "first", R.POOL_ALL)); store(s, { meta: { ...fresh(), runs: 3 }, run: r }); assert.deepEqual(load(s).run, JSON.parse(JSON.stringify(r))); assert.equal(load(s).meta.runs, 3); for (const bad of ["{", "null", "[]", '{"meta":{"v":1,"stats":{"ties":"x"}}}', '{"meta":{"v":99}}']) { m.set(SAVE_KEY, bad); assert.equal(load(s).run, null); assert.equal(load(s).meta.runs, 0); } store(s, { meta: { ...fresh(), runs: 3 }, run: { ...r, m: { ...r.m, hand: [9999] } } }); assert.equal(load(s).run, null); assert.equal(load(s).meta.runs, 3); });
+ok("runs saved by the game before the night look still load, and can be played to the end", () => { const old = JSON.parse(fs.readFileSync(new URL("./old-saves.json", import.meta.url), "utf8")) as { name: string; save: unknown }[]; assert(old.length >= 4); for (const o of old) { const got = load({ getItem: () => JSON.stringify(o.save) } as unknown as Storage); assert(got.run, o.name); assert.equal(got.meta.runs, 7, o.name); const end = playSensible(got.run!); assert(["lost", "champion"].includes(end.phase), o.name); } });
 ok("things open between runs, once", () => { const a = R.kickOff(R.newRun("u", "first", R.POOL_ALL)), b = { ...a, ties: 5 }, x = note(fresh(), a, b); assert.deepEqual(x.got, ["loner"]); assert(open(x.meta, MANAGER.loner.lock)); assert.deepEqual(note(x.meta, b, b).got, []); });
-ok("everybody and everything has a picture, and enough of them", () => { assert(MANAGERS.length >= 30); for (const m of MANAGERS) { assert(FACES.includes(m.id), m.id); assert(m.line.replace(/\{[^}]*\}/g, "xxxx").length < 72, m.line); } for (const r of RULES) assert(RULE_SIGN[r.id], r.id); for (const t of R.TALKS) assert(TALK_ART[t.id], t.id); assert.equal(MOVES.length, 11); assert.equal(new Set(MANAGERS.map((m) => m.name)).size, MANAGERS.length); });
+const pic = (p: string) => fs.existsSync(new URL(`../../public/cuprun/${p}.webp`, import.meta.url));
+ok("everybody and everything has a picture, and enough of them", () => { assert(MANAGERS.length >= 30); for (const m of MANAGERS) { assert(pic(`who/${m.id}`), m.id); assert(m.line.replace(/\{[^}]*\}/g, "xxxx").length < 72, m.line); } for (const r of RULES) assert(pic(`who/${r.id}`), r.id); for (const t of R.TALKS) assert(pic(`item/${t.id}`), t.id); assert.equal(MOVES.length, 11); assert.equal(new Set(MANAGERS.map((m) => m.name)).size, MANAGERS.length); });
 ok("no dead ends: 24 whole runs on every deck, all actions legal", () => { for (const d of DECKS) for (let i = 0; i < 6; i++) { const r = playSensible(R.newRun(`dead${i}`, d.id, R.POOL_ALL)); assert(["lost", "champion"].includes(r.phase)); assert(r.cash >= 0); } });
 ok("chance is even", () => { const d = {}; let s = 0; for (let i = 0; i < 4000; i++) s += roll("a", d, "k"); assert(Math.abs(s / 4000 - 0.5) < 0.02); void KINDS; });
 console.log(`${n} checks passed`);
