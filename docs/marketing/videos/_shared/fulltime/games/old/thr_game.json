@@ -1,0 +1,117 @@
+{
+ "open": {
+  "win": "Pochettino went three at the back again, and Man United have just won at Brighton.",
+  "draw": "Pochettino went three at the back again, and his players nearly ruined it.",
+  "loss": "Pochettino went three at the back again, and his players ruined it."
+ },
+ "first": "THREE AT THE BACK",
+ "nowait": true,
+ "lines": [
+  [
+   "A1",
+   "ARSENAL",
+   "He found this one at Arsenal, two weeks ago. They're losing at half-time, so he takes Mason Mount off and puts Patrick Dorgu on."
+  ],
+  [
+   "A2",
+   "ARSENAL",
+   "Now watch the back four. The left-back tucks in, Dorgu goes outside him, the right-back pushes up, and it's a three. And Bruno goes up front."
+  ],
+  [
+   "A3",
+   "ARSENAL",
+   "Seven minutes later Rashford crosses it, Bruno heads it in, and it's three-two."
+  ],
+  [
+   "A4",
+   "ARSENAL",
+   "In that second half, Arsenal had two shots. United had nine. And for twenty-four minutes, Arsenal didn't complete a single pass in United's third."
+  ],
+  [
+   "qN1",
+   "ARSENAL",
+   "For twenty-five minutes, that is the best I've seen United play for a while. Maybe Pochettino has found a way forward with that five-two-three formation."
+  ],
+  [
+   "S1",
+   "THE HISTORY",
+   "And this isn't new for him. January twenty seventeen, Chelsea have won thirteen in a row with a back three. So Pochettino puts Spurs in the exact same shape, man for man."
+  ],
+  [
+   "S2",
+   "THE HISTORY",
+   "Eriksen crosses it, Dele Alli heads it in. Second half, they do the same thing again. Two-nil, and Chelsea's run is over."
+  ],
+  [
+   "S3",
+   "THE HISTORY",
+   "Spurs started twelve league games with a back three that season. They won ten, and they didn't lose any of them."
+  ],
+  [
+   "S4",
+   "THE HISTORY",
+   "Then he takes the USA job, and they can't beat anybody good. Seven games against top twenty-five teams without a win. He goes to a three against Japan, and they win two-nil."
+  ],
+  [
+   "A5",
+   "THE MISTAKES",
+   "So why aren't they winning every week? This is what he said after that Arsenal game."
+  ],
+  [
+   "qO1",
+   "THE MISTAKES",
+   "We were punished again today for mistakes."
+  ],
+  [
+   "M0",
+   "THE MISTAKES",
+   "Just look at the list. His first game, at Liverpool, Leny Yoro gets sent off after eight minutes, and two minutes later they're one-nil down."
+  ],
+  [
+   "M3",
+   "THE MISTAKES",
+   "Then Sporting away. Lammens runs out, brings his man down, and it's a penalty. In the second half he flaps at a cross, and the lead's gone."
+  ],
+  [
+   "M1",
+   "THE MISTAKES",
+   "At Palace, Ayden Heaven gets robbed, and Mateta scores."
+  ],
+  [
+   "M2",
+   "THE MISTAKES",
+   "And today it's Martínez for the first one and Mainoo for the third. You can draw up any shape you like, and those are still goals."
+  ],
+  [
+   "C1",
+   "WHY IT WORKS",
+   "So why does the three suit them? Dorgu wants to attack. In a four, that leaves a big hole behind him. In a three, Martínez is already there."
+  ],
+  [
+   "C2",
+   "WHY IT WORKS",
+   "Dalot gets the same on the other side. So you've got two full-backs who can both go at once."
+  ],
+  [
+   "F1",
+   "WHY IT WORKS",
+   "By the way, only a small percentage of you watching are subscribed. At ten thousand we're doing a special video, so make sure you sub. Do it."
+  ],
+  [
+   "C3",
+   "WHY IT WORKS",
+   "There's one problem. You need three fit centre-backs. Shaw and Heaven are both ill today, and the only centre-back on his bench is nineteen."
+  ],
+  [
+   "C4",
+   "WHY IT WORKS",
+   "And it's not perfect. Brighton have had seventeen shots today. When both wing-backs are up the pitch, those three have to cover the whole width on their own."
+  ],
+  [
+   "L42",
+   "THE END",
+   "So is it the tactics, or is it the players? Tell me in the comments. And sub if you want the next one."
+  ]
+ ],
+ "tail": null
+}

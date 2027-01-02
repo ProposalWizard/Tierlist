@@ -1,36 +1,69 @@
 {
  "open": {
-  "win": "Pochettino went three at the back again, and Man United have just won at Brighton.",
-  "draw": "Pochettino went three at the back again, and his players nearly ruined it.",
-  "loss": "Pochettino went three at the back again, and his players ruined it."
+  "go": "Pochettino has changed how Man United play. Brighton today showed you what's working, and what keeps costing them."
  },
- "first": "THREE AT THE BACK",
+ "first": "POCH BALL",
  "nowait": true,
  "lines": [
   [
    "A1",
-   "ARSENAL",
-   "He found this one at Arsenal, two weeks ago. They're losing at half-time, so he takes Mason Mount off and puts Patrick Dorgu on."
+   "THE PRESS",
+   "Start with the press. In the autumn, teams were getting nearly fifteen passes in before United did anything about it. That's their highest number going back to twenty fifteen."
   ],
   [
    "A2",
-   "ARSENAL",
-   "Now watch the back four. The left-back tucks in, Dorgu goes outside him, the right-back pushes up, and it's a three. And Bruno goes up front."
+   "THE PRESS",
+   "One man goes to the ball, nobody goes with him, and it only takes one pass to get out."
   ],
   [
    "A3",
-   "ARSENAL",
-   "Seven minutes later Rashford crosses it, Bruno heads it in, and it's three-two."
+   "THE PRESS",
+   "Pochettino wants the whole lot going together, so every short pass has got a man next to it. Coventry couldn't live with it, and they were two-nil down in ten minutes."
   ],
   [
    "A4",
-   "ARSENAL",
+   "THE PRESS",
+   "You can't play like that unless you're fit, though. So he puts on double sessions, and they go from nineteenth in the league for distance to third over three games."
+  ],
+  [
+   "B1",
+   "THE SHAPE",
+   "Then there's the shape. Two weeks ago at Arsenal they're losing at half-time, so he takes Mason Mount off and puts Patrick Dorgu on."
+  ],
+  [
+   "B2",
+   "THE SHAPE",
+   "Now watch the back four. The left-back tucks in, Dorgu goes outside him, the right-back pushes up, and it's a three. And Bruno goes up front."
+  ],
+  [
+   "B3",
+   "THE SHAPE",
    "In that second half, Arsenal had two shots. United had nine. And for twenty-four minutes, Arsenal didn't complete a single pass in United's third."
   ],
   [
    "qN1",
-   "ARSENAL",
-   "For twenty-five minutes, that is the best I've seen United play for a while. Maybe Pochettino has found a way forward with that five-two-three formation."
+   "THE SHAPE",
+   "Maybe Pochettino has found a way forward with that five-two-three formation."
+  ],
+  [
+   "C1",
+   "THE WING-BACKS",
+   "So today at Brighton, he's gone three at the back again. Mazraoui, Maguire and Martínez, with Dalot on the right and Dorgu on the left."
+  ],
+  [
+   "C2",
+   "THE WING-BACKS",
+   "Dorgu wants to attack. In a four, that leaves a big hole behind him. In a three, Martínez is already there."
+  ],
+  [
+   "C3",
+   "THE WING-BACKS",
+   "So both of them can go at once, and look what it gets you. Dalot crosses it, and Struijk puts it into his own net. Then Dorgu volleys it to the far post, and Mbeumo heads it in. Two goals, and both of them come from a wing-back."
+  ],
+  [
+   "F1",
+   "THE WING-BACKS",
+   "By the way, only a small percentage of you watching are subscribed. At ten thousand we're doing a special video, so make sure you sub. Do it."
   ],
   [
    "S1",
@@ -55,7 +88,7 @@
   [
    "A5",
    "THE MISTAKES",
-   "So why aren't they winning every week? This is what he said after that Arsenal game."
+   "So what keeps going wrong? This is what he said after that Arsenal game."
   ],
   [
    "qO1",
@@ -80,37 +113,27 @@
   [
    "M2",
    "THE MISTAKES",
-   "And today it's Martínez for the first one and Mainoo for the third. You can draw up any shape you like, and those are still goals."
+   "Now look at today. Everybody steps up except Martínez, so De Cuyper's onside, and it goes in off the bar. Then at two-two, Mainoo plays a loose pass, and Gómez makes it three-two."
   ],
   [
-   "C1",
-   "WHY IT WORKS",
-   "So why does the three suit them? Dorgu wants to attack. In a four, that leaves a big hole behind him. In a three, Martínez is already there."
+   "M4",
+   "THE MISTAKES",
+   "You can draw up any shape you like, and those are still goals."
   ],
   [
-   "C2",
-   "WHY IT WORKS",
-   "Dalot gets the same on the other side. So you've got two full-backs who can both go at once."
+   "D1",
+   "THE CATCH",
+   "There's a catch with the shape as well. You need three fit centre-backs. Shaw and Heaven are both ill today, and the only centre-back on his bench is nineteen."
   ],
   [
-   "F1",
-   "WHY IT WORKS",
-   "By the way, only a small percentage of you watching are subscribed. At ten thousand we're doing a special video, so make sure you sub. Do it."
-  ],
-  [
-   "C3",
-   "WHY IT WORKS",
-   "There's one problem. You need three fit centre-backs. Shaw and Heaven are both ill today, and the only centre-back on his bench is nineteen."
-  ],
-  [
-   "C4",
-   "WHY IT WORKS",
-   "And it's not perfect. Brighton have had seventeen shots today. When both wing-backs are up the pitch, those three have to cover the whole width on their own."
+   "D2",
+   "THE CATCH",
+   "And when both wing-backs are up the pitch, those three have to cover the whole width on their own. Brighton have had seventeen shots today."
   ],
   [
    "L42",
    "THE END",
-   "So is it the tactics, or is it the players? Tell me in the comments. And sub if you want the next one."
+   "So do you trust Pochettino ball, or are these players always going to let him down? Tell me in the comments. And sub if you want the next one."
   ]
  ],
  "tail": null
