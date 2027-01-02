@@ -27,6 +27,7 @@ export const STADIUM_ART: WorldArt = {
   toy: (kind, u) => (kind === "pane" ? glass(u) : kind === "lit" ? bulb(u, 6) : null),
   dome: evening, views: STADIUM_VIEWS, extra: ({ kit, stage }) => new Live(kit, stage),
   icons: {
+    swish: <><path d="M4.500 7.500h15" /><path d="M6 7.500 8.500 20M18 7.500 15.500 20M10 7.500l4 12.500M14 7.500 10 20M7 13h10" /><circle cx="12" cy="4" r="2.2" /></>,
     drum: <><ellipse cx="12" cy="9" rx="8" ry="3.4" /><path d="M4 9v7c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4V9M4 12l4 7M20 12l-4 7M12 12.4v7" /></>,
     screen: <><path d="M3 5h18v11H3zM8 20h8M12 16v4" /><circle cx="12" cy="10.5" r="2.6" /></>,
     one: <><circle cx="12" cy="12" r="8.6" /><path d="M10 9l2.4-1.6V17M9.6 17h5.4" /></>,

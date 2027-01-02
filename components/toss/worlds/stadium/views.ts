@@ -7,6 +7,9 @@ import type { ToyOf } from "../../../../lib/toss/types";
 import { FILM, LIGHT } from "../../scene/glsl";
 import { dress, type Kit, type Painters, part, type Pose, type Round, SHADOW_LAYER, View } from "../../scene/toys";
 import { KEEP } from "./live";
+import type { Hoop } from "../../../../lib/toss/toys/playground";
+import HZ from "../../../../lib/toss/toys/playground.sizes.json";
+import { netOf } from "../playground/toys";
 
 type V3 = { x: number; y: number; z: number };
 const set = <V extends View>(v: V, size: Round[], foot: Round | null = null): V => { v.size = size; v.foot = foot; return v; }, all = (k: Kit, ...names: string[]) => { const g = new T.Group(); for (const n of names) if (k.has(n)) g.add(part(k, n)); return g; };
@@ -73,9 +76,25 @@ class ScreenView extends View {
   show(p: Pose) { const q = this.k.u.uScreen.value as T.Vector4; if (p[0] >= 0) q.set(1, p[0], p[1], p[2]); else if (q.x === 1) q.set(0, 0, 0, 0); }
   between(a: Pose, b: Pose, k: number, out: Pose = []) { for (let i = 0; i < 3; i++) out[i] = a[0] < 0 ? a[i] : a[i] + (b[i] - a[i]) * k; return out; }
 }
+/** The giant hoop: made here from plain shapes, its edge lit so you can find it from the roof. */
+class BigHoopView extends View {
+  private push: T.Vector3; private turn: [number, number];
+  constructor(k: Kit, t: ToyOf<"bighoop">) {
+    super(t.id); const q = HZ.hoop, K = t.k, g = new T.Group(), z = -q.reach, [bw, bh, bt] = q.board, WHITE: [number, number, number] = [0.86, 0.87, 0.88], RED: [number, number, number] = [0.72, 0.05, 0.03], DARK: [number, number, number] = [0.03, 0.035, 0.045], ORANGE: [number, number, number] = [0.95, 0.20, 0.02];
+    const add = (o: T.BufferGeometry, tint: [number, number, number], mat = "paint") => { const m = new T.Mesh(dress(o, tint), k.mat(mat)); m.userData.own = true; m.layers.enable(SHADOW_LAYER); g.add(m); return m; }, box = (w: number, h: number, d: number, x: number, y: number, zz: number, tint: [number, number, number], mat?: string) => add(new T.BoxGeometry(w, h, d).translate(x, y, zz), tint, mat);
+    box(bw * 2, bh * 2, bt * 2, 0, q.up, z - bt, WHITE); const f = z + 0.003, e = 0.022; // the board, the shooter's square and a lit edge
+    for (const s of [-1, 1]) { box(e, 0.24, 0.004, s * 0.155, q.up - 0.05, f, RED); box(0.31 + e, e, 0.004, 0, q.up - 0.05 + s * 0.12, f, RED); box(e, bh * 2 + e * 2, 0.045, s * (bw + e / 2), q.up, z - bt, [1, 0.72, 0.25], "lit"); box(bw * 2, e, 0.045, 0, q.up + s * (bh + e / 2), z - bt, [1, 0.72, 0.25], "lit"); }
+    add(new T.TorusGeometry(q.rim, q.wire * 1.7, 10, 48).rotateX(Math.PI / 2), ORANGE); box(0.13, 0.05, q.reach - q.rim, 0, -0.03, -(q.reach + q.rim) / 2, ORANGE);
+    const zz = z - q.back, foot = -t.h / K; for (const s of [-1, 1]) box(0.05, 0.05, q.back, s * 0.16, q.up + s * 0.05, z - q.back / 2, DARK); add(new T.CylinderGeometry(q.pole * 1.4, q.pole * 1.8, q.up + 0.1 - foot, 16).translate(0, (q.up + 0.1 + foot) / 2, zz), DARK); box(0.62, 0.16, 0.66, 0, foot + 0.08, zz - 0.12, RED); box(0.64, 0.03, 0.68, 0, foot + 0.175, zz - 0.12, WHITE);
+    const n = netOf(k); this.push = (n.material as T.ShaderMaterial).uniforms.uPush.value; g.add(n); g.scale.setScalar(K); g.position.set(t.at[0], t.at[1] + t.h, t.at[2]); g.rotation.y = turn(t.yaw); this.turn = [Math.cos(turn(t.yaw)), Math.sin(turn(t.yaw))]; this.group.add(g);
+  }
+  read(b: ToyBody) { const { net } = b as Hoop; return [net.x, net.y, net.z]; }
+  show(p: Pose) { const [c, s] = this.turn; this.push.set(p[0] * c - p[2] * s, p[1], p[0] * s + p[2] * c); }
+}
 const SIZES = { trolley: ["trolley.cage", "trolley.deck"], deck: ["basket.sides", "basket.mat", "basket.skirt", "basket.legs"], bag: ["airbag.sides", "airbag.top"] } as const;
 export const STADIUM_VIEWS: Painters = {
   net: (k, t) => new NetView(k, t), wall: (k, t) => set(new WallView(k, t), [[t.at[0], 1, t.at[2], t.n * 0.35 + 1]]), topbins: (k, t) => set(new BinsView(k, t), [-1, 1].map((s) => [t.at[0] + s * Z.topbin.x, t.at[1] + 2, t.at[2] + 0.8, 1.4] as Round)),
   cage: (k, t) => { const q = Z.cage[t.size], v = still(k, t.id, t.at, t.yaw, ...SIZES[t.size]), r = Math.hypot(q.w, q.d); return set(v, [[t.at[0], t.at[1] + q.h / 2, t.at[2], r + 0.3]], t.at[1] < 0.5 ? [t.at[0], t.at[2], Math.min(q.w, q.d) * 1.05, q.h] : null); },
   dugout: (k, t) => set(still(k, t.id, t.at, t.yaw, "dugout.frame", "dugout.base", "dugout.seats", "dugout.pane"), [[t.at[0], 1.1, t.at[2], 4.9]]), drum: (k, t) => new DrumView(k, t), lodge: (_k, t) => new (class extends View {})(t.id), spider: (k, t) => new SpiderView(k, t), screen: (k: Kit) => new ScreenView(k), spot: (k, t) => still(k, t.id, t.at, 0, "spot.rim"),
+  bighoop: (k, t) => set(new BigHoopView(k, t), [[t.at[0], t.at[1] + t.h, t.at[2], 0.95 * t.k]], [t.at[0], t.at[2] - 0.75 * t.k, 0.4 * t.k, 0.8]),
 };

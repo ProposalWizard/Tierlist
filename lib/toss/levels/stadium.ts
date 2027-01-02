@@ -1,7 +1,7 @@
 /**
  * World 5: the Stadium on the day of a big game, from the empty ground in the evening sun to a full house under the
  * lights. Out of the tunnel first, then the goal, the dugout, the fans' drum, up on the wires, the big screen, the
- * roof, the very back row, and last of all the whole length of the place.
+ * roof, the very back row, and last of all from the roof into a giant basketball hoop on the grass.
  */
 import type { Level, Star, Toy } from "../types";
 
@@ -65,12 +65,12 @@ export const STADIUM_LEVELS: Level[] = [
     then: [{ on: "rowz", cam: { at: [65.9, 23.9, 0.2], look: [40, 4.6, -5.4], fov: 60 }, ball: [62, 18.82, -0.4], reach: [8, 45], loft: [38, 30], target: "bag", secs: 2.2 }],
   },
   {
-    id: "t10", finale: true, name: "Full House", set: "stadium", mood: { crowd: 1, night: 1 },
-    cam: { at: [0.7, 31.4, 71.6], look: [0, 6.5, -40], fov: 44 }, ball: [0.2, 28.4, 66], reach: [40, 190], loft: [30, 32],
-    toys: [GOAL, FAR], target: "goal", par: 8,
-    opens: { cam: { at: [-38, 46, 92], look: [0, 4, -20], fov: 62 }, via: [[-14, 36, 84]], secs: 3.8 },
-    ride: [{ by: [0, 30, 20], at: [1.5, 33, 42], look: [0, 4, -52.5], hold: 0.35, fov: 50 }, { by: [0, 14, -30], at: [2.4, 9, -14], look: [0, 1.2, -52.5], hold: 0.55, fov: 52 }, { by: [0, 1, -52], at: [0.7, 3.4, -35], look: [0, 1.2, -52.5], hold: 0.6, fov: 54 }],
-    reveals: { cam: { at: [0, 17, 4], look: [0, 30, -60], fov: 74 }, secs: 5 },
-    stars: [{ icon: "goal", say: "Score from the roof at the far end", need: [] }, { icon: "bounce", say: "One bounce at the most", need: [{ most: 1 }] }, clean("No bounce, no post", "rim")],
+    id: "t10", finale: true, name: "Roof to Hoop", set: "stadium", mood: { crowd: 1, night: 1 },
+    cam: { at: [0.9, 31.9, 72.2], look: [0, 10.5, -24], fov: 36 }, ball: [0.2, 28.4, 66], reach: [70, 112], loft: [39, 37],
+    toys: [GOAL, FAR, { kind: "bighoop", id: "hoop", at: [0, 0, -24], yaw: 0, h: 9, k: 4.4 }], target: "hoop", par: 8,
+    opens: { cam: { at: [9, 3.4, -11], look: [0, 9, -24], fov: 62 }, via: [[16, 24, 20], [6, 36, 62]], secs: 4.4 },
+    ride: [{ by: [0, 38, 30], at: [2.5, 38, 46], look: [0, 9, -24], hold: 0.35, fov: 46 }, { by: [0, 32, -4], at: [7.5, 17, 1], look: [0, 9, -24], hold: 0.55, fov: 54 }, { by: [0, 10, -23.6], at: [5.2, 6.2, -12.6], look: [0, 8.6, -24], hold: 0.7, fov: 58 }],
+    reveals: { cam: { at: [0, 9, 8], look: [0, 26, -60], fov: 74 }, secs: 5 },
+    stars: [{ icon: "in", say: "Off the roof, into the hoop", need: [] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "swish", say: "Nothing but net", need: [{ straight: true }, { not: ["rim", "board"] }] }],
   },
 ];
