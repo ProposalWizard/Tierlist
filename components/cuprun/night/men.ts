@@ -36,7 +36,7 @@ export class Man {
     poseClips(this.p, this.w < 1 && this.b ? [[this.b, this.tb, 1 - this.w], [this.a, this.ta, this.w]] : [[this.a, this.ta, 1]]); if (!this.roam) setHipsXZ(this.p, 0, 0);
     this.p.root.position.set(this.at.x, this.at.y, this.at.z); this.p.root.rotation.y = this.yaw; this.p.root.visible = this.shown; this.p.root.updateMatrixWorld(true);
   }
-  hold = false; roam = false;
+  hold = false; roam = false; dressed = ""; /** what he keeps doing after a win */ cheer = "";
 }
 export class Squad {
   private all!: GLTF; private anims!: GLTF; private nums = new Map<string, T.Texture>();
