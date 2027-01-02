@@ -391,6 +391,8 @@ export class Run {
   }
   private cards(h: Hero): Pick[] { const l = this.could(h, true), R = this.rng, out: Pick[] = []; if (this.level <= 3) for (const q of l) if (q.p.what === "passive") q.w = 0.2; while (out.length < 3 && l.length) { let s = 0; for (const q of l) s += q.w; let r = R() * s, i = 0; for (; i < l.length - 1; i++) { r -= l[i].w; if (r <= 0) break; } out.push(l[i].p); l.splice(i, 1); } if (out.length < 3) out.push({ what: "orange" }); if (out.length < 3) out.push({ what: "coins", n: 20 }); return out; }
   private offer() { this.asks++; for (const h of this.heroes) { if (h.gone) { h.picked = true; continue; } h.choices = this.cards(h); h.picked = false; } this.phase = "level"; this.say("level", this.hero.x, this.hero.y); }
+  /** whoever has just begun to decide may not know what the others were shown: they get new cards */
+  deal() { if (this.phase === "level" && !this.puppet) for (const h of this.heroes) if (!h.gone && !h.picked && !h.choices.length) h.choices = this.cards(h); }
   take(i: number, hi = this.me) { const h = this.heroes[hi], p = h.choices[i]; if (this.phase !== "level" || !p || h.picked) return; h.picked = true; if (this.puppet) return; this.give(h, p); h.choices = []; h.safe = Math.max(h.safe, 0.7); this.allIn(); }
   /** other cards, a few times a match */
   reroll(hi = this.me) { const h = this.heroes[hi]; if (this.phase !== "level" || h.picked || h.again <= 0) return false; h.again--; if (!this.puppet) h.choices = this.cards(h); return true; }

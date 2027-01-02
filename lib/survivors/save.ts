@@ -16,7 +16,7 @@ export const payOf = (g?: GroundId) => GROUNDS.find((q) => q.id === g)?.pay ?? 1
 /** 0 to 1: how near a ground is to opening */
 export const groundNear = (s: Save, id: string) => { const w = GROUNDS.find((g) => g.id === id)?.wants; return w ? Math.min(1, s[w.feat] / w.n) : 1; };
 export const groundOpen = (s: Save, id: string) => groundNear(s, id) >= 1;
-export const wages = (r: Took) => ({ downs: Math.round(r.downs * 0.045), goals: r.goals * 20, bosses: r.bosses * 35, places: ((r.places ?? 1) - 1) * 30, coins: r.coins, win: r.won ? 200 : 0 });
+export const wages = (r: Took) => ({ downs: Math.round(r.downs * 0.045), goals: r.goals * 20, bosses: r.bosses * 35, places: ((r.places ?? 1) - 1) * 30, coins: Math.round(r.coins * 0.3), win: r.won ? 200 : 0 });
 /** what the harder grounds add on top */
 export const extra = (r: Took) => Math.round(Object.values(wages(r)).reduce((a, b) => a + b, 0) * (payOf(r.ground) - 1));
 export const total = (r: Took) => Object.values(wages(r)).reduce((a, b) => a + b, 0) + extra(r);
