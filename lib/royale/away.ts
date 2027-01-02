@@ -10,6 +10,7 @@ const hash = (a: number, b: number) => { let h = (a ^ Math.imul(b + 1, 265443576
 export const caller = (c: own.Club, seed: number): Near => someone(c.cups, seed);
 /** the club that came, made again from the log */
 export const whoCame = (e: own.Call_): Near => made(e.seed, e.rating);
+export const nameOf = (e: own.Call_) => e.real?.name ?? whoCame(e).name;
 /** the raid on your ground with nobody at the bench */
 export function theirs(base: Base, seed: number) { const lvl = base.things.find((t) => t.kind === "stadium")!.level, raid = new Raid(base, visitors(base, seed), { sponge: lvl > 1 ? 1 : 0, roar: 0, smoke: 0 }, seed), sender = new Sender(raid, seed); let inAt = 0; return { raid, sender, /** one tick; they go inside as soon as they can */ step() { sender.step(); raid.step(); if (raid.broken && !raid.over) { inAt ||= raid.t; if (raid.standing.length <= 4 || raid.down >= 0.5 || raid.t > inAt + 8) raid.stop(); } } }; }
 /** what the three got them inside, with your team left to get on with it: better schools, better odds */
