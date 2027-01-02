@@ -62,7 +62,7 @@ export class Game {
   /* ---------- an attack, acted out ---------- */
   async attack() {
     const { run, sel, busy } = this.v; if (busy || !run || !sel.length) return; if (R.blocked(run, sel)) { this.sound.play("tap", 0.4, 0.6); return this.toast("Pick five: they make you"); }
-    const res = R.attack(run, sel); if (!res) return; const { run: next, tally, goals } = res, stage = this.stage, s = this.sound, rest = (ms: number) => (stage ? stage.rest(ms) : new Promise<void>((r) => setTimeout(r, ms))); s.wake(); if (stage) stage.fast = false; this.lesson("attack"); this.online?.send(["attack", sel]);
+    const res = R.attack(run, sel); if (!res) return; const { run: next, tally, goals } = res, stage = this.stage, s = this.sound, rest = (ms: number) => (stage ? stage.rest(ms) : new Promise<void>((r) => setTimeout(r, ms))); s.wake(); stage?.calmDown(); this.lesson("attack"); this.online?.send(["attack", sel]);
     const all = run.managers.some((o) => MANAGER[o.id].all), inMove = sel.filter((i) => all || tally.read.ids.includes(i)), b = tally.base, target = run.m.target, dead = R.seenIt(run, tally.read.move); let show: Show = { name: tally.read.name, id: tally.read.move, power: b.power, mult: b.mult, pulse: 0, hot: "", total: null, dead };
     const { meta, got } = this.online ? { meta: this.v.meta, got: [] as string[] } : note(this.v.meta, run, next); this.set({ busy: true, gone: [...sel], spare: sel.filter((i) => !inMove.includes(i)), cuts: [], sel: [], show, meta, fresh: [...this.v.fresh, ...got], live: null, pop: null, sheet: null, finale: false }); store(this.keep, { meta, run: this.online ? this.solo : next });
     s.play("kick", 0.5); s.crowd(0.16); stage?.line(sel.map((i) => R.cardOf(run, i)), inMove); stage?.begin(inMove[0]); await rest(430);
@@ -86,7 +86,7 @@ export class Game {
     if (next.phase !== "match") { s.play("full", 0.4); if (next.phase === "lost") { s.play("groan", 0.6); await rest(500); } }
     stage?.clear(); this.set({ run: this.online ? this.online.run() : next, busy: false, gone: [], spare: [], cuts: [], show: null, live: null, pop: null, fire: 0, finale: false, stamp: next.phase === "match" ? this.v.stamp : null, hop: null, score: next.m.score, goals: R.goalsNow(next) }); stage?.heat(0); this.save(); if (this.v.stamp) { const n = this.v.stamp.n; setTimeout(() => this.v.stamp?.n === n && this.set({ stamp: null }), 420); } s.crowd(next.phase === "match" ? 0.1 : 0.05); if (this.online) this.sync();
   }
-  faster() { if (this.v.busy && this.stage) this.stage.fast = true; }
+  faster() { if (this.v.busy) this.stage?.hurry(); }
 
   /* ---------- the window ---------- */
   collect() { if (this.online) return; this.tap("coin", 0.5); this.put(R.toShop(this.v.run!), { good: 0, sheet: null }); }

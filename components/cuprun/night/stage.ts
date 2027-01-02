@@ -78,8 +78,12 @@ export class Stage {
   private feet(m: Man) { const d = 0.52; return new T.Vector3(m.at.x + Math.sin(m.yaw) * d + 0.14, 0.2, m.at.z + Math.cos(m.yaw) * d); }
 
   /* ---------- an attack ---------- */
-  rest(ms: number) { return wait(this.fast ? ms * 0.22 : ms); }
-  private kick(to: T.Vector3, ms: number, arc: number, bend = 0) { const k = this.fast ? 0.22 : 1; this.holder = null; this.fly = { a: this.ball.position.clone(), b: to, arc, bend, t: 0, d: (ms * k) / 1000 }; return wait(ms * k); }
+  rest(ms: number) { return new Promise<void>((done) => { const w = { done: () => { this.waits.delete(w); done(); }, end: performance.now() + ms * this.pace, id: 0 as unknown as ReturnType<typeof setTimeout> }; w.id = setTimeout(w.done, ms * this.pace); this.waits.add(w); }); }
+  private waits = new Set<{ done: () => void; end: number; id: ReturnType<typeof setTimeout> }>(); private get pace() { return this.rush > 1 ? 0.05 : this.fast ? 0.22 : 1; } private rush = 0;
+  /** A tap: what is left of this attack runs quick, a second tap all but ends it. What is under way is cut short too. */
+  hurry() { const was = this.pace; this.fast = true; this.rush++; const k = this.pace / was, now = performance.now(); if (k >= 1) return; this.waits.forEach((w) => { clearTimeout(w.id); const left = Math.max(0, w.end - now) * k; w.end = now + left; w.id = setTimeout(w.done, left); }); if (this.fly) this.fly.d = this.fly.t + (this.fly.d - this.fly.t) * k; }
+  calmDown() { this.fast = false; this.rush = 0; } douse() { this.fireTo = 0; this.fireU.k.value = 0; }
+  private kick(to: T.Vector3, ms: number, arc: number, bend = 0) { this.holder = null; this.fly = { a: this.ball.position.clone(), b: to, arc, bend, t: 0, d: (ms * this.pace) / 1000 }; return this.rest(ms); }
   begin(id: number) { if (!this.r) return; const m = this.on.get(id); if (!m) return; this.holder = m; for (const [i, x] of Array.from(this.on)) if (i !== id) x.face = Math.atan2(m.at.x - x.at.x, m.at.z - x.at.z); this.glowAt(id, "#ffd24a"); }
   glowAt(id: number, c: string) { const m = this.on.get(id), u = (this.ring?.material as T.ShaderMaterial | undefined)?.uniforms; if (!m || !u) return; this.ring.position.set(m.at.x, 0.03, m.at.z); (u.c.value as T.Color).set(c); u.k.value = 1; }
   async send(a: number, b: number, kind: string, ms: number) {

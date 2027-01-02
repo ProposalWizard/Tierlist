@@ -23,7 +23,7 @@ export class Springs {
   };
   /* ---------- fingers ---------- */
   private at(e: PointerEvent) { const o = this.box.getBoundingClientRect(); return { x: e.clientX - o.left, y: e.clientY - o.top }; }
-  down(id: number, e: PointerEvent) { const q = this.b.get(id); if (!q || e.button > 0) return; const p = this.at(e); (e.currentTarget as HTMLElement | null)?.setPointerCapture?.(e.pointerId); this.drag = { id, ox: p.x - q.x, oy: p.y - q.y, x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false }; }
+  down(id: number, e: PointerEvent) { const q = this.b.get(id); if (!q || e.button > 0) return; const p = this.at(e); this.drag = { id, ox: p.x - q.x, oy: p.y - q.y, x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false }; }
   move(id: number, e: PointerEvent) {
     const q = this.b.get(id), d = this.drag; if (!q) return; if (d && d.id === id) { const p = this.at(e); d.x = p.x; d.y = p.y; if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) > 9 && this.on.free(id)) { d.moved = true; this.on.lift(); } if (d.moved) { this.on.order(id, p.x, p.y); this.go(); } return; }
     if (e.pointerType !== "mouse") return; const w = q.el.offsetWidth, h = q.el.offsetHeight, r = q.el.getBoundingClientRect(); q.tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width - 0.5)) * 1; q.ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height - 0.5)); void w; void h; if (!q.over) { q.over = true; this.on.hover(id); } this.go();
