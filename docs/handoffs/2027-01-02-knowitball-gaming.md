@@ -59,7 +59,10 @@
 
 ## Devlog plan, 2 Jan 2027 (waiting for Harry's yes)
 - The page: artifact `6adab44e-3090-4fd2-bb98-8ac91b3233dd`. Nothing filmed, built or released.
+- Harry, later on 2 Jan: undecided things stay hidden, loads of shorts per devlog (RUL-KIB-028). The page now ends on a beta a few versions behind today, with ten shorts a week. Still to get: his hidden list and his yes.
+- Version 8 opens with a 3D match view: take it out if 3D stays hidden.
 - Ruling: every episode ships its own playable version the same day (RUL-KIB-027).
+- Newest: six episodes, closed beta Tue 16 Feb (DEVLOG-SERIES.md). The ten-episode build list here is the older split.
 - Builds, by episode: 1 `89f1369ec` then `de8efac17`; 2 `33f75be09`; 3 `54cdbe01d`; 4 `15fd6a297` / `4f3ce12de`; 5 `a403414fb`, `9258090f8`, `a70178116`; 6 `25f5c45fd`; 7 `b9916b0b7` (left over: `b08c900ef`); 8 `c2247410e`; 9 `70063d2d7`; 10 today. Check each fault in its exact build before the script is final.
 - Tried: `89f1369ec` played into a match with a made-up club list. `54cdbe01d` only reached its loading page; it needs `npm install --ignore-scripts --legacy-peer-deps` (`npm ci` fails).
 - Not tried: a public build, a phone, any build from 3 on past loading.
