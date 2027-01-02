@@ -1,0 +1,6 @@
+# Brighton v United, 2 Jan 2027, both films. Checked with ESPN (foot, zone, corner, assist) and TNT's live text (who did what).
+BHA = "BRIGHTON"
+def g1(w="through"): return feed("dayaway", "brighton2", "brighton1", "CHEMA ANDRÉS", "DE CUYPER", "kgreen", "united", (BHA, 0, UTD, 0), 0, (-23., .11, 3.), (-10.5, .11, -2.5), (.5, 2.38, .1), w, .8, "L", (((-34, 3.6, -11), (-13, 1, .5), 980), ((-21, 2.6, -9), (-3, 1.2, 0), 1120)), "9'")
+def g2(): return feed("dayaway", "united1", "brighton0", "DALOT", "STRUIJK", "kgreen", "united", (BHA, 1, UTD, 0), 1, (-8.5, .11, 17.), (-4.6, .11, .9), (.5, .4, -1.2), "crosses", .9, "L", (((-26, 4., -5), (-7, 1, 8.5), 900), ((-13, 2.5, -7.5), (-2, 1, .3), 1200)), "47'", ("OWN GOAL", ("own", .1), 960, 860, 64, YEL))
+def g3(): return feed("dayaway", "brighton2", "brighton1", "KADIOGLU", "HINSHELWOOD", "kgreen", "united", (BHA, 1, UTD, 1), 0, (-17.5, .11, 4.5), (-5.6, .11, .6), (.5, .5, 0.), ("hinshelwood", -.1), .7, "R", (((-31, 3.6, -5), (-11, 1, 2), 1050), ((-15, 2.5, -7.5), (-2.5, 1, 0), 1220)), "49'")
+def g4(): return feed("dayaway", "united2", "united1", "DORGU", "MBEUMO", "kgreen", "brighton", (BHA, 2, UTD, 1), 1, (-6.5, .11, -9.5), (-2.9, 2.0, 2.4), (.5, .3, -2.6), "lifts", .8, "H", (((-20, 3., -15), (-4, 1, -5), 1050), ((-15, 2.5, -8), (-2, 1.2, .5), 1180)), "51'", head=True, T=.3)

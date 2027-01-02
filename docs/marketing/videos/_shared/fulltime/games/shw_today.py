@@ -1,4 +1,5 @@
 # Brighton v United, 2 Jan. Shaw ill (Pochettino to TNT: a virus). 9' De Cuyper, left foot, centre of the box, high centre, off the bar, assist Chema Andres (ESPN, TNT). "Martinez was way too deep and kept De Cuyper onside" (NBC live blog).
+exec(open(os.path.dirname(_G) + "/brighton_goals.py").read())
 def deep(place, a, d, *L, line="three", late="deep", go="through"):
     """The defensive line from behind United's goal: three step up, one stays deep and keeps the runner onside."""
     def f(u, c):
@@ -17,7 +18,8 @@ TODAY = [
  ("T1", P(873, ("2 CLEAN SHEETS IN A ROW", "two", 960, 850, 60, YEL), fy=0)),
  ("T1", ground_("dayaway", ("LISANDRO MARTÍNEZ IN", "martínez", 960, 430, 84, YEL)), "ill", .2),
  ("T2", deep("dayaway", "united", "brighton", ("MARTÍNEZ KEEPS HIM ONSIDE", "deep", 960, 205, 60, YEL))),
- ("T2", feed("dayaway", "brighton2", "brighton1", "CHEMA ANDRÉS", "DE CUYPER", "kgreen", "united", ("BRIGHTON", 0, UTD, 0), 0, (-23., .11, 3.), (-10.5, .11, -2.5), (.5, 2.38, .1), "through", .8, "L", (((-34, 3.6, -11), (-13, 1, .5), 980), ((-21, 2.6, -9), (-3, 1.2, 0), 1120)), "9'"), "through", -.9),
- ("T3", ground_("dayaway")),
+ ("T2", g1(), "through", -.9),
+ ("T3", g2()), ("T3", g3(), "two", -.1), ("T3", g4(), "then", -.1),
+ ("T5", ground_("dayaway")),
  ("T4", back4("grey", "united", ("THREE WEEKS AGO: LEFT-BACK", "left-back", 960, 205, 60, YEL), shaw=99, dorgu=99)),
 ]
