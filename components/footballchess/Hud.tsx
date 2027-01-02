@@ -34,7 +34,7 @@ function Words({ t }: { t: Table }) {
 /** one light for each turn you have in this puzzle */
 function Steps({ t }: { t: Table }) { const n = t.puzzle?.n ?? 2; return <span className="fc-studs">{Array.from({ length: n }, (_, i) => <i key={i} data-on={t.done || i < n - t.left || undefined} />)}</span>; }
 function School({ t }: { t: Table }) { return <div className="fc-row6"><ol>{LESSONS.map((l, i) => <li key={l.k} data-on={i === t.lesson || undefined} data-done={i < t.lesson || undefined}><Man t={t} side={0} k={l.k} />{i < t.lesson && <Icon d="tick" s={20} />}</li>)}</ol><button className="fc-alt" onClick={() => t.skip()}>Skip</button></div>; }
-function Shout({ t }: { t: Table }) { if (!t.shout) return null; const red = t.scorer === 1 && t.mode !== "learn"; return <div className="fc-shout" data-red={red || undefined} data-long={t.shout.length > 5 || undefined} role="status"><b>{t.shout}</b>{t.mode !== "learn" && t.mode !== "puzzle" && <span>{t.name(t.scorer)}</span>}</div>; }
+function Shout({ t }: { t: Table }) { if (!t.shout) return null; const red = t.scorer === 1 && t.mode !== "learn"; return <div className="fc-shout" data-red={red || undefined} data-long={t.shout.length > 5 || undefined} role="status"><b>{t.shout}</b></div>; }
 
 const where = (s: number) => (s >= GOAL ? "" : `${"ABCDEFG"[s % W]}${Math.floor(s / W) + 1}`);
 /** every turn so far; press one to look at it */
