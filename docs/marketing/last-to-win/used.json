@@ -285,7 +285,7 @@
   "seed": 984
  },
  "world-cup-2030-winner": {
-  "penalty": 0.93,
+  "penalty": null,
   "ring": "N48_BR42_L30-45.json",
   "seed": 51
  }
