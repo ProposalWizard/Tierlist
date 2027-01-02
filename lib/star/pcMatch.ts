@@ -70,8 +70,7 @@ const KEYS: { key: string; what: string; needs?: Mechanic }[] = [
   { key: "Mouse", what: "Pull back to aim. Click to strike." },
   { key: "W A S D", what: "Steer your run.", needs: "steer" },
   { key: "Shift", what: "Sprint.", needs: "sprint" },
-  { key: "Space", what: "Knock the ball past a man.", needs: "dribble" },
-  { key: "E", what: "Step-over.", needs: "skillMoves" },
+  { key: "Arrows", what: "Do a skill.", needs: "dribble" },
 ];
 
 /** The keys under the map. A move a new career has not opened yet says when it opens (mechanics.ts). */

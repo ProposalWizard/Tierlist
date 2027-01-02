@@ -31,3 +31,5 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (31 Dec, ~16:45, the dribble camera) "camera still looks a bit high, zoomed, maybe it should zoom slow if your doing a skill"
 
 (2 Jan 2027, ~06:10, asked whether a skill drawing's "up" should be the way he runs or up the screen) "Up the screen"
+
+(2 Jan 2027, ~07:10, asked whether the new dribble should go into normal matches) "Put it in matches"

@@ -64,8 +64,10 @@ import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callFo
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
 import { stickRest, snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THUMB, type Thumb, type ThumbAt } from "@/lib/star/carryThumb";
 import { SkillZoom } from "@/lib/star/skillZoom";
-import { ballToBig, dribblePitch, fromBig, leadOnBig, onBig } from "@/lib/star/dribblePitch";
-import { bowOf, setCarrySides, carryMates, carryTest, flickCarry, skillCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
+import { ballToBig, dribblePitch, fromBig, leadOnBig, onBig, runIsComing } from "@/lib/star/dribblePitch";
+import { everyChanceRuns, runChance } from "@/lib/star/runChance";
+import { storyOn } from "@/lib/star/storyMode/match/people";
+import { bowOf, setCarrySides, carryMates, carryTest, fillTeams, setMatchRun, flickCarry, skillCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
 import { drawDown, drawMove, drawRest, drawUp, keyPress, keyWay, type Drawing, type KeyDraw } from "@/lib/star/skillInputs";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
@@ -74,7 +76,7 @@ import { bootPace } from "@/lib/star/bootPace";
 import { gymSkillBonus, lateLegs } from "@/lib/star/gym/effect";
 import { afterPassStickOn } from "@/lib/star/afterPass";
 import { mechanicOpen, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
-import { dealDribble, dribbleLevelFor, newDribbleDeal, type DribbleDeal } from "@/lib/star/dribbleDeal";
+import { dealDribble, isOpenPlay, dribbleLevelFor, newDribbleDeal, type DribbleDeal } from "@/lib/star/dribbleDeal";
 import { ruleBookFor } from "@/lib/star/ruleBook";
 import { deflectBlock } from "@/lib/star/deflection";
 import { CAUGHT_WORD, MISKICK_WORD, clearedLine, deadBallWord, defenderCleared } from "@/lib/star/resultWords";
@@ -1473,7 +1475,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const matchStateRef = useRef<HiddenMatchState>(newMatch(mulberry32(seed)));
   // Chances: New only — the deal that turns a fitting moment into a top-down
   // dribble (lib/star/dribbleDeal.ts). Its own stream; Old never touches it.
-  const dribbleDealRef = useRef<{ deal: DribbleDeal; rng: () => number } | null>(null);
+  const dribbleDealRef = useRef<{ deal: DribbleDeal; rng: () => number; roll: number | null } | null>(null);
   /** The live radar (Settings → Look → Match radar): every minute the unseen
    *  match plays, by minute (hiddenMatch.ts's radarTrace). */
   const radarTraceRef = useRef(new Map<number, RadarTick>());
@@ -1759,7 +1761,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /** The one line of help, on the first run with the ball ever on this phone. */
   const [carryHelp, setCarryHelp] = useState(false);
   const carryHelpEnd = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (carryHelpEnd.current) clearTimeout(carryHelpEnd.current); }, []);
+  useEffect(() => () => { if (carryHelpEnd.current) clearTimeout(carryHelpEnd.current); setMatchRun(null); }, []);
   /** The stamina bar on screen: how full (0..1), the cap your energy sets (0..1), sprinting. */
   const [stamUi, setStamUi] = useState<{ v: number; cap: number; sprint: boolean; auto: boolean } | null>(null);
   const stamUiAtRef = useRef(0);
@@ -7131,6 +7133,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       }
       if (c.end) {
         const saved = c.end.by < 0;
+        sc.passTarget = null; // (he never kicked it: not a pass that went astray)
+        wonDribble(c);
         k.lostAt = performance.now(); k.stick = null; k.skill = null; k.aim = null;
         draggingRef.current = false; dragRef.current = null; thumbOriginRef.current = null; setAim(null);
         if (saved) { const g = sc.keeper; g.dive = 0; g.saveKind = "low"; g.saveDir = sc.player.x >= g.x ? 1 : -1; g.saveLunge = 0.6; }
@@ -7144,6 +7148,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     baseViewportRef.current = followRun(baseViewportRef.current, want, dt);
     viewportRef.current = baseViewportRef.current;
   };
+  /** A run that beat a man is a dribble won, once (as the old run counted it), however it ends. */
+  const wonDribble = (c: Carry) => { if (c.beaten > 0) { tallyRef.current.dribbles += 1; setStats({ ...tallyRef.current }); } };
   /** What a thumb's travel is measured on: the phone's width. */
   const thumbW = () => Math.min(canvasRef.current!.getBoundingClientRect().width, window.innerWidth, 480);
   /** RUL-3D-049. The left thumb runs him (where it lands is the middle of the stick; a snap of it is a move too); the right thumb's swipes are moves; either on the ball pulls it back, and letting go kicks. All at once if you like. */
@@ -7199,6 +7205,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (e.type === "pointercancel" || screenPull(d, sc.ball) < MIN_PULL || power < 0.02) return true; // no pull: he runs on
     // Struck as he runs. The men start the flight from where they are; a bend in the pull bends the ball the same way.
     const dir = { x: sc.ball.x - d.x, y: sc.ball.y - d.y }, big = pitchNow();
+    wonDribble(c);
     carryRef.current = null; carryOutRef.current = { sc, hold: three ? throughS(pullBack((now - k.press) / 1000, power)) : 0, shot: { from: { x: sc.ball.x, y: sc.ball.y }, dir }, men: c.men.map((m) => ({ o: m.o, v: { x: m.v.x / big, y: m.v.y / big } })) };
     for (const q of sc.defenders) { q.homeX = q.x; q.homeY = q.y; }
     c.mates.forEach((m) => { const r = [sc.runner, ...sc.secondaryRunners].find((q) => q?.pos === m.o); if (r) { r.to = { x: r.pos.x + (m.v.x / big) * 1.2, y: Math.max(1, r.pos.y + (m.v.y / big) * 1.2) }; r.moving = false; } });
@@ -9884,6 +9891,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     }
 
     pendingRequestRef.current = step.request;
+    // A run with the ball is next: the 3D builds its bigger pitch now, a little at a time, while you read.
+    if (step.request && frameObsRef.current?.hide2D && newChancesOn() && !storyOn() && ((isOpenPlay(step.request) && everyChanceRuns()) || dealRun(step.request, false).dribble)) runIsComing();
     if (step.request && subOnRef.current) subChancesRef.current += 1;
 
     // ── Into the commentary, a line at a time ──
@@ -10347,11 +10356,19 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   }, [phase]);
 
   // Load a new scenario onto the canvas and enter aim phase.
+  /** Is this moment a run with the ball (lib/star/dribbleDeal.ts)? `take`: it is being served now. Without it this only looks ahead: the same roll is kept for when it is. */
+  const dealRun = (r: ScenarioRequest, take: boolean): ScenarioRequest => {
+    const d = (dribbleDealRef.current ??= { deal: newDribbleDeal(), rng: mulberry32((seed ^ 0xd21bb1e) >>> 0), roll: null });
+    const car = careerRef.current, roll = () => { const v = (d.roll ??= d.rng()); if (take) d.roll = null; return v; };
+    return dealDribble(r, dribbleLevelFor(car ? divisionOf(car) : undefined, fixture?.competition), take ? d.deal : { served: [...d.deal.served] }, roll);
+  };
   const loadScenario = (attacking: boolean) => {
     sceneGenRef.current += 1;
     runOnRef.current = null;
     bootRef.current = null;
     applyClearanceRules();
+    // A run with the ball is one chance's (carry.ts). The same move carrying on keeps it: there is no cut to change the pitch at.
+    if (openOnRef.current || !chainRef.current || (chainRef.current.touchTouches === undefined && !carryOnRef.current)) setMatchRun(null);
     seedRef.current += 1;
     rngRef.current = countedRng(seedRef.current, rngCallCountRef);
     const rng = rngRef.current;
@@ -10433,10 +10450,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // match's own request, exactly as before.
     let request = rawRequest;
     if (rawRequest && !chain && newChancesOn()) {
-      const d = (dribbleDealRef.current ??= { deal: newDribbleDeal(), rng: mulberry32((seed ^ 0xd21bb1e) >>> 0) });
-      const car = careerRef.current;
-      request = dealDribble(rawRequest, dribbleLevelFor(car ? divisionOf(car) : undefined, fixture?.competition), d.deal, d.rng);
+      request = dealRun(rawRequest, true);
     }
+
+    // Test copies only: every open-play chance is a run with the ball (?dribbles=1, lib/star/runChance.ts).
+    if (!chain && request && !request.dribble && isOpenPlay(request) && everyChanceRuns()) request = { ...request, dribble: true, reason: "You pick it up with space to run into" };
 
     // A test page asking for dribble runs only (the `dribbleOnly` prop).
     if (dribbleOnlyRef.current && !attacking && !chain) {
@@ -10472,8 +10490,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (loadTeammatePenalty(request, rng)) return;
     }
 
+    // A RUN WITH THE BALL (Harry, 2 Jan 2027: "Put it in matches"): one of the match's own chances with grass in front of you, both teams
+    // there, your own legs and feet against theirs (carry.ts). How often is the deal's (dribbleDeal.ts), as it was. The trial's drill keeps its own run.
+    const runSc = !attacking && !chain && !setPiece && request?.dribble && !dribbleDrill() && !storyOn()
+      ? runChance(rng, { keeper: strengthRef.current, team: teamRef.current, vision: visionRef.current }, formationShapeFor()) : null;
+    if (runSc) {
+      setMatchRun({ technique: tiredSkills().technique, pace: legsPace() ?? 60, opp: Math.round(oppStrengthRef.current ?? 65) });
+      fillTeams(runSc, rng);
+    }
+
     // A run at the defence rather than a ball to strike.
-    if (!attacking && request?.dribble) {
+    if (!attacking && request?.dribble && !runSc) {
       if (USE_FIRST_PERSON_DRIBBLE) {
         // Pace/opponent strength/wave shape are fixed production values, not
         // read off the career or tuned per scenario the way the old system's
@@ -10568,7 +10595,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // own rules (the free-kick wall) included; faces, roles and the camera
     // are done below. A touch-mode re-touch is the SAME move carrying on, so
     // it is repositioned, never remade.
-    if (chain && isTouchContinuation) {
+    if (runSc) {
+      if (request) lastDealRef.current = request.deal;
+      scenarioRef.current = runSc;
+    } else if (chain && isTouchContinuation) {
       resetForTouchOn(scenarioRef.current, chain.pos);
     } else {
       // A move carrying on keeps the last request's deal rules (play style,
@@ -10706,7 +10736,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // The kind is final from here: the authored-shape overlay above changes
     // where the bodies are, never which chance this is.
     onChanceServedRef.current?.({
-      kind: scenarioRef.current.kind,
+      kind: runSc ? "dribble" : scenarioRef.current.kind,
       minute: matchMinuteRef.current,
       reason: request?.reason,
       scenario: snapshotScenario(scenarioRef.current),
@@ -10732,6 +10762,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // fired for this exact spot a moment ago.
     if (isTouchContinuation) {
       pushLine("Still got it — looks up again.");
+    } else if (runSc) {
+      pushLine(`${playerLabel()} has it, and there's space to run at them.`);
     } else {
       pushLine(commentaryBuildup(scenarioRef.current.kind, rngRef.current, targetName(scenarioRef.current)));
     }

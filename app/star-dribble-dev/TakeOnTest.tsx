@@ -1,7 +1,7 @@
 "use client";
 import { setActiveFoot } from "@/lib/star/kickFoot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import MovesPage from "./MovesPage";
+import MovesPage from "@/components/star/MovesPage";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import type { Scenario } from "@/lib/star/canvasEngine";
@@ -17,7 +17,7 @@ import { mulberry32 } from "@/lib/star/season";
 /**
  * RUNNING WITH THE BALL (lib/star/carry.ts): the match's own chances from well outside the box with grass in front, each after its build-up, in the
  * real match (EnginePlay). The pass reaches you and you are already running, with everybody there; you kick whenever you
- * like. Nothing is saved, and the match and training do not have it yet.
+ * like. Nothing is saved. The match serves the same run (lib/star/runChance.ts), with your own numbers.
  */
 const WHO = [["Weak", 40, 50], ["Middle", 65, 65], ["Strong", 90, 85]] as const;
 const MEN = [["Easy men", 45], ["Normal men", 65], ["Top men", 85]] as const;
