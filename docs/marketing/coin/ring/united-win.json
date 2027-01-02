@@ -7,8 +7,8 @@
   "WHEN WILL MAN UNITED",
   "NEXT WIN THE LEAGUE?"
  ],
- "balls": 9,
- "seed": 243,
+ "balls": 14,
+ "seed": 87,
  "table_of": "prem",
  "rows": [
   [
@@ -24,137 +24,173 @@
  "year": 2074,
  "year_said": "twenty seventy four",
  "talk": {
-  "seed": 7,
+  "seed": 21,
   "say": [
    [
-    "[calm, dry]",
-    "Nine United badges. Empty the ring, and that's the year they win the league."
+    "[upbeat, excited, talking fast]",
+    "You asked for it! When will Man United next win the league?"
    ],
    [
-    "[curious]",
-    "Pick a year now, before it gets there."
+    "[upbeat, excited, talking fast]",
+    "Fourteen badges. Empty the ring and that's your year."
    ],
    [
-    "[matter of fact]",
-    "The last one was twenty thirteen."
+    "[upbeat, excited, talking fast]",
+    "Come on then, pick a year, quick!"
    ],
    [
-    "[laughing]",
-    "Rooney still had hair. New hair, but hair."
+    "[upbeat, excited, talking fast]",
+    "Last one was twenty thirteen, by the way."
    ],
    [
-    "[calm]",
-    "Anything under twenty thirty and they're buzzing."
+    "[laughing, talking fast]",
+    "Rooney's had two hairlines since then."
    ],
    [
-    "[sighing]",
-    "Come on, drop."
+    "[upbeat, excited, talking fast]",
+    "Keep them coming, keep them coming."
    ],
    [
-    "[dry]",
-    "City fans reckon it never empties."
+    "[upbeat, excited, talking fast]",
+    "There goes another season."
    ],
    [
-    "[curious]",
-    "What year did you say? Keep it in your head."
+    "[cheeky, talking fast]",
+    "Liverpool fans are loving this already."
    ],
    [
-    "[calm, quiet]",
-    "It's getting thin in there now."
+    "[upbeat, excited, talking fast]",
+    "Anything before twenty thirty, I'd take that."
    ],
    [
-    "[cheeky]",
-    "Your grandkids might see this one."
+    "[upbeat, excited, talking fast]",
+    "Out you go, out you go!"
    ],
    [
-    "[tense, quietly]",
-    "Watch the gap."
+    "[upbeat, excited, talking fast]",
+    "Cantona's collar's still up waiting."
    ],
    [
-    "[quiet]",
-    "Slowly."
+    "[upbeat, excited, talking fast]",
+    "It's getting empty now, look."
    ],
    [
-    "[dry]",
-    "He's taking his time."
+    "[cheeky, talking fast]",
+    "City fans reckon it never happens."
    ],
    [
-    "[tense]",
-    "This is the one, I reckon."
+    "[upbeat, excited, talking fast]",
+    "Come on, just a few left!"
    ],
    [
-    "[quiet]",
-    "Just go."
+    "[upbeat, excited, talking fast]",
+    "This is the bit I can't stand."
    ],
    [
-    "[calm]",
-    "Honestly, it's like watching them defend a corner."
+    "[upbeat, excited, talking fast]",
+    "It's bouncing all over the place."
    ],
    [
-    "[quiet, tense]",
-    "One more. That's all they need."
+    "[upbeat, excited, talking fast]",
+    "Go on, son, find the gap!"
    ],
    [
-    "[sighing]",
-    "Of course it's the last one that won't go."
+    "[upbeat, excited, talking fast]",
+    "Fergie would've had this out ages ago."
+   ],
+   [
+    "[upbeat, excited, talking fast]",
+    "One more. That's all they need!"
+   ],
+   [
+    "[upbeat, excited, talking fast]",
+    "Get out of there!"
+   ],
+   [
+    "[upbeat, excited, talking fast]",
+    "It's lining up, it's lining up."
+   ],
+   [
+    "[upbeat, excited, talking fast]",
+    "Any second now."
    ]
   ],
   "short": [
-   "Come on, drop.",
-   "Watch the gap.",
-   "Slowly.",
-   "Just go.",
-   "He's taking his time."
+   "Come on, just a few left!",
+   "There goes another season.",
+   "Get out of there!",
+   "Any second now.",
+   "Out you go, out you go!"
   ],
   "miss": [
    [
-    "[wincing]",
-    "Ooh. Off the edge."
+    "[surprised, talking fast]",
+    "Ohh, off the edge!"
    ],
    [
-    "[groaning]",
-    "No, no. So close."
+    "[frustrated, talking fast]",
+    "No way, that was in!"
    ],
    [
-    "[laughing, frustrated]",
-    "How? It was in the gap!"
+    "[laughing, talking fast]",
+    "How has that stayed in?"
    ],
    [
-    "[quietly annoyed]",
-    "You're joking."
+    "[excited, talking fast]",
+    "So close! So close!"
    ],
    [
-    "[exasperated]",
-    "Just fall out, man."
+    "[frustrated, talking fast]",
+    "Are you having a laugh?"
    ],
    [
-    "[laughing]",
-    "I can't watch this."
+    "[excited, talking fast]",
+    "It kissed the gap!"
    ],
    [
-    "[tense]",
-    "Nearly. Nearly."
+    "[surprised, talking fast]",
+    "Not again!"
    ]
   ],
   "follow": [
-   "[casual]",
-   "@follow Follow for more of these, by the way."
+   "[upbeat, excited, talking fast]",
+   "@follow Make sure you follow if you haven't!"
   ],
   "end": [
    [
-    "[excited]",
-    "There it is! {y}."
+    "[excited, shouting]",
+    "YES! It's out! {y}!"
    ],
    [
-    "[dry]",
-    "Man United, champions. Only took sixty one years."
+    "[laughing, talking fast]",
+    "Man United, champions. Sixty one years, but they got there."
    ],
    [
-    "[casual]",
-    "@next So whose club is next? Comment it."
+    "[upbeat, excited, talking fast]",
+    "@next So whose club is next? Comment it!"
    ]
   ]
  },
- "br": 84,
- "gap": 31
+ "br": 68,
+ "gap": 30,
+ "legends": [
+  [
+   "legends-utd/fergie.png",
+   390,
+   0,
+   1920
+  ],
+  [
+   "legends-utd/rooney.png",
+   400,
+   620,
+   1920
+  ],
+  [
+   "legends-utd/cantona.png",
+   450,
+   335,
+   1920
+  ]
+ ]
 }
