@@ -58,6 +58,23 @@ Newest first. Each is something that was actually said.
   of a place from the same side.
 - **"Always tell me if work stops."** A builder that stops, for any reason, is reported to him at once.
 
+### 2 Jan 2027, evening — gold stars, characters, places, no Higgsfield (Harry)
+- ~~A gold star in the air on every Mind the Window level.~~ **"It shouldn't be on every single level. It should only be
+  on levels that you can't really think of a creative way to get 3 stars."** A star is a trick with something in the
+  scene (off the gnome, through the tyre). Gold stars in the air only on wide-open shots, and near the target
+  ("have 2 stars at the bottom to get into the basketball hoop").
+- **"It's looking like Claude Blender Basic ... NPCs that no one would ever care about ... not characters that would have
+  a name."** A game's people need a name, an outline you know at a glance, a face, a prop and a joke. No smooth
+  one-colour blobs. Football Raiders: style A (chunky, worn, strong faces) is the fallback; "a lot more creative" first.
+- **The standard for 3D is Mind the Window** ("that looks very good"): light baked in Blender, real materials with
+  wear, a near, a middle and a far.
+- **Higgsfield: never** ("which I said to never do"). Not for concepts either (RUL-3D-002).
+- **Attacking and defending must feel different**, each player online has their own full screen, and a raid game needs a
+  climb like Clash Royale's: a rating, leagues, a road ("where you climb up your elo").
+- **A survivors game needs places, not "pitches the whole time"**, and random events on the map. Look to Risk of Rain.
+- **Chess pieces "need to be perfected"**; its people come from our own models, not blobs.
+- **A race is not "2 hoops and then a ball"**: creative course, not the stadium, and dribbling.
+
 ### 2 Jan 2027 — no paper UI (Harry, on the Stadium Royale remake)
 - **"I don't love the paper ui it's sooo ai looking."** No cream or beige cards, no paper or newsprint, no flat boxes with
   a dark outline, in any small game. He likes that game's world: the interface should look made from the same world
