@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from multiprocessing import Pool
 import course as C
 cv2.setNumThreads(1)
-D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');V2=os.environ.get('DROPV')=='2';WK=REPO+'/.recordings/last-to-win/drop'+('2' if V2 else '');os.makedirs(WK,exist_ok=True);FT=REPO+'/.recordings/fonts/';AS=REPO+'/.recordings/last-to-win/assets/';X,Y=1080,1920;FPS=60;SEED=int(sys.argv[1]);TOP=-900;BOT=C.END+900
+D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');V2=os.environ.get('DROPV')=='2';WK=REPO+'/.recordings/last-to-win/drop'+('2' if V2 else os.environ.get('DROPN',''));os.makedirs(WK,exist_ok=True);FT=REPO+'/.recordings/fonts/';AS=REPO+'/.recordings/last-to-win/assets/';X,Y=1080,1920;FPS=60;SEED=int(sys.argv[1]);TOP=-900;BOT=C.END+900
 F_=lambda n,s:ImageFont.truetype(FT+n,s);AN=lambda s:F_('Anton-Regular.ttf',s);PX=lambda s:F_('Poppins-ExtraBold.ttf',s)
 def TT(s):
     f=F_('TikTokSans.ttf',s);f.set_variation_by_axes([{b'Weight':800}.get(a['name'],a['default']) for a in f.get_variation_axes()]);return f
@@ -13,6 +13,7 @@ if not os.path.exists(pk): pickle.dump(C.run(SEED),open(pk,'wb'))
 RUN=pickle.load(open(pk,'rb'));P,F,EV,FIRST,ORD=RUN['P'],RUN['F'],RUN['ev'],RUN['first'],RUN['order'];V0,V1=RUN['var']
 TE=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];CAST=['MAN UNITED','PALACE'] if not V2 else os.environ.get('CAST3','MAN UNITED,CHELSEA,SPURS').split(',');LATE=['CHELSEA','SPURS','ARSENAL','LIVERPOOL','MAN CITY','LEEDS'] if not V2 else ['ARSENAL','LIVERPOOL','NEWCASTLE','VILLA','MAN CITY','EVERTON'];rg=random.Random(SEED);rest=[t['name'] for t in TE if t['name'] not in CAST+LATE];rg.shuffle(LATE);rg.shuffle(rest);RK=CAST+LATE+rest;NAME=[None]*20
 CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}.json')).items()} if not V2 and os.path.exists(D+f'/cast_{SEED}.json') else {}
+if CM: CAST=[CM.get(ORD[0],CAST[0]),CM.get(ORD[1],CAST[1])]      # the end card names whoever really got there first
 if CM: _l=[n for n in RK if n not in CM.values()];NAME=[CM.get(b) or _l.pop(0) for b in range(20)]
 else:
     for k,b in enumerate(ORD): NAME[b]=RK[k]
