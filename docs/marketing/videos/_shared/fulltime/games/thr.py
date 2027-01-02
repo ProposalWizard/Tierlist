@@ -64,6 +64,7 @@ SHOTS = [
  ("D1", P(872, ("SHAW: ILL", "shaw", 560, 830, 62), ("HEAVEN: ILL", "heaven", 1340, 830, 62), fy=0), "shaw", -.2),
  ("D1", number(19, ("YEARS OLD", "nineteen", 960, 690, 64), ("THE ONLY ONE LEFT", "nineteen", 960, 795, 58, YEL), w="nineteen"), "only", -.2),
  ("D2", three("grey", "united", ("3 MEN, THE WHOLE WIDTH", "those", 960, 205, 62, YEL), back="those", right="both", left=("both", .3))),
- ("D2", number(17, ("BRIGHTON SHOTS", ("seventeen", .2), 960, 690, 64), w="seventeen"), "brighton", -.2),
+ ("D3", versus("BRIGHTON", 19, UTD, 7, wa="nineteen", wb="seven", title="SHOTS TODAY")),
+ ("D3", g6(), "pascal", -.2),
  ("L42", endroom(818, "TRUST POCH BALL?")),
 ]

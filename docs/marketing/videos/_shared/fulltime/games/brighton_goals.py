@@ -8,6 +8,7 @@ def g2(): return feed("dayaway", "utdblk1", "brighton0", "DALOT", "STRUIJK", "kg
 def g3(): return feed("dayaway", "brighton2", "brighton1", "KADIOGLU", "HINSHELWOOD", "kgreen", "utdblk", (BHA, 1, UTD, 1), 0, (-17.5, .11, 4.5), (-5.6, .11, .6), (.5, .5, 0.), ("hinshelwood", -.1), .7, "R", (((-31, 3.6, -5), (-11, 1, 2), 1050), ((-15, 2.5, -7.5), (-2.5, 1, 0), 1220)), "49'")
 def g4(): return feed("dayaway", "utdblk2", "utdblk1", "DORGU", "MBEUMO", "kgreen", "brighton", (BHA, 2, UTD, 1), 1, (-6.5, .11, -9.5), (-2.9, 2.0, 2.4), (.5, .3, -2.6), "lifts", .8, "H", (((-20, 3., -15), (-4, 1, -5), 1050), ((-15, 2.5, -8), (-2, 1.2, .5), 1180)), "51'", head=True, T=.3)
 def g5(w="loose"): return feed("dayaway", "brighton2", "brighton1", "RUTTER", "DIEGO GÓMEZ", "kgreen", "utdblk", (BHA, 2, UTD, 2), 0, (-23., .11, 1.), (-10., .11, 6.), (.5, .4, -2.9), w, .9, "R", (((-36, 3.8, -6), (-13, 1, 3.5), 1020), ((-20, 2.7, -6), (-3, 1, 1.2), 1120)), "69'")
+def g6(w="fourth"): return feed("dayaway", "brighton1", "brighton0", "DE CUYPER", "GROß", "kgreen", "utdblk", (BHA, 3, UTD, 2), 0, (-9., .11, -14.), (-12., .11, .5), (.5, .4, -2.8), w, .8, "R", (((-34, 3.8, -4), (-12, 1, -5), 1000), ((-21, 2.8, -7), (-3, 1, -.5), 1120)), "82'")
 def deep(place, a, d, *L, line="line", late="deep", go="through"):
     """The defensive line from behind United's goal: three step up, one stays deep and keeps the runner onside."""
     def f(u, c):
