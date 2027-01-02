@@ -35,3 +35,5 @@ Set these first (folders are not in the repo):
 
 `man.py` poses people (reach, look, hands, face). `stage.py` has lights, goal, crowd, glass, words. `grade.py` is the final colour pass.
 Rules: no real club kits, badges, players or trophies; hair right for each person; feet on the ground; look at every picture at 110 px.
+
+Site cards show the whole wide picture at 173 x 97 px on a phone. `stage.py` `title()` keeps the words at least 5.5% from every edge (`fit`); look at every wide at 173 px before calling it done.

@@ -24,6 +24,6 @@ area((-2.4, -3.2, 3.2), (0, 0, 1), 1.1, 120, (1, .94, .85)); area((2.6, 1.6, 3.0
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 1.5; sun.angle = .03; sun.color = (1, .66, .42); so = bpy.data.objects.new("sun", sun); s.collection.objects.link(so); so.rotation_euler = Vector((.7, .55, -.5)).to_track_quat("-Z", "Y").to_euler()
 if WIDE:
     c = cam((.15, -3.25, .72), (.10, 0, 1.17), 27, roll=-3, focus=2.7, f=5)
-    text("GAFFERS", fixed(c, .5, .955, 1.8), .44, (0, 0, 0), depth=.30, face=(1, .97, .90), side=(.75, .10, .01), glow_=.12, font="titan-one", align="CENTER", parent=c)
+    title(c, ("GAFFERS",), .24, .84, .52, 1.8, rot=(0, 0, 0), depth=.30, face=(1, .97, .90), side=(.75, .10, .01), glow_=.42, font="titan-one")
 else: cam((.12, -2.75, .72), (.08, 0, 1.04), 33, roll=-5, focus=2.4, f=5)
 done()
