@@ -10,14 +10,15 @@ import "./survivors.css";
 
 const FONTS = [["SvSofia", 700, "sofia-700"], ["SvSofia", 900, "sofia-900"]].map(([f, w, n]) => `@font-face{font-family:"${f}";font-weight:${w};src:url("${asset(`/unsaveable/fonts/${n}.woff2`)}") format("woff2");font-display:swap}`).join("");
 export default function Survivors() {
-  const box = useRef<HTMLDivElement>(null), paper = useRef<HTMLCanvasElement>(null), live = useRef<Live>({}), [g, set] = useState<Game | null>(null), [bad, setBad] = useState(false);
+  const box = useRef<HTMLDivElement>(null), live = useRef<Live>({}), [g, set] = useState<Game | null>(null), [bad, setBad] = useState(false);
   useEffect(() => {
-    let game: Game; try { game = new Game(paper.current!); } catch { setBad(true); return; } game.live = live.current; set(game); if (/[?&]test\b/.test(location.search)) (window as unknown as { sv: Game }).sv = game; const el = box.current!, size = () => { const r = el.getBoundingClientRect(); game.fit(r.width, r.height); }, see = new ResizeObserver(size); see.observe(el); size();
+    // a canvas of its own every time: one whose picture has been let go can never draw again
+    let game: Game; const paper = document.createElement("canvas"); box.current!.prepend(paper); try { game = new Game(paper); } catch { paper.remove(); setBad(true); return; } setBad(false); game.live = live.current; set(game); if (/[?&]test\b/.test(location.search)) (window as unknown as { sv: Game }).sv = game; const el = box.current!, size = () => { const r = el.getBoundingClientRect(); game.fit(r.width, r.height); }, see = new ResizeObserver(size); see.observe(el); size();
     const key = (on: boolean) => (e: KeyboardEvent) => { const k = e.key.toLowerCase(), s = game.get(); if (on && !e.repeat) { if ((k === "escape" || k === "p") && s.screen === "play") game.pause(!s.paused); if (s.phase === "level" && "123".includes(k)) game.take(Number(k) - 1); if (k === "enter" && s.phase === "bag") game.carryOn(); } if (k.startsWith("arrow")) e.preventDefault(); game.key(k, on); }, d = key(true), u = key(false), hide = () => { game.sound.hush(document.hidden); if (document.hidden) game.pause(true); };
-    addEventListener("keydown", d); addEventListener("keyup", u); document.addEventListener("visibilitychange", hide); return () => { removeEventListener("keydown", d); removeEventListener("keyup", u); document.removeEventListener("visibilitychange", hide); see.disconnect(); game.dispose(); set(null); };
+    addEventListener("keydown", d); addEventListener("keyup", u); document.addEventListener("visibilitychange", hide); return () => { removeEventListener("keydown", d); removeEventListener("keyup", u); document.removeEventListener("visibilitychange", hide); see.disconnect(); game.dispose(); paper.remove(); set(null); };
   }, []);
   const at = (e: React.PointerEvent) => { const r = box.current!.getBoundingClientRect(); return [e.pointerId, e.clientX - r.left, e.clientY - r.top] as const; };
-  return <div className="sv" ref={box}><style>{FONTS}</style><canvas ref={paper} />{bad && <p className="sv-bad">This phone can&apos;t show 3D. Try another browser.</p>}
+  return <div className="sv" ref={box}><style dangerouslySetInnerHTML={{ __html: FONTS }} />{bad && <p className="sv-bad">This phone can&apos;t show 3D. Try another browser.</p>}
     <div className="sv-pad" onPointerDown={(e) => { if (g?.get().screen !== "play") return; e.currentTarget.setPointerCapture(e.pointerId); g.down(...at(e)); }} onPointerMove={(e) => g?.move(...at(e))} onPointerUp={(e) => g?.up(e.pointerId)} onPointerCancel={(e) => g?.up(e.pointerId)} />
     <div className="sv-hurt" ref={(q) => { live.current.hurt = q; }} />{g && <Over g={g} live={live.current} />}</div>;
 }

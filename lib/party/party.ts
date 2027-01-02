@@ -54,21 +54,21 @@ export class Party {
   /** To everybody in the game, or to one. */
   say(m: unknown, to?: string) { this.send({ k: "say", f: this.id, ...(to ? { to } : {}), m }); }
   /** The game is over: back to the lobby together, nobody ready yet. */
-  again() { if (this.view.phase !== "playing") return; this.ready = false; for (const q of this.seen.values()) q.ready = false; this.view = { ...this.view, phase: "lobby" }; this.hello(); this.draw(); }
+  again() { if (this.view.phase !== "playing") return; this.ready = false; for (const q of Array.from(this.seen.values())) q.ready = false; this.view = { ...this.view, phase: "lobby" }; this.hello(); this.draw(); }
   close() { if (this.view.phase === "closed") return; this.send({ k: "bye", f: this.id }); clearInterval(this.timer); this.view = { ...this.view, phase: "closed" }; this.wire.close(); this.draw(); }
 
   private send(m: Msg) { this.wire.send(m); }
   private hello() { this.send({ k: "hi", f: this.id, v: this.o.version, n: cleanName(this.o.name), l: this.o.look ?? 0, r: this.ready, a: this.now() - this.born, g: this.view.phase === "playing" ? this.view.start!.round : 0 }); }
-  private begin(s: Start) { this.ready = false; for (const q of this.seen.values()) q.ready = false; this.view = { ...this.view, phase: "playing", start: s }; this.draw(); this.onStart(s); }
+  private begin(s: Start) { this.ready = false; for (const q of Array.from(this.seen.values())) q.ready = false; this.view = { ...this.view, phase: "playing", start: s }; this.draw(); this.onStart(s); }
   /** Once a second. Tests call it themselves. */
   tick() {
     if (this.view.phase === "closed" || this.view.phase === "full" || this.view.phase === "old") return; const t = this.now(); let gone = false;
-    for (const q of [...this.seen.values()]) if (t - q.last > GONE_MS) { this.seen.delete(q.id); gone = true; this.left(q.id); }
+    for (const q of Array.from(this.seen.values())) if (t - q.last > GONE_MS) { this.seen.delete(q.id); gone = true; this.left(q.id); }
     // the phone slept: everybody looks gone, and it is the line that has to be checked
     if (gone && !this.seen.size) this.wire.wake(); this.hello(); this.draw();
   }
   private left(id: string) { if (this.view.start?.ids.includes(id)) this.onGone(id); }
-  private order() { const t = this.now(); return [{ id: this.id, name: cleanName(this.o.name), look: this.o.look ?? 0, ready: this.ready, at: this.born, lost: false }, ...[...this.seen.values()].map((q) => ({ id: q.id, name: q.name, look: q.look, ready: q.ready, at: q.last - q.age, lost: t - q.last > LOST_MS }))].sort((a, b) => (Math.abs(a.at - b.at) > 1500 ? a.at - b.at : a.id < b.id ? -1 : 1)); }
+  private order() { const t = this.now(); return [{ id: this.id, name: cleanName(this.o.name), look: this.o.look ?? 0, ready: this.ready, at: this.born, lost: false }, ...Array.from(this.seen.values()).map((q) => ({ id: q.id, name: q.name, look: q.look, ready: q.ready, at: q.last - q.age, lost: t - q.last > LOST_MS }))].sort((a, b) => (Math.abs(a.at - b.at) > 1500 ? a.at - b.at : a.id < b.id ? -1 : 1)); }
   private draw() {
     const all = this.order(), host = all.find((q) => !q.lost)?.id; const mates = all.map((q) => ({ id: q.id, name: q.name, look: q.look, ready: q.ready, lost: q.lost, me: q.id === this.id, host: q.id === host }));
     this.view = { ...this.view, mates, host: host === this.id }; this.subs.forEach((f) => f());
@@ -100,7 +100,7 @@ export class Party {
 export class Finder {
   private id = newId(); private seen = new Map<string, number>(); private timer: ReturnType<typeof setInterval> | undefined; private done = false; waiting = 1;
   constructor(private wire: Wire, private o: { version: number; want: number; found: (code: string, made: boolean) => void; changed?: (waiting: number) => void; now?: () => number }) { wire.onState = (s) => { if (s === "on") this.tick(); }; wire.onMessage = (m) => this.hear(m); this.timer = setInterval(() => this.tick(), HELLO_MS); }
-  tick() { if (this.done) return; const t = (this.o.now ?? Date.now)(); for (const [k, at] of this.seen) if (t - at > 3500) this.seen.delete(k); this.count(); this.wire.send({ k: "seek", f: this.id, v: this.o.version }); const all = [this.id, ...this.seen.keys()].sort(); if (all.length >= this.o.want && all[0] === this.id) { const ids = all.slice(0, this.o.want), code = newCode(); this.wire.send({ k: "pair", f: this.id, v: this.o.version, ids, code }); this.end(); this.o.found(code, true); } }
+  tick() { if (this.done) return; const t = (this.o.now ?? Date.now)(); for (const [k, at] of Array.from(this.seen)) if (t - at > 3500) this.seen.delete(k); this.count(); this.wire.send({ k: "seek", f: this.id, v: this.o.version }); const all = [this.id, ...Array.from(this.seen.keys())].sort(); if (all.length >= this.o.want && all[0] === this.id) { const ids = all.slice(0, this.o.want), code = newCode(); this.wire.send({ k: "pair", f: this.id, v: this.o.version, ids, code }); this.end(); this.o.found(code, true); } }
   close() { if (!this.done) this.end(); }
   private end() { this.done = true; clearInterval(this.timer); this.wire.close(); }
   private count() { const n = this.seen.size + 1; if (n !== this.waiting) { this.waiting = n; this.o.changed?.(n); } }
