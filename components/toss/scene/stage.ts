@@ -40,6 +40,9 @@ export async function picture(url: string, o: { srgb?: boolean; one?: boolean; w
   t.wrapS = t.wrapT = o.wrap ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.generateMipmaps = o.mips !== false; t.minFilter = o.mips === false ? T.LinearFilter : T.LinearMipmapLinearFilter; t.anisotropy = o.aniso ?? 1; t.needsUpdate = true; return t;
 }
 
+
+/** The ball is never drawn smaller than this much of half the picture, and never more than so many times its size. */
+const FAR_BALL = [0.019, 2.6] as const;
 export class Stage {
   readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 170); readonly u: Uniforms; readonly post = new Post();
   /** The world that is up now, and its own moving parts (the garden's grass). */
@@ -99,6 +102,7 @@ export class Stage {
   /** What the ball is dressed as: its place in LOOKS (lib/toss/gifts.ts). */
   dress(i: number) { this.u.uLook.value = i; }
   /** Other things to draw (dots, dust): their shaders follow the quality tier too. */
+  /** How much bigger than it is the ball was drawn last. */ bigger = 1;
   add(o: T.Object3D, mats: T.ShaderMaterial[]) { this.scene.add(o); this.mats.push(...mats); if (this.tier === 3) for (const m of mats) { m.defines.DIRECT = ""; m.needsUpdate = true; } }
   /** Build every shader now, while the loading ring is up, so nothing hitches later. */
   async warm(levels: Level[], make: (l: Level) => Sim) { const seen = new Set<string>(); for (const l of levels) if (l.toys.some((t) => !seen.has(t.kind))) { for (const t of l.toys) seen.add(t.kind); this.setLevel(l, make(l)); if (this.gl.getContext().isContextLost()) throw new Error("the 3D stopped"); await atMost((this.gl as T.WebGLRenderer & { compileAsync?: (s: T.Object3D, c: T.Camera) => Promise<unknown> }).compileAsync?.(this.scene, this.cam), 4000); /* a graphics chip that never answers: go on, it is built when it is first drawn */ } }
@@ -148,11 +152,12 @@ export class Stage {
   draw(m: Moment, to: T.WebGLRenderTarget | null = null) {
     const { cam, u, gl } = this, s = m.shot, tall = this.look(s);
     const t = (u.uTime.value = m.t); (u.uSway.value as T.Vector4).set(Math.sin(t * 0.7) * 0.012 + Math.sin(t * 1.9) * 0.004, Math.cos(t * 0.53) * 0.012, Math.sin(t * 0.41 + 1) * 0.014, Math.cos(t * 0.6) * 0.01); (u.uFocus.value as T.Vector4).set(...s.sharp, this.post.blur ? 1 : 0);
-    const b = m.ball; this.ball.visible = b.show !== false; this.ball.position.set(b.p.x, b.p.y, b.p.z); this.ball.quaternion.copy(b.q); this.ball.scale.setScalar(b.size ?? 1); if (b.squash && Math.abs(b.squash.k - 1) > 1e-3) {
+    const b = m.ball, far = this.cam.position.distanceTo(b.p as T.Vector3) * Math.tan((this.cam.fov * Math.PI) / 360), big = b.size && b.size !== 1 ? b.size : Math.min(FAR_BALL[1], Math.max(1, (FAR_BALL[0] * far) / BALL_R)) /* far off it is drawn a little bigger than it is, or nobody could follow it; the ball that is played with stays the same */;
+    this.bigger = big; this.ball.visible = b.show !== false; this.ball.position.set(b.p.x, b.p.y + (b.size && b.size !== 1 ? 0 : (big - 1) * BALL_R), b.p.z); this.ball.quaternion.copy(b.q); this.ball.scale.setScalar(big); if (b.squash && Math.abs(b.squash.k - 1) > 1e-3) {
       const { d, k } = b.squash, w = 1 / Math.sqrt(k), g = k - w, sink = (1 - k) * BALL_R; SQ.set(w + g * d.x * d.x, g * d.x * d.y, g * d.x * d.z, 0, g * d.x * d.y, w + g * d.y * d.y, g * d.y * d.z, 0, g * d.x * d.z, g * d.y * d.z, w + g * d.z * d.z, 0, 0, 0, 0, 1);
       SM.compose(ZERO, b.q, ONE); this.ball.matrixAutoUpdate = false; this.ball.matrix.makeTranslation(b.p.x - d.x * sink, b.p.y - d.y * sink, b.p.z - d.z * sink).multiply(SQ).multiply(SM); this.ball.matrixWorldNeedsUpdate = true;
     } else this.ball.matrixAutoUpdate = true;
-    (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R * (b.size ?? 1) : 0);
+    (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R * big : 0);
     this.views.forEach((v, i) => m.poses[i] && v.show(m.poses[i], m.air)); this.moveFeet(m); this.extra?.see?.(cam); this.extra?.frame?.(m);
     this.cull(cam);
     gl.info.reset();
