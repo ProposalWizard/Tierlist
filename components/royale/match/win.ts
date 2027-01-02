@@ -54,7 +54,7 @@ export class Win {
     // the raiders
     const who = this.p.who.slice(0, 4), at = SPOTS[who.length]; who.forEach((n, i) => {
       const g = K.cast.get(n), base = { at: at[i], yaw: -at[i][0] * 0.16, off: rnd(i + 2), who: n };
-      if (g) { const r = clone(g.scene); r.traverse((o) => { o.castShadow = true; o.frustumCulled = false; const m = o as THREE.Mesh; if (m.isMesh && this.p.blue) { const q = keep((m.material as THREE.MeshStandardMaterial).clone()); q.onBeforeCompile = blue; m.material = q; } }); const mix = new THREE.AnimationMixer(r), clip = THREE.AnimationClip.findByName(g.animations, "cheer"); if (clip) { const a = mix.clipAction(clip); a.play(); a.time = base.off * clip.duration; } S.add(r); this.cast.push({ ...base, root: r, mix }); return; }
+      if (g) { const r = clone(g.scene); r.traverse((o) => { o.castShadow = true; o.frustumCulled = false; const m = o as THREE.Mesh; if (m.isMesh) { const q = m.material as THREE.MeshStandardMaterial; q.side = THREE.DoubleSide; q.color.setScalar(1.35); } if (m.isMesh && this.p.blue) { const q = keep((m.material as THREE.MeshStandardMaterial).clone()); q.onBeforeCompile = blue; m.material = q; } }); const mix = new THREE.AnimationMixer(r), clip = THREE.AnimationClip.findByName(g.animations, "cheer"); if (clip) { const a = mix.clipAction(clip); a.play(); a.time = base.off * clip.duration; } S.add(r); this.cast.push({ ...base, root: r, mix }); return; }
       const m = new Man3(lib, this.p.blue ? `${n}~` : n, (b) => worn(b, noise)); S.add(m.group); this.cast.push({ ...base, root: m.group, man: m });
     });
     // the stars
