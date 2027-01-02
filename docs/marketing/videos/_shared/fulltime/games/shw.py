@@ -65,7 +65,7 @@ SHOTS = [
  ("B1", number(7, ("DIFFERENT BACK LINES", .2, 960, 690, 62), ("IN SEVEN GAMES", ("seventh", .8), 960, 795, 60, YEL), w="seventh"), "seventh", -.5),
  ("B2", feed("euro", "palw1", "palw2", "OSORIO", "MATETA", "kgreen", "unitedaway", ("PALACE", 1, UTD, 0), 0, (-24., .11, -4.), (-11.5, .11, 1.), (.5, .5, .2), "robbed", 1.0, "R", (((-42, 4.6, 8), (-17, 1, -.5), 1080), ((-22, 2.8, 9), (-3, 1, .2), 1180)), "59'")),
  ("B2", P(876, ("OUT: YORO, DE LIGT, MARTÍNEZ", "yoro", 960, 850, 54), fy=0), "yoro", -.3),
- ("B2", number(19, ("YEARS OLD, NO GAMES", .2, 960, 690, 60), ("THE ONLY ONE ON THE BENCH", "never", 960, 795, 52, YEL), w="nineteen"), "one", -.2),
+ ("B2", number(19, ("YEARS OLD, NO GAMES", "nineteen", 960, 690, 60), ("THE ONLY ONE ON THE BENCH", "never", 960, 795, 52, YEL), w="nineteen"), "one", -.2),
  ("B3", back4("euro", "unitedaway", ("LEFT-BACK TO CENTRE-BACK", "moves", 960, 205, 62, YEL), shaw="dorgu", dorgu=("dorgu", .8), rb="DALOT")),
  ("C1", P(830, ("SHAW AT SOUTHAMPTON: 17", "seventeen", 1400, 860, 52, YEL), fx=.9, fy=0)),
  ("C1", P(882, ("ABOUT 50 GAMES THERE", "fifty", 960, 850, 62, YEL), fy=0), "done", -.5),
