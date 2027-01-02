@@ -39,7 +39,7 @@ const Toast = ({ text }: { text: string }) => <p className="cr-toast" role="stat
 function Hint({ g, v, root }: P & { root: React.RefObject<HTMLDivElement> }) {
   const h = g.hint(), [at, set] = useState<{ x: number; y: number; w: number; low: boolean } | null>(null), key = h?.at ?? "";
   useLayoutEffect(() => { if (!key) return set(null); const find = () => { const el = root.current?.querySelector(`[data-h="${key}"]`), b = el?.getBoundingClientRect(), o = root.current!.getBoundingClientRect(); set(b ? { x: b.left - o.left + (key.startsWith("card") ? Math.min(b.width / 2, 26) : b.width * 0.42), y: b.top - o.top + b.height * (o.bottom - b.bottom < 40 && b.height < 90 ? 0.3 : b.height < 90 ? 0.8 : 0.45), w: o.width, low: o.bottom - b.bottom < 40 && b.height < 90 } : null); }; find(); const t = [60, 320, 700].map((ms) => setTimeout(find, ms)); return () => t.forEach(clearTimeout); }, [key, root, v.sel.length, v.run?.phase]);
-  if (!h || !at) return null; return <div className="cr-hint" data-low={at.low || undefined} style={{ left: at.x, top: at.y }}><b style={at.x > at.w / 2 ? { right: at.x - at.w + 8 } : { left: 8 - at.x }}>{h.text}</b><Art h={finger} vb="0 0 46 66" /></div>;
+  if (!h || !at) return null; return <div className="cr-hint" data-low={at.low || undefined} style={{ left: at.x, top: at.y }}><b style={at.x > at.w / 2 ? { right: at.w > 560 ? -60 : at.x - at.w + 8 } : { left: at.w > 560 ? -60 : 8 - at.x }}>{h.text}</b><Art h={finger} vb="0 0 46 66" /></div>;
 }
 
 /* ---------- the match ---------- */

@@ -3759,11 +3759,48 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/pro-career, components/star/live, lib/star/live (match in sim.ts, players' thinking in ai.ts, one sitting in session.ts, controller in pad.ts, the story and its people in story.ts, their 3D scenes in stage.ts with Stage.tsx and Talk.tsx, how it begins in Opening.tsx, growing and the league in career.ts, the career in season.ts, playing somebody in two.ts, net.ts and online.ts, clubs in clubs.ts, the table in board.ts and app/api/pro-career/board). It has its own match code and never uses the career's engine. Tests: npx tsx tests/star/live{Sim,Match,Shots,Sits,Lessons,Moments,Feel,Still,Career,Clubs,Season,Two,Story}.mts.",
   },
+  "/cup-run": {
+    title: "Cup Run",
+    what: "A football card game. Your hand is players and moves; pick up to five and they become an attack on the pitch above. Beat the target in each match, spend the money on people who change the sums, and get through eight rounds to the Final.",
+    buttons: [
+      { group: "Front page", items: [["Kick off, or Carry on", "A new run, or back to the one you left."], ["Your deck", "Choose which team you start with. Dark ones show a bar: how close you are to opening them."], ["People", "Everyone you can sign. The dark ones you have not met yet."], ["Sound on / Sound off", "Top right."]] },
+      { group: "In a match", items: [["Tap cards", "Pick up to five. The line above shows what they make and what it is worth."], ["Attack", "Play them. The dots are the attacks you have left."], ["The two arrows", "Swap the cards you picked for new ones."], ["Sort", "Order your hand by number or by move."], ["The name of your attack", "The list of moves and what each is worth."], ["A person at the top", "What they do. Drag to change the order; they count from left to right."]] },
+      { group: "Transfer window", items: [["Tap anything", "What it does and what it costs, then buy it."], ["New", "Different people to choose from, for money."], ["Next", "On to the next match."]] },
+      { group: "The three lines (top left)", items: [["The moves, Your cards", "Look them up."], ["Front page", "Leave. The run is saved."], ["Give up this run", "Tap twice."]] },
+    ],
+    saving: ["Your run, your decks and the people you have met are saved in this browser only, by itself. Another phone starts from scratch."],
+    inGame: ["On the home page, in the Team only row, for the team and testers. Players do not see it, and one who types the address is turned away."],
+    dev: "app/cup-run, components/cuprun, lib/cuprun (all the rules). A page of its own: tools/cuprun. Tests: tests/cuprun.",
+  },
+  "/last-man-on": {
+    title: "Last Man On",
+    what: "You against hundreds of defenders. You run; your kicks happen by themselves. Collect what they drop, pick a scarf each time you go up a level, score when a goal opens, and last until the final whistle.",
+    buttons: [
+      { group: "Dressing room", items: [["Play", "Kick off with the player on show."], ["Arrows at the sides", "Look at the other players. A dark one says what opens him, with a bar."], ["A price", "Spend cash to get better at that for good. Best means there is no more to buy."], ["Speaker", "Sound on or off."]] },
+      { group: "On the pitch", items: [["Hold and drag anywhere", "Run that way. On a computer: W A S D or the arrow keys."], ["The two bars (top)", "Stop for a moment: what you have, Play on, or Walk off. On a computer: P or Escape."], ["Pick a scarf", "A new kick, or a better one. The game waits while you choose."]] },
+      { group: "After", items: [["Get better, or Dressing room", "Spend what you won."], ["Play again", "Straight back on."]] },
+    ],
+    saving: ["Cash, what you have bought and the players you have opened are saved in this browser only. A match you leave half way is not kept."],
+    inGame: ["On the home page, in the Team only row, for the team and testers. Players do not see it, and one who types the address is turned away."],
+    dev: "app/last-man-on, components/survivors, lib/survivors (the rules in run.ts, every number in data.ts). Fully 3D with its own ball rules; it does not use the match engine. A page of its own: tools/survivors. Tests: tests/survivors.",
+  },
+  "/football-chess": {
+    title: "Football Chess",
+    what: "Chess with a ball. Six men each on a marble board; each man moves his own way. The man on the ball can step, pass or shoot along his lines. Land on a rival and he is off until the next goal. First to two goals wins.",
+    buttons: [
+      { group: "On the board", items: [["Tap a man, then a lit square", "Move him. With the ball he takes it along; tap a team-mate to pass, or the goal to shoot."], ["Curved arrow (top right)", "Take your last move back."], ["The three lines (top left)", "The menu."]] },
+      { group: "Menu", items: [["Carry on", "Back to your game."], ["Play the regulars", "Eight rivals, each better than the last. Beat one to open the next."], ["Today's puzzle", "One a day, the same for everybody: score whatever red does."], ["Puzzle book", "60 puzzles: score in two, then score in three."], ["Two players", "On this phone, turn by turn."], ["The six men", "How each man moves, and the rules."], ["Sound on / off", "At the bottom."]] },
+      { group: "After two wrong tries at a puzzle", items: [["Show me", "Plays the answer. That puzzle then counts as shown, not solved."]] },
+    ],
+    saving: ["Your game, the rivals you have beaten and your puzzles are saved in this browser only, after every move. Another phone starts from scratch."],
+    inGame: ["On the home page, in the Team only row, for the team and testers. Players do not see it, and one who types the address is turned away."],
+    dev: "app/football-chess, components/footballchess, lib/footballchess (rules.ts has no picture in it; the rival thinks in worker.ts). How the pieces and puzzles are made: tools/footballchess/README.md. Tests: tests/footballchess.",
+  },
   "/mind-the-window": {
     title: "Mind the Window",
-    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the frosty school Playground, and on to the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. Then up on the Rooftops at sunset: wind, a skylight, a crane hook that carries you, a power cut you end with one kick, and a drop on to the last train. 13 garden levels, 13 in the Playground, 11 on the Street and 9 on the Rooftops, three stars each. The kicks steadily get bigger: from about 3 metres in the garden to more than 60 on the last rooftop, and each world starts and ends bigger than the one before. Some levels take two kicks: the camera goes with the ball and you kick again from where it lands. Six more worlds are drawn on the map but not built yet. Only the team can open it for now.",
+    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the frosty school Playground, and on to the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. Then up on the Rooftops at sunset: wind, a skylight, a crane hook that carries you, a power cut you end with one kick, and a drop on to the last train. That train goes to the Stadium: out of the tunnel, off the big drum, the flying camera, the big screen, and a shot from the roof into the far goal. 59 levels (14, 14, 12, 9 and 10), three stars each, and all three can be won in one go. The kicks steadily get bigger and the last level of every world is one huge shot. Win it and the ball flies straight into the next world, with no menu. Some levels take two kicks: the camera goes with the ball and you kick again from where it lands. The worlds after that are drawn on the map but not built yet. Only the team can open it for now.",
     buttons: [
-      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. The levels are numbered straight through, 1 to 46, from the garden to the rooftops. A level you have already been to stays open. Tap the next world's name at the top, or scroll up, to go to the next world. Every built world is open while we build."]] },
+      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. The levels are numbered straight through, 1 to 59, from the garden to the stadium. Each opens when you have done the one before; a level you have already been to stays open. The last level of a world is locked until you have enough stars there: the bar fills as you win them, and the button under it takes you to the easiest one you are missing. Tap the next world's name at the top, or scroll up, to go to the next world. Every built world is open while we build."]] },
       {
         group: "In a level",
         items: [
@@ -3779,7 +3816,7 @@ export const ADMIN_GUIDES = {
       { group: "Helps (only after 3 misses, and only if you have some)", items: [["Long line", "The dots show the whole kick, for the rest of this level. Used up when you kick."], ["Magnet", "Pulls the next kick towards the target. Only the first star can be won with it. Only used up if the ball goes in."]] },
       { group: "The Moon", items: [["The Moon", "The secret world, at the very top of the map: eight levels with slow, floaty kicks. The last one is the longest kick in the game: right across the Moon into a big net, then up a lift and into the rocket. Players open it with every star and every hidden thing. For the team it is open now."]] },
       { group: "Daily gift (first screen and locker)", items: [["Daily gift", "Shows once three levels are done (before that there is only Play and Levels). One a day, each better than the last, the best on day 7. Missing a day loses nothing: the next gift waits. Three weeks bring nine new balls."], ["Take it", "Puts today's gift in your locker."], ["Play with it", "Take the new ball and use it straight away."]] },
-      { group: "Locker (first screen, and top right of the map, once three levels are done)", items: [["Ball", "Tap one you own to play with it. Looks only: every ball flies the same."], ["Found", "The eight hidden collectibles, one for each Knowitball game. The word under a dark one is the world it hides in. Tap one you have for a bigger picture and a way to that game."], ["The Moon", "The bar fills with every star and every collectible. When it is full the secret world opens. Also reached from the moon at the very top of the map. Open to us now, while we build."]] },
+      { group: "Locker (first screen, and top right of the map, once three levels are done)", items: [["Ball", "Tap one you own to play with it. Looks only: every ball flies the same."], ["Found", "The ten hidden collectibles, one for each Knowitball game. The word under a dark one is the world it hides in. Tap one you have for a bigger picture and a way to that game."], ["The Moon", "The bar fills with every star and every collectible. When it is full the secret world opens. Also reached from the moon at the very top of the map. Open to us now, while we build."]] },
     ],
     saving: ["Stars, the level you were on, your balls, helps, gifts, collectibles and the sound setting are saved in this browser only, straight away. Another phone starts from scratch."],
     inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],

@@ -131,7 +131,10 @@ export const ADMIN_PAGES: AdminPage[] = [
   // Mikey, 25 Dec 2026: its own game, separate from the Golden Ball career. Team only until he opens it.
   P("/pro-career", "Pro Career", "One player, one career: a trial, a story, and every match played as one man", "site", "site", "Mikey", "live", "browser", "team"),
   P("/read-the-game", "Read the Game", "The daily football IQ test: five different rounds a day, at least three from real matches", "site", "site", "Harry", "live", "browser", "team"),
-  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden, a school playground, a rainy street and the rooftops, 42 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden, a school playground, a rainy street the rooftops and a full stadium: 59 levels and a secret world, three stars each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/cup-run", "Cup Run", "Football card game: eight rounds to the cup, your hand of cards becomes the attack", "site", "site", "Harry", "live", "browser", "team"),
+  P("/last-man-on", "Last Man On", "One player against hundreds of defenders: dribble, score, pick scarves, last till the whistle", "site", "site", "Harry", "live", "browser", "team"),
+  P("/football-chess", "Football Chess", "Chess with a ball: six men each, two goals to win, 8 rivals, 60 puzzles and one a day", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Mo and Barry", "Two-player run-and-jump game, online with a friend: two worlds, a map you walk, voice chat", "site", "site", "Leo", "live", "browser", "team"),
   P("/stadium-royale", "Stadium Royale", "Build a football club from a park pitch, up to a level 10 stadium: place, collect, upgrade, and visit 30 other clubs before they visit you", "site", "site", "Harry", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
@@ -335,7 +338,7 @@ export function relatedFor(path: string): { label: string; pages: AdminPage[] } 
  * other page is a TOOL. First sort by Claude, for Harry to correct.
  */
 export const TEST_PAGES = new Set<string>([
-  "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window", "/pro-career", "/stadium-royale",
+  "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window", "/pro-career", "/stadium-royale", "/cup-run", "/last-man-on", "/football-chess",
   "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-update-dev", "/star-dribble-stick-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
