@@ -84,3 +84,4 @@ RUL-KIB-024 | The Filter series follows the Arsenal video of 31 Dec 2026 as its 
 RUL-KIB-025 | Ring-style Filter videos use 12-15 badges, upbeat fast voice that ramps with the picture (no quiet or slow delivery), slow motion on near misses, no zoom in/out, no dark bands, and a backdrop themed to the club. | client-kib
 RUL-KIB-026 | Never use Higgsfield without asking Harry first, unless he has said in that chat that it may be used for that thing; build exactly what was asked for. | three-d,process,rule,client-kib
 RUL-KIB-027 | Every Road to the Golden Ball devlog ships with its own playable version of the game, built and released when the video comes out; it is a phase of the marketing. | client-kib
+RUL-KIB-028 | Devlogs and the closed beta never show or mention anything still undecided in the game, and every weekly devlog gets loads of shorts that carry viewers to the next one. | rule,client-kib
