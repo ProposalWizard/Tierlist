@@ -2,6 +2,8 @@
 import { GOAL, NAMES, OFF, PASSES, copy, from, kindOf, legal, move, newGame, play, sideOf, targets, to, what, type Game, type Happened, type Kind, type Side } from "@/lib/footballchess/rules";
 import { chance, chancePath } from "@/lib/footballchess/think";
 import { RIVALS } from "@/lib/footballchess/ladder";
+import { asset } from "@/lib/gameAsset";
+import { CARDS } from "./guest";
 import { LESSONS } from "@/lib/footballchess/lessons";
 import type { Answer, Ask } from "@/lib/footballchess/worker";
 import { dayNumber, holds, read, stubborn, turns, write } from "@/lib/footballchess/puzzle";
@@ -38,7 +40,7 @@ export class Table {
 
   async start(canvas: HTMLCanvasElement, code = "") {
     this.sound.on = this.save.sound; try { const v = (this.view = new View(canvas)); v.lost = () => { this.broken = true; this.tell(); }; if (new URLSearchParams(location.search).has("test")) v.govern = false; await v.load(); if (this.dead) return; this.fit(); this.faces = ([0, 1] as Side[]).flatMap((side) => [1, 2, 3, 4, 5, 6].map((k) => v.picture({ side, k }))); } catch (e) { console.error(e); this.broken = true; this.tell(); return; }
-    this.ready = true; if (this.makeWire) void this.desk?.mine().then((a) => this.heard(a)); void this.view.loadRivals().then(() => { if (this.dead) return; this.busts = RIVALS.map((_, rival) => this.view!.picture({ rival }, 440)); this.seatGuest(); this.tell(); }).catch((e) => console.error(e));
+    this.ready = true; if (this.makeWire) void this.desk?.mine().then((a) => this.heard(a)); this.busts = CARDS.map(asset); this.seatGuest(); this.tell();
     if (code) { this.home(); this.lobby(); this.net?.join(code); } else if (this.makeWire && Net.left()) { this.home(); this.lobby(); this.net?.back(); } else if (!this.save.learnt) this.learn(); else this.home();
   }
   fit(w = this.size.w, h = this.size.h, room = this.size.room) { this.size = { w, h, room }; if (!w || !this.view) return; this.view.fit(w, h, room); this.point(); this.tell(); }
