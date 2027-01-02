@@ -200,6 +200,7 @@ def _bg_pl(cover=False):
     # a soft light behind the ring so it stands off the bands
     g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 470, CY - 520, CX + 470, CY + 470], fill=T3("glow") + (70,))
     im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
+    if CFG and CFG.get("backdrop"): im = Image.open(ASSETS + "/" + CFG["backdrop"]).convert("RGBA")      # a painted scene instead of the theme's colours
     sys.path.insert(0, REPO + "/docs/marketing/statics"); from kit2 import brand_big
     if cover: return im
     mark(im, W // 2, 1515 if NROWS <= 2 else TROWS[-1] + TB // 2 + 44, 64)                                   # round 3: the mark at the very bottom, under the table (y 1483-1547)

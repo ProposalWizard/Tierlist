@@ -11,3 +11,4 @@ summary: A Road to the Golden Ball devlog can be about one feature, say 3D, and 
 Harry, 2 Jan 2027: "I also don't think every devlog needs to match a full build - like there's been times where i've spent days just working on a feature - say 3d".
 - Replaces RUL-KIB-027 (every devlog ships with its own version).
 - Still true from it: a version that does come out is released with its video, and each release needs Harry's yes to that exact one.
+- Harry, same day: "big devlogs and smaller devlogs", with Claude picking which features are worth which size.

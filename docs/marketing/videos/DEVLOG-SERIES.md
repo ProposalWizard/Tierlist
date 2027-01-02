@@ -18,18 +18,26 @@ This is the plan in force (RUL-KIB-022). It replaces the framing in `DEVLOGS.md`
 
 What each build can show, and what to block (real player photos): `DEVLOG-BUILDS.md`.
 
-## Six videos, four releases (PROPOSED, 2 Jan 2027; no yes yet)
+## Five big devlogs, five small ones (PROPOSED, 2 Jan 2027; Harry asked for big and small, "whatever u think is worthy"; no yes to the list yet)
 
-| # | Out | Title | About | To play |
+Big = 5 to 7 minutes, Tuesdays: work that took weeks and went wrong more than once. Small = 60 to 90 seconds, upright, Fridays: one thing, one laugh, one fix. Everything else is a 15 to 30 second short.
+
+| Out | Size | Title | About | To play |
 |---|---|---|---|---|
-| 1 | Thu 14 Jan | My Football Game Has No Other Team | the first version | version 1 (`de8efac17`) |
-| 2 | Tue 19 Jan | I Lost 1-0. My Game Said We Drew | a real match and a career | version 2 (`54cdbe01d`) |
-| 3 | Tue 26 Jan | Nobody Can Miss A Penalty In My Game | one feature: the keeper (filmed on `a70178116`) | links to version 2 |
-| 4 | Tue 2 Feb | My Players Were Made Of Paper | one feature: 3D | version 3 (`b9916b0b7`) |
-| 5 | Tue 9 Feb | I Took Headers Out Of My Football Game | one feature: headers, out and back, then the bicycle kick, out and back (filmed on `70063d2d7`) | links to version 3 |
-| 6 | Tue 16 Feb | I'm Letting 100 People Into My Football Game | the closed beta | the beta |
+| Thu 14 Jan | small | The Other Team Scores Without The Ball (script: `devlog-01-no-other-team/script.md`, short 673) | dots | version 1 (`de8efac17`) |
+| Tue 19 Jan | BIG | I Lost 1-0. My Game Said We Drew | a real match and a career | version 2 (`54cdbe01d`) |
+| Fri 22 Jan | small | My Penalty Shootout Was A Text Box | shootouts (0.16) | |
+| Tue 26 Jan | BIG | Nobody Can Miss A Penalty In My Game | the keeper (filmed on `a70178116`) | |
+| Fri 29 Jan | small | named after what players ask for | one request, built | |
+| Tue 2 Feb | BIG | My Players Were Made Of Paper | 3D people | version 3 (`b9916b0b7`) |
+| Fri 5 Feb | small | Why Does My Football Game Have A Garden? | flat garden, then 3D | |
+| Tue 9 Feb | BIG | I Took Headers Out Of My Football Game | headers out and back, bicycle kick out and back (filmed on `70063d2d7`) | |
+| Fri 12 Feb | small | Nobody In My Game Ever Retires | ageing (0.37, 0.59), farewell match (0.33, 0.37) | |
+| Tue 16 Feb | BIG | I'm Letting 100 People Into My Football Game | the closed beta | the beta |
 
-Proof to check in each script: headers went off 24 Sep and came back 20 Oct (patch note 0.88); the bicycle kick came out 25 Oct (0.119) and went back in with the aerial moves on 26 Oct. 3D: at least 247 changes on 23 days, 28 Sep to 29 Nov; keeper on 37 days (counted from change titles, so not exact).
+Days worked on, counted from change titles (a guide, not exact; July to 2 Jan): keeper 43, camera 37, faces 35, 3D 30 (325 changes, hidden 3D match included), shop 30, training 25, dribbling 24, headers 20, garden 19.
+Not devlogs: camera (viewers can't feel it), faces (needs real photos), dribbling (best part is in the hidden 3D match), training, social feed, goal videos, emoji trophies (shorts), casino and music (undecided).
+Check in each script: headers went off 24 Sep, back 20 Oct (0.88); bicycle kick out 25 Oct (0.119), back with the aerial moves 26 Oct. The 45-year-old was a real player's name in our test: never name him.
 
 ## The ten (PROPOSED, Harry has not approved the list)
 | # | The game in this episode | Main patch notes | Build |
