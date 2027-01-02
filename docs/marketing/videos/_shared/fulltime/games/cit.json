@@ -1,84 +1,142 @@
 {
+ "first": "THE GAME",
  "open": {
-  "home": "Man City have just beaten Spurs.",
-  "away": "Spurs have just won at Man City.",
-  "draw": "Man City and Spurs have just drawn."
+  "rulli": "Enzo Maresca dropped Donnarumma on Tuesday. And today, against Spurs, he left him on the bench again.",
+  "don": "Enzo Maresca dropped Donnarumma on Tuesday. And today, against Spurs, he put him straight back in goal."
  },
  "lines": [
   [
-   "H2",
-   "SLOW",
-   "Before today, Manchester City had scored one goal in the first fifteen minutes of a league game. One, all season."
-  ],
-  [
    "A1",
-   "SLOW",
-   "That was Enzo Fernandez, from a free-kick against Sunderland. And three minutes later, Sunderland had equalised."
+   "FOUR MISTAKES",
+   "There are four of them in the league, and before today nobody in the Premier League had made more."
   ],
   [
    "A2",
-   "SLOW",
-   "It costs them as well. City had been behind at half-time six times in eighteen games."
+   "FOUR MISTAKES",
+   "The first one's at Villa, in October. Nicolas Jackson shoots, it goes underneath him, and City lose two-one."
   ],
   [
    "A3",
-   "SLOW",
-   "Enzo Maresca knows about it. In November he said almost eighty per cent of the goals they let in were coming in the first twenty minutes."
+   "FOUR MISTAKES",
+   "Then Arsenal away. He comes for a corner and drops it, and Jurrien Timber makes it two-all. A panel said afterwards he'd been fouled, but the goal still counted."
   ],
   [
    "A4",
-   "SLOW",
-   "I counted the ones in the league, and before today it was seven out of twenty-two. But you can see why it bothers him."
+   "FOUR MISTAKES",
+   "Against Hull, City are two-nil up with four minutes left, and he passes it straight to their striker."
+  ],
+  [
+   "A5",
+   "FOUR MISTAKES",
+   "And a week later, at Newcastle, he catches a header, throws it to Jacob Murphy, and Murphy puts it back over his head."
+  ],
+  [
+   "qW1",
+   "FOUR MISTAKES",
+   "He is making too many mistakes. He needs a rest, he needs taking out of the team."
+  ],
+  [
+   "A6",
+   "FOUR MISTAKES",
+   "City still won the last two. But the other two cost them three points."
   ],
   [
    "B1",
-   "SIX TIMES",
-   "Bournemouth, on the first weekend. City are one-nil down until the eighty-fourth minute, then Guehi scores, and Gvardiol wins it in stoppage time."
+   "HIS FEET",
+   "Now, he's not a bad goalkeeper. At Liverpool in October he made six saves, and City won three-nil."
   ],
   [
    "B2",
-   "SIX TIMES",
-   "Villa score after six minutes. Brighton score after eleven. Forest score after six, and again after eighteen. City lose all three, and they're the only three they'd lost."
+   "HIS FEET",
+   "In 2025 he won the Champions League with PSG, and he was named the best goalkeeper in the world."
   ],
   [
    "B3",
-   "SIX TIMES",
-   "Fulham go one up, and that finishes one-all. Chelsea go one up, and that one's three-all."
+   "HIS FEET",
+   "And PSG had already let him go by then. Luis Enrique left him out of the squad that August, and that game was against Spurs as well."
+  ],
+  [
+   "qU1",
+   "HIS FEET",
+   "These decisions have to do with the profile of the goalkeeper my team needs."
+  ],
+  [
+   "B4",
+   "HIS FEET",
+   "Look at the Hull one and the Newcastle one again. Nobody's had a shot. He's got the ball, and he gives it to them."
+  ],
+  [
+   "B5",
+   "HIS FEET",
+   "Maresca could see that in September. After Porto away, he was asking his own players to stop giving it to him so much."
+  ],
+  [
+   "qV2",
+   "HIS FEET",
+   "Sometimes we go back more than we need. We can go back to the keeper when we don't have another option."
+  ],
+  [
+   "F1",
+   "HIS FEET",
+   "If you want one of these after every big game, follow Knowitball. So, who's the other goalkeeper?"
   ],
   [
    "C1",
-   "HAALAND",
-   "What usually gets them out of it is Erling Haaland. He had sixteen league goals before today, and City had thirty-four between them."
+   "RULLI",
+   "Geronimo Rulli is thirty-four. City signed him in 2016, and he left a year later without ever playing for them."
   ],
   [
    "C2",
-   "HAALAND",
-   "And once City are in front, they're fine. They'd been ahead at half-time in eight games, and they'd won seven of them."
+   "RULLI",
+   "They bought him back last summer, for less than two million pounds, to sit on the bench."
+  ],
+  [
+   "C3",
+   "RULLI",
+   "So on Tuesday, at Everton, he made his Premier League debut. Ten years after he first signed."
+  ],
+  [
+   "C4",
+   "RULLI",
+   "Tyrique George shoots from outside the box, and he saves it. It comes to Charly Alcaraz, and he saves that one as well."
+  ],
+  [
+   "C5",
+   "RULLI",
+   "It finished nil-nil. Donnarumma had played seventeen league games before that, and he'd kept four clean sheets."
   ],
   [
    "D1",
-   "SPURS",
-   "Now, Spurs are a bit like that too. They'd led at half-time six times, and they'd won five of those and drawn the other one."
+   "JOE HART",
+   "City have done this before, though. In 2013 it was Joe Hart."
   ],
   [
    "D2",
-   "SPURS",
-   "But when they go in behind, that's normally it. Five games, and they hadn't won any of them."
+   "JOE HART",
+   "He'd been making mistakes too, and Manuel Pellegrini left him out for seven league games. Then he came back, he kept his place, and City won the league."
   ],
   [
    "D3",
-   "SPURS",
-   "So if you're Spurs, you want to score early. On Tuesday, against Brighton, they scored after four minutes."
+   "JOE HART",
+   "And this is Hart talking about Donnarumma, just before Christmas."
+  ],
+  [
+   "qJ1",
+   "JOE HART",
+   "He is a world-class goalkeeper, but right now he's really struggling for confidence. He's second-guessing himself and the team are second-guessing him."
   ],
   [
    "D4",
-   "SPURS",
-   "And City had let in four goals in the first fifteen minutes this season. That's four times as many as they'd scored."
+   "JOE HART",
+   "Hart says getting dropped was the best thing Pellegrini did for him."
   ],
   [
    "L42",
    "THE END",
-   "Why do you think City start so slowly? Tell me in the comments, and follow Knowitball for more."
+   "So who would you have in goal for the next one, Donnarumma or Rulli? Tell me in the comments, and follow Knowitball, so you see what Maresca does next."
   ]
- ]
+ ],
+ "tail": {
+  "L42": 7.5
+ }
 }

@@ -85,19 +85,13 @@
  },
  "cit": {
   "bg": [
+   "duo|849|0a2a44|58b0e0",
+   "stad",
    "rays|0b3a5c|4aa3d8",
-   "duo|197|0a2a44|58b0e0",
-   "rays|0f1530|4356a0",
-   "duo|220|0c1230|5a6ab8",
-   "stripes|1c5f8c|17507a|5"
+   "duo|838|20222a|8a90a0",
+   "stripes|2a2d36|232630|5"
   ],
-  "men": {
-   "CITY GOALS, FIRST 15 MINUTES": 190,
-   "LEAGUE GOALS": 157,
-   "CITY, AHEAD AT HALF-TIME": 156,
-   "SPURS, AHEAD AT HALF-TIME": 1,
-   "THE FIRST 15 MINUTES": 156
-  }
+  "men": {}
  },
  "mai": {
   "bg": [
