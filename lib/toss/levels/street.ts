@@ -1,4 +1,5 @@
 /** World 3, the Street: rain that stops, dusk that turns to night. Later kicks are taken from wherever the last one landed. */
+import { HOME_FOR_TEA } from "./dash";
 import type { Level, Star, ToyOf } from "../types";
 
 const IN: Star = { icon: "in", say: "Get it in", need: [] };
@@ -80,6 +81,7 @@ export const STREET_LEVELS: Level[] = [
     toys: [AWNING, { kind: "car", id: "car", at: [-1.2, 0, -6.2], yaw: 0 }, { kind: "skip", id: "skip", at: [0.2, 0, -14.2], yaw: 90 }], target: "skip", par: 6,
     stars: [{ icon: "in", say: "All the way down the street", need: [] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "clean", say: "Never touch the sides", need: [{ straight: true }, { not: ["rim", "outside"] }] }],
   },
+  HOME_FOR_TEA,
   {
     id: "s12", name: "Into the Sunset", set: "street", finale: true, area: { x0: -30, x1: 30, z0: -140 }, mood: { rain: 0, night: 0.18 },
     cam: { at: [0.41, 1.65, 13.45], look: [-0.04, -4.4, -77.8], fov: 56 }, ball: [0.1, 0, 10.3], reach: [38, 136], loft: [36, 27],

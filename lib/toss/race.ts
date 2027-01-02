@@ -2,7 +2,7 @@
  * A race: a rival with a ball of their own plays the same course beside you. Their kicks were made
  * once, in the same physics, and written down (tools/toss/race.mts), so they play the same every
  * time and every race is fair. The stars are the clock's (Level.clock): finish, finish before they
- * do, finish before they have even taken their last kick.
+ * do, finish before they have even taken their last kick. No level uses it just now: the race is the run home (dash/).
  */
 import RACES from "./race.json";
 

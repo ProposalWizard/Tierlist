@@ -9,6 +9,7 @@ import { bulb, dusk, Live, room } from "./live";
 import { roadUniforms, wet } from "./road";
 import { MAP } from "./shots";
 import { STREET_VIEWS } from "./views";
+import { DASH_VIEWS } from "../../dash/views";
 
 const SHARED = ["brick_d", "brick_nr", "wood_d", "wood_nr", "slab_d", "slab_nr", "leaves_d", "ball_d", "ball_nr", "props_d", "props_nr"], OWN = ["tar_d", "tar_nr", "pave_d", "pave_nr", "slate_d", "slate_nr", "street_d", "street_nr", "lamps"];
 const DAMP: Record<string, Look> = {
@@ -27,7 +28,7 @@ export const STREET_ART: WorldArt = {
   },
   looks: { paint: { rough: 0.17, shine: 1.7, rich: 0.86, def: ["DROPS"] }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, street: DAMP.street, wood: DAMP.wood },
   toy: (kind, u) => (kind === "pane" ? glass(u) : kind === "glow" ? bulb(u, 1.6) : null),
-  dome: dusk, views: { ...STREET_VIEWS, ...BIG_VIEWS }, extra: ({ kit, stage }) => new Live(kit, stage),
+  dome: dusk, views: { ...STREET_VIEWS, ...BIG_VIEWS, ...DASH_VIEWS }, extra: ({ kit, stage }) => new Live(kit, stage),
   icons: {
     alarm: <><path d="M4.5 13.5 6.2 9h11.6l1.7 4.5v4H4.5z" /><path d="M7.5 17.5v1.6M16.5 17.5v1.6M9 5.6 8 4M15 5.6 16 4M12 5V3" /></>,
     pipe: <><path d="M6 4h9l-2 4v8a3 3 0 0 1-3 3H6M8 8h5" /><circle cx="18" cy="5" r="1.6" /></>,

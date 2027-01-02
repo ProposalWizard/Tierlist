@@ -98,3 +98,9 @@ The Stadium (same shape, all from `stadium.py`; one row of people or seats is on
 3. `stadium_toys.py PACKS WORK` : goal, wall, bins, cages, dugout, drum, camera.
 4. `pack.mjs` with the work folder, then `sounds_stadium.py OUT`.
 5. After new cameras: `map.webp` is a 780x1688 picture of the map view with every word hidden.
+
+## Home for Tea (the run home, s13)
+The one level that is a run and not a kick. Where things stand: `lib/toss/dash/course.ts`. What happens: `lib/toss/dash/race.ts`. What you see and the thumb: `components/toss/dash/`.
+- `npx tsx tools/toss/dash.mts` : runs it with five made-up thumbs and prints how each race went (`-v` for the whole story).
+- `npx tsx tests/toss/dash.mts` : same race every time, all three stars in one go, never stuck.
+- `tools/toss/kids_clips.mjs` cuts the children's moves, `tools/toss/street_cat.py` makes the cat (Blender).

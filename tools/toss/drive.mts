@@ -46,7 +46,7 @@ async function kick(l: Level, k: Kick, wait: number, pic = ""): Promise<Record<s
 
 const again = () => page.locator("[data-again]").first().click({ timeout: 5000 }).catch(() => undefined);
 let kicks = 0, stars = 0, missed = 0; const lost: string[] = [];
-const todo = LEVELS.map((_, i) => i).filter((i) => !only.length || only.includes(i + 1));
+const todo = LEVELS.map((_, i) => i).filter((i) => !LEVELS[i].dash && (!only.length || only.includes(i + 1)));
 if (!only.length) { await time(0.6); await shot("title"); await click("Play"); }
 for (const i of todo) {
   const l = LEVELS[i], got = [false, false, false]; if (only.length) { await page.goto(`${url}?gov=0${real ? "" : "&film"}&level=${i + 1}`); await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }); }

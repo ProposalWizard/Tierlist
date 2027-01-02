@@ -82,8 +82,8 @@ class PotView extends View {
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
 
 /** The same shape in another plastic: only the green parts change. */
-function recoloured(g: T.Group, to: [number, number, number]) { g.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const src = m.geometry.getAttribute("color_1"), a = new Float32Array(src.count * 4); for (let i = 0; i < src.count; i++) { const r = src.getX(i), gr = src.getY(i), b = src.getZ(i), green = gr > r * 1.35 && gr > b * 1.15, k = gr / (0.062 / 1.6); a.set(green ? [to[0] * k / 1.6, to[1] * k / 1.6, to[2] * k / 1.6, 0] : [r, gr, b, src.getW(i)], i * 4); } const geo = new T.BufferGeometry(); for (const n in m.geometry.attributes) geo.setAttribute(n, m.geometry.attributes[n]); geo.setIndex(m.geometry.index); geo.setAttribute("color_1", new T.BufferAttribute(a, 4)); m.geometry = geo; }); return g; }
-const BLUE: [number, number, number] = [0.022, 0.085, 0.21];
+export function recoloured(g: T.Group, to: [number, number, number]) { g.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const src = m.geometry.getAttribute("color_1"), a = new Float32Array(src.count * 4); for (let i = 0; i < src.count; i++) { const r = src.getX(i), gr = src.getY(i), b = src.getZ(i), green = gr > r * 1.35 && gr > b * 1.15, k = gr / (0.062 / 1.6); a.set(green ? [to[0] * k / 1.6, to[1] * k / 1.6, to[2] * k / 1.6, 0] : [r, gr, b, src.getW(i)], i * 4); } const geo = new T.BufferGeometry(); for (const n in m.geometry.attributes) geo.setAttribute(n, m.geometry.attributes[n]); geo.setIndex(m.geometry.index); geo.setAttribute("color_1", new T.BufferAttribute(a, 4)); m.geometry = geo; }); return g; }
+export const BLUE: [number, number, number] = [0.022, 0.085, 0.21];
 
 class BinView extends View {
   private lid: T.Group;

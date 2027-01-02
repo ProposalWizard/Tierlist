@@ -265,3 +265,16 @@
 @keyframes mw-bang { 0%, 1% { opacity: 0; } 3%, 18% { opacity: 1; } 36%, 100% { opacity: 0; } }
 @keyframes mw-ray { 0% { stroke-dasharray: 0 1.2; stroke-dashoffset: 0; } 14% { stroke-dasharray: .42 1.2; stroke-dashoffset: -.3; } 36%, 100% { stroke-dasharray: .05 1.2; stroke-dashoffset: -.95; } }
 @media (prefers-reduced-motion: reduce) { .mw-fire { display: none; } }
+
+/* Home for Tea: who is nearer home, and the one pointing hand. */
+.mw-race.mw-home { margin-top: 10px; }
+.mw-home svg { position: absolute; left: 100%; top: -4px; margin-left: -4px; }
+.mw-home u[data-who="you"] { background: #c8201c; border-color: #fff8ea; z-index: 1; }
+.mw-home u[data-who="them"] { background: #1f5fd0; border-color: #fff8ea; }
+.mw-hand { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .18s; pointer-events: none; }
+.mw-hand i { position: absolute; left: -23px; top: 2px; filter: drop-shadow(0 2px 6px rgba(20, 10, 0, .5)); }
+.mw-hand[data-do="steer"] i { animation: mw-steer 1.7s ease-in-out infinite; }
+.mw-hand[data-do="pull"] i { animation: mw-haul 1.5s cubic-bezier(.4, 0, .3, 1) infinite; }
+@keyframes mw-steer { 0%, 100% { transform: translateX(-62px); } 50% { transform: translateX(62px); } }
+@keyframes mw-haul { 0% { transform: none; opacity: 0; } 16% { transform: none; opacity: 1; } 65%, 80% { transform: translateY(13vh); opacity: 1; } 100% { transform: translateY(13vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mw-hand i { animation-duration: 4s !important; } }

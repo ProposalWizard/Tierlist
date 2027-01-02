@@ -43,7 +43,7 @@ export async function picture(url: string, o: { srgb?: boolean; one?: boolean; w
 export class Stage {
   readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 170); readonly u: Uniforms; readonly post = new Post();
   /** The world that is up now, and its own moving parts (the garden's grass). */
-  art: WorldArt | null = null; extra: Extra | null = null; ball!: T.Group; views: View[] = []; private kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private pics: T.Texture[] = []; private toys = new T.Group(); private level: Level | null = null;
+  art: WorldArt | null = null; extra: Extra | null = null; ball!: T.Group; views: View[] = []; kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private pics: T.Texture[] = []; private toys = new T.Group(); private level: Level | null = null;
   private sunCam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30); private map: T.WebGLRenderTarget; private flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }); private lastPose = ""; tier: Tier = 0; private w = 0; private h = 0; private dpr = 1; private made = new Map<string, View>(); private fixed = new Map<string, Toy>();
   readonly sunDir = new T.Vector3(0, 1, 0);
 
@@ -122,6 +122,12 @@ export class Stage {
     this.sunCam.layers.set(SHADOW_LAYER);
   }
 
+  /** A long run: the live shadow goes along with whoever is running, `r` metres round them. */
+  sunOn(x: number, z: number, r: number) {
+    const cam = this.sunCam, q = (r * 2) / 1024; if (this.art!.shadows === false) return; this.u.uShadowOn.value = 1; cam.position.set(x, 0.8, z).addScaledVector(this.sunDir, 9); cam.up.set(0, 1, 0); cam.lookAt(x, 0.8, z); cam.updateMatrixWorld(true);
+    { /* in whole dots of the map, or every edge would shimmer as it goes */ const e = cam.matrixWorld.elements, px = cam.position, a = px.x * e[0] + px.y * e[1] + px.z * e[2], b = px.x * e[4] + px.y * e[5] + px.z * e[6], da = Math.round(a / q) * q - a, db = Math.round(b / q) * q - b; px.x += e[0] * da + e[4] * db; px.y += e[1] * da + e[5] * db; px.z += e[2] * da + e[6] * db; cam.updateMatrixWorld(true); }
+    cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 0.1; cam.far = 9 + r * 2.4; cam.updateProjectionMatrix(); (this.u.uShadowM.value as T.Matrix4).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); this.u.uShadowSoft.value = 0.0085 / r; this.lastPose = "";
+  }
   setTier(t: Tier, dprMax = 2) {
     this.tier = t; const direct = t === 3; this.post.blur = t < 2; this.post.samples = t < 3 ? 4 : 0; this.extra?.tier?.(t);
     for (const m of this.mats) { const has = "DIRECT" in m.defines; if (has !== direct) { if (direct) m.defines.DIRECT = ""; else delete m.defines.DIRECT; m.needsUpdate = true; } }
