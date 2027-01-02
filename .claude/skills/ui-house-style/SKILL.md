@@ -68,7 +68,9 @@ Newest first. Each is something that was actually said.
   one-colour blobs. Football Raiders: style A (chunky, worn, strong faces) is the fallback; "a lot more creative" first.
 - **The standard for 3D is Mind the Window** ("that looks very good"): light baked in Blender, real materials with
   wear, a near, a middle and a far.
-- **Higgsfield: never** ("which I said to never do"). Not for concepts either (RUL-3D-002).
+- **Higgsfield: ask first, every time.** ~~Never.~~ "Higgs for characters is ok if it comes out good, you just didn't ask,
+  which was the issue." Say what it is for and wait for a yes; nothing else changes (RUL-3D-002, RUL-TEAM-031).
+- **"I want every current version of every game on the site soon."** Keep each game at a whole, playable point.
 - **Attacking and defending must feel different**, each player online has their own full screen, and a raid game needs a
   climb like Clash Royale's: a rating, leagues, a road ("where you climb up your elo").
 - **A survivors game needs places, not "pitches the whole time"**, and random events on the map. Look to Risk of Rain.
