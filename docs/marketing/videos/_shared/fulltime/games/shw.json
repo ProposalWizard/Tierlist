@@ -1,16 +1,17 @@
 {
  "open": {
-  "go": "United went sixteen league games this season without a clean sheet. Then Pochettino moved Luke Shaw."
+  "go": "United went sixteen league games this season without a clean sheet. Then Pochettino moved Luke Shaw.",
+  "miss": "Luke Shaw missed one game. Man United were behind in nine minutes."
  },
  "first": "LUKE SHAW",
  "nowait": true,
- "after": "D3",
+ "after": null,
  "tail": null,
  "lines": [
   [
    "A1",
    "THE DOUBTERS",
-   "And you need to hear what people have said about this guy. This is José Mourinho, in twenty seventeen."
+   "And you need to hear what people used to say about this guy. This is José Mourinho, in twenty seventeen."
   ],
   [
    "qM1",
@@ -85,7 +86,7 @@
   [
    "D2",
    "THE RESULT",
-   "Then it's Forest at home. Delap's header gets saved, Mazraoui blocks one on the line, and they hang on. There are ninety-two clubs in the English leagues, and United were the last one to keep a clean sheet."
+   "Then it's Forest at home. Delap's header gets saved, Mazraoui blocks one on the line, and they hang on. There are ninety-two clubs in the English leagues, and United were the last one to keep a league clean sheet. It took them seventeen games."
   ],
   [
    "D3",
@@ -105,7 +106,7 @@
   [
    "E2",
    "IF HE'S FIT",
-   "And that's always been the problem. He missed a hundred and three games in two seasons. Then last season he started all thirty-eight."
+   "And that's always been the problem. This time it's a virus. But he once missed a hundred and three games in two seasons. Then last season he started all thirty-eight."
   ],
   [
    "E3",
