@@ -70,7 +70,7 @@ import { storyOn } from "@/lib/star/storyMode/match/people";
 import { bowOf, setCarrySides, carryMates, carryTest, fillTeams, setMatchRun, flickCarry, skillCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
 import { drawDown, drawMove, drawRest, drawUp, keyPress, keyWay, type Drawing, type KeyDraw } from "@/lib/star/skillInputs";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
-import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
+import { runCamWant, followRun, runCloser, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
 import { bootPace } from "@/lib/star/bootPace";
 import { gymSkillBonus, lateLegs } from "@/lib/star/gym/effect";
@@ -1753,6 +1753,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const playOnCaughtRef = useRef(false);
   /** Where everyone was when a pass in a no-goal picture found its man: the next picture is reached from here. */
   const carryOnRef = useRef<CarryFrom | null>(null);
+  /** The chance you last ran with the ball in: its kick is filmed from the run's picture. */
+  const ranRef = useRef<unknown>(null);
   /** "After you pass: Joystick" (lib/star/afterPass.ts): the stick is up, your thumb on it, and the captain's call's answer. */
   const [stickLive, setStickLive] = useState(false);
   // ── B14 THE RUN (lib/star/playOn.ts startPlayOnRun, lib/star/legs.ts) ──
@@ -7143,9 +7145,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         pushLine(saved ? "The keeper is out quickly and smothers it at his feet." : "The defender gets a foot in and comes away with it.");
       }
     }
+    ranRef.current = sc;
     const v = { x: c.v.x * c.rate, y: c.v.y * c.rate };
     const want = runCamWant(baseViewportRef.current, { you: sc.player, ball: { pos: sc.ball, vel: v }, tiltDeg: tiltDegRef.current });
-    baseViewportRef.current = followRun(baseViewportRef.current, want, dt);
+    baseViewportRef.current = frameObsRef.current?.hide2D ? followRun(baseViewportRef.current, want, dt) : runCloser(baseViewportRef.current, { you: sc.player, ahead: sc.ball }, dt);
     viewportRef.current = baseViewportRef.current;
   };
   /** A run that beat a man is a dribble won, once (as the old run counted it), however it ends. */
@@ -8405,6 +8408,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           // A header or volley was filmed close (airLive.ts): the ball is leaving that frame, so ease back to the chance's own.
           camEaseRef.current = { from: { ...baseViewportRef.current }, to: airCamRef.current.base, t: 0, zoom0: playZoomRef.current };
           airCamRef.current = null;
+        } else if (nvOk && ranRef.current === scenarioRef.current && !frameObsRef.current?.hide2D && phaseRef.current === "flight" && ballRef.current) {
+          // 2D: kicked at the end of a run, from a picture close to you (runCloser): out to the ball and the goal.
+          const want = runCamWant(baseViewportRef.current, { you: scenarioRef.current.player, ball: ballRef.current, tiltDeg: tiltDegRef.current, turned: facingRef.current !== "up" });
+          baseViewportRef.current = followRun(baseViewportRef.current, want, dt);
         } else if (nvOk && playOnRef.current && phaseRef.current === "flight") {
           // M30: you, the ball and the goal, in the same picture you passed from.
           const sc = scenarioRef.current, b = ballRef.current;
