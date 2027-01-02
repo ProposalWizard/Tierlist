@@ -89,10 +89,15 @@ if (!isMainThread) { // a second kick starts from where the first one's own winn
     for (const w of by) if (!done.has(w)) done.set(w, study(legFrom(L, 1, play(leg(L, 0), w.kick, w.wait).sim), Math.ceil(n * 0.7), Math.min(40, sh), rough));
     const all = by.map((w) => done.get(w)!); out.push({ ...all[0], any: all.map((r, i) => r.any[i]), wins: all.map((r, i) => r.wins[i]), ms: all.reduce((s, r) => s + r.ms, 0) });
   }
+  // a third kick and after: from where the winning run has really left the ball
+  for (let k = 2; k < legsOf(L) && out.length === k && out.every((r) => r.wins[3]); k++) {
+    let sim = play(leg(L, 0), out[0].wins[3]!.kick, out[0].wins[3]!.wait).sim; for (let j = 1; j < k; j++) { const w = out[j].wins[3]!; sim = play(legFrom(L, j, sim), w.kick, w.wait).sim; }
+    out.push(study(legFrom(L, k, sim), Math.ceil(n * 0.7), Math.min(40, sh), rough));
+  }
   parentPort!.postMessage(out);
 }
 else if (process.argv[1] && fileURLToPath(new URL(`file://${process.argv[1]}`)) === HERE) {
-  const args = process.argv.slice(2), at = args.indexOf("--n"), n = at >= 0 ? Number(args[at + 1]) : 3000, ids = args.filter((a, i) => !a.startsWith("--") && i !== at + 1 || (i === 0 && at < 0 && !a.startsWith("--"))), list = LEVELS.filter((l) => !ids.length || ids.includes(l.id) || ids.includes(l.set));
+  const args = process.argv.slice(2), at = args.indexOf("--n"), n = at >= 0 ? Number(args[at + 1]) : 3000, ids = args.filter((a, i) => !a.startsWith("--") && i !== at + 1 || (i === 0 && at < 0 && !a.startsWith("--"))), list = LEVELS.filter((l) => !l.dash).filter((l) => !ids.length || ids.includes(l.id) || ids.includes(l.set));
   const out: Report[] = []; const queue = [...list];
   await Promise.all(Array.from({ length: Math.min(4, list.length) }, async () => {
     for (let l = queue.shift(); l; l = queue.shift()) out.push(...await new Promise<Report[]>((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { id: l!.id, n, rough: args.includes("--rough") } }); w.once("message", (m: Report[]) => { if (args.includes("--v")) for (const r of m) console.log("…", r.id, `${(r.ms / 1000).toFixed(0)}s`, r.wins.map((x) => (x ? x.steady.toFixed(2) : "NONE")).join(" ")); ok(m); }); w.once("error", no); }));

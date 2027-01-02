@@ -9,12 +9,11 @@ export const TITLE: Level = {
   toys: [], target: "window", par: 1, stars: [{ icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }],
 };
 /** The map: the whole garden from over the patio, looking down the lawn. The way through it is drawn on top. */
-const HIGH = [0.5, 3.1, 5.7], DOWN = [-0.15, 0, -0.9];
+const HIGH = [0.5, 3.5, 6.1], DOWN = [-0.1, 0.2, -2.0];
 export const MAP: Level = {
   ...TITLE, id: "map", cam: { at: HIGH as [number, number, number], look: DOWN as [number, number, number], fov: 66 }, ball: [2.6, 0, -1],
   toys: [{ kind: "tyre", id: "tyre", at: [0.66, 3.04, -3.28], rope: 1.5, yaw: 0 }],
 };
-export function mapShot(t: number, calm: boolean): Shot { const k = calm ? 0 : 1; return { at: new T.Vector3(HIGH[0] + Math.sin(t * 0.13) * 0.06 * k, HIGH[1] + Math.sin(t * 0.09) * 0.03 * k, HIGH[2]), look: new T.Vector3(...(DOWN as [number, number, number])), fov: 66, sharp: [0.01, 34, 120] }; }
 
 /** Barely moving: a slow drift, like someone holding their breath. */
 export function titleShot(t: number, calm: boolean): Shot { const k = calm ? 0 : 1, a = Math.sin(t * 0.16) * k, b = Math.sin(t * 0.11 + 1) * k; return { at: new T.Vector3(AT[0] + a * 0.16, AT[1] + b * 0.05, AT[2] + b * 0.12), look: new T.Vector3(LOOK[0] + a * 0.05, LOOK[1] + b * 0.03, LOOK[2]), fov: 58, sharp: [0.01, 30, 110] }; }

@@ -11,13 +11,11 @@ const KEY = "mind-the-window:v1";
 const WAY = WORLDS.filter((w) => !w.secret && w.levels.length).length;
 const fresh = (): Save => ({ v: 1, stars: {}, met: [], at: "", muted: false, found: [], kicks: 0, pulled: false, balls: ["classic"], ball: "classic", line: 0, magnet: 0, ahead: 0, last: "", taken: 0, worlds: [], way: WAY });
 export const today = (s: Save) => dayOf(new Date(), s.ahead);
-export function loadSave(): Save { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Save | null; return s && s.v === 1 ? grown(kept({ ...fresh(), ...s }, !s.worlds), s.way ?? FIRST_WAY) : fresh(); } catch { return fresh(); } }
-/** Before phones wrote down how many worlds there were, there were four. */
-const FIRST_WAY = 4, NEW = (id: string, had: number) => WORLDS.filter((w) => !w.secret).findIndex((w) => w.id === id) >= had;
+export function loadSave(): Save { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Save | null; return s && s.v === 1 ? grown(kept({ ...fresh(), ...s }, !s.worlds), !s.way) : fresh(); } catch { return fresh(); } }
 /** A save from before the last levels were locked: a world that eight stars had opened stays open. */
-const kept = (s: Save, old: boolean): Save => (old ? { ...s, worlds: WORLDS.filter((w, i) => i > 0 && !w.secret && starsIn(s, i - 1) >= OLD_GATE).map((w) => w.id).concat(SECRETS.every((x) => NEW(x.world, FIRST_WAY) || s.found.includes(x.id)) && NUMBERED.every((l) => NEW(l.set, FIRST_WAY) || (l.finale && l.id !== "r08") || starsOf(s, l.id).every(Boolean)) ? WORLDS.filter((w) => w.secret).map((w) => w.id) : []) } : s); // the first three last levels were not there yet when the secret world was won
-/** A save from when the way was shorter (`had` worlds long): whoever had already opened the secret world by then keeps it. */
-const grown = (s: Save, had: number): Save => { const moon = WORLDS.filter((w) => w.secret).map((w) => w.id), won = had < WAY && SECRETS.every((x) => NEW(x.world, had) || s.found.includes(x.id)) && NUMBERED.every((l) => NEW(l.set, had) || starsOf(s, l.id).every(Boolean)); return { ...s, way: WAY, worlds: won ? s.worlds.concat(moon.filter((m) => !s.worlds.includes(m))) : s.worlds }; };
+const kept = (s: Save, old: boolean): Save => (old ? { ...s, worlds: WORLDS.filter((w, i) => i > 0 && !w.secret && starsIn(s, i - 1) >= OLD_GATE).map((w) => w.id).concat(SECRETS.every((x) => x.world === "stadium" || s.found.includes(x.id)) && NUMBERED.every((l) => l.set === "stadium" || (l.finale && l.id !== "r08") || starsOf(s, l.id).every(Boolean)) ? WORLDS.filter((w) => w.secret).map((w) => w.id) : []) } : s); // the first three last levels were not there yet when the secret world was won
+/** A save from before the Stadium stood: whoever had already opened the secret world keeps it. */
+const grown = (s: Save, old: boolean): Save => { const moon = WORLDS.filter((w) => w.secret).map((w) => w.id), had = old && SECRETS.filter((x) => x.world !== "stadium").every((x) => s.found.includes(x.id)) && NUMBERED.every((l) => l.set === "stadium" || starsOf(s, l.id).every(Boolean)); return { ...s, way: WAY, worlds: had ? s.worlds.concat(moon.filter((m) => !s.worlds.includes(m))) : s.worlds }; };
 export function keep(s: Save) { try { const t = JSON.stringify(s); shell()?.keep(t); localStorage.setItem(KEY, t); } catch { /* private window: this visit only */ } }
 export const starsOf = (s: Save, id: string): Three => s.stars[id] ?? [false, false, false];
 export const starsIn = (s: Save, w: number) => WORLDS[w].levels.reduce((n, l) => n + starsOf(s, l.id).filter(Boolean).length, 0);
@@ -40,10 +38,13 @@ export function easiest(s: Save, w: number): number {
 }
 /** Your next level is the big one, and it is still locked. */
 export const locked = (s: Save, i: number) => { const l = LEVELS[i]; return !!l?.finale && paidFor(worldOf(l)) && !isOpen(s, i); };
-/** A level opens once the one before it has been done, the last one of a world with enough stars from that world, and the next world when that last one has been landed. What was open once stays open. */
+/** Been there: a star in it, or stood in it. */
+const been = (s: Save, l: Level) => starsOf(s, l.id).some(Boolean) || !!s.met?.includes(l.id);
+/** A level opens once the one before it has been done, the last one of a place with enough stars from there, and the next place when that last one has been landed. What was open once stays open, and so does everything before the furthest you have been: a shut level never stands behind an open one. */
 export function isOpen(s: Save, i: number): boolean {
-  const l = LEVELS[i]; if (!l) return false; const w = worldOf(l); if (!paidFor(w)) return false; if (EVERY_LEVEL || i === 0 || starsOf(s, l.id).some(Boolean) || s.met?.includes(l.id)) return true; /* been there before: it stays open when the order changes */ const first = WORLDS[w].levels[0] === l;
-  if (WORLDS[w].secret && first) return ALL_OPEN || s.worlds.includes(WORLDS[w].id) || nearly(s) >= 1;
+  const l = LEVELS[i]; if (!l) return false; const w = worldOf(l), W = WORLDS[w]; if (!paidFor(w)) return false; if (EVERY_LEVEL || i === 0 || been(s, l)) return true; const first = W.levels[0] === l, done = (j: number) => starsOf(s, LEVELS[j].id).some(Boolean);
   if (l.finale) return towards(s, w) >= 1;
-  if (ALL_OPEN && w > 0 && !WORLDS[w].secret) return true; return first ? s.worlds.includes(WORLDS[w].id) || starsOf(s, LEVELS[i - 1].id).some(Boolean) : starsOf(s, LEVELS[i - 1].id).some(Boolean);
+  if (W.levels.slice(W.levels.indexOf(l) + 1).some((x) => been(s, x) || (x.finale && towards(s, w) >= 1))) return true;
+  if (W.secret && first) return ALL_OPEN || s.worlds.includes(W.id) || nearly(s) >= 1;
+  return (ALL_OPEN && w > 0 && !W.secret) || (first && s.worlds.includes(W.id)) || done(i - 1);
 }

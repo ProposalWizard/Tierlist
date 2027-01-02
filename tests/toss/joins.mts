@@ -18,11 +18,5 @@ store.set("mind-the-window:v1", JSON.stringify({ v: 1, stars: { [g.levels[0].id]
   for (const worlds of [undefined, ["playground", "street", "rooftops"]]) { const s = put({ stars: all, found, worlds }); assert.ok(isOpen(s, moon), "the secret world stays open"); assert.ok(isOpen(s, t01), "and the Stadium opens"); assert.equal(starsOf(s, "g01").filter(Boolean).length, 3); }
   assert.ok(!isOpen(put({ stars: all, found: found.slice(1), worlds: [] }), moon), "but it was not open yet with one still hidden"); assert.ok(!isOpen(put({ stars: all, found, worlds: [], way: 5 }), moon), "and a phone that starts today has to do the Stadium too");
 }
-{ // and the same again for a phone that had everything up to the Stadium before the Dam was built
-  const { SECRETS } = await import("../../lib/toss/secrets"), all = Object.fromEntries(LEVELS.filter((l) => l.set !== "dam" && l.set !== "moon").map((l) => [l.id, [T, T, T]])), found = SECRETS.filter((x) => x.world !== "dam").map((x) => x.id), moon = LEVELS.findIndex((l) => l.set === "moon"), d01 = LEVELS.findIndex((l) => l.id === "d01");
-  const put = (s: object) => { store.set("mind-the-window:v1", JSON.stringify({ v: 1, worlds: [], ...s })); const r = loadSave(); store.clear(); return r; };
-  const s = put({ stars: all, found, way: 5 }); assert.ok(isOpen(s, moon), "the Moon stays open when the Dam is new"); assert.ok(isOpen(s, d01), "and the Dam opens"); assert.ok(isOpen(put({ stars: {}, found: [], worlds: ["moon"], way: 5 }), moon), "a Moon written down as open stays open");
-  assert.ok(!isOpen(put({ stars: all, found: found.slice(1), way: 5 }), moon), "one still hidden: not yet"); assert.ok(!isOpen(put({ stars: all, found, way: 6 }), moon), "a phone that starts today has to do the Dam too");
-}
 assert.ok(isOpen(save({ [LEVELS[last].id]: [T, F, F] }), last), "a last level that was landed stays open"); assert.ok(isOpen(save({ [LEVELS[last].id]: [T, F, F] }), next), "landing it opens the next world");
 console.log("joins: ok");

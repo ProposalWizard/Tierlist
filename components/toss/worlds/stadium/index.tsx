@@ -6,7 +6,7 @@ import { glass, type Look, surface } from "../../scene/materials";
 import { bulb } from "../street/live";
 import { STAD_GLSL } from "./light";
 import { evening, Live } from "./live";
-import { MAP, mapShot } from "./shots";
+import { MAP } from "./shots";
 import { boxes, crowd, ribbon, roof, screen } from "./surfaces";
 import { STADIUM_VIEWS } from "./views";
 
@@ -27,12 +27,13 @@ export const STADIUM_ART: WorldArt = {
   toy: (kind, u) => (kind === "pane" ? glass(u) : kind === "lit" ? bulb(u, 6) : null),
   dome: evening, views: STADIUM_VIEWS, extra: ({ kit, stage }) => new Live(kit, stage),
   icons: {
+    swish: <><path d="M4.500 7.500h15" /><path d="M6 7.500 8.500 20M18 7.500 15.500 20M10 7.500l4 12.500M14 7.500 10 20M7 13h10" /><circle cx="12" cy="4" r="2.2" /></>,
     drum: <><ellipse cx="12" cy="9" rx="8" ry="3.4" /><path d="M4 9v7c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4V9M4 12l4 7M20 12l-4 7M12 12.4v7" /></>,
     screen: <><path d="M3 5h18v11H3zM8 20h8M12 16v4" /><circle cx="12" cy="10.5" r="2.6" /></>,
     one: <><circle cx="12" cy="12" r="8.6" /><path d="M10 9l2.4-1.6V17M9.6 17h5.4" /></>,
     moving: <><path d="M3 4l7 7M21 4l-7 7M8 11h8v5H8z" /><circle cx="12" cy="18.5" r="1.8" /></>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.93], [0.42, 0.935], [0.66, 0.93], [0.84, 0.88], [0.7, 0.8], [0.45, 0.8], [0.2, 0.79], [0.22, 0.68], [0.5, 0.66], [0.78, 0.67]] },
+  map: { level: MAP, trail: { way: [[0.02, 0, 50], [-10.48, 0, 42], [1.52, 0, 34], [12.77, 0, 26], [3.02, 0, 14], [-9.73, 0, 6], [-2.98, 0, -6], [10.52, 0, -13], [6.77, 0, -26], [-7.48, 0, -33], [-2.98, 0, -44], [0.02, 0, -51]], back: 24, up: 21, ahead: 17, ball: 12, wide: 0.95 } },
   bed: { file: "stadium/stadium", loop: [0.04, 24.04], gain: 0.6 },
   voice: {
     folder: "stadium", sets: { turf: 3, seat: 2, post: 2 }, ones: ["boom", "screen", "button"],

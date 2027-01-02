@@ -28,15 +28,15 @@ export class Post {
     // a round blur whose size is how soft the spot is; sharp things never bleed into it
     this.mBlur = mat(`uniform sampler2D t; uniform vec2 px; uniform float size; void main() { vec4 c = texture2D(t, vUv); float me = c.a; vec3 s = c.rgb; float w = 1.; if (me < .02) { gl_FragColor = c; return; }
       for (int i = 1; i <= 20; i++) { float f = float(i), r = sqrt(f / 20.), a = f * 2.39996; vec2 o = vec2(cos(a), sin(a)) * r * size * me; vec4 q = texture2D(t, vUv + o * px); float k = smoothstep(.0, .25, q.a) * (.6 + .4 * min(1., luma(q.rgb))); s += q.rgb * k; w += k; } gl_FragColor = vec4(s / w, me); }`.replace("void main", "float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); } void main"), { t: { value: null }, px: { value: new T.Vector2() }, size: { value: 9 } });
-    this.mLast = mat(`${FILM} uniform sampler2D t, tSoft, tGlow; uniform vec3 sunAt, sunCol; uniform vec2 view; uniform float sunVis, time, vignette, fade, flash, useSoft;
+    this.mLast = mat(`${FILM} uniform sampler2D t, tSoft, tGlow; uniform vec3 sunAt, sunCol; uniform vec2 view; uniform float sunVis, time, vignette, fade, flash, useSoft, lift;
       void main() { vec4 c = texture2D(t, vUv); vec3 col = unsqueeze(c.rgb);
         if (useSoft > .5) { vec4 s = texture2D(tSoft, vUv); col = mix(col, s.rgb, smoothstep(.04, .3, c.a)); }
         vec3 g = texture2D(tGlow, vUv).rgb; col = mix(col, g, .055) + g * .035;
         // glare: the sun is out of shot but still gets into the lens
         vec3 d = normalize(vec3((vUv * 2. - 1.) * view, -1.)); float a = max(dot(d, sunAt), 0.); col += sunCol * sunVis * (.016 * pow(a, 3.) + .075 * pow(a, 16.));
         vec2 q = (vUv - .5) * vec2(.86, 1.); col *= 1. - vignette * smoothstep(.22, .74, dot(q, q) * 2.); col += flash; 
-        col = film(col); float n = fract(sin(dot(gl_FragCoord.xy + mod(time, 7.) * 61.7, vec2(12.9898, 78.233))) * 43758.5453) - .5; col += n * .018; gl_FragColor = vec4(col * fade, 1.); }`,
-      { t: { value: null }, tSoft: { value: null }, tGlow: { value: null }, sunAt: { value: new T.Vector3(0, 0, -1) }, sunCol: { value: new T.Vector3(2.4, 1.6, 0.9) }, view: { value: new T.Vector2() }, sunVis: { value: 1 }, time: { value: 0 }, vignette: { value: 0.42 }, fade: { value: 1 }, flash: { value: 0 }, useSoft: { value: 1 } });
+        col = film(col); if (lift > 1.) { col *= lift; col = mix(vec3(dot(col, vec3(.2126, .7152, .0722))), col, 1.08); } float n = fract(sin(dot(gl_FragCoord.xy + mod(time, 7.) * 61.7, vec2(12.9898, 78.233))) * 43758.5453) - .5; col += n * .018; gl_FragColor = vec4(col * fade, 1.); }`,
+      { t: { value: null }, tSoft: { value: null }, tGlow: { value: null }, sunAt: { value: new T.Vector3(0, 0, -1) }, sunCol: { value: new T.Vector3(2.4, 1.6, 0.9) }, view: { value: new T.Vector2() }, sunVis: { value: 1 }, time: { value: 0 }, vignette: { value: 0.42 }, fade: { value: 1 }, flash: { value: 0 }, useSoft: { value: 1 }, lift: { value: 1 } });
     this.quad = new T.Mesh(tri(), this.mLast); this.quad.frustumCulled = false; this.scene.add(this.quad);
   }
   get last() { return this.mLast.uniforms; }

@@ -5,6 +5,7 @@ import { type Collider, collider, type Frame, frame, toLocal } from "../shapes";
 import type { Ball, Sim } from "../sim";
 import type { SurfaceId } from "../surfaces";
 import { slopes, ToyBody } from "../toybody";
+import { Hoop } from "./playground";
 import type { Makers } from "../toys";
 import type { Ev, P3 } from "../types";
 import { clamp, DEG, rot, type V3, v3, yawMat } from "../vec";
@@ -32,6 +33,8 @@ declare module "../types" {
     screen: object;
     /** The great round cover that lies on the centre circle before kick off. */
     spot: { at: P3 };
+    /** A giant basketball hoop wheeled out on to the grass. `h`: how high its ring is. `k`: how many times a real one. */
+    bighoop: { at: P3; yaw: number; h: number; k: number };
   }
 }
 /** trolley: what the balls come out on. deck: the basket at the very back. bag: the big air mat you land stunts on. */
@@ -157,5 +160,5 @@ export class Spot extends ToyBody {
 
 export const STADIUM_MAKERS: Makers = {
   net: (t) => new Net(t.id, P(t.at), t.yaw), wall: (t) => new Wall(t.id, P(t.at), t.yaw, t.n), topbins: (t) => new TopBins(t.id, P(t.at)), cage: (t) => new Cage(t.id, P(t.at), t.yaw, t.size), dugout: (t) => new Dugout(t.id, P(t.at), t.yaw),
-  drum: (t) => new Drum(t.id, P(t.at)), lodge: (t) => new Lodge(t.id), spider: (t) => new Spider(t.id, P(t.from), P(t.to), t.secs, !!t.swing), screen: (t) => new Screen(t.id), spot: (t) => new Spot(t.id, P(t.at)),
+  drum: (t) => new Drum(t.id, P(t.at)), lodge: (t) => new Lodge(t.id), spider: (t) => new Spider(t.id, P(t.from), P(t.to), t.secs, !!t.swing), screen: (t) => new Screen(t.id), spot: (t) => new Spot(t.id, P(t.at)), bighoop: (t) => new Hoop(t.id, P(t.at), t.yaw, t.h, false, t.k, "bighoop"),
 };

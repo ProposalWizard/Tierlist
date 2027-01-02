@@ -8,7 +8,7 @@ import type { V3 } from "../vec";
 
 export interface SetRules {
   /** The flat ground at y = 0: how far it goes (outside that the ball is gone) and what it is made of. */
-  ground: { x0: number; x1: number; z0: number; z1: number; at(x: number, z: number): SurfaceId; /** up high there is no ground at all, only the roofs */ none?: boolean; /** how far below y = 0 the ball may fall before it is gone */ deep?: number; /** ground that is not flat: its height and its slope (rise per metre along x and z) at a place, written into `o` */ hill?(x: number, z: number, o: { h: number; x: number; z: number }, /** how high the ball is: far above, the slope need not be worked out */ y?: number): { h: number; x: number; z: number } };
+  ground: { x0: number; x1: number; z0: number; z1: number; at(x: number, z: number): SurfaceId; /** up high there is no ground at all, only the roofs */ none?: boolean; /** how far below y = 0 the ball may fall before it is gone */ deep?: number; /** ground that is not flat: its height and its slope (rise per metre along x and z) at a place, written into `o` */ hill?(x: number, z: number, o: { h: number; x: number; z: number }): { h: number; x: number; z: number } };
   /** How hard this world pulls, against Earth (1 unless told). */
   gravity?: number;
   /** How thick the air is, against ours: 0 = none, so no drag and no bend (1 unless told). */

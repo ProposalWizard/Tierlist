@@ -9,7 +9,7 @@ import type { Kit } from "./toys";
 
 export interface Far { /** sky: straight up, by the horizon, the clouds' light side */ top: number[]; low: number[]; cloud: number[]; /** leaves, and what the fields are */ leaf: number[]; field: number[]; /** 0..1: bare winter trees and white roofs */ frost: number; /** how thick the air is */ air: number; /** how many windows are lit */ lit: number; /** 1: you look down the negative z, -1: the other way (the join is behind you) */ face: number }
 const v3 = (a: number[]) => `vec3(${a.map(f).join(", ")})`;
-export function beyond(kit: Kit, o: Far): T.Mesh {
+export function beyond(kit: Pick<Kit, "u" | "own">, o: Far): T.Mesh {
   const m = kit.own("beyond", () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { ...kit.u }, vertexShader: `varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position.z = gl_Position.w * .99998; }`, fragmentShader: `${LIGHT}${FILM} varying vec3 vD;
 float lean = 1.; // which way the sun is, from here
 float h1(float x) { return fract(sin(x * 127.1 + 3.7) * 43758.5453); } float h2(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }

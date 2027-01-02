@@ -66,11 +66,7 @@ vec3 lit(vec3 alb, float rough, vec3 n, vec3 v, vec3 soft, float sun, float shin
   return c + mirror(reflect(-v, n), rough) * (.04 * ab.x + max(ab.y, 0.)) * shine;
 }
 // ---- evening air between you and it, warmer towards the sun
-vec3 air(vec3 c, vec3 p) { vec3 d = p - uEye; float l = length(d); d /= l; float g = max(dot(d, uSunDir), 0.), k = 1. - exp(-l * ${f(thick)}); c = mix(c, uHaze * (.22 + 1.0 * g * g * g * g), k);
-#ifdef VEIL
-  c = veil(c, p); /* this world has mist of its own */
-#endif
-  return c; }
+vec3 air(vec3 c, vec3 p) { vec3 d = p - uEye; float l = length(d); d /= l; float g = max(dot(d, uSunDir), 0.), k = 1. - exp(-l * ${f(thick)}); return mix(c, uHaze * (.22 + 1.0 * g * g * g * g), k); }
 float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smoothstep(uFocus.y, uFocus.z, d), .55 * (1. - smoothstep(uFocus.x * .55, uFocus.x, d))); }
 `;
 

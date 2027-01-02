@@ -2,7 +2,7 @@
 import type { WorldArt } from "../art";
 import { MOON_GLSL, MOON_LIGHT, shadowUniforms } from "./light";
 import { Live } from "./live";
-import { MAP, mapShot } from "./shots";
+import { MAP } from "./shots";
 import { MOON_VIEWS } from "./views";
 
 export const MOON_ART: WorldArt = {
@@ -23,7 +23,7 @@ export const MOON_ART: WorldArt = {
     horn: <><path d="M12 3v3M9 6h6l-1.500 4h-3zM4 14c1.500 3.500 4.500 5 8 5s6.500-1.500 8-5M6 13l4.500-4M18 13l-4.500-4" /></>,
     rocket: <><path d="M12 2c3 2.500 4 6 4 9.500V17H8v-5.500C8 8 9 4.500 12 2zM8 12l-3.500 4V19L8 17M16 12l3.500 4V19L16 17M12 19v3" /><circle cx="12" cy="9.500" r="1.500" /></>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.24, 0.92], [0.52, 0.935], [0.79, 0.9], [0.77, 0.785], [0.5, 0.8], [0.24, 0.755], [0.27, 0.64], [0.83, 0.63]] },
+  map: { level: MAP, trail: { way: [[2.08, 0, 24], [-3.02, 0, 19], [2.93, 0, 14.5], [7.18, 0, 9.5], [1.66, 0, 5], [-2.17, 0, 0], [5.91, 0, -4.5], [7.18, 0, -9.5], [0.81, 0, -12.5], [2.93, 0, -17]], back: 10.5, up: 8.6, ahead: 7.5, ball: 5.2, wide: 0.4 } },
   bed: { file: "moon/moon", loop: [0.05, 24.05], gain: 0.5 },
   voice: {
     folder: "moon", loops: { motor: { loop: [0.05, 2.05], gain: 0.3 } }, ones: ["launch", "door"],

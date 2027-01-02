@@ -99,10 +99,8 @@ The Stadium (same shape, all from `stadium.py`; one row of people or seats is on
 4. `pack.mjs` with the work folder, then `sounds_stadium.py OUT`.
 5. After new cameras: `map.webp` is a 780x1688 picture of the map view with every word hidden.
 
-The Dam (same shape; water, trees, spray, gates and the gold marks over a target are code, in `worlds/dam/`):
-
-1. `dam_sky.py PACKS WORK`, `dam_tex.py PACKS WORK` : the snow mountains all round and the morning sky; the rock.
-2. `dam.py PACKS WORK bake` : the valley, the wall and the light (about 9 minutes). `write` instead keeps the light and only changes colours. `look` is a quick picture.
-3. `dam_toys.py PACKS WORK`, `pack.mjs` with the work folder and `--world=dam`, `sounds_dam.py OUT`.
-4. The land is a formula, written twice: `lib/toss/sets/damland.ts` (the ball) and `land()` in `dam.py` (the picture). Change both.
-5. `map.webp` as above, and `map-wide.webp`: the same view at 2560x1440 for a computer.
+## Home for Tea (the run home, s13)
+The one level that is a run and not a kick. Where things stand: `lib/toss/dash/course.ts`. What happens: `lib/toss/dash/race.ts`. What you see and the thumb: `components/toss/dash/`.
+- `npx tsx tools/toss/dash.mts` : runs it with five made-up thumbs and prints how each race went (`-v` for the whole story).
+- `npx tsx tests/toss/dash.mts` : same race every time, all three stars in one go, never stuck.
+- `tools/toss/kids_clips.mjs` cuts the children's moves, `tools/toss/street_cat.py` makes the cat (Blender).

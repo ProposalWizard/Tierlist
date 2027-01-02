@@ -74,8 +74,8 @@ export class Trip {
 export class Needs {
   private still: V[] = [];
   constructor(level: Level, private toys: ToyBody[], more: V[] = []) {
-    this.still.push(...more); const all = [level, ...(level.then ?? [])]; for (const n of all) { this.still.push({ x: n.ball[0], y: n.ball[1], z: n.ball[2] }); if (n.aim) this.still.push({ x: n.aim[0], y: n.aim[1], z: n.aim[2] }); }
-    const names = new Set(level.stars.flatMap((s) => s.need.flatMap((n) => ("off" in n ? [n.off] : "not" in n ? n.not : "does" in n ? [n.does] : [])))), m = toys.find((t) => t.id === level.target)?.mouth()?.p ?? { x: level.ball[0], y: 0, z: level.ball[2] };
+    this.still.push(...more); for (const s of level.stars) for (const n of s.need) if ("star" in n) this.still.push({ x: n.star[0], y: n.star[1], z: n.star[2] }); const all = [level, ...(level.then ?? [])]; for (const n of all) { this.still.push({ x: n.ball[0], y: n.ball[1], z: n.ball[2] }); if (n.aim) this.still.push({ x: n.aim[0], y: n.aim[1], z: n.aim[2] }); }
+    const names = new Set((level.trick ?? level.stars).flatMap((s) => s.need.flatMap((n) => ("off" in n ? [n.off] : "not" in n ? n.not : "does" in n ? [n.does] : [])))), m = toys.find((t) => t.id === level.target)?.mouth()?.p ?? { x: level.ball[0], y: 0, z: level.ball[2] };
     for (const id of Array.from(names)) { let near: V | null = null, d = 1e9; for (const c of SETS[level.set]!.parts()) if (c.toy === id && c.br < 6) { const q = { x: c.f.p.x + c.bc.x, y: c.f.p.y + c.bc.y, z: c.f.p.z + c.bc.z }, e = Math.hypot(q.x - m.x, q.y - m.y, q.z - m.z); if (e < d) { d = e; near = q; } } if (near && d < 14) this.still.push(near); }
   }
   set(toys: ToyBody[]) { this.toys = toys; }
@@ -93,15 +93,23 @@ export interface Kicked { at(t: number): V; readonly over: boolean; readonly inA
 export interface Follow { play: number; f: Kicked; /** how far the ball's seat has been carried */ carry: V; rides: boolean; mouth: V | null; /** there is another kick after this one */ rolls: boolean; won: boolean; prize?: { p: V; k: number } }
 export class Rig {
   readonly lean = new Lean(); trip: Trip | null = null; needs: Needs | null = null; last: Shot | null = null;
-  lay(l: Level, sim: Sim, more: V[] = []) { this.trip = null; this.next = null; this.up = this.upTo = 0; this.eyes = new Sight(l, sim.toys); this.but = [l.target, ...(l.on ? [l.on] : [])]; this.lean.set(baseShot(l)); this.needs = new Needs(l, sim.toys, more); this.last = this.lean.update(0, {}); return this.last; }
+  lay(l: Level, sim: Sim, more: V[] = []) { this.trip = null; this.next = null; this.drone = l.chase && { ...l.chase, k: 0, yaw: 0, at: new T.Vector3(), look: new T.Vector3(), still: false }; this.up = this.upTo = 0; this.eyes = new Sight(l, sim.toys); this.but = [l.target, ...(l.on ? [l.on] : [])]; this.lean.set(baseShot(l)); this.needs = new Needs(l, sim.toys, more); this.last = this.lean.update(0, {}); return this.last; }
   /** Standing still, or on the way here. `seat`: how far the ball's seat has ridden. */
   aiming(dt: number, pull: number | undefined, seat: V, ball: V): Shot { const to = carried(this.lean.update(dt, { pull, home: true }), seat); return (this.last = this.walk(dt, to, ball)); }
   private walk(dt: number, to: Shot, ball: V): Shot { if (!this.trip) return to; const s = this.trip.step(dt, to, ball); if (this.trip.done) this.trip = null; return s; }
   /** From here on the camera goes with the ball, even if it was still on its way here (or had flown in over the world first). */
-  kicked() { this.trip = null; this.next = null; }
+  kicked() { this.trip = null; this.next = null; if (this.drone) { this.drone.k = 0; this.drone.still = false; } }
+  private drone: (NonNullable<Level["chase"]> & { k: number; yaw: number; at: T.Vector3; look: T.Vector3; still: boolean }) | undefined;
+  /** Right behind the ball, all the way; then it hangs in the air and watches it drop in. */
+  private chase(dt: number, b: V, m: V): Shot {
+    const D = this.drone!, L = this.last!, x = m.x - b.x, z = m.z - b.z, far = Math.hypot(x, z); if (!D.k) { D.yaw = Math.atan2(x, -z); D.look.copy(L.look); } if (far < D.stop || (x * Math.sin(D.yaw) - z * Math.cos(D.yaw)) < 0) D.still = true; else D.yaw += wrap(Math.atan2(x, -z) - D.yaw) * (1 - Math.exp(-dt / 0.4)); D.k += dt;
+    if (!D.still) { const to = W.set(b.x - Math.sin(D.yaw) * D.back, b.y + D.up, b.z + Math.cos(D.yaw) * D.back); if (D.k <= dt) D.at.copy(L.at); D.at.lerp(to, 1 - Math.exp(-dt / (0.34 - 0.27 * smooth(D.k / 1.1)))); }
+    const e = D.still ? 0.5 : 0.62, want = new T.Vector3(mix(b.x, m.x, e), mix(b.y, m.y, e), mix(b.z, m.z, e)); D.look.lerp(want, 1 - Math.exp(-dt / 0.22)); return inShot({ at: D.at.clone(), look: D.look.clone(), fov: L.fov + (D.fov - L.fov) * (1 - Math.exp(-dt / 0.5)), sharp: ALL_SHARP }, b, 0.6, -0.6, 0.5);
+  }
   /** The ball is on its way. */
   following(dt: number, o: Follow): Shot {
     const { f, play, carry: c } = o, less = (p: V) => ({ x: p.x - c.x, y: p.y - c.y, z: p.z - c.z }), b = f.at(play);
+    if (this.drone && o.mouth) return (this.last = this.chase(dt, b, o.mouth));
     if (this.next) return (this.last = this.trip ? this.walk(dt, this.next, b) : inShot(this.next, b, 0.9, -0.95, 0.9));
     const near = o.rolls ? 0 : f.over && (f.inAt >= 0 || f.near) ? Math.min(1, Math.max(0, (play - ((f.inAt >= 0 ? f.inAt : f.closest) - 0.55)) / 0.4)) : 0;
     const s = carried(this.lean.update(dt, { ball: o.won ? undefined : less(b), near, spot: o.mouth ? less(o.mouth) : undefined, off: o.rides ? c : undefined, prize: o.prize && { p: less(o.prize.p), k: o.prize.k } }), c);
@@ -123,7 +131,7 @@ export class Rig {
   /** It is in and there is another kick: set off for it now, while the ball is still rolling to where it will stop. `left`: seconds until it does. */
   onward(to: Level, sim: Sim, o: { ball: (t: number) => V; rest: V; left: number; via?: P3[]; most?: number }) { this.next = shotOf(to); this.trip = new Trip(this.last!, this.next, o.ball, new Sight(to, sim.toys), { least: o.left, via: o.via, rest: o.rest, but: to.on ? [to.on] : [], most: o.most }); this.yaw = this.pitch = 0; }
   /** The ball has stopped: this kick is the one now. The walk goes on if it is not there yet. */
-  arrive(l: Level, sim: Sim, more: V[] = []) { const there = !!this.next; this.next = null; this.up = this.upTo = 0; this.eyes = new Sight(l, sim.toys); this.but = [l.target, ...(l.on ? [l.on] : [])]; this.lean.set(baseShot(l)); this.lean.update(0, {}); this.yaw = this.pitch = 0; this.needs = new Needs(l, sim.toys, more); return there; }
+  arrive(l: Level, sim: Sim, more: V[] = []) { this.drone = l.chase && { ...l.chase, k: 0, yaw: 0, at: new T.Vector3(), look: new T.Vector3(), still: false }; const there = !!this.next; this.next = null; this.up = this.upTo = 0; this.eyes = new Sight(l, sim.toys); this.but = [l.target, ...(l.on ? [l.on] : [])]; this.lean.set(baseShot(l)); this.lean.update(0, {}); this.yaw = this.pitch = 0; this.needs = new Needs(l, sim.toys, more); return there; }
   focus(s: Shot, ball: V): Shot { return this.needs ? { ...s, sharp: focus(s.at, this.needs.all(ball)) } : s; }
 }
 /** The ball is carried to its next spot while the camera walks: from here, to there. */

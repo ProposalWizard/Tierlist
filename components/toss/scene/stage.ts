@@ -3,6 +3,7 @@
  * from a plain description of where everything is. It knows nothing about rules or thumbs.
  */
 import * as T from "three";
+import { lookAt } from "../../../lib/toss/gifts";
 import { facing } from "./ballLook";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { withMeshopt } from "../../../lib/star/three3d/meshopt";
@@ -23,7 +24,7 @@ export type Tier = 0 | 1 | 2 | 3;
 export interface Shot { at: T.Vector3; look: T.Vector3; fov: number; roll?: number; /** metres: sharp from, sharp to, fully soft */ sharp: [number, number, number]; /** a view of everything: nothing in it goes soft */ wide?: true }
 export interface Moment {
   shot: Shot;
-  ball: { p: { x: number; y: number; z: number }; q: T.Quaternion; /** pressed flatter along d: k = 1 is round */ squash?: { d: { x: number; y: number; z: number }; k: number }; show?: boolean };
+  ball: { p: { x: number; y: number; z: number }; q: T.Quaternion; /** pressed flatter along d: k = 1 is round */ squash?: { d: { x: number; y: number; z: number }; k: number }; show?: boolean; /** drawn this much bigger (the map) */ size?: number };
   poses: Pose[];
   /** The level's clock and seconds since the kick. */
   t: number; air: number; dt: number;
@@ -42,7 +43,7 @@ export async function picture(url: string, o: { srgb?: boolean; one?: boolean; w
 export class Stage {
   readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 170); readonly u: Uniforms; readonly post = new Post();
   /** The world that is up now, and its own moving parts (the garden's grass). */
-  art: WorldArt | null = null; extra: Extra | null = null; ball!: T.Group; views: View[] = []; private kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private pics: T.Texture[] = []; private toys = new T.Group(); private level: Level | null = null;
+  art: WorldArt | null = null; extra: Extra | null = null; ball!: T.Group; views: View[] = []; kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private pics: T.Texture[] = []; private toys = new T.Group(); private level: Level | null = null;
   private sunCam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30); private map: T.WebGLRenderTarget; private flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }); private lastPose = ""; tier: Tier = 0; private w = 0; private h = 0; private dpr = 1; private made = new Map<string, View>(); private fixed = new Map<string, Toy>();
   readonly sunDir = new T.Vector3(0, 1, 0);
 
@@ -72,11 +73,13 @@ export class Stage {
     const P: Record<string, T.Texture> = {}; names.forEach((n, i) => (P[n] = pics[i])); const looks = { ...LOOKS, ...art.looks };
     const keep = new Map<string, T.ShaderMaterial>(), once = (key: string, make: () => T.ShaderMaterial) => { let m = keep.get(key); if (!m) { m = make(); m.toneMapped = false; if (this.tier === 3) m.defines.DIRECT = ""; keep.set(key, m); this.mats.push(m); } return m; };
     set.scene.updateMatrixWorld(true); set.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const [kind, zone = ""] = nameOf(m).split("@"), [key, make] = art.still(kind, zone, u, P); m.material = once(`still ${key}`, make); m.matrixAutoUpdate = false; if (kind.startsWith("glass")) m.renderOrder = 6; if (kind === "leaf") m.renderOrder = 1; m.frustumCulled = false; m.userData.name = nameOf(m); this.still.push({ m, box: new T.Box3().setFromObject(m) }); });
-    this.scene.add(set.scene, this.toys); if (B.sky) { const dome = art.dome?.(u, B.sky) ?? sky(u, B.sky); this.mats.push(dome.material as T.ShaderMaterial); this.scene.add(dome); }
+    this.scene.add(set.scene, this.toys); if (B.sky || art.dome) { const dome = art.dome?.(u, B.sky) ?? sky(u, B.sky!); this.mats.push(dome.material as T.ShaderMaterial); this.scene.add(dome); }
     const parts = new Map<string, { geo: T.BufferGeometry; kind: string }[]>(); for (const g of shapes) { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const name = nameOf(m).replace(/\.wood$/, ""); m.geometry.userData.at = m.matrixWorld.clone(); const l = parts.get(name) ?? []; l.push({ geo: m.geometry, kind: (m.material as T.Material).name }); parts.set(name, l); }); } this.shapes = Array.from(parts.values()).flat().map((x) => x.geo);
     const mat = (k: string) => once(k, () => art.toy?.(k, u, P) ?? surface(u, P, false, looks[k] ?? looks.plain));
     this.kit = { u, pics: P, has: (n) => parts.has(n), get: (n) => { const l = parts.get(n); if (!l) throw new Error(`no toy part called ${n}`); return l.map((x) => x.geo); }, kinds: (n) => parts.get(n)!.map((x) => x.kind), mat, own: (n, make) => once(`own ${n}`, make) };
     this.ball = new T.Group(); for (const x of parts.get("ball")!) { facing(x.geo, x.geo.userData.at); const m = new T.Mesh(x.geo, mat("ball")); m.applyMatrix4(x.geo.userData.at); this.ball.add(m); } this.scene.add(this.ball);
+    { /* the rival's ball in a race: the same ball in another skin, with its own soft shadow */ const own = { ...u, uLook: { value: lookAt("beach") }, uBall: { value: new T.Vector4(0, -99, 0, 0) } } as typeof u, skin = once("rival", () => art.toy?.("ball", own, P) ?? surface(own, P, false, looks.ball ?? looks.plain)); this.rival = new T.Group(); this.rivalBall = new T.Group(); for (const m of this.ball.children as T.Mesh[]) { const c = new T.Mesh(m.geometry, skin); c.applyMatrix4(m.matrix); this.rivalBall.add(c); }
+      const g = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: "varying vec2 v; void main() { v = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec2 v; uniform float k; void main() { gl_FragColor = vec4(0., 0., 0., k * (1. - smoothstep(.15, 1., length(v)))); }" }); this.mats.push(m); this.rivalShade = new T.Mesh(g, m); this.rival.add(this.rivalBall, this.rivalShade); this.rival.visible = false; this.scene.add(this.rival); }
     this.extra = art.extra?.({ kit: this.kit, stage: this }) ?? null; if (this.extra) { this.add(this.extra.group, this.extra.materials); this.extra.tier?.(this.tier); }
     this.gl.setRenderTarget(this.map); this.gl.clear(); this.gl.setRenderTarget(null); // every shader reads this map: it has to exist even in a level that has no toys
   }
@@ -87,6 +90,12 @@ export class Stage {
     this.scene.traverse((o) => (o as T.Mesh).geometry?.dispose()); for (const g of this.shapes) g.dispose(); this.scene.clear(); for (const m of this.mats) m.dispose(); for (const t of this.pics) { (t.image as ImageBitmap | null)?.close?.(); t.dispose(); } this.mats = []; this.pics = []; this.still = []; this.shapes = []; this.lastPose = ""; this.art = null;
   }
 
+  private rival!: T.Group; private rivalBall!: T.Group; private rivalShade!: T.Mesh; private rivalWas = new T.Vector3(); 
+  /** Where the rival's ball is (null: no race). It rolls by how far it has moved. */
+  race(p: { x: number; y: number; z: number } | null, floor = 0) {
+    this.rival.visible = !!p; if (!p) return; const d = RV.set(p.x, p.y, p.z).sub(this.rivalWas), far = Math.hypot(d.x, d.z); if (far > 1e-4 && far < 2) this.rivalBall.quaternion.premultiply(RQ.setFromAxisAngle(RA.set(d.z / far, 0, -d.x / far), far / BALL_R / (p.y - floor > BALL_R * 2 ? 3 : 1)));
+    this.rivalWas.set(p.x, p.y, p.z); this.rivalBall.position.set(p.x, p.y, p.z); const h = Math.max(0, p.y - floor - BALL_R); this.rivalShade.position.set(p.x, floor + 0.012, p.z); this.rivalShade.scale.setScalar(BALL_R * (2.6 + h * 0.9)); ((this.rivalShade.material as T.ShaderMaterial).uniforms.k as { value: number }).value = 0.62 / (1 + h * 1.1);
+  }
   /** What the ball is dressed as: its place in LOOKS (lib/toss/gifts.ts). */
   dress(i: number) { this.u.uLook.value = i; }
   /** Other things to draw (dots, dust): their shaders follow the quality tier too. */
@@ -113,12 +122,23 @@ export class Stage {
     this.sunCam.layers.set(SHADOW_LAYER);
   }
 
+  /** A long run: the live shadow goes along with whoever is running, `r` metres round them. */
+  sunOn(x: number, z: number, r: number) {
+    const cam = this.sunCam, q = (r * 2) / 1024; if (this.art!.shadows === false) return; this.u.uShadowOn.value = 1; cam.position.set(x, 0.8, z).addScaledVector(this.sunDir, 9); cam.up.set(0, 1, 0); cam.lookAt(x, 0.8, z); cam.updateMatrixWorld(true);
+    { /* in whole dots of the map, or every edge would shimmer as it goes */ const e = cam.matrixWorld.elements, px = cam.position, a = px.x * e[0] + px.y * e[1] + px.z * e[2], b = px.x * e[4] + px.y * e[5] + px.z * e[6], da = Math.round(a / q) * q - a, db = Math.round(b / q) * q - b; px.x += e[0] * da + e[4] * db; px.y += e[1] * da + e[5] * db; px.z += e[2] * da + e[6] * db; cam.updateMatrixWorld(true); }
+    cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 0.1; cam.far = 9 + r * 2.4; cam.updateProjectionMatrix(); (this.u.uShadowM.value as T.Matrix4).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); this.u.uShadowSoft.value = 0.0085 / r; this.lastPose = "";
+  }
   setTier(t: Tier, dprMax = 2) {
     this.tier = t; const direct = t === 3; this.post.blur = t < 2; this.post.samples = t < 3 ? 4 : 0; this.extra?.tier?.(t);
     for (const m of this.mats) { const has = "DIRECT" in m.defines; if (has !== direct) { if (direct) m.defines.DIRECT = ""; else delete m.defines.DIRECT; m.needsUpdate = true; } }
-    this.size(this.w, this.h, Math.min(dprMax, [2, 2, 1.5, 1.35][t]));
+    this.size(this.w, this.h, Math.min(dprMax, [2, 2, 1.5, 1.35][t])); this.lift(this.brightness);
   }
-  size(w: number, h: number, dpr = this.dpr) { if (!w || !h) return; this.w = w; this.h = h; this.dpr = dpr; this.gl.setPixelRatio(1); this.gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false); this.cam.aspect = w / h; if (this.tier < 3) this.post.size(Math.round(w * dpr), Math.round(h * dpr)); }
+  /** The most pixels to draw at each step down: a phone is never near it, a big sharp computer screen would be five times over. */
+  private static MOST = [2.3e6, 1.8e6, 1.3e6, 0.9e6];
+  private brightness = 1;
+  /** Brighter than it is (1 = as it is): the map from above. Part of the last pass; the plainest drawing has none, so there the page does it. */
+  lift(k: number) { this.brightness = k; this.post.last.lift.value = k; const f = k > 1 && this.tier === 3 ? `brightness(${k}) saturate(1.08)` : "", s = this.gl.domElement.style; if (s.filter !== f) s.filter = f; }
+  size(w: number, h: number, dpr = this.dpr) { if (!w || !h) return; this.w = w; this.h = h; this.dpr = dpr; dpr = Math.min(dpr, Math.sqrt(Stage.MOST[this.tier] / (w * h))); this.gl.setPixelRatio(1); this.gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false); this.cam.aspect = w / h; if (this.tier < 3) this.post.size(Math.round(w * dpr), Math.round(h * dpr)); }
 
   /** Point the camera. A very thin phone gets a slightly taller view so the sides still fit. */
   look(s: Shot): number { const { cam, u } = this, tall = Math.tan((s.fov * Math.PI) / 360) * Math.max(1, 0.45 / cam.aspect); cam.fov = (Math.atan(tall) * 360) / Math.PI; cam.position.copy(s.at); cam.up.set(0, 1, 0); cam.lookAt(s.look); if (s.roll) cam.rotateZ(s.roll); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); (u.uEye.value as T.Vector3).copy(s.at); return tall; }
@@ -128,11 +148,11 @@ export class Stage {
   draw(m: Moment, to: T.WebGLRenderTarget | null = null) {
     const { cam, u, gl } = this, s = m.shot, tall = this.look(s);
     const t = (u.uTime.value = m.t); (u.uSway.value as T.Vector4).set(Math.sin(t * 0.7) * 0.012 + Math.sin(t * 1.9) * 0.004, Math.cos(t * 0.53) * 0.012, Math.sin(t * 0.41 + 1) * 0.014, Math.cos(t * 0.6) * 0.01); (u.uFocus.value as T.Vector4).set(...s.sharp, this.post.blur ? 1 : 0);
-    const b = m.ball; this.ball.visible = b.show !== false; this.ball.position.set(b.p.x, b.p.y, b.p.z); this.ball.quaternion.copy(b.q); if (b.squash && Math.abs(b.squash.k - 1) > 1e-3) {
+    const b = m.ball; this.ball.visible = b.show !== false; this.ball.position.set(b.p.x, b.p.y, b.p.z); this.ball.quaternion.copy(b.q); this.ball.scale.setScalar(b.size ?? 1); if (b.squash && Math.abs(b.squash.k - 1) > 1e-3) {
       const { d, k } = b.squash, w = 1 / Math.sqrt(k), g = k - w, sink = (1 - k) * BALL_R; SQ.set(w + g * d.x * d.x, g * d.x * d.y, g * d.x * d.z, 0, g * d.x * d.y, w + g * d.y * d.y, g * d.y * d.z, 0, g * d.x * d.z, g * d.y * d.z, w + g * d.z * d.z, 0, 0, 0, 0, 1);
       SM.compose(ZERO, b.q, ONE); this.ball.matrixAutoUpdate = false; this.ball.matrix.makeTranslation(b.p.x - d.x * sink, b.p.y - d.y * sink, b.p.z - d.z * sink).multiply(SQ).multiply(SM); this.ball.matrixWorldNeedsUpdate = true;
     } else this.ball.matrixAutoUpdate = true;
-    (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R : 0);
+    (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R * (b.size ?? 1) : 0);
     this.views.forEach((v, i) => m.poses[i] && v.show(m.poses[i], m.air)); this.moveFeet(m); this.extra?.see?.(cam); this.extra?.frame?.(m);
     this.cull(cam);
     gl.info.reset();
@@ -146,3 +166,4 @@ export class Stage {
 }
 const ZERO = new T.Vector3(), ONE = new T.Vector3(1, 1, 1), SQ = new T.Matrix4(), SM = new T.Matrix4(), SEEN = new T.Frustum();
 const nameOf = (o: T.Object3D): string => (o.userData.name as string) ?? (o.parent?.userData.name as string) ?? o.name;
+const RV = new T.Vector3(), RA = new T.Vector3(), RQ = new T.Quaternion();

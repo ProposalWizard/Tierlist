@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import type { Level, SetId } from "../../../lib/toss/types";
 import type { Look, Pics, Uniforms } from "../scene/materials";
 import type { Voice } from "../sound";
-import type { Moment, Shot, Stage, Tier } from "../scene/stage";
+import type { TrailPlan } from "../trail";
+import type { Moment, Stage, Tier } from "../scene/stage";
 import type { Kit, Painters } from "../scene/toys";
 
 type C3 = [number, number, number];
@@ -47,15 +48,16 @@ export interface WorldArt {
   still(kind: string, zone: string, u: Uniforms, pics: Pics): [string, () => T.ShaderMaterial];
   /** Materials for toys: looks for the ordinary surface, or a whole shader of your own. */
   looks?: Record<string, Look>; toy?(kind: string, u: Uniforms, pics: Pics): T.ShaderMaterial | null;
-  dome?(u: Uniforms, sky: T.Texture): T.Mesh;
+  /** Its own sky, in place of the photo (files.sky, which may then be left out). */
+  dome?(u: Uniforms, sky?: T.Texture): T.Mesh;
   uniforms?(): Uniforms;
   /** How this world's own toys are drawn. */
   views?: Painters;
   extra?(o: { kit: Kit; stage: Stage }): Extra;
   /** Star drawings only this world uses. */
   icons?: Record<string, ReactNode>;
-  /** The picture behind the levels of this world, and where its stops stand in it (shares of the screen). */
-  map: { level: Level; shot(t: number, calm: boolean): Shot; stops: [number, number][] };
+  /** The map of this world: how it is dressed for it, and the way through it that the ball rolls along (trail.ts). */
+  map: { level: Level; trail: TrailPlan };
   /** The sound of being there: a file in sound/, the seconds it loops between, how loud. */
   bed: { file: string; loop: [number, number]; gain: number };
   /** Its own knocks, answers and loops (see sound.ts). */
