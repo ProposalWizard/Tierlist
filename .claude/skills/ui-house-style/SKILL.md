@@ -53,6 +53,9 @@ Newest first. Each is something that was actually said.
 - **An icon says what it is at a glance**: the ball through the window "maybe if you know it's a window easier".
 - Names: Mind the Window stays for now; Stadium Royale is **Knowitball Football Raiders**; Last Man On is
   **Tackle Storm**; Pawnalty is a placeholder.
+- **"Having deeper settings is good ... the playground was too one dimensional."** A level looks out into a deep
+  scene: something near, the target, and a long way behind it. Never square on to a flat wall, and not every level
+  of a place from the same side.
 - **"Always tell me if work stops."** A builder that stops, for any reason, is reported to him at once.
 
 ### 2 Jan 2027 — no paper UI (Harry, on the Stadium Royale remake)
