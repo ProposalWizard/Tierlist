@@ -1,7 +1,7 @@
 # Leeds v Everton: the striker Everton let go for nothing
 BGP[0] = "grey"; LEE, EVE = "LEEDS", "EVERTON"
 MAP = [(-2.8, .8), (-11.5, -3.2), (-12.6, 3.6), (-11., .45), (-9., -1.6), (-4.6, -5.2), (-8.4, 2.2), (-2.5, -1.7), (-3.2, 2.9), (-11., -.45), (-13., -.9)]          # every league goal, in order, from ESPN's words (centre of the box, very close range, left of the six-yard box, penalty)
-OPEN = dict(home=P(76, fy=0), away=P(125, fy=0), draw=P(128, fy=0), dcl=swap(P(710, ("LET GO FOR FREE", "free", 480, 760, 66, CREAM), fx=.5, fy=0), P(76, ("SCORES AGAINST THEM", ("tonight", .4), 960, 790, 66, YEL), fy=0), "tonight"))
+OPEN = dict(home=P(76, fy=0), away=P(125, fy=0), draw=P(128, fy=0), dcl=swap(P(710, ("LET GO FOR FREE", "free", 480, 760, 66, CREAM), fx=.5, fy=0), P(76, ("SCORES AGAINST THEM", ("scored", .4), 960, 790, 66, YEL), fy=0), "scored"))
 SHOTS = [
  ("A1", number(71, ("9 YEARS AT EVERTON", "nine", 960, 200, 56), ("GOALS", "goals", 960, 660, 70), w="seventy-one")),
  ("A1", number(3, ("HIS LAST SEASON", "last", 960, 200, 56), ("LEAGUE GOALS", "league", 960, 660, 70), ("OUT FOR OVER 3 MONTHS", "injured", 960, 770, 56, YEL), w="three", place="grey"), "last", -.5),
@@ -34,7 +34,7 @@ SHOTS = [
  ("C1", P(121, ("7 OF 8: ONE GOAL OR NONE", "seven", 960, 770, 66, YEL), fy=0), "seven", -.5),
  ("C0", P(123, ("LOST: ILIMAN NDIAYE", "iliman", 560, 700, 62), ("NOW AT MAN CITY", "city", 560, 800, 54, YEL), fx=.7, fy=0)),
  ("C2", versus("BARRY", 7, "NEXT BEST", 4, wa="seven", wb="four", title="EVERTON'S LEAGUE GOALS")),
- ("C5", P(129, ("TONIGHT: ON THE BENCH", "starting", 960, 800, 66, YEL), fy=0)),
+ ("C5", P(129, ("NEW YEAR'S DAY: ON THE BENCH", "starting", 960, 800, 66, YEL), fy=0)),
  ("C3", tiles([("LEEDS AT HOME IN THE LEAGUE", "WWWWWDDD", "eight", 330)], ("LET IN: 4", "four", 960, 640, 90, YEL), place="grey")),
  ("C4", block("grey", "everton", "leeds", ("KEEP IT TIGHT...", "tight", 960, 250, 60))),
  ("C4", versus("LEEDS GOALS", 27, "AFTER 75 MINUTES", 10, wa="twenty-seven", wb="ten", title="LEEDS SCORE LATE"), "ten", -.4),
