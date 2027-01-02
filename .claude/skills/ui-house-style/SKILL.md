@@ -46,6 +46,11 @@ Newest first. Each is something that was actually said.
   shows the WHOLE picture: the card has the picture's own shape (16:9 on the admin games page; it was 16:10
   and cut the titles' edges off). A title inside a picture keeps 5% clear space on every side and reads at
   173 px wide. A game's name under its home tile stays on one line on a phone ("Mind the Window" wrapped).
+- **"Yes the new stuff is way better"; "the new raider look is amazing but now the ui looks so bad, revamp it."**
+  When a game's world gets the new worn 3D look, its buttons, icons and pages move with it in the same round.
+- **Gaffers is upright on a PC too**: "that's just how it is for clash royale".
+- **A level map is straight top-down and the same in every world**; the win button is "Next level"; an unlock
+  pops up once, never after every level; a secret thing is a full dark silhouette with what is left to find.
 - **The app icon for Mind the Window is the window**: the ball breaking through a clearly readable window.
 
 ### 2 Jan 2027, later — Mind the Window: the map, the hoop, the stars; names (Harry)
