@@ -118,6 +118,8 @@ export interface Carry {
   shown: CarryMove | null; did: string[];
   aiming: boolean; rate: number; t: number; pastT: number | null; beaten: number;
   end: { by: number } | null; lostT: number;
+  /** Where you last got anywhere from, and how long ago (s): going nowhere, a man comes and takes it. */
+  stuck: { x: number; y: number; t: number };
   /** How plain he has been: 0 just changed way, pace or did something, 1 the same straight run for a while. A plain run is read. */
   plain: number; way: Vec2;
   /** The player has done something: until then (or `patience` s) they hold off and nobody goes in. */
@@ -148,7 +150,7 @@ export function newCarry(o: { you: Vec2; ball: Vec2; v?: Vec2; men: Vec2[]; mate
       };
     }),
     mates: o.mates.map((m) => ({ o: m, v: { x: 0, y: -2 }, lane: clamp(m.x + (rng() - 0.5) * 8, 5, 63), pace: 5.4 + rng() * 1.7, ahead: 3 + rng() * 9 })), keeper: o.keeper,
-    move: null, burstT: 0, coolT: 0, drawn: null, air: null, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, plain: 0.4, way: { x: 0, y: -1 }, live: false, rng,
+    move: null, burstT: 0, coolT: 0, drawn: null, air: null, shown: null, did: [], aiming: false, rate: 1, t: 0, pastT: null, beaten: 0, end: null, lostT: 0, stuck: { x: o.you.x, y: o.you.y, t: 0 }, plain: 0.4, way: { x: 0, y: -1 }, live: false, rng,
     brain: newBrain({ men: o.men.map((m) => ({ o: m })), mates: o.mates.map((m) => ({ o: m })), keeper: o.keeper, p: o.you }),
   };
 }
@@ -332,6 +334,21 @@ function stepBall(c: Carry, dt: number): void {
   if (c.ball.y < 0.5) { c.ball.y = 0.5; c.roll.y = 0; }
 }
 
+/** No run lasts for ever (the 2 Jan playtest stood on the touchline for 40 s and nobody came): this long within this far of one spot (s, m), or this long in all (s). */
+export const NOWHERE = { s: 3.5, m: 3, all: 20, pace: 6.5, take: 1.25 } as const;
+function closeIn(c: Carry, from: Vec2[], dt: number): void {
+  const k = c.stuck;
+  if (c.aiming || c.air || Math.hypot(c.p.x - k.x, c.p.y - k.y) > NOWHERE.m) { k.x = c.p.x; k.y = c.p.y; k.t = 0; } else k.t += dt;
+  if (c.aiming || c.air || (k.t < NOWHERE.s && c.t < NOWHERE.all)) return;
+  let by = -1, near = Infinity;
+  c.men.forEach((m, i) => { const d = Math.hypot(m.o.x - c.ball.x, m.o.y - c.ball.y); if (m.phase !== "down" && d < near) { near = d; by = i; } });
+  if (by < 0) return;
+  const m = c.men[by], to = unit({ x: c.ball.x - from[by].x, y: c.ball.y - from[by].y });
+  toward(m.v, { x: to.x * NOWHERE.pace, y: to.y * NOWHERE.pace }, 20 * dt);
+  m.o.x = from[by].x + m.v.x * dt; m.o.y = from[by].y + m.v.y * dt;
+  if (Math.hypot(m.o.x - c.ball.x, m.o.y - c.ball.y) < NOWHERE.take) c.end = { by };
+}
+
 export function stepCarry(c: Carry, real: number): void {
   if (c.end) return;
   const C = CARRY;
@@ -353,7 +370,9 @@ export function stepCarry(c: Carry, real: number): void {
 
   // ── them ──
   if (c.move || c.burstT > C.burstS - 0.3 || Math.abs(angle(c.way, c.head)) > 28) { c.plain = 0; c.way = { ...c.head }; } else c.plain = Math.min(1, c.plain + dt / C.readS);
+  const from = c.men.map((m) => ({ ...m.o }));
   stepMen(c, dt); if (c.end) return;
+  closeIn(c, from, dt); if (c.end) return;
   stepKeeperRun(c, dt);
   if (!c.end && Math.hypot(c.keeper.x - c.ball.x, c.keeper.y - c.ball.y) < 0.95) c.end = { by: -1 };
 

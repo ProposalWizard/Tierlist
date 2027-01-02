@@ -82,4 +82,13 @@ const slowMan = alone(65, 30), quick = alone(65, 95); go(slowMan, { x: 0, y: -1 
 { const c = alone(65, 65); go(c, { x: 0, y: -1 }, 1); const v = Math.hypot(c.v.x, c.v.y); c.stick = null; for (let k = 0; k < 60; k++) stepCarry(c, 1 / 60); assert(Math.hypot(c.v.x, c.v.y) < v * 0.7, "thumb off: he eases down"); }
 assert.equal(bowOf([{ x: 0, y: 0 }, { x: 0, y: 30 }, { x: 0, y: 60 }, { x: 0, y: 90 }]), 0);
 assert(bowOf([{ x: 0, y: 0 }, { x: 20, y: 30 }, { x: 20, y: 60 }, { x: 0, y: 90 }]) * bowOf([{ x: 0, y: 0 }, { x: -20, y: 30 }, { x: -20, y: 60 }, { x: 0, y: 90 }]) < 0);
+{ // NO RUN LASTS FOR EVER: nothing pressed, straight on to the goal line, along a touchline, round and round
+  const ways: [string, (t: number) => { x: number; y: number } | null][] = [["nothing", () => null], ["forward", () => ({ x: 0, y: -1 })], ["left", () => ({ x: -1, y: 0 })], ["right and up", () => ({ x: 1, y: -1 })], ["round", (t) => ({ x: Math.cos(t), y: Math.sin(t) })], ["back", () => ({ x: 0, y: 1 })]];
+  const out: string[] = [];
+  for (const [name, way] of ways) { let most = 0, slide = 0; for (let i = 0; i < 12; i++) { const { c } = fresh(i); let k = 0;
+    for (; k < 60 * 40 && !c.end; k++) { const was = c.men.map((m) => ({ ...m.o })); c.stick = way(k / 60); stepCarry(c, 1 / 60); c.men.forEach((m, j) => { slide = Math.max(slide, Math.hypot(m.o.x - was[j].x, m.o.y - was[j].y) * 60); }); }
+    assert(c.end, `${name} (${i}) never ends`); most = Math.max(most, k / 60); }
+    out.push(`${name} ${most.toFixed(1)}s`); void slide; }
+  console.log("  the longest run, by what you do:", out.join(", "));
+}
 console.log("carry: ok");
