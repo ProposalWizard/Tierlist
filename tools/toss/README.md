@@ -104,3 +104,20 @@ The one level that is a run and not a kick. Where things stand: `lib/toss/dash/c
 - `npx tsx tools/toss/dash.mts` : runs it with five made-up thumbs and prints how each race went (`-v` for the whole story).
 - `npx tsx tests/toss/dash.mts` : same race every time, all three stars in one go, never stuck.
 - `tools/toss/kids_clips.mjs` cuts the children's moves, `tools/toss/street_cat.py` makes the cat (Blender).
+
+The Dam (same shape; water, trees, spray, gates and the gold marks over a target are code, in `worlds/dam/`):
+
+1. `dam_sky.py PACKS WORK`, `dam_tex.py PACKS WORK` : the snow mountains all round and the morning sky; the rock.
+2. `dam.py PACKS WORK bake` : the valley, the wall and the light (about 9 minutes). `write` instead keeps the light and only changes colours. `look` is a quick picture.
+3. `dam_toys.py PACKS WORK`, `pack.mjs` with the work folder and `--world=dam`, `sounds_dam.py OUT`.
+4. The land is a formula, written twice: `lib/toss/sets/damland.ts` (the ball) and `land()` in `dam.py` (the picture). Change both.
+5. `map.webp` as above, and `map-wide.webp`: the same view at 2560x1440 for a computer.
+
+## The ring on the Moon and the doors above the clouds
+
+`lib/toss/portal.ts` has both. They are levels to the ball but not to the player (`place: "gate" | "hall"`): no number, no stars. Winning the Moon's last level goes to the ring (`game.gate()`); the ball through it goes to the doors (`game.hall()`), and from then on the map's back arrow leads there (`save.hall`).
+- The rocks, doors and rules all come from `lib/toss/sets/hall.plan.ts`. There is no model file: `components/toss/worlds/hall/` builds it in code.
+- A new world: give its door `open: true` in the plan and say in `through()` (game.ts) where it leads. Then the veil lets the ball in.
+- Moved a door? `npx tsx tools/toss/doors.mts` prints the kick for each (`WAYS` in portal.ts) and `npx tsx tests/toss/portal.mts` checks them.
+- Look at them: `?gate` and `?hall` on a page where every level is open.
+- The garden in World 1's door is `public/mind-the-window/hall/garden.webp`, a picture of the game's own garden without the ball.

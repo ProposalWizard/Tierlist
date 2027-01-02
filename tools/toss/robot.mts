@@ -6,6 +6,7 @@
  *   npx tsx tools/toss/robot.mts g07 --n 8000    one level, more kicks
  *   npx tsx tools/toss/robot.mts street          one world
  *   npx tsx tools/toss/robot.mts g07 --rough     a quick look while you are still drawing it
+ *   ... --jobs=2                                fewer at once, on a busy computer
  *   npx tsx tools/toss/robot.mts --write         also saves the winning kicks (tests and the driver use them)
  *
  * What the columns mean:
@@ -99,7 +100,7 @@ if (!isMainThread) { // a second kick starts from where the first one's own winn
 else if (process.argv[1] && fileURLToPath(new URL(`file://${process.argv[1]}`)) === HERE) {
   const args = process.argv.slice(2), at = args.indexOf("--n"), n = at >= 0 ? Number(args[at + 1]) : 3000, ids = args.filter((a, i) => !a.startsWith("--") && i !== at + 1 || (i === 0 && at < 0 && !a.startsWith("--"))), list = LEVELS.filter((l) => !l.dash).filter((l) => !ids.length || ids.includes(l.id) || ids.includes(l.set));
   const out: Report[] = []; const queue = [...list];
-  await Promise.all(Array.from({ length: Math.min(4, list.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(Number(args.find((a) => a.startsWith("--jobs="))?.slice(7) ?? 4), list.length) }, async () => {
     for (let l = queue.shift(); l; l = queue.shift()) out.push(...await new Promise<Report[]>((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { id: l!.id, n, rough: args.includes("--rough") } }); w.once("message", (m: Report[]) => { if (args.includes("--v")) for (const r of m) console.log("…", r.id, `${(r.ms / 1000).toFixed(0)}s`, r.wins.map((x) => (x ? x.steady.toFixed(2) : "NONE")).join(" ")); ok(m); }); w.once("error", no); }));
   }));
   const place = (r: Report) => list.findIndex((l) => l.id === r.id.split(".")[0]) + (r.id.includes(".") ? 0.5 : 0); out.sort((a, b) => place(a) - place(b));

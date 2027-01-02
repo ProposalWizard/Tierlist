@@ -1,4 +1,5 @@
 /** The journey: garden to dam. A world with no levels yet is a silhouette on the map. */
+import { DAM_LEVELS } from "./levels/dam";
 import { GARDEN_LEVELS } from "./levels/garden";
 import { MOON_LEVELS } from "./levels/moon";
 import { PLAYGROUND_LEVELS } from "./levels/playground";
@@ -19,6 +20,7 @@ export const WORLDS: World[] = [
   { id: "street", name: "The Street", levels: STREET_LEVELS.filter(shown).map(hide), lock: 18 },
   { id: "rooftops", name: "Rooftops", levels: ROOFTOP_LEVELS.filter(shown).map(hide), lock: 14 },
   { id: "stadium", name: "The Stadium", levels: STADIUM_LEVELS.filter(shown).map(hide), lock: 16 },
+  { id: "dam", name: "The Dam", levels: DAM_LEVELS.filter(shown).map(hide), lock: 17 },
   { id: "moon", name: "The Moon", secret: true, levels: MOON_LEVELS.map(hide), lock: 13 },
 ];
 export const LEVELS: Level[] = WORLDS.flatMap((w) => w.levels);

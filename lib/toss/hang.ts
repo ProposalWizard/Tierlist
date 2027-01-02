@@ -14,7 +14,7 @@ export type Hung = [leg: number, x: number, y: number, z: number, r: number];
  * only on levels that you can't really think of a creative way to get 3 stars"). Everywhere else the stars are things you
  * do: off the gnome, through the tyre, in off the awning.
  */
-export const IN_THE_AIR = new Set(["g01", "g14", "p05", "p12", "p14", "s01", "s11", "s12", "r01", "r05", "r09", "r08", "t03", "t08", "t09", "t10", "m01", "m04", "m08"]);
+export const IN_THE_AIR = new Set(["g01", "g14", "p05", "p12", "p14", "s01", "s11", "s12", "r01", "r05", "r09", "r08", "t03", "t08", "t09", "t10", "d01", "d04", "d08", "m01", "m04", "m08"]);
 const ALL = HANG as unknown as Record<string, [Hung, Hung] | undefined>, RAW = !!(globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env?.TOSS_WORDS;
 const star = ([at, x, y, z, r]: Hung): Star => ({ icon: "in", say: "", at, need: [{ star: [x, y, z], r }] });
 /** The level with its two stars in the air. */

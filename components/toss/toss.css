@@ -217,6 +217,13 @@
 .mw-won[data-all] li:nth-child(3) svg { animation-delay: .14s; }
 @keyframes mw-three { 0% { transform: none; } 35% { transform: scale(1.42) rotate(-9deg); } 70% { transform: scale(.94) rotate(3deg); } 100% { transform: none; } }
 .mw-end h1 { font-size: min(24vw, 14vh); text-shadow: 0 2px 26px rgba(10, 6, 20, .6); }
+.mw-past { pointer-events: none; animation: mw-past 5.2s ease-in both; } @keyframes mw-past { 0%, 62% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* the names over the doors above the clouds */
+.mw-doors { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; } .mw-doors[data-on] { opacity: 1; }
+.mw-doors button { position: absolute; left: 0; top: 0; visibility: hidden; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 8px; color: #fff8ea; will-change: transform; } .mw-doors[data-on] button { pointer-events: auto; }
+.mw-doors b { font: 400 25px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 5px rgba(30, 17, 6, .78); } .mw-doors button[data-open] b { font-size: 40px; -webkit-text-stroke-width: 7px; }
+.mw-doors span { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1.15; font-weight: 600; white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 4px rgba(30, 17, 6, .78); } .mw-doors button[data-open] span { font-size: 20px; } .mw-doors svg { -webkit-text-stroke: 0; }
+@media (min-width: 900px) { .mw-doors b { font-size: 32px; } .mw-doors button[data-open] b { font-size: 44px; } .mw-doors span { font-size: 19px; } .mw-doors button[data-open] span { font-size: 24px; } }
 .mw h2.mw-here { position: absolute; left: 22px; bottom: calc(var(--b) + 5vh); margin: 0; font: 400 min(17vw, 10vh)/.95 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 22px rgba(20, 10, 0, .55); pointer-events: none; animation: mw-here 3.4s ease-out both; }
 @keyframes mw-here { 0%, 12% { opacity: 0; transform: translateY(18px); } 26%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
