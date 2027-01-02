@@ -36,7 +36,8 @@ export class View {
   knock(id: number, n = 1) { this.bump.set(id, Math.min(1.6, (this.bump.get(id) ?? 0) * 0.5 + n)); }
   jolt(n: number) { if (!this.calm) this.shake = Math.min(1, this.shake + n); }
 
-  begin(dt: number) { this.t += dt; this.shake = Math.max(0, this.shake - dt * 1.9); const s = this.shake * this.shake * 13 * this.dpr; this.sx = s * Math.sin(this.t * 61); this.sy = s * Math.sin(this.t * 83 + 1); for (const [k, v] of Array.from(this.bump)) { const n = v - dt * 5; if (n <= 0) this.bump.delete(k); else this.bump.set(k, n); } const r = this.dpr / this.P; this.p.ground(this.x - (this.sx * R2 + this.sy * R2 / TILT) * r, this.y - (this.sy * R2 / TILT - this.sx * R2) * r, this.P, MAP); }
+  /** the grass of this league, and how late it is */ turf: { turf: [number, number, number]; night: number } = { turf: [1, 1, 1], night: 0 };
+  begin(dt: number) { this.t += dt; this.shake = Math.max(0, this.shake - dt * 1.9); const s = this.shake * this.shake * 13 * this.dpr; this.sx = s * Math.sin(this.t * 61); this.sy = s * Math.sin(this.t * 83 + 1); for (const [k, v] of Array.from(this.bump)) { const n = v - dt * 5; if (n <= 0) this.bump.delete(k); else this.bump.set(k, n); } const r = this.dpr / this.P; this.p.ground(this.x - (this.sx * R2 + this.sy * R2 / TILT) * r, this.y - (this.sy * R2 / TILT - this.sx * R2) * r, this.P, MAP, this.turf.turf, this.turf.night); }
   private grass() { for (const [x, y, k, s] of this.tufts) { const [a, b] = this.to(x, y); if (a > -20 && b > -20 && a < this.w + 20 && b < this.h + 20) this.put(`tuft${k}`, x, y, 0, s); } }
   /** every building and man, back to front */
   private list: { k: number; f: () => void }[] = [];

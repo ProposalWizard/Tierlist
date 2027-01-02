@@ -120,12 +120,13 @@ def fuzz(s, n, length, rad, col, paint=None, comb=(0, 0, -0.5), curl=0.35, seed=
 # ── what things are made of: worn, never one flat colour
 MAT = dict(  # roughness, bump kind, size, strength, sheen, under-skin light, metal, colour change
     skin=(0.48, "pore", 55, 0.10, 0, 0.16, 0, 0.16), wool=(0.95, "knit", 62, 0.55, 0.5, 0, 0, 0.3), cloth=(0.85, "weave", 130, 0.22, 0.2, 0, 0, 0.25), felt=(1.0, "lump", 90, 0.35, 0.6, 0, 0, 0.35), leather=(0.42, "crack", 34, 0.3, 0, 0, 0, 0.4), rubber=(0.38, "lump", 30, 0.06, 0, 0, 0, 0.2),
-    brick=(0.95, "lump", 70, 0.7, 0, 0, 0, 0.5), metal=(0.32, "lump", 40, 0.08, 0, 0, 1, 0.3), brass=(0.3, "lump", 40, 0.08, 0, 0, 1, 0.3), eye=(0.08, None, 1, 0, 0, 0, 0, 0), teeth=(0.25, None, 1, 0, 0, 0.1, 0, 0.1), foam=(0.95, "lump", 60, 0.5, 0, 0.1, 0, 0.15), hair=(0.55, None, 1, 0, 0.1, 0, 0, 0), glass=(0.05, None, 1, 0, 0, 0, 0, 0), plain=(0.6, None, 1, 0, 0, 0, 0, 0.1))
+    brick=(0.95, "lump", 70, 0.7, 0, 0, 0, 0.5), metal=(0.32, "lump", 40, 0.08, 0, 0, 1, 0.3), brass=(0.3, "lump", 40, 0.08, 0, 0, 1, 0.3), eye=(0.08, None, 1, 0, 0, 0, 0, 0), teeth=(0.25, None, 1, 0, 0, 0.1, 0, 0.1), foam=(0.95, "lump", 60, 0.5, 0, 0.1, 0, 0.15), hair=(0.55, None, 1, 0, 0.1, 0, 0, 0), glass=(0.05, None, 1, 0, 0, 0, 0, 0), glow=(0.5, None, 1, 0, 0, 0, 0, 0), plain=(0.6, None, 1, 0, 0, 0, 0, 0.1))
 def material(name):
     if name in bpy.data.materials: return bpy.data.materials[name]
     ro, kind, size, st, sheen, sss, metal, var = MAT[name]; m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; N, L = t.nodes.new, t.links.new; b = t.nodes["Principled BSDF"]; I = b.inputs
     if name == "glass":   # spectacle lenses: a shine and nothing else
         t.nodes.clear(); o = N("ShaderNodeOutputMaterial"); mx = N("ShaderNodeMixShader"); g = N("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = 0.03; tr = N("ShaderNodeBsdfTransparent"); fr = N("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.35; L(fr.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(g.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); return m
+    if name == "glow": I["Emission Color"].default_value = (1, 0.85, 0.5, 1); I["Emission Strength"].default_value = 2.5; return m
     a = N("ShaderNodeAttribute"); a.attribute_name = "Col"; co = N("ShaderNodeTexCoord"); col = a.outputs["Color"]; I["Roughness"].default_value = ro; I["Metallic"].default_value = metal; I["Specular IOR Level"].default_value = 0.5 if name not in ("wool", "felt", "foam", "brick") else 0.15
     def mul(c, k, f=1.0, typ="MULTIPLY"): x = N("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = typ; x.inputs[0].default_value = f; L(c, x.inputs[6]); (L(k, x.inputs[7]) if not isinstance(k, tuple) else setattr(x.inputs[7], "default_value", k)); return x.outputs[2]
     def ramp(v, p0, c0, p1, c1): r = N("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[0].color, e[1].position, e[1].color = p0, c0, p1, c1; L(v, r.inputs[0]); return r.outputs[0]
@@ -133,7 +134,7 @@ def material(name):
     if sss: I["Subsurface Weight"].default_value = sss; I["Subsurface Radius"].default_value = (0.06, 0.02, 0.012); I["Subsurface Scale"].default_value = 1.0
     if var:   # patches: faded, rubbed, mottled
         n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 7; n.inputs["Detail"].default_value = 6; L(co.outputs["Object"], n.inputs["Vector"]); col = mul(col, ramp(n.outputs[0], 0.3, (1 - var, 1 - var * (1.15 if name == "skin" else 1), 1 - var, 1), 0.7, (1.06, 1.06, 1.06, 1)))
-        ao = N("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.09; ao.samples = 6; dirt = (0.5, 0.2, 0.14, 1) if name == "skin" else (0.3, 0.24, 0.2, 1); col = mul(col, ramp(ao.outputs["AO"], 0.15, dirt, 0.8, (1, 1, 1, 1)))
+        ao = N("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.09; ao.samples = 2; dirt = (0.5, 0.2, 0.14, 1) if name == "skin" else (0.3, 0.24, 0.2, 1); col = mul(col, ramp(ao.outputs["AO"], 0.15, dirt, 0.8, (1, 1, 1, 1)))
         if name not in ("skin", "teeth", "foam"):   # rubbed pale on the corners, muddy near the ground
             g = N("ShaderNodeNewGeometry"); col = mul(col, ramp(g.outputs["Pointiness"], 0.52, (0, 0, 0, 1), 0.62, (0.16, 0.15, 0.13, 1)), 1.0, "ADD")
         if name not in ("teeth", "foam", "brass"):
@@ -147,7 +148,7 @@ def material(name):
     return m
 # ── the stage
 def reset():
-    DONE.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; c = s.cycles; c.samples = 48; c.use_denoising = True; c.max_bounces = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03; s.render.threads_mode = "FIXED"; s.render.threads = 3; s.render.film_transparent = True
+    DONE.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; c = s.cycles; c.samples = 48; c.use_denoising = True; c.max_bounces = 3; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.06; s.render.threads_mode = "FIXED"; s.render.threads = 3; s.render.film_transparent = True
     s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Punchy"; s.view_settings.exposure = 0.35; w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.72, 1.0, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.75
     def lamp(d, e, col, ang): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = e; l.data.color = col; l.data.angle = ang; l.rotation_euler = Vector(d).to_track_quat("Z", "Y").to_euler(); s.collection.objects.link(l)
     lamp((0.75, -0.55, 0.85), 4.2, (1.0, 0.86, 0.66), 0.05); lamp((-0.9, 0.5, 0.45), 2.6, (0.55, 0.72, 1.0), 0.3)   # late sun, and the sky on his back edge
