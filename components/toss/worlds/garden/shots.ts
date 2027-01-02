@@ -12,7 +12,7 @@ export const TITLE: Level = {
 const HIGH = [0.5, 3.5, 6.1], DOWN = [-0.1, 0.2, -2.0];
 export const MAP: Level = {
   ...TITLE, id: "map", cam: { at: HIGH as [number, number, number], look: DOWN as [number, number, number], fov: 66 }, ball: [2.6, 0, -1],
-  toys: [{ kind: "tyre", id: "tyre", at: [0.66, 3.04, -3.28], rope: 1.5, yaw: 0 }],
+  toys: [{ kind: "trampoline", id: "trampoline", at: [1.45, 0, 1.9], r: 1.0 }, { kind: "gnome", id: "gnome", at: [-1.25, 0, 3.1], yaw: 150 }, { kind: "barrel", id: "barrel", at: [-1.75, 0, 0.5] }, { kind: "mower", id: "mower", from: [0.95, 0, 0.1], to: [0.95, 0, -3.4], secs: 24 }, { kind: "bin", id: "bin", at: [-1.35, 0, -2.3], yaw: 30, lid: "back", colour: "blue" }, { kind: "goal", id: "goal", at: [0.75, 0, -4.75], yaw: 0, w: 1.15, h: 0.8 }],
 };
 
 /** Barely moving: a slow drift, like someone holding their breath. */

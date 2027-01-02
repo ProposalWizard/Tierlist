@@ -34,7 +34,7 @@ export const ROOFTOPS_ART: WorldArt = {
     power: <><path d="M12 3.5v8" /><path d="M7 6.6a8 8 0 1 0 10 0" /></>,
     moving: <><path d="M4 5h15M15 5v5M15 10l-3 3h6zM12 13v5h6v-5" /><path d="M3 11h4M3 15h5" /></>,
   },
-  map: { level: MAP, trail: { way: [[-0.6, 0, 8.6], [-2.8, 0, 7.6], [0.4, 0, 6.0], [3.8, 0, 4.2], [0.6, 0, 3.0], [-2.6, 0, 2.2], [-3.3, 0, 0.9], [-3.1, 2.6, -1.6], [-1.6, 0, -4.6], [2.6, 0, -5.4], [3.4, 0, -7.8], [0.6, 0, -9.2], [1.6, 0, -11.6], [-2.8, 0, -12.2], [-1.0, 0, -13.8]], back: 5.6, up: 13, ahead: 2.6, fov: 54, above: true, light: 1.4, ball: 4.2, wide: 0.26 } },
+  map: { level: MAP, trail: { from: 8.6, to: -13.8, x: 0, light: 1.4 } },
   bed: { file: "rooftops/rooftops", loop: [0.04, 24.04], gain: 0.55 },
   voice: {
     folder: "rooftops", sets: { felt: 3, tray: 2, straw: 2 }, ones: ["smash", "light", "blow", "power", "button"],

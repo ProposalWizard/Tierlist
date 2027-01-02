@@ -12,6 +12,9 @@ import { secretOf, SHOW } from "../../lib/toss/secrets";
 import * as T from "three";
 import { opened, opening } from "./scene/files";
 import { Governor } from "../../lib/star/three3d/governor";
+import { currentDeviceCaps, currentDeviceInfo, deviceKind, noteGpu3d, savedGpuName } from "../../lib/star/three3d/quality";
+import { resScale, resScaleState } from "../../lib/star/three3d/resScale";
+import { QUICK, quick } from "./scene/glsl";
 import { FULL, pull } from "../../lib/toss/aim";
 import { SETS } from "../../lib/toss/sets";
 import { aimPath, BALL_R, Sim, STEP } from "../../lib/toss/sim";
@@ -21,6 +24,7 @@ import { leg, legFrom, legOfStar, legsOf } from "../../lib/toss/legs";
 import { after, ALL_OPEN, LEVELS, worldOf, WORLDS } from "../../lib/toss/worlds";
 import { type Cover, drop, JOINS } from "../../lib/toss/joins";
 import { GATE, HALL, IN, type Place, WAYS } from "../../lib/toss/portal";
+import { Streak } from "./scene/streak";
 import { ahead } from "./ahead";
 import { Trek } from "./trek";
 import { buzz, paidFor } from "./shell";
@@ -43,6 +47,8 @@ import { Sound } from "./sound";
 import { ART } from "./worlds";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
+/** A phone or a tablet: it has to colour every spot of its screen with a small chip and no fan. */
+const isPhone = () => deviceKind(currentDeviceInfo()) !== "desktop";
 export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "unlock" | "lock" | "end" | "broken";
 export interface Snap { /** not on a level, but at one of the places between them (lib/toss/portal.ts) */ place?: Place | null; /** turned round, on a level that starts facing the wrong way */ turned?: boolean; /** why it could not open */ why?: string; at: At; /** kicks missed on this level, and the helps switched on for the next one */ missed: number; lined: boolean; drawn: boolean; /** the gift just taken */ gift?: Gift | null; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; /** the place the map stands still on is being fetched behind its picture */ coming?: boolean; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean; /** on the way from one world to the next: the stars show over the picture, and a tap skips */ join?: boolean; /** what hides the picture while the worlds change over */ cover?: { kind: Cover; at: "on" | "off"; /** it is taking its time */ slow?: boolean } | null; /** the name of the place you are just coming into */ here?: string | null; /** the lock on the last level: how full it was, and is */ lock?: { from: number; to: number } | null }
 /** The drawn thumb: where it went down, where it is now. Moved straight, without asking React. */
@@ -96,7 +102,8 @@ export class Toss {
   constructor(readonly root: HTMLElement, canvas: HTMLCanvasElement, private opt: { flick: boolean; film?: boolean }) {
     const save = loadSave(); this.calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches; this.rig.lean.calm = this.calm;
     this.snap = { at: "load", load: 0, i: 0, flying: false, words: false, counts: [], best: NONE, got: NONE, fresh: NONE, shown: 0, muted: save.muted, teach: false, save, world: "garden", leg: 0, missed: 0, lined: false, drawn: false };
-    this.sound = new Sound(save.muted); this.stage = new Stage(canvas);
+    this.sound = new Sound(save.muted); quick(isPhone() || (ALL_OPEN && new URLSearchParams(location.search).has("phone"))); this.stage = new Stage(canvas);
+    if (!savedGpuName()) try { const gl = this.stage.gl.getContext(), x = gl.getExtension("WEBGL_debug_renderer_info"); noteGpu3d(String((x && gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) || "")); } catch { /* it keeps its name to itself */ }
   }
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   get = () => this.snap;
@@ -108,13 +115,13 @@ export class Toss {
     this.light = !this.opt.film && opening();
     this.stage.gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!this.dead) { cancelAnimationFrame(this.raf); this.set({ at: "broken", why: "the 3D stopped" }); } });
     try {
-      this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (_r, i) => this.stage.setTier(this.light ? 3 : ([0, 0, 1, 2, 3] as Tier[])[i] ?? 3) }); this.gov.apply();
+      this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (r, i) => this.stage.setTier(this.light ? 3 : ((QUICK ? [1, 1, 1, 2, 3] : [0, 0, 1, 2, 3]) as Tier[])[i] ?? 3, r.pixelRatio) }); { /* an Android phone also draws fewer pixels by itself when it falls behind, before anything else is given up */ const caps = currentDeviceCaps(); this.stage.cap = caps.maxPixelRatio; if (caps.scaled) { resScale.floor = Math.max(0.55, Math.min(1, caps.minPixelRatio / caps.maxPixelRatio)); resScaleState.active = true; this.stage.share = resScale.scale; const off = resScale.onChange((k) => { this.stage.share = k; this.fit(); }); this.unscale = () => { off(); resScaleState.active = false; }; } } this.gov.apply();
       const ask = new URLSearchParams(location.search), skip = Number(ask.get("skip")) || 0; if ((skip > 0 || ask.has("three")) && ALL_OPEN) { /* while we build: pretend it is tomorrow, and that a few levels are done */ const o = this.snap.save, stars = { ...o.stars }; for (const l of LEVELS.slice(0, FIRST)) stars[l.id] ??= [true, false, false]; const save = { ...o, stars, ahead: o.ahead + Math.min(99, Math.round(skip)) }; keep(save); this.set({ save }); }
       const at_ = ALL_OPEN && (["gate", "hall"] as const).find((p) => ask.has(p)); if (at_) { await this.into(at_ === "gate" ? "moon" : "hall"); if (this.dead) return; if (at_ === "gate") this.gate(); else this.toHall(); opened(); } /* while we build: straight there */
       const deep = ask.get("level"), i = deep ? LEVELS.findIndex((l, n) => l.id === deep || n + 1 === Number(deep)) : -1;
       if (at_) { /* there already */ } else { await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (ask.has("lock") && ALL_OPEN) this.lock(LEVELS.findIndex((l) => l.finale && (i < 0 || l.set === LEVELS[i].set)), Number(ask.get("lock")) || 0.62); /* while we build: what the lock looks like */ else if (LEVELS[i]) this.open(i); else this.title(); opened(); }
       // ?film: nothing moves by itself; whoever is filming asks for each frame
-      if (this.opt.film) (globalThis as unknown as { __toss?: Toss }).__toss = this;
+      if (this.opt.film || ALL_OPEN) (globalThis as unknown as { __toss?: Toss }).__toss = this;
       if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { if (this.snap.at === "load" || this.moving) return; this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); this.step(ms / 1000); };
       else { this.was = performance.now(); this.raf = requestAnimationFrame(this.tick); }
     } catch (e) { console.error(e); this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }
@@ -124,12 +131,13 @@ export class Toss {
     const art = ART[set]; if (!art) throw new Error(`no picture of ${set}`); if (this.stage.art === art) return; const s = this.stage;
     this.flight = null; this.grab = null; this.hop = null; this.rig.trip = null; if (!quiet) this.set({ at: "load", load: 0, flying: false, words: false, teach: false });
     const kids = LEVELS.some((l) => l.set === set && l.dash) ? fetchKids() : null; kids?.catch(() => undefined); this.dash = null; this.cast = null;
-    await s.enter(art, quiet ? undefined : (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); this.hang = new Stars(s.u); s.add(this.hang.group, this.hang.materials); { const ls = WORLDS.find((w) => w.id === set)?.levels ?? []; this.tpaint?.dispose(); this.trail = new Trail(art.map.trail, Math.max(2, ls.length)); this.tpaint = new TrailPaint(s.u, this.trail); s.add(this.tpaint.mesh, [this.tpaint.mesh.material]); this.mapMarks(); } s.add(this.bits.group, this.bits.materials); if (kids) { this.cast = new Cast(await kids, s); if (this.dead) return; s.add(this.cast.group, this.cast.mats); } this.fit(); s.setTier(s.tier);
+    await s.enter(art, quiet ? undefined : (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); this.streak = new Streak(s.u); s.add(this.streak.mesh, [this.streak.material]); s.add(this.guide.group, this.guide.materials); this.hang = new Stars(s.u); s.add(this.hang.group, this.hang.materials); { const ls = WORLDS.find((w) => w.id === set)?.levels ?? []; this.tpaint?.dispose(); this.trail = new Trail(art.map.trail, Math.max(2, ls.length)); this.tpaint = new TrailPaint(s.u, this.trail); s.add(this.tpaint.mesh, [this.tpaint.mesh.material]); this.mapMarks(); } s.add(this.bits.group, this.bits.materials); if (kids) { this.cast = new Cast(await kids, s); if (this.dead) return; s.add(this.cast.group, this.cast.mats); } this.fit(); s.setTier(s.tier);
     const all = [...LEVELS.filter((l) => l.set === set).flatMap((l) => Array.from({ length: legsOf(l) }, (_, k) => leg(l, k))), art.map.level, ...(set === "garden" ? [TITLE] : set === "moon" ? [GATE] : [])]; await s.warm(all, (l) => new Sim(l)); this.sound.world(art.voice ?? null); this.sound.bed(art.bed); this.set({ load: 1, world: set });
   }
   /** Do this in that world, going there first if need be. */
   private there(set: SetId, then: () => void) { if (this.coming) { const c = this.coming; if (this.stage.art?.id !== set || this.moving) this.set({ at: "load", load: 0.3 }); void c.then(() => { if (!this.dead) this.there(set, then); }); return; } if (this.stage.art?.id === set) then(); else void this.into(set).then(() => { if (!this.dead) then(); }).catch((e) => { console.error(e); this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }); }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.gov?.dispose(); this.sound.dispose(); this.guide?.dispose(); this.bits?.dispose(); this.stage.dispose(); }
+  private unscale = () => {};
+  dispose() { this.dead = true; this.unscale(); cancelAnimationFrame(this.raf); this.gov?.dispose(); this.sound.dispose(); this.guide?.dispose(); this.bits?.dispose(); this.stage.dispose(); }
   fit() { const r = this.root.getBoundingClientRect(); if (!r.width || !r.height) return; this.W = r.width; this.H = r.height; this.stage.size(r.width, r.height, Math.min(globalThis.devicePixelRatio || 1, 2)); }
 
   // ------------------------------------------------------------ going places
@@ -142,14 +150,14 @@ export class Toss {
     const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
     this.set({ at: "play", i, turned: false, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, teach: i === 0 && !save.pulled, save, leg: 0, missed: 0, lined: false, drawn: false, join: false, gone: false, lock: null }); this.lineOut = false; this.trek = null; this.stay = false;
     const w = worldOf(l), n = WORLDS[w].levels.length - WORLDS[w].levels.indexOf(l); if (n <= 3 && after(w) >= 0 && paidFor(after(w))) ahead(WORLDS[after(w)].id); // nearly there: fetch the next world quietly
-    if (l.opens && first && !this.calm && !joined) { const o = l.opens, s = this.spot(), v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]); this.rig.last = { at: v(o.cam.at), look: v(o.cam.look), fov: o.cam.fov, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: o.secs, via: o.via ?? [], most: o.secs }); this.since = -o.secs; }
+    if (l.opens && first && !this.calm && !joined) { const o = l.opens, s = this.spot(), v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]); this.rig.last = { at: v(o.cam.at), look: v(o.cam.look), fov: o.cam.fov, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: o.secs, via: o.via ?? [], most: o.secs }); this.since = -o.secs; this.looking = true; }
   }
   /** The way through all the worlds, standing in this one. */
   map(set: SetId = this.snap.world) { this.hunting = false; this.there(set, () => this.toMap()); }
   private toMap() { this.mapMarks(); this.lay(this.stage.art!.map.level); this.fade = 0; this.away = false; this.sound.evening(true); this.trek = null; this.set({ at: "map", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); }
   // ------------------------------------------------------------ the ring on the Moon, and the doors above the clouds
   /** The end of the Moon: a ring of light opens in the dust. */
-  gate() { this.there("moon", () => { this.lay(GATE); this.fade = 0; this.set({ at: "play", place: "gate", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); this.since = -2.4; this.sound.play("whoosh", 0.8, 0.5, 0, 1.0); this.sound.play("three", 0.5, 0.7, 0, 1.3); const c = GATE.cam, v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]), s = this.spot(); if (!this.calm) { this.rig.last = { at: v([c.at[0] - 5, c.at[1] + 3.6, c.at[2] + 5]), look: v([c.look[0] + 2, c.look[1] + 5, c.look[2] - 12]), fov: 58, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: 2.2, via: [], most: 2.2 }); } }); }
+  gate() { this.there("moon", () => { this.lay(GATE); this.fade = 0; this.set({ at: "play", place: "gate", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); this.since = -2.4; this.sound.play("whoosh", 0.8, 0.5, 0, 1.0); this.sound.play("three", 0.5, 0.7, 0, 1.3); const c = GATE.cam, v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]), s = this.spot(); if (!this.calm) { this.rig.last = { at: v([c.at[0] - 5, c.at[1] + 3.6, c.at[2] + 5]), look: v([c.look[0] + 2, c.look[1] + 5, c.look[2] - 12]), fov: 58, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: 2.2, via: [], most: 2.2 }); this.looking = true; } }); }
   hall() { this.there("hall", () => this.toHall()); }
   /** `fly`: you come out of the sky, past every door, and land before the first. */
   private toHall(fly = false) {
@@ -175,12 +183,13 @@ export class Toss {
   }
   private coming: Promise<void> | null = null; /** the way through the place that is up, and its paint (trail.ts) */ trail!: Trail; private tpaint!: TrailPaint; /** where the ball is on it, and where the scroll has asked it to be */ private mapS = 0; private mapTo = 0; private rolled = new T.Quaternion(); private mapBall = new T.Vector3();
   /** the numbers follow every picture of the map */ onMap: ((s: number) => void) | null = null;
+  toured() { const save = { ...this.snap.save, toured: true }; keep(save); this.set({ save }); }
   /** The map has been scrolled: roll the ball to here. A long way off, it is simply there. */
   rollTo(s: number, now = false) { this.mapTo = s; if (now || Math.abs(s - this.mapS) > 4) this.mapS = s; }
-  /** how far you have got here */ private mapMarks() { const ls = (this.trail && WORLDS.find((w) => w.id === this.stage.art!.id)?.levels) || []; if (!ls.length) return; const i0 = LEVELS.indexOf(ls[0]), sv = this.snap.save; let done = -1, open = -1; ls.forEach((l, k) => { if (starsOf(sv, l.id).some(Boolean)) done = k; if (isOpen(sv, i0 + k)) open = k; }); this.tpaint.set(done, open, this.next - i0); }
+  /** how far you have got here */ private mapMarks() { const ls = (this.trail && WORLDS.find((w) => w.id === this.stage.art!.id)?.levels) || []; if (!ls.length) return; const i0 = LEVELS.indexOf(ls[0]), sv = this.snap.save; let done = -1, open = -1; ls.forEach((l, k) => { if (starsOf(sv, l.id).some(Boolean)) done = k; if (isOpen(sv, i0 + k)) open = k; }); this.tpaint.set(done, open, this.next - i0, towards(sv, worldOf(ls[0]))); }
   private lit = 1;
   private mapShot(dt = 0) {
-    const was = this.trail.at(this.mapS); if (dt) { const d = this.mapTo - this.mapS; this.mapS = this.calm || Math.abs(d) < 0.002 ? this.mapTo : this.mapS + d * (1 - Math.exp(-dt / 0.085)); } const p = this.trail.at(this.mapS), big = this.trail.plan.ball; this.trail.turn(was, p, this.rolled, BALL_R * big); this.mapBall.set(p.x, p.y + BALL_R * big, p.z); return this.trail.shot(this.mapS, this.W < this.H);
+    const was = this.trail.at(this.mapS); if (dt) { const d = this.mapTo - this.mapS; this.mapS = this.calm || Math.abs(d) < 0.002 ? this.mapTo : this.mapS + d * (1 - Math.exp(-dt / 0.085)); } const p = this.trail.at(this.mapS), big = this.trail.ball; this.trail.turn(was, p, this.rolled, BALL_R * big); this.mapBall.set(p.x, p.y + BALL_R * big, p.z); this.tpaint.ball(this.mapBall, BALL_R * big); return this.trail.shot(this.mapS);
   }
   // ------------------------------------------------------------ the locker and the daily gift
   private from: "title" | "map" = "title";
@@ -197,12 +206,20 @@ export class Toss {
   /** The map has been scrolled up past the garden: there is nothing to draw. */
   away = false;
   again() { if (this.dash) { this.lay(this.whole); this.set({ at: "play", flying: false, got: NONE, fresh: NONE, shown: 0 }); return; } this.guide.last(null); this.lastKick = null; this.ghost = 0; if (this.k) { this.flight = null; this.lay(this.whole); } else this.reset(); this.spent = 0; this.ran = 0; this.theirs = 0; this.ticking = false; this.set({ leg: 0, at: "play", flying: false, words: false, turned: this.turned, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
-  /** On to the next one, straight away. Only a world that has to be paid for, or the end of everything, stops you. */
-  onward() {
-    const i = this.snap.i, l = LEVELS[i], w = worldOf(l), last = LEVELS.indexOf(WORLDS[w].levels[WORLDS[w].levels.length - 1]), s = this.snap.save; if (this.hunting && LEVELS[last].finale) return this.lock(last);
-    if (l.finale) { const n = after(w), first = n < 0 ? -1 : LEVELS.indexOf(WORLDS[n].levels[0]); if (first < 0) this.map(); else if (paidFor(n)) this.open(first); else this.till(first); return; }
-    if (LEVELS[i + 1] && isOpen(s, i + 1)) this.open(i + 1); else if (locked(s, i + 1)) this.lock(i + 1); else this.map();
+  /** What comes after this level, and what the button that goes there says. */
+  then(): { say: string; go: () => void } {
+    const i = this.snap.i, l = LEVELS[i], w = worldOf(l), s = this.snap.save, map = { say: "Levels", go: () => this.map() };
+    if (l.finale) { const n = after(w), first = n < 0 ? -1 : LEVELS.indexOf(WORLDS[n].levels[0]); return first < 0 ? map : { say: "Next level", go: () => (paidFor(n) ? this.open(first) : this.till(first)) }; }
+    const last = LEVELS.indexOf(WORLDS[w].levels[WORLDS[w].levels.length - 1]), more = this.hunting && LEVELS[last].finale ? last : i + 1; if (!LEVELS[more]) return map;
+    if (isOpen(s, more)) return { say: "Next level", go: () => this.open(more) }; if (!locked(s, more)) return map; const e = easiest(s, w); return e < 0 ? map : { say: "Win more stars", go: () => this.open(e, true) };
   }
+  /** On to it. */
+  onward() {
+    const w = worldOf(this.whole), f = WORLDS[w].levels[WORLDS[w].levels.length - 1], i = LEVELS.indexOf(f), s = this.snap.save, go = this.then().go;
+    if (!f.finale || this.whole.finale || towards(s, w) < 1 || !isOpen(s, i) || s.met.includes(f.id) || s.opened?.includes(f.id)) return go();
+    const save = { ...s, opened: [...(s.opened ?? []), f.id] }; keep(save); this.set({ save }); this.after_ = go; this.lock(i); // the stars are there: watch it open, this once
+  }
+  private after_: (() => void) | null = null;
   /** Where to go once it has been paid for. */
   private waits = -1; private till(i: number) { this.waits = i; this.from = "map"; this.trek = null; this.set({ cover: null, join: false, gone: false }); this.page("unlock"); }
   bought() { const i = this.waits; this.waits = -1; if (i >= 0) this.open(i); else this.map(WORLDS[2].id); }
@@ -210,7 +227,7 @@ export class Toss {
   /** Collecting stars for the lock: after each win you see it fill, and when it is full you are there. */
   private hunting = false; private filled = -1; private barWas: Record<string, number> = {};
   lock(i: number, show?: number) {
-    this.there(LEVELS[i].set, () => { const l = LEVELS[i], w = worldOf(l), to = show ?? towards(this.snap.save, w), from = this.barWas[l.id] ?? 0; this.barWas[l.id] = to; this.lay(l); this.fade = 0; this.trek = null; this.filled = to >= 1 ? 0 : -1; this.set({ at: "lock", i, flying: false, words: false, teach: false, join: false, gone: false, got: NONE, lock: { from, to } }); this.sound.play(to >= 1 ? "star1" : "lidback", 0.5, 0.8); });
+    this.there(LEVELS[i].set, () => { const l = LEVELS[i], w = worldOf(l), to = show ?? towards(this.snap.save, w), from = this.barWas[l.id] ?? 0; this.barWas[l.id] = to; this.lay(l); this.fade = 0; this.trek = null; this.filled = to >= 1 ? 0 : -1; if (to < 1) this.after_ = null; this.set({ at: "lock", i, flying: false, words: false, teach: false, join: false, gone: false, got: NONE, lock: { from, to } }); this.sound.play(to >= 1 ? "star1" : "lidback", 0.5, 0.8); });
   }
   /** The easiest star you have not got. */
   hunt() { const i = this.snap.i, e = easiest(this.snap.save, worldOf(LEVELS[i])); if (e >= 0) this.open(e, true); else this.map(); }
@@ -243,9 +260,10 @@ export class Toss {
   private blind = false; private since = -1; private misses = 0;
 
   /** Lay a level out from its first kick: toys, camera, a fresh ball. */
-  private lay(whole: Level) { if ((this.snap.place ?? null) !== (whole.place ?? null)) this.set({ place: whole.place ?? null }); this.run = whole.race ? raceOf(whole.id) : null; this.ran = 0; this.theirs = 0; this.spent = 0; this.ticking = false; this.turned = false; this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = this.facing(whole); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.hop = null; this.ahead = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.dash?.leave(); this.dash = null; this.fresh(); if (l.dash && this.cast) { this.dash = new DashPlay(this.host(this.cast), l, !starsOf(this.snap.save, l.id).some(Boolean)); this.sim = this.dash.race.sim; } this.stage.cam.position.set(...l.cam.at); this.stage.look(l === TITLE ? titleShot(0, this.calm) : l === this.stage.art!.map.level && !l.place ? this.mapShot() : this.rig.lay(l, this.sim, this.hidden(l))); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); this.drop = 1; this.bits.clear(); this.bits.pull = this.sim.gk; this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; this.ring(); if (this.dash) { this.guide.showTarget(-1); this.stage.look(this.dash.ready()); } }
+  private lay(whole: Level) { this.looking = false; if ((this.snap.place ?? null) !== (whole.place ?? null)) this.set({ place: whole.place ?? null }); this.run = whole.race ? raceOf(whole.id) : null; this.ran = 0; this.theirs = 0; this.spent = 0; this.ticking = false; this.turned = false; this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = this.facing(whole); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.hop = null; this.ahead = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.dash?.leave(); this.dash = null; this.fresh(); if (l.dash && this.cast) { this.dash = new DashPlay(this.host(this.cast), l, !starsOf(this.snap.save, l.id).some(Boolean)); this.sim = this.dash.race.sim; } this.stage.cam.position.set(...l.cam.at); this.stage.look(l === TITLE ? titleShot(0, this.calm) : l === this.stage.art!.map.level && !l.place ? this.mapShot() : this.rig.lay(l, this.sim, this.hidden(l))); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); this.drop = 1; this.bits.clear(); this.bits.pull = this.sim.gk; this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; this.ring(); if (this.dash) { this.guide.showTarget(-1); this.stage.look(this.dash.ready()); } }
   // ------------------------------------------------------------ the run home (dash/dash.ts)
   private dash: DashPlay | null = null; private cast: Cast | null = null; /** told where the pointing hand goes */ onHand: ((h: Hand) => void) | null = null;
+  private streak!: Streak;
   private host(cast: Cast) { return { stage: this.stage, sound: this.sound, bits: this.bits, guide: this.guide, hang: this.hang, lean: this.rig.lean, calm: this.calm, cast, size: (): [number, number] => [this.W, this.H], thumb: (a: number, b: number, x: number, y: number, k: number) => this.thumbAt(a, b, x, y, k), thumbOff: () => this.thumbOff() }; }
   /** A key, if there is a run to steer. */
   key(k: string, on: boolean) { return !!this.dash && this.snap.at === "play" && this.dash.key(k, on); }
@@ -305,11 +323,14 @@ export class Toss {
 
   // ------------------------------------------------------------ the thumb
   down(id: number, x: number, y: number) {
-    this.sound.wake(); if (this.part) { this.hurry(); return; } if (this.snap.at === "watch") { this.endWatch(); return; } if (this.snap.at === "won") { if (this.wonAt > 0.85) this.onward(); return; } if (this.dash && this.snap.at === "play") { if (y > 90) this.dash.down(id, x, y); return; } if (this.snap.at !== "play" || this.grab || (y < this.H * 0.3 && !this.whole.turn) || (this.rig.trip && this.rig.trip.k < 0.82)) return;
+    this.sound.wake(); if (this.part) { this.hurry(); return; } if (this.snap.at === "watch") { this.endWatch(); return; } if (this.snap.at === "won") { if (this.wonAt > 0.85) this.onward(); return; } if (this.dash && this.snap.at === "play") { if (y > 90) this.dash.down(id, x, y); return; } if (this.snap.at !== "play" || this.grab) return; if (this.rig.trip && !this.flight) this.skipLook(); if ((y < this.H * 0.3 && !this.whole.turn) || (this.rig.trip && this.rig.trip.k < 0.82 && this.flight)) return;
     if (this.flight) { const f = this.flight; if (!f.over || f.inAt >= 0 || this.play < 0.25 || (this.pz && this.play < this.pz.t + 1.3)) return; this.reset(); } // a miss: go again the instant you touch
     this.ticking = true;
     this.grab = { id, x, y, dx: 0, dy: 0, notch: 0, pts: [[x, y, performance.now()]] }; this.aim = null; if (this.snap.words || this.snap.teach) this.set({ words: false, teach: false }); this.thumbAt(x, y, x, y, 0);
   }
+  /** The look round a level starts with, or the walk to the next kick: a touch ends it, and the same touch can already pull. */
+  private skipLook() { if (this.looking) { this.looking = false; this.rig.trip = null; this.fade = 0.25; } else this.rig.trip!.rush(); this.since = Math.max(this.since, -0.1); }
+  private looking = false;
   move(id: number, x: number, y: number) {
     if (this.dash) { if (this.snap.at === "play") this.dash.move(id, x, y); return; }
     const g = this.grab; if (!g || g.id !== id) return; g.dx = x - g.x; g.dy = y - g.y;
@@ -332,7 +353,7 @@ export class Toss {
   private thumbOff() { const t = this.thumb; if (t) { t.root.style.opacity = "0"; t.trail.setAttribute("points", ""); } }
 
   shoot(k: Kick) {
-    if (this.flight) return; const s = this.sim; this.judge.from = this.spent; this.guide.showTarget(-1); this.lastKick = k; this.drop = 1; this.mend = null; this.hop = null; this.rig.kicked(); s.kick(k); this.off = s.ridden(); const drawn = this.snap.drawn; if (drawn) this.pulls.add(this.k); this.flight = new Flight(s, this.judge, k, this.read, this.count, SPOT_Q.clone(), drawn); this.flight.seat = { ...this.off.d }; this.flight.run(4); this.play = 0; this.rate = 1; this.evi = 0; this.hold = this.calm ? 0 : HOLD; this.popped = 0;
+    if (this.flight) return; this.looking = false; const s = this.sim; this.judge.from = this.spent; this.guide.showTarget(-1); this.lastKick = k; this.drop = 1; this.mend = null; this.hop = null; this.rig.kicked(); s.kick(k); this.off = s.ridden(); const drawn = this.snap.drawn; if (drawn) this.pulls.add(this.k); this.flight = new Flight(s, this.judge, k, this.read, this.count, SPOT_Q.clone(), drawn); this.flight.seat = { ...this.off.d }; this.flight.run(4); this.play = 0; this.rate = 1; this.evi = 0; this.hold = this.calm ? 0 : HOLD; this.popped = 0;
     const p = this.spot(), v = s.ball.v, sp = Math.hypot(v.x, v.z) || 1, d = { x: v.x / sp, y: 0, z: v.z / sp }; this.sound.play("kick", 0.55 + 0.45 * k.power, 0.94 + Math.random() * 0.1); this.bits.kick({ x: p.x, y: p.y - BALL_R, z: p.z }, d, k.power, this.under()); this.rig.lean.shake(0.22 + 0.4 * k.power); this.rig.lean.punch(0.35 + 0.75 * k.power); navigator.vibrate?.(8 + Math.round(k.power * 14));
     const o = this.snap.save, pay = this.snap.lined && !this.lineOut; if (pay) this.lineOut = true; const save = { ...o, kicks: o.kicks + 1, pulled: true, line: o.line - (pay ? 1 : 0) }; keep(save); this.set({ flying: true, words: false, teach: false, save, drawn: false });
   }
@@ -356,16 +377,19 @@ export class Toss {
     const e = smooth(Math.min(1, o.t / (o.secs * 0.42))), up = smooth(Math.max(0, u - 0.45) / 0.55) + Math.max(0, o.t - o.secs) * 0.03, at = new T.Vector3(b.x + 5.5 + 3 * up, b.y + 2.3 + 25 * up, b.z + 5.2 + 19 * up), look = new T.Vector3(b.x - 3 + 4 * up, b.y + 0.3 + 5 * up, b.z - 1.5 - 42 * up);
     return (o.now = { at: o.shot.at.clone().lerp(at, e), look: o.shot.look.clone().lerp(look, smooth(Math.min(1, o.t / (o.secs * 0.22)))), fov: o.shot.fov + (62 - o.shot.fov) * e, sharp: ALL_SHARP, wide: true });
   }
-  private step(dt: number) {
+  /** How long the processor was at the last few pictures, working ahead left out, ms. */
+  private worked = 4; private ahead_ = 0;
+  private step(dt: number) { const t0 = performance.now(); this.ahead_ = 0; this.step_(dt); this.worked += (performance.now() - t0 - this.ahead_ - this.worked) * 0.15; }
+  private step_(dt: number) {
     const at = this.snap.at, f = this.flight; let shot: Shot, bt = dt; if (this.cover_ > 0 && (this.cover_ -= dt) <= 0 && this.snap.cover?.at === "off") this.set({ cover: null });
-    if (this.filled >= 0 && at === "lock" && (this.filled += dt) > 1.5) { this.filled = -1; this.hunting = false; this.toLevel(this.snap.i); return; } if (at === "end") this.fire(dt); if (this.dash && (at === "play" || at === "won" || at === "lock")) { this.dashing(dt, this.dash); return; } this.clockOn(dt, at);
+    if (this.filled >= 0 && at === "lock" && (this.filled += dt) > 1.5) { this.filled = -1; const go = this.after_; this.after_ = null; if (go) go(); else { this.hunting = false; this.toLevel(this.snap.i); } return; } if (at === "end") this.fire(dt); if (this.dash && (at === "play" || at === "won" || at === "lock")) { this.dashing(dt, this.dash); return; } this.clockOn(dt, at);
     if (!f) { // the toys keep to their clock while you aim
       this.clock += dt; const want = Math.ceil(this.clock / STEP); while (this.steps < want) { if (this.steps === want - 1) { this.prev = this.read(); this.seatWas = this.sim.ridden().d; } this.sim.step(); this.steps++; } this.poses = this.read(); const k = 1 - (this.steps * STEP - this.clock) / STEP; if (this.sim.ride) { const a = this.seatWas, b = this.sim.ridden().d; this.seat = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }; }
       this.mix = this.stage.views.map((v, i) => v.between(this.prev[i], this.poses[i], Math.min(1, Math.max(0, k)), this.mix[i] && this.mix[i].length === this.poses[i].length ? this.mix[i] : [])); if (this.mend) { const m = this.mend; m.k = Math.min(1, m.k + dt / m.secs); const e = m.secs > 0.5 ? smooth(m.k) : 1 - (1 - m.k) ** 3; this.mix = this.stage.views.map((v, i) => (m.from[i] && m.from[i].length === this.mix[i].length ? v.between(m.from[i], this.mix[i], e) : this.mix[i])); if (m.k >= 1) this.mend = null; }
       this.drop = Math.min(1, this.drop + dt / 0.26); this.since += dt; const T_ = this.sim.toy(this.level.target); if (T_?.clock && !this.level.aim) { const m = T_.mouth(); if (m) this.guide.target(m); } this.guide.showTarget(at === "play" ? this.since : -1);
       shot = at === "title" ? titleShot(this.wall, this.calm) : at === "map" ? this.mapShot(dt) : this.rig.aiming(dt, this.aim?.power, this.seat, this.held()); if (this.hop && (this.hop.t += dt) >= this.hop.secs) this.hop = null;
     } else {
-      if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), rolling = this.level.rolls && f.over && f.inAt >= 0 && at === "play" && this.play > f.inAt + 0.6, want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : rolling ? Math.min(7, Math.max(1, (f.end - 1 - f.inAt) / 1.4)) /* it only has to come to rest: nobody wants to wait for that */ : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
+      if (!f.over) { /* working ahead gets what is left of this picture's time, and never so little that the ball would have to wait */ const t0 = performance.now(), lead = f.known - this.play; f.run(lead < 0.15 ? 7 : Math.min(7, Math.max(1.5, 10.5 - this.worked))); this.ahead_ = performance.now() - t0; }  if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), rolling = this.level.rolls && f.over && f.inAt >= 0 && at === "play" && this.play > f.inAt + 0.6, want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : rolling ? Math.min(7, Math.max(1, (f.end - 1 - f.inAt) / 1.4)) /* it only has to come to rest: nobody wants to wait for that */ : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
       bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f); { const L = LOOKS[lookAt(this.snap.save.ball)]; if (L.trail && !this.calm && this.hold <= 0 && this.play < (f.over ? f.end : 60) - 0.4) this.bits.trail(f.at(this.play), L.trail); }
       if (at === "watch") shot = this.watching(f); else {
         const m = this.sim.toy(this.level.target)!.mouth(); if (at === "play" && !this.last && !this.ahead && !this.rig.trip && f.over && f.inAt >= 0 && !f.sim.lost && !this.busy && this.play > f.inAt + 0.3) this.setOff(f);
@@ -417,8 +441,8 @@ export class Toss {
     if (!f && this.hop) BQ.copy(this.hop.q).slerp(SPOT_Q, smooth(Math.min(1, (this.hop.t / this.hop.secs) * 1.25)));
     else if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
     else squash = this.squashAt(f); if (this.out && this.snap.at !== "watch") { p.x = this.out.ball.x; p.y = this.out.ball.y; p.z = this.out.ball.z; squash = undefined; } if (this.trek) { p.x = this.trek.p.x; p.y = this.trek.p.y; p.z = this.trek.p.z; squash = undefined; BQ.premultiply(this.tumble); }
-    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; const map = this.snap.at === "map"; this.tpaint.mesh.visible = map; { const L = map ? this.trail.plan.light ?? 1 : 1; if (L !== this.lit) { this.lit = L; this.stage.lift(L); } } let size = 1; if (map) { p.x = this.mapBall.x; p.y = this.mapBall.y; p.z = this.mapBall.z; BQ.copy(this.rolled); size = this.trail.plan.ball; squash = undefined; }
-    if (!this.blind) { this.hanging(this.snap.at); this.stage.draw({ shot: s.wide || this.snap.at === "map" || this.snap.at === "title" ? s : this.rig.focus(s, p), ball: { p, q: BQ, squash, size }, poses: this.mix, t: this.wall, air: this.play, dt }); if (map) this.onMap?.(this.mapS); else if (this.snap.place === "hall") this.onDoors?.(this.seeAt); }
+    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; const map = this.snap.at === "map"; this.tpaint.mesh.visible = map; { const L = map ? this.trail.plan.light ?? 1 : 1; if (L !== this.lit) { this.lit = L; this.stage.lift(L); } } let size = 1; if (map) { p.x = this.mapBall.x; p.y = this.mapBall.y; p.z = this.mapBall.z; BQ.copy(this.rolled); size = this.trail.ball; squash = undefined; }
+    if (!this.blind) { { const f = this.flight; if (f && (this.snap.at === "play" || this.snap.at === "watch") && !this.trek && (f.inAt < 0 || this.play < f.inAt)) this.streak.show((t) => f.at(t), this.play, this.stage.bigger, s.at); else this.streak.hide(); } this.hanging(this.snap.at); this.stage.draw({ shot: s.wide || this.snap.at === "map" || this.snap.at === "title" ? s : this.rig.focus(s, p), ball: { p, q: BQ, squash, size }, poses: this.mix, t: this.wall, air: this.play, dt }); if (map) this.onMap?.(this.mapS); else if (this.snap.place === "hall") this.onDoors?.(this.seeAt); }
   }
   /** The ball gives when it is struck and when it lands, then rings back to round. */
   private squashAt(f: Flight) {
@@ -460,7 +484,7 @@ export class Toss {
   /** They have asked to see it again: do not run off. */
   private stay = false;
   private pop(dt: number) {
-    this.wonAt += dt; if (!this.part && !this.stay && this.popped >= 3 && this.wonAt > (this.snap.got.every(Boolean) ? 2.7 : 2.4)) { if (this.whole.finale && after(worldOf(this.whole)) < 0) { if (this.whole.set === "moon") this.gate(); else this.set({ at: "end" }); return; } this.onward(); return; } const list = [0, 1, 2]; while (this.popped < 3 && this.wonAt > 0.12 + this.popped * 0.24) { const i = list[this.popped++]; if (this.snap.got[i]) this.sound.star(this.snap.got.slice(0, i).filter(Boolean).length); this.set({ shown: this.popped }); if (this.popped === 3) { const m = this.sim.toy(this.level.target)!.mouth(); if (this.snap.got.every(Boolean)) { /* all three in one go: that one gets a proper cheer */ this.sound.play("three", 0.8, 1, 0, 0.1); this.sound.play("cheer", 0.3, 1.1, 0, 0.2); buzz("win"); if (m && !this.calm) { const q = this.whole.finale ? f0(this.trek?.p ?? m.p) : m.p; this.bits.cheer(q); setTimeout(() => { if (!this.dead && !this.moving) this.bits.cheer(q); }, 260); } } if (!this.snap.got.every(Boolean) && this.snap.best.every(Boolean) && this.snap.fresh.some(Boolean)) this.sound.play("cheer", 0.32, 1.06); } }
+    this.wonAt += dt; if (!this.part && !this.stay && this.popped >= 3 && this.whole.finale && this.wonAt > (this.snap.got.every(Boolean) ? 2.7 : 2.4)) { if (after(worldOf(this.whole)) < 0) { if (this.whole.set === "moon") this.gate(); else this.set({ at: "end" }); return; } this.onward(); return; } const list = [0, 1, 2]; while (this.popped < 3 && this.wonAt > 0.12 + this.popped * 0.24) { const i = list[this.popped++]; if (this.snap.got[i]) this.sound.star(this.snap.got.slice(0, i).filter(Boolean).length); this.set({ shown: this.popped }); if (this.popped === 3) { const m = this.sim.toy(this.level.target)!.mouth(); if (this.snap.got.every(Boolean)) { /* all three in one go: that one gets a proper cheer */ this.sound.play("three", 0.8, 1, 0, 0.1); this.sound.play("cheer", 0.3, 1.1, 0, 0.2); buzz("win"); if (m && !this.calm) { const q = this.whole.finale ? f0(this.trek?.p ?? m.p) : m.p; this.bits.cheer(q); setTimeout(() => { if (!this.dead && !this.moving) this.bits.cheer(q); }, 260); } } if (!this.snap.got.every(Boolean) && this.snap.best.every(Boolean) && this.snap.fresh.some(Boolean)) this.sound.play("cheer", 0.32, 1.06); } }
   }
 
   // ------------------------------------------------------------ watching it back

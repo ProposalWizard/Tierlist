@@ -1,55 +1,56 @@
 /**
- * THE WAY THROUGH A PLACE, for the map: a line over its ground with the levels standing along it. Scroll and a ball rolls
- * down that line, with the camera behind it, so the place goes by. Everything here is sums on `s`: 0 is the first level of
- * the place, 1 the next. No picture, no page: game.ts draws the place, scene/trailPaint.ts the paint, Journey.tsx the numbers.
+ * THE WAY THROUGH A PLACE, for the map: seen from straight above, always the same way up, from the same height, with the same
+ * room between levels and the same swing from side to side, in every place. A place only says where its first and last levels
+ * stand; everything is measured in steps (one step = one level up the screen), so a garden and a valley look equally big.
+ * Everything here is sums on `s`: 0 is the first level of the place, 1 the next. No picture, no page: game.ts draws the place,
+ * scene/trailPaint.ts the paint, Journey.tsx the numbers.
  */
 import * as T from "three";
+import { BALL_R } from "../../lib/star/play3d/constants";
 import type { Shot } from "./scene/stage";
 
-type P3 = [number, number, number];
 export interface TrailPlan {
-  /** Where it goes, near end first. Points up in the air are a jump. */
-  way: P3[];
-  /** The camera: how far behind, how high, and how far in front it looks, metres. */
-  back: number; up: number; ahead: number; fov?: number;
-  /** How big the ball is drawn (1 = real). Bigger in bigger places, or it is lost. */
-  ball: number;
-  /** Seen from above, always facing the same way: for places where walls and buses would stand in front of the levels. */
-  above?: true;
-  /** The camera stays inside this: [x, z] least and most (walls, hedges). */
-  keep?: [[number, number], [number, number]];
+  /** Where the first and the last level stand, and the line down the middle, metres. */
+  from: number; to: number; x: number;
+  /** Where the middle line is by the last level, if the place bends. The camera goes along with it. */ end?: number;
+  /** How high the way lies. */
+  y?: number;
   /** Brighter than the place really is: evening seen from straight above is mostly dark ground. */
   light?: number;
-  /** how wide the paint is, metres */ wide: number;
 }
 /** How far the line runs on before the first level and after the last, in levels. */
 export const LEAD = 0.8, TAIL = 1.1;
+/** How many levels the height of the screen holds, how far the way swings out, how big the ball and the paint are (all in steps), how wide the camera sees. */
+export const ROWS = 6.8, SWAY = 1, FOV = 62;
+/** The last level of a place is the big one: further on than the others, in the middle, and this big (in steps). */
+export const FAR = 0.62, HATCH = 0.6;
+const BALL = 0.2, WIDE = 0.1, /** where on the screen the ball is, from the top */ BALL_AT = 0.6;
 
 export class Trail {
-  readonly step: number; private c: T.CatmullRomCurve3; private span: number; private d0 = new T.Vector3(); private d1 = new T.Vector3();
-  constructor(readonly plan: TrailPlan, readonly n: number) {
-    this.c = new T.CatmullRomCurve3(plan.way.map((p) => new T.Vector3(...p)), false, "centripetal"); this.c.arcLengthDivisions = 600; this.span = n - 1 + LEAD + TAIL; this.step = this.c.getLength() / this.span;
-    const go = (a: number, b: number, o: T.Vector3) => o.copy(this.at(b)).sub(this.at(a)).setY(0).normalize().multiplyScalar(this.step * 0.7); go(-LEAD, 2, this.d0); go(n - 3, n - 1 + TAIL, this.d1);
-  }
-  /** On the ground at `s`; straight on past either end. */
-  at(s: number): T.Vector3 { const u = (s + LEAD) / this.span; if (u < 0) return this.c.getPointAt(0).addScaledVector(this.d0, u * this.span); if (u > 1) return this.c.getPointAt(1).addScaledVector(this.d1, (u - 1) * this.span); return this.c.getPointAt(u); }
-  /** The same way with its bends ironed out: what the camera walks along. */
-  private mid(s: number, w = 1.15): T.Vector3 { const o = new T.Vector3(); let k = 0; for (let i = -3; i <= 3; i++) { const g = 1 - Math.abs(i) / 4.5; o.addScaledVector(this.at(s + (i / 3) * w), g); k += g; } return o.multiplyScalar(1 / k); }
-  /** `slim`: a phone held upright sees less to each side, so it stands further off. */
-  shot(s: number, slim = true): Shot {
-    const p = this.plan, k = slim ? 1.16 : 1, m = this.mid(s), d = this.mid(s + 2.2, 2.4).sub(this.mid(s - 1.4, 2.4)).setY(0).normalize(); if (p.above) d.set(0, 0, -1); const at = m.clone().addScaledVector(d, -p.back * k), look = m.clone().addScaledVector(d, p.ahead); at.y = m.y + p.up * k;
-    if (p.keep) { const [lo, hi] = p.keep; at.x = Math.min(hi[0], Math.max(lo[0], at.x)); at.z = Math.min(hi[1], Math.max(lo[1], at.z)); }
-    return { at, look, fov: p.fov ?? 60, sharp: [0.01, p.back * 14, p.back * 40], wide: true };
+  readonly step: number; /** how much bigger than it is the ball is drawn */ readonly ball: number; readonly wide: number; readonly high: number;
+  constructor(readonly plan: TrailPlan, readonly n: number) { this.step = Math.abs(plan.to - plan.from) / Math.max(1, n - 1 + (n > 3 ? FAR : 0)); this.ball = (BALL * this.step) / BALL_R; this.wide = WIDE * this.step; this.high = (ROWS * this.step) / 2 / Math.tan((FOV * Math.PI) / 360); }
+  /** 0 until the last level but one, 1 at the last. */
+  private last(s: number) { const k = this.n > 3 ? Math.min(1, Math.max(0, s - (this.n - 2))) : 0; return k * k * (3 - 2 * k); }
+  /** How far up the way `s` is, and how far to the side, in steps. */
+  up(s: number) { return s + FAR * this.last(s); }
+  side(s: number) { return Math.sin((s * Math.PI) / 2 + 0.5) * SWAY * (1 - this.last(s)); }
+  /** The middle line at `s`. */
+  mid(s: number) { const { x, end = x } = this.plan; return x + (end - x) * (s / Math.max(1, this.n - 1)); }
+  /** On the ground at `s`. */
+  at(s: number): T.Vector3 { const { plan: p } = this; return new T.Vector3(this.mid(s) + this.side(s) * this.step, p.y ?? 0, p.from - this.up(s) * this.step); }
+  /** Straight down. On a phone held very upright the picture is taller for the same width (stage.ts), never wider. */
+  shot(s: number): Shot {
+    const p = this.plan, x = this.mid(s), z = p.from - this.up(s) * this.step - (BALL_AT - 0.5) * ROWS * this.step, y = (p.y ?? 0) + this.high, h = this.high;
+    return { at: new T.Vector3(x, y, z), look: new T.Vector3(x, y - h, z - h * 1e-3), fov: FOV, sharp: [0.01, h * 30, h * 90], wide: true };
   }
   /** How far the ball has turned between two spots. */
   turn(a: T.Vector3, b: T.Vector3, q: T.Quaternion, r: number) { const d = b.clone().sub(a), l = Math.hypot(d.x, d.z); if (l > 1e-5) q.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(d.z / l, 0, -d.x / l), Math.min(2.4, l / r))); }
 }
 
-const CAM = new T.PerspectiveCamera(), V = new T.Vector3();
-/** Where a spot stands on the screen: x and y as shares of it, how big things are there (1 = at the ball), and how clearly to show it. */
+/** Where a level stands on the screen when the ball is at `s`: x and y as shares of it. */
 export function seeing(t: Trail, s: number, W: number, H: number) {
-  const o = t.shot(s, W < H), tall = Math.tan((o.fov * Math.PI) / 360) * Math.max(1, 0.45 / (W / H)); CAM.fov = (Math.atan(tall) * 360) / Math.PI; CAM.aspect = W / H; CAM.near = 0.05; CAM.far = 4000; CAM.position.copy(o.at); CAM.lookAt(o.look); CAM.updateProjectionMatrix(); CAM.updateMatrixWorld(true); const ref = o.at.distanceTo(t.at(s));
-  return (k: number): { x: number; y: number; size: number; show: number } => {
-    V.copy(t.at(k)); const d = V.distanceTo(o.at); V.y += t.plan.ball * 0.11 * ((t.plan.above ? 0.95 : 0.5) + 1.45 * Math.max(0, 1 - Math.abs(k - s) * 1.6)) /* over the ball when it is there */; V.project(CAM); const size = ref / d, show = V.z > 1 || d < ref * 0.3 ? 0 : Math.min(1, Math.max(0, (size - 0.4) / 0.12)) * Math.min(1, Math.max(0, (1.9 - size) / 0.3)); return { x: V.x * 0.5 + 0.5, y: 0.5 - V.y * 0.5, size, show };
-  };
+  const tall = Math.max(1, 0.45 / (W / H)), wide = (W / H) * ROWS * tall; const px = 1 / wide, go = (x: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  /** How far a number steps aside, in shares of the width: the ball rolls up past it, never through it. */
+  const aside = (k: number) => { const on = t.up(s) - t.up(k), need = 0.64 * go(on, 0.06, 0.34) * (1 - go(on, 1, 1.3)); if (need <= 0) return 0; const side = t.side(k + 1) > t.side(k) ? -1 : 1, d = (t.side(k) - t.side(s) + (t.mid(k) - t.mid(s)) / t.step) * side; return Math.max(0, need - d) * side * px; };
+  return (k: number) => ({ aside: aside(k), x: 0.5 + (t.side(k) + (t.mid(k) - t.mid(s)) / t.step) / wide, y: 0.5 + (BALL_AT - 0.5 - (t.up(k) - t.up(s)) / ROWS) / tall });
 }

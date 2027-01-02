@@ -1,4 +1,5 @@
 /** World 1, the Back Garden, as the picture sees it. */
+import { QUICK } from "../../scene/glsl";
 import L from "../../../../lib/toss/sets/garden.light.json";
 import type { WorldArt } from "../art";
 import { BIG_VIEWS } from "../../scene/big";
@@ -22,8 +23,8 @@ export const GARDEN_ART: WorldArt = {
   dome: (u) => evening({ u, own: (_n, make) => make() }),
   extra({ kit }) {
     const g = new Grass(kit.u), y = new Yards(kit); g.group.add(y.group);
-    return { group: g.group, materials: g.material, level: (_l, stands) => { g.stands = stands; }, see: (cam, force) => g.fill(cam, force), tier: (t) => { g.density = [1, 1, 0.62, 0.36][t]; }, get tris() { return g.tris + y.tris; }, dispose: () => { g.dispose(); y.dispose(); } };
+    return { group: g.group, materials: g.material, level: (_l, stands) => { g.stands = stands; }, see: (cam, force) => g.fill(cam, force), tier: (t) => { g.density = [1, QUICK ? 0.58 : 1, 0.5, 0.36][t]; }, get tris() { return g.tris + y.tris; }, dispose: () => { g.dispose(); y.dispose(); } };
   },
-  map: { level: MAP, trail: { way: [[0.15, 0, 5.6], [-1.05, 0, 4.5], [0.23, 0, 3.7], [1.51, 0, 2.9], [0.71, 0, 1.8], [-0.97, 0, 1.3], [-1.77, 0, 0.3], [-0.49, 0, -0.5], [1.19, 0, -0.9], [1.67, 0, -2.1], [0.31, 0, -2.7], [-1.29, 0, -3.1], [-1.61, 0, -4.3], [-0.17, 0, -5.0], [0.79, 0, -5.6]], back: 2.5, up: 2.35, ahead: 2.1, ball: 1.5, wide: 0.1, keep: [[-3.4, -9], [3.2, 6.3]] } },
+  map: { level: MAP, trail: { from: 4.4, to: -5.5, x: -0.35, light: 1.5 } },
   bed: { file: "evening", loop: [0.04, 24.04], gain: 0.5 },
 };

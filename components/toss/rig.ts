@@ -52,12 +52,15 @@ export class Trip {
     const [az0, r0, h0] = this.a, az = az0 + turn * e, bow = Math.sin(Math.PI * e), r = mix(r0, this.r1, 1 - (1 - e) ** this.close) + bow * (Math.abs(turn) > 0.6 ? Math.max(0, 1.7 - Math.min(r0, this.r1)) * 0.6 : 0), x = mix(this.p0.x, this.p1.x, e), y = mix(this.p0.y, this.p1.y, e), z = mix(this.p0.z, this.p1.z, e);
     return out.set(x + Math.sin(az) * r, y + mix(h0, this.h1, e) + bow * lift, z + Math.cos(az) * r);
   }
+  private pace = 1;
+  /** A finger is down: be there soon. */
+  rush() { this.pace = Math.max(1, (this.secs - this.t) / 0.3); }
   get done() { return this.t >= this.secs; }
   /** How far along, 0..1. */
   get k() { return Math.min(1, this.t / this.secs); }
   /** `to`: where it is going, now (it may ride on something). `ball`: where the ball is, now. */
   step(dt: number, to: Shot, ball: V): Shot {
-    this.t += dt; const e = smooth(this.k); if (e >= 1) return to; const at = this.via ? this.via.getPoint(e) : this.place(e, this.turn, this.lift, new T.Vector3()), end = this.via ? this.via.points[this.via.points.length - 1] : this.place(1, this.turn, this.lift, new T.Vector3()); at.addScaledVector(W.copy(to.at).sub(end), e);
+    this.t += dt * this.pace; const e = smooth(this.k); if (e >= 1) return to; const at = this.via ? this.via.getPoint(e) : this.place(e, this.turn, this.lift, new T.Vector3()), end = this.via ? this.via.points[this.via.points.length - 1] : this.place(1, this.turn, this.lift, new T.Vector3()); at.addScaledVector(W.copy(to.at).sub(end), e);
     const [y1, q1] = off(to, ball), q = W.copy(ball as T.Vector3).sub(at), yaw = Math.atan2(q.x, -q.z) + this.yaw0 + wrap(y1 - this.yaw0) * e, pitch = Math.atan2(q.y, Math.hypot(q.x, q.z)) + mix(this.pitch0, q1, e), c = Math.cos(pitch), far = Math.max(2, q.length()); // always so far off the ball, whichever way round it is walking
     return this.calm(inShot({ at, look: new T.Vector3(at.x + Math.sin(yaw) * c * far, at.y + Math.sin(pitch) * far, at.z - Math.cos(yaw) * c * far), fov: mix(this.from.fov, to.fov, e), sharp: ALL_SHARP }, ball, 0.7, -0.93, 0.74), ball, dt, e);
   }
