@@ -1,0 +1,82 @@
+{
+ "open": {
+  "win": "Pochettino went three at the back again, and Man United have just won at Brighton.",
+  "draw": "Pochettino went three at the back again, and his players nearly ruined it.",
+  "loss": "Pochettino went three at the back again, and his players ruined it."
+ },
+ "first": "THREE AT THE BACK",
+ "nowait": true,
+ "lines": [
+  [
+   "A1",
+   "ARSENAL",
+   "He found this one at Arsenal, two weeks ago. They're losing at half-time, so he takes Mason Mount off and puts Patrick Dorgu on."
+  ],
+  [
+   "A2",
+   "ARSENAL",
+   "Now watch the back four. The left-back tucks in, Dorgu goes outside him, the right-back pushes up, and it's a three. And Bruno goes up front."
+  ],
+  [
+   "A3",
+   "ARSENAL",
+   "Seven minutes later Rashford crosses it, Bruno heads it in, and it's three-two."
+  ],
+  [
+   "A4",
+   "ARSENAL",
+   "In that second half, Arsenal had two shots. United had nine. And for twenty-four minutes, Arsenal didn't complete a single pass in United's third."
+  ],
+  [
+   "qN1",
+   "ARSENAL",
+   "Maybe Pochettino has found a way forward with that five-two-three formation."
+  ],
+  [
+   "A5",
+   "ARSENAL",
+   "They still lost it, though. And this is what Pochettino said after."
+  ],
+  [
+   "qO1",
+   "THE MISTAKES",
+   "We were punished again today for mistakes."
+  ],
+  [
+   "M1",
+   "THE MISTAKES",
+   "He's got a point. The week before, at Palace, Ayden Heaven gets robbed, and Mateta scores."
+  ],
+  [
+   "M2",
+   "THE MISTAKES",
+   "Today it's Martínez, standing behind everybody else. You can draw up any shape you like, and that's still a goal."
+  ],
+  [
+   "C1",
+   "WHY IT WORKS",
+   "So why does the three suit them? Dorgu wants to attack. In a four, that leaves a big hole behind him. In a three, Martínez is already there."
+  ],
+  [
+   "C2",
+   "WHY IT WORKS",
+   "Dalot gets the same on the other side. So you've got two full-backs who can both go at once."
+  ],
+  [
+   "F1",
+   "WHY IT WORKS",
+   "By the way, only a small percentage of you watching are subscribed. At ten thousand we're doing a special video, so make sure you sub. Do it."
+  ],
+  [
+   "C3",
+   "WHY IT WORKS",
+   "There's one problem. You need three fit centre-backs. Shaw and Heaven are both ill today, and the only centre-back on his bench is nineteen."
+  ],
+  [
+   "L42",
+   "THE END",
+   "So is it the tactics, or is it the players? Tell me in the comments. And sub if you want the next one."
+  ]
+ ],
+ "tail": null
+}

@@ -128,5 +128,17 @@
    "SHAW": 873,
    "MAGUIRE": 864
   }
+ },
+ "thr": {
+  "bg": [
+   "stad",
+   "rays|15181f|4d5564",
+   "rays|06307a|2b86f0",
+   "stad"
+  ],
+  "men": {
+   "PASSES BEFORE UNITED STEPPED IN": 822,
+   "SUNDERLAND SHOTS ON TARGET": 880
+  }
  }
 }
