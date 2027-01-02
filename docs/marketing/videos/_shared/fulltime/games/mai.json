@@ -1,118 +1,188 @@
 {
- "first": "LOOK AT HIM NOW",
+ "first": "THE PROBLEM",
  "open": {
-  "home": "Ruben Amorim wouldn't start Kobbie Mainoo. Look at him now."
+  "home": "Pochettino has solved the Mainoo problem, with Mainoo."
  },
  "lines": [
   [
+   "H3",
+   "THE PROBLEM",
+   "This is Ruben Amorim, talking about him a year ago."
+  ],
+  [
+   "qM1",
+   "THE PROBLEM",
+   "You love Kobbie, he starts for England. But that doesn't mean that I need to put Kobbie when I feel that I shouldn't put Kobbie."
+  ],
+  [
+   "H4",
+   "THE PROBLEM",
+   "This is Roy Keane, in May."
+  ],
+  [
+   "qK1",
+   "THE PROBLEM",
+   "I'm still not convinced with him."
+  ],
+  [
    "H2",
-   "LOOK AT HIM NOW",
-   "In 2026, Manchester United played thirty-seven league games. Mainoo started twenty-eight of them, and they won fifteen. He didn't start the other nine, and they won one."
+   "THE PROBLEM",
+   "But this week he's man of the match, and United haven't let a goal in for two games. So what did Pochettino change?"
   ],
   [
    "A1",
-   "ON THE BENCH",
-   "Go back to the start of last season. He's twenty. He's already scored in an FA Cup final, and he's already started a Euros final for England."
-  ],
-  [
-   "A2",
-   "ON THE BENCH",
-   "Amorim had twenty league games that season. Mainoo started none of them."
+   "THE PROBLEM",
+   "Amorim had twenty league games last season, and Mainoo started none of them. He asked to go out on loan, and United reportedly said no. Then there was a T-shirt at Old Trafford that said Free Kobbie Mainoo."
   ],
   [
    "A3",
-   "ON THE BENCH",
-   "He came off the bench in eleven, and he never got more than a half."
+   "THE PROBLEM",
+   "Paul Scholes said the kid was being ruined. And Keane wasn't having that one either."
   ],
   [
-   "A4",
-   "ON THE BENCH",
-   "In August, Amorim said he was fighting for the position with Bruno. Now, Bruno's the captain. So good luck with that."
-  ],
-  [
-   "A5",
-   "ON THE BENCH",
-   "He reportedly asked to go out on loan, and United said no. And by December there was a T-shirt at Old Trafford that said Free Kobbie Mainoo."
+   "qK2",
+   "THE PROBLEM",
+   "Are you telling me that he can't sit there for another six months?"
   ],
   [
    "B1",
-   "CARRICK",
-   "In January, Amorim goes. Michael Carrick comes in, his first game is Manchester City at home, and Mainoo starts."
+   "THE PROBLEM",
+   "In January, Michael Carrick comes in and puts him straight back in the team. And then Gary Neville says it."
+  ],
+  [
+   "qN0",
+   "THE PROBLEM",
+   "I must admit, I never liked the handling of Mainoo. It killed him publicly."
   ],
   [
    "B2",
-   "CARRICK",
-   "City have sixty-eight per cent of the ball, and United beat them two-nil. Mbeumo gets the first one."
+   "THE PROBLEM",
+   "He starts sixteen league games between January and May, and United win twelve. One of them's Liverpool, two-all, seventy-seven minutes gone, and he wins it himself."
   ],
   [
    "B3",
-   "CARRICK",
-   "A week later they're at Arsenal. It's two-all with three minutes left. Mainoo gives it to Cunha, and Cunha puts it in the bottom corner from outside the box."
-  ],
-  [
-   "B4",
-   "CARRICK",
-   "He started sixteen league games between then and the end of the season, and United won twelve of them."
-  ],
-  [
-   "B5",
-   "CARRICK",
-   "One of those was Liverpool in May. It's two-all again, seventy-seven minutes gone, and this time he does it himself."
-  ],
-  [
-   "B6",
-   "CARRICK",
-   "That was the same week he signed a new contract, until 2031."
+   "THE PROBLEM",
+   "So he signs until 2031, and it looks like the problem's gone."
   ],
   [
    "C1",
-   "THE BAD BIT",
-   "This season's been harder, though. He started the four-nil at Liverpool, and he started the four-nil at home to Brentford."
+   "THE DROP-OFF",
+   "Then he goes to the World Cup with England, and he doesn't play a minute. He comes back, and United have bought Youri Tielemans, so now it's him and Mainoo as the two in the middle."
   ],
   [
    "C2",
-   "THE BAD BIT",
-   "He'd started twelve league games this season, and United had only won three. So he can't fix it all on his own."
+   "THE DROP-OFF",
+   "They put five past Ipswich. A week later Mainoo sets one up at Everton. And then it just goes."
+  ],
+  [
+   "C2b",
+   "THE DROP-OFF",
+   "They draw with Fulham, they draw with Spurs, and then he gets injured. United lose three-nil at home to Bournemouth, and Carrick's gone as well."
   ],
   [
    "C3",
-   "THE BAD BIT",
-   "But without him starting, it was six games, one win, and five goals."
+   "THE DROP-OFF",
+   "Mainoo comes back, and it gets worse. Before Christmas him and Tielemans started nine league games together. United won one of them, and they let in twenty-one goals."
+  ],
+  [
+   "C4",
+   "THE DROP-OFF",
+   "Liverpool got four. The week after, Brentford came to Old Trafford and got four as well."
+  ],
+  [
+   "C5",
+   "THE DROP-OFF",
+   "Steven Gerrard said the two midfielders lack so much ability, and the centre-halves weren't getting any protection from them."
+  ],
+  [
+   "C6",
+   "THE DROP-OFF",
+   "And this is Gary Neville, the day after Brentford."
+  ],
+  [
+   "qN1",
+   "THE DROP-OFF",
+   "They drop off, and then the spaces become too big."
+  ],
+  [
+   "C7",
+   "THE DROP-OFF",
+   "So this is what he means. Tielemans goes up to close somebody down, Mainoo drops off, and there's a massive hole between them. One pass, and they're running at your centre-backs."
+  ],
+  [
+   "C8",
+   "THE DROP-OFF",
+   "We make one of these after the big games, so if you like this, follow Knowitball. Now here's how he fixed it."
   ],
   [
    "D1",
-   "POCHETTINO",
-   "Then look at this week. Against Forest he completed fifty-nine passes, more than anybody else at United, and they won two-nil."
+   "THE FIX",
+   "In December Mainoo gets ill and misses Coventry. Andrey Santos plays instead, and United win three-one. So the easy answer is, just leave Mainoo out."
   ],
   [
    "D2",
-   "POCHETTINO",
-   "Three days later it's Sunderland, and he has a hundred and two touches. Nobody else on the pitch had that many."
+   "THE FIX",
+   "But the week after that he's on the bench at Palace, and they lose. Manchester United are bottom of the league."
   ],
   [
    "D3",
-   "POCHETTINO",
-   "He tried eighty-four passes, and seventy-nine of them got there."
+   "THE FIX",
+   "So Pochettino starts double training sessions. Mainoo says they're tough, but they make the games that little bit easier."
   ],
   [
    "D4",
-   "POCHETTINO",
-   "And fifteen of his passes went straight through a line of Sunderland players. That's the bit United had been missing, because now Bruno and Rashford are getting the ball facing the goal."
+   "THE FIX",
+   "And he puts Mainoo back in. They lose at Arsenal, but then it's Forest, and he completes fifty-nine passes, more than anybody else at United. They win two-nil."
+  ],
+  [
+   "D4b",
+   "THE FIX",
+   "And it's not just the passing. He won both of his tackles, and he won the ball back seven times."
   ],
   [
    "D5",
-   "POCHETTINO",
-   "They scored one each, and United haven't let a goal in for two games."
+   "THE FIX",
+   "Then look at the team for Sunderland. Santos comes in next to Mainoo, and Tielemans moves up in front of them. So when one of them goes, there's still somebody in that hole."
   ],
   [
    "D6",
-   "POCHETTINO",
-   "Pochettino says he's one of the best midfielders in the world. He did say he isn't the best yet. But can he be? For sure, he said."
+   "THE FIX",
+   "In the first half Santos made eight defensive contributions, more than anybody on the pitch, and he didn't misplace a pass."
+  ],
+  [
+   "E1",
+   "LOOK AT HIM NOW",
+   "And look what it does for Mainoo. He has a hundred and two touches, and nobody else on the pitch had that many."
+  ],
+  [
+   "E2",
+   "LOOK AT HIM NOW",
+   "He tried eighty-four passes, and seventy-nine of them got there."
+  ],
+  [
+   "E3",
+   "LOOK AT HIM NOW",
+   "And he kept playing it through the Sunderland midfield, so Bruno and Rashford are getting it facing the goal. They scored one each."
+  ],
+  [
+   "E4",
+   "LOOK AT HIM NOW",
+   "Mainoo says it's clicked, everything the manager's been getting across to them. And listen to Neville now, one month on."
+  ],
+  [
+   "qN2",
+   "LOOK AT HIM NOW",
+   "They've been more controlled. They've been more solid. That's not just at the back, that's in midfield as well."
+  ],
+  [
+   "E5",
+   "LOOK AT HIM NOW",
+   "And Pochettino says Mainoo's one of the best midfielders in the world. He did say he isn't the best yet. But can he be? For sure, he said."
   ],
   [
    "L42",
    "THE END",
-   "So did Amorim get it wrong, or did Mainoo just need the time? Tell me in the comments, and follow Knowitball for more."
+   "United are still fifteenth, and it's only two games. So has Pochettino solved it, or is it too early? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
   ]
  ]
 }

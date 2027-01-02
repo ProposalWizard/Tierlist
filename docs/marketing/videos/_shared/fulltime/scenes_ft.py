@@ -152,11 +152,16 @@ def switch(place, a, d, *L, off="takes", to="front"):
 # The look (Harry, 31 Dec: "the cuts seem a bit flatter ... not as many cutouts relevant, same backgrounds consistently"): games/looks.json gives each game its backgrounds, one after another, and the man each number is about.
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../v87-rashford-756/long"); import look2 as L2
 L2.CUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../../../../../.recordings/fulltime-cuts") + "/"; LOOK = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/games/looks.json"))[GAME]; _seen = {}
+def Q(i, who, *L, fx=.5, fy=.1, wx=420, wy=400):
+    """A pundit's real words over his photo, read by a stock voice: the screen says so."""
+    def f(u, c):
+        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); TEXTS.add(who); at(im, u, .05, who, wx, wy, 50, CREAM, name="who"); labels(im, u, c, L); L2.fine(im, y=1525 if TALL else 1036); return im
+    return nm(f, _id("quote"))
 def _stad(u, c, place=None): return ground(place or BGP[0], u, c.D, ((-58, 9, 30), (-44, 5, -14), 1050), ((-53, 7.5, 26), (-44, 5, -14), 1090))
 def _bg(u, c, place=None, key=None, side=False):
     k = LOOK["bg"][ORDER.index(CUR[0]) % len(LOOK["bg"])] if CUR[0] in ORDER else LOOK["bg"][0]
     if k.startswith("duo|"): _, i, *q = k.split("|"); _ph(f"p{i}.jpg"); k = "|".join(["duo", f"{PH}p{i}.jpg", *q])
-    im = L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
+    im = _stad(u, c, place) if k == "stad" else L2.ground2(k, u, c.D, 1 if ORDER.index(CUR[0]) % 2 else -1) if CUR[0] in ORDER else L2.ground2(k, u, c.D); m = LOOK["men"].get(key)
     if m:
         i, h = (m, 800) if isinstance(m, int) else m
         if side: SH[0] = -300; L2.man(im, f"p{i}", u, 1500, h, -1)
@@ -245,12 +250,49 @@ def post_(place, man, gk, bug, when, *L, x=-14., z=3.):
     return nm(f, _id("post"))
 def wait_(u, c):
     im = _stad(u, c); at(im, u, .05, "THE GAME GOES IN HERE", W / 2, 430, 110, YEL, name="gh"); at(im, u, .3, "ADDED AT FULL TIME", W / 2, 580, 60, CREAM, name="gh2"); return im
+def fbtn(im, u, t, cx, cy, s=1.0, hit=None):
+    """The follow button: slides up, gets pressed, turns green."""
+    q = u - t
+    if q < 0: return
+    hit = t + .9 if hit is None else hit; on = u > hit; press_ = .94 if -.1 < u - hit < .08 else 1.0; s *= press_; y = cy + (1 - eout(min(1, q / .3))) * 70; d = ImageDraw.Draw(im); h = 92 * s; a, b = PX(int(44 * s)), PX(int(40 * s)); w1 = d.textlength("KNOWITBALL", font=a) + 56 * s; w2 = d.textlength("FOLLOWING", font=b) + 56 * s; x = cx - (w1 + w2) / 2
+    d.rounded_rectangle([x + 6, y - h / 2 + 7, x + w1 + w2 + 6, y + h / 2 + 7], 18 * s, fill=(14, 17, 22)); d.rounded_rectangle([x, y - h / 2, x + w1 + w2, y + h / 2], 18 * s, fill=CREAM); d.rounded_rectangle([x + w1, y - h / 2 + 8 * s, x + w1 + w2 - 8 * s, y + h / 2 - 8 * s], 14 * s, fill=GREEN if on else RED)
+    d.text((x + w1 / 2, y), "KNOWITBALL", font=a, fill=INK, anchor="mm"); d.text((x + w1 + (w2 - 8 * s) / 2, y), "FOLLOWING" if on else "FOLLOW", font=b, fill=WHITE, anchor="mm")
+def FO(scene, when=.6, cx=360, cy=230, s=.9):
+    """Any scene with the follow button laid over it, nothing said."""
+    def f(u, c): im = scene(u, c); fbtn(im, u, _t(c, when), cx, cy, s); return im
+    f.__dict__.update(scene.__dict__); f.__name__ = scene.__name__; return f
+def swap(a, b, word, dt=-.12):
+    """Then and now: the old picture, a white flash, the new one, cut on a word."""
+    def f(u, c):
+        t = c.w(word) + dt
+        if u < t: return a(u, c)
+        im = b(u, c); k = max(0., 1 - (u - t) / .22); return Image.blend(im, Image.new(im.mode, im.size, (255,) * len(im.getbands())), .8 * k) if k else im
+    return nm(f, "swap")
+def goalmap(place, pts, *L, start=.3, gap=.16):
+    """Where a man's goals were struck from: a ball and a ring for each, one after another."""
+    def f(u, c):
+        n = min(len(pts), max(0, int((u - start) / gap) + 1)); show = pts[:n]
+        C = cm(u, c.D, ((-27, 15.5, 1.5), (-6.5, 0, 0), 1330), ((-25, 14, -1.5), (-6.5, 0, 0), 1380), cy=560); im = pic(place, C, [], balls=[((x, .11, z), (0, 0, 0)) for x, z in show], t=u, ap=.08, under=rings(show or [(-90., 0.)], r=.75), far=[(A.keeper(u, 99, 0), "kgreen")])
+        labels(im, u, c, L); illus16(im); return im
+    return nm(f, _id("goalmap"))
+def follow_(place, *L):
+    """The spoken ask: the stadium and a big button, pressed on the word."""
+    def f(u, c): im = _stad(u, c, place); fbtn(im, u, .5, W / 2, 620, 1.7, c.w("follow") + .15); labels(im, u, c, L); return im
+    return nm(f, _id("follow"))
 def end(i, q, *L, fx=.5, fy=.3):
     TEXTS.add(q)
     def f(u, c):
-        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); at(im, u, .1, q, W / 2, 640, 84, YEL, name="q"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 770, 64, CREAM, name="fk"); labels(im, u, c, L); return im
+        im = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.08, CRED.get(str(i), "")); at(im, u, .1, q, W / 2, 640, 84, YEL, name="q"); at(im, u, c.w("follow") - .1, "FOLLOW KNOWITBALL", W / 2, 770, 64, CREAM, name="fk") if TALL else fbtn(im, u, c.w("follow") - .4, W / 2, 790, 1.3); labels(im, u, c, L); return im
     TEXTS.add("FOLLOW KNOWITBALL"); return nm(f, _id("end"))
 TALL = bool(os.environ.get("FT_TALL"))
+def endroom(i, q, *L, fx=.5, fy=0, dx=430, when=.1):
+    """The long film's last 10 seconds: him and the words on the left, the right side left empty for YouTube's two end-screen videos (the subscribe circle goes bottom left). Give the last line a long TAIL (json "tail")."""
+    TEXTS.add(q)
+    def f(u, c):
+        m = photo(f"p{i}.jpg", u, c.D, fx, fy, 1.0, 1.05, CRED.get(str(i), "")); g = np.asarray(m.convert("RGB"), np.float32); o = np.zeros_like(g); o[:] = (11, 13, 18); o[:, :W - dx] = g[:, dx:]
+        x = np.arange(W, dtype=np.float32); k = np.clip((1130 - x) / 330, 0, 1); k = (k * k * (3 - 2 * k))[None, :, None]; o = o * k + np.array((11, 13, 18), np.float32) * (1 - k); im = Image.fromarray(o.astype(np.uint8)).convert(m.mode)
+        at(im, u, when, q, 530, 640, 62, YEL, name="q"); fbtn(im, u, c.w("follow") - .4, 530, 760, 1.0); labels(im, u, c, L); return im
+    return nm(f, _id("end"))
 if TALL:                                                                           # 9:16: the same scenes and goals, framed for a tall picture (words y 470-700, captions y 1240-1430)
     _cm, _score, _at = cm, score, at
     _pic = pic; _SHOT = [None]

@@ -21,3 +21,7 @@ A restart wipes /dev/shm: photos, cut-outs and voices are on disk in `.recording
 
 ## Empty screens (1 Jan 2027)
 A number, tiles or versus scene shows only its background until its word is spoken. On the Mainoo film that left 5 blank seconds on the hook, and no test caught it. Give the first thing on such a scene `.1`, or put a photo before it. Look at the finished film every 2.5 s: `ffmpeg -i film.mp4 -vf "fps=1/2.5,scale=320:-1,tile=8x9" -frames:v 1 all.jpg`.
+
+## Follow push and backgrounds (Harry, 1 Jan 2027)
+"We also need to push to follow." Every long film asks three times: `FO(scene)` lays the follow button over a good moment in the first chapter (nothing said), one spoken line with `follow_()` just before the answer ("follow Knowitball. Now here's how he fixed it"), and the last line with a reason.
+"Also where these red screens in the two previous vids?" Number screens: no more than one or two in the club's colour. `"stad"` in `looks.json` `bg` gives the stadium, as in the Pochettino film; mix it with blue and grey.

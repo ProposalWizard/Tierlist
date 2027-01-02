@@ -3,14 +3,9 @@
   "home": "Leeds have just beaten Everton.",
   "away": "Everton have just won at Leeds.",
   "draw": "Leeds and Everton have just drawn.",
-  "dcl": "Dominic Calvert-Lewin has just scored against Everton."
+  "dcl": "Everton let Dominic Calvert-Lewin go for free. Tonight he scored against them."
  },
  "lines": [
-  [
-   "H2",
-   "FOR FREE",
-   "Everton let Dominic Calvert-Lewin leave for nothing. Before tonight he had ten league goals for Leeds this season, and the whole Everton team had eighteen."
-  ],
   [
    "A1",
    "FOR FREE",
@@ -19,7 +14,17 @@
   [
    "A2",
    "FOR FREE",
-   "So his contract runs out, they can't agree a new one, and Leeds get him for free."
+   "So his contract runs out, they can't agree on the money, and Leeds get him for free."
+  ],
+  [
+   "P0",
+   "FOR FREE",
+   "And not everybody thought it was a good idea. This is Paul Robinson, the old Leeds keeper, the day it got agreed."
+  ],
+  [
+   "qP1",
+   "FOR FREE",
+   "You can't rely on him being fit for the whole season, and that's an issue."
   ],
   [
    "A3",
@@ -42,6 +47,21 @@
    "Then Ipswich at home. He scores after four minutes, but it's one-all going into stoppage time. And he heads in the winner."
   ],
   [
+   "S0",
+   "THIS SEASON",
+   "This is what Alan Shearer said after that one."
+  ],
+  [
+   "qS1",
+   "THIS SEASON",
+   "There's no doubt he's getting the best out of Calvert-Lewin. He's a brilliant asset to Leeds."
+  ],
+  [
+   "S2",
+   "THIS SEASON",
+   "He's talking about Daniel Farke there."
+  ],
+  [
    "B4",
    "THIS SEASON",
    "He gets two more against Fulham, then a penalty at Hull on Tuesday, and they win that one five-nil."
@@ -50,6 +70,21 @@
    "B5",
    "THIS SEASON",
    "Only Erling Haaland had scored more in the league."
+  ],
+  [
+   "M1",
+   "THIS SEASON",
+   "So that's eleven league goals now, and he hasn't scored one of them from outside the box."
+  ],
+  [
+   "M2",
+   "THIS SEASON",
+   "Four were from right in front of goal, two were headers, and two were penalties. And he's set up three more."
+  ],
+  [
+   "F1",
+   "THIS SEASON",
+   "We make one of these after the big games, so if you like this, follow Knowitball. Now here's what Everton have been left with."
   ],
   [
    "C1",
@@ -67,6 +102,11 @@
    "It isn't really Barry's fault, because he'd scored seven of their eighteen. Nobody else had more than four."
   ],
   [
+   "C5",
+   "EVERTON",
+   "And tonight, with Calvert-Lewin up front for Leeds, Barry wasn't even in the starting eleven."
+  ],
+  [
    "C3",
    "EVERTON",
    "And Elland Road's a hard place to go. Leeds had played eight league games there, they hadn't lost any of them, and they'd let in four."
@@ -79,7 +119,8 @@
   [
    "L42",
    "THE END",
-   "Should Everton have kept him? Tell me in the comments, and follow Knowitball for more."
+   "So should Everton have kept him? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
   ]
- ]
+ ],
+ "first": "THE GAME"
 }

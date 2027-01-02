@@ -1,6 +1,6 @@
-# Chat check, 1 Jan 2027, 11:15 UTC
+# Chat check, 2 Jan 2027, 03:15 UTC
 
-**Overlaps:** none (no new pushed work in the last 5 hours). The list below is from 31 Dec 23:15 and was not rechecked.
+**Overlaps:** none (last 5 hours: YouTube videos and shorts work, no shared files). The list below is from 31 Dec 23:15 and was not rechecked.
 
 **Needs Harry**
 1. Story world + 3D: approve or deny a "Create deployment" on Vercel (see what it deploys first).

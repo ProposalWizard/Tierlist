@@ -236,7 +236,7 @@ function stepYou(c: Carry, dt: number): void {
     c.turning = 0; c.ask = 0;
     // a turn goes where the thumb has got to by the time the boot is down
     if (M.turn && u < 0.45 && c.stick && len(c.stick) > 0.15) M.to = unit(c.stick);
-    if (u >= 1) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else { c.burstT = C.burstS; c.out = 0.6 * (1 - tech); } c.coolT = 0; c.sinceMove = 0; c.head = { ...M.to }; c.since = 9; }
+    if (u >= 1 && (M.id !== "rainbow" || c.air)) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else { c.burstT = C.burstS; c.out = 0.6 * (1 - tech); } c.coolT = 0; c.sinceMove = 0; c.head = { ...M.to }; c.since = 9; }
   } else {
     c.burstT = Math.max(0, c.burstT - dt);
     const st = c.stick && len(c.stick) > 0.15 ? c.stick : null, off = c.t < C.offS;
