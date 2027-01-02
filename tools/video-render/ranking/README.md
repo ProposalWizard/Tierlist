@@ -10,6 +10,8 @@ Two videos a month in the November 2026 look (r02 top 20, r03 top 5), same `rank
 6. Mikey, 1 Jan 2027: the top 20 shows goals, assists and games on the plinth too, counted up within half a second, WITHOUT changing the 2 s each man gets; the ending is 1.3 s, never longer (the top 5 ends the same way, 1.3 s after DO YOU AGREE?).
 7. Photos (Mikey, 1 Jan 2027): this season's shirt, sharp, big, the whole face clear of the gold panel, head near the top of the list. Good sources: the picture files in match articles on bundesliga.com, arsenal.com, skysports.com and uefa.com. A man overlapped by a team-mate is cut out with a hand-drawn outline on top of the automatic one.
 
-December 2026: short 665 (top 20, 25 s), short 667 (top 5, 27.7 s).
+December 2026: short 665 (top 20, 25 s), short 667 (top 5, 27.8 s).
 
 **The month on the plate is the month that has just FINISHED** (Mikey, 1 Jan 2027: "December has been completed, so it is the December version, not January"). Made on 1 January = DEC 2026.
+
+**The fake number 1 in the top 5** (Mikey, 2 Jan 2027: "the fake out player being Madueke ... can it be Marcus Rashford ... it actually glitches into Madueke again. And then for about 0.5 seconds, it then transforms into Rafinha"). `fake` in MONTH.json = that man (name, cut, badge, flag, dx, dy, zoom, his REAL stats, same rule as everyone: official matches since 1 August). He holds 2.6 s, glitches into Madueke for 0.5 s, then 0.5 s into the real number 1. Without `fake` it is Madueke alone, as before. The top 20 is untouched. December 2026: Rashford, 2 goals, 3 assists, 12 games (FotMob, 30 Dec), photo from Sky Sports.

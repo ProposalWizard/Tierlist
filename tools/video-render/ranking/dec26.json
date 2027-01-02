@@ -1,21 +1,184 @@
-{"sub": "DEC 2026", "from": "2026-08-01", "order":[
-["Raphinha", "Raphinha", "barcelona", "br"],
-["Lamine Yamal", "Lamine_Yamal", "barcelona", "es"],
-["Kylian Mbappé", "Kylian_Mbappé", "realmadrid", "fr"],
-["Arda Güler", "Arda_Güler_hd", "realmadrid", "tr"],
-["Jude Bellingham", "Jude_Bellingham", "realmadrid", "gb-eng"],
-["Michael Olise", "Michael_Olise", "bayern", "fr"],
-["Donyell Malen", "Donyell_Malen", "roma", "nl"],
-["Erling Haaland", "Erling_Haaland_jan27", "mancity", "no"],
-["Nico Paz", "Nico_Paz", "como", "ar"],
-["Pascal Groß", "Pascal_Groß", "brighton", "de"],
-["Declan Rice", "Declan_Rice_jan27", "arsenal", "gb-eng"],
-["Fermín López", "Fermín_López", "barcelona", "es"],
-["Elliot Anderson", "Elliot_Anderson", "mancity", "gb-eng"],
-["Florian Wirtz", "Wirtz_club", "liverpool", "de"],
-["Harry Kane", "Harry_Kane_jan27", "bayern", "gb-eng"],
-["Pedri", "Pedri_club", "barcelona", "es"],
-["Martin Ødegaard", "Martin_Ødegaard", "arsenal", "no"],
-["Gabriel", "Gabriel", "arsenal", "br"],
-["Adrien Rabiot", "Adrien_Rabiot", "milan", "fr"],
-["Maxim De Cuyper", null, "brighton", "be"]], "stats": "/home/user/Tierlist/tools/video-render/ranking/stats_dec26.json", "fit": {"Martin Ødegaard": {"dx": 80}, "Fermín López": {"dx": -45}, "Elliot Anderson": {"dx": 145}, "Florian Wirtz": {"dx": 25, "dy": -35}, "Michael Olise": {"dx": 20, "dy": -40}, "Harry Kane": {"zoom": 1.5, "dx": -80, "dy": 30}, "Declan Rice": {"zoom": 1.1, "dy": -40, "dx": 25}, "Erling Haaland": {"zoom": 1.36, "dx": -245, "dy": -20}}}
+{
+ "sub": "DEC 2026",
+ "from": "2026-08-01",
+ "order": [
+  [
+   "Raphinha",
+   "Raphinha",
+   "barcelona",
+   "br"
+  ],
+  [
+   "Lamine Yamal",
+   "Lamine_Yamal",
+   "barcelona",
+   "es"
+  ],
+  [
+   "Kylian Mbappé",
+   "Kylian_Mbappé",
+   "realmadrid",
+   "fr"
+  ],
+  [
+   "Arda Güler",
+   "Arda_Güler_hd",
+   "realmadrid",
+   "tr"
+  ],
+  [
+   "Jude Bellingham",
+   "Jude_Bellingham",
+   "realmadrid",
+   "gb-eng"
+  ],
+  [
+   "Michael Olise",
+   "Michael_Olise",
+   "bayern",
+   "fr"
+  ],
+  [
+   "Donyell Malen",
+   "Donyell_Malen",
+   "roma",
+   "nl"
+  ],
+  [
+   "Erling Haaland",
+   "Erling_Haaland_jan27",
+   "mancity",
+   "no"
+  ],
+  [
+   "Nico Paz",
+   "Nico_Paz",
+   "como",
+   "ar"
+  ],
+  [
+   "Pascal Groß",
+   "Pascal_Groß",
+   "brighton",
+   "de"
+  ],
+  [
+   "Declan Rice",
+   "Declan_Rice_jan27",
+   "arsenal",
+   "gb-eng"
+  ],
+  [
+   "Fermín López",
+   "Fermín_López",
+   "barcelona",
+   "es"
+  ],
+  [
+   "Elliot Anderson",
+   "Elliot_Anderson",
+   "mancity",
+   "gb-eng"
+  ],
+  [
+   "Florian Wirtz",
+   "Wirtz_club",
+   "liverpool",
+   "de"
+  ],
+  [
+   "Harry Kane",
+   "Harry_Kane_jan27",
+   "bayern",
+   "gb-eng"
+  ],
+  [
+   "Pedri",
+   "Pedri_club",
+   "barcelona",
+   "es"
+  ],
+  [
+   "Martin Ødegaard",
+   "Martin_Ødegaard",
+   "arsenal",
+   "no"
+  ],
+  [
+   "Gabriel",
+   "Gabriel",
+   "arsenal",
+   "br"
+  ],
+  [
+   "Adrien Rabiot",
+   "Adrien_Rabiot",
+   "milan",
+   "fr"
+  ],
+  [
+   "Maxim De Cuyper",
+   null,
+   "brighton",
+   "be"
+  ]
+ ],
+ "stats": "/home/user/Tierlist/tools/video-render/ranking/stats_dec26.json",
+ "fit": {
+  "Martin Ødegaard": {
+   "dx": 80
+  },
+  "Fermín López": {
+   "dx": -45
+  },
+  "Elliot Anderson": {
+   "dx": 145
+  },
+  "Florian Wirtz": {
+   "dx": 25,
+   "dy": -35
+  },
+  "Michael Olise": {
+   "dx": 20,
+   "dy": -40
+  },
+  "Harry Kane": {
+   "zoom": 1.5,
+   "dx": -80,
+   "dy": 30
+  },
+  "Declan Rice": {
+   "zoom": 1.1,
+   "dy": -40,
+   "dx": 25
+  },
+  "Erling Haaland": {
+   "zoom": 1.36,
+   "dx": -245,
+   "dy": -20
+  }
+ },
+ "fake": {
+  "name": "Marcus Rashford",
+  "cut": "Marcus_Rashford_jan27",
+  "badge": "manunited",
+  "flag": "gb-eng",
+  "dx": 135,
+  "dy": 0,
+  "zoom": 1.8,
+  "stats": [
+   [
+    2,
+    "GOALS"
+   ],
+   [
+    3,
+    "ASSISTS"
+   ],
+   [
+    12,
+    "GAMES"
+   ]
+  ]
+ }
+}
