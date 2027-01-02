@@ -5,7 +5,7 @@ client: kib
 tags: [client-kib]
 status: live
 date: 2027-01-02
-source: "Knowitball Gaming chat, 2 Jan 2027"
+source: "docs/marketing/videos/DEVLOG-SERIES.md:13"
 summary: Every Road to the Golden Ball devlog ships with its own playable version of the game, built and released when the video comes out; it is a phase of the marketing.
 ---
 Harry, 2 Jan 2027: "We also have to BUILD these versions of the game and release them at the time of the vid coming out and that phase of marketing remember".
