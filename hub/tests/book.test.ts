@@ -12,6 +12,16 @@ const join = (id: string, login: string) => b.acceptInvite(b.inviteFor(id, harry
 let harry: string, mikey: string, kib: string, own: string, H: string, M: string;
 beforeEach(() => { now = Date.parse("2026-12-25T09:00:00Z"); b = new Book(memory(), () => now); b.migrate(); harry = b.addPerson("Harry", true); mikey = b.addPerson("Mikey"); kib = b.addSpace({ name: "Knowitball", by: harry }); own = b.addSpace({ name: "Harry", by: harry }); b.setMember(kib, mikey, "member", true); H = join(harry, "harry"); M = join(mikey, "mikey"); });
 
+describe("a new profile and the apps already connected", () => {
+  it("reaches an app that was let into everything, and no other", () => {
+    const put = (id: string, spaces: string[]) => b.db.run("INSERT INTO chats (id,personId,clientId,client,via,spaces,job,mayApprove,at,endsAt) VALUES (?,?,?,?,?,?,?,?,?,?)", id, harry, "x", "Claude", "claude", JSON.stringify(spaces), "helper", 0, now, now + 86_400_000);
+    put("c_all", [kib, own]); put("c_one", [kib]);
+    const s = as(H, "space.create", { name: "Knowitball Gaming" });
+    const of = (id: string) => JSON.parse(b.db.all<{ spaces: string }>("SELECT spaces FROM chats WHERE id=?", id)[0]!.spaces) as string[];
+    expect(of("c_all")).toEqual([kib, own, s.id]); expect(of("c_one")).toEqual([kib]);
+  });
+});
+
 describe("signing in", () => {
   it("takes the right password and nothing else", () => {
     const t = b.signIn({ login: " Harry ", password: PW, from: "1.1.1.1", device: "Mac" }); expect(b.me(t)?.person.name).toBe("Harry"); expect(b.me("nonsense")).toBeNull();
