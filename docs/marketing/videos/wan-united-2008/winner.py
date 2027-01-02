@@ -25,13 +25,7 @@ def prep():
     """lab = who owns each pixel (masks2.py). A = everybody grey; A2 = the same with Ronaldo in his new kit, used only from his own swap on"""
     ph=Image.open(REC+'src/team.jpg').convert('RGB');w,h=ph.size;base=np.asarray(ph,np.float32);lab=np.load(REC+'lab.npy');R_=N.index('Ronaldo')+1
     sm=lambda b:cv2.GaussianBlur(b.astype(np.float32),(0,0),.8);g=(base@np.array([.299,.587,.114],np.float32))[...,None]*.86+22;a=sm(nd.binary_dilation((lab>0)&(lab!=R_),iterations=2)&(lab!=R_))[...,None];A=base*(1-a)+g*a
-    body=(lab==R_);hole=nd.binary_dilation(body,iterations=11);hole=nd.binary_closing(hole,iterations=14);hole[640:]=False;hole&=(lab==0)|body
-    f=cv2.inpaint(A.clip(0,255).astype(np.uint8),nd.binary_dilation(hole,iterations=3).astype(np.uint8)*255,7,cv2.INPAINT_TELEA).astype(np.float32);tex=np.roll(base,-330,1);far=nd.distance_transform_edt(hole)[...,None]
-    wall=(np.arange(h)[:,None,None]<640);f=np.where(wall,np.roll(A,-300,1)*np.clip(far/5,0,1)+f*(1-np.clip(far/5,0,1)),f);ha=sm(hole)[...,None];A2=A*(1-ha)+f*ha
-    fx,fy,fw=U.P[N.index('Ronaldo')][1];c=Image.open(REC+'cutouts/ronaldo.png').convert('RGBA');s=fw/340*1.06;c=c.resize((round(c.width*s),round(c.height*s)),Image.LANCZOS);ox,oy=int(fx+14+fw/2-(722+170)*s),int(fy+fw/2-(190+170)*s)
-    c=np.asarray(c,np.float32).copy();c[...,3]*=np.clip((c.shape[0]-np.arange(c.shape[0]))/30,0,1)[:,None];x1=min(w,ox+c.shape[1]);y1=min(h,oy+c.shape[0]);y0=max(0,oy);c=c[y0-oy:y1-oy,:x1-ox]
-    fr=sm(np.isin(lab,[N.index(n)+1 for n in U.FRONT]));al=np.zeros((h,w),np.float32);al[y0:y1,ox:x1]=c[...,3]/255;al*=1-fr;cc=np.zeros((h,w,3),np.float32);cc[y0:y1,ox:x1]=c[...,:3];A2=A2*(1-al[...,None])+cc*al[...,None]
-    own=np.maximum(np.maximum(sm(body),sm(hole)),al);OV[0]=(A2,own)
+    import nassr_kit as kit;body=(lab==R_);A2=np.where(body[...,None],kit.nassr(base,body),A);OV[0]=(A2,sm(nd.binary_dilation(body,iterations=1)&((lab==0)|body)))
     cv2.imwrite(B+f'master/{k}.png',base[...,::-1]);cv2.imwrite(B+f'comp/{k}_after.png',A[...,::-1].clip(0,255));np.savez_compressed(B+f'comp/{k}.npz',lab=lab)
     for n,s in JOB.items(): icon(s).save(B+f'badges/u08_{n}.png')
     for n in N:

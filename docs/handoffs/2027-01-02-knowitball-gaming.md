@@ -80,3 +80,7 @@ Nothing for this channel.
 ## Later on 2 Jan: version 1 built, private
 Harry: "Build version 1". Made with `scripts/marketing/old-builds/v1/`; a page only Harry can open. Script for the first small devlog and six shorts: `docs/marketing/videos/devlog-01-no-other-team/script.md` (short 673 on the hub). Title changed, because version 1 does have red dots: "The Other Team Scores Without The Ball".
 Waiting for Harry: does version 1 play right on his phone, and is the script a yes. Not released, not filmed, not posted.
+
+First cut of short 673 made and sent to Harry, waiting for his notes. Hub split (Harry: "seperating this from the other youtube vids/current rotation"): the Marketing Studio chat says a third hub profile "Knowitball Gaming" is cleanest, no code. Moves longs 016, 018, 019, 021 and shorts 077-088, 090, 673. Needs Harry's yes. Until then no gaming video is booked to the football YouTube.
+
+Harry paused the cuts: research and a ChatGPT opinion first (`docs/marketing/research/viral-game-videos-2027-01-02.md`), and he hates the whispery AI read (RUL-KIB-031). Waiting for: his links, ChatGPT's answer, his voice pick.

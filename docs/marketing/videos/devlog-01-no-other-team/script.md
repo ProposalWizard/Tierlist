@@ -1,7 +1,7 @@
 # Small devlog 1 (short 673): The Other Team Scores Without The Ball
 
-Waiting for Harry's yes. Nothing filmed, nothing posted. Planned Thu 14 Jan 2027, with version 1 to play.
-9:16, about 75 seconds, 205 words. Plan: `../DEVLOG-SERIES.md`.
+First cut made 2 Jan 2027 (56 s), sent to Harry only. Not posted, not on the hub. PAUSED by Harry the same day: voice rejected (RUL-KIB-031), research first (`docs/marketing/research/viral-game-videos-2027-01-02.md`). Planned Thu 14 Jan 2027, with version 1 to play.
+9:16, 56 seconds, 205 words. Plan: `../DEVLOG-SERIES.md`.
 
 **Title changed from "My Football Game Has No Other Team".** Version 1 has red dots in it, so a player would call that title wrong. This one is true: they score, and they have never once had the ball.
 
@@ -9,13 +9,13 @@ Waiting for Harry's yes. Nothing filmed, nothing posted. Planned Thu 14 Jan 2027
 
 | # | Voice | On screen | Filmed on |
 |---|---|---|---|
-| 1 | The other team just scored in my football game. They have never had the ball. | The clock screen: "65' ⚽ Sunderland score!". Fixed top line: "How is this a goal? 👇" | version 1 |
+| 1 | The other team just scored in my football game. They have never had the ball. | The clock screen: "9' ⚽ Chelsea score!". Fixed top line: "How is this a goal? 👇" | version 1 |
 | 2 | So this is the game. You're the dot that says you. That's the keeper. That's the whole game. | The first build. A ring on YOU, a ring on GK | first build |
 | 3 | You start at the bottom, and you try to win the Golden Ball. Right now, you're a circle. | Player set-up, then the circle | version 1 |
 | 4 | First problem. I shoot, and the keeper just stands there and watches it go in. | Shot goes in, he does not move | first build |
 | 5 | So we taught him to dive. He's a circle, so when he dives he turns into an egg. | The stretch, slowed down, twice | version 1 |
 | 6 | It works, though. He's saving loads, and I'm annoyed at an egg. | Three saves, quick. "SAVED" each time | version 1 |
-| 7 | Then there's the red team. They don't move. They don't pass. They've never had a shot. | Red dots, frozen, while the ball goes past | version 1 |
+| 7 | Then there's the red team. They don't move. They don't pass. I've never seen one of them kick a ball. | Red dots, frozen, while the ball goes past | version 1 |
 | 8 | And they still beat me. | Full time, a 0-1 | version 1 |
 | 9 | Because every few minutes the game rolls a dice, and sometimes the dice says they scored. | The clock runs, lines of text, then the goal line. A small drawn dice | version 1 + drawn |
 | 10 | My own team are worse. If I don't score it or set it up, we don't score. Ever. | Blue dots standing still | version 1 |
@@ -53,3 +53,11 @@ Line 12 only if version 1 is really out that day. If not: "Tell me what's broken
 Short 6: SEEN in version 1. Full time uses the next match's team, and your goals are always printed first, so an away win can read like a defeat. Say the two clubs that are in the take.
 Short 1's "six shots, five" must match the take: count it, then say that number. Short 2 is filmed on the first build. Every caption ends with https://discord.gg/4kvXDZRBnh and the same hashtags; every end card is "Join the Discord".
 Short 4: a viewer may name a real player. We never do.
+
+## How the cut is made (`build/`)
+1. Film copies of the two old builds: version 1 from `scripts/marketing/old-builds/v1/` with a small window handle added (`window.__m`: scene, ball, phase, view, score, minute), and the first build `89f1369ec` bundled the same way.
+2. `rec.cjs` films them picture by picture with the clock frozen (`loss`, `v0`, `setup`, `save <week> <chance> <name>`). **Freeze the clock** (`pauseAt`), or the game runs five times too fast.
+3. The match is real: week 6 v Chelsea. They score on 9 minutes, we miss every shot, 0-1 at 90.
+4. `lines.txt` read by Harry's voice clone (RUL-KIB-023), word times from a transcript, then `cut.py <work folder>`.
+5. Drawn, not the game: the dice, the bin, the red team passing ("Next").
+Line 7 was changed: the game's own text says "Chelsea have a shot", so "they've never had a shot" would be called out.

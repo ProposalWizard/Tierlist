@@ -15,9 +15,13 @@ import { forHim, readDrawing, type Read } from "./skillInputs";
 import { newBrain, stepKeeperRun, stepMates, stepMen, type CarryBrain } from "./carryBrain";
 
 export interface CarryTest { technique: number; pace: number; opp: number }
-let test: CarryTest | null = null;
+let test: CarryTest | null = null, match: CarryTest | null = null;
+/** The test page (/star-dribble-dev): every chance it opens is a run with the ball, with these numbers. */
 export const setCarryTest = (o: CarryTest | null) => { test = o; };
-export const carryTest = () => test;
+/** The match: THIS chance is a run with the ball (Harry, 2 Jan 2027: "Put it in matches"; RUL-3D-053), with your own numbers. Null from the next chance on. */
+export const setMatchRun = (o: CarryTest | null) => { match = o; };
+/** Who runs with the ball in the chance on screen now. Null: an ordinary chance. */
+export const carryTest = () => test ?? match;
 /** The touchlines (m): wider on the big pitch (dribblePitch.ts). */
 const SIDES = { x0: 0, x1: 68 };
 export const setCarrySides = (x0: number, x1: number) => { SIDES.x0 = x0; SIDES.x1 = x1; };
