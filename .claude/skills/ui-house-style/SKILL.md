@@ -41,6 +41,20 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 2 Jan 2027, later — Mind the Window: the map, the hoop, the stars; names (Harry)
+- **The level map is a road you scroll up** ("think candy crush ... it doesn't have to be all on one screen ...
+  you move through with a ball, and the environment follows"). Never a fixed screen of numbers per place.
+- **Street, playground and rooftops are seen from above; garden, moon and stadium keep their low view** ("looks
+  bad on street and playground but moon and stadium is good"). From above, brighten the ground; no number on another.
+- **The last shot of a place must be a real "no way" shot** ("the dude perfect level on stadium was underwhelming
+  as hell - I wanted a shot from the top of the stadium into a basketball hoop"). A long shot at a goal is not enough.
+- **The big 3D gold star hanging in the air is "GREAT - a great way to add something".** Stars are things in the
+  scene you fly the ball through, not lines of text.
+- **An icon says what it is at a glance**: the ball through the window "maybe if you know it's a window easier".
+- Names: Mind the Window stays for now; Stadium Royale is **Knowitball Football Raiders**; Last Man On is
+  **Tackle Storm**; Pawnalty is a placeholder.
+- **"Always tell me if work stops."** A builder that stops, for any reason, is reported to him at once.
+
 ### 2 Jan 2027 — no paper UI (Harry, on the Stadium Royale remake)
 - **"I don't love the paper ui it's sooo ai looking."** No cream or beige cards, no paper or newsprint, no flat boxes with
   a dark outline, in any small game. He likes that game's world: the interface should look made from the same world
