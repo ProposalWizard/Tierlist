@@ -5,10 +5,10 @@ client: kib
 tags: [client-kib]
 status: live
 date: 2027-01-02
-source: "docs/marketing/videos/DEVLOG-SERIES.md:13"
-summary: Every Road to the Golden Ball devlog ships with its own playable version of the game, built and released when the video comes out; it is a phase of the marketing.
+source: "docs/marketing/videos/wan-united-2008/winner.py"
+summary: Every new short starts from the exact template of our best performer in that format, not an older one; where-are-they-nows use wn50/make.py (Liverpool 2022), close crop, title for one second, badges only, no text boxes.
 ---
-Harry, 2 Jan 2027: "We also have to BUILD these versions of the game and release them at the time of the vid coming out and that phase of marketing remember".
-- Adds to RUL-KIB-022, which stays live.
-- The version a video links to is its own build, not today's game, until the last episode.
-- Releasing each one still needs Harry's yes to that exact release.
+Harry, 2 Jan 2027, on a United 2008 built from the older v70 layout: "you've gone back to your dead ways with that where are they now".
+- Older teams: a retired man can carry a picture badge of what he does now (YouTube, podcast, P45) in place of the boots shield; check each fact first.
+- Filter openings: "HOW LONG UNTIL X WIN THE PREM", then shout out the commenter, then "comment to see your team". One comment only.
+- Backdrops: a real scene for the subject (flags and trophy, ground and legends), never a plain gradient.
