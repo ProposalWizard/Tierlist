@@ -8,7 +8,7 @@ import { migrate } from "../worker/core/areas";
 import { Oops } from "../worker/core/kit";
 import { targetDone, targetsOf } from "../worker/core/posts";
 import { MIGRATIONS } from "../worker/core/schema";
-import { cutsOf, waitingOf } from "../web/src/screens/edits/list";
+import { cutsOf, isNow, waitingOf } from "../web/src/screens/edits/list";
 import { stepsOf } from "../web/src/screens/edits/walk";
 import { claude, harry, memoryDb, mikey, trusted, viewer, world, type World } from "./world";
 
@@ -146,5 +146,14 @@ describe("the videos that were here before there was a stage Ready", () => {
     w.db.run("UPDATE videos SET stage='review' WHERE stage='ready'"); w.db.run("DROP INDEX videosPartOf"); w.db.run("ALTER TABLE videos DROP COLUMN partOf"); w.db.run("ALTER TABLE versions DROP COLUMN share"); w.db.run("ALTER TABLE versions DROP COLUMN talk"); w.db.run("ALTER TABLE notes DROP COLUMN hiddenAt"); w.db.run("UPDATE meta SET value=? WHERE key='schema'", String(n)); migrate(w.db);
     expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]); migrate(w.db); expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]);
     const empty = memoryDb(); migrate(empty); expect(empty.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]);
+  });
+});
+
+describe("the top of Edits", () => {
+  const v = (kind: string, planDate: string | null) => ({ kind, planDate }) as never, now = Date.parse("2027-01-02T08:00:00Z"), top = (card: never, r: { by: string; at: number } | null = null) => isNow(card, r, "me", "2027-01-02", now);
+  it("holds the long videos of these days, and what I sent in since yesterday", () => {
+    expect(["2026-12-30", "2026-12-31", "2027-01-02", "2027-01-09", "2027-01-10", null].map((d) => top(v("long", d)))).toEqual([false, true, true, true, false, false]);
+    expect(top(v("short", "2027-01-02"))).toBe(false);
+    expect([top(v("short", null), { by: "me", at: now - 3_600_000 }), top(v("short", null), { by: "you", at: now - 3_600_000 }), top(v("short", null), { by: "me", at: now - 90_000_000 })]).toEqual([true, false, false]);
   });
 });
