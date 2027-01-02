@@ -6,7 +6,7 @@
 import { BALL_R, G, JOG_SPEED, sprintSpeed, strikeNumbers } from "../../star/play3d/constants";
 import { newBall, stepBall3d, type Ball3, type GoalShape } from "../../star/play3d/ball";
 import { gauss, makeRng, type Rng } from "../../star/play3d/rng";
-import type { Footballer } from "./teams";
+import type { Footballer } from "./men";
 export const STEP = 1 / 60, HALF_W = 12, LONG = 30, GOAL: GoalShape = { x1: -2.6, x2: 2.6, h: 2.15, back: 1.5 };
 export interface Man { who: Footballer; x: number; y: number; vx: number; vy: number; face: number; ph: number; tx: number; ty: number; think: number; /** 0 = not, else seconds since */ kick: number; down: number }
 export interface Dive { /** where the hands are going, from the middle of the body: across (as he faces the ball), up */ dx: number; dz: number; t: number }
