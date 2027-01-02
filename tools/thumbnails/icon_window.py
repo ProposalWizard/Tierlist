@@ -21,28 +21,40 @@ if FMT == "a":
     sky((1, .50, .05), (.95, .17, .015), 3, R=2.0)
     k = Man("p2", dict(shirt=(.012, .10, .70), trim=(1, .62, .02), shorts=(.1, .1, .1)), long_sleeves=True); k.clip("idle", .5); hd = k.at("Head")
     for sd, sg in (("Left", 1), ("Right", -1)): k.reach(sd, hd + np.array([sg * .128, -.03, .10]), hd + np.array([sg * .60, -.20, -.10])); k.palm(sd, (-sg, .15, -.2), (-sg * .62, .05, 1)); k.fingers(sd, 22, spread=11)
-    k.face(open=.95, brow=.7, worry=1.0, eyes=1.0, wide=.05, low=0); k.look((.06, -3, 1.66), .95, 1); k.rot("Head", (0, 1, 0), 6); k.build()
+    k.face(open=.74, brow=.8, worry=1.2, eyes=1.15, wide=1.5, clench=1); k.look((.06, -3, 1.66), .95, 1); k.rot("Head", (0, 1, 0), 6); k.build()
+    wet = mat("sweat", (.30, .80, 1), .05, .6, coat=1, emit=(.25, .75, 1), power=.35)
+    for x, z, q, a in ((.083, .135, .0135, -12), (-.094, .075, .0155, 14), (.108, .045, .0095, -18)):      # beads of sweat
+        o = obj("drop", mesh("drop", [(math.cos(t) * math.sin(u) * (1 if u < 1.57 else 1), math.sin(t) * math.sin(u) * .6, -math.cos(u) if u < 1.57 else 0) if u <= 1.571 else (math.cos(t) * (1 - (u - 1.571) / 1.571) ** 1.5, math.sin(t) * .6 * (1 - (u - 1.571) / 1.571) ** 1.5, (u - 1.571) * 1.25) for u in np.linspace(.001, 3.1415, 25) for t in np.linspace(0, 6.2832, 24, endpoint=False)], [(i * 24 + j, i * 24 + (j + 1) % 24, (i + 1) * 24 + (j + 1) % 24, (i + 1) * 24 + j) for i in range(24) for j in range(24)]), wet); h = k.world("Head"); o.matrix_world = T_(h.x + x, h.y - .125 + abs(x) * .35, h.z + z) @ R_("Y", a) @ Matrix.Scale(q, 4)
     H_ = k.world("Head"); F = np.array([H_.x, H_.y - .1, H_.z + .055]); cam((F[0], F[1] - 1.25, F[2] - .03), (F[0], F[1], F[2] - .005), 106, roll=-7)
     ring((F[0], F[2] - .005), F[1] - .30, .128, .172, 12, 1.2, .016)
     area((F[0] - .8, F[1] - 1.2, F[2] + .8), F, .5, 36, (1, .95, .88)); area((F[0] + .9, F[1] + .6, F[2] + .5), F, .4, 40, (1, .70, .35)); area((F[0] - .9, F[1] + .6, F[2] + .4), F, .4, 30, (1, .75, .45)); area((F[0], F[1] - .9, F[2] - .5), F, .5, 9, (1, .85, .78))
 if FMT == "b":
-    sky((1, .62, .08), (.95, .15, .01), 4, R=2.6); ring((0, 0), .45, .80, 1.18, 11, 5, .05)
-    ball((.0, -.25, .0), .70, rot=(.25, .1, .35), sub=6)
-    for a, q, z in ((35, 1.02, 30), (78, 1.10, -15), (128, 1.06, 20), (172, 1.10, 40), (222, 1.08, -25), (268, 1.06, 10), (318, 1.08, 35)):
-        t = math.radians(a); n = 3 if a % 2 else 4; an = np.sort(np.arange(n) * 6.283 / n + r.uniform(-.3, .3, n)); pane([(math.cos(b) * .20 * u, math.sin(b) * .20 * u) for b, u in zip(an, r.uniform(.7, 1.35, n))], 0, .035, ice[3], T_(math.cos(t) * q * .86, -.55, math.sin(t) * q * .86) @ R_("Y", -a) @ R_("X", z) @ R_("Z", z * .6))
-    area((-2.2, -3.2, 3), (0, 0, 0), 1.5, 330, (1, .95, .88)).visible_glossy = False; area((2.4, .9, 1.5), (0, -.2, 0), 1.0, 260, (1, .55, .15)); area((-2.4, .9, -.8), (0, -.2, 0), 1.0, 200, (1, .6, .2)); area((-.4, -3.0, -2.6), (0, 0, -.2), 1.4, 90, (1, .86, .7)).visible_glossy = False; cam((.1, -4.2, -.35), (0, 0, -.02), 62, roll=-8)
-if FMT == "c":
-    sky((1, .56, .05), (.96, .22, .01), 3, R=1.8); M = R_("Y", -6) @ R_("X", -4); white = mat("frame", (.93, .91, .86), .28, .5, coat=.6); dark = mat("in", (.012, .010, .05), .8, .1); glass = mat("glass", (.16, .56, .92), .10, .6, coat=1, emit=(.10, .45, .85), power=.25); ew = mat("ew", (.96, .96, .94), .10, .5, coat=1, emit=(1, 1, 1), power=.15); pu = mat("pu", (.008, .008, .02), .06, .5, coat=1)
+    sky((1, .66, .10), (.95, .13, .01), 4, (-.5, .5), 2.6); HC = (-.50, .48); ring(HC, .50, .62, .98, 11, 6, .05)
+    o = ball((0, 0, 0), .66, rot=(.25, .1, .35), sub=6); bpy.context.view_layer.update(); D_ = Vector((.62, -1.0, -.60)).normalized(); q = D_.to_track_quat("Z", "Y").to_matrix().to_4x4(); o.matrix_world = T_(.20, -.75, -.20) @ q @ Matrix.Diagonal((.96, .96, 1.10, 1)) @ q.inverted() @ o.matrix_world
+    hotw = mat("trail", (1, .95, .8), .5, .2, emit=(1, .93, .70), power=1.1)
+    for i, a in enumerate(np.linspace(0, 6.283, 15)[:-1]):         # speed: long wedges from the hole to the ball
+        u, v_ = D_.orthogonal().normalized(), None; v_ = D_.cross(u); d = u * math.cos(a) + v_ * math.sin(a); e = Vector((.20, -.75, -.20)) + d * .60; st = Vector((HC[0], 1.6, HC[1])) + d * .30; sd = D_.cross(d).normalized() * (.050 if i % 2 else .085); obj("w", mesh("w", [tuple(st), tuple(e - sd), tuple(e + sd)], [(0, 1, 2)], False), hotw).visible_shadow = False
+    for a, q_, z, k_ in ((20, 1.30, 30, 1.0), (62, 1.05, -15, .8), (100, .95, 20, 1.1), (150, .92, 40, .8), (205, 1.0, -25, 1.2), (250, 1.25, 10, .9)):
+        t = math.radians(a); pane([(-.10, -.11), (.34, -.02), (-.06, .13)] if a % 20 else [(-.12, -.09), (.16, -.12), (.32, .03), (-.08, .12)], 0, .04, ice[3], T_(HC[0] * .6 + math.cos(t) * q_ * .80, -.55, HC[1] * .6 + math.sin(t) * q_ * .80) @ R_("Y", -a) @ R_("X", z) @ Matrix.Scale(k_, 4))
+    area((-2.2, -3.6, 3), (0, 0, 0), 1.5, 330, (1, .95, .88)).visible_glossy = False; area((2.4, .9, 1.5), (0, -.2, 0), 1.0, 260, (1, .55, .15)); area((-2.4, .9, -.8), (0, -.2, 0), 1.0, 200, (1, .6, .2)); area((-.4, -3.4, -2.6), (0, 0, -.2), 1.4, 90, (1, .86, .7)).visible_glossy = False; cam((0, -4.2, 0), (0, 0, 0), 60)
+if FMT[0] == "c":                                                  # c: just been hit; cs: it can see it coming
+    hit = FMT == "c"; sky((1, .60, .05), (.93, .13, .01), 3, R=1.5); M = (R_("Y", -6) @ R_("X", -4)) if hit else (T_(-.10, 0, .07) @ R_("Y", -9) @ R_("X", -5) @ Matrix.Scale(.94, 4)); white = mat("frame", (.98, .86, .66), .30, .5, coat=.5); dark = mat("in", (.020, .004, .030), .8, .1); glass = mat("glass", (.05, .42, .86), .10, .6, coat=1, emit=(.05, .40, .85), power=.30); ew = mat("ew", (.97, .97, .96), .12, .5, coat=1, emit=(1, 1, 1), power=.22); pu = mat("pu", (.006, .005, .012), .06, .5, coat=1); bro = mat("brow", (.62, .012, .02), .35, .4, coat=.4)
     def put(o): o.matrix_world = M @ o.matrix_world; return o
     def bx(x0, x1, z0, z1, y0, y1, m, b=.03): return put(box(x0, x1, y0, y1, z0, z1, m, b))
-    X, Z, t = .78, .86, .13; bx(-X, X, Z - t, Z, -.10, .12, white, .04); bx(-X, X, -Z, -Z + t, -.10, .12, white, .04); bx(-X + .004, -X + t, -Z + .05, Z - .05, -.092, .12, white, .03); bx(X - t, X - .004, -Z + .05, Z - .05, -.092, .12, white, .03); bx(-X - .09, X + .09, -Z - .13, -Z + .01, -.24, .10, white, .04); bx(-X, X, .10, .20, -.09, .1, white); bx(-.05, .05, .15, Z, -.09, .1, white)
-    bx(-.7, .7, .15, .8, .04, .06, glass, 0); bx(-.7, .7, -.8, .15, .22, .24, dark, 0)
+    X, Z, t = .84, .90, .12; bx(-X, X, Z - t, Z, -.10, .12, white, .045); bx(-X, X, -Z, -Z + t, -.10, .12, white, .045); [bx(a, b, -Z + .05, Z - .05, -.092, .12, white, .03) for a, b in ((-X + .004, -X + t), (X - t, X - .004))]; bx(-X + .05, X - .05, .05, .15, -.085, .1, white)
+    bx(-.78, .78, .1, .84, .04, .06, glass, 0); bx(-.78, .78, -.84, .12, .22, .24, dark if hit else glass, 0)
     def egg(x, y, z, rx, ry, rz, m): bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24); o = bpy.context.object; o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); o.data.materials.append(m); o.matrix_world = M @ T_(x, y, z) @ Matrix.Diagonal((rx, ry, rz, 1)); return o
     for sg in (-1, 1):
-        egg(sg * .345, .02, .46, .255, .10, .265, ew); egg(sg * .345 - sg * .05, -.075, .385, .105, .035, .115, pu); egg(sg * .345 - sg * .05 + .035, -.108, .43, .032, .012, .034, ew)
-        o = bx(-.27, .27, -.055, .055, -.20, -.08, mat("brow", (.55, .02, .03), .4, .4, coat=.4), .05); o.matrix_world = M @ T_(sg * .36, 0, .79) @ R_("Y", sg * 20)
-    for z0, sg, xs in ((.11, -1, np.linspace(-.65, .65, 7)), (-.74, 1, np.linspace(-.65, .65, 6))):
-        for i in range(len(xs) - 1): h = r.uniform(.17, .30) * (1.15 if i in (0, len(xs) - 2) else .8); pane([(xs[i] + .005, z0), (xs[i + 1] - .005, z0), ((xs[i] + xs[i + 1]) / 2 + r.uniform(-.06, .06), z0 + sg * h)][::-sg], 0, .05, ice[3], M)
-    o = ball((0, 0, 0), .335, rot=(.5, .2, .5), sub=6); bpy.context.view_layer.update(); o.matrix_world = M @ T_(.02, -.12, -.31) @ o.matrix_world
-    area((-1.8, -2.8, 2.6), (0, 0, 0), 1.3, 210, (1, .96, .90)); area((2.2, 1.0, 1.4), (0, 0, 0), 1.0, 160, (1, .6, .2)); area((1.5, -2.2, -1.2), (0, 0, -.2), 1.0, 25, (1, .7, .5)); cam((0, -4.9, .05), (.0, 0, .02), 84)
+        rx = .345 if (sg < 0) == hit else .315; lx, lz = ((-sg * .085, -.115) if hit else (.10, -.13)); egg(sg * .345, -.02, .47, rx, .13, rx, ew); egg(sg * .345 + lx, -.140, .47 + lz, .118, .035, .128, pu); egg(sg * .345 + lx + .040, -.172, .47 + lz + .050, .038, .012, .040, ew)
+        o = bx(-.29, .29, -.062, .062, -.27, -.13, bro, .055); o.matrix_world = M @ T_(sg * .40, 0, .865) @ R_("Y", sg * 21)
+    if hit:
+        for z0, sg, xs in ((.07, -1, np.linspace(-.73, .73, 6)), (-.79, 1, np.linspace(-.73, .73, 5))):
+            for i in range(len(xs) - 1): h = .36 if i in (0, len(xs) - 2) else .20; pane([(xs[i] + .008, z0), (xs[i + 1] - .008, z0), ((xs[i] + xs[i + 1]) / 2 + (.05 if i % 2 else -.04), z0 + sg * h)][::-sg], .02, .06, ice[3], M)
+        o = ball((0, 0, 0), .385, rot=(.5, .2, .5), sub=6); bpy.context.view_layer.update(); o.matrix_world = M @ T_(.0, -.16, -.37) @ o.matrix_world
+    else:
+        gob = bx(-.50, .50, -.62, -.16, -.02, .03, dark, .0); gob.data = gob.data.copy(); bv = gob.modifiers.new("r", "BEVEL"); bv.width = .02
+        for row, z0 in ((0, -.375), (1, -.60)):                      # teeth clenched, and not in a straight line
+            for i in range(5): o = bx(-.087, .087, 0, .205, -.10, .0, ew, .035); o.matrix_world = M @ T_(-.37 + i * .185, 0, z0 + .028 * (-1) ** i)
+        o = ball((0, 0, 0), .46, rot=(.7, .5, .2), sub=6); bpy.context.view_layer.update(); o.matrix_world = T_(.62, -.95, -.62) @ o.matrix_world
+    area((-1.8, -2.8, 2.6), (0, 0, 0), 1.3, 190, (1, .92, .78)); area((2.2, 1.0, 1.4), (0, 0, 0), 1.0, 220, (1, .50, .12)); area((1.5, -2.2, -1.2), (0, 0, -.2), 1.0, 30, (1, .6, .35)); cam((0, -4.9, .05), (0, 0, .03), 86)
 done()

@@ -180,7 +180,7 @@ class Man:
         return out
     def _teeth(s, F, o, arm):
         mx, mz, my, W, H = s.mouth; v, f = [], []; N = 13; r = kit.mat("teeth", (.88, .86, .80), .25, .5, coat=.4)
-        for lo, hi, dd in ((-min(.011, H * .30), H * .06, .0095),) + (((-H * .92, -H * .92 + .0075, .012),) if H > .026 and s.f.get("low", 1) else ()):
+        for lo, hi, dd in ((-H * .47, H * .10, .0095), (-H * .93, -H * .53, .0115)) if s.f.get('clench') else ((-min(.011, H * .30), H * .06, .0095),) + (((-H * .92, -H * .92 + .0075, .012),) if H > .026 and s.f.get("low", 1) else ()):
             k0 = len(v)
             for i in range(N): t = (i / (N - 1) * 2 - 1); X = mx + t * W * .93; Y = max(my + dd + (t * t) * W * .55, max(s.front(X, mz + q) for q in (-.002, .001, .004, .008)) + .004); e = 1 - .7 * t * t; v += [(X, Y, mz + lo * e), (X, Y + .001, mz + hi)]
             f += [(k0 + 2 * i, k0 + 2 * i + 2, k0 + 2 * i + 3, k0 + 2 * i + 1) for i in range(N - 1)]
