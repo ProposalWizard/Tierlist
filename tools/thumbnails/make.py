@@ -4,7 +4,7 @@ import os, subprocess, sys
 from PIL import Image
 import grade
 here = os.path.dirname(os.path.abspath(__file__)); home = os.path.join(here, "../../public/home/thumbs"); out = os.environ["OUT"]
-GRADE = dict(window=dict(bloom=.3, hot=.92, sat=1.42, con=1.26), draft=dict(sat=1.15), stadium=dict(sat=1.22, con=1.1), readthegame=dict(sat=1.1), lastmanon=dict(sat=1.2, con=1.1, vig=.28), cuprun=dict(sat=1.2, con=1.12, vig=.25), mossbramble=dict(bloom=.35, hot=.9, sat=1.32, con=1.22))
+GRADE = dict(chess=dict(sat=1.12, con=1.08, vig=.2), window=dict(bloom=.3, hot=.92, sat=1.05, con=1.2), draft=dict(sat=1.15), stadium=dict(sat=1.18, con=1.22, hot=.9), readthegame=dict(sat=1.1), lastmanon=dict(sat=1.2, con=1.1, vig=.28), cuprun=dict(sat=1.2, con=1.12, vig=.25), mossbramble=dict(bloom=.35, hot=.9, sat=1.32, con=1.22))
 def web(im, path, limit):
     for q in range(90, 40, -3):
         im.save(path, "WEBP", quality=q, method=6)
