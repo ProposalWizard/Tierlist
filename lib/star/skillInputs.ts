@@ -4,7 +4,7 @@
  *
  * The right thumb draws one stroke, two, or a half circle, without lifting. The same drawing is always the same move. It
  * looks like what the foot does. Directions are read against the way he is running: up is forward. He runs up the picture
- * most of the time, and anything within 50 degrees of that counts as up; if he runs across it, forward is the way he runs.
+ * most of the time, and anything within 68 degrees of that counts as up (a move leaves him slanted for a moment); if he runs across it, forward is the way he runs.
  *
  * The first stroke starts its own easy move at once. A second one that follows in time turns it into the bigger move.
  * Pure: strokes in, moves out. Test: tests/star/skillInputs.mts.
@@ -52,7 +52,7 @@ export function runWay(h: { x: number; y: number }): number {
 
 export const INPUT = {
   /** Up to this far off the picture's up he still runs up it (degrees). */
-  up: 50,
+  up: 68,
   /** A stroke is one from this far (share of the phone's width); the second one from this far. */
   first: 0.075, next: 0.055,
   /** A second stroke may begin this long after the first has stopped (ms), with the thumb still down or put down again. */

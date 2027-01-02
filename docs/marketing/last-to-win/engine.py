@@ -79,6 +79,8 @@ def watch_ok(e, why=False):
         if not S["duel"][0] <= w2 <= S["duel"][1]: bad.append(f"duel {w2:.1f}")
     return (bad[0] if bad else "ok") if why else not bad
 
+END_AT = 0 if CFG and CFG.get("empty") else 1      # "empty": the run ends when the ring is completely empty (ring_filter)
+
 def simulate(seed, max_t=120.0, scan=False):
     rng = random.Random(seed)
     cells = []; step = 2 * BR + 3
@@ -127,7 +129,7 @@ def simulate(seed, max_t=120.0, scan=False):
         dx = P[:, 0] - CX; dy = P[:, 1] - CY; dist = np.hypot(dx, dy) + 1e-9
         for i in np.where((st == 0) & (dist > R))[0] if t_end is None else []:
             st[i] = 2; order.append(i); last_out = t; outs_t.append(t); events.append((t, "out", i, 1.0)); clear[i] = False
-            if left - 1 == 1: t_end = t; max_t = t + SPEC["card"] + 0.2
+            if left - 1 == END_AT: t_end = t; max_t = t + SPEC["card"] + 0.2
             left -= 1
         if t_end is None:
             sp = np.hypot(V[:, 0], V[:, 1]) + 1e-9; m = st == 0
@@ -155,7 +157,7 @@ def simulate(seed, max_t=120.0, scan=False):
                         if -rv > 300 and not scan: events.append((t, "clack", i, min(1.0, -rv / 1600)))
         if not scan and step % (SIM // FPS) == 0: frames.append((t, P.copy(), st.copy(), rad.copy(), gap_ang, gw))
         t += dt; step += 1
-    winner = int(np.where(st == 0)[0][0]) if t_end is not None else None
+    winner = (int(np.where(st == 0)[0][0]) if END_AT else int(order[-1])) if t_end is not None else None
     return frames, events, order, winner, t_end, outs_t
 
 # ------------------------------------------------------------------ drawing
