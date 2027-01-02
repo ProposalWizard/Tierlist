@@ -1,5 +1,5 @@
 "use client";
-/** The game called NAME (lib/survivors/data.ts). The whole game in one component: put it on any page that gives it the screen. `makeWire` is the line to other players; without it the game is for one. */
+/** The game called NAME (lib/survivors/name.ts). The whole game in one component: put it on any page that gives it the screen. `makeWire` is the line to other players; without it the game is for one. */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { asset } from "@/lib/gameAsset";
 import type { MakeWire } from "@/lib/party/party";

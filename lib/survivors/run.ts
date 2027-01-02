@@ -1,5 +1,5 @@
 /**
- * ONE MATCH of Last Man On, start to whistle: no pictures, no page, the same every time for the same seed and thumbs.
+ * ONE MATCH of Tackle Storm, start to whistle: no pictures, no page, the same every time for the same seed and thumbs.
  * x runs across, y up the screen, z is height; metres. The ball's size, gravity, bounce and bend are the site's shared 3D ones (lib/star/play3d).
  * One to four footballers. Online, the host's copy decides; everybody else runs a PUPPET copy (`puppet`): the same men run and the same balls fly,
  * but nobody falls, scores or levels up until the host says so (lib/survivors/net.ts).

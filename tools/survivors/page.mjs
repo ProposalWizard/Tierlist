@@ -1,4 +1,4 @@
-// Last Man On as a plain folder, with no Next.js: open it on a phone, or put it on any page.
+// Tackle Storm as a plain folder, with no Next.js: open it on a phone, or put it on any page.
 //
 //   node tools/survivors/page.mjs --tools=<folder with esbuild> --out=<folder> [--serve=3141]
 //
@@ -13,7 +13,7 @@ const esbuild = createRequire(path.join(path.resolve(arg("tools", ROOT)), "noop.
 const modules = [path.join(ROOT, "node_modules"), path.join(ROOT, "../../../node_modules")].filter((d) => fs.existsSync(d));
 fs.rmSync(path.join(out, "js"), { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const built = await esbuild.build({ entryPoints: { game: path.join(ROOT, "components/survivors/standalone.tsx") }, bundle: true, format: "iife", minify: !process.argv.includes("--dev"), outdir: path.join(out, "js"), jsx: "automatic", target: "es2020", tsconfig: path.join(ROOT, "tsconfig.json"), define: { "process.env.NODE_ENV": '"production"' }, external: ["next/*"], metafile: true, logLevel: "warning", nodePaths: modules });
-fs.writeFileSync(path.join(out, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>${/NAME = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "lib/survivors/data.ts"), "utf8"))[1]}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="js/game.css"><style>html,body{margin:0;height:100%;background:#0c1c22;overflow:hidden}</style></head><body><div id="root"></div><script>globalThis.__KIB_ASSETS="."</script><script src="js/game.js"></script></body></html>`);
+fs.writeFileSync(path.join(out, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>${/NAME = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "lib/survivors/name.ts"), "utf8"))[1]}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="js/game.css"><style>html,body{margin:0;height:100%;background:#0c1c22;overflow:hidden}</style></head><body><div id="root"></div><script>globalThis.__KIB_ASSETS="."</script><script src="js/game.js"></script></body></html>`);
 const take = (from) => { const to = path.join(out, from); if (fs.existsSync(path.join(pub, from))) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.cpSync(path.join(pub, from), to, { recursive: true }); } };
 for (const f of ["sofia-700", "sofia-900"]) take(`unsaveable/fonts/${f}.woff2`); take("unsaveable/fonts/LICENSE.txt"); take("last-man-on");
 for (const f of ["ui-tap", "coin-in", "star-tick", "level-up", "crowd-cheer-small", "crowd-cheer-stadium", "achievement-pop", "kick-soft", "kick-hard", "match-pass", "goal-net", "keeper-save", "crowd-groan", "match-header", "whistle-start", "whistle-full", "ui-confirm", "match-crowd"]) take(`sfx/${f}.mp3`);

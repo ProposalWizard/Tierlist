@@ -18,6 +18,7 @@
  *  - If something depends on a migration or a setting that may not be done,
  *    say so in `needs` rather than pretending it works.
  */
+import { NAME as TACKLE_STORM } from "@/lib/survivors/name";
 
 export interface GuideButtonGroup {
   /** A sub-heading when a page has several screens or panels. */
@@ -3773,12 +3774,13 @@ export const ADMIN_GUIDES = {
     dev: "app/cup-run, components/cuprun, lib/cuprun (all the rules). A page of its own: tools/cuprun. Tests: tests/cuprun.",
   },
   "/last-man-on": {
-    title: "Last Man On",
-    what: "You against hundreds of defenders. You run; your kicks happen by themselves. Collect what they drop, pick a scarf each time you go up a level, score when a goal opens, and last until the final whistle.",
+    title: TACKLE_STORM,
+    what: "You against hundreds of defenders. You run; your kicks happen by themselves. Collect the footballs they drop, pick a card each time you go up a level, score when a goal opens, and last until the final whistle. On your own, or two to four players online.",
     buttons: [
-      { group: "Dressing room", items: [["Play", "Kick off with the player on show."], ["Arrows at the sides", "Look at the other players. A dark one says what opens him, with a bar."], ["A price", "Spend cash to get better at that for good. Best means there is no more to buy."], ["Speaker", "Sound on or off."]] },
-      { group: "On the pitch", items: [["Hold and drag anywhere", "Run that way. On a computer: W A S D or the arrow keys."], ["The two bars (top)", "Stop for a moment: what you have, Play on, or Walk off. On a computer: P or Escape."], ["Pick a scarf", "A new kick, or a better one. The game waits while you choose."]] },
-      { group: "After", items: [["Get better, or Dressing room", "Spend what you won."], ["Play again", "Straight back on."]] },
+      { group: "Dressing room", items: [["Play", "Kick off with the player on show."], ["Arrows at the sides, or a face", "Look at the other players. A dark one says what opens him, with a bar."], ["Training", "Spend cash to get better for good. Best means there is no more to buy. On a computer it is always on the right."], ["The picture of a ground", "Choose where to play. Harder grounds pay more; a locked one shows a bar."], ["Play together", "Play online with two to four."], ["Speaker", "Sound on or off."]] },
+      { group: "Play together", items: [["Make a room", "Gives you a five-letter code and a link for your mates."], ["Find a match", "Looks for anybody else who is looking. Nobody there after ten seconds: play on your own."], ["Join", "Type a mate's code."], ["I'm ready, Start", "Everybody says ready, then the one who made the room starts it."], ["Change", "The ground. Only the one who made the room sees this button."]] },
+      { group: "On the pitch", items: [["Hold and drag anywhere", "Run that way. On a computer: W A S D or the arrow keys."], ["The two bars (top)", "Stop for a moment: what you have, Play on, or Walk off. On a computer: P or Escape."], ["Skip tips", "Only in your first match: no more pointers."], ["Pick a card", "A new kick, or a better one. The game waits while you choose; online it waits nine seconds."], ["Other cards", "Three different ones. You can do this three times in a match."]] },
+      { group: "After", items: [["Spend your cash, or Dressing room", "Spend what you won."], ["Play again", "Straight back on."], ["Back to the room", "Online: the same players, another go."]] },
     ],
     saving: ["Cash, what you have bought and the players you have opened are saved in this browser only. A match you leave half way is not kept."],
     inGame: ["On the home page, in the Team only row, for the team and testers. Players do not see it, and one who types the address is turned away."],
