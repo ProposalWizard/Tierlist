@@ -116,7 +116,7 @@ export class Game {
   private paint(dt: number) {
     const r = this.run, l = this.live, h = r.hero, play = r.phase !== "over"; if (l.xp) l.xp.style.transform = `scaleX(${Math.min(1, r.xp / r.need)})`; if (l.wait) l.wait.style.transform = `scaleX(${this.link?.left ?? 0})`;
     if (r.downs !== this.downs) { this.downs = r.downs; if (l.downs) l.downs.textContent = r.downs.toLocaleString("en-GB"); }
-    if (l.hp) { const p = this.stage.spot(h.x, h.y - 0.75, 0), k = h.hp / h.max; this.put(l.hp, p.x, p.y, play && !h.out ? 1 : 0); (l.hp.firstElementChild as HTMLElement).style.transform = `scaleX(${k})`; l.hp.dataset.low = k < 0.35 ? "1" : "0"; }
+    if (l.hp) { const p = this.stage.spot(h.x, h.y - 0.75, 0), top = this.stage.spot(h.x, h.y, 3.15 + h.z), k = h.hp / h.max; l.hp.style.setProperty("--up", `${Math.round(top.y - p.y)}px`); this.put(l.hp, p.x, p.y, play && !h.out ? 1 : 0); (l.hp.firstElementChild as HTMLElement).style.transform = `scaleX(${k})`; l.hp.dataset.low = k < 0.35 ? "1" : "0"; }
     r.heroes.forEach((q, i) => { const t = l[`tag${i}`]; if (!t) return; const p = this.stage.spot(q.x, q.y, q.out ? 1.2 : 3.5); this.put(t, p.x, p.y, q.gone || !play || p.x < 0 || p.x > this.W || p.y < 60 || p.y > this.H ? 0 : 1); });
     this.hurtK = Math.max(0, this.hurtK - dt * 3.2); if (l.hurt) l.hurt.style.opacity = String(Math.min(0.75, this.hurtK + (h.hp / h.max < 0.25 && r.phase === "play" ? 0.3 : 0))); this.flashK = Math.max(0, this.flashK - dt * 2.4); if (l.flash) l.flash.style.opacity = String(this.flashK * this.flashK);
     // where to run: the goal, something golden, a mate who is down
@@ -135,11 +135,11 @@ export class Game {
       const e = r.notes[i], x = e.x, z = -e.y, mine = e.h === me, h: Hero = r.heroes[e.h] ?? r.hero, v = mine ? 1 : 0.35; this.link?.news(e); switch (e.what) {
         case "touch": S.play("kick", 0.05, 1.5, 120); break;
         case "kick": S.play("kick", 0.34 * v, e.k); B.burst(x, 0.1, z, 2, 1.6, 2, TURF, 0.7); P.burst(x, 0.4, z, 1.5, "#ffffff", 0.1); break;
-        case "hard": S.play("hard", 0.5 * v, 0.95 * Math.min(1.1, e.k)); B.burst(x, 0.1, z, 7, 2.8, 3.4, TURF); P.burst(x, 0.5, z, 2.8, "#fff3c4", 0.14); if (mine) V.jolt(0.14); break;
+        case "hard": S.play("hard", 0.5 * v, 0.95 * Math.min(1.1, e.k)); B.burst(x, 0.1, z, 7, 2.8, 3.4, TURF); P.burst(x, 0.5, z, 2.8, "#ffc93d", 0.1); if (mine) V.jolt(0.14); break;
         case "pass": S.play("pass", 0.35 * v, 1.1); break;
-        case "hit": S.thud(0.8, 0.14, 60); if (mine) P.hit(x, e.z, z, e.n, e.c, e.c ? "#ffc93d" : "#ffffff"); P.burst(x, e.z * 0.55, z, e.c ? 2.6 : 1.5, e.c ? "#ffd34d" : "#ffffff", 0.12); break;
-        case "down": S.thud(1, 0.27); if (i < 90) { B.burst(x, 0.3, z, 3, 2.4, 3, i % 3 ? TURF : [KITC[e.k] ?? "#fff"], 0.9); P.burst(x, 1, z, 2, "#ffffff", 0.13); } break;
-        case "big": S.thud(1.6, 0.5); B.burst(x, 0.3, z, 16, 3.8, 4.6, [...TURF, KITC[e.k] ?? "#fff"], 1.4); P.burst(x, 1.4, z, 4.5, "#ffe9b0", 0.18); V.jolt(0.25); this.freeze(0.045); break;
+        case "hit": S.thud(0.8, 0.14, 60); if (mine) P.hit(x, e.z, z, e.n, e.c, e.c ? "#ffc93d" : "#ffffff"); P.burst(x, e.z * 0.55, z, e.c ? 2 : 1.1, e.c ? "#ffb52e" : "#ffe27a", 0.1); break;
+        case "down": S.thud(1, 0.27); if (i < 90) { B.burst(x, 0.3, z, 3, 2.4, 3, i % 3 ? TURF : [KITC[e.k] ?? "#fff"], 0.9); P.burst(x, 1, z, 1.4, "#ffe27a", 0.1); } break;
+        case "big": S.thud(1.6, 0.5); B.burst(x, 0.3, z, 16, 3.8, 4.6, [...TURF, KITC[e.k] ?? "#fff"], 1.4); P.burst(x, 1.4, z, 3.4, "#ffc93d", 0.15); V.jolt(0.25); this.freeze(0.045); break;
         case "thump": S.thud(1.5, 0.42, 70); B.burst(x, 0.1, z, 10, 3.6, 4.6, TURF, 1.2); M.add(Mark.Ring, x, z, e.k, e.k, 0, 0.42, TRAIL.volley); M.add(Mark.Crater, x, z, e.k * 0.42, e.k * 0.36, r.t, 5, "#1a1009"); P.burst(x, 0.8, z, e.k * 1.9, "#ffae4d", 0.16); V.jolt(0.12); break;
         case "ring": S.play("head", 0.5 * v, 0.95); S.thud(1.2, 0.3, 80); M.add(Mark.Ring, x, z, e.k * 1.05, e.k * 1.05, 0, 0.36, "#fff3d6"); V.jolt(0.1); break;
         case "slide": S.slide(); if (e.k < 2) { const n = h.moves.find((m) => m.id === "slide"), L = 13.5 * (n ? h.nums(n).last : 0.4); M.add(Mark.Skid, x + Math.cos(h.face) * L * 0.5, z - Math.sin(h.face) * L * 0.5, 0.42, L * 0.5, Math.PI / 2 - h.face, 6, r.ground === "snow" ? "#6f8fb0" : "#2a1a0e"); B.burst(x, 0.1, z, 14, 2.6, 3.2, TURF, 1, false, Math.cos(h.face) * 4, -Math.sin(h.face) * 4); } else B.burst(x, 0.1, z, 18, 4, 4.5, TURF, 1.5); break;

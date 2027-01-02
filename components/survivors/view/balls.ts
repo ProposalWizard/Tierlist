@@ -41,10 +41,11 @@ export class Things {
 /** Streaks: where each ball has just been, drawn as one ribbon mesh. */
 const LONG = 9;
 export class Streaks {
+  /** where you are: trails clear away round you, so you never lose your own man */ readonly u = { uMe: { value: new THREE.Vector2(1e6, 1e6) } };
   readonly mesh: THREE.Mesh; private pos: Float32Array; private col: Float32Array; private idx: number; private g = new THREE.BufferGeometry(); private was: Float32Array; private len: Uint8Array; private n = 0;
   constructor(private most: number) {
     this.was = new Float32Array(most * LONG * 3); this.len = new Uint8Array(most); this.pos = new Float32Array(most * LONG * 6); this.col = new Float32Array(most * LONG * 8); this.g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); this.g.setAttribute("aC", new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage)); const I: number[] = []; for (let k = 0; k < most; k++) for (let i = 0; i < LONG - 1; i++) { const a = (k * LONG + i) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } this.g.setIndex(I); this.idx = (LONG - 1) * 6;
-    this.mesh = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `attribute vec4 aC; varying vec4 vC; void main(){ vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`, fragmentShader: `varying vec4 vC; void main(){ gl_FragColor = vC;\n#include <colorspace_fragment>\n}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
+    this.mesh = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `attribute vec4 aC; varying vec4 vC; varying vec3 vP; void main(){ vC = aC; vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`, uniforms: this.u, fragmentShader: `varying vec4 vC; varying vec3 vP; uniform vec2 uMe; void main(){ gl_FragColor = vec4(vC.rgb, vC.a * mix(.08, 1., smoothstep(1.2, 4.2, distance(vP.xz, uMe))));\n#include <colorspace_fragment>\n}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
   }
   forget(k: number) { this.len[k] = 0; }
   shift(dx: number, dz: number) { for (let i = 0; i < this.was.length; i += 3) { this.was[i] += dx; this.was[i + 2] += dz; } }
