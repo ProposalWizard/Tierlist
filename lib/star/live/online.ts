@@ -15,10 +15,12 @@ const LETTERS = "BCDFGHJKLMNPQRSTVWXZ", GAME = "procareer", ICE = [{ urls: ["stu
 export const newCode = () => Array.from({ length: 5 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
 export const cleanCode = (t: string) => t.toUpperCase().split("").filter((c) => LETTERS.includes(c)).join("").slice(0, 5);
 export const cleanName = (t: unknown) => (typeof t === "string" ? t.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 14) : "") || "Player";
+/** One up whenever the dribbling changes: nobody dribbles in the test run below. */
+const FEET = 1;
 let print = 0;
 /** Changes when the rules do: an old page and a new one must not play each other. */
 export function rules(): number {
-  if (print) return print; const S = newMatch(duelFor({ seed: 7, a: { name: "A", style: "striker" }, b: { name: "B", style: "winger" }, minutes: 4 })); for (let i = 0; i < 600; i++) step(S); let h = 2166136261; const add = (v: number) => { h = Math.imul(h ^ Math.round(v * 100), 16777619); }; for (const m of S.men) { add(m.x); add(m.y); } add(S.ball.x); add(S.ball.y); return (print = h >>> 0 || 1);
+  if (print) return print; const S = newMatch(duelFor({ seed: 7, a: { name: "A", style: "striker" }, b: { name: "B", style: "winger" }, minutes: 4 })); for (let i = 0; i < 600; i++) step(S); let h = 2166136261 ^ FEET; const add = (v: number) => { h = Math.imul(h ^ Math.round(v * 100), 16777619); }; for (const m of S.men) { add(m.x); add(m.y); } add(S.ball.x); add(S.ball.y); return (print = h >>> 0 || 1);
 }
 
 export interface Me extends Who { kit: string }
