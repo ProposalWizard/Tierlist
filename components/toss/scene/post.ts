@@ -4,7 +4,7 @@
  * holds light (not screen colours) and, beside it, how soft each spot should be.
  */
 import * as T from "three";
-import { FILM } from "./glsl";
+import { FILM, QUICK } from "./glsl";
 
 const VS = "varying vec2 vUv; void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }";
 const tri = () => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); return g; };
@@ -27,7 +27,7 @@ export class Post {
     this.mUp = mat(`uniform sampler2D t, own; uniform vec2 px; uniform float k; void main() { vec3 c = texture2D(t, vUv).rgb * .25; c += (texture2D(t, vUv + px * vec2(-1., 0.)).rgb + texture2D(t, vUv + px * vec2(1., 0.)).rgb + texture2D(t, vUv + px * vec2(0., 1.)).rgb + texture2D(t, vUv + px * vec2(0., -1.)).rgb) * .125; c += (texture2D(t, vUv + px).rgb + texture2D(t, vUv - px).rgb + texture2D(t, vUv + px * vec2(1., -1.)).rgb + texture2D(t, vUv + px * vec2(-1., 1.)).rgb) * .0625; gl_FragColor = vec4(mix(texture2D(own, vUv).rgb, c, k), 1.); }`, { t: { value: null }, own: { value: null }, px: { value: new T.Vector2() }, k: { value: 0.62 } });
     // a round blur whose size is how soft the spot is; sharp things never bleed into it
     this.mBlur = mat(`uniform sampler2D t; uniform vec2 px; uniform float size; void main() { vec4 c = texture2D(t, vUv); float me = c.a; vec3 s = c.rgb; float w = 1.; if (me < .02) { gl_FragColor = c; return; }
-      for (int i = 1; i <= 20; i++) { float f = float(i), r = sqrt(f / 20.), a = f * 2.39996; vec2 o = vec2(cos(a), sin(a)) * r * size * me; vec4 q = texture2D(t, vUv + o * px); float k = smoothstep(.0, .25, q.a) * (.6 + .4 * min(1., luma(q.rgb))); s += q.rgb * k; w += k; } gl_FragColor = vec4(s / w, me); }`.replace("void main", "float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); } void main"), { t: { value: null }, px: { value: new T.Vector2() }, size: { value: 9 } });
+      for (int i = 1; i <= ${QUICK ? 11 : 20}; i++) { float f = float(i), r = sqrt(f / ${QUICK ? 11 : 20}.), a = f * 2.39996; vec2 o = vec2(cos(a), sin(a)) * r * size * me; vec4 q = texture2D(t, vUv + o * px); float k = smoothstep(.0, .25, q.a) * (.6 + .4 * min(1., luma(q.rgb))); s += q.rgb * k; w += k; } gl_FragColor = vec4(s / w, me); }`.replace("void main", "float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); } void main"), { t: { value: null }, px: { value: new T.Vector2() }, size: { value: 9 } });
     this.mLast = mat(`${FILM} uniform sampler2D t, tSoft, tGlow; uniform vec3 sunAt, sunCol; uniform vec2 view; uniform float sunVis, time, vignette, fade, flash, useSoft, lift;
       void main() { vec4 c = texture2D(t, vUv); vec3 col = unsqueeze(c.rgb);
         if (useSoft > .5) { vec4 s = texture2D(tSoft, vUv); col = mix(col, s.rgb, smoothstep(.04, .3, c.a)); }

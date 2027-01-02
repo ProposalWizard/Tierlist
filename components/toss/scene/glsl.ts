@@ -48,6 +48,12 @@ float toySun(vec3 p, vec3 n) {
   if (uShadowOn < .5) return 1.;
   vec3 q = (uShadowM * vec4(p + n * .014 + uSunDir * .006, 1.)).xyz * .5 + .5; if (q.x < .002 || q.y < .002 || q.x > .998 || q.y > .998 || q.z > 1.) return 1.;
   float r = uShadowSoft, s = 0.;
+  #ifdef BLADE
+    return texture(uShadow, q);
+  #endif
+  #ifdef QUICK
+    return (texture(uShadow, q + vec3(r * .8, r * .35, 0.)) + texture(uShadow, q + vec3(-r * .7, r * .6, 0.)) + texture(uShadow, q + vec3(0., -r * .85, 0.))) / 3.;
+  #endif
   s += texture(uShadow, q); s += texture(uShadow, q + vec3(r, r * .4, 0.)); s += texture(uShadow, q + vec3(-r, -r * .4, 0.)); s += texture(uShadow, q + vec3(-r * .4, r, 0.)); s += texture(uShadow, q + vec3(r * .4, -r, 0.));
   return s * .2;
 }
@@ -87,7 +93,10 @@ float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smooth
 /** For a world where the light never changes. */
 export const STEADY = "vec3 skyT() { return vec3(1.); } vec3 lampAt(vec3 p, vec3 n) { return vec3(0.); } vec3 spill(vec3 p, vec3 n) { return vec3(0.); } float lampOn(vec3 p) { return 0.; }\n";
 export let LIGHT = "";
-export function useLight(w: { lmax: number; panoMax: number; glsl: string; /** how thick the air is, a metre */ thick?: number }) { LIGHT = HEAD(w.lmax) + w.glsl + TAIL(w.panoMax, w.thick ?? 0.0075); }
+/** On a phone the same light is read with fewer looks at each picture (set once, before anything is built). */
+export let QUICK = false;
+export const quick = (on: boolean) => { QUICK = on; };
+export function useLight(w: { lmax: number; panoMax: number; glsl: string; /** how thick the air is, a metre */ thick?: number }) { LIGHT = (QUICK ? "#define QUICK\n" : "") + HEAD(w.lmax) + w.glsl + TAIL(w.panoMax, w.thick ?? 0.0075); }
 
 /** Film look: the same curve and grade whether it is drawn through the finishing pass or straight to the screen. */
 export const FILM = /* glsl */ `

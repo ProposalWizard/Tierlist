@@ -21,7 +21,13 @@ vec3 sunSpot(vec3 p) { vec3 q = (uSunM * vec4(p + uSunDir * .02, 1.)).xyz * .5 +
 // a shadow is crisp by the foot of a thing and soft further off, as real ones are: first see how far away what blocks the sun is
 float sunAt(vec3 p) {
   vec3 q = sunSpot(p); if (q.x < .001 || q.y < .001 || q.x > .999 || q.y > .999 || q.z > 1.) return 1.; vec2 r = uSunPx * 1.1;
-  #ifndef DIRECT
+  #ifdef BLADE
+    return sunTap(q);
+  #endif
+  #ifdef QUICK
+    float gap = 0., n = 0.; for (int i = 0; i < 3; i++) { float a = float(i) * 2.094 + .4; float d = textureLod(uSunDeep, q.xy + vec2(cos(a), sin(a)) * uSunPx * 2.4, 0.).r; if (d < q.z - .0012) { gap += q.z - d; n += 1.; } }
+    if (n > 0.) r = max(r, vec2(1., 2.) * min(gap / n * ${f(DEEP * 0.0068 / WIDE)}, .0024));
+  #elif !defined(DIRECT)
     float gap = 0., n = 0.; for (int i = 0; i < 5; i++) { float a = float(i) * 2.513 + .4; vec2 o = i == 0 ? vec2(0.) : vec2(cos(a), sin(a)) * uSunPx * 3.2; float d = textureLod(uSunDeep, q.xy + o, 0.).r; if (d < q.z - .0012) { gap += q.z - d; n += 1.; } }
     if (n > 0.) r = max(r, vec2(1., 2.) * min(gap / n * ${f(DEEP * 0.0068 / WIDE)}, .0024));
     float s = 0.; for (int i = 0; i < 7; i++) { float a = float(i) * 2.39996 + .7, k = sqrt((float(i) + .5) / 7.); s += sunTap(q + vec3(vec2(cos(a), sin(a)) * k * r * 1.25, 0.)); } return s / 7.;
@@ -31,6 +37,12 @@ float sunAt(vec3 p) {
 // how much sun this place has had this last while: the shadows have been creeping round
 float warmed(vec3 p) {
   vec3 q = sunSpot(p); if (q.x < .01 || q.y < .01 || q.x > .99 || q.y > .99 || q.z > 1.) return 1.; vec2 r = uSunPx * 7.;
+  #ifdef BLADE
+    return sunTap(q);
+  #endif
+  #ifdef QUICK
+    return (sunTap(q) + sunTap(q + vec3(r.x * 1.7, 0., 0.)) + sunTap(q - vec3(r.x * 1.7, 0., 0.))) / 3.;
+  #endif
   return .2 * (sunTap(q) + sunTap(q + vec3(r.x, r.y * .3, 0.)) + sunTap(q + vec3(-r.x, -r.y * .3, 0.)) + sunTap(q + vec3(r.x * 2.4, 0., 0.)) + sunTap(q + vec3(-r.x * 2.4, 0., 0.)));
 }
 float dapple(vec3 p) { return 1.; }

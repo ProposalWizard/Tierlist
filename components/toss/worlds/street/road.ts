@@ -1,6 +1,6 @@
 /** Wet ground: a real mirror picture of the street, broken up by the tarmac and stretched the way wet roads stretch lights. */
 import * as T from "three";
-import { FILM, LIGHT, OUT } from "../../scene/glsl";
+import { FILM, LIGHT, OUT, QUICK } from "../../scene/glsl";
 import { BUMP, type Pics, type Uniforms, VERT } from "../../scene/materials";
 import type { Stage, Tier } from "../../scene/stage";
 
@@ -53,15 +53,20 @@ void main() {
 }
 
 const UP = new T.Vector3(0, 1, 0), MESH = /^(tar|pave|slab@g|plain@g|slab@y)/;
+/** On a phone what you see in a puddle is drawn every other frame (the road reads it from where the camera was then, so it lies still), but at once after a cut. */
+export class Turns {
+  private n = 0; private at = new T.Vector3(1e9, 0, 0); private q = new T.Quaternion();
+  skip(cam: T.Camera) { if (!QUICK) return false; const cut = this.at.distanceToSquared(cam.position) > 0.25 || Math.abs(this.q.dot(cam.quaternion)) < 0.9992; if (!cut && this.n++ % 2) return true; this.n = 1; this.at.copy(cam.position); this.q.copy(cam.quaternion); return false; }
+}
 /** Draws the street upside down, once a frame, into a small picture the road reads. */
 export class Mirror {
   private cam = new T.PerspectiveCamera(); private rt: T.WebGLRenderTarget | null = null; private flat: T.Object3D[] | null = null; private share = 0.5; private on = true; private look = new T.Vector3(); private M = new T.Matrix4();
   /** `flat`: which pieces are the mirror (not drawn in it). `y`: how high it lies. `clip`: leave out what is under it (needed when there is a lot down there). */
   constructor(private stage: Stage, private mesh = MESH, public y = 0, private clip = false) {}
-  private plane = new T.Plane(); private cp = new T.Vector4(); private q = new T.Vector4();
+  private turn = new Turns(); private plane = new T.Plane(); private cp = new T.Vector4(); private q = new T.Vector4();
   tier(t: Tier) { this.on = t < 3; this.share = [0.5, 0.42, 0.3, 0.3][t]; this.stage.u.uMirOn.value = this.on ? 1 : 0; }
   draw() {
-    const { gl, scene, u, cam } = this.stage; if (!this.on || cam.position.y < this.y + 0.05) return; const W = gl.domElement.width, H = gl.domElement.height, w = Math.max(64, Math.round(W * this.share)), h = Math.max(64, Math.round(H * this.share));
+    const { gl, scene, u, cam } = this.stage; if (!this.on || cam.position.y < this.y + 0.05) return; if (this.turn.skip(cam)) return; const W = gl.domElement.width, H = gl.domElement.height, w = Math.max(64, Math.round(W * this.share)), h = Math.max(64, Math.round(H * this.share));
     if (!this.rt || this.rt.width !== w || this.rt.height !== h) { this.rt?.dispose(); this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, samples: 0 }); u.uMir.value = this.rt.texture; }
     if (!this.flat) { this.flat = []; scene.traverse((o) => { if (this.mesh.test((o.userData.name as string) ?? "")) this.flat!.push(o); }); }
     // stand under the road, looking up at what it mirrors
