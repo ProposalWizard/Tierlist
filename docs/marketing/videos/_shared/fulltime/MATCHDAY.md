@@ -25,3 +25,9 @@ A number, tiles or versus scene shows only its background until its word is spok
 ## Follow push and backgrounds (Harry, 1 Jan 2027)
 "We also need to push to follow." Every long film asks three times: `FO(scene)` lays the follow button over a good moment in the first chapter (nothing said), one spoken line with `follow_()` just before the answer ("follow Knowitball. Now here's how he fixed it"), and the last line with a reason.
 "Also where these red screens in the two previous vids?" Number screens: no more than one or two in the club's colour. `"stad"` in `looks.json` `bg` gives the stadium, as in the Pochettino film; mix it with blue and grey.
+
+## Lessons, 2 Jan 2027 (Harry, on the Pochettino film)
+- "opening is holding shots for too long, look back on Mainoo": no shot over 3 s in the first 20 s; change picture inside the first line (`cuts(...)` in games/thr.py). The voice starts at once.
+- "it's not too much JUST reaction of the game, it's a wider view of poch ball with a magnifying glass on this game": match goals go in where they prove a point, not as a match report.
+- Music sits 19.5 dB under the voice. Sub line: small share of watchers are subbed, special video at 10k.
+- To fix only part of a film: `ft.py part 0 <keyframe>`, `caps.py ... 0 <keyframe>`, then join to the old film at that keyframe with the new mix.wav (about 5 minutes instead of 20).
