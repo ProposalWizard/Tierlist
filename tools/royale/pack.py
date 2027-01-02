@@ -57,6 +57,8 @@ for kind in ("stadium", "turnstile", "office", "scout", "academy", "training", "
         im = im.copy()
         if kind == "cannon": b = ui[f"barrel{l}-1"]; z = 0.42 * math.cos(math.radians(40)) * 72; L = json.load(open(f"{src}/out2/list.json")); p, q = L[f"{kind}{l}"], L[f"barrel{l}-1"]; im.alpha_composite(b, (round(p[2] - q[2]), max(0, round(p[3] - q[3] - z)))) if round(p[3] - q[3] - z) >= 0 else im.alpha_composite(b.crop((0, round(-(p[3] - q[3] - z)), b.width, b.height)), (round(p[2] - q[2]), 0))
         a = np.array(im); a[..., 3] = np.where(a[..., 3] > 150, a[..., 3], 0); small(Image.fromarray(a), f"{kind}{l}", 300 if kind == "stadium" else 190)
+        if kind in ("stadium", "cannon"):   # the same in a rival's colours, as gl.ts does it
+            f = a[..., :3].astype(float) / 255; r, g, b = f[..., 0], f[..., 1], f[..., 2]; m = np.clip((((r - g) / np.maximum(r, 1e-3)) - 0.38) / 0.12, 0, 1); m = (m * m * (3 - 2 * m) * (r >= 0.2))[..., None]; q = f * (1 - m) + np.stack([b, g * 1.7, r * 0.81], -1) * m; a = a.copy(); a[..., :3] = np.clip(q * 255, 0, 255); small(Image.fromarray(a), f"{kind}{l}r", 400 if kind == "stadium" else 190)
 if "post2" in ui:
     L = json.load(open(f"{src}/out2/list.json"))
     for l in (1, 2, 3):
@@ -69,4 +71,11 @@ if "post2" in ui:
         a = np.array(im); a[..., 3] = np.where(a[..., 3] > 150, a[..., 3], 0); small(Image.fromarray(a), f"wall{l}", 180)
 for f in glob.glob(f"{src}/men/face-*.png"): im = Image.open(f); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 150, a[..., 3], 0); small(Image.fromarray(a), "man-" + os.path.basename(f)[5:-4], 260)
 for b in ("coin0", "star", "gstar", "ball0", "sponge", "horn", "can", "burst0"): im = Image.open(f"{src}/bits/{b}.png"); im.save(f"{dst}/ui/{b}.webp", quality=90)
+for f in sorted(glob.glob(f"{src}/ui/*.png")):   # the interface's own objects (ui.py)
+    n = os.path.basename(f)[:-4]; h = dict(coach=330, build=250, kit=250, turf=0, card=120, minus=90, plus=130, star3=230, gate=280).get(n, 200)
+    if n in ("ink", "normal", "depth", "light", "pinbuild", "pinkit", "pincoach", "plinth", "plinth2", "dugout", "tunnel", "board", "door", "boot", "hat2"): continue
+    im = Image.open(f)
+    if n in ("card", "minus"): q = np.array(im).astype(float); q[..., 1:3] *= 0.8; im = Image.fromarray(q.astype(np.uint8))   # a red that is red
+    if not h: im = im.crop((0, 0, im.width, im.height)).resize((round(im.width * 0.3), round(im.height * 0.3)), Image.LANCZOS); im.save(f"{dst}/ui/o-{n}.webp", quality=90); continue
+    k = h / max(im.size); im.convert("RGBa").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert("RGBA").save(f"{dst}/ui/o-{n}.webp", quality=88, method=5)
 print(len(items), "pictures on", len(sheets), "sheets,", round(total / 1e6, 2), "MB")

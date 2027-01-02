@@ -67,7 +67,23 @@ def pin_coach(): box(0, 0, 0.16, 1.5, 1.35, 0.22, A); box(0, 0.24, 0.38, 1.25, 0
 def plinth(c): cyl(0, 0, -0.3, 0.98, 0.18, c, n=34, r2=1.0); cyl(0, 0, -0.12, 1.0, 0.14, "gold", n=34, r2=0.86); cyl(0, 0, 0.02, 0.84, 0.03, "pitch", n=32)
 def w_gate():
     with at(rz=math.pi): T.gate(1.9, 1.7, True, A, True)
+def redcard():
+    with at(0, 0, 0.1, rx=-0.25, ry=0.14): box(0, 0, 0, 1.25, 0.16, 1.75, A, tx=1.0); box(0, -0.09, 0.14, 0.98, 0.03, 1.46, "#f26a55")
+def sign_(plus, ink):
+    with at(0, 0, 0.9, rx=-0.3): box(0, 0, -0.24, 1.7, 0.46, 0.48, ink); box(0, 0, -0.85, 0.5, 0.46, 1.7, ink) if plus else None
+def trophy():
+    cyl(0, 0, 0, 0.5, 0.22, "navy", n=26); cyl(0, 0, 0.22, 0.36, 0.12, "gold", n=24); cyl(0, 0, 0.34, 0.12, 0.42, "gold", n=16); cyl(0, 0, 0.72, 0.26, 0.9, "gold", r2=0.74, n=30); cyl(0, 0, 1.6, 0.78, 0.1, "mustard", n=30); cyl(0, 0, 1.66, 0.64, 0.06, "navy", n=28)
+    for s in (-1, 1):
+        q = [(s * (0.5 + 0.42 * math.sin(a)), 0, 1.15 + 0.36 * math.cos(a)) for a in [i * math.pi / 7 for i in range(8)]]; [rod(q[i], q[i + 1], 0.085, "gold", 8) for i in range(7)]
+def gloves():
+    with at(0, 0, 0, rx=-0.15, ry=-0.1):
+        box(0, 0, 0, 0.8, 0.4, 0.5, "navy", tx=1.1); box(0, 0, 0.5, 0.98, 0.46, 0.85, "mustard", tx=1.12); [(cyl(-0.38 + i * 0.26, 0, 1.3, 0.145, 0.5 + (0.12 if i in (1, 2) else 0), "mustard", n=12), ball(-0.38 + i * 0.26, 0, 1.8 + (0.12 if i in (1, 2) else 0), 0.145, "mustard", n=12)) for i in range(4)]; rod((0.45, 0, 0.75), (0.85, -0.05, 1.2), 0.16, "mustard", 12); ball(0.85, -0.05, 1.2, 0.16, "mustard", n=12); box(0, -0.24, 0.62, 0.62, 0.05, 0.6, "white")
+def up_():
+    with at(0, 0, 0.1, rx=-0.25): mesh([(x, y, z) for y in (-0.24, 0.24) for x, z in ((-0.4, 0), (0.4, 0), (0.4, 0.9), (0.95, 0.9), (0, 1.9), (-0.95, 0.9), (-0.4, 0.9))], [tuple(range(7)), tuple(range(13, 6, -1))] + [(i, 7 + i, 7 + (i + 1) % 7, (i + 1) % 7) for i in range(7)], "gold")
+def w_gate2():
+    with at(rz=math.pi): T.gate(2.2, 1.9, False, A, True)
 S = dict(
+    card=(redcard, 200, 230, 56, 92), plus=(lambda: sign_(True, "blue"), 230, 230, 66, 92), minus=(lambda: sign_(False, A), 230, 140, 66, 92), cup=(trophy, 220, 230, 62, 92), glove=(gloves, 200, 240, 72, 88), up=(up_, 230, 240, 66, 92), door=(w_gate2, 360, 340, 76, 88),
     coach=(lambda: (STACK.append(STACK[-1] @ Matrix.Rotation(-0.62, 4, "Z")), coach(), STACK.pop()), 430, 330, 74, 84), build=(lambda: ((STACK.append(STACK[-1] @ Matrix.Translation((0.15, 0.55, 1.25)) @ Matrix.Rotation(0.8, 4, "Y")), hammer(1.15), STACK.pop()), hat()), 380, 380, 64, 92),
     hat=(hat, 260, 220, 20, 84), kit=(lambda: [rod((-0.0, 0.1, 1.5), (-0.0, 0.1, 1.98), 0.07, "slate"), rod((-0.55, 0, 1.45), (0.55, 0, 1.45), 0.06, "wood"), box(0, 0.35, 1.72, 2.6, 0.2, 0.42, "wood"), ball(0, 0.02, 1.95, 0.13, "gold", n=12), ball(-1.0, 0.1, 1.95, 0.11, "gold", n=12), ball(1.0, 0.1, 1.95, 0.11, "gold", n=12), (STACK.append(STACK[-1] @ Matrix.Rotation(-0.22, 4, "X")), shirt3(), STACK.pop())], 300, 300, 74, 88),
     cash=(coinstack, 240, 230, 34, 92), talent=(lambda: [(STACK.append(STACK[-1] @ Matrix.Translation((0, 0, 0.95)) @ Matrix.Rotation(-0.35, 4, "X")), bigstar("blue", 1.1), STACK.pop())], 250, 250, 66, 84),

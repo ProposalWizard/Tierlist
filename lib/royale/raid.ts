@@ -112,7 +112,7 @@ export class Raid {
     if (this.t >= CLOCK || this.down >= 1 || (this.started && !this.standing.length && !this.room && !this.shots.some((s) => s.mine))) this.over = true;
   }
   /** What you will meet through the gate: who you have left, and what is left of their team. */
-  get inside() { const level = (k: Kind) => this.blocks.filter((b) => b.kind === k && b.up).reduce((n, b) => Math.max(n, b.level), 0); return { lads: this.standing.map((m) => m.kind), keeper: level("keeper"), tackle: level("tackle"), stadium: this.base.things.find((b) => b.kind === "stadium")?.level ?? 1, all: this.down >= 1 }; }
+  get inside() { const level = (k: Kind) => this.blocks.filter((b) => b.kind === k && b.up).reduce((n, b) => Math.max(n, b.level), 0); return { lads: this.standing.map((m) => m.kind), keeper: level("keeper"), tackle: level("tackle"), stadium: this.base.things.find((b) => b.kind === "stadium")?.level ?? 1, down: this.down }; }
   stop() { this.over = true; }
 }
 /** loot leaves a building with the hits it takes, in whole pounds */

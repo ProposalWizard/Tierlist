@@ -1,16 +1,12 @@
 "use client";
 /**
- * KNOWITBALL STADIUM ROYALE. Everything printed over the map: the counters, the lists, the raid and the result.
- * It only shows what game.ts says and passes taps on. Nothing here (or below it) may import from next/*: the game also runs as a plain folder (tools/royale/page.mjs).
+ * KNOWITBALL STADIUM ROYALE. Puts the game on the page and passes fingers and keys on. What is shown over the map is all in Interface.tsx and royale.css. Nothing here (or below it) may import from next/*: the game also runs as a plain folder (tools/royale/page.mjs).
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import * as own from "@/lib/royale/base";
-import { at, CALLS, CALL_IDS, KINDS, LADS, LAD_IDS, THINGS, type Job, type Kind, type Lad } from "@/lib/royale/data";
-import { FOES } from "@/lib/royale/foes";
-import { NEED } from "@/lib/royale/squad";
+import { useEffect, useRef, useState } from "react";
 import type { MakeWire } from "@/lib/party/party";
 import { asset } from "./asset";
-import { climb, Game, league, LEAGUES } from "./game";
+import { Game } from "./game";
+import { Over, Stop } from "./Interface";
 import "./royale.css";
 
 let fonts = false;
@@ -27,79 +23,3 @@ export default function StadiumRoyale({ makeWire }: Props) {
   }, []);
   return <div ref={root} className="sr" data-star-game>{no3d ? <Stop text="This browser cannot draw the game" /> : game && <Over g={game} online={!!makeWire} />}</div>;
 }
-const Stop = ({ text }: { text: string }) => <div className="sr-load" role="alert"><b>Stadium Royale</b><p>{text}</p><button className="sr-big" onClick={() => location.reload()}>Try again</button></div>;
-
-/* ---------- small things ---------- */
-const num = (n: number) => Math.floor(n).toLocaleString("en-GB"), Pic = ({ n, c, alt = "" }: { n: string; c?: string; alt?: string }) => <img src={asset(`/royale/ui/${n}.webp`)} alt={alt} className={c} draggable={false} />;
-const span = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
-function Count({ n }: { n: number }) { const [v, set] = useState(n), now = useRef(n); useEffect(() => { const a = now.current, t0 = performance.now(); if (a === n) return; const id = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 450); now.current = Math.round(a + (n - a) * (1 - (1 - k) ** 3)); set(now.current); if (k === 1) clearInterval(id); }, 33); return () => clearInterval(id); }, [n]); return <>{num(v)}</>; }
-const Bar = ({ k, kind }: { k: number; kind?: string }) => <span className="sr-bar" data-kind={kind}><i style={{ width: `${Math.max(0, Math.min(1, k)) * 100}%` }} /></span>;
-const Cost = ({ what, n, have }: { what: "cash" | "talent"; n: number; have: number }) => <span className="sr-cost" data-short={have < n || undefined}><Pic n={what === "cash" ? "coin0" : "star"} />{num(n)}</span>;
-const Hand = ({ hold }: { hold?: boolean }) => <svg className="sr-hand" data-hold={hold || undefined} viewBox="0 0 60 76" width="60" height="76" aria-hidden><path d="M19 6c4-3 9-1 10 4l3 20c6-3 9-1 10 2 5-2 8 0 9 3 5 0 7 3 6 8l-3 17c-1 6-6 11-13 12-8 1-15-2-19-8L7 46c-2-4 2-8 6-6l8 7-5-33c0-4 0-6 3-8Z" fill="#fffaf0" stroke="#1c2442" strokeWidth="4" strokeLinejoin="round" /></svg>;
-const Picture = ({ k, level }: { k: Kind; level: number }) => <Pic n={k === "flag" || k === "hut" ? `${k}1` : `${k}${level}`} />;
-/** the three marks of a raid */
-const Stars = ({ on, big }: { on: boolean[]; big?: boolean }) => <span className="sr-stars" data-big={big || undefined} role="img" aria-label={`${on.filter(Boolean).length} of 3 stars`}>{on.map((s, i) => <svg key={i} viewBox="0 0 48 46" data-on={s || undefined} style={{ animationDelay: `${0.3 + on.slice(0, i).filter(Boolean).length * 0.42}s` }}><path d="M24 3l6.400 13.400 14.600 2-10.600 10.300 2.600 14.600L24 36.300 11 43.300l2.600-14.600L3 18.400l14.600-2Z" /></svg>)}</span>;
-function List({ g, title, children, side, foot }: { g: Game; title: string; children: ReactNode; side?: ReactNode; foot?: ReactNode }) { return <section className="sr-page" role="dialog" aria-label={title}><header><h2>{title}</h2>{side}<button className="sr-x" aria-label="Close" onClick={() => g.open_(null)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" strokeWidth="4" /></svg></button></header><div className="sr-scroll">{children}</div>{foot}</section>; }
-
-/* ---------- what is over the map ---------- */
-function Over({ g, online }: { g: Game; online: boolean }) {
-  useSyncExternalStore(g.on, g.get, g.get); if (g.broke) return <Stop text="The picture did not load" />; if (g.mode === "load") return <div className="sr-load" role="status"><b>Stadium Royale</b><p>Opening the gates</p></div>;
-  return <>{g.mode === "home" && <Home g={g} online={online} />}{g.mode === "raid" && <Fight g={g} />}{g.mode === "final" && <Inside g={g} />}{g.mode === "result" && <Report g={g} />}{g.going && <div className="sr-wipe" aria-hidden />}{g.mode === "final" && <div className="sr-wipe" data-out aria-hidden />}{g.note && g.mode !== "result" && <p key={g.note.id} className="sr-note" role="status">{g.note.text}</p>}<Finger g={g} /></>;
-}
-/** the lesson's hand over the real thing; kept in place without React */
-function Finger({ g }: { g: Game }) { const el = useRef<HTMLDivElement>(null); useEffect(() => { const id = setInterval(() => { const q = el.current; if (!q) return; const p = g.mode === "final" ? g.final?.point() ?? null : g.finger(); q.style.display = p ? "block" : "none"; if (p) { q.style.transform = `translate(${p.x}px, ${p.y}px)`; const t = (p as { to?: [number, number] }).to; q.dataset.way = t ? "pull" : (p as { hold?: boolean }).hold ? "hold" : "tap"; q.style.setProperty("--dx", `${t?.[0] ?? 0}px`); q.style.setProperty("--dy", `${t?.[1] ?? 0}px`); } }, 33); return () => clearInterval(id); }, [g]); return <div ref={el} className="sr-finger" style={{ display: "none" }} aria-hidden><i /><Hand /></div>; }
-
-function Home({ g, online }: { g: Game; online: boolean }) {
-  const c = g.club, now = Date.now(), t = g.pick ? c.things.find((q) => q.id === g.pick) : null, men = LAD_IDS.reduce((n, l) => n + c.army[l] * LADS[l].space, 0), bed = own.bed(c, now), busy = own.busy(c, now), l = league(c.cups), calm = !g.ghost && !g.brush;
-  return <>
-    <header className="sr-top"><button className="sr-club" onClick={() => g.open_("more")} aria-label={`${c.name}, ${LEAGUES[l]} League. Settings`}><b>{c.name}</b><span>{LEAGUES[l]} League<Bar k={climb(c.cups)} kind="cups" /></span></button><div className="sr-purse">{(["cash", "talent"] as const).map((w) => <span key={w} className="sr-coin" data-kind={w} aria-label={`${num(c[w])} ${w}`}><Pic n={w === "cash" ? "coin0" : "star"} /><b><Count n={c[w]} /></b><Bar k={c[w] / own.room(c, w, now)} kind={w} /></span>)}</div></header>
-    {calm && !t && <div className="sr-crew" role="status"><Pic n="man-builder" /><b>{own.builders(c) - busy}</b><span>{busy ? (own.builders(c) - busy ? "free" : "busy") : "free"}</span></div>}
-    {calm && !t && g.page === null && <nav className="sr-dock"><button onClick={() => g.open_("build")} data-point={g.lesson === 3 || undefined}><Pic n="hut1" /><b>Build</b><kbd>B</kbd>{g.lesson === 3 && <Hand />}</button><button onClick={() => g.open_("train")} data-point={g.lesson === 4 || undefined}><Pic n="man-leaguer" /><b>Train</b><span className="sr-meter"><Bar k={men / bed} kind="team" /></span><kbd>T</kbd>{g.lesson === 4 && <Hand />}</button><button className="sr-raid" onClick={() => g.open_("rivals")} data-point={g.lesson === 5 || undefined}><Pic n="ball0" /><b>Raid</b><kbd>R</kbd>{g.lesson === 5 && <Hand />}</button></nav>}
-    {calm && t && !g.page && <Chosen g={g} t={t} />}
-    {g.ghost && <div className="sr-ok"><button className="sr-big" data-kind="no" onClick={() => g.cancel()}>Cancel</button><button className="sr-big" disabled={!g.ghost.ok} onClick={() => g.put()}>{g.ghost.id ? "Put it here" : "Build here"}</button></div>}
-    {g.brush && <div className="sr-ok"><span className="sr-left"><Pic n="wall1" /><b>{own.most(c, "wall") - own.count(c, "wall")}</b> left. Draw on the grass</span><button className="sr-big" onClick={() => g.cancel()}>Done</button></div>}
-    {g.page === "build" && <Build g={g} />}{g.page === "train" && <Train g={g} />}{g.page === "rivals" && <Rivals g={g} />}{(g.page === "more" || g.page === "friends") && <More g={g} online={online} />}
-  </>;
-}
-const MOST: Partial<Record<Kind, number>> = {};
-/** how good it is at this level, 0 to 1, against the best it can be */
-const worth = (k: Kind, l: number) => { const q = THINGS[k], v = (n: number) => at(q.gun?.hit ?? q.makes ?? q.holds ?? q.hp, n); MOST[k] ??= v(3); return v(l) / MOST[k]!; };
-function Chosen({ g, t }: { g: Game; t: own.Own }) {
-  const c = g.club, q = THINGS[t.kind], now = Date.now(), job = t.done > now, top = t.level >= q.hp.length, held = !top && t.kind !== "stadium" && t.level >= own.level(c), cost = top ? 0 : at(q.cost, t.level + 1), w = own.waiting(t, now);
-  return <section className="sr-chosen" aria-label={q.name}><Picture k={t.kind} level={t.level} /><div><h2>{q.name}<small>{job ? `Ready in ${span(t.done - now)}` : `Level ${own.working(t, now)}`}</small></h2><p>{q.says}</p><Bar k={worth(t.kind, t.level)} kind={q.job} /></div>
-    <div className="sr-do">{t.kind === "training" && !job && <button className="sr-big" onClick={() => g.open_("train")}>Train</button>}{w > 0 && <button className="sr-big" data-kind="gold" onClick={() => g.take(t.id)}>Collect {num(w)}</button>}{!top && !job && (held ? <span className="sr-wait">Needs stadium {t.level + 1}</span> : <button className="sr-big" data-kind="up" onClick={() => g.raise(t.id)}>Make level {t.level + 1}<Cost what={q.pays} n={cost} have={c[q.pays]} /></button>)}{(t.kind === "wall" || t.kind === "flag") && <button className="sr-big" data-kind="no" onClick={() => g.sell(t.id)}>Take down</button>}</div></section>;
-}
-const GROUPS: [string, Job[]][] = [["Defend", ["defend"]], ["Money and talent", ["cash", "talent"]], ["Team", ["team", "build"]]];
-function Build({ g }: { g: Game }) {
-  const c = g.club; return <List g={g} title="Build" side={<Purse g={g} />}>{GROUPS.map(([name, jobs]) => <div key={name} className="sr-group"><h3>{name}</h3><ul>{KINDS.filter((k) => jobs.includes(THINGS[k].job)).map((k) => { const q = THINGS[k], n = own.count(c, k), m = own.most(c, k), full = n >= m, l = own.opens(c, k); return <li key={k}><button className="sr-thing" data-job={q.job} data-off={full || undefined} data-point={(g.lesson === 3 && k === "cannon") || undefined} onClick={() => g.choose(k)}><Picture k={k} level={1} /><span><b>{q.name}</b><em>{q.says}</em></span><span className="sr-tail">{full ? <i>{l > own.level(c) ? `Stadium ${l}` : "All built"}</i> : <Cost what={q.pays} n={q.cost[0]} have={c[q.pays]} />}{m > 0 && <small>{n} of {m}</small>}</span></button></li>; })}</ul></div>)}</List>;
-}
-const Purse = ({ g }: { g: Game }) => <span className="sr-pair"><Cost what="cash" n={g.club.cash} have={1e9} /><Cost what="talent" n={g.club.talent} have={1e9} /></span>;
-function Train({ g }: { g: Game }) {
-  const c = g.club, now = Date.now(), bed = own.bed(c, now), full = own.space(c), pl = own.pitchLevel(c, now), q = c.queue[0];
-  return <List g={g} title="Train" side={<Purse g={g} />} foot={<footer className="sr-foot"><span><b>{full} of {bed}</b> places<Bar k={full / bed} kind="team" /></span><button className="sr-big" onClick={() => g.open_("rivals")} disabled={!LAD_IDS.some((l) => c.army[l])}>Raid</button></footer>}>
-    <ul className="sr-lads">{LAD_IDS.map((l) => { const k = LADS[l], off = pl < k.from, wait = c.queue.filter((x) => x.lad === l).length; return <li key={l} data-off={off || undefined}><Pic n={`man-${l}`} /><span><b>{k.name}</b><em>{k.says}</em>{off ? <i>{pl ? `Training pitch ${k.from}` : "Build a training pitch"}</i> : <small>Takes {k.space} {k.space === 1 ? "place" : "places"}{wait ? `. ${wait} coming` : ""}</small>}</span><div className="sr-step"><button aria-label={`Send a ${k.name} home`} disabled={!c.army[l]} onClick={() => g.unsign(l)}>-</button><b>{c.army[l]}</b><button aria-label={`Sign a ${k.name}`} disabled={off} onClick={() => g.sign(l)} data-go data-point={(g.lesson === 4 && l === "leaguer") || undefined}>+</button></div><Cost what="talent" n={k.cost} have={c.talent} /></li>; })}</ul>
-    {q && <p className="sr-next" role="status">{LADS[q.lad].name} joins in {span(q.done - now)}</p>}<div className="sr-group"><h3>From the bench, free every raid</h3><ul className="sr-calls">{CALL_IDS.map((k) => <li key={k} data-off={CALLS[k].from > own.level(c) || undefined}><CallPic k={k} /><span><b>{CALLS[k].name}</b><em>{CALLS[k].from > own.level(c) ? `Stadium ${CALLS[k].from}` : CALLS[k].says}</em></span></li>)}</ul></div></List>;
-}
-const CallPic = ({ k }: { k: "sponge" | "roar" | "smoke" }) => <Pic n={k === "sponge" ? "sponge" : k === "roar" ? "horn" : "can"} />;
-function Rivals({ g }: { g: Game }) { const c = g.club; return <List g={g} title="Raid" side={<Purse g={g} />}><ul className="sr-foes">{FOES.map((f, i) => { const s = f.things.find((t) => t.kind === "stadium")!.level, best = c.best[i] ?? 0, guns = f.things.filter((t) => THINGS[t.kind].gun).length; return <li key={f.name}><button onClick={() => g.scout(i)} data-point={(g.lesson === 5 && i === 0) || undefined}><Pic n={`stadium${s}`} /><span><b>{f.name}</b><Stars on={[0, 1, 2].map((n) => n < best)} /><span className="sr-hard">Defences<Bar k={guns / 10} kind="defend" /></span></span><span className="sr-loot"><Cost what="cash" n={f.cash} have={1e9} /><Cost what="talent" n={f.talent} have={1e9} /><u>Scout</u></span></button></li>; })}</ul></List>; }
-function More({ g, online }: { g: Game; online: boolean }) { const [sure, set] = useState(false), [name, setName] = useState(g.club.name); return <List g={g} title="Club"><div className="sr-more"><label>Club name<input value={name} maxLength={18} onChange={(e) => { setName(e.target.value); const v = e.target.value.trim(); if (v) { g.club = { ...g.club, name: v }; g.save(); g.say(); } }} /></label><button className="sr-big" data-kind="no" onClick={() => { g.sound.mute(!g.sound.off); g.say(); }}>{g.sound.off ? "Sound: off" : "Sound: on"}</button><h3>Play friends</h3><p>{online ? "Raids on a friend's ground are being built next." : "Playing friends works on the Knowitball site."}</p><h3>Start again</h3><button className="sr-big" data-kind="no" onClick={() => (sure ? g.reset() : set(true))}>{sure ? "Yes, lose everything" : "Start again"}</button></div></List>; }
-
-/* ---------- a raid ---------- */
-function Fight({ g }: { g: Game }) {
-  const r = g.raid!, f = FOES[g.foe], left = Math.ceil(r.left), up = r.standing.length, lads = LAD_IDS.filter((l) => g.club.army[l]), calls = CALL_IDS.filter((c) => own.callsFor(g.club)[c]), go = r.broken && up > 0 && !g.going, q = r.inside, teach = g.lesson <= 1;
-  return <>
-    <header className="sr-top"><div className="sr-foe"><b>{f.name}</b><span className="sr-pair"><Cost what="cash" n={r.started ? r.cash : f.cash} have={1e9} /><Cost what="talent" n={r.started ? r.talent : f.talent} have={1e9} /></span></div><div className="sr-clock" data-low={left <= 20 || undefined}><b>{r.started ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "2:00"}</b></div><div className="sr-mark"><Stars on={[r.stars[0], r.stars[1], false]} /><span className="sr-half"><Bar k={r.down} kind="down" /><i /></span></div></header>
-    {!r.started && <p className="sr-say" key="say">{teach ? "Hold here to send them in" : "Find the weak side, then tap"}</p>}
-    {teach && g.lesson === 0 && !r.started && <button className="sr-skip" onClick={() => g.skip()}>Skip</button>}
-    {!r.started && !teach && <button className="sr-skip" onClick={() => g.goHome()}>Go back</button>}
-    {r.started && !go && !r.over && <button className="sr-skip" onClick={() => g.quit()}>End</button>}
-    {go && <button className="sr-in" onClick={() => void g.goIn()} data-point={teach || undefined}><b>Go in</b><span>{Math.min(4, up)} {Math.min(4, up) === 1 ? "player" : "players"}. {q.keeper ? "Keeper school is up" : q.tackle ? "Tackle yard is up" : r.down < 0.5 ? "Half the ground first?" : "Win the match!"}</span><kbd>Space</kbd></button>}
-    <nav className="sr-hand-row" aria-label="Your players">{lads.map((l, i) => <button key={l} className="sr-card" data-on={g.hand === l || undefined} disabled={!r.army[l]} onClick={() => g.take_(l)} aria-label={`${LADS[l].name}, ${r.army[l]} left`}><Pic n={`man-${l}`} /><b>{r.army[l]}</b><span>{LADS[l].short}</span><kbd>{i + 1}</kbd></button>)}{calls.length > 0 && <i className="sr-gap" />}{calls.map((c) => <button key={c} className="sr-card" data-call data-on={g.hand === c || undefined} disabled={!r.calls[c]} onClick={() => g.take_(c)} aria-label={CALLS[c].name}><CallPic k={c} /><span>{CALLS[c].name}</span><kbd>{"QWE"[CALL_IDS.indexOf(c)]}</kbd></button>)}</nav>
-  </>;
-}
-function Inside({ g }: { g: Game }) { const f = g.final!, m = f.m; return <><header className="sr-top sr-in-top"><div className="sr-foe"><b>Score {NEED} of {m.list.length}</b></div><div className="sr-goes" role="img" aria-label={`${m.score[0]} goals`}>{m.list.map((q, i) => <i key={i} data-end={q.end ? (q.end === "goal" ? "goal" : "miss") : i === m.go ? "now" : undefined}><Pic n="ball0" /></i>)}</div>{g.bonus > 0 && <span className="sr-pair"><Cost what="cash" n={g.bonus} have={1e9} /></span>}</header>{f.word && <p className="sr-word" data-tone={f.word.tone} key={f.word.id} role="status">{f.word.text}</p>}{f.show && m.phase === "play" && m.has >= 0 && !m.aiming && <p className="sr-say" data-low>{f.show === "pass" ? "Tap a free man to pass" : "Pull back, let go to shoot"}</p>}</>; }
-function Report({ g }: { g: Game }) {
-  const r = g.result!, n = r.stars.filter(Boolean).length, why = ["Half the ground", "Into the stadium", "Won the match"]; return <section className="sr-report" role="dialog" aria-label="Result"><div><p className="sr-full">Full time</p><h1>{n === 3 ? "Flattened them!" : n === 2 ? "What a raid!" : n ? "Got something" : "Chased off"}</h1><Stars on={r.stars} big /><ul className="sr-why">{why.map((w, i) => <li key={w} data-on={r.stars[i] || undefined}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden><path d={r.stars[i] ? "M3 11l5 5L17 4" : "M4 10h12"} fill="none" stroke="currentColor" strokeWidth="4" /></svg>{w}{i === 2 && r.played ? ` ${r.goals}-${r.of - r.goals}` : ""}{i === 0 && !r.stars[0] && <Bar k={r.down / 0.5} kind="down" />}</li>)}</ul>
-    <div className="sr-take"><span><Pic n="coin0" /><b><Count n={r.cash + r.bonus} /></b>cash</span><span><Pic n="star" /><b><Count n={r.talent} /></b>talent</span><span><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2c0 4 2 6 5 6M18 5h4c0 4-2 6-5 6M12 15v4M7 21h10" fill="#f6b52e" stroke="#1c2442" strokeWidth="2" /></svg><b>{r.cups > 0 ? `+${r.cups}` : r.cups}</b>cups</span></div>{r.rise && <p className="sr-rise">Up to the {LEAGUES[league(g.club.cups)]} League</p>}<div className="sr-ends"><button className="sr-big" data-kind="no" onClick={() => g.again()}>Raid again</button><button className="sr-big" onClick={() => g.goHome()}>Take it home</button></div></div></section>;
-}
-export type { Lad };
