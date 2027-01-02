@@ -145,6 +145,7 @@
 .mw-balls button[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--gold); }
 .mw-page button[disabled] { cursor: default; opacity: 1; }
 .mw-page button[disabled] img { filter: brightness(0) invert(1); opacity: .13; }
+.mw-page .mw-balls button[disabled] img { filter: grayscale(1) brightness(.2) drop-shadow(0 0 1px rgba(255, 226, 180, .75)); opacity: 1; }
 .mw-shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
 .mw-shelf button { text-align: center; }
 .mw-shelf img { width: 100%; margin: 0 auto; }

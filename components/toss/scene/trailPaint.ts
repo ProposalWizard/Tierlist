@@ -9,7 +9,7 @@ const END = "\n#ifdef DIRECT\n  gl_FragColor = vec4(film(col), alpha);\n#else\n 
 
 /** THE LAST LEVEL, set into the ground: a round steel lid with a great gold star on it. Shut, light leaks out of its seams, and the
  * lamps round its rim come on one by one as the stars come in; open, the star is a hole full of light. `q`: 1 is its edge. */
-const STAR = /* glsl */ ` varying vec2 q, vS; uniform float uDone, uOpen, uHere, uShare;
+const STAR = /* glsl */ ` varying vec2 q, vS; uniform float uDone, uOpen, uHere, uShare; varying vec3 vW; uniform vec4 uBallAt;
 float star(vec2 p, float r) { const vec2 a = vec2(.809017, -.587785), b = vec2(-.809017, -.587785); p.x = abs(p.x); p -= 2. * max(dot(a, p), 0.) * a; p -= 2. * max(dot(b, p), 0.) * b; p.x = abs(p.x); p.y -= r; vec2 c = .42 * vec2(.587785, .809017) - vec2(0., 1.); float h = clamp(dot(p, c) / dot(c, c), 0., r); return length(p - c * h) * sign(p.y * c.x - p.x * c.y); }
 vec4 hatch(vec2 p, float open) {
   float d = length(p), w = fwidth(d) * 1.2, an = atan(p.x, p.y), beat = .5 + .5 * sin(uTime * 1.7), warm = mix(.16 + .84 * uShare, 1., open);
@@ -49,13 +49,17 @@ export class TrailPaint {
     for (let k = 0; k < t.n - 1; k++) { const c = t.at(k), o = (x: number, z: number) => new T.Vector3(c.x + x * R * 1.3, c.y, c.z + z * R * 1.3); tri(o(-1, 1), o(1, 1), o(1, -1), o(-1, -1), [[-1, 1], [1, 1], [1, -1], [-1, -1]], k, 1); }
     { const c = t.at(t.n - 1), r = HATCH * t.step * 2, o = (x: number, z: number) => new T.Vector3(c.x + x * r, c.y, c.z + z * r); tri(o(-1, 1), o(1, 1), o(1, -1), o(-1, -1), [[-2, -2], [2, -2], [2, 2], [-2, 2]], t.n - 1, 2); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("aQ", new T.Float32BufferAttribute(Q, 2)); g.setAttribute("aS", new T.Float32BufferAttribute(S, 2));
-    this.mesh = new T.Mesh(g, new T.ShaderMaterial({ ...KEEP, side: T.DoubleSide, depthTest: false, /* it lies over everything: a tree or a bus never hides the way */ uniforms: { ...u, uDone: { value: 0 }, uOpen: { value: 0 }, uHere: { value: -9 }, uShare: { value: 0 } }, vertexShader: "attribute vec2 aQ, aS; varying vec2 q, vS; void main() { q = aQ; vS = aS; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }",
-      fragmentShader: `${LIGHT}${FILM}${STAR} void main() { if (vS.y > 1.5) { vec4 h = hatch(q, uOpen > vS.x ? 1. : 0.); vec3 col = h.rgb; float alpha = h.a; if (alpha < .01) discard; ${END} return; } float gold = step(vS.x, uDone), open = step(vS.x, uOpen), a;
+    this.mesh = new T.Mesh(g, new T.ShaderMaterial({ ...KEEP, side: T.DoubleSide, depthTest: false, /* it lies over everything: a tree or a bus never hides the way */ uniforms: { ...u, uDone: { value: 0 }, uOpen: { value: 0 }, uHere: { value: -9 }, uShare: { value: 0 }, uBallAt: { value: new T.Vector4(0, -99, 0, 0.1) } }, vertexShader: "attribute vec2 aQ, aS; varying vec2 q, vS; varying vec3 vW; void main() { q = aQ; vS = aS; vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }",
+      fragmentShader: `${LIGHT}${FILM}${STAR} void main() {
+  /* the ball stands on the paint: nothing of it shows through */ vec3 ry = normalize(vW - uEye), tb = uBallAt.xyz - uEye; float off = length(tb - ry * dot(tb, ry)) / uBallAt.w, hid = smoothstep(.97, 1.01, off); if (hid < .01) discard;
+  if (vS.y > 1.5) { vec4 h = hatch(q, uOpen > vS.x ? 1. : 0.); vec3 col = h.rgb; float alpha = h.a * hid; if (alpha < .01) discard; ${END} return; } float gold = step(vS.x, uDone), open = step(vS.x, uOpen), a;
   if (vS.y < .5) { float d = length(vec2(q.x, max(abs(q.y) - .36, 0.))), w = fwidth(d); a = 1. - smoothstep(.94 - w, .94 + w * .3, d); }
   else { float d = length(q) * 1.3, w = fwidth(d), e = abs(vS.x - uHere) < .5 ? .5 + .5 * sin(uTime * 4.) : 0.; a = (1. - smoothstep(.13 - w, .13 + w, abs(d - .84))) + (1. - smoothstep(.72 - w, .72 + w, d)) * mix(.16, .5, gold) + e * .45 * (1. - smoothstep(0., .3, abs(d - 1.02))); }
-  vec3 col = mix(vec3(1.5, 1.42, 1.22), vec3(1.75, .95, .12), gold); float alpha = min(a, 1.) * mix(.34, .96, open); if (alpha < .01) discard; ${END} }` })); this.mesh.material.toneMapped = false; this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
+  vec3 col = mix(vec3(1.5, 1.42, 1.22), vec3(1.75, .95, .12), gold); float alpha = min(a, 1.) * mix(.34, .96, open) * hid; if (alpha < .01) discard; ${END} }` })); this.mesh.material.toneMapped = false; this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
   }
   /** Levels of this place: done up to here, open up to here, and the one you are on. */
   set(done: number, open: number, here: number, share: number) { const u = this.mesh.material.uniforms; u.uDone.value = done + 0.01; u.uOpen.value = open + 0.01; u.uHere.value = here; u.uShare.value = share; }
+  /** Where the ball is, and how big. */
+  ball(p: T.Vector3, r: number) { (this.mesh.material.uniforms.uBallAt.value as T.Vector4).set(p.x, p.y, p.z, r); }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }

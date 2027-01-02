@@ -49,5 +49,8 @@ export class Trail {
 
 /** Where a level stands on the screen when the ball is at `s`: x and y as shares of it. */
 export function seeing(t: Trail, s: number, W: number, H: number) {
-  const tall = Math.max(1, 0.45 / (W / H)), wide = (W / H) * ROWS * tall; return (k: number) => ({ x: 0.5 + (t.side(k) + (t.mid(k) - t.mid(s)) / t.step) / wide, y: 0.5 + (BALL_AT - 0.5 - (t.up(k) - t.up(s)) / ROWS) / tall });
+  const tall = Math.max(1, 0.45 / (W / H)), wide = (W / H) * ROWS * tall; const px = 1 / wide, go = (x: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  /** How far a number steps aside, in shares of the width: the ball rolls up past it, never through it. */
+  const aside = (k: number) => { const on = t.up(s) - t.up(k), need = 0.64 * go(on, 0.06, 0.34) * (1 - go(on, 1, 1.3)); if (need <= 0) return 0; const side = t.side(k + 1) > t.side(k) ? -1 : 1, d = (t.side(k) - t.side(s) + (t.mid(k) - t.mid(s)) / t.step) * side; return Math.max(0, need - d) * side * px; };
+  return (k: number) => ({ aside: aside(k), x: 0.5 + (t.side(k) + (t.mid(k) - t.mid(s)) / t.step) / wide, y: 0.5 + (BALL_AT - 0.5 - (t.up(k) - t.up(s)) / ROWS) / tall });
 }

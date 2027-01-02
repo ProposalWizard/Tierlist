@@ -189,7 +189,7 @@ export class Toss {
   /** how far you have got here */ private mapMarks() { const ls = (this.trail && WORLDS.find((w) => w.id === this.stage.art!.id)?.levels) || []; if (!ls.length) return; const i0 = LEVELS.indexOf(ls[0]), sv = this.snap.save; let done = -1, open = -1; ls.forEach((l, k) => { if (starsOf(sv, l.id).some(Boolean)) done = k; if (isOpen(sv, i0 + k)) open = k; }); this.tpaint.set(done, open, this.next - i0, towards(sv, worldOf(ls[0]))); }
   private lit = 1;
   private mapShot(dt = 0) {
-    const was = this.trail.at(this.mapS); if (dt) { const d = this.mapTo - this.mapS; this.mapS = this.calm || Math.abs(d) < 0.002 ? this.mapTo : this.mapS + d * (1 - Math.exp(-dt / 0.085)); } const p = this.trail.at(this.mapS), big = this.trail.ball; this.trail.turn(was, p, this.rolled, BALL_R * big); this.mapBall.set(p.x, p.y + BALL_R * big, p.z); return this.trail.shot(this.mapS);
+    const was = this.trail.at(this.mapS); if (dt) { const d = this.mapTo - this.mapS; this.mapS = this.calm || Math.abs(d) < 0.002 ? this.mapTo : this.mapS + d * (1 - Math.exp(-dt / 0.085)); } const p = this.trail.at(this.mapS), big = this.trail.ball; this.trail.turn(was, p, this.rolled, BALL_R * big); this.mapBall.set(p.x, p.y + BALL_R * big, p.z); this.tpaint.ball(this.mapBall, BALL_R * big); return this.trail.shot(this.mapS);
   }
   // ------------------------------------------------------------ the locker and the daily gift
   private from: "title" | "map" = "title";

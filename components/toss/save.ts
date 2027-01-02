@@ -33,7 +33,7 @@ export const starsAll = (s: Save) => NUMBERED.reduce((n, l) => n + starsOf(s, l.
 /** How near the secret world is, 0..1: every star and every hidden thing. */
 export const nearly = (s: Save) => (starsAll(s) + s.found.length * 3) / (NUMBERED.length * 3 + SECRETS.length * 3);
 /** The secret world is there to be seen. Until then it is a shape in the dark, on the website too. */
-export const secretOpen = (s: Save) => nearly(s) >= 1 || WORLDS.some((w) => w.secret && (s.worlds.includes(w.id) || w.levels.some((l) => starsOf(s, l.id).some(Boolean))));
+export const secretOpen = (s: Save) => nearly(s) >= 1 || WORLDS.some((w) => w.secret && (s.worlds.includes(w.id) || w.levels.some((l) => been(s, l))));
 /** What it still wants. */
 export const leftFor = (s: Save) => ({ stars: NUMBERED.length * 3 - starsAll(s), hidden: Math.max(0, SECRETS.length - s.found.length) });
 /** Stars in a world without its last level's own, and how full that makes its lock, 0..1. */
