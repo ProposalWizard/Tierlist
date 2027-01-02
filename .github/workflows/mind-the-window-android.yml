@@ -1,0 +1,46 @@
+# Mind the Window for Android (mobile-toss/README.md), built on GitHub's own computer.
+# 1. Always: builds the store file (.aab) and keeps it for 14 days as "android-store-file".
+# 2. Signs it once ANDROID_KEY (the key file as base64 text) and ANDROID_KEY_PASSWORD are saved in this repository.
+#    Without them the file is unsigned: good for checking that it builds, not for the store.
+# Runs only on a push to this one branch: never on a pull request, so nobody outside can reach the secrets.
+name: Mind the Window Android
+on:
+  push:
+    branches: [claude/compassionate-albattani-zgmikl]
+    paths: [mobile-toss/**, components/toss/**, lib/toss/**, .github/workflows/mind-the-window-android.yml]
+permissions:
+  contents: read
+concurrency:
+  group: mtw-android
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Put the game in the app
+        run: npm ci --no-audit --no-fund --ignore-scripts && cd mobile-toss && npm ci --no-audit --no-fund && node test/till.mjs && node scripts/build-www.mjs && npx cap sync android
+      - name: Build the store file
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+          PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd mobile-toss/android
+          SIGN=()
+          if [ -n "$KEY" ] && [ -n "$PASSWORD" ]; then
+            printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            SIGN=(-Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.p12" -Pandroid.injected.signing.store.type=pkcs12 -Pandroid.injected.signing.store.password="$PASSWORD" -Pandroid.injected.signing.key.alias=upload -Pandroid.injected.signing.key.password="$PASSWORD")
+          else echo "The Android key is not saved yet, so this file is not signed."; fi
+          ./gradlew --no-daemon bundleRelease -Pandroid.injected.version.code=$((GITHUB_RUN_NUMBER + 100)) "${SIGN[@]}"
+          rm -f "$RUNNER_TEMP/upload.p12"
+          ls -la app/build/outputs/bundle/release
+          jar tf app/build/outputs/bundle/release/*.aab | grep -cE "^base/assets/public/" 
+          jar tf app/build/outputs/bundle/release/*.aab | grep -E "META-INF/.*\.(RSA|EC)" || echo "not signed"
+      - uses: actions/upload-artifact@v4
+        with: { name: android-store-file, path: mobile-toss/android/app/build/outputs/bundle/release/*.aab, retention-days: 14 }
