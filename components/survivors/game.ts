@@ -2,6 +2,7 @@
 import { Finder, Party, cleanCode, cleanName, newCode, type MakeWire, type PartyView, type Start } from "@/lib/party/party";
 import { BETTER, FULL, KIND, KINDS, PASSIVE_IDS, SQUAD, type GroundId, type PassiveId } from "@/lib/survivors/data";
 import { Link, NET, readSetup } from "@/lib/survivors/net";
+import type { PlaceId } from "@/lib/survivors/places";
 import { Drop, Run, STEP, type Built, type Hero, type Pick, type Slot } from "@/lib/survivors/run";
 import { bank, buy, gifts, groundNear, groundOpen, has, nearness, read, total, type Save, type Took } from "@/lib/survivors/save";
 import { Mark } from "./view/fx";
@@ -9,7 +10,7 @@ import { Stage, TRAIL } from "./view/stage";
 import { Sound } from "./sound";
 const KEY = "kib-last-man-on", SEAT = "kib-last-man-on-room", GAME = "lastman", KITC = ["#e8642a", "#8fdcf5", "#6d3fa0", "#a32030", "#ff8fb0", "#e8b48c", "#c8e03a", "#1fa39a", "#f4f4f0", "#b9773d", "#f4c02c", "#e6a823", "#17b0a4", "#8c1230", "#7a4a26"];
 /** what flies up off the ground you are on */
-const TURFS: Record<GroundId, string[]> = { park: ["#4f9a35", "#6b4a2a", "#7cc04a", "#3c7a2a"], cage: ["#8a7fb0", "#54496e", "#c9bfe6", "#3c3450"], snow: ["#ffffff", "#dcebfa", "#b9d2ec", "#f4faff"], stadium: ["#3f9a4a", "#2c6e38", "#66c06a", "#4b3a20"] };
+const TURFS: Record<PlaceId, string[]> = { park: ["#6f8a35", "#6b4a2a", "#93a84a", "#4c6a2a"], square: ["#b59a86", "#7d6a62", "#d8c4ae", "#5c4c4a"], beach: ["#f0dca8", "#d8bd84", "#fff2cc", "#c9a86a"], roof: ["#8a7fb0", "#54496e", "#c9bfe6", "#3c3450"], snow: ["#ffffff", "#dcebfa", "#b9d2ec", "#f4faff"], stadium: ["#3f9a4a", "#2c6e38", "#66c06a", "#4b3a20"] };
 const MILES = [100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000];
 export type Hint = "run" | "ball" | "golden" | "goal" | null;
 export type Shape = "tall" | "side" | "wide";
@@ -38,7 +39,7 @@ export class Game {
   skip = () => { this.keep({ ...this.shot.save, learnt: [...LEARN] }); this.sound.play("tap", 0.4); this.tell({ hint: null }); };
 
   /* ---------- going in and out ---------- */
-  private begin(run: Run, who: number[]) { this.run = run; this.stage.who = who; this.stage.players(who.map((w) => SQUAD[w])); this.stage.place(run.ground); this.stage.jump(); run.hero.view = { ...this.stage.reach() }; this.acc = 0; this.overFor = 0; this.stop = 0; this.slowFor = 0; this.slow = 1; this.bannerFor = 0; this.mile = 0; this.gold.left = 0; this.downs = -1; }
+  private begin(run: Run, who: number[]) { this.run = run; this.stage.who = who; this.stage.players(who.map((w) => SQUAD[w])); this.stage.place(run.place); this.stage.jump(); run.hero.view = { ...this.stage.reach() }; this.acc = 0; this.overFor = 0; this.stop = 0; this.slowFor = 0; this.slow = 1; this.bannerFor = 0; this.mile = 0; this.gold.left = 0; this.downs = -1; }
   private fresh() { const f = this.me(); this.link = null; this.begin(new Run(this.seed++, { start: f.start, gifts: gifts(this.shot.save, f.id) }, this.shot.save.ground ?? "park"), [SQUAD.indexOf(f)]); }
   private clean(): Partial<Shot> { return { screen: "play", phase: "play", paused: false, end: null, banner: null, boss: null, level: 1, minute: 0, goals: 0, moves: this.run.moves.map((m) => ({ ...m })), passives: [], choices: [], found: [], hint: null, picked: false, alone: false }; }
   play = () => { this.fresh(); this.sound.play("start", 0.5); this.tell({ ...this.clean(), online: false, mates: [], first: this.shot.save.played === 0 }); };
@@ -131,7 +132,7 @@ export class Game {
   private buzz(n: number | number[]) { try { navigator.vibrate?.(n); } catch { /* not allowed here */ } }
   /** What just happened, as sound, turf and shake. */
   private hear() {
-    const r = this.run, S = this.sound, V = this.stage, B = V.bits, M = V.marks, P = V.pops, TURF = TURFS[r.ground], me = r.me; for (let i = 0; i < r.heard; i++) {
+    const r = this.run, S = this.sound, V = this.stage, B = V.bits, M = V.marks, P = V.pops, TURF = TURFS[r.place], me = r.me; for (let i = 0; i < r.heard; i++) {
       const e = r.notes[i], x = e.x, z = -e.y, mine = e.h === me, h: Hero = r.heroes[e.h] ?? r.hero, v = mine ? 1 : 0.35; this.link?.news(e); switch (e.what) {
         case "touch": S.play("kick", 0.05, 1.5, 120); break;
         case "kick": S.play("kick", 0.34 * v, e.k); B.burst(x, 0.1, z, 2, 1.6, 2, TURF, 0.7); P.burst(x, 0.4, z, 1.5, "#ffffff", 0.1); break;

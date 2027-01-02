@@ -20,8 +20,15 @@ def find(name):
 def lin(c):
     if isinstance(c, str): c = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
+def smooth(P, shut=False, n=5):
+    """a soft curve through points"""
+    m = len(P); out = []
+    for i in range(m if shut else m - 1):
+        a, b, c, d = (np.array(P[(i + j) % m if shut else min(max(i + j, 0), m - 1)], float) for j in (-1, 0, 1, 2))
+        for t in np.arange(n) / n: out.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out if shut else out + [tuple(P[-1])]
 def start(threads=3):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.render.threads_mode = "FIXED"; sc.render.threads = threads; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 3; sc.cycles.transparent_max_bounces = 12; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.view_settings.view_transform = "Raw"; return sc
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.render.threads_mode = "FIXED"; sc.render.threads = threads; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 3; sc.cycles.transparent_max_bounces = 5; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .06; sc.render.use_persistent_data = False; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.view_settings.view_transform = "Raw"; return sc
 
 # ---------------------------------------------------------------- surfaces
 MATS = {}
@@ -48,7 +55,7 @@ def mat(key, tex=None, size=2.0, tint=(1, 1, 1), glow=None, mix=0.0, bump=.5, di
 THINGS = []; LEAVES = []
 def _add(o, m, bevel=0.0, smooth=False):
     if m: o.data.materials.clear(); o.data.materials.append(m)
-    if bevel: q = o.modifiers.new("b", "BEVEL"); q.width = bevel; q.segments = 2; q.limit_method = "ANGLE"
+    if bevel: q = o.modifiers.new("b", "BEVEL"); q.width = bevel; q.segments = 2 if bevel > .05 else 1; q.limit_method = "ANGLE"
     if smooth: o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     THINGS.append(o); return o
 def _mesh(name, V, F): me = bpy.data.meshes.new(name); me.from_pydata([tuple(map(float, v)) for v in V], [], F); me.update(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
@@ -56,13 +63,12 @@ def box(m, x, y, z, w, d, h, a=0.0, bevel=.03, tilt=(0, 0)):
     """w, d, h are full sizes; z is the underside."""
     V = [(sx * w / 2, sy * d / 2, sz * h) for sz in (0, 1) for sy in (-1, 1) for sx in (-1, 1)]; o = _mesh("box", V, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); o.location = (x, y, z); o.rotation_euler = (tilt[0], tilt[1], a); return _add(o, m, min(bevel, w / 4, d / 4, h / 4))
 def tube(m, x, y, z, r0, r1, h, n=14, a=0.0, bevel=.02, tilt=(0, 0), smooth=True):
-    bpy.ops.mesh.primitive_cone_add(vertices=n, radius1=r0, radius2=r1, depth=h, location=(0, 0, 0)); o = bpy.context.object; o.data.transform(__import__("mathutils").Matrix.Translation((0, 0, h / 2))); o.location = (x, y, z); o.rotation_euler = (tilt[0], tilt[1], a); _add(o, m, bevel)
+    V = [(math.cos(i / n * 2 * math.pi) * q, math.sin(i / n * 2 * math.pi) * q, zz) for q, zz in ((max(r0, .001), 0), (max(r1, .001), h)) for i in range(n)]; o = _mesh("tube", V, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]); o.location = (x, y, z); o.rotation_euler = (tilt[0], tilt[1], a); _add(o, m, bevel)
     if smooth:
         for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
     return o
 def ball(m, x, y, z, r, rz=None, n=14, lump=0.0):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=n, ring_count=max(6, n // 2 + 1), radius=1); o = bpy.context.object
-    for v in o.data.vertices: v.co *= 1 + rnd(-lump, lump)
+    R = max(4, n // 2 + 1); V = [(0, 0, 1)] + [(math.sin(j / R * math.pi) * math.cos(i / n * 2 * math.pi) * (k := 1 + rnd(-lump, lump)), math.sin(j / R * math.pi) * math.sin(i / n * 2 * math.pi) * k, math.cos(j / R * math.pi) * k) for j in range(1, R) for i in range(n)] + [(0, 0, -1)]; at = lambda j, i: 1 + (j - 1) * n + i % n; o = _mesh("ball", V, [(0, at(1, i), at(1, i + 1)) for i in range(n)] + [(at(j, i), at(j + 1, i), at(j + 1, i + 1), at(j, i + 1)) for j in range(1, R - 1) for i in range(n)] + [(len(V) - 1, at(R - 1, i + 1), at(R - 1, i)) for i in range(n)])
     o.scale = (r, r, rz or r); o.location = (x, y, z); return _add(o, m, 0, True)
 def rail(m, pts, r=.05, n=6):
     for a, b in zip(pts, pts[1:]):
@@ -87,7 +93,9 @@ def model(name, x, y, z=0.0, a=0.0, scale=S, tris=1500, tint=None, tilt=(0, 0), 
     if name not in MODELS:
         before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f"{find('model_' + name)}/{name}.gltf"); new = [o for o in bpy.data.objects if o not in before]; me = [o for o in new if o.type == "MESH"]
         bpy.ops.object.select_all(action="DESELECT")
-        for o in me: o.select_set(True)
+        for o in me:
+            o.select_set(True)
+            if o.data.shape_keys: o.shape_key_clear()
         bpy.context.view_layer.objects.active = me[0]
         if len(me) > 1: bpy.ops.object.join()
         o = bpy.context.view_layer.objects.active; bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM"); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
@@ -101,7 +109,7 @@ def model(name, x, y, z=0.0, a=0.0, scale=S, tris=1500, tint=None, tilt=(0, 0), 
             for nd in mt.node_tree.nodes:
                 if nd.type == "TEX_IMAGE" and not nd.inputs[0].is_linked: u = mt.node_tree.nodes.new("ShaderNodeUVMap"); u.uv_map = "src"; mt.node_tree.links.new(u.outputs[0], nd.inputs[0])
                 if nd.type == "BSDF_PRINCIPLED": [mt.node_tree.links.remove(l) for l in list(nd.inputs["Metallic"].links)]; nd.inputs["Metallic"].default_value = 0
-        k = tris / max(1, sum(len(p.vertices) - 2 for p in o.data.polygons))
+        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=.0004); bpy.ops.object.mode_set(mode="OBJECT"); k = tris / max(1, sum(len(p.vertices) - 2 for p in o.data.polygons))
         if k < 1: q = o.modifiers.new("d", "DECIMATE"); q.ratio = k; bpy.ops.object.modifier_apply(modifier="d")
         MODELS[name] = (o.data, float(hi[2] - lo[2])); bpy.data.objects.remove(o)
     me, tall = MODELS[name]; o = bpy.data.objects.new(name, me.copy()); bpy.context.scene.collection.objects.link(o); k = fit / tall if fit else scale; o.scale = (k, k, k); o.location = (x, y, z); o.rotation_euler = (tilt[0], tilt[1], a)
@@ -144,15 +152,15 @@ def leaf_picture(path, n=512):
     rgb = np.clip(s / np.maximum(al, 1e-3), 0, 255); Image.fromarray(np.dstack([rgb, a[..., 3]]).astype(np.uint8)).save(path)
 def leaves(kind, cards, tint):
     """cards: (place, out, up, size). Flat pictures that face every way; `out` is which way is outside, for soft light."""
-    V, F, U, C = [], [], [], []; cx, cy = LEAF[kind]
+    V, F, U, C, D = [], [], [], [], []; cx, cy = LEAF[kind]
     for p, out, size, c in cards:
         out = np.asarray(out, float); out /= np.linalg.norm(out) + 1e-9; f = out * .6 + np.array([rnd(-1, 1), rnd(-1, 1), rnd(-.2, 1.1)]); f /= np.linalg.norm(f); s = np.cross(f, [0, 0, 1]); s /= np.linalg.norm(s) + 1e-9; u = np.cross(s, f)
         if kind != "fir": r = rnd(0, 6.28); s, u = s * math.cos(r) + u * math.sin(r), u * math.cos(r) - s * math.sin(r)
         else: s = np.cross(out, [0, 0, 1]); s /= np.linalg.norm(s) + 1e-9; u = out * .93 + np.array([0, 0, -.38]); u /= np.linalg.norm(u)
         b = len(V); p = np.asarray(p, float); o = p - u * size * (.5 if kind != "fir" else 0)
-        for i, j in ((-1, 0), (1, 0), (1, 1), (-1, 1)): V.append(o + s * size * .5 * i + u * size * j); U.append(((cx + .5 + .49 * i) / 2, 1 - (cy + 1 - (.01 + .98 * j)) / 2)); C.append((*[a * c for a in lin(tint)], 1))
+        for i, j in ((-1, 0), (1, 0), (1, 1), (-1, 1)): V.append(o + s * size * .5 * i + u * size * j); U.append(((cx + .5 + .49 * i) / 2, 1 - (cy + 1 - (.01 + .98 * j)) / 2)); C.append((*[a * c for a in lin(tint)], 1)); D.append((*(out * .5 + .5), 1))
         F.append((b, b + 1, b + 2, b + 3))
-    o = _mesh("leaves", V, F); uv = o.data.uv_layers.new(name="uv"); [setattr(uv.data[l], "uv", U[o.data.loops[l].vertex_index]) for l in range(len(o.data.loops))]; t = o.data.color_attributes.new("tint", "FLOAT_COLOR", "POINT"); t.data.foreach_set("color", np.asarray(C, np.float32).ravel()); LEAVES.append(o); return o
+    o = _mesh("leaves", V, F); uv = o.data.uv_layers.new(name="uv"); [setattr(uv.data[l], "uv", U[o.data.loops[l].vertex_index]) for l in range(len(o.data.loops))]; t = o.data.color_attributes.new("tint", "FLOAT_COLOR", "POINT"); t.data.foreach_set("color", np.asarray(C, np.float32).ravel()); t = o.data.color_attributes.new("out", "FLOAT_COLOR", "POINT"); t.data.foreach_set("color", np.asarray(D, np.float32).ravel()); LEAVES.append(o); return o
 def crown(x, y, z, r, h, tint="#7fae3c", n=150, kind="broad", size=1.7):
     """a tree's head: lumps of leaves, darker inside"""
     L = [(rnd(-.5, .5) * r, rnd(-.5, .5) * r, rnd(-.28, .4) * h, rnd(.45, .7)) for _ in range(8)] + [(0, 0, .1 * h, .75)]; C = []
@@ -186,27 +194,45 @@ def join():
     for o in THINGS:
         o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.convert(target="MESH"); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=False, rotation=False, scale=False); return o
-def bake_things(size, samples, margin=4):
+def bake_things(size, samples, light=768, margin=4):
     """One mesh, one picture: surface and light together."""
-    sc = bpy.context.scene; o = join(); me = o.data; bake = me.uv_layers.new(name="bake"); me.uv_layers.active = bake; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=2.2 / size, area_weight=0, correct_aspect=False); bpy.ops.object.mode_set(mode="OBJECT")
-    im = bpy.data.images.new("bake", size, size, float_buffer=True)
-    for m in me.materials: n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = im; m.node_tree.nodes.active = n
-    sc.cycles.samples = samples; b = sc.render.bake; b.use_pass_direct = b.use_pass_indirect = b.use_pass_diffuse = b.use_pass_emit = True; b.use_pass_glossy = b.use_pass_transmission = False; b.margin = margin; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type="COMBINED", use_clear=True, margin=margin); return o, pixels(im)
+    sc = bpy.context.scene; o = join(); me = o.data; bake = me.uv_layers.new(name="bake"); me.uv_layers.active = bake; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.mesh.select_all(action="DESELECT"); bpy.context.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.object.mode_set(mode="OBJECT"); nr = np.empty(len(me.polygons) * 3, np.float32); me.polygons.foreach_get("normal", nr); nr = nr.reshape(-1, 3); ct = np.empty(len(me.polygons) * 3, np.float32); me.polygons.foreach_get("center", ct); ct = ct.reshape(-1, 3); see = (nr @ np.array([0, -.5, .87], np.float32) > -.3) & (ct[:, 2] > -.02); me.polygons.foreach_set("select", see); me.uv_layers["bake"].data.foreach_set("uv", np.full(len(me.loops) * 2, -1, np.float32)); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=3.6 / size, area_weight=0, correct_aspect=False); bpy.ops.object.mode_set(mode="OBJECT")
+    b = sc.render.bake; b.use_pass_glossy = b.use_pass_transmission = False; b.margin_type = "EXTEND"; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+    def one(kind, px, spp, direct, colour, emit=False):
+        im = bpy.data.images.new("bake", px, px, float_buffer=True)
+        for m in me.materials:
+            n = m.node_tree.nodes.get("baketo") or m.node_tree.nodes.new("ShaderNodeTexImage"); n.name = "baketo"; n.image = im; m.node_tree.nodes.active = n
+        sc.cycles.samples = spp; b.use_pass_direct = b.use_pass_indirect = direct; b.use_pass_color = colour; bpy.ops.object.bake(type=kind, use_clear=True, margin=margin if px == size else 2); a = pixels(im)[..., :3]; bpy.data.images.remove(im); return a
+    # the surface in full, the light coarser and smoothed: light is soft, and it is the light that takes the time
+    L = calm(calm(one("DIFFUSE", light, samples, True, False))); L = np.dstack([np.asarray(Image.fromarray(L[..., i]).resize((size, size), Image.BICUBIC)) for i in range(3)]); return o, one("DIFFUSE", size, 4, False, True) * np.maximum(L, 0) + one("EMIT", size, 1, False, False)
+def calm(a):
+    """single bright or dark specks out of a baked picture"""
+    b = np.sort(np.stack([np.roll(a, p, (0, 1)) for p in ((1, 0), (-1, 0), (0, 1), (0, -1))]), 0); return np.clip(a, b[0], b[3])
 def leaf_mat(path):
     m = bpy.data.materials.new("leaf"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N["Principled BSDF"]; i = N.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(path); u = N.new("ShaderNodeUVMap"); u.uv_map = "uv"; L.new(u.outputs[0], i.inputs[0]); t = N.new("ShaderNodeAttribute"); t.attribute_name = "tint"; x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; L.new(i.outputs[0], x.inputs[6]); L.new(t.outputs[0], x.inputs[7]); L.new(x.outputs[2], b.inputs["Base Color"]); L.new(i.outputs[1], b.inputs["Alpha"]); b.inputs["Roughness"].default_value = 1
     for o in LEAVES: o.data.materials.append(m)
 def bake_leaves(samples):
-    """light per corner of every card"""
+    """light for every corner of every card, felt by a speck of white that faces the way the clump does (the corners themselves are see-through)"""
     if not LEAVES: return None
     bpy.ops.object.select_all(action="DESELECT")
     for o in LEAVES: o.select_set(True)
-    bpy.context.view_layer.objects.active = LEAVES[0]; bpy.ops.object.join() if len(LEAVES) > 1 else None; o = LEAVES[0]; me = o.data; t = me.color_attributes.new("bake", "FLOAT_COLOR", "POINT"); me.color_attributes.active_color = t; me.attributes.active_color_name = "bake"; bpy.context.scene.cycles.samples = samples; bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="VERTEX_COLORS"); return o
+    bpy.context.view_layer.objects.active = LEAVES[0]; bpy.ops.object.join() if len(LEAVES) > 1 else None; o = LEAVES[0]; me = o.data; n = len(me.vertices); V = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 4, 3); mid = V.mean(1, keepdims=True); W = np.empty(n * 4, np.float32); me.color_attributes["out"].data.foreach_get("color", W); W = W.reshape(-1, 4, 4)[..., :3] * 2 - 1; W[..., 2] += .25; W /= np.linalg.norm(W, axis=2, keepdims=True) + 1e-6; P = (mid + (V - mid) * .7 + W * .12).reshape(-1, 3); W = W.reshape(-1, 3); a = np.cross(W, [.31, .2, .93]); a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-6; c = np.cross(W, a); k = .02; T = np.stack([P + a * k, P - a * k * .5 + c * k * .87, P - a * k * .5 - c * k * .87], 1).reshape(-1, 3)
+    pm = bpy.data.meshes.new("specks"); pm.from_pydata(T.tolist(), [], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(n)]); po = bpy.data.objects.new("specks", pm); bpy.context.scene.collection.objects.link(po); m = bpy.data.materials.new("speck"); m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.8, .8, .8, 1); pm.materials.append(m)
+    for q in ("visible_shadow", "visible_diffuse", "visible_glossy", "visible_transmission"): setattr(po, q, False)
+    t = pm.color_attributes.new("bake", "FLOAT_COLOR", "POINT"); pm.color_attributes.active_color = t; bpy.ops.object.select_all(action="DESELECT"); po.select_set(True); bpy.context.view_layer.objects.active = po; bpy.context.scene.cycles.samples = samples; b = bpy.context.scene.render.bake; bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="VERTEX_COLORS"); c = np.empty(n * 12, np.float32); pm.color_attributes["bake"].data.foreach_get("color", c); return o, c.reshape(n, 3, 4)[..., :3].mean(1)
 
 # ---------------------------------------------------------------- the ground, painted
 class Ground:
     def __init__(self, win, ppm, seed=1):
         self.win, self.ppm = win, ppm; x0, y0, x1, y1 = win; w, h = int((x1 - x0) * ppm), int((y1 - y0) * ppm); self.X, self.Y = np.meshgrid(np.linspace(x0, x1, w, endpoint=False, dtype=np.float32) + .5 / ppm, np.linspace(y1, y0, h, endpoint=False, dtype=np.float32) - .5 / ppm); self.R = np.random.default_rng(seed); self.c = None; self.n = np.zeros((h, w, 2), np.float32); self.special = np.ones((h, w), np.float32)
-    def noise(self, size, octaves=4, seed=0):
+    def _quick(self, f, step=4):
+        """smooth things worked out on every 4th dot and filled in between: same picture, a sixteenth of the sums"""
+        h, w = self.X.shape; x, y = self.X, self.Y; self.X, self.Y = x[::step, ::step], y[::step, ::step]
+        try: a = f()
+        finally: self.X, self.Y = x, y
+        v, u = np.arange(h, dtype=np.float32) / step, np.arange(w, dtype=np.float32) / step; a = np.pad(a, ((0, 1), (0, 1)), "edge"); i, j = np.minimum(v.astype(int), a.shape[0] - 2), np.minimum(u.astype(int), a.shape[1] - 2); fv, fu = (v - i).astype(np.float32)[:, None], (u - j).astype(np.float32)[None]; r = a[:, j] * (1 - fu) + a[:, j + 1] * fu; return (r[i] * (1 - fv) + r[i + 1] * fv).astype(np.float32)
+    def noise(self, size, octaves=4, seed=0): return self._quick(lambda: self._noise(size, octaves, seed))
+    def _noise(self, size, octaves, seed):
         """0 to 1, blobs about `size` metres"""
         R = np.random.default_rng(seed + 100); out = np.zeros_like(self.X); amp, tot = 1.0, 0.0
         for o in range(octaves):
@@ -232,19 +258,21 @@ class Ground:
     def soft(self, d, e=.08): return np.clip(.5 - d / (2 * e), 0, 1)
     def circle(self, x, y, r): return np.hypot(self.X - x, self.Y - y) - r
     def rect(self, x, y, w, d, a=0.0, r=0.0): c, s = math.cos(a), math.sin(a); u, v = np.abs((self.X - x) * c + (self.Y - y) * s) - w + r, np.abs(-(self.X - x) * s + (self.Y - y) * c) - d + r; return np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - r
-    def line(self, pts, shut=False):
+    def line(self, pts, shut=False): return self._quick(lambda: self._line(pts, shut))
+    def _line(self, pts, shut=False):
         """how far from a line through points"""
         d = np.full_like(self.X, 1e9); P = list(pts) + ([pts[0]] if shut else [])
         for (ax, ay), (bx, by) in zip(P, P[1:]): ux, uy = bx - ax, by - ay; k = np.clip(((self.X - ax) * ux + (self.Y - ay) * uy) / (ux * ux + uy * uy), 0, 1); d = np.minimum(d, np.hypot(self.X - ax - ux * k, self.Y - ay - uy * k))
         return d
-    def poly(self, pts):
+    def poly(self, pts): return self._quick(lambda: self._poly(pts))
+    def _poly(self, pts):
         """below 0 inside"""
         on = np.zeros(self.X.shape, bool); j = len(pts) - 1
         for i in range(len(pts)):
             (ax, ay), (bx, by) = pts[i], pts[j]
             if ay != by: on ^= ((ay > self.Y) != (by > self.Y)) & (self.X < (bx - ax) * (self.Y - ay) / (by - ay) + ax)
             j = i
-        d = self.line(pts, True); return np.where(on, -d, d)
+        d = self._line(pts, True); return np.where(on, -d, d)
     def scatter(self, n, r, where=None, seed=3, e=.5):
         """spots lying about: petals, leaves, litter. Gives a mask"""
         R = np.random.default_rng(seed); m = np.zeros_like(self.X); h, w = self.X.shape
