@@ -6,7 +6,7 @@ srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.clip(x, 0, 1) ** 
 def save(a, f, size, q): im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); im = im if im.size[0] == size else im.resize((size, size), Image.LANCZOS); im.save(f, quality=q, method=6); print(f, os.path.getsize(f) // 1024, "KB")
 import glob
 for f in sorted(glob.glob(f"{OUT}/g-*.npz")):
-    n = os.path.basename(f)[2:-4]; z = np.load(f); on = z["colour"][:, :, :3].sum(-1) > 0; P = {k: bleed(z[k][:, :, :3], on) for k in z}; L = P["light"]; full = np.percentile(L[on].mean(-1), 90); c = P["colour"] * (.24 + .78 * np.clip(L / full, 0, 1.5)); save(srgb(c * .80), f"{TO}/{n}.webp", 1024, 84); b = P["slope"].copy(); b[:, :, 2] = P["lid"][:, :, 0]; save(b, f"{TO}/{n}-b.webp", 768, 78)
+    n = os.path.basename(f)[2:-4]; z = np.load(f); on = z["colour"][:, :, :3].sum(-1) > 0; l_ = z["light"][:, :, :3].mean(-1); on &= l_ > .05 * np.percentile(l_[on], 90); P = {k: bleed(z[k][:, :, :3], on) for k in z}; L = P["light"]; full = np.percentile(L[on].mean(-1), 90); c = P["colour"] * (.24 + .78 * np.clip(L / full, 0, 1.5)); save(srgb(c * .80), f"{TO}/{n}.webp", 1024, 84); b = P["slope"].copy(); b[:, :, 2] = P["lid"][:, :, 0]; save(b, f"{TO}/{n}-b.webp", 768, 78)
 def trim(n): return Image.open(f"{OUT}/g-{n}-card.png").convert("RGBA")
 for f in sorted(glob.glob(f"{OUT}/g-*-card.png")):
     n = os.path.basename(f)[2:-9]

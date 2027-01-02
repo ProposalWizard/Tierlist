@@ -112,3 +112,5 @@
 /* the team's own buttons lie over the game's: on a computer they stay on the first page, where there is room */
 body:has(.fc :is(.fc-game, .fc-page)) :is(.tr-float, [data-page-guide], [data-admin-nav]) { display: none; }
 @media not all and (min-width: 1000px) and (min-height: 560px) { body:has(.fc) :is(.tr-float, [data-page-guide], [data-admin-nav]) { display: none; } }
+/* on a phone held up, his words stay beside his face */
+@media (orientation: portrait) and (max-width: 700px) { .fc-card q { width: max-content; max-width: 136px; white-space: normal; text-wrap: balance; font-size: 15px; line-height: 1.15; } }

@@ -13,9 +13,9 @@ export const WHO: Who[] = [
   { files: ["postman"], lid: "#a06a48", habit: [[1, 1], [2, 0.14], [1, 0.12], [2, 0.14], [1, 0.8]], quick: 0.5, rest: 5 },
   { files: ["clive"], lid: "#c98462", habit: [[1, 0.2], [2, 0.28], [1, 0.2], [2, 0.28], [1, 0.2], [2, 0.7]], quick: 0.34, rest: 5 },
   { files: ["abara"], lid: "#7c4a30", habit: [[1, 0.4], [2, 0.1], [1, 0.1], [2, 0.1], [1, 0.1], [2, 0.1], [1, 1.6]], quick: 0.5, rest: 3.5 },
-  { files: ["twina", "twinb"], lid: "#d99a78", habit: [[1, 2.2], [2, 2]], quick: 0.55, rest: 3 },
-  { files: ["professor"], lid: "#cf987a", habit: [[1, 0.8], [2, 1.5]], quick: 0.5, rest: 5 },
-  { files: ["walter"], lid: "#c98e6e", habit: [[1, 0.5], [2, 0.45], [1, 0.4], [2, 0.7]], quick: 0.62, rest: 4 },
+  { files: ["twina", "twinb"], lid: "#b47e62", habit: [[1, 2.2], [2, 2]], quick: 0.55, rest: 3 },
+  { files: ["professor"], lid: "#b98a70", habit: [[1, 0.8], [2, 1.5]], quick: 0.5, rest: 5 },
+  { files: ["walter"], lid: "#b27c60", habit: [[1, 0.5], [2, 0.45], [1, 0.4], [2, 0.7]], quick: 0.62, rest: 4 },
 ];
 export const CARDS = ["ned", "doreen", "postman", "clive", "abara", "twins", "professor", "walter"].map((n) => `/footballchess/who/${n}-card.webp`);
 const Q = new THREE.Quaternion(), E = new THREE.Euler(), ease = (t: number) => t * t * (3 - 2 * t);

@@ -180,10 +180,17 @@ def bake_guest(path, size=1024):
         if q is lo: v[c[:, 2] > GST.chin - .01] = 2.1; v[(c[:, 1] > .08) & (c[:, 2] > GST.chin)] = .9; v[c[:, 2] < GST.hip + .05] = .5
         q.data.attributes.new("room", "FLOAT", "FACE").data.foreach_set("value", v)
     bpy.ops.object.select_all(action="DESELECT"); [q.select_set(True) for q in lows]; bpy.context.view_layer.objects.active = lo; bpy.ops.object.join(); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode="OBJECT"); roomy(lo)
-    # a sliver with no size can be blown up by the line above until nothing else has room: shut it
+    # a sliver with no size can be blown up by the line above until nothing else has room
     uv = np.empty(len(lo.data.loops) * 2, np.float32); lo.data.uv_layers[0].data.foreach_get("uv", uv); uv = uv.reshape(-1, 2); big = np.array([np.ptp(uv[list(f.loop_indices)], axis=0).max() / math.sqrt(max(f.area, 1e-7)) for f in lo.data.polygons]); bad = np.nonzero((big > np.median(big) * 12) | ~np.isfinite(big))[0]; print("slivers", len(bad))
     for i in bad: l = list(lo.data.polygons[i].loop_indices); uv[l] = np.nan_to_num(uv[l[0]])
-    lo.data.uv_layers[0].data.foreach_set("uv", uv.ravel()); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.pack_islands(margin=.003, rotate=True); bpy.ops.object.mode_set(mode="OBJECT"); lo.data.polygons.foreach_set("use_smooth", [True] * len(lo.data.polygons)); print("had", [x.type for x in lo.modifiers]); [lo.modifiers.remove(x) for x in list(lo.modifiers)]; mo = lo.modifiers.new("arm", "ARMATURE"); mo.object = GST.arm; print("triangles", sum(len(p.vertices) - 2 for p in lo.data.polygons), f"{time.time() - T0:.0f}s", flush=True); SC.cycles.max_bounces = 3; pics = {}
+    lo.data.uv_layers[0].data.foreach_set("uv", uv.ravel()); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.pack_islands(margin=.003, rotate=True); bpy.ops.object.mode_set(mode="OBJECT")
+    if len(bad): # it borrows the colour of its nearest neighbour
+        uv = np.empty(len(lo.data.loops) * 2, np.float32); lo.data.uv_layers[0].data.foreach_get("uv", uv); uv = uv.reshape(-1, 2)
+        from mathutils.kdtree import KDTree
+        off = set(bad.tolist()); ok = [f.index for f in lo.data.polygons if f.index not in off]; kd = KDTree(len(ok)); [kd.insert(lo.data.polygons[i].center, i) for i in ok]; kd.balance()
+        for i in bad: q = lo.data.polygons[kd.find(lo.data.polygons[i].center)[1]]; uv[list(lo.data.polygons[i].loop_indices)] = uv[list(q.loop_indices)].mean(0)
+        lo.data.uv_layers[0].data.foreach_set("uv", uv.ravel())
+    lo.data.polygons.foreach_set("use_smooth", [True] * len(lo.data.polygons)); print("had", [x.type for x in lo.modifiers]); [lo.modifiers.remove(x) for x in list(lo.modifiers)]; mo = lo.modifiers.new("arm", "ARMATURE"); mo.object = GST.arm; print("triangles", sum(len(p.vertices) - 2 for p in lo.data.polygons), f"{time.time() - T0:.0f}s", flush=True); SC.cycles.max_bounces = 3; pics = {}
     for show, kind, n in (("slope", "NORMAL", 4), ("light", "DIFFUSE", 40), ("colour", "DIFFUSE", 4), ("lid", "EMIT", 4)):
         im = bpy.data.images.new(show, size, size, float_buffer=True); im.colorspace_settings.name = "Non-Color"; q = lo.data.materials[0]; q.use_nodes = True; t = q.node_tree.nodes.get("to") or q.node_tree.nodes.new("ShaderNodeTexImage"); t.name = "to"; t.image = im; q.node_tree.nodes.active = t; SC.cycles.samples = n
         if show == "lid":
