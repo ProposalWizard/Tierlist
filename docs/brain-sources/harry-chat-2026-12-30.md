@@ -29,3 +29,5 @@ Dribble camera, after the first-look picture: "think the dribbling camera is sti
 (31 Dec, ~16:20) "yeah maybe different skill moves have different inputs like using the right stick on fifa, a stop and turn would be down left, rainbow flick, down up, these would decided by your skill rating etc"
 
 (31 Dec, ~16:45, the dribble camera) "camera still looks a bit high, zoomed, maybe it should zoom slow if your doing a skill"
+
+(2 Jan 2027, ~06:10, asked whether a skill drawing's "up" should be the way he runs or up the screen) "Up the screen"
