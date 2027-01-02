@@ -12,6 +12,7 @@ import { asset } from "./asset";
 import { Toss } from "./game";
 import { SECRETS, secretOf } from "../../lib/toss/secrets";
 import { Again, Back, Dare, Eye, Line, Loud, Magnet, Star } from "./icons";
+import { Doors } from "./Doors";
 import { Journey } from "./Journey";
 import { GiftPage, LockerPage } from "./Locker";
 import { UnlockPage } from "./Unlock";
@@ -49,7 +50,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
   const click = (f: () => void) => tap(() => { game.sound.wake(); game.sound.play("tap", 0.5); f(); });
   const total = starsAll(s.save), won = s.prize ? secretOf(`secret-${s.prize}`) : null, stuck = s.missed >= 3 || s.lined || s.drawn;
   return (
-    <div className="mw-over" data-at={s.at} data-level={s.i + 1} data-leg={s.leg} data-flying={s.flying || undefined} data-join={s.join || undefined} data-gone={s.gone || undefined} data-cover={s.cover?.at} data-got={s.at === "won" ? s.got.map(Number).join("") : undefined}>
+    <div className="mw-over" data-at={s.at} data-level={s.i + 1} data-leg={s.leg} data-flying={s.flying || undefined} data-join={s.join || undefined} data-gone={s.gone || undefined} data-place={s.place ?? undefined} data-cover={s.cover?.at} data-got={s.at === "won" ? s.got.map(Number).join("") : undefined}>
       <div ref={pad} className="mw-pad" onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); game.down(...at(e)); }} onPointerMove={(e) => game.move(...at(e))} onPointerUp={(e) => game.up(...at(e))} onPointerCancel={(e) => game.up(...at(e), true)} onContextMenu={(e) => e.preventDefault()} />
       <svg ref={thumb} className="mw-thumb" aria-hidden><line /><circle className="from" r="9" /><circle className="to" r="25" /><polyline points="" /></svg>
 
@@ -58,7 +59,11 @@ function Over({ game, links }: { game: Toss; links?: string }) {
 
       {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><div><button className="mw-text" {...click(() => game.map())}>Levels</button>{(s.save.found.length > 0 || gifts(s.save)) && <button className="mw-text" {...click(() => game.page("locker"))}>Locker</button>}{due(s.save) && <button className="mw-text mw-due" {...click(() => game.page("gift"))}>Daily gift</button>}</div></footer></div>}
 
-      {s.at === "play" && !s.gone && <>
+      {s.at === "play" && s.place && <>
+        {s.place === "gate" && !s.flying && <div className="mw-won mw-end mw-past"><Fireworks /><h1>Out of<br />this<br />world</h1></div>}
+        {s.place === "hall" && <Doors game={game} s={s} back={click(() => game.title())} />}
+      </>}
+      {s.at === "play" && !s.place && !s.gone && <>
         <div className="mw-shade" data-crowd={(level.set === "stadium" && s.words) || undefined} />
         <header className="mw-head"><button className="mw-name" aria-label="All levels" {...click(() => game.map())}><Back /><b>{level.name}</b>{legs > 1 && <i aria-label={`Kick ${s.leg + 1} of ${legs}`}>{Array.from({ length: legs }, (_, k) => <u key={k} data-on={k <= s.leg || undefined} />)}</i>}</button><span><button aria-label={s.muted ? "Sound on" : "Sound off"} {...tap(() => { game.sound.wake(); game.mute(); })}><Loud on={!s.muted} /></button><button aria-label="Again" data-again {...click(() => game.again())}><Again /></button></span></header>
         {level.dash ? <div className="mw-goal mw-clock" aria-label="Home before Deano" ref={(el) => { game.dial = el; }}><span>{[0, 1, 2].map((i) => <Star key={i} size={30} on={i < s.counts.filter((c) => c.done).length} />)}</span><div className="mw-race mw-home" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="#ffcf4a" stroke="#14202c" strokeWidth="1.5" strokeLinejoin="round"><path d="M2.5 12 12 3.500 21.500 12H19v8.500H5V12z" /></svg><u data-who="them" /><u data-who="you" /></div></div> : level.clock ? <div className="mw-goal mw-clock" aria-label={`${level.stars[0].say}. Beat the clock`} ref={(el) => { game.dial = el; }}><span>{["a", "b", "c"].map((k) => <i key={k} data-k={k}><Star size={34} on={false} /><Star size={34} on /></i>)}</span>{level.race ? <div className="mw-race" aria-hidden="true">{[0, 1, 2].map((n) => <s key={n} style={{ left: `${((n + 1) / 3) * 100}%` }} />)}<u data-who="them" /><u data-who="you" /></div> : null}<p>{level.stars[0].say}</p><b /></div> : level.trick ? <div className="mw-goal" aria-label={`${level.stars[0].say}. ${s.best.filter(Boolean).length} of 3 stars`}><span>{[0, 1, 2].map((i) => <Star key={i} size={26} on={i < level.stars.filter((_, k) => { const c = s.counts[k]; return s.best[k] || (!!c && (c.done || (s.flying && c.have > 0))); }).length} />)}</span><p>{level.stars[0].say}</p></div> : <button className="mw-dares" aria-label="What to do" data-words={s.words || undefined} {...tap(() => game.say())}>{level.stars.map((d, i) => { const c = s.counts[i], hot = !!c && (c.done || (s.flying && legOfStar(level, d) === s.leg && counted(d.need) && !c.dead && c.have >= c.want)); return <span key={i} className={`${hot ? "hot" : ""}${c?.dead && (s.flying || legOfStar(level, d) < s.leg) ? " dead" : ""}`}><Star size={17} on={s.best[i]} /><Dare icon={d.icon} />{c && c.want > 1 && s.flying ? <em>{c.have}/{c.want}</em> : null}<b>{d.say}</b></span>; })}</button>}
@@ -78,7 +83,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       {s.here && <h2 className="mw-here">{s.here}</h2>}
       {s.cover && <CoverUp {...s.cover} ball={s.save.ball} levels={click(() => location.reload())} />}
       {s.at === "watch" && <div className="mw-watch" aria-hidden />}
-      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} roll={(x, now) => game.rollTo(x, now)} hear={(f) => { game.onMap = f; }} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
+      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} roll={(x, now) => game.rollTo(x, now)} hear={(f) => { game.onMap = f; }} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); if (s.save.hall) game.hall(); else game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
       {s.at === "unlock" && <UnlockPage game={game} click={click} />}
       {s.at === "gift" && <GiftPage game={game} s={s} click={click} />}
       {s.at === "locker" && <LockerPage game={game} s={s} links={links} click={click} />}

@@ -3,6 +3,7 @@ import { BALL_R, G } from "../../star/play3d/constants";
 import { BOWL, DOMES, HATCH, LOCK, MOON_PULL, ROCKET } from "../sets/moon.plan";
 import { type Collider, collider, type Frame, frame, toLocal, toWorld } from "../shapes";
 import type { Ball, Sim } from "../sim";
+import { HALL_MAKERS } from "./hall";
 import { slopes, ToyBody } from "../toybody";
 import type { Makers } from "../toys";
 import type { Ev, P3 } from "../types";
@@ -152,6 +153,7 @@ export class Rocket extends ToyBody {
 }
 
 export const MOON_MAKERS: Makers = {
+  skygate: HALL_MAKERS.skygate,
   cup: (t) => new Cup(t.id), sheet: (t) => new Sheet(t.id, P(t.at), t.r, t.high), hatch: (t) => new Hatch(t.id), rover: (t) => new Rover(t.id, P(t.from), P(t.to), t.secs, t.start ?? 0), panel: (t) => new Panel(t.id, !!t.open), airlock: (t) => new Airlock(t.id, !!t.open),
   satellite: (t) => new Satellite(t.id, P(t.at), t.rx, t.rz, t.secs), dish2: (t) => new Dish2(t.id, P(t.at), t.tilt, t.secs), lift: (t) => new Lift(t.id, P(t.from), P(t.to), t.secs), basket: (t) => new Basket(t.id, P(t.at), !!t.down), rocket: (t) => new Rocket(t.id),
 };

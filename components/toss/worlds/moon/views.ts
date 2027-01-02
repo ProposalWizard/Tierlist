@@ -1,4 +1,5 @@
 /** How the Moon's own toys are drawn. The pose says everything that can change, so watching it back shows it too. */
+import { GateView } from "../hall/views";
 import * as T from "three";
 import { BOWL, LOCK } from "../../../../lib/toss/sets/moon.plan";
 import type { ToyBody } from "../../../../lib/toss/toybody";
@@ -140,6 +141,7 @@ const at4 = (p: readonly number[], up: number, r: number): Round => [p[0], p[1] 
 export const MOON_VIEWS: Painters & Record<string, unknown> = {
   cup: (k, t) => set(new CupView(k, t.id), [[BOWL.x, 0, BOWL.z, 1.6]]), sheet: (k, t) => set(new SheetView(k, t), [at4(t.at, 0.3, t.r + 0.3)]), hatch: (_k: Kit, t: ToyOf<"hatch">) => new Plain(t.id), rover: (k, t) => set(new RoverView(k, t), [at4(t.from, 0.8, 1.6), at4(t.to, 0.8, 1.6)], [t.from[0], t.from[2], 0.75, 0.5]),
   panel: (k, t) => new PanelView(k, t.id), airlock: (k, t) => new LockView(k, t.id), satellite: (k, t) => new SatView(k, t), dish2: (k, t) => set(new DishView(k, t), [at4(t.at, 1.8, 3.3)], [t.at[0], t.at[2], 1.0, 0.5]),
+  skygate: (k, t) => new GateView(k, t),
   basket: (k, t) => set(new BasketView(k, t), [at4(t.at, 1.8, 3.6)]),
   lift: (k, t) => set(new LiftView(k, t), [at4(t.from, 1, 1.9), at4([t.to[0], 7.6, t.to[2]], 0, 2.2)]), rocket: (k, t) => new RocketView(k, t.id),
 };

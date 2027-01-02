@@ -39,7 +39,7 @@ export type ToyOf<K extends ToyKind> = { kind: K; id: string } & ToyKinds[K];
 export type Toy = { [K in ToyKind]: ToyOf<K> }[ToyKind];
 
 /** The worlds in order, and the secret one. */
-export type SetId = "garden" | "street" | "playground" | "rooftops" | "stadium" | "dam" | "moon";
+export type SetId = "garden" | "street" | "playground" | "rooftops" | "stadium" | "dam" | "moon" | "hall";
 
 /** One thing a kick has to do. A star needs all of its list, and the ball in the target. */
 export type Need =
@@ -117,6 +117,8 @@ export interface Mood { rain?: number; night?: number; wind?: number; /** how fu
 export interface Level extends Leg {
   /** The last one of its world: the huge one. It stays locked until there are enough stars from the rest of the world (World.lock), and landing it flies you on. */
   finale?: true;
+  /** Not a level at all: a place on the way (portal.ts). */
+  place?: "gate" | "hall";
   /** Still being built: not in the game yet (see worlds.ts). */
   held?: boolean;
   id: string;

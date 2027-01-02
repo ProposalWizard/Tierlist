@@ -1,0 +1,7 @@
+/** Which kick goes to which door above the clouds (WAYS in components/toss/game.ts), and how big each one is to a thumb. npx tsx tools/toss/doors.mts */
+import { GATE, HALL } from "../../lib/toss/portal";
+import { Sim } from "../../lib/toss/sim";
+const shot = (power: number, yaw: number, L = HALL) => { const s = new Sim(L); s.kick({ power, yaw, sx: 0, sy: 0 }); for (let i = 0; i < 9000 && s.phase !== "over"; i++) s.step(); const e = s.events; return e.find((x) => x.e === "in") ? L.target : (e.find((x) => x.e === "does" && x.what === "soon") as { toy: string } | undefined)?.toy ?? ""; };
+const got: Record<string, [number, number][]> = {}; let n = 0; for (let p = 0.02; p <= 1; p += 0.02) for (let y = -0.5; y <= 0.5; y += 0.02) { n++; const w = shot(p, y); if (w) (got[w] ??= []).push([p, y]); }
+for (const k of Object.keys(got).sort()) { const g = got[k], m = g.reduce((a, b) => [a[0] + b[0] / g.length, a[1] + b[1] / g.length], [0, 0]), best = g.slice().sort((a, b) => Math.hypot(a[0] - m[0], (a[1] - m[1]) * 2) - Math.hypot(b[0] - m[0], (b[1] - m[1]) * 2))[0]; console.log(k, `${((g.length / n) * 100).toFixed(1)}% of all kicks`, "middle", best.map((x) => x.toFixed(2)).join(", ")); }
+let g = 0, m = 0; for (let p = 0.02; p <= 1; p += 0.04) for (let y = -0.5; y <= 0.5; y += 0.04) { m++; if (shot(p, y, GATE)) g++; } console.log("the ring on the Moon", `${((g / m) * 100).toFixed(1)}% of all kicks`);
