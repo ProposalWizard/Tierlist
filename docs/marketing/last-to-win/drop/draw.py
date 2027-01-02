@@ -12,7 +12,7 @@ pk=f'{WK}/run_{SEED}.pkl'
 if not os.path.exists(pk): pickle.dump(C.run(SEED),open(pk,'wb'))
 RUN=pickle.load(open(pk,'rb'));P,F,EV,FIRST,ORD=RUN['P'],RUN['F'],RUN['ev'],RUN['first'],RUN['order'];V0,V1=RUN['var']
 TE=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];CAST=['MAN UNITED','PALACE'] if not V2 else os.environ.get('CAST3','MAN UNITED,CHELSEA,SPURS').split(',');LATE=['CHELSEA','SPURS','ARSENAL','LIVERPOOL','MAN CITY','LEEDS'] if not V2 else ['ARSENAL','LIVERPOOL','NEWCASTLE','VILLA','MAN CITY','EVERTON'];rg=random.Random(SEED);rest=[t['name'] for t in TE if t['name'] not in CAST+LATE];rg.shuffle(LATE);rg.shuffle(rest);RK=CAST+LATE+rest;NAME=[None]*20
-CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}.json')).items()} if not V2 and os.path.exists(D+f'/cast_{SEED}.json') else {}
+CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}{os.environ.get("DROPCAST","")}.json')).items()} if not V2 and os.path.exists(D+f'/cast_{SEED}{os.environ.get("DROPCAST","")}.json') else {}
 if CM: CAST=[CM.get(ORD[0],CAST[0]),CM.get(ORD[1],CAST[1])]      # the end card names whoever really got there first
 if CM: _l=[n for n in RK if n not in CM.values()];NAME=[CM.get(b) or _l.pop(0) for b in range(20)]
 else:

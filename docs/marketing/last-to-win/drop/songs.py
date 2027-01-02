@@ -24,6 +24,8 @@ CD=os.path.dirname(os.path.abspath(__file__))+'/../../../../.recordings/last-to-
 UK={'MAN UNITED':[("YOU'RE NOT SINGING ANY MORE",'UK_SINGING'),("UNITED GOING DOWN? YOU'RE HAVING A LAUGH",'UK_LAUGH'),('WHO ARE YA? WHO ARE YA?','UK_WHO')],'CHELSEA':[("CHELSEA'S GOING DOWN AGAIN",'UK_BRIDGE')],'ARSENAL':[('ARE YOU WATCHING TOTTENHAM?','UK_WATCHING')],
  'SPURS':[('SPURS ARE GOING DOWN THE TABLE','UK_SPURS')],'LIVERPOOL':[("WHERE'S YOUR FAMOUS ATMOSPHERE?",'UK_REDS')],'MAN CITY':[('ONE HUNDRED AND FIFTEEN!','UK_115')],'DOWN':[('BYE BYE ARSENAL','UK_CHEERIO')]}
 TAKE={'UK_WATCHING':2,'UK_CHEERIO':2,'UK_LAUGH':2,'UK_WHO':2,'UK_115':2,'UK_BRIDGE':2}      # file -> take, when the first is not the best
+if os.environ.get('DROPCAST')=='_united':      # the version where United go down
+    UK['ARSENAL']=[("YOU'RE NOT SINGING ANY MORE",'UK_SINGING'),('WHO ARE YA? WHO ARE YA?','UK_WHO'),('ARE YOU WATCHING TOTTENHAM?','UK_WATCHING')];UK['MAN UNITED']=[('ARE YOU WATCHING LIVERPOOL?','UK_WATCHLIV'),("UNITED GOING DOWN? YOU'RE HAVING A LAUGH",'UK_LAUGH')];UK['DOWN']=[('BYE BYE UNITED','UK_BYEUTD')]
 if os.environ.get('DROPSONGS')=='uk':
     for n_,L_ in UK.items():
         for j_,(a_,b_) in enumerate(L_): CH[f'{n_}#{j_}']=(a_,f'{b_}_{TAKE.get(b_,1)}')
