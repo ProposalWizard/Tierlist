@@ -13,7 +13,8 @@ This is the plan in force (RUL-KIB-022). It replaces the framing in `DEVLOGS.md`
    Each video does link to its OWN playable version, released the same day (RUL-KIB-027, Harry, 2 Jan 2027).
    Nothing undecided is ever shown or mentioned, and every devlog gets loads of shorts (RUL-KIB-028, Harry, 2 Jan 2027).
    Proposed: version 10 is the closed beta, a few versions behind today; ten shorts a week. This overrides "today" in rule 4 and row 10 once Harry says yes.
-6. Shorts come from the same build as the latest episode, never ahead of it.
+6. One continuous build, feature by feature: "we built this, then this, then took it out, then this", taken from the patch notes (Harry, 2 Jan 2027).
+   Shorts go on TikTok, YouTube and Instagram. Proposed: every step is one short, and the week's shorts lead up to Tuesday's devlog and version. This replaces the old rule that shorts never run ahead of the latest episode.
 
 What each build can show, and what to block (real player photos): `DEVLOG-BUILDS.md`.
 
