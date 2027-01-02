@@ -74,7 +74,7 @@ class Ring(F.Draw):
                 if z>0:
                     px=540+vx*(1-math.exp(-z*2))/2*1.6;py=1540+vy*(1-math.exp(-z*2.2))/2.2+300*z*z;o=abs(math.cos(a+w*z));c_=math.cos(a);s_=math.sin(a);cv2.fillPoly(f,[np.int32([((px+(dx*c_-dy*o*s_)*sz)*16,(py+(dx*s_+dy*o*c_)*sz)*16) for dx,dy in((-1,-.6),(1,-.6),(1,.6),(-1,.6))])],cl,cv2.LINE_AA,4)
             F.mid(f,s.big,540,990,g,.25+.75*e+.06*math.exp(-p*5)*math.cos(p*20)*(p>.18))
-            F.mid(f,s.c('r',lambda:F.out(j.J['line'],F.PX(54),(255,255,255,255),6)),540,478,g);ly=str(j.last);F.mid(f,s.c('l'+ly,lambda:F.out(ly,F.PX(190),(255,206,46,255),12)),540,640,g,1+.9*(1-e))
+            F.mid(f,s.c('r',lambda:F.out(j.J['line'],F.PX(int(min(54,54*900/F.PX(54).getlength(j.J['line'])))),(255,255,255,255),6)),540,478,g);ly=str(j.last);F.mid(f,s.c('l'+ly,lambda:F.out(ly,F.PX(190),(255,206,46,255),12)),540,640,g,1+.9*(1-e))
         s.extra(f,v)
         fo=j.J.get('cue',{}).get('follow')
         if fo and fo[0]-.05<=v<fo[1]+.9: F.mid(f,s.c('fm',lambda:F.out('TO SEE YOUR CLUB',F.PX(60),(255,255,255,255),8)),540,1040,1,1+.04*math.sin(v*9))

@@ -1,0 +1,101 @@
+{
+ "r_city_win": {
+  "no": 43,
+  "file": "city-win-ring",
+  "table": "prem",
+  "club": "Man City",
+  "said": "City",
+  "badge": "382.png",
+  "col": [
+   100,
+   180,
+   235
+  ],
+  "seed": 115,
+  "year": 2048,
+  "bg": "bgs/city/02.img",
+  "rows": [
+   [
+    "Leeds",
+    2076,
+    "357.png",
+    "leeds-win"
+   ],
+   [
+    "Man United",
+    2074,
+    "360.png",
+    "united-win"
+   ],
+   [
+    "Man City",
+    2048,
+    "382.png",
+    "man-city-win"
+   ]
+  ],
+  "who": [
+   "@aidanDuggan-zr1gr",
+   "City and Chelsea",
+   "Aidan",
+   null
+  ],
+  "lines": [
+   [
+    "They used to win this every year.",
+    "Nothing since {2024}."
+   ],
+   "United fans, look away now.",
+   [
+    "A hundred and fifteen badges left.",
+    "The parade bus is running.",
+    "Somebody wake the Etihad up."
+   ],
+   "Arsenal fans are loving this."
+  ],
+  "end": "City go top. Who's next?"
+ },
+ "r_arsenal_ucl": {
+  "no": 44,
+  "file": "arsenal-ucl-ring",
+  "table": "ucl",
+  "club": "Arsenal",
+  "badge": "359.png",
+  "col": [
+   220,
+   30,
+   40
+  ],
+  "seed": 117,
+  "year": 2041,
+  "bg": "bgs/arsenal/00.img",
+  "rows": [
+   [
+    "Arsenal",
+    2041,
+    "359.png",
+    "arsenal-ucl"
+   ]
+  ],
+  "who": [
+   "@alexmitchell8603",
+   "Arsenal",
+   "Alex",
+   1
+  ],
+  "lines": [
+   [
+    "They've never won it, by the way.",
+    "Lost it on pens last May."
+   ],
+   "Spurs fans, look away now.",
+   [
+    "Nobody let Gabriel take this one.",
+    "North London's gone very quiet.",
+    "The Emirates is holding its breath."
+   ],
+   "Chelsea fans are loving this."
+  ],
+  "end": "Arsenal on the board. Who's next?"
+ }
+}
