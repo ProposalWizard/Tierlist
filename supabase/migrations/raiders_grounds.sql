@@ -1,4 +1,4 @@
--- CHANGES THE DATABASE. NOT RUN YET. Needs Harry, Mikey or Leo's yes before anybody runs it.
+-- RUN on the live database, 2 Jan 2027 (Harry said yes).
 --
 -- What:  two new tables for Football Raiders.
 --          raiders_grounds   one row for each player: his club's name, his rating, and where his buildings stand.

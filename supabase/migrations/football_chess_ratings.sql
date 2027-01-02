@@ -1,4 +1,4 @@
--- CHANGES THE DATABASE. NOT RUN YET. Needs Harry, Mikey or Leo's yes before anybody runs it.
+-- RUN on the live database, 2 Jan 2027 (Harry said yes).
 --
 -- What:  two new tables and one function for the online rating in Football Chess (working name Pawnalty).
 --          football_chess_ratings   one row for each player: the rating, games played, games won.
