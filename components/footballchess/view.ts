@@ -44,7 +44,7 @@ export class View {
 
   constructor(private canvas: HTMLCanvasElement) {
     const gl = (this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" })); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.02;
-    canvas.addEventListener("webglcontextlost", this.gone); const pm = new THREE.PMREMGenerator(gl), env = night(); this.scene.environment = pm.fromScene(env, 0.015).texture; this.scene.environmentIntensity = 0.62; pm.dispose(); this.scene.background = new THREE.Color("#0b0705"); this.scene.fog = new THREE.Fog("#0b0705", 60, 90);
+    canvas.addEventListener("webglcontextlost", this.gone); const pm = new THREE.PMREMGenerator(gl), env = night(); this.scene.environment = pm.fromScene(env, 0.015).texture; this.scene.environmentIntensity = 0.62; pm.dispose(); this.scene.background = new THREE.Color("#1a100a"); this.scene.fog = new THREE.Fog("#1a100a", 60, 90);
     const s = this.sun; s.position.set(-9, 21, 9); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.camera.near = 12; s.shadow.camera.far = 38; s.shadow.bias = -0.0008; s.shadow.normalBias = 0.02; s.shadow.radius = 2.2; this.rim.position.set(6, 7, -13); this.scene.add(s, s.target, this.rim, new THREE.HemisphereLight("#cfe6ee", "#5f6b4c", 0.85), this.board, this.chalks, this.hov);
   }
   private gone = (e: Event) => { e.preventDefault(); this.lost(); };
