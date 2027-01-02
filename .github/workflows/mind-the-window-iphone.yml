@@ -33,9 +33,17 @@ jobs:
           APP=$(find mobile-toss/ios/App/build/Build/Products -maxdepth 2 -name "*.app" | head -1); echo "$APP"
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b; xcrun simctl install "$ID" "$APP"
-          xcrun simctl launch "$ID" uk.co.knowitball.mindthewindow
-          mkdir shots; for t in 5 25 45; do sleep 20; xcrun simctl io "$ID" screenshot "shots/after-$t.png"; done
-          xcrun simctl spawn "$ID" launchctl list | grep mindthewindow
+          mkdir shots; bad=0
+          # Three fresh starts. The garden is a 3 to 4 MB picture; the plain "It couldn't open" page is about 0.1 MB, so a small last picture means the 3D stopped.
+          for go in 1 2 3; do
+            xcrun simctl launch --terminate-running-process "$ID" uk.co.knowitball.mindthewindow
+            for t in 20 40 60; do sleep 20; xcrun simctl io "$ID" screenshot "shots/start-$go-after-$t.png"; done
+            xcrun simctl spawn "$ID" launchctl list | grep mindthewindow || bad=1
+            size=$(stat -f %z "shots/start-$go-after-60.png"); echo "Start $go: last picture $size bytes"
+            [ "$size" -gt 1000000 ] || { echo "::error::Start $go: the game was not on the screen after a minute"; bad=1; }
+          done
+          xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'process CONTAINS "WebKit" OR process CONTAINS "App"' 2>/dev/null | grep -iE "context|gpu process|jetsam|memory|metal|terminat|crash" | tail -150 > shots/log.txt || true
+          exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-pictures, path: shots, if-no-files-found: ignore }
