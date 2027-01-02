@@ -98,7 +98,17 @@ def title(c, lines, x, y, wide, dist, gap=.2, rot=(0, 9, 2), parts=None, **k):
         o = text(t, (0, 0, 0), .3, (0, 0, 0), **k); co = np.array([v.co[:] for v in o.data.vertices]); lo, hi = co.min(0), co.max(0); q = want * pt / (hi[0] - lo[0]); o.parent = e; o.scale = (q, q, q); ob.append((o, q, lo)); hs.append((hi[1] - lo[1]) * q)
     g = gap * min(hs); top = (sum(hs) + g * (len(hs) - 1)) / 2
     for (o, q, lo), h in zip(ob, hs): top -= h; o.location = (-lo[0] * q, top - lo[1] * q, 0); top -= g
-    return e
+    fit(c, e); return e
+def fit(c, e, edge=.055):
+    """Keeps the words clear of the picture's edges: measured as the camera sees them, and moved in (or made smaller) until they are."""
+    sh = lambda: (bpy.context.view_layer.update(), np.array([(.5 + q.x / -q.z * c.data.lens / 36 - c.data.shift_x, .5 - (q.y / -q.z * c.data.lens / 36 - c.data.shift_y) * W / H) for o in e.children for m in [c.matrix_world.inverted() @ o.matrix_world] for q in [m @ v.co for v in o.data.vertices]]))[1]
+    for _ in range(6):
+        p = sh(); lo, hi = p.min(0), p.max(0)
+        if max(hi - lo) > 1 - 2 * edge: e.scale = [k * .9 for k in e.scale]; continue
+        d = np.maximum(edge - lo, 0) - np.maximum(hi - 1 + edge, 0)
+        if abs(d).max() < .0005: break
+        z = -e.location.z; e.location.x += d[0] * 36 / c.data.lens * z; e.location.y -= d[1] * 36 / c.data.lens * z * H / W
+    print("title from left %.3f to %.3f, from top %.3f to %.3f" % (*sh().min(0)[:1], sh().max(0)[0], sh().min(0)[1], sh().max(0)[1]))
 def beam(a, b, w0, w1, col, power, dens=.5):
     """A shaft of light from a to b, facing the camera."""
     m = bpy.data.materials.new("beam"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.remove(N["Principled BSDF"]); uv = N.new("ShaderNodeAttribute"); uv.attribute_name = "bm"; sx = N.new("ShaderNodeSeparateXYZ"); L.new(uv.outputs["Vector"], sx.inputs[0])
