@@ -6,7 +6,7 @@ import { glass, type Look, surface } from "../../scene/materials";
 import { bulb } from "../street/live";
 import { DAM_GLSL, LIGHT_UNIFORMS } from "./light";
 import { Live, morning } from "./live";
-import { MAP, WAY } from "./shots";
+import { MAP } from "./shots";
 import { cast, ground, windows } from "./surfaces";
 import { DAM_VIEWS } from "./views";
 
@@ -35,7 +35,7 @@ export const DAM_ART: WorldArt = {
     flume: <><path d="M4 3v6c0 4 3 5 7 6s8 2 8 6M10 3v5c0 2 2 3 5 4" /><circle cx="17" cy="16" r="1.600" /></>,
     hoop: <><path d="M5 3h14v8H5zM8 13h8M8.500 13l1.500 7h4l1.500-7M9.500 16.500h5" /><ellipse cx="12" cy="13" rx="4.500" ry="1.200" /></>,
   },
-  map: { level: MAP, trail: { way: WAY, back: 52, up: 44, ahead: 34, fov: 60, light: 1.1, ball: 27, wide: 2.1 } },
+  map: { level: MAP, trail: { from: -232, to: -74, x: 2, end: -19, y: -81, light: 1.35 } },
   bed: { file: "dam/dam", loop: [0.04, 20.04], gain: 0.55 },
   voice: {
     folder: "dam", ones: ["plunge", "clank", "whump", "gates"],

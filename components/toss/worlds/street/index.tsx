@@ -39,7 +39,7 @@ export const STREET_ART: WorldArt = {
     lamp: <><path d="M9 4h6l1.6 7H7.4zM12 11v9M9 20h6" /><path d="M4 7H2.6M21.4 7H20M5 3.4 4 2.6M19 3.4l1-.8" /></>,
     dish: <><path d="M5 5a10.5 10.5 0 0 0 14 14zM12 12l4.5-4.5M10 17l-2 4h6" /><circle cx="17" cy="7" r="1.3" /></>,
   },
-  map: { level: MAP, trail: { way: [[1.8, 0, 12], [-2.0, 0, 10.2], [1.8, 0, 7.6], [-1.6, 0, 5.2], [1.4, 0, 3.0], [2.5, 0, 0], [0.5, 0, -2.6], [2.4, 0, -6.2], [-1.4, 0, -10.0], [1.9, 0, -12.6], [-2.0, 0, -15.0], [1.9, 0, -17.2], [-1.9, 0, -20.2], [0.6, 0, -23.4], [-0.8, 0, -25.4]], back: 4.6, up: 11, ahead: 2.1, fov: 52, above: true, light: 1.85, ball: 3.7, wide: 0.23 } },
+  map: { level: MAP, trail: { from: 4.6, to: -25.4, x: 0, light: 1.85 } },
   bed: { file: "street/street", loop: [0.04, 24.04], gain: 0.55 },
   voice: {
     folder: "street", sets: { wet: 3, panel: 2, roof: 2, canvas: 2, slate: 2, seat: 2 }, ones: ["alarm", "pipe", "spout", "gate", "van", "ladder", "lamp", "dish", "switch"],
