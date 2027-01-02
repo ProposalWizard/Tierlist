@@ -370,8 +370,8 @@ body:has(.kh) [data-nav-games], body:has(.kh) [data-nav-games-menu] { display: n
   .kh-d.kh-dv-2 .kh-cell:first-child, .kh-d.kh-dv-2 .kh-cell { grid-column: auto; }
   .kh-d.kh-dv-2 .kh-cell .kh-tile-art, .kh-d.kh-dv-2 .kh-cell:first-child .kh-tile-art { aspect-ratio: 1; }
   .kh-d.kh-dv-2 .kh-tile { border-radius: 14px; }
-  .kh-d.kh-dv-2 .kh-tile-text { padding: 7px 4px 8px; text-align: center; }
-  .kh-d.kh-dv-2 .kh-tile-name { font-size: 13px; line-height: 1.15; }
+  .kh-d.kh-dv-2 .kh-tile-text { padding: 7px 0 8px; text-align: center; }
+  .kh-d.kh-dv-2 .kh-tile-name { font-size: min(13px, 3.25vw); line-height: 1.15; letter-spacing: -.03em; }
   .kh-d.kh-dv-2 .kh-tile-line { display: none; }
   .kh-d.kh-dv-2 .kh-h2 { font-size: 0; margin: 0; }
   .kh-d.kh-dv-2 .kh-h2::after { content: "All games"; font-size: 24px; display: block; margin-bottom: 12px; }

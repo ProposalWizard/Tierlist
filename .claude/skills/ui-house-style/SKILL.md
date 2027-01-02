@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 2 Jan 2027 — game pictures and titles fit their little box (Harry)
+- **"All the logos seem too big, like the text needs to fit into the little square on the website."** A card
+  shows the WHOLE picture: the card has the picture's own shape (16:9 on the admin games page; it was 16:10
+  and cut the titles' edges off). A title inside a picture keeps 5% clear space on every side and reads at
+  173 px wide. A game's name under its home tile stays on one line on a phone ("Mind the Window" wrapped).
+- **The app icon for Mind the Window is the window**: the ball breaking through a clearly readable window.
+
 ### 2 Jan 2027, later — Mind the Window: the map, the hoop, the stars; names (Harry)
 - **The level map is a road you scroll up** ("think candy crush ... it doesn't have to be all on one screen ...
   you move through with a ball, and the environment follows"). Never a fixed screen of numbers per place.
