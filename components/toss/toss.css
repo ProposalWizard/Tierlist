@@ -76,8 +76,24 @@
 /* The journey: the live garden at the bottom, and everything beyond its fence on the way up. */
 .mw-map { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; scrollbar-width: none; overscroll-behavior: contain; }
 .mw-map::-webkit-scrollbar { display: none; }
+/* a tall empty page to scroll; what you see stands still in it */
+.mw-way { position: relative; z-index: 2; }
+.mw-eye { position: sticky; top: 0; height: 100vh; height: 100dvh; max-height: 100%; overflow: hidden; }
+/* the place as a picture, until the real one behind it is moving */
+.mw-still { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; pointer-events: none; will-change: opacity; transition: opacity .12s linear; }
+@media (min-aspect-ratio: 7/10) { .mw-still { background-size: 0 0, cover; } }
+@media (max-aspect-ratio: 7/10) { .mw-still { background-size: cover, 0 0; } }
+.mw-tags button { position: absolute !important; left: 0; top: 0; width: 120px; height: 124px; margin: -136px 0 0 -60px; transform-origin: 50% 136px; visibility: hidden; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; will-change: transform; }
+.mw-tags b { font: 400 84px/.94 "MW Big", "Anton", Impact, sans-serif; color: #fff8ea; paint-order: stroke; -webkit-text-stroke: 7px rgba(30, 17, 6, .82); text-shadow: 0 5px 0 rgba(30, 17, 6, .82); }
+.mw-tags button > span { display: flex; gap: 0; margin-top: -2px; } .mw-tags .mw-star path { fill: #3a2814; stroke: rgba(30, 17, 6, .9); stroke-width: 2; paint-order: stroke; } .mw-tags .mw-star.on path { fill: var(--gold); }
+.mw-tags button[data-here] b { color: var(--gold); }
+.mw-tags button[disabled] { cursor: default; } .mw-tags button[disabled] b { color: #b9ad98; }
+@media (hover: hover) { .mw-tags button:not([disabled]):hover b { color: var(--gold); } }
+.mw .mw-top .mw-name { width: auto; }
+.mw-top h2 { margin: 0 0 0 2px; font: 400 26px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.mw-hop { position: absolute; z-index: 4; right: 4px; bottom: calc(var(--b) + 10px); display: grid; gap: 4px; } .mw-hop button { width: 52px; height: 52px; display: grid; place-items: center; filter: drop-shadow(0 1px 4px rgba(20, 10, 0, .8)); } .mw-hop svg { width: 34px; height: 34px; transform: rotate(90deg); } .mw-hop button + button svg { transform: rotate(-90deg); } .mw-hop button[disabled] { visibility: hidden; }
 .mw-top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; padding: calc(var(--t) + 8px) 16px 34px 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; background: linear-gradient(to bottom, rgba(16, 10, 8, .55), rgba(16, 10, 8, 0)); }
-.mw-top button { width: 48px; justify-content: center; pointer-events: auto; }
+.mw-top button { min-width: 48px; justify-content: center; pointer-events: auto; }
 .mw-top > span { display: flex; align-items: center; gap: 7px; font: 400 25px/1 "MW Big", "Anton", Impact, sans-serif; }
 .mw-far { position: relative; width: 100%; margin-bottom: -5vh; -webkit-mask-image: linear-gradient(to top, transparent, #000 5vh); mask-image: linear-gradient(to top, transparent, #000 5vh); z-index: 1; pointer-events: none; }
 .mw-far svg { display: block; width: 100%; height: auto; }
@@ -85,31 +101,6 @@
 .mw-far b, .mw-far button { position: absolute; left: 50px; font-size: min(9.4vw, 40px); line-height: 1; letter-spacing: .01em; color: #fff8ea; opacity: .74; }
 .mw .mw-far .mw-moonway { left: 24px; width: calc(100% - 30px); height: min(30vw, 124px); display: flex; align-items: center; margin: 0; font: 400 42px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
 @media (min-aspect-ratio: 7/10) { .mw-far { background: linear-gradient(#0b1024, #1d2140 30%, #54395a 52%, #a65f4b 70%, #d99a5b 84%, #c99a62 92.5%, #b98f5c); } .mw-far svg { width: 80vh; margin: 0 auto; } .mw .mw-far .mw-moonway { left: calc(50% - 38vh); width: 76vh; height: 24vh; font-size: 9vh; } }
-.mw-near { position: relative; height: 100%; z-index: 2; }
-/* the place as a picture, until the real one behind it is moving */
-.mw-still { position: absolute; inset: 0; background: center / cover no-repeat; transition: opacity .5s linear; }
-.mw-still[data-off] { opacity: 0; }
-.mw-near[data-wide] h2 { top: 13%; font-size: min(7vh, 64px); }
-.mw-near[data-wide] button { transition: filter .12s; width: 150px; height: 128px; margin: -70px 0 0 -75px; }
-.mw-near[data-wide] b { font-size: min(10.5vh, 92px); }
-.mw-near[data-wide] button[data-here] b { font-size: min(12vh, 106px); }
-.mw-near[data-wide] button > span svg { width: min(3.9vh, 34px); height: min(3.9vh, 34px); }
-.mw-near button .mw-star path { fill: rgba(20, 12, 2, .66); stroke: #fff8ea; stroke-width: 1.7; } .mw-near button .mw-star.on path { fill: var(--gold); }
-@media (hover: hover) { .mw-near button:not([disabled]):hover { filter: brightness(1.15); } .mw-near button:not([disabled]):hover b { color: var(--gold); } }
-@media (min-aspect-ratio: 7/10) { .mw .mw-up { top: 2.5%; margin-top: 0; } }
-.mw-near h2 { position: absolute; top: 40.5%; left: 0; right: 0; margin: 0; text-align: center; font: 400 min(9.4vw, 40px)/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 14px rgba(14, 10, 0, .7); }
-.mw-near > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mw-near button { position: absolute !important; width: 92px; height: 84px; margin: -46px 0 0 -46px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-shadow: 0 2px 10px rgba(14, 10, 0, .75); }
-.mw-up { position: absolute; z-index: 4; top: 11.5%; left: 50%; margin: -8px 0 0 -110px; opacity: 0; pointer-events: none; transition: opacity .18s; }
-.mw-up[data-still] { opacity: 1; pointer-events: auto; }
-.mw-up::before { content: ""; position: absolute; inset: -34px -60px; background: radial-gradient(closest-side, rgba(18, 11, 6, .74), rgba(18, 11, 6, .5) 45%, rgba(18, 11, 6, 0)); }
-.mw-up button { width: 220px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 400 27px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 10px rgba(14, 10, 0, .75); }
-.mw-up svg { transform: rotate(90deg); }
-.mw-near b { font-size: 50px; line-height: .98; }
-.mw-near button > span { display: flex; gap: 2px; filter: drop-shadow(0 1px 3px rgba(14, 10, 0, .7)); }
-.mw-near button[data-here] b { color: var(--gold); font-size: 62px; }
-.mw-near button[disabled] { cursor: default; }
-.mw-near button[disabled] b { opacity: .46; }
 
 /* The locker and the daily gift: things on a dark wall, no boxes. */
 .mw-page { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: radial-gradient(120% 60% at 50% 0, #4a3018, #1b140c 72%); padding: calc(var(--t) + 58px) 16px calc(var(--b) + 16px); overflow-y: auto; touch-action: pan-y; }
@@ -186,7 +177,7 @@
 .mw-worlds figcaption { width: 100%; padding: 40px 6px 10px; text-align: center; background: linear-gradient(transparent, rgba(14, 8, 0, .8)); font: 400 26px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
 .mw-shut { position: absolute; left: 0; right: 0; top: 46%; text-align: center; }
 .mw-shut p { margin: 0 0 12px; font-size: 21px; text-shadow: 0 1px 8px rgba(20, 10, 0, .8); }
-.mw .mw-map .mw-near .mw-shut .mw-buy { position: static !important; transform: none; display: block; margin: 0 auto; width: 210px; height: 62px; background: #fff8ea; color: #1b140c; font: 400 30px/62px "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: none; box-shadow: 0 5px 0 #b99b6b; }
+.mw .mw-map .mw-eye .mw-shut .mw-buy { position: static !important; transform: none; display: block; margin: 0 auto; width: 210px; height: 62px; background: #fff8ea; color: #1b140c; font: 400 30px/62px "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: none; box-shadow: 0 5px 0 #b99b6b; }
 .mw-privacy { text-align: center; font-size: 16px; }
 
 /* Offered only after a few misses, up out of the thumb's way. */
@@ -257,6 +248,3 @@
 @keyframes mw-bang { 0%, 1% { opacity: 0; } 3%, 18% { opacity: 1; } 36%, 100% { opacity: 0; } }
 @keyframes mw-ray { 0% { stroke-dasharray: 0 1.2; stroke-dashoffset: 0; } 14% { stroke-dasharray: .42 1.2; stroke-dashoffset: -.3; } 36%, 100% { stroke-dasharray: .05 1.2; stroke-dashoffset: -.95; } }
 @media (prefers-reduced-motion: reduce) { .mw-fire { display: none; } }
-.mw-near .mw-big u { display: block; width: 62px; height: 8px; background: rgba(20, 14, 6, .55); border-radius: 2px; overflow: hidden; }
-.mw-near .mw-big u i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
-.mw-near .mw-big svg { filter: drop-shadow(0 2px 8px rgba(14, 10, 0, .6)); }

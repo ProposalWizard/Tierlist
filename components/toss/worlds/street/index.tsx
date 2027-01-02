@@ -7,7 +7,7 @@ import { glass, type Look, surface } from "../../scene/materials";
 import { STREET_GLSL } from "./light";
 import { bulb, dusk, Live, room } from "./live";
 import { roadUniforms, wet } from "./road";
-import { MAP, mapShot } from "./shots";
+import { MAP } from "./shots";
 import { STREET_VIEWS } from "./views";
 
 const SHARED = ["brick_d", "brick_nr", "wood_d", "wood_nr", "slab_d", "slab_nr", "leaves_d", "ball_d", "ball_nr", "props_d", "props_nr"], OWN = ["tar_d", "tar_nr", "pave_d", "pave_nr", "slate_d", "slate_nr", "street_d", "street_nr", "lamps"];
@@ -38,7 +38,7 @@ export const STREET_ART: WorldArt = {
     lamp: <><path d="M9 4h6l1.6 7H7.4zM12 11v9M9 20h6" /><path d="M4 7H2.6M21.4 7H20M5 3.4 4 2.6M19 3.4l1-.8" /></>,
     dish: <><path d="M5 5a10.5 10.5 0 0 0 14 14zM12 12l4.5-4.5M10 17l-2 4h6" /><circle cx="17" cy="7" r="1.3" /></>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.915], [0.5, 0.935], [0.8, 0.905], [0.79, 0.81], [0.5, 0.835], [0.21, 0.81], [0.2, 0.705], [0.5, 0.73], [0.8, 0.7], [0.83, 0.595], [0.57, 0.6], [0.64, 0.495]], wide: [[0.1, 0.87], [0.26, 0.885], [0.42, 0.89], [0.58, 0.89], [0.74, 0.885], [0.9, 0.87], [0.84, 0.725], [0.67, 0.74], [0.5, 0.745], [0.335, 0.735], [0.56, 0.6], [0.555, 0.43]] },
+  map: { level: MAP, trail: { way: [[1.8, 0, 12], [-2.0, 0, 10.2], [1.8, 0, 7.6], [-1.6, 0, 5.2], [1.4, 0, 3.0], [2.5, 0, 0], [0.5, 0, -2.6], [2.4, 0, -6.2], [-1.4, 0, -10.0], [1.9, 0, -12.6], [-2.0, 0, -15.0], [1.9, 0, -17.2], [-1.9, 0, -20.2], [0.6, 0, -23.4], [-0.8, 0, -25.4]], back: 4.6, up: 11, ahead: 2.1, fov: 52, above: true, light: 1.85, ball: 3.7, wide: 0.23 } },
   bed: { file: "street/street", loop: [0.04, 24.04], gain: 0.55 },
   voice: {
     folder: "street", sets: { wet: 3, panel: 2, roof: 2, canvas: 2, slate: 2, seat: 2 }, ones: ["alarm", "pipe", "spout", "gate", "van", "ladder", "lamp", "dish", "switch"],

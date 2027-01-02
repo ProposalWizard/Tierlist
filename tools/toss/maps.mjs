@@ -15,7 +15,7 @@ for (const [name, width, height] of [["map", 590, 844], ["map-wide", 1170, 540]]
   const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 2 }), first = `${url}?gov=0&film`; await p.goto(first); await p.waitForFunction(() => globalThis.__toss && !["load", "broken"].includes(__toss.snap.at), null, { timeout: 90000 });
   const all = await p.evaluate(() => __toss.places()); for (const id of only.length ? only : all) {
     await p.evaluate((w) => __toss.map(w), id); await p.waitForFunction((w) => __toss.snap.at === "map" && __toss.snap.world === w, id, { timeout: 110000 }); await p.evaluate(() => { __toss.stage.setTier(0); __toss.fit(); });
-    const data = await p.evaluate(() => { for (let i = 0; i < 15; i++) __frameStep(16, true); __toss.mapAt = __toss.wall + 0.016; __frameStep(16); return __toss.stage.gl.domElement.toDataURL("image/webp", 0.8); }); // the same turn as the drawing: the picture is gone after it
+    const data = await p.evaluate(() => { for (let i = 0; i < 15; i++) __frameStep(16, true); __toss.rollTo(0, true); __frameStep(16); return __toss.stage.gl.domElement.toDataURL("image/webp", 0.8); }); // the same turn as the drawing: the picture is gone after it
     const f = path.join(out, id, `${name}.webp`); fs.writeFileSync(f, Buffer.from(data.split(",")[1], "base64")); console.log(f, Math.round(fs.statSync(f).size / 1024), "KB");
   } await p.close();
 }

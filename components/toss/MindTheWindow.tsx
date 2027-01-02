@@ -75,7 +75,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       {s.here && <h2 className="mw-here">{s.here}</h2>}
       {s.cover && <CoverUp {...s.cover} ball={s.save.ball} levels={click(() => location.reload())} />}
       {s.at === "watch" && <div className="mw-watch" aria-hidden />}
-      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
+      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} roll={(x, now) => game.rollTo(x, now)} hear={(f) => { game.onMap = f; }} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
       {s.at === "unlock" && <UnlockPage game={game} click={click} />}
       {s.at === "gift" && <GiftPage game={game} s={s} click={click} />}
       {s.at === "locker" && <LockerPage game={game} s={s} links={links} click={click} />}

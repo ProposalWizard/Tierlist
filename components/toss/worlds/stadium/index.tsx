@@ -6,7 +6,7 @@ import { glass, type Look, surface } from "../../scene/materials";
 import { bulb } from "../street/live";
 import { STAD_GLSL } from "./light";
 import { evening, Live } from "./live";
-import { MAP, mapShot } from "./shots";
+import { MAP } from "./shots";
 import { boxes, crowd, ribbon, roof, screen } from "./surfaces";
 import { STADIUM_VIEWS } from "./views";
 
@@ -32,7 +32,7 @@ export const STADIUM_ART: WorldArt = {
     one: <><circle cx="12" cy="12" r="8.6" /><path d="M10 9l2.4-1.6V17M9.6 17h5.4" /></>,
     moving: <><path d="M3 4l7 7M21 4l-7 7M8 11h8v5H8z" /><circle cx="12" cy="18.5" r="1.8" /></>,
   },
-  map: { name: 0.415, level: MAP, shot: mapShot, stops: [[0.2, 0.915], [0.5, 0.935], [0.8, 0.905], [0.79, 0.795], [0.5, 0.82], [0.21, 0.79], [0.22, 0.68], [0.5, 0.705], [0.78, 0.675], [0.5, 0.565]] },
+  map: { level: MAP, trail: { way: [[0.02, 0, 50], [-10.48, 0, 42], [1.52, 0, 34], [12.77, 0, 26], [3.02, 0, 14], [-9.73, 0, 6], [-2.98, 0, -6], [10.52, 0, -13], [6.77, 0, -26], [-7.48, 0, -33], [-2.98, 0, -44], [0.02, 0, -51]], back: 24, up: 21, ahead: 17, ball: 12, wide: 0.95 } },
   bed: { file: "stadium/stadium", loop: [0.04, 24.04], gain: 0.6 },
   voice: {
     folder: "stadium", sets: { turf: 3, seat: 2, post: 2 }, ones: ["boom", "screen", "button"],

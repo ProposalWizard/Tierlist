@@ -29,13 +29,14 @@ import { due, easiest, isOpen, keep, loadSave, locked, type Save, starsOf, take,
 import { Bits } from "./scene/bits";
 import { Stars } from "./scene/stars";
 import { starAt, wide } from "../../lib/toss/hang";
+import { TrailPaint } from "./scene/trailPaint";
+import { Trail } from "./trail";
 import { Guide } from "./scene/guide";
 import { Stage, type Shot, type Tier } from "./scene/stage";
 import { OPEN, prizeAt } from "./scene/secret";
 import type { Pose } from "./scene/toys";
 import { Sound } from "./sound";
 import { ART } from "./worlds";
-import { isWide } from "./worlds/art";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
 export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "unlock" | "lock" | "end" | "broken";
@@ -117,7 +118,7 @@ export class Toss {
   private async into(set: SetId, quiet = false) {
     const art = ART[set]; if (!art) throw new Error(`no picture of ${set}`); if (this.stage.art === art) return; const s = this.stage;
     this.flight = null; this.grab = null; this.hop = null; this.rig.trip = null; if (!quiet) this.set({ at: "load", load: 0, flying: false, words: false, teach: false });
-    await s.enter(art, quiet ? undefined : (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); this.hang = new Stars(s.u); s.add(this.hang.group, this.hang.materials); s.add(this.bits.group, this.bits.materials); this.fit(); s.setTier(s.tier);
+    await s.enter(art, quiet ? undefined : (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); this.hang = new Stars(s.u); s.add(this.hang.group, this.hang.materials); { const ls = WORLDS.find((w) => w.id === set)!.levels; this.tpaint?.dispose(); this.trail = new Trail(art.map.trail, ls.length); this.tpaint = new TrailPaint(s.u, this.trail); s.add(this.tpaint.mesh, [this.tpaint.mesh.material]); this.mapMarks(); } s.add(this.bits.group, this.bits.materials); this.fit(); s.setTier(s.tier);
     const all = [...LEVELS.filter((l) => l.set === set).flatMap((l) => Array.from({ length: legsOf(l) }, (_, k) => leg(l, k))), art.map.level, ...(set === "garden" ? [TITLE] : [])]; await s.warm(all, (l) => new Sim(l)); this.sound.world(art.voice ?? null); this.sound.bed(art.bed); this.set({ load: 1, world: set });
   }
   /** Do this in that world, going there first if need be. */
@@ -139,16 +140,23 @@ export class Toss {
   }
   /** The way through all the worlds, standing in this one. */
   map(set: SetId = this.snap.world) { this.hunting = false; this.there(set, () => this.toMap()); }
-  private toMap() { this.mapAt = this.wall; this.lay(this.stage.art!.map.level); this.fade = 0; this.away = false; this.sound.evening(true); this.trek = null; this.set({ at: "map", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); }
+  private toMap() { this.mapMarks(); this.lay(this.stage.art!.map.level); this.fade = 0; this.away = false; this.sound.evening(true); this.trek = null; this.set({ at: "map", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); }
   /** Every place that has a picture (tools/toss/maps.mjs asks). */
   places() { return WORLDS.filter((w) => ART[w.id]).map((w) => w.id); }
   /** The map has come to rest on another place: fetch it behind its picture, and it starts to move when it is there. */
   rest(set: SetId) {
     if (this.snap.at !== "map" || this.coming || this.stage.art?.id === set || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return; const old = this.stage.art?.id; this.moving = true; this.set({ coming: true });
-    this.coming = this.into(set, true).then(() => { if (this.dead) return; this.lay(this.stage.art!.map.level); this.fade = 1; this.mapAt = this.wall; this.was = performance.now(); }).catch((e) => { console.error(e); if (!this.dead && this.stage.art?.id !== old) this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }).then(() => { this.moving = false; this.coming = null; if (!this.dead) this.set({ coming: false }); });
+    this.coming = this.into(set, true).then(() => { if (this.dead) return; this.mapS = 0; this.lay(this.stage.art!.map.level); this.fade = 1; this.was = performance.now(); }).catch((e) => { console.error(e); if (!this.dead && this.stage.art?.id !== old) this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }).then(() => { this.moving = false; this.coming = null; if (!this.dead) this.set({ coming: false }); });
   }
-  private coming: Promise<void> | null = null; /** when this map began: its slow drift starts from the very picture it takes over from */ private mapAt = 0;
-  private mapShot() { return this.stage.art!.map.shot(this.wall - this.mapAt, this.calm, isWide(this.W, this.H)); }
+  private coming: Promise<void> | null = null; /** the way through the place that is up, and its paint (trail.ts) */ trail!: Trail; private tpaint!: TrailPaint; /** where the ball is on it, and where the scroll has asked it to be */ private mapS = 0; private mapTo = 0; private rolled = new T.Quaternion(); private mapBall = new T.Vector3();
+  /** the numbers follow every picture of the map */ onMap: ((s: number) => void) | null = null;
+  /** The map has been scrolled: roll the ball to here. A long way off, it is simply there. */
+  rollTo(s: number, now = false) { this.mapTo = s; if (now || Math.abs(s - this.mapS) > 4) this.mapS = s; }
+  /** how far you have got here */ private mapMarks() { const ls = this.trail ? WORLDS.find((w) => w.id === this.stage.art!.id)!.levels : [], i0 = LEVELS.indexOf(ls[0]), sv = this.snap.save; let done = -1, open = -1; ls.forEach((l, k) => { if (starsOf(sv, l.id).some(Boolean)) done = k; if (isOpen(sv, i0 + k)) open = k; }); this.tpaint.set(done, open, this.next - i0); }
+  private lit = 1;
+  private mapShot(dt = 0) {
+    const was = this.trail.at(this.mapS); if (dt) { const d = this.mapTo - this.mapS; this.mapS = this.calm || Math.abs(d) < 0.002 ? this.mapTo : this.mapS + d * (1 - Math.exp(-dt / 0.085)); } const p = this.trail.at(this.mapS), big = this.trail.plan.ball; this.trail.turn(was, p, this.rolled, BALL_R * big); this.mapBall.set(p.x, p.y + BALL_R * big, p.z); return this.trail.shot(this.mapS, this.W < this.H);
+  }
   // ------------------------------------------------------------ the locker and the daily gift
   private from: "title" | "map" = "title";
   /** A page over the picture: the game behind it stands still. */
@@ -289,7 +297,7 @@ export class Toss {
       this.clock += dt; const want = Math.ceil(this.clock / STEP); while (this.steps < want) { if (this.steps === want - 1) { this.prev = this.read(); this.seatWas = this.sim.ridden().d; } this.sim.step(); this.steps++; } this.poses = this.read(); const k = 1 - (this.steps * STEP - this.clock) / STEP; if (this.sim.ride) { const a = this.seatWas, b = this.sim.ridden().d; this.seat = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }; }
       this.mix = this.stage.views.map((v, i) => v.between(this.prev[i], this.poses[i], Math.min(1, Math.max(0, k)), this.mix[i] && this.mix[i].length === this.poses[i].length ? this.mix[i] : [])); if (this.mend) { const m = this.mend; m.k = Math.min(1, m.k + dt / m.secs); const e = m.secs > 0.5 ? smooth(m.k) : 1 - (1 - m.k) ** 3; this.mix = this.stage.views.map((v, i) => (m.from[i] && m.from[i].length === this.mix[i].length ? v.between(m.from[i], this.mix[i], e) : this.mix[i])); if (m.k >= 1) this.mend = null; }
       this.drop = Math.min(1, this.drop + dt / 0.26); this.since += dt; const T_ = this.sim.toy(this.level.target); if (T_?.clock && !this.level.aim) { const m = T_.mouth(); if (m) this.guide.target(m); } this.guide.showTarget(at === "play" ? this.since : -1);
-      shot = at === "title" ? titleShot(this.wall, this.calm) : at === "map" ? this.mapShot() : this.rig.aiming(dt, this.aim?.power, this.seat, this.held()); if (this.hop && (this.hop.t += dt) >= this.hop.secs) this.hop = null;
+      shot = at === "title" ? titleShot(this.wall, this.calm) : at === "map" ? this.mapShot(dt) : this.rig.aiming(dt, this.aim?.power, this.seat, this.held()); if (this.hop && (this.hop.t += dt) >= this.hop.secs) this.hop = null;
     } else {
       if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), rolling = this.level.rolls && f.over && f.inAt >= 0 && at === "play" && this.play > f.inAt + 0.6, want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : rolling ? Math.min(7, Math.max(1, (f.end - 1 - f.inAt) / 1.4)) /* it only has to come to rest: nobody wants to wait for that */ : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
       bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f); { const L = LOOKS[lookAt(this.snap.save.ball)]; if (L.trail && !this.calm && this.hold <= 0 && this.play < (f.over ? f.end : 60) - 0.4) this.bits.trail(f.at(this.play), L.trail); }
@@ -342,7 +350,8 @@ export class Toss {
     if (!f && this.hop) BQ.copy(this.hop.q).slerp(SPOT_Q, smooth(Math.min(1, (this.hop.t / this.hop.secs) * 1.25)));
     else if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
     else squash = this.squashAt(f); if (this.out && this.snap.at !== "watch") { p.x = this.out.ball.x; p.y = this.out.ball.y; p.z = this.out.ball.z; squash = undefined; } if (this.trek) { p.x = this.trek.p.x; p.y = this.trek.p.y; p.z = this.trek.p.z; squash = undefined; BQ.premultiply(this.tumble); }
-    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) { this.hanging(this.snap.at); this.stage.draw({ shot: s.wide || this.snap.at === "map" || this.snap.at === "title" ? s : this.rig.focus(s, p), ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt }); }
+    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; const map = this.snap.at === "map"; this.tpaint.mesh.visible = map; { const L = map ? this.trail.plan.light ?? 1 : 1; if (L !== this.lit) { this.lit = L; this.stage.gl.domElement.style.filter = L === 1 ? "" : `brightness(${L}) saturate(1.08)`; } } let size = 1; if (map) { p.x = this.mapBall.x; p.y = this.mapBall.y; p.z = this.mapBall.z; BQ.copy(this.rolled); size = this.trail.plan.ball; squash = undefined; }
+    if (!this.blind) { this.hanging(this.snap.at); this.stage.draw({ shot: s.wide || this.snap.at === "map" || this.snap.at === "title" ? s : this.rig.focus(s, p), ball: { p, q: BQ, squash, size }, poses: this.mix, t: this.wall, air: this.play, dt }); if (map) this.onMap?.(this.mapS); }
   }
   /** The ball gives when it is struck and when it lands, then rings back to round. */
   private squashAt(f: Flight) {

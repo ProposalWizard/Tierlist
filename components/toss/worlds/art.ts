@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import type { Level, SetId } from "../../../lib/toss/types";
 import type { Look, Pics, Uniforms } from "../scene/materials";
 import type { Voice } from "../sound";
-import type { Moment, Shot, Stage, Tier } from "../scene/stage";
+import type { TrailPlan } from "../trail";
+import type { Moment, Stage, Tier } from "../scene/stage";
 import type { Kit, Painters } from "../scene/toys";
 
 type C3 = [number, number, number];
@@ -55,17 +56,10 @@ export interface WorldArt {
   extra?(o: { kit: Kit; stage: Stage }): Extra;
   /** Star drawings only this world uses. */
   icons?: Record<string, ReactNode>;
-  /** The picture behind the levels of this world, and where its stops stand in it (shares of the screen). */
-  map: { level: Level; /** `wide`: a screen wider than it is tall, more or less (isWide) */ shot(t: number, calm: boolean, wide?: boolean): Shot; stops: [number, number][]; /** on a wide screen; worked out (wayWide) unless told */ wide?: [number, number][]; /** where the name goes on a wide screen, 0..1 down (just under the top unless told) */ name?: number };
+  /** The map of this world: how it is dressed for it, and the way through it that the ball rolls along (trail.ts). */
+  map: { level: Level; trail: TrailPlan };
   /** The sound of being there: a file in sound/, the seconds it loops between, how loud. */
   bed: { file: string; loop: [number, number]; gain: number };
   /** Its own knocks, answers and loops (see sound.ts). */
   voice?: Voice;
-}
-
-/** A computer, a tablet, a phone on its side: the map has its own framing, its own picture (map-wide.webp) and its own way through for these. */
-export const isWide = (w: number, h: number) => w / h > 0.7;
-/** The way through on a wide screen: three long rows, left to right, then back, then left to right again, closing up as they go away from you. */
-export function wayWide(n: number): [number, number][] {
-  const rows = n > 9 ? 3 : 2, out: [number, number][] = []; let left = n; for (let r = 0; r < rows; r++) { const k = Math.ceil(left / (rows - r)), far = rows === 3 ? r / 2 : r * 0.8, half = 0.37 - 0.11 * far, y = 0.875 - (0.175 - 0.02 * r) * r; left -= k; for (let i = 0; i < k; i++) { const f = k > 1 ? i / (k - 1) : 0.5, s = (r % 2 ? 1 - f : f) * 2 - 1; out.push([0.5 + s * half, y + Math.cos(s * 3.1) * 0.014]); } } return out;
 }

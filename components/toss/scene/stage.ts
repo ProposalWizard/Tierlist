@@ -23,7 +23,7 @@ export type Tier = 0 | 1 | 2 | 3;
 export interface Shot { at: T.Vector3; look: T.Vector3; fov: number; roll?: number; /** metres: sharp from, sharp to, fully soft */ sharp: [number, number, number]; /** a view of everything: nothing in it goes soft */ wide?: true }
 export interface Moment {
   shot: Shot;
-  ball: { p: { x: number; y: number; z: number }; q: T.Quaternion; /** pressed flatter along d: k = 1 is round */ squash?: { d: { x: number; y: number; z: number }; k: number }; show?: boolean };
+  ball: { p: { x: number; y: number; z: number }; q: T.Quaternion; /** pressed flatter along d: k = 1 is round */ squash?: { d: { x: number; y: number; z: number }; k: number }; show?: boolean; /** drawn this much bigger (the map) */ size?: number };
   poses: Pose[];
   /** The level's clock and seconds since the kick. */
   t: number; air: number; dt: number;
@@ -128,11 +128,11 @@ export class Stage {
   draw(m: Moment, to: T.WebGLRenderTarget | null = null) {
     const { cam, u, gl } = this, s = m.shot, tall = this.look(s);
     const t = (u.uTime.value = m.t); (u.uSway.value as T.Vector4).set(Math.sin(t * 0.7) * 0.012 + Math.sin(t * 1.9) * 0.004, Math.cos(t * 0.53) * 0.012, Math.sin(t * 0.41 + 1) * 0.014, Math.cos(t * 0.6) * 0.01); (u.uFocus.value as T.Vector4).set(...s.sharp, this.post.blur ? 1 : 0);
-    const b = m.ball; this.ball.visible = b.show !== false; this.ball.position.set(b.p.x, b.p.y, b.p.z); this.ball.quaternion.copy(b.q); if (b.squash && Math.abs(b.squash.k - 1) > 1e-3) {
+    const b = m.ball; this.ball.visible = b.show !== false; this.ball.position.set(b.p.x, b.p.y, b.p.z); this.ball.quaternion.copy(b.q); this.ball.scale.setScalar(b.size ?? 1); if (b.squash && Math.abs(b.squash.k - 1) > 1e-3) {
       const { d, k } = b.squash, w = 1 / Math.sqrt(k), g = k - w, sink = (1 - k) * BALL_R; SQ.set(w + g * d.x * d.x, g * d.x * d.y, g * d.x * d.z, 0, g * d.x * d.y, w + g * d.y * d.y, g * d.y * d.z, 0, g * d.x * d.z, g * d.y * d.z, w + g * d.z * d.z, 0, 0, 0, 0, 1);
       SM.compose(ZERO, b.q, ONE); this.ball.matrixAutoUpdate = false; this.ball.matrix.makeTranslation(b.p.x - d.x * sink, b.p.y - d.y * sink, b.p.z - d.z * sink).multiply(SQ).multiply(SM); this.ball.matrixWorldNeedsUpdate = true;
     } else this.ball.matrixAutoUpdate = true;
-    (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R : 0);
+    (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R * (b.size ?? 1) : 0);
     this.views.forEach((v, i) => m.poses[i] && v.show(m.poses[i], m.air)); this.moveFeet(m); this.extra?.see?.(cam); this.extra?.frame?.(m);
     this.cull(cam);
     gl.info.reset();

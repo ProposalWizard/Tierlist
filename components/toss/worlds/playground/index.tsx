@@ -7,7 +7,7 @@ import { BIG_VIEWS } from "../../scene/big";
 import { STEADY } from "../../scene/glsl";
 import { Grass } from "./grass";
 import { PLAYGROUND_GLSL, Sunlight } from "./light";
-import { MAP, mapShot } from "./shots";
+import { MAP } from "./shots";
 import { lamp, pane, STILLS, stuff, TOYS } from "./surfaces";
 import { STREET_VIEWS } from "../street/views";
 import { beyond } from "../../scene/beyond";
@@ -54,7 +54,7 @@ export const PLAYGROUND_ART: WorldArt = {
     lost: <><path d="M2.500 13h13v8" />{dot(9, 9.800, 2.400)}<path d="M13 6c4 0 6.500 3 6.500 9M17 13l2.500 3 2.300-3.200" /></>,
     desks: <><path d="M2.500 12h8v8M13.500 12h8v8M4.500 12v8M15.500 12v8" /><path d="M3 7c3-3 5-3 7 1 2-4 4-4 6.500-1" />{dot(19, 7.500, 2)}</>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.915], [0.5, 0.935], [0.8, 0.905], [0.79, 0.805], [0.5, 0.83], [0.21, 0.8], [0.22, 0.7], [0.5, 0.725], [0.78, 0.695], [0.76, 0.595], [0.5, 0.62], [0.25, 0.59], [0.5, 0.52], [0.79, 0.5]] },
+  map: { level: MAP, trail: { way: [[5.8, 0, 7.4], [3.8, 0, 7.0], [0.8, 0, 6.4], [3.0, 0, 5.2], [0.0, 0, 4.4], [2.6, 0, 3.3], [-0.4, 0, 2.4], [-0.2, 0, 0.2], [2.9, 0, -0.4], [0.9, 0, -3.2], [3.9, 0, -4.2], [7.2, 0, -4.6], [4.6, 0, -6.4], [7.5, 0, -7.6], [6.0, 0, -9.6], [7.6, 0, -11.2]], back: 4.2, up: 9.6, ahead: 1.9, fov: 52, above: true, light: 1.38, ball: 3.2, wide: 0.19 } },
   bed: { file: "playground/frost", loop: [0.04, 24.04], gain: 0.4 },
   voice: {
     folder: "playground", ones: ["schoolbell", "seesaw", "crack", "roundabout", "flutter", "lights"],
