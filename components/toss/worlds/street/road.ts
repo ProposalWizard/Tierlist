@@ -4,12 +4,12 @@ import { FILM, LIGHT, OUT } from "../../scene/glsl";
 import { BUMP, type Pics, type Uniforms, VERT } from "../../scene/materials";
 import type { Stage, Tier } from "../../scene/stage";
 
-export const roadUniforms = (): Uniforms => ({ uMir: { value: null }, uMirM: { value: new T.Matrix4() }, uMirOn: { value: 0 }, uWet: { value: 1 } });
+export const roadUniforms = (): Uniforms => ({ uMir: { value: null }, uMirM: { value: new T.Matrix4() }, uMirOn: { value: 0 }, uWet: { value: 1 }, /* puddles somebody put there (x, z, half sizes), and how much drier the rest is */ uPud: { value: Array.from({ length: 3 }, () => new T.Vector4(0, 99, 0.1, 0.1)) }, uDry: { value: 0 } });
 
 export function wet(u: Uniforms, pics: Pics, name: "tar" | "pave"): T.ShaderMaterial {
   const m = new T.ShaderMaterial({ defines: { STILL: "", LAMPS: "", [name.toUpperCase()]: "" }, vertexShader: VERT, uniforms: { ...u, tD: { value: pics[`${name}_d`] }, tNR: { value: pics[`${name}_nr`] } }, fragmentShader: `${LIGHT}${FILM}
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint, vLamp; centroid varying vec2 vSunPaint;
-uniform sampler2D tD, tNR, uMir; uniform mat4 uMirM; uniform float uMirOn, uWet;
+uniform sampler2D tD, tNR, uMir; uniform mat4 uMirM; uniform float uMirOn, uWet, uDry; uniform vec4 uPud[3];
 ${BUMP}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), k = fract(p); k = k * k * (3. - 2. * k); return mix(mix(hash(i), hash(i + vec2(1., 0.)), k.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), k.x), k.y); }
@@ -22,6 +22,10 @@ void main() {
     low -= .07;
   #else
     low += .10 * smoothstep(2.35, 3.05, abs(vP.x)) * step(vP.z, 7.4); // water lies along the kerbs
+  #endif
+  low -= uDry;
+  #ifdef TAR
+    for (int i = 0; i < 3; i++) { vec2 e = (vP.xz - uPud[i].xy) / uPud[i].zw; low = mix(low, .82, smoothstep(1.06, .86, length(e) + (noise(vP.xz * 3.1) - .5) * .28)); }
   #endif
   float pool = smoothstep(.50, .60, low + (1. - nr.z) * .06) * uWet, damp = uWet;
   vec3 b = bump(n, vP, vUv, (nr.xy * 2. - 1.) * mix(.9, .28, damp) * (1. - pool)); vec2 rg = uRain > .01 && far < 9. ? rings(vP.xz) * uRain * (.35 + .65 * pool) * smoothstep(9., 4., far) : vec2(0.);
