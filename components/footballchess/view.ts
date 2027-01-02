@@ -87,7 +87,9 @@ export class View {
   turnTable(s: Side) { if (this.mine === s) return; this.mine = s; this.refit(); }
   private get front() { return this.mine ? -1 : 1; }
   private ballAt(s: number): [number, number, number] { const y = this.home.yaw, c = Math.cos(y), n = Math.sin(y), a = 0.33, b = 0.33; return [X(s) + c * a + n * b, R, Z(s) - n * a + c * b]; }
-  private standAt(m: Man, s: number) { m.at = s; m.g.visible = true; m.g.position.set(X(s), 0, Z(s)); m.r.rotation.set(0, sideOf(m.m) ? 0 : Math.PI, 0); m.r.scale.setScalar(SIZE); }
+  /** which way he faces: up the pitch, or half turned to you when the pitch lies on its side */
+  private stance(m: Man) { const a = this.sideways ? Math.sign(Math.sin(this.home.yaw)) * 0.85 : 0; return sideOf(m.m) ? a : Math.PI - a; }
+  private standAt(m: Man, s: number) { m.at = s; m.g.visible = true; m.g.position.set(X(s), 0, Z(s)); m.r.rotation.set(0, this.stance(m), 0); m.r.scale.setScalar(SIZE); }
   private seat(m: Man): [number, number] { const i = [3, 2, 1, 4, 5, 6].indexOf(kindOf(m.m)), s = sideOf(m.m) ? -1 : 1; return [[-3.35, -2.72, -2.08, 2.08, 2.72, 3.35][i], s * 5.15]; }
   private benched(m: Man) { m.at = -1; const [x, z] = this.seat(m); m.g.visible = true; m.g.position.set(x, 0, z); m.r.rotation.set(0, sideOf(m.m) ? 0.3 : Math.PI + 0.3, 0); m.r.scale.setScalar(0.62); }
   place(p: Pos, only = false) {
@@ -165,7 +167,7 @@ export class View {
     await Promise.all([...jobs, this.run(0.75, (t) => { const k = ease(t); this.ball.position.set(b.x + (e[0] - b.x) * k, R + Math.sin(t * Math.PI) * 1.4, b.z + (e[2] - b.z) * k); })]); this.place(p);
   }
   /** A man who may not do that shakes his head. */
-  refuse(s: number) { const m = this.crew.find((q) => q.at === s); if (!m) return; const y = sideOf(m.m) ? 0 : Math.PI; void this.run(0.34, (t) => { m.r.rotation.y = y + Math.sin(t * 19) * 0.3 * (1 - t); }); }
+  refuse(s: number) { const m = this.crew.find((q) => q.at === s); if (!m) return; const y = this.stance(m); void this.run(0.34, (t) => { m.r.rotation.y = y + Math.sin(t * 19) * 0.3 * (1 - t); }); }
 
   /* ---------- lit squares ---------- */
   private tile(to: THREE.Group, t: string, x: number, z: number, size: number, color: string, a = 1, y = 0.012, rot = this.home.yaw) { const m = new THREE.Mesh(this.plane, new THREE.MeshBasicMaterial({ map: this.tex[t], color, transparent: true, opacity: a, depthWrite: false, toneMapped: false })), g = new THREE.Group(); m.rotation.y = rot; m.scale.setScalar(size); m.renderOrder = 1; g.position.set(x, y, z); g.add(m); to.add(g); return g; }
@@ -210,11 +212,11 @@ export class View {
   /** Fills the free part of the screen (in points) with the board. */
   fit(w: number, h: number, room: Room) {
     const same = w === this.w && h === this.h; this.w = w; this.h = h; this.room = room; if (!same) { this.px = Math.min(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, w * h > 1.4e6 ? 1.5 : 2.5); this.gl.setPixelRatio(this.px); this.gl.setSize(w, h, false); this.ground?.point(this.px); } this.cam.aspect = w / h; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
-    const fw = w - room.left - room.right, fh = h - room.top - room.bottom, ratio = fh / fw, side = (this.sideways = ratio < 0.8), keep = this.now, yaw = (this.mine ? Math.PI : 0) + (side ? Math.PI / 2 : 0), p: Pose = { x: 0, y: 0, z: 0, d: 30, tilt: 0, yaw, ox: 0, oy: 0 };
+    const fw = w - room.left - room.right, fh = h - room.top - room.bottom, ratio = fh / fw, side = (this.sideways = ratio < (h < 560 ? 1.05 : 0.7)), keep = this.now, yaw = (this.mine ? Math.PI : 0) + (side ? Math.PI / 2 : 0), p: Pose = { x: 0, y: 0, z: 0, d: 30, tilt: 0, yaw, ox: 0, oy: 0 };
     const f = this.front, pts = (side ? [[-3.75, 0, -5.6], [3.75, 0, -5.6], [-3.75, 0, 5.6], [3.75, 0, 5.6]] : [[-3.66, 0, -5.55 * f], [3.66, 0, -5.55 * f], [-3.66, 0, 5.5 * f], [3.66, 0, 5.5 * f]]).map((q) => new THREE.Vector3(...(q as [number, number, number]))); p.tilt = ((side ? 60 : 56 + 11 * clamp((ratio - 1.05) / 0.5)) * Math.PI) / 180; let lo = 10, hi = 90, box = [0, 0, 0, 0];
     for (let i = 0; i < 26; i++) { p.d = (lo + hi) / 2; this.now = p; this.trauma = 0; this.aim(); box = [9, -9, 9, -9]; for (const q of pts) { const v = q.clone().project(this.cam); box = [Math.min(box[0], v.x), Math.max(box[1], v.x), Math.min(box[2], v.y), Math.max(box[3], v.y)]; } if (((box[1] - box[0]) / 2) * w <= fw - 4 && ((box[3] - box[2]) / 2) * h <= fh) hi = p.d; else lo = p.d; }
     // what is left over goes to the far end, where the other player sits
-    const size = ((box[3] - box[2]) / 2) * h, spare = fh - size, mid = (1 - (box[2] + box[3]) / 2) * h * 0.5, low = h - room.bottom - size / 2 - spare * (spare > 30 ? 0.2 : 0.5); p.oy = mid - low; p.ox = ((1 + (box[0] + box[1]) / 2) * w) / 2 - (room.left + fw / 2); this.home = p; this.lookFrom(); this.now = this.tripping ? keep : { ...this.at() };
+    const size = ((box[3] - box[2]) / 2) * h, spare = fh - size, mid = (1 - (box[2] + box[3]) / 2) * h * 0.5, low = h - room.bottom - size / 2 - spare * (spare > 30 ? 0.2 : 0.5); p.oy = mid - low; p.ox = ((1 + (box[0] + box[1]) / 2) * w) / 2 - (room.left + fw / 2); this.home = p; if (!this.acts.length) for (const m of this.crew) if (m.at >= 0) m.r.rotation.y = this.stance(m); this.lookFrom(); this.now = this.tripping ? keep : { ...this.at() };
     const b = this.ballSquare(); if (b >= 0 && !this.acts.length) this.ball.position.set(...this.ballAt(b)); this.aim(); this.shadow(); this.draw();
   }
   private ballSquare() { let best = -1, d = 0.8; for (const m of this.crew) if (m.at >= 0) { const q = Math.hypot(X(m.at) - this.ball.position.x, Z(m.at) - this.ball.position.z); if (q < d) { d = q; best = m.at; } } return best; }

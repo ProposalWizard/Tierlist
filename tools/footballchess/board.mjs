@@ -21,7 +21,7 @@ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
 }
 await sharp(px, { raw: { width: w, height: h, channels: 3 } }).webp({ quality: 80 }).toFile(path.join(OUT, "board.webp"));
 // the same stones for the signs, plates and buttons of the screens
-for (const [name, W, H, seed, lo, hi, vein] of [["green", 900, 1100, 300, "#0f2a1e", "#1c4431", "#5f8a72"], ["ivory", 700, 300, 340, "#e6dabd", "#f7efdc", "#c0a878"], ["red", 700, 300, 380, "#7d1015", "#a81d1f", "#e08b6c"]]) {
+for (const [name, W, H, seed, lo, hi, vein] of [["green", 900, 1100, 300, "#0f2a1e", "#1c4431", "#5f8a72"], ["red", 700, 300, 380, "#7d1015", "#a81d1f", "#e08b6c"]]) {
   const q = Buffer.alloc(W * H * 3); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = marble(i / 210, j / 210, seed, hex(lo), hex(hi), hex(vein)), o = (j * W + i) * 3; for (let k = 0; k < 3; k++) q[o + k] = c[k]; } await sharp(q, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 62 }).toFile(path.join(OUT, `ui-${name}.webp`));
 }
 // the table: pale stone with chips in it, repeating

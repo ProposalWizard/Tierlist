@@ -1,6 +1,7 @@
 "use client";
 /** Small things every screen of Football Chess uses. */
 import { useSyncExternalStore } from "react";
+import type React from "react";
 import type { Side } from "@/lib/footballchess/rules";
 import type { Table } from "./table";
 
@@ -14,3 +15,6 @@ export const Man = ({ t, side, k, className }: { t: Table; side: Side; k: number
 export const Bust = ({ t, i, className }: { t: Table; i: number; className?: string }) => (t.busts[i] ? <img className={className} src={t.busts[i]} alt="" draggable={false} /> : <i className={`${className ?? ""} fc-nobust`} />);
 /** how far up the ladder: one brass stud for each of the eight */
 export const Studs = ({ n, of = 8 }: { n: number; of?: number }) => <span className="fc-studs" aria-label={`${n} of ${of} beaten`}>{Array.from({ length: of }, (_, i) => <i key={i} data-on={i < n || undefined} />)}</span>;
+/** each rival's own colour, for the light behind him and what he says */
+export const HUE = ["#c98a0c", "#a8326e", "#2450b4", "#b2401f", "#0c8273", "#2f8a2c", "#6a3aa6", "#3b5f8f"];
+export const hue = (i: number) => ({ "--hue": HUE[i % 8] }) as React.CSSProperties;

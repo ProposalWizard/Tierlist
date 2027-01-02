@@ -11,7 +11,7 @@ import "./footballchess.css";
 
 let font = false;
 function useFont() { useEffect(() => { if (font || typeof FontFace === "undefined") return; font = true; new FontFace("FcRokkitt", `url(${asset("/footballchess/fonts/rokkitt.woff2")})`, { weight: "500 800", display: "swap" }).load().then((f) => document.fonts.add(f)).catch(() => undefined); }, []); }
-const STONES = ["green", "ivory", "red"];
+const STONES = ["green", "red"];
 
 /** `makeWire` is the live line for playing somebody online; without it the game is all here but that. */
 export default function FootballChess({ makeWire }: { makeWire?: MakeWire }) {

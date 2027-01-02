@@ -2,7 +2,7 @@
 /** Where you meet somebody: find a match, make a room, or come in with a code. */
 import { useEffect, useState } from "react";
 import { CODE_LEN, cleanCode } from "@/lib/party/party";
-import { Bust, Icon } from "./Bits";
+import { Bust, Icon, hue } from "./Bits";
 import type { Table } from "./table";
 
 export function Lobby({ t }: { t: Table }) {
@@ -13,11 +13,11 @@ export function Lobby({ t }: { t: Table }) {
   if (v && net) { const him = net.him, link = `${location.origin}${location.pathname}?join=${v.code}`, say = (s: string) => { setTold(s); setTimeout(() => setTold(""), 1800); }, copy = () => void navigator.clipboard?.writeText(link).then(() => say("Copied")).catch(() => say("Not allowed here"));
     return <div className="fc-list fc-slim fc-lobby"><Seats t={t} />{!net.found && <><div className="fc-code" aria-label={`Code ${v.code}`}>{v.code.split("").map((c, i) => <b key={i}>{c}</b>)}</div><div className="fc-two"><button className="fc-alt" onClick={copy}>{told || "Copy link"}</button><button className="fc-alt" onClick={() => { if (navigator.share) void navigator.share({ title: "Football Chess", text: `Play me at Football Chess. Code ${v.code}`, url: link }).catch(() => undefined); else copy(); }}><Icon d="share" s={22} /> Share</button></div></>}
       <p className="fc-note">{v.line === "lost" ? <b>Lost the line. Trying again.</b> : !him ? <><b>Waiting for your friend</b> Send the link, or read out the code.</> : him.ready ? <b>{him.name} is ready.</b> : <b>{him.name} is here.</b>}</p><button className="fc-go fc-tall" disabled={!him} data-set={net.ready || undefined} onClick={() => net.setReady(!net.ready)}>{net.ready ? "Ready. Waiting for the other" : "Ready"}</button></div>; }
-  return <div className="fc-list fc-slim fc-lobby"><label className="fc-field"><span>Your name</span><input value={t.save.name} maxLength={14} onChange={(e) => t.iAm(e.target.value, t.save.look)} autoComplete="off" spellCheck={false} /></label><div className="fc-pick" role="radiogroup" aria-label="Who are you?">{t.save && Array.from({ length: 8 }, (_, i) => <button key={i} role="radio" aria-checked={t.save.look === i} aria-label={`Face ${i + 1}`} data-on={t.save.look === i || undefined} onClick={() => t.iAm(t.save.name, i)}><Bust t={t} i={i} /></button>)}</div>
+  return <div className="fc-list fc-slim fc-lobby"><label className="fc-field"><span>Your name</span><input value={t.save.name} maxLength={14} onChange={(e) => t.iAm(e.target.value, t.save.look)} autoComplete="off" spellCheck={false} /></label><div className="fc-pick" role="radiogroup" aria-label="Who are you?">{t.save && Array.from({ length: 8 }, (_, i) => <button key={i} role="radio" style={hue(i)} aria-checked={t.save.look === i} aria-label={`Face ${i + 1}`} data-on={t.save.look === i || undefined} onClick={() => t.iAm(t.save.name, i)}><Bust t={t} i={i} /></button>)}</div>
     <button className="fc-go fc-tall" onClick={() => net?.seek()}>Find a match</button><button className="fc-alt fc-tall" onClick={() => net?.open()}>Make a table for a friend</button><form className="fc-join" onSubmit={(e) => { e.preventDefault(); if (typed.length === CODE_LEN) net?.join(typed); }}><input value={typed} placeholder="Code" aria-label="Code" onChange={(e) => setTyped(cleanCode(e.target.value))} autoCapitalize="characters" autoComplete="off" spellCheck={false} /><button className="fc-alt" disabled={typed.length !== CODE_LEN}>Join</button></form></div>;
 }
 /** the two chairs: you, and whoever is (or is not yet) in the other */
 function Seats({ t, looking }: { t: Table; looking?: boolean }) {
   const him = t.net?.him, [n, set] = useState(0); useEffect(() => { if (!looking) return; const i = setInterval(() => set((q) => q + 1), 420); return () => clearInterval(i); }, [looking]);
-  return <div className="fc-seats"><div data-on><Bust t={t} i={t.save.look} /><b>{t.save.name || "You"}</b></div><i>v</i><div data-on={him ? "" : undefined} data-look={!him || undefined}><Bust t={t} i={him ? him.look % 8 : looking ? n % 8 : 5} /><b>{him ? him.name : looking ? "Looking" : "Empty chair"}</b></div></div>;
+  return <div className="fc-seats"><div data-on style={hue(t.save.look)}><Bust t={t} i={t.save.look} /><b>{t.save.name || "You"}</b></div><i>v</i><div data-on={him ? "" : undefined} data-look={!him || undefined} style={hue(him ? him.look : 3)}><Bust t={t} i={him ? him.look % 8 : looking ? n % 8 : 5} /><b>{him ? him.name : looking ? "Looking" : "Empty chair"}</b></div></div>;
 }

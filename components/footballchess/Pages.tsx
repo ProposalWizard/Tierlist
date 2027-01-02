@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { RIVALS } from "@/lib/footballchess/ladder";
 import { LINES, NAMES, type Kind } from "@/lib/footballchess/rules";
 import { PACK } from "@/lib/footballchess/puzzles";
-import { Bust, Icon, Man, Studs, useTable } from "./Bits";
+import { Bust, Icon, Man, Studs, hue, useTable } from "./Bits";
 import { Lobby } from "./Lobby";
 import { HOW, today, type Table } from "./table";
 
@@ -24,7 +24,7 @@ function Menu({ t }: { t: Table }) {
   const net = t.mode === "net"; return <div className="fc-list fc-slim"><button className="fc-go fc-tall" onClick={() => t.back()}>Carry on</button><button className="fc-row" onClick={() => t.open("men")}><Man t={t} side={0} k={5} /><span><b>The six men</b><small>How each one moves, and the rules</small></span></button>{!net && <button className="fc-row" onClick={() => t.again()}><Icon d="again" s={34} /><span><b>Start again</b></span></button>}{t.mode === "puzzle" ? <button className="fc-row" onClick={() => t.open("puzzles")}><Man t={t} side={0} k={4} /><span><b>All puzzles</b></span></button> : t.mode === "cpu" ? <button className="fc-row" onClick={() => t.open("rivals")}><Bust t={t} i={t.rival} /><span><b>Somebody else</b></span></button> : null}<button className="fc-row" onClick={() => t.mute()}><Icon d={t.save.sound ? "on" : "off"} s={34} /><span><b>Sound {t.save.sound ? "on" : "off"}</b></span></button><button className="fc-row" onClick={() => (net && !t.over ? t.giveUp() : t.home())}><Icon d="close" s={34} /><span><b>{net && !t.over ? "Give up" : "Leave the table"}</b></span></button></div>;
 }
 function Rivals({ t }: { t: Table }) {
-  return <div className="fc-list fc-eight">{RIVALS.map((r, i) => { const beaten = i <= t.save.beat || (t.save.wins[i] ?? 0) > 0, shut = i > t.save.beat + 1, next = i === t.save.beat + 1; return <button key={r.name} className="fc-who" data-next={next || undefined} disabled={shut} onClick={() => t.meet(i)}><Bust t={t} i={i} /><span><b>{r.name}</b><small>{shut ? `Beat ${RIVALS[i - 1].name} first` : r.line}</small></span>{beaten ? <i className="fc-tick"><Icon d="tick" /></i> : shut ? <i className="fc-lock"><Icon d="lock" /></i> : null}</button>; })}</div>;
+  return <div className="fc-list fc-eight">{RIVALS.map((r, i) => { const beaten = i <= t.save.beat || (t.save.wins[i] ?? 0) > 0, shut = i > t.save.beat + 1, next = i === t.save.beat + 1; return <button key={r.name} className="fc-who" style={hue(i)} data-next={next || undefined} disabled={shut} onClick={() => t.meet(i)}><Bust t={t} i={i} /><span><b>{r.name}</b><small>{shut ? `Beat ${RIVALS[i - 1].name} first` : r.line}</small></span>{beaten ? <i className="fc-tick"><Icon d="tick" /></i> : shut ? <i className="fc-lock"><Icon d="lock" /></i> : null}</button>; })}</div>;
 }
 function Puzzles({ t }: { t: Table }) {
   const day = t.save.days[today()], block = (n: string) => { const out: ReactNode[] = []; PACK.forEach((p, i) => { if (p[0] === n) out.push(<button key={i} data-done={t.save.solved.includes(i) || undefined} onClick={() => t.book(i)} aria-label={`Puzzle ${i + 1}`}>{i + 1}</button>); }); return <div className="fc-nums">{out}</div>; };
