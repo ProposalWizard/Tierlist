@@ -38,7 +38,7 @@ def stops(place, a, d, n1, n2, bug, w1, w2, minute, *L):
         score(im, u + 1, *bug, x=SAFE[0] + 20, y=190, big=1.6); at(im, u + 1, .1, minute, SAFE[0] + 60 + 14 * len(minute), 330, 54, YEL, name="mn"); labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("stops"))
 HULL = lambda w, *L, **k: give("grey", "hull", "city", "ANSAH", (CITY, 2, "HULL", 0), 1, (-5.5, .11, .4), (-13.5, .11, 1.5), (.5, .5, 2.9), w, .75, "L", "86'", *L, **k)
-NEWC = lambda w, *L, **k: give("grey", "magpies", "city", "MURPHY", ("NEWCASTLE", 0, CITY, 1), 0, (-11., .11, .8), (-24., .11, 2.5), (.5, .9, .3), w, .9, "R", "41'", *L, throw=True, arc=3.0, T=1.15, eyes=(((-33, 3.6, 13), (-13, 1.5, 0), 1060), ((-30, 3.4, 11), (-8, 2.0, 0), 1120)), **k)
+NEWC = lambda w, *L, **k: give("grey", "magpies", "city", "MURPHY", ("NEWCASTLE", 0, CITY, 1), 0, (-11., .11, .8), (-24., .11, 2.5), (.5, .9, .3), w, .9, "R", "41'", *L, throw=True, arc=3.0, T=1.15, eyes=(((-34, 3.2, 8.5), (-12, 1.4, .5), 1500), ((-33, 3.2, 7.5), (-8, 1.8, .3), 1560)), **k)
 OPEN = dict(rulli=swap(P(844, fy=0), P(834, ("BENCHED AGAIN", "bench", 960, 850, 72, YEL), fy=0), "tuesday"), don=swap(P(844, fy=0), P(835, ("BACK IN GOAL", "back", 960, 850, 72, YEL), fy=0), "tuesday"))
 SHOTS = [
  ("A1", number(4, ("MISTAKES THAT LED TO GOALS", .2, 960, 690, 60), ("MOST IN THE LEAGUE", "nobody", 960, 795, 60, YEL), w=.1)),
@@ -62,12 +62,12 @@ SHOTS = [
  ("C1", P(846, ("GERONIMO RULLI, 34", "rulli", 1480, 620, 50), ("2016: SIGNED", "signed", 1480, 720, 54), ("2017: LEFT", "left", 1480, 820, 54), ("0 GAMES", "without", 1480, 930, 66, YEL), fy=0)),
  ("C2", P(847, ("UNDER £2 MILLION", "less", 960, 860, 70, YEL), fy=0)),
  ("C3", number(10, ("YEARS FROM SIGNING", .2, 960, 690, 60), ("TO HIS LEAGUE DEBUT", "debut", 960, 795, 60, YEL), w=.1)),
- ("C4", stops("grey", "everton", "city", "GEORGE", "ALCARAZ", ("EVERTON", 0, CITY, 0), "shoots", "alcaraz", "28'", ("DOUBLE SAVE", "well", 960, 880, 70, YEL))),
- ("C5", versus("RULLI", 1, "DONNARUMMA", 4, wa=.1, wb="four", title="LEAGUE CLEAN SHEETS")),
- ("D1", P(848, ("2013: JOE HART", "hart", 960, 870, 66, YEL), fy=0)),
+ ("C4", stops("grey", "everton", "city", "GEORGE", "ALCARAZ", ("EVERTON", 0, CITY, 0), "shoots", "alcaraz", "28'", ("DOUBLE SAVE", "well", 1440, 330, 70, YEL))),
+ ("C5", versus("RULLI, 1 GAME", 1, "DONNARUMMA, 17", 4, wa=.1, wb="four", title="LEAGUE CLEAN SHEETS")),
+ ("D1", P(156, ("2013: JOE HART", "hart", 960, 870, 66, YEL), fy=0)),
  ("D2", number(7, ("LEAGUE GAMES LEFT OUT", .2, 960, 690, 60), ("THEN CITY WON THE LEAGUE", "won", 960, 795, 60, YEL), w=.1)),
  ("D3", P(838, ("22 DECEMBER", "before", 960, 870, 60), fx=.3, fy=0)),
- ("qJ1", Q(835, "JOE HART", ("“WORLD-CLASS...", "world-class", 330, 220, 46), ("STRUGGLING FOR", "struggling", 1560, 700, 48), ("CONFIDENCE”", "confidence", 1560, 795, 52, YEL), fy=0, wx=330, wy=120)),
+ ("qJ1", Q(835, "JOE HART ON HIM", ("“WORLD-CLASS...", "world-class", 1590, 470, 50), ("STRUGGLING FOR", "struggling", 1590, 570, 50), ("CONFIDENCE”", "confidence", 1590, 675, 56, YEL), fy=0, wx=1590, wy=360)),
  ("D4", P(850, ("THE BEST THING HE DID", "best", 960, 870, 62, YEL), fy=0)),
  ("L42", endroom(838, "WHO'S IN GOAL NEXT?", fx=.3)),
 ]
