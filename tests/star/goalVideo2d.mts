@@ -18,7 +18,10 @@
  *  4. ON: the video has its own name ("|2d"), so a 3D copy is never played.
  *
  * Run: npx tsx tests/star/goalVideo2d.mts            (check)
- *      npx tsx tests/star/goalVideo2d.mts --write    (only on the code before the 2D look)
+ *      npx tsx tests/star/goalVideo2d.mts --write    (only when a change is meant, and proved to be the only one)
+ *
+ * 2 Jan 2027: the hashes were taken again. The gold keeper's shorts went from brown to charcoal (lib/star/kits.ts,
+ * a54d2a772); with the old colour put back, the old hashes still passed.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";

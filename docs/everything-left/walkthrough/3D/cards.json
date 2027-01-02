@@ -47,7 +47,7 @@
    ],
    "todo": [
     "Only a computer player has tested how hard it is, so your feel matters most",
-    "The rainbow flick can fail on a slower phone. The fix is being checked",
+    "Draw a move just after a turn and you can get a different one, because up is the way he runs",
     "You cannot shoot until a rainbow flick comes down",
     "It is not in normal matches yet"
    ],
@@ -59,8 +59,8 @@
    ],
    "pic": null,
    "note": null,
-   "clip": "clips/skill-drawings.mp4",
-   "clipNote": "A stop and turn, a rainbow flick, then an elastico",
+   "clip": "clips/dribble-8-drawings.mp4",
+   "clipNote": "Eight moves. The thin white line is the thumb",
    "go": "/star-dribble-dev",
    "where": "Left thumb runs, right thumb draws skills, pull back on the ball to shoot"
   },
