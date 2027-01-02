@@ -4,7 +4,7 @@
  */
 import { servedChances } from "../lib/star/fhr/servedChances";
 import { newCarry, stepCarry, skillCarry, fillTeams, carryMates, roomToRun } from "../lib/star/carry";
-import { INPUTS, drawDown, drawMove, drawRest, drawUp, runWay, type Read } from "../lib/star/skillInputs";
+import { INPUTS, drawDown, drawMove, drawRest, drawUp, type Read } from "../lib/star/skillInputs";
 import { mulberry32 } from "../lib/star/season";
 import { human } from "../tests/star/skillInputs.mts";
 const N = Number(process.argv[2]) || 100, pool = servedChances({ count: 900, seed: 29 }).filter((c) => ["long_range", "through_ball", "midfield_pass", "buildup"].includes(c.sc.kind) && roomToRun(c.sc));
@@ -16,7 +16,7 @@ for (let i = 0; waits.length + never < N && i < 5000; i++) {
   for (let j = 0; j < 6 && waits.length + never < N; j++) {
     for (let k = 0; k < 3 + r() * 80 && !c.end; k++) step();
     if (c.end || c.p.y < 6) break;
-    const h = human(INPUTS[Math.floor(r() * INPUTS.length)], r() < 0.5 ? 1 : -1, r).path, t0 = h[0].t, d = drawDown(h[0], runWay(c.was[0].h)), n0 = c.shown?.n ?? 0, far = Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y), at = c.air ? "ball in the air" : c.move ? "in a move" : !c.touches ? "pass not met yet" : far > 1.4 ? "ball ahead" : "on the ball";
+    const h = human(INPUTS[Math.floor(r() * INPUTS.length)], r() < 0.5 ? 1 : -1, r).path, t0 = h[0].t, d = drawDown(h[0]), n0 = c.shown?.n ?? 0, far = Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y), at = c.air ? "ball in the air" : c.move ? "in a move" : !c.touches ? "pass not met yet" : far > 1.4 ? "ball ahead" : "on the ball";
     let p = 1, s = -1, done = false; const ask = (q: Read | null, more: boolean) => { if (q) skillCarry(c, q, more); };
     for (let k = 1; k < 240 && !c.end; k++) {
       const now = t0 + (k * 1000) / 60; let m = null; while (p < h.length && h[p].t <= now) m = h[p++];

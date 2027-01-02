@@ -134,3 +134,4 @@
   .do { order: 1; flex: 1 1 100%; margin: 0; }
   .do > button { flex: 1 1 0; }
 }
+.gone { margin: 0 0 12px; }

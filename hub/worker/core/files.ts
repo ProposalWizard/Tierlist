@@ -1,4 +1,5 @@
 /** Files and versions: who uploaded what, and which cut is approved. */
+import { onEdits } from "../../shared/stand";
 import { same, token } from "../lib/secret";
 import { saySeconds, sayTime } from "../../shared/page";
 import { addDays, clip, midWhen, niceDay } from "../../shared/time";
@@ -211,19 +212,21 @@ export const fileRules = {
     c.db.run("DELETE FROM notes WHERE videoId=? AND versionId=?", r.videoId, r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
   }),
   /** Every finished file, newest first: who uploaded it, from where, which version. For more than one go: `before` is the id of the last one you have. */
-  "library.list": query(["videos", "files", "notes"], z.object({ q: z.string().max(200).optional(), kind: z.enum(["short", "long", "static"]).optional(), by: z.string().max(60).optional(), approved: z.boolean().optional(), /** The newest version of its video, and nobody has said yes to it. */ waiting: z.boolean().optional(), /** Only of videos that stand there. */ stage: zStage.optional(), /** Only the newest version of each video. */ newest: z.boolean().optional(), /** What stands on Edits: newest cuts to look at or to fix (onEdits in shared/stand.ts). */ edits: z.boolean().optional(), from: zDay.optional(), to: zDay.optional(), before: zId.optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
+  "library.list": query(["videos", "files", "notes"], z.object({ q: z.string().max(200).optional(), kind: z.enum(["short", "long", "static"]).optional(), by: z.string().max(60).optional(), approved: z.boolean().optional(), /** The newest version of its video, and nobody has said yes to it. */ waiting: z.boolean().optional(), /** Only of videos that stand there. */ stage: zStage.optional(), /** Only the newest version of each video. */ newest: z.boolean().optional(), /** What stands on Edits: newest cuts to look at or to fix (onEdits in shared/stand.ts). */ edits: z.boolean().optional(), /** Only videos that are booked or out (true), or only those that are neither (false). */ up: z.boolean().optional(), from: zDay.optional(), to: zDay.optional(), before: zId.optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
     const w = ["v.archivedAt IS NULL"], v: (string | number)[] = [];
     if (a.kind) { w.push("v.kind=?"); v.push(a.kind); } if (a.stage) { w.push("v.stage=?"); v.push(a.stage); }
     if (a.by) { w.push("r.by=?"); v.push(c.person(a.by)); }
     if (a.approved) w.push("r.approvedAt IS NOT NULL");
     if (a.newest || a.waiting || a.edits) w.push("r.id=v.latestVersionId"); if (a.waiting) w.push("r.approvedAt IS NULL");
-    if (a.edits) w.push("(v.stage='review' OR (r.approvedAt IS NULL AND (v.stage='scheduled' OR (v.stage='posted' AND r.at>v.stageAt))))");
+    if (a.edits) w.push("(v.stage='review' OR (r.approvedAt IS NULL AND v.stage='scheduled'))");
+    // The same as upOf in shared/stand.ts: a post that failed has not gone anywhere.
+    if (a.up !== undefined) w.push(`${a.up ? "" : "NOT "}(v.stage='posted' OR EXISTS (SELECT 1 FROM posts p WHERE p.videoId=v.id AND p.state IN ('approved','sending','part','done')) OR (v.stage='scheduled' AND NOT EXISTS (SELECT 1 FROM posts p WHERE p.videoId=v.id AND p.state='failed')))`);
     if (a.from) { w.push("r.at>=?"); v.push(c.moment(a.from, "00:00")); } if (a.to) { w.push("r.at<?"); v.push(c.moment(addDays(a.to, 1), "00:00")); }
     if (a.before) { const b = c.t.versions.get(a.before); if (b) { w.push("(r.at<? OR (r.at=? AND r.id<?))"); v.push(b.at, b.at, b.id); } }
     if (a.q?.trim()) { const q = needle(a.q); w.push(has("v.title", "v.code", "r.note")); v.push(q, q, q); }
     const rows = c.db.all(`SELECT r.* FROM versions r JOIN videos v ON v.id=r.videoId WHERE ${w.join(" AND ")} ORDER BY r.at DESC, r.id DESC LIMIT ${a.limit ?? 300}`, ...v).map((r) => c.t.versions.read(r));
     const vids = new Map(allCards(c).all.map((v) => [v.id, v]));
-    return versionViews(c, rows, vids).map((r) => { const x = vids.get(r.videoId)!; return { ...r, video: { id: x.id, code: x.code, title: x.title, kind: x.kind, stage: x.stage, who: x.who, isLatest: x.latestVersionId === r.id, isApproved: x.approvedVersionId === r.id, planDate: x.planDate, planTime: x.planTime, nextPostAt: x.nextPostAt, postState: x.postState } }; });
+    return versionViews(c, a.edits ? rows.filter((r) => onEdits(vids.get(r.videoId)!)) : rows, vids).map((r) => { const x = vids.get(r.videoId)!; return { ...r, video: { id: x.id, code: x.code, title: x.title, kind: x.kind, stage: x.stage, who: x.who, isLatest: x.latestVersionId === r.id, isApproved: x.approvedVersionId === r.id, planDate: x.planDate, planTime: x.planTime, nextPostAt: x.nextPostAt, postState: x.postState } }; });
   }),
   "file.links": query(["files"], z.object({ ids: z.array(zId).max(200) }).strict(), (c, a) => { const m = c.t.files.many(a.ids); return Object.fromEntries(a.ids.map((id) => [id, urlOf(c, m.get(id))])) as Record<string, string | null>; }),
 };

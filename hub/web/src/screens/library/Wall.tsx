@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link } from "wouter";
 import type { Kind } from "../../../../shared/lists";
 import { cx, Thumb } from "../../kit";
+import { upOf } from "../../../../shared/stand";
 import css from "./library.module.css";
 import { layOut, rowsIn } from "./list";
 
@@ -32,7 +33,7 @@ export function Wall<R extends { id: string }>({ rows, wide, under, narrow, pick
 
 /** One file on the wall: its picture, which plays when you rest on it, its number and title, and whatever the page says about it. A tap opens it. */
 export function FilmCard({ id, at, v, file, href, label, tall, chosen, onPress, still, corner, children, menu }: {
-  id: string; at: Spot; v: { code: string; title: string; kind: Kind }; file: { urls: readonly { type: string; url: string }[]; poster: string | null; seconds: number | null }; href: string; /** Read out for the whole card. */ label: string;
+  id: string; at: Spot; v: { code: string; title: string; kind: Kind; stage: string; postState?: string | null }; file: { urls: readonly { type: string; url: string }[]; poster: string | null; seconds: number | null }; href: string; /** Read out for the whole card. */ label: string;
   /** All of the card, picture and words. Given when something stands at its bottom edge. */ tall?: number; chosen?: boolean; /** Before the tap opens it. */ onPress?: (e: Click) => void; /** Doesn't play. */ still?: boolean; /** On the picture. */ corner?: ReactNode; children: ReactNode; menu?: ReactNode;
 }) {
   const film = file.urls[0]?.type.startsWith("video/") ? file.urls[0].url : null, [play, watch] = usePreview(!!film && !still);
@@ -40,7 +41,7 @@ export function FilmCard({ id, at, v, file, href, label, tall, chosen, onPress, 
     <li className={cx(css.card, chosen && css.chosen)} style={{ left: at.x, top: at.y, width: at.w, height: tall }} data-id={id} aria-setsize={at.of} aria-posinset={at.nth} onMouseEnter={watch.enter} onMouseLeave={watch.stop}>
       <Link href={href} className={css.whole} title={v.title.length > 44 ? v.title : undefined} aria-label={label} onClickCapture={(e: Click) => { if (watch.held(e)) return; onPress?.(e); }} onTouchStart={watch.down} onTouchMove={watch.move} onTouchEnd={watch.up} onTouchCancel={watch.stop} onContextMenu={(e: Click) => { if (play) e.preventDefault(); }} />
       <div className={css.pic} style={{ height: at.high }}>
-        <Thumb src={file.poster} title={v.title} kind={v.kind} seconds={play ? null : file.seconds} />
+        <Thumb up={upOf(v)} src={file.poster} title={v.title} kind={v.kind} seconds={play ? null : file.seconds} />
         {play && <video src={film!} muted loop autoPlay playsInline tabIndex={-1} aria-hidden ref={(el) => { if (el) el.muted = true; }} />}
         {file.urls.length > 1 && <span className={css.count}><Images aria-hidden />{file.urls.length}</span>}
         {corner}
