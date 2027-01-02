@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from multiprocessing import Pool
 import course as C
 cv2.setNumThreads(1)
-D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');V2=os.environ.get('DROPV')=='2';WK=REPO+'/.recordings/last-to-win/drop'+('2' if V2 else '');os.makedirs(WK,exist_ok=True);FT=REPO+'/.recordings/fonts/';AS=REPO+'/.recordings/last-to-win/assets/';X,Y=1080,1920;FPS=60;SEED=int(sys.argv[1]);TOP=-900;BOT=C.END+900
+D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');V2=os.environ.get('DROPV')=='2';WK=REPO+'/.recordings/last-to-win/drop'+('2' if V2 else os.environ.get('DROPN',''));os.makedirs(WK,exist_ok=True);FT=REPO+'/.recordings/fonts/';AS=REPO+'/.recordings/last-to-win/assets/';X,Y=1080,1920;FPS=60;SEED=int(sys.argv[1]);TOP=-900;BOT=C.END+900
 F_=lambda n,s:ImageFont.truetype(FT+n,s);AN=lambda s:F_('Anton-Regular.ttf',s);PX=lambda s:F_('Poppins-ExtraBold.ttf',s)
 def TT(s):
     f=F_('TikTokSans.ttf',s);f.set_variation_by_axes([{b'Weight':800}.get(a['name'],a['default']) for a in f.get_variation_axes()]);return f
@@ -13,6 +13,7 @@ if not os.path.exists(pk): pickle.dump(C.run(SEED),open(pk,'wb'))
 RUN=pickle.load(open(pk,'rb'));P,F,EV,FIRST,ORD=RUN['P'],RUN['F'],RUN['ev'],RUN['first'],RUN['order'];V0,V1=RUN['var']
 TE=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];CAST=['MAN UNITED','PALACE'] if not V2 else os.environ.get('CAST3','MAN UNITED,CHELSEA,SPURS').split(',');LATE=['CHELSEA','SPURS','ARSENAL','LIVERPOOL','MAN CITY','LEEDS'] if not V2 else ['ARSENAL','LIVERPOOL','NEWCASTLE','VILLA','MAN CITY','EVERTON'];rg=random.Random(SEED);rest=[t['name'] for t in TE if t['name'] not in CAST+LATE];rg.shuffle(LATE);rg.shuffle(rest);RK=CAST+LATE+rest;NAME=[None]*20
 CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}.json')).items()} if not V2 and os.path.exists(D+f'/cast_{SEED}.json') else {}
+if CM: CAST=[CM.get(ORD[0],CAST[0]),CM.get(ORD[1],CAST[1])]      # the end card names whoever really got there first
 if CM: _l=[n for n in RK if n not in CM.values()];NAME=[CM.get(b) or _l.pop(0) for b in range(20)]
 else:
     for k,b in enumerate(ORD): NAME[b]=RK[k]
@@ -187,8 +188,9 @@ def frame(k):
         yb=290;aa=min(1,(v-HE-.2)/.3)*(1 if v<VF else 1-(v-VF)/.45);lt=cached('lt',lambda:txt('UCL SPOT' if V2 else 'GOING DOWN',AN(30),(255,255,255,255),stroke=3));put(f,lt,62-10,yb-14,aa)
         for r_,q in enumerate(top): put(f,cached(('row',r_,q),lambda r_=r_,q=q:row(r_,q)),62,yb+44+r_*66,aa)
     sp=next((q for q in SPELL if q[0]<=t<q[1]),None)      # what they are singing: whoever is lowest gets their own song
-    if sp and v<VF and songs.label(sp[2]):
-        b_=min(1,(v-vt(sp[0]))/.14);pu=1+.035*max(0,math.sin((v-vt(sp[0]))*2*math.pi/max(.3,songs.beat(sp[2])*2)));p_=cached(('song',sp[2]),lambda:song(sp[2]));hd=v<HE_+.2;put(f,p_,540-p_[1].shape[1]/2 if hd else 52,(418 if hd else 540)+14*(1-b_)**2-4*(pu-1)*60,b_)
+    sk=songs.key(SPELL,SPELL.index(sp)) if sp else None
+    if sp and v<VF and songs.label(sk):
+        b_=min(1,(v-vt(sp[0]))/.14);pu=1+.035*max(0,math.sin((v-vt(sp[0]))*2*math.pi/max(.3,songs.beat(sk)*2)));p_=cached(('song',sk),lambda:song(sk));hd=v<HE_+.2;put(f,p_,540-p_[1].shape[1]/2 if hd else 52,(418 if hd else 540)+14*(1-b_)**2-4*(pu-1)*60,b_)
     lg=cached('lg',logo);put(f,lg,540-lg[1].shape[1]/2,1560)
     w=v-VF
     if w>=0:   # down
@@ -200,7 +202,7 @@ def frame(k):
     return f
 def glow(): im=Image.new('RGBA',(1080,1080));ImageDraw.Draw(im).ellipse([230,230,850,850],fill=(60,130,255,170) if V2 else (255,40,60,170));return spr(im.filter(ImageFilter.GaussianBlur(90)))
 def song(n):
-    t=songs.label(n);f=PX(36);w=int(f.getlength(t))+170;im=Image.new('RGBA',(w+20,92));d=ImageDraw.Draw(im);d.rounded_rectangle([10,8,w+10,80],36,fill=(255,255,255,250));im.alpha_composite(badge(n,58),(20,15));d.text((92,44),t,font=f,fill=(16,18,34,255),anchor='lm');e=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),'🎵',font=e,embedded_color=True);im.alpha_composite(g.resize((50,48),Image.LANCZOS),(w-54,20));return spr(im)
+    t=songs.label(n);f=next(f for f in (PX(z) for z in range(36,20,-1)) if f.getlength(t)+170<=870);w=int(f.getlength(t))+170;im=Image.new('RGBA',(w+20,92));d=ImageDraw.Draw(im);d.rounded_rectangle([10,8,w+10,80],36,fill=(255,255,255,250));im.alpha_composite(badge(n.split('#')[0],58),(20,15));d.text((92,44),t,font=f,fill=(16,18,34,255),anchor='lm');e=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),'🎵',font=e,embedded_color=True);im.alpha_composite(g.resize((50,48),Image.LANCZOS),(w-54,20));return spr(im)
 def logo(): sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2;im=Image.new('RGBA',(X,Y));kit2.brand_big(im,cx=X//2,y=900,icon=54,size=31);return spr(im.crop(im.getbbox()))
 def part(a):
     i,k0,k1=a;p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-threads','1',f'{WK}/part{i:02d}.mp4'],stdin=subprocess.PIPE)

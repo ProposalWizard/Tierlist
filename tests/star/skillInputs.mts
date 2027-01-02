@@ -1,6 +1,7 @@
 /** The skill stick (lib/star/skillInputs.ts): every drawing, drawn 100 times the way a thumb draws it. */
 import assert from "node:assert/strict";
-import { INPUTS, INPUT, drawDown, drawMove, drawRest, drawUp, forHim, keyPress, mirrorWay, readDrawing, runWay, type Drawing, type Read, type SkillInput, type Way } from "../../lib/star/skillInputs";
+import { INPUTS, INPUT, drawDown, drawMove, drawRest, drawUp, forHim, keyPress, mirrorWay, readDrawing, type Drawing, type Read, type SkillInput, type Way } from "../../lib/star/skillInputs";
+import { sideFor } from "../../lib/star/carry";
 import { mulberry32 } from "../../lib/star/season";
 const W = 390, gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
 /** A thumb: each stroke up to 16 degrees off, 0.13 to 0.3 of the phone long, bowed, corners rounded, slow or quick, jittery, a wait at some corners. */
@@ -17,8 +18,8 @@ export function human(i: SkillInput, side: 1 | -1, r: () => number, run = 0, wil
   return { path: out, corner: ways.length > 1 ? out[Math.min(14, out.length - 1)].t : 0 };
 }
 /** Through the live reader, a picture every 16 ms: everything it asked for, and when. */
-export function live(path: { x: number; y: number; t: number }[], run = 0) {
-  const got: { r: Read; t: number }[] = [], add = (r: Read | null, t: number) => { if (r) got.push({ r, t }); }, d: Drawing = drawDown(path[0], run); let i = 1; const end = path[path.length - 1].t;
+export function live(path: { x: number; y: number; t: number }[]) {
+  const got: { r: Read; t: number }[] = [], add = (r: Read | null, t: number) => { if (r) got.push({ r, t }); }, d: Drawing = drawDown(path[0]); let i = 1; const end = path[path.length - 1].t;
   for (let t = path[0].t + 8; t < end + 300; t += 8) { let m = null; while (i < path.length && path[i].t <= t) m = path[i++]; if (m && i < path.length) add(drawMove(d, m, W), t); if (i >= path.length && d.down) add(drawUp(d, path[path.length - 1], W), t); add(drawRest(d, t), t); }
   return got;
 }
@@ -34,18 +35,26 @@ if (process.argv[1]?.includes("skillInputs")) {
   assert(right / all >= 0.95);
   // a phone that lags: a point only every 50 ms
   { let ok = 0; for (let k = 0; k < 520; k++) { const i = INPUTS[k % INPUTS.length], h = human(i, -1, r).path; let t = -99; const few = h.filter((p, j) => (j === 0 || j === h.length - 1 || p.t - t >= 50) && ((t = p.t), true)), g = live(few); if (g[g.length - 1]?.r.input === i) ok++; } console.log(`a point every 50 ms: ${ok}/520 right`); assert(ok >= 440); }
-  // across the picture: forward is the way he runs
-  assert.equal(runWay({ x: 0.7, y: -0.72 }), 0); assert.equal(runWay({ x: 1, y: -0.1 }), 90); assert.equal(runWay({ x: -1, y: -0.1 }), -90); assert.equal(runWay({ x: 0.1, y: 1 }), 180);
-  for (const run of [90, -90, 180]) { let ok = 0; for (let k = 0; k < 200; k++) { const i = INPUTS[k % INPUTS.length], g = live(human(i, -1, r, run).path, run); if (g[g.length - 1]?.r.input === i) ok++; } assert(ok >= 188, `${run}: ${ok}`); }
+  // up is up the screen, whichever way he runs: the move has the drawing's name, and he leaves to the side it was drawn
+  const c0 = (deg: number) => ({ x: Math.sin((deg * Math.PI) / 180), y: -Math.cos((deg * Math.PI) / 180) });
+  for (const i of INPUTS.filter((q) => q.exit)) for (const side of [-1, 1] as const) {
+    assert.equal(sideFor(c0(0), side, i.exit), side); // straight up: as drawn
+    for (let deg = -180; deg < 180; deg += 5) {
+      const s = sideFor(c0(deg), side, i.exit), leaves = ((deg + s * i.exit) * Math.PI) / 180;
+      if (Math.abs(Math.abs(deg) - 90) <= 5 && Math.abs(i.exit - 90) < 10) assert(Math.cos(leaves) > 0.9, `${i.id} ${deg}: across the pitch, it turns him up it`);
+      assert.equal(sideFor(c0(-deg), -side as 1 | -1, i.exit) + s, 0, `${i.id} ${deg}`); // (a mirror of itself)
+    }
+  }
+  assert.equal(sideFor(c0(180), -1, 32), 1); // running back down the screen, a drawing to the left still leaves to the screen's left
   // not got it yet: the easy one of its first stroke, always something
   for (const i of INPUTS) for (const t of [40, 65, 90]) { const f = forHim({ input: i, side: -1, off: 0 }, t); assert(f.input.needs <= t); if (t >= i.needs) assert.equal(f.input, i); else assert.equal(f.input.strokes.length, 1); }
   assert.equal(forHim({ input: INPUTS.find((i) => i.id === "elastico")!, side: -1, off: 0 }, 40).side, 1); // (his foot goes out that way: that is the part he can do)
   // the keys
   for (const i of INPUTS) for (const side of [-1, 1] as const) {
     const ways = side < 0 ? i.strokes : i.strokes.map(mirrorWay), st = { ways: [] as Way[], t: 0, more: false }; let e: Read | null = null, t = 1000;
-    for (const w of ways) { if (w % 2) { keyPress(st, ((w + 7) % 8) as Way, t, 0); e = keyPress(st, ((w + 1) % 8) as Way, t + 20, 0); } else e = keyPress(st, w, t, 0); t += 180; }
+    for (const w of ways) { if (w % 2) { keyPress(st, ((w + 7) % 8) as Way, t); e = keyPress(st, ((w + 1) % 8) as Way, t + 20); } else e = keyPress(st, w, t); t += 180; }
     assert.equal(e!.input, i, `${i.id} on the keys`); assert(i.strokes.every((w) => mirrorWay(w) === w) ? e!.side === 0 : e!.side === side);
   }
-  assert(readDrawing([{ x: 0, y: 0 }, { x: 0, y: -50 }], 0, true)!.input.id === "stepover" && INPUT.waitMs === 250);
+  assert(readDrawing([{ x: 0, y: 0 }, { x: 0, y: -50 }], true)!.input.id === "stepover" && INPUT.waitMs === 250);
   console.log("skillInputs: ok");
 }

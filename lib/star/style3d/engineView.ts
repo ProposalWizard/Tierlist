@@ -76,7 +76,8 @@ import { followStep } from "./figureFollow";
 import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
 import { carryTest } from "../carry";
 import { runLook } from "./runLook";
-import { aimFromBig, BigPicture, bigGround, dribblePitch, fromBig, toBig } from "../dribblePitch";
+import { aimFromBig, BigPicture, bigGround, dribblePitch, fromBig, onRunComing, runPitch, toBig } from "../dribblePitch";
+import { storyGround } from "../storyMode/match/ground";
 import { CARRY_KICK, facesAim, placeLeft, pullBack as pullIn, through } from "./carryKick";
 import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import { addRunClips, isOwnRun, runFacts, runInfoOf } from "./strideRun";
@@ -314,7 +315,11 @@ const KEEPER_TALL = 1.07;
 export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; /** How big the ground is and how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; /** Who is likely to be seen (squad ids, your team first): their bodies are made ready before the first chance. */ people?: readonly string[]; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
   /** A bigger pitch while you dribble (dribblePitch.ts): the match's frames are put on it as they come in, and a touch is taken back off it. */
-  const pitchK = o.canvas2d ? dribblePitch() : 1, onBigPitch = new BigPicture();
+  /** The pitch this picture is on: the match's own, or the bigger one of a run with the ball (dribblePitch.ts). A place with its own ground keeps it, and so does a
+   *  match seen in 2D (its canvas shows: this view only draws the kick screen then). */
+  const ownGround = !o.canvas2d || !!o.ground || !!storyGround();
+  const pitchNow = () => (ownGround || o.canvas2d!.style.opacity !== "0" ? 1 : dribblePitch());
+  let pitchK = pitchNow(), onBigPitch = new BigPicture(), runSoon = false;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
   // Start-up (Harry, 9 Oct 2026: "the long load is when the game first starts"):
@@ -2133,10 +2138,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit.setActive(false);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
-      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && !edgeOff, pack: worldPack(), play: true, place: o.place, grow: pitchK }))
+      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && !edgeOff, pack: worldPack(), play: true, place: o.place }))
         .then(async (made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
+          // (made during a run: both stadiums now, behind the loading picture)
+          if (!ownGround && dribblePitch() !== 1) h.grow(runPitch());
+          h.grow(pitchK);
           clipArenaNearSide();
           kit?.setActive(false); // the kit drew the wait; its post pictures are freed now H draws
           ballShadow.visible = false;
@@ -2146,6 +2154,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           await new Promise((r) => setTimeout(r, 0));
           if (tk !== hToken || !h) return; // closed or changed meanwhile
           const warm = warmPeople();
+          if (runSoon) runAhead();
           (window as unknown as { __engineView3dReady?: boolean }).__engineView3dReady = true;
           return warm;
         })
@@ -2232,7 +2241,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const gameCam = !!o.canvas2d || o.gameCam === true;
   const director = new GameDirector();
   /** What is round the pitch, for the camera only (gameCam.ts CamGround): the stadium unless the place hands in its own. */
-  const ground = o.ground ?? (pitchK === 1 ? STADIUM_GROUND : { ...STADIUM_GROUND, x0: CX - bigGround(pitchK).halfW - 6, x1: CX + bigGround(pitchK).halfW + 6, y1: bigGround(pitchK).len + 4.9 }), spotOf = groundSpot(ground);
+  const roundIt = (k: number): CamGround => o.ground ?? (k === 1 ? STADIUM_GROUND : { ...STADIUM_GROUND, x0: CX - bigGround(k).halfW - 6, x1: CX + bigGround(k).halfW + 6, y1: bigGround(k).len + 4.9 });
+  let ground = roundIt(pitchK), spotOf = groundSpot(ground);
+  /** The other pitch, all of it at once: the grass, the lines, the stadium, what the camera keeps clear of and where a finger lands. At a cut. */
+  const toPitch = (k: number) => {
+    pitchK = k; onBigPitch = new BigPicture();
+    ground = roundIt(k); spotOf = groundSpot(ground);
+    h?.grow(k);
+  };
   /** This frame starts a new chance after a break (the result, the feed): the picture cuts to it. */
   let camCut = false;
   /** The camera this frame was drawn with. */
@@ -2950,7 +2966,17 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     edgeSvg.appendChild(p); edgeEls.push(p);
   }
   if (gameCam) container.appendChild(edgeSvg);
-  const running = gameCam && carryTest() ? runLook(THREE, root, container, calm) : null;
+  /** A run is coming (dribblePitch.ts runIsComing): its stadium, and what the run itself draws, a little at a time. */
+  const runAhead = () => {
+    runSoon = true;
+    if (!h || gone) return;
+    const look = h, first = !running;
+    readyRun();
+    void (ownGround ? Promise.resolve() : look.growAhead(runPitch())).then(() => { if (first && h === look && !gone) return look.compile(scene, camera); }).catch((e) => console.error("the bigger pitch could not be built ahead", e));
+  };
+  /** The feel of the run (runLook.ts): made when a run is coming, or as the first one starts. */
+  let running: ReturnType<typeof runLook> | null = null;
+  const readyRun = () => { if (gameCam && !gone) running ??= runLook(THREE, root, container, calm); };
   /** Is a ball in the air off the picture? (Its spot on the grass can be on it while the ball itself is not, and the other way round.) */
   const airOff = (b: { x: number; y: number; z: number }) => { const q = toGlass(camNow!, size.w, size.h - topBar, b); return !(q.depth > 1 && q.X > 0 && q.X < size.w && q.Y > 0 && q.Y < size.h - topBar); };
   const drawEdges = (f: EngineFrame) => {
@@ -3098,8 +3124,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const handles = ["__cam3dOrbit", "__cam3dTilt", "__cam3dInput", "__ev3dProject"] as const, onWin = window as unknown as Record<string, unknown>;
   const ours = handles.map((k) => onWin[k]);
   let gone = false;
+  const offRun = gameCam ? onRunComing(runAhead) : () => {};
   const view: EngineView = {
     frame(f) {
+      const k = pitchNow(), other = k !== pitchK;
+      if (other) toPitch(k);
       ownBall = f.ball && { x: f.ball.x, y: f.ball.y };
       f = onBigPitch.frame(f, pitchK);
       frameNo++;
@@ -3114,7 +3143,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         eyeSeen.clear(); if (e.feel?.jumpers) eyeSees(f.figures.map((g, i) => ({ x: g.x + (by[i]?.x ?? 0), y: g.y + (by[i]?.y ?? 0) })), { t: e.t, D: e.D, spot: e.spot, from: e.from, at: e.at!, feel: e.feel }, br, camera.aspect, calm).forEach((q, i) => { if (q) eyeSeen.add(f.figures[i].sid); });
       } else if (eyeSide.size) eyeSide.forEach((b, id) => { const d = Math.hypot(b.x, b.y), q = f.phase === "aim" || d < 0.01 ? 0 : Math.max(0, 1 - (EDGE.back * dt) / d); b.x *= q; b.y *= q; if (!q) eyeSide.delete(id); }); // (at a jog, never a slide)
       if (eyeSide.size) f = { ...f, figures: f.figures.map((g) => { const b = eyeSide.get(g.sid); return b ? { ...g, x: g.x + b.x, y: g.y + b.y } : g; }) };
-      chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
+      chanceCut = animFix && prevPhase !== null && (((prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase) || other);
       opened = prevPhase === null || chanceCut ? 0 : opened + dt;
       camCut = (f.phase === "aim" || (f.phase === "tdDribble" && !!f.run?.carry && prevPhase !== "tdDribble")) && prevPhase !== "aim" && prevPhase !== "flight" && prevPhase !== "contact" && prevPhase !== "runup";
       prevPhase = f.phase;
@@ -3177,7 +3206,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       mssEye.on = !!eye;
       { // the crowd goes quiet behind a ball on its way to you (real/playCrowd.ts), and is itself again as you hit it
         // ...and a touch quieter as you go flat out with it (runLook.ts)
-        const me = f.run?.carry && f.phase === "tdDribble" ? bodies.get("you") : undefined, soft = running?.frame(dt, me?.init ? { x: me.x - CX, z: me.y, pace: carryCam.pace, turn: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null) ?? 0;
+        const me = f.run?.carry && f.phase === "tdDribble" ? bodies.get("you") : undefined, soft = (me && readyRun(), running)?.frame(dt, me?.init ? { x: me.x - CX, z: me.y, pace: carryCam.pace, turn: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null) ?? 0;
         const to = eye ? 1 : soft;
         if (to || quiet) {
           quiet += (to - quiet) * (1 - Math.exp(-dt / 0.15)); if (!to && quiet < 0.01) quiet = 0;
@@ -3421,7 +3450,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (ball.parent) { ball.parent.updateMatrixWorld(true); ball.parent.worldToLocal(v); }
         }
         const rb = f.phase === "tdDribble" && ownRun ? bodies.get("you") : undefined, ra = rb && LOCO.has(rb.state) ? rb.p.actions[rb.state] : undefined;
-        if (rb && ra && Math.hypot(rb.x - fb0.x, rb.y - fb0.y) < 3) {
+        if (rb && ra && fb0.z < 0.1 && Math.hypot(rb.x - fb0.x, rb.y - fb0.y) < 3) { // (not a ball in the air over them: a rainbow flick)
           // your run: a touch every stride (onTheBall.ts), off the right boot
           const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = legOf(rb) / 0.756, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
           if (pace > 0.8) carry.u = ((((ra.time - (info(rb.state)?.plants?.R?.[0]?.[0] ?? 0)) / T + ON_BALL.early) % 1) + 1) % 1;
@@ -3630,7 +3659,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       hToken++;
       handles.forEach((k, i) => { if (k === "__ev3dProject" || onWin[k] === ours[i]) delete onWin[k]; });
       onWin.__engineView3dBall = null; onWin.__engineView3dFrame = undefined;
-      offPack();
+      offPack(); offRun();
       gov.dispose();
       hball?.dispose(); hball = null; running?.dispose();
       if (homeMen) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(true)).catch(() => {}); // drills keep their ring

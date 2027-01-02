@@ -1,0 +1,3 @@
+import { makeInitialCareer } from "./lib/star/careerFlow"; import { PREMIER_LEAGUE_CLUBS } from "./lib/star/clubs"; import fs from "node:fs";
+const c: any = makeInitialCareer({ firstName: "Jack", lastName: "Miles", age: 19, skinTone: "medium", club: "Brentford", clubBadge: null, position: "ST", nationality: "England", startYear: 2026 } as any, PREMIER_LEAGUE_CLUBS as any);
+c.money = 50000; for (const k in c.skills) c.skills[k] = ({ power: 84, technique: 84 } as any)[k] ?? 74; fs.writeFileSync(process.argv[2], JSON.stringify(c)); console.log(process.argv[2], Object.keys(c).length);

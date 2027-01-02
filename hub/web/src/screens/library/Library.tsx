@@ -67,6 +67,7 @@ function Page() {
         { label: "Person", key: "who", show: <Pick aria-label="Person" empty="Anyone" options={people.list.map((p) => ({ value: p.id, label: p.name }))} value={f.who} onValue={(v) => fl.set({ who: v ?? "" })} /> },
         { label: "From", key: "from", more: true, show: <DayInput value={f.from} onValue={(v) => fl.set({ from: v ?? "" })} /> }, { label: "To", key: "to", more: true, show: <DayInput value={f.to} onValue={(v) => fl.set({ to: v ?? "" })} /> },
       ]} />}
+      {!!all.data?.length && <div className={css.gone}><Seg label="Uploaded or not" value={f.gone === "up" || f.gone === "not" ? f.gone : ""} onValue={(gone) => fl.set({ gone })} options={GONE} /></div>}
       {picking && (
         <div className={css.picked} role="region" aria-label="Picked files">
           <b className="nums" aria-live="polite">{chosen.length ? `${chosen.length} picked` : "Pick files"}</b>
@@ -89,6 +90,7 @@ function Page() {
     </>
   );
 }
+const GONE = [{ value: "", label: "All" }, { value: "not", label: "Not uploaded" }, { value: "up", label: "Uploaded" }];
 const STATES = [{ value: "", label: "Newest", short: "Newest" }, { value: "wait", label: "Waiting for a yes", short: "Waiting" }, { value: "yes", label: "Approved", short: "Approved" }, { value: "all", label: "Every version", short: "All" }];
 const Waiting = () => <div className={cx(css.grid, css.wait)} role="status" aria-label="Loading">{Array.from({ length: 8 }, (_, i) => <i key={i} className={css.blank} />)}</div>;
 const Card = memo(function Card({ r, narrow, picking, on, tick, version, ...at }: Spot & { r: LibraryFile; narrow: boolean; picking: boolean; on: boolean; tick: (id: string, row?: boolean) => void; version: ((v: LibraryFile["video"]) => void) | null }) {

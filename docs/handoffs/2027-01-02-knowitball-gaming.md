@@ -57,5 +57,30 @@
 - Off for players today, never say live: shot power, keeper catches, match flow, team-mates running on before a shot.
 - Football videos (United, Imperialism, skills, match films) stay with "YouTube videos + uploads"; football shorts and statics with "Shorts, cartoon + statics". Tell them before touching a post of theirs.
 
+## Devlog plan, 2 Jan 2027 (waiting for Harry's yes)
+- The page: artifact `6adab44e-3090-4fd2-bb98-8ac91b3233dd`. Nothing filmed, built or released.
+- Harry, later on 2 Jan: undecided things stay hidden, loads of shorts per devlog (RUL-KIB-028). The page now ends on a beta a few versions behind today, with ten shorts a week. Still to get: his hidden list and his yes.
+- Version 8 opens with a 3D match view: take it out if 3D stays hidden.
+- Ruling: every episode ships its own playable version the same day (RUL-KIB-027).
+- All five versions ran here and are pictured on the page. How to run them: `scripts/marketing/old-builds/VERSIONS.md`.
+- Shape: one continuous build, every step a short, steps listed per version on the page.
+- Shorts research (YouTube Shorts search, 2 Jan): bug and "begged me to add" clips reached 1.5M to 3.9M, "Day N of my football game" about 3.6k. Mortal Rite, TikTok 2022: 253 clips, 498k average, about 1 wishlist per 2,000 views. TikTok's own counts could not be read.
+- Newest (RUL-KIB-029): a devlog can be one feature. Five big devlogs (Tuesdays), five small (Fridays), four releases: table in `docs/marketing/videos/DEVLOG-SERIES.md`. The line below is the older plan.
+- Before that: six episodes, closed beta Tue 16 Feb (DEVLOG-SERIES.md). The ten-episode build list here is the older split.
+- Builds, by episode: 1 `89f1369ec` then `de8efac17`; 2 `33f75be09`; 3 `54cdbe01d`; 4 `15fd6a297` / `4f3ce12de`; 5 `a403414fb`, `9258090f8`, `a70178116`; 6 `25f5c45fd`; 7 `b9916b0b7` (left over: `b08c900ef`); 8 `c2247410e`; 9 `70063d2d7`; 10 today. Check each fault in its exact build before the script is final.
+- Tried: `89f1369ec` played into a match with a made-up club list. `54cdbe01d` only reached its loading page; it needs `npm install --ignore-scripts --legacy-peer-deps` (`npm ci` fails).
+- Not tried: a public build, a phone, any build from 3 on past loading.
+- Before any old build is public: own address, no live database or accounts, photos and badges out, old security holes checked, feedback button, off switch.
+- Research (YouTube search, 2 Jan): the same maker's numbered titles got about 1k, his claim titles 27k to 139k. "Now You Can Play It" got 86k after a 27k video. Strong hint, not proof.
+- The hub has no release day, play-link field or reminder. Grok Bot is not plugged in (Marketing Studio chat, 2 Jan).
+
 ## Still running
 Nothing for this channel.
+
+## Later on 2 Jan: version 1 built, private
+Harry: "Build version 1". Made with `scripts/marketing/old-builds/v1/`; a page only Harry can open. Script for the first small devlog and six shorts: `docs/marketing/videos/devlog-01-no-other-team/script.md` (short 673 on the hub). Title changed, because version 1 does have red dots: "The Other Team Scores Without The Ball".
+Waiting for Harry: does version 1 play right on his phone, and is the script a yes. Not released, not filmed, not posted.
+
+First cut of short 673 made and sent to Harry, waiting for his notes. Hub split (Harry: "seperating this from the other youtube vids/current rotation"): the Marketing Studio chat says a third hub profile "Knowitball Gaming" is cleanest, no code. Moves longs 016, 018, 019, 021 and shorts 077-088, 090, 673. Needs Harry's yes. Until then no gaming video is booked to the football YouTube.
+
+Harry paused the cuts: research and a ChatGPT opinion first (`docs/marketing/research/viral-game-videos-2027-01-02.md`), and he hates the whispery AI read (RUL-KIB-031). Waiting for: his links, ChatGPT's answer, his voice pick.

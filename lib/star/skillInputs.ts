@@ -3,8 +3,8 @@
  * fifa, a stop and turn would be down left, rainbow flick, down up, these would be decided by your skill rating").
  *
  * The right thumb draws one stroke, two, or a half circle, without lifting. The same drawing is always the same move. It
- * looks like what the foot does. Directions are read against the way he is running: up is forward. He runs up the picture
- * most of the time, and anything within 50 degrees of that counts as up; if he runs across it, forward is the way he runs.
+ * looks like what the foot does. Up is always up the screen, whichever way he runs (RUL-3D-052; Harry, 2 Jan 2027): read
+ * against his run, the same drawing just after a turn gave another move. Which side he leaves by is carry.ts `sideFor`.
  *
  * The first stroke starts its own easy move at once. A second one that follows in time turns it into the bigger move.
  * Pure: strokes in, moves out. Test: tests/star/skillInputs.mts.
@@ -44,15 +44,7 @@ export const INPUTS: readonly SkillInput[] = [
 export const SKILL_START = 35;
 export const mirrorWay = (w: Way): Way => ((8 - w) % 8) as Way;
 
-/** Which way he runs, as the thumb means it: the picture's up while he goes roughly up it, else the way he goes. Degrees clockwise from the picture's up: 0, 90, 180, -90. */
-export function runWay(h: { x: number; y: number }): number {
-  const a = (Math.atan2(h.x, -h.y) * 180) / Math.PI;
-  return Math.abs(a) <= INPUT.up ? 0 : Math.abs(a) >= 180 - 40 ? 180 : a > 0 ? 90 : -90;
-}
-
 export const INPUT = {
-  /** Up to this far off the picture's up he still runs up it (degrees). */
-  up: 50,
   /** A stroke is one from this far (share of the phone's width); the second one from this far. */
   first: 0.075, next: 0.055,
   /** A second stroke may begin this long after the first has stopped (ms), with the thumb still down or put down again. */
@@ -92,10 +84,10 @@ const SHAPES: Shape[] = INPUTS.flatMap((input) => ([-1, 1] as const).flatMap((si
 
 export interface Read { input: SkillInput; /** 1: he leaves to his right, -1 to his left, 0: straight on (he picks the open side). */ side: 1 | -1 | 0; /** How far off the drawing it was (0: spot on). */ off: number }
 const DIFF = (s: Shape): Read["side"] => (s.input.strokes.every((w) => mirrorWay(w) === w) ? 0 : s.side);
-/** What this drawing is. `path`: glass points, y down; `run`: runWay. `single`: only one-stroke moves (the left thumb's snap, a short swipe). Always something, if it is a stroke at all. */
-export function readDrawing(path: readonly P2[], run = 0, single = false): Read | null {
+/** What this drawing is. `path`: glass points, y down. `single`: only one-stroke moves (the left thumb's snap, a short swipe). Always something, if it is a stroke at all. */
+export function readDrawing(path: readonly P2[], single = false): Read | null {
   if (path.length < 2) return null;
-  const a = (-run * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), t = steps(even(path.map((p) => ({ x: p.x * c - p.y * s, y: p.x * s + p.y * c }))));
+  const t = steps(even(path));
   let best: Read | null = null;
   for (const q of SHAPES) { if (single && q.input.strokes.length > 1) continue; const off = unlike(t, q.steps); if (!best || off < best.off) best = { input: q.input, side: DIFF(q), off }; }
   return best;
@@ -110,17 +102,17 @@ export function forHim(r: Read, technique: number): Read {
 /** THE THUMB, as it draws. `move`/`up` give what to do now: a first stroke's own easy move at once, then the bigger one it turned into. */
 export interface Drawing {
   path: (P2 & { t: number })[]; down: boolean;
-  /** What has been asked for so far; when it turned (ms, 0: not yet); which way he ran as it began. */
-  got: Read | null; turned: number; run: number;
+  /** What has been asked for so far; when it turned (ms, 0: not yet). */
+  got: Read | null; turned: number;
   /** Read to its end: the next stroke is a new drawing. */
   over: boolean;
   /** A second touch carries on from where the first one ended, wherever on the glass it lands: how far to move it. */
   dx: number; dy: number;
 }
-export function drawDown(at: P2 & { t: number }, run: number, was?: Drawing | null): Drawing {
+export function drawDown(at: P2 & { t: number }, was?: Drawing | null): Drawing {
   const e = was?.path[was.path.length - 1];
   if (was && e && !was.down && !was.over && was.got && !was.turned && at.t - e.t <= INPUT.waitMs) { was.path.push({ ...e, t: at.t }); return Object.assign(was, { down: true, dx: e.x - at.x, dy: e.y - at.y }); }
-  return { path: [{ ...at }], down: true, got: null, turned: 0, run, over: false, dx: 0, dy: 0 };
+  return { path: [{ ...at }], down: true, got: null, turned: 0, over: false, dx: 0, dy: 0 };
 }
 const long = (p: readonly P2[], i0 = 0) => { let l = 0; for (let i = i0 + 1; i < p.length; i++) l += dist(p[i - 1], p[i]); return l; };
 /** How far (px) the newest stretch goes a different way from the start of the drawing: its second stroke so far. */
@@ -137,7 +129,7 @@ export function drawMove(d: Drawing, at: P2 & { t: number }, w: number): Read | 
   // a thumb that lay still and then went on: the wait counts from when it stopped
   if (d.got && !d.turned && at.t - last.t > INPUT.waitMs) { Object.assign(d, { path: [last, q].map((p) => ({ ...p, t: at.t })), got: null }); return null; }
   d.path.push(q);
-  if (!d.got) return dist(d.path[0], q) >= INPUT.first * w ? (d.got = readDrawing(d.path, d.run, true)) : null;
+  if (!d.got) return dist(d.path[0], q) >= INPUT.first * w ? (d.got = readDrawing(d.path, true)) : null;
   if (!d.turned) { if (second(d.path, w) >= INPUT.next * w) d.turned = at.t; return null; }
   // (read again as it goes on: two strokes can still turn out to be a half circle)
   return at.t - d.turned >= INPUT.turnMs && !bends(d.path) ? again(d) : null;
@@ -148,7 +140,7 @@ function bends(p: readonly (P2 & { t: number })[]): boolean {
   return l > 4 && (x * u + y * v) / l < 0.86;
 }
 function again(d: Drawing, whole = false): Read | null {
-  const r = readDrawing(d.path, d.run), was = d.got; if (!r || (was && r.input === was.input && r.side === was.side) || (!whole && r.input.strokes.length < 2)) return null;
+  const r = readDrawing(d.path), was = d.got; if (!r || (was && r.input === was.input && r.side === was.side) || (!whole && r.input.strokes.length < 2)) return null;
   return (d.got = r);
 }
 const finish = (d: Drawing): Read | null => { d.over = true; return again(d, true); };
@@ -162,28 +154,28 @@ export function drawRest(d: Drawing, now: number): Read | null {
 export function drawUp(d: Drawing, at: P2 & { t: number }, w: number): Read | null {
   const m = d.over ? null : drawMove(d, at, w); d.down = false;
   if (d.over) return m;
-  if (!d.got) { const r = long(d.path) >= INPUT.next * w && at.t - d.path[0].t < 700 ? readDrawing(d.path, d.run, long(d.path) < INPUT.first * w * 1.5) : null; d.got = r; d.over = !r || r.input.strokes.length > 1; return r; } // (a phone that lags hands over a whole drawing at once)
+  if (!d.got) { const r = long(d.path) >= INPUT.next * w && at.t - d.path[0].t < 700 ? readDrawing(d.path, long(d.path) < INPUT.first * w * 1.5) : null; d.got = r; d.over = !r || r.input.strokes.length > 1; return r; } // (a phone that lags hands over a whole drawing at once)
   if (d.turned || second(d.path, w) >= INPUT.next * w * 0.75) return finish(d) ?? m;
   // one stroke: read again by the whole of it (it may have started crooked)
-  const r = readDrawing(d.path, d.run, true), was = d.got; d.got = r; return r && (r.input !== was.input || r.side !== was.side) ? r : m;
+  const r = readDrawing(d.path, true), was = d.got; d.got = r; return r && (r.input !== was.input || r.side !== was.side) ? r : m;
 }
 
 /** THE ARROW KEYS, the same drawings: each press is a stroke; two at once a slanted one. */
 export const keyWay = (code: string): Way | null => ({ ArrowUp: 0, ArrowRight: 2, ArrowDown: 4, ArrowLeft: 6 } as Record<string, Way>)[code] ?? null;
 export interface KeyDraw { ways: Way[]; t: number; /** This press went on from the one before it. */ more: boolean }
 /** A press. `st` is changed. Gives what to do now. */
-export function keyPress(st: KeyDraw, way: Way, now: number, run: number): Read | null {
+export function keyPress(st: KeyDraw, way: Way, now: number): Read | null {
   const last = st.ways[st.ways.length - 1], both = st.ways.length === 1 && now - st.t < 45 && last % 2 === 0 && Math.abs(last - way) % 4 === 2;
   if (both) st.ways = [((last + way === 6 && (last === 0 || way === 0) ? 14 : last + way) / 2) as Way];
   else if (st.ways.length && now - st.t <= INPUT.waitMs + 80 && st.ways.length < 3 && last !== way) st.ways.push(way);
   else st.ways = [way];
   st.t = now; st.more = both || st.ways.length > 1;
-  const turn = (w: Way) => (((w - run / 45) % 8) + 8) % 8, ways = st.ways.map(turn);
+  const ways = st.ways;
   for (const i of INPUTS) for (const side of [-1, 1] as const) {
     const s = side < 0 ? i.strokes : i.strokes.map(mirrorWay);
     if (s.length === ways.length && s.every((w, k) => w === ways[k])) return { input: i, side: s.every((w) => w === mirrorWay(w)) ? 0 : side, off: 0 };
   }
   // not a drawing: the last press begins a new one
-  st.ways = [way]; st.more = false; const w = turn(way), i = INPUTS.find((q) => q.strokes.length === 1 && (q.strokes[0] === w || mirrorWay(q.strokes[0]) === w))!;
-  return { input: i, side: mirrorWay(w as Way) === w ? 0 : w > 4 ? -1 : 1, off: 0 };
+  st.ways = [way]; st.more = false; const w = way, i = INPUTS.find((q) => q.strokes.length === 1 && (q.strokes[0] === w || mirrorWay(q.strokes[0]) === w))!;
+  return { input: i, side: mirrorWay(w) === w ? 0 : w > 4 ? -1 : 1, off: 0 };
 }

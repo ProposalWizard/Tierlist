@@ -177,3 +177,12 @@ export function followRun(cur: Viewport, want: Viewport, dt: number): Viewport {
   const mix = (a: number, b: number) => a + (b - a) * u;
   return { x1: mix(cur.x1, want.x1), x2: mix(cur.x2, want.x2), y1: mix(cur.y1, want.y1), y2: mix(cur.y2, want.y2) };
 }
+
+/** THE 2D RUN WITH THE BALL: about this much pitch top to bottom (m), this much of it ahead of you. The old dribble showed 40 m (Mikey, 21 Oct 2026: 29 was "so zoomed in"); the build-up before it shows about 62. */
+export const RUN_2D = { deep: 44, ahead: 30, rate: 2.2 } as const;
+/** From wherever the build-up left the picture, in to you and then with you. The goal is in it from 30 m. Never wider than it was. */
+export function runCloser(cur: Viewport, o: { you: Vec2; ahead: Vec2 }, dt: number): Viewport {
+  const h0 = Hh(cur), h = Math.min(h0, RUN_2D.deep), w = (W(cur) / h0) * h, u = 1 - Math.exp(-RUN_2D.rate * dt), mix = (a: number, b: number) => a + (b - a) * u;
+  const x1 = (o.you.x + o.ahead.x) / 2 - w / 2, y1 = Math.max(-4, o.you.y - RUN_2D.ahead * (h / RUN_2D.deep));
+  return { x1: mix(cur.x1, x1), x2: mix(cur.x2, x1 + w), y1: mix(cur.y1, y1), y2: mix(cur.y2, y1 + h) };
+}

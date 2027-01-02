@@ -1,13 +1,18 @@
 /** Going through the cuts one after the other: the next one opens from the player, without going back to the page in between. */
 import { useMemo } from "react";
 import { useQ } from "../../lib/hub";
-import { useSpace, useWhen } from "../../lib/me";
-import { cutsOf, type Cut } from "./list";
+import { useMe, useSpace, useWhen } from "../../lib/me";
+import { cutsOf, isNow, type Cut } from "./list";
 
 /** The cuts, in the order of the page. Null while they are on their way. */
 export function useCuts(on = true): Cut[] | null {
-  const when = useWhen(), files = useQ("library.list", { edits: true }, { on }).data, cards = useQ("videos.list", {}, { on }).data;
-  return useMemo(() => (on && files && cards ? cutsOf(files, cards, (ms) => `${when.dayOf(ms)} ${when.clock(ms)}`) : null), [on, files, cards, when]);
+  const when = useWhen(), me = useMe().person.id, files = useQ("library.list", { edits: true }, { on }).data, cards = useQ("videos.list", {}, { on }).data;
+  return useMemo(() => {
+    if (!on || !files || !cards) return null;
+    // "Next cut" goes in the order of the page: what is on top first.
+    const all = cutsOf(files, cards, (ms) => `${when.dayOf(ms)} ${when.clock(ms)}`), top = (c: Cut) => isNow(c.v, c.r, me, when.today, Date.now());
+    return [...all.filter(top), ...all.filter((c) => !top(c))];
+  }, [on, files, cards, when, me]);
 }
 
 /** The videos of one round, in the order they had when it began: a cut that got its yes leaves the page, and the round still knows what came after it. */

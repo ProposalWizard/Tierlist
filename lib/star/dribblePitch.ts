@@ -23,10 +23,25 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const ease = (v: number, a: number, b: number) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 
 /** The size now: 1 unless you run with the ball in the chances (and in 3D). `?pitch=1.5` tries another, on our own machines only. */
-export function dribblePitch(): number {
-  if (!carryTest()) return 1;
+export const dribblePitch = (): number => (carryTest() ? runPitch() : 1);
+/** The size a run with the ball is played at. */
+export function runPitch(): number {
   if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") { const q = Number(new URLSearchParams(window.location.search).get("pitch")); if (q >= 1 && q <= 2) return q; }
   return DRIBBLE_PITCH;
+}
+
+// ── ahead of a run: the bigger stadium is built a little at a time before it is wanted ──
+let asked = false;
+const waiting = new Set<() => void>();
+/**
+ * A run with the ball is coming in this match: call it as soon as that is known (in the commentary before it). The 3D picture builds
+ * the bigger stadium ahead, a few ms at a time, and changes nothing on the screen. Called twice, or with no 3D, it does nothing more.
+ */
+export function runIsComing(): void { asked = true; waiting.forEach((f) => f()); }
+/** The 3D picture: told when a run is coming, or at once if it was said before this picture was there. Returns how to stop listening. */
+export function onRunComing(f: () => void): () => void {
+  waiting.add(f); if (asked) f();
+  return () => { waiting.delete(f); asked = false; };
 }
 
 /** Out from the goal line: the same to 5.5 m, fully grown from 16.5 m (about the penalty spot, so the D stays part of a circle). */

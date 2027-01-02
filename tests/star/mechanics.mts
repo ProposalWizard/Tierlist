@@ -98,7 +98,7 @@ const maxed = career(50, { pace: 99, power: 99, technique: 99, vision: 99 });
 // The four that waited are out (M35, 25 Dec 2026), each at its own stats.
 check(!mechanicOpen(career(9, { power: 59 }), "powerShot") && mechanicOpen(career(9, { power: 60 }), "powerShot"), "power shot at Power 60");
 check(!mechanicOpen(career(9, { vision: 59 }), "oneTwo") && mechanicOpen(career(9, { vision: 60 }), "oneTwo"), "call for it at Vision 60");
-check(!mechanicOpen(career(9, { technique: 64 }), "skillMoves") && mechanicOpen(career(9, { technique: 65 }), "skillMoves"), "skill moves at Technique 65");
+check(!mechanicOpen(career(9, { technique: 54 }), "skillMoves") && mechanicOpen(career(9, { technique: 55 }), "skillMoves"), "skill moves at Technique 55");
 check(!mechanicOpen(career(9, { power: 70, technique: 59 }), "knuckle") && !mechanicOpen(career(9, { power: 69, technique: 70 }), "knuckle") && mechanicOpen(career(9, { power: 70, technique: 60 }), "knuckle"), "knuckleball last, at Power 70 and Technique 60");
 check(MECHANICS.every((m) => mechanicOpen(maxed, m.id)), "at 99 everything is open");
 const old = career(0, {}, false);

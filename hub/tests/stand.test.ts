@@ -8,7 +8,7 @@ import { migrate } from "../worker/core/areas";
 import { Oops } from "../worker/core/kit";
 import { targetDone, targetsOf } from "../worker/core/posts";
 import { MIGRATIONS } from "../worker/core/schema";
-import { cutsOf, waitingOf } from "../web/src/screens/edits/list";
+import { cutsOf, isNow, waitingOf } from "../web/src/screens/edits/list";
 import { stepsOf } from "../web/src/screens/edits/walk";
 import { claude, harry, memoryDb, mikey, trusted, viewer, world, type World } from "./world";
 
@@ -58,9 +58,16 @@ describe("one video, from page to page", () => {
     w.as(claude, "note.add", { videoId: v.id, parentId: n.id, text: "Fixed in version 2" }); expect(stage(v.id)).toBe("ready"); w.as(harry, "note.add", { videoId: v.id, versionId: n.versionId, atS: 1, text: "Here too" }); expect(stage(v.id)).toBe("ready");
   });
   it("gets a post before anybody looked at it, and stands with what goes out", () => { const { w, make, send, post, card, note } = start(), v = make("Ajax 2019"); send(v.id); post(v.id); expect(pages(w, v.id)).toEqual(["going out"]); expect(onEdits(card(v.id))).toBeNull(); note(v.id); expect(pages(w, v.id)).toContain("edits"); });
-  it("shows a newer cut on Edits also when its video is scheduled or out already", () => {
-    const { w, make, send, yes, post, out, card } = start(), v = make("Inter 2010"); send(v.id); yes(v.id); const p = post(v.id); w.as(harry, "post.approve", { id: p.id }); send(v.id); expect(onEdits(card(v.id))).toBe("look"); expect(pages(w, v.id)).toEqual(["edits", "going out"]); yes(v.id); expect(pages(w, v.id)).toEqual(["going out"]);
-    w.clock.now = Date.parse("2026-12-29T18:01:00Z"); out(p.id); expect(pages(w, v.id)).toEqual(["out"]); w.clock.now += HOUR; send(v.id); expect(pages(w, v.id)).toEqual(["edits", "out"]);
+  it("keeps a video that is booked or out off Edits, also with a newer cut, and the post says there is one", () => {
+    const { w, make, send, yes, post, out, card } = start(), v = make("Inter 2010"); send(v.id); yes(v.id); const p = post(v.id); w.as(harry, "post.approve", { id: p.id }); send(v.id);
+    expect(onEdits(card(v.id))).toBeNull(); expect(pages(w, v.id)).toEqual(["going out"]); expect(w.as(harry, "post.get", { id: p.id }).newer).toBeTruthy(); expect(w.as(harry, "library.list", { edits: true })).toEqual([]);
+    w.clock.now = Date.parse("2026-12-29T18:01:00Z"); out(p.id); expect(pages(w, v.id)).toEqual(["out"]); w.clock.now += HOUR; send(v.id); expect(pages(w, v.id)).toEqual(["out"]);
+  });
+  it("tells booked and out apart from the rest in the Library", () => {
+    const { w, make, send, yes, post } = start(), a = make("Booked one"), b = make("Not yet"); send(a.id); yes(a.id); const p = post(a.id); w.as(harry, "post.approve", { id: p.id }); send(b.id);
+    expect(w.as(harry, "library.list", { up: true }).map((r) => r.videoId)).toEqual([a.id]); expect(w.as(harry, "library.list", { up: false }).map((r) => r.videoId)).toEqual([b.id]);
+    // A post that failed has not gone anywhere.
+    w.db.run("UPDATE posts SET state='failed' WHERE id=?", p.id); expect(w.as(harry, "library.list", { up: true })).toEqual([]);
   });
   it("never leaves the plan without its thing: a stage somebody set by hand shows there", () => { const { w, make } = start(); for (const stage of ["idea", "script", "making", "scheduled"] as Stage[]) expect([stage, pages(w, make(`At ${stage}`, { stage }).id)]).toEqual([stage, ["plan"]]); expect(pages(w, make("At ready", { stage: "ready" }).id)).toEqual(["ready"]); });
   it("is pulled in to Edits before it has a cut, and nobody is asked to look at it until the cut is there", () => {
@@ -139,5 +146,14 @@ describe("the videos that were here before there was a stage Ready", () => {
     w.db.run("UPDATE videos SET stage='review' WHERE stage='ready'"); w.db.run("DROP INDEX videosPartOf"); w.db.run("ALTER TABLE videos DROP COLUMN partOf"); w.db.run("ALTER TABLE versions DROP COLUMN share"); w.db.run("ALTER TABLE versions DROP COLUMN talk"); w.db.run("ALTER TABLE notes DROP COLUMN hiddenAt"); w.db.run("UPDATE meta SET value=? WHERE key='schema'", String(n)); migrate(w.db);
     expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]); migrate(w.db); expect([film, done, look, newer, idea].map(stage)).toEqual(["ready", "ready", "review", "review", "idea"]);
     const empty = memoryDb(); migrate(empty); expect(empty.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]);
+  });
+});
+
+describe("the top of Edits", () => {
+  const v = (kind: string, planDate: string | null) => ({ kind, planDate }) as never, now = Date.parse("2027-01-02T08:00:00Z"), top = (card: never, r: { by: string; at: number } | null = null) => isNow(card, r, "me", "2027-01-02", now);
+  it("holds the long videos of these days, and what I sent in since yesterday", () => {
+    expect(["2026-12-30", "2026-12-31", "2027-01-02", "2027-01-09", "2027-01-10", null].map((d) => top(v("long", d)))).toEqual([false, true, true, true, false, false]);
+    expect(top(v("short", "2027-01-02"))).toBe(false);
+    expect([top(v("short", null), { by: "me", at: now - 3_600_000 }), top(v("short", null), { by: "you", at: now - 3_600_000 }), top(v("short", null), { by: "me", at: now - 90_000_000 })]).toEqual([true, false, false]);
   });
 });

@@ -11,13 +11,17 @@
  */
 import type { Scenario, Vec2 } from "./canvasEngine";
 import { skillMove } from "./skillMoves";
-import { forHim, readDrawing, runWay, type Read } from "./skillInputs";
+import { forHim, readDrawing, type Read } from "./skillInputs";
 import { newBrain, stepKeeperRun, stepMates, stepMen, type CarryBrain } from "./carryBrain";
 
 export interface CarryTest { technique: number; pace: number; opp: number }
-let test: CarryTest | null = null;
+let test: CarryTest | null = null, match: CarryTest | null = null;
+/** The test page (/star-dribble-dev): every chance it opens is a run with the ball, with these numbers. */
 export const setCarryTest = (o: CarryTest | null) => { test = o; };
-export const carryTest = () => test;
+/** The match: THIS chance is a run with the ball (Harry, 2 Jan 2027: "Put it in matches"; RUL-3D-053), with your own numbers. Null from the next chance on. */
+export const setMatchRun = (o: CarryTest | null) => { match = o; };
+/** Who runs with the ball in the chance on screen now. Null: an ordinary chance. */
+export const carryTest = () => test ?? match;
 /** The touchlines (m): wider on the big pitch (dribblePitch.ts). */
 const SIDES = { x0: 0, x1: 68 };
 export const setCarrySides = (x0: number, x1: number) => { SIDES.x0 = x0; SIDES.x1 = x1; };
@@ -179,7 +183,7 @@ const ALIKE: readonly (readonly [readonly string[], number])[] = [[["stopgo", "d
 /** A stroke in pitch directions (the left thumb's snap, a swipe that began on the ball): the easy move of that way. */
 export function flickCarry(c: Carry, d: Vec2): boolean {
   if (len(d) < 0.01) return false;
-  const r = readDrawing([{ x: 0, y: 0 }, d], runWay(c.was[0].h), true);
+  const r = readDrawing([{ x: 0, y: 0 }, d], true);
   return !!r && skillCarry(c, r);
 }
 
@@ -205,11 +209,16 @@ export function skillCarry(c: Carry, read: Read, more = false): boolean {
   if (c.move || c.coolT > 0 || !c.touches || Math.hypot(c.ball.x - c.p.x, c.ball.y - c.p.y) > CARRY.reach) { c.next = { r, t: CARRY.waits }; return true; }
   startMove(c, r, c.was[0].h); return true;
 }
+/** Up is up the screen (RUL-3D-052), so a drawing to the left leaves to the picture's left: of his two sides, the one that takes him nearest to where it would have if he ran straight up. `side`: as drawn. 1: clockwise of his run. */
+export function sideFor(from: Vec2, side: 1 | -1, exit: number): 1 | -1 {
+  const b = Math.atan2(from.x, -from.y), e = (exit * Math.PI) / 180, near = (s: number) => Math.cos(b + s * e - side * e) + 0.3 * Math.cos(b + s * e); // (as near either way, straight across: up the pitch)
+  return near(side) >= near(-side) - 1e-9 ? side : (-side as 1 | -1);
+}
 /** `h`: the way he was running as the thumb set off (a sideways stick has begun to steer him by now). `at`: this far into it already (s). */
 function startMove(c: Carry, r: Read, h: Vec2, at = 0, more = false): void {
   const id = r.input.id, from = unit(h), man = manAhead(c), off = man ? angle(from, { x: man.o.x - c.p.x, y: man.o.y - c.p.y }) : 0;
   // straight on: past him on the side he is not (nobody there: to the middle of the pitch); over him is over him
-  const side = r.side || (man ? (off >= 0 ? -1 : 1) : (c.p.x > CX ? -1 : 1) * (from.y < 0 ? 1 : -1)), to = unit(turned(from, (side * r.input.exit * Math.PI) / 180));
+  const side = (r.side && sideFor(from, r.side, r.input.exit)) || (man ? (off >= 0 ? -1 : 1) : (c.p.x > CX ? -1 : 1) * (from.y < 0 ? 1 : -1)), to = unit(turned(from, (side * r.input.exit * Math.PI) / 180));
   c.next = null; c.did.push(id); c.drawn = r;
   c.move = { id, t: at, len: TURNS[id][1] * longOf(c, id), from, to };
   c.shown = { id, dir: side as 1 | -1, n: (c.shown?.n ?? 0) + 1, slow: longOf(c, id), join: at > 0 };
@@ -236,7 +245,7 @@ function stepYou(c: Carry, dt: number): void {
     c.turning = 0; c.ask = 0;
     // a turn goes where the thumb has got to by the time the boot is down
     if (M.turn && u < 0.45 && c.stick && len(c.stick) > 0.15) M.to = unit(c.stick);
-    if (u >= 1) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else { c.burstT = C.burstS; c.out = 0.6 * (1 - tech); } c.coolT = 0; c.sinceMove = 0; c.head = { ...M.to }; c.since = 9; }
+    if (u >= 1 && (M.id !== "rainbow" || c.air)) { c.move = null; if (M.turn) { c.turnT = C.turnAgain; c.out = Math.abs(angle(M.from, M.to)) / 90; } else { c.burstT = C.burstS; c.out = 0.6 * (1 - tech); } c.coolT = 0; c.sinceMove = 0; c.head = { ...M.to }; c.since = 9; }
   } else {
     c.burstT = Math.max(0, c.burstT - dt);
     const st = c.stick && len(c.stick) > 0.15 ? c.stick : null, off = c.t < C.offS;
