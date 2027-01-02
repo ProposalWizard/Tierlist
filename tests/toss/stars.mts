@@ -12,7 +12,7 @@ let n = 0;
 for (const L of LEVELS.filter((l) => !l.dash)) for (let k = 0; k < legsOf(L); k++) {
   const l = leg(L, k);
   assert.ok(wins[l.id], `${l.id}: no winning kicks saved. Run npx tsx tools/toss/robot.mts --write`);
-  l.stars.forEach((s, i) => { const w = wins[l.id][i]; assert.ok(w, `${l.id} star ${i + 1}: nobody has won it`); const f = k ? wins[L.id][legOfStar(L, s) === 0 ? i : 0] : null, g = f ? legFrom(L, k, play(leg(L, 0), f.kick, f.wait).sim) : l; // a second kick starts where the first one really stopped
+  l.stars.forEach((s, i) => { const w = wins[l.id][i]; assert.ok(w, `${l.id} star ${i + 1}: nobody has won it`); const run = () => { let sim = play(leg(L, 0), wins[L.id][3].kick, wins[L.id][3].wait).sim; for (let j = 1; j < k; j++) { const u = wins[leg(L, j).id][3]; sim = play(legFrom(L, j, sim), u.kick, u.wait).sim; } return legFrom(L, k, sim); }, f = k === 1 ? wins[L.id][legOfStar(L, s) === 0 ? i : 0] : null, g = f ? legFrom(L, k, play(leg(L, 0), f.kick, f.wait).sim) : k ? run() : l; // a second kick starts where the first one really stopped
     assert.ok(play(g, w.kick, w.wait).stars[i], `${l.id} ${l.name}, star ${i + 1} (${s.say}): the saved kick no longer wins it. Run the robot again.`); n++; });
   assert.ok(!play(l, { power: 0.02, yaw: 0, sx: 0, sy: 0 }).in, `${l.id}: a tap wins it`);
 }

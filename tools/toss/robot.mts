@@ -89,6 +89,11 @@ if (!isMainThread) { // a second kick starts from where the first one's own winn
     for (const w of by) if (!done.has(w)) done.set(w, study(legFrom(L, 1, play(leg(L, 0), w.kick, w.wait).sim), Math.ceil(n * 0.7), Math.min(40, sh), rough));
     const all = by.map((w) => done.get(w)!); out.push({ ...all[0], any: all.map((r, i) => r.any[i]), wins: all.map((r, i) => r.wins[i]), ms: all.reduce((s, r) => s + r.ms, 0) });
   }
+  // a third kick and after: from where the winning run has really left the ball
+  for (let k = 2; k < legsOf(L) && out.length === k && out.every((r) => r.wins[3]); k++) {
+    let sim = play(leg(L, 0), out[0].wins[3]!.kick, out[0].wins[3]!.wait).sim; for (let j = 1; j < k; j++) { const w = out[j].wins[3]!; sim = play(legFrom(L, j, sim), w.kick, w.wait).sim; }
+    out.push(study(legFrom(L, k, sim), Math.ceil(n * 0.7), Math.min(40, sh), rough));
+  }
   parentPort!.postMessage(out);
 }
 else if (process.argv[1] && fileURLToPath(new URL(`file://${process.argv[1]}`)) === HERE) {

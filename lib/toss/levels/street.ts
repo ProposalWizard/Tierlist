@@ -69,17 +69,17 @@ export const STREET_LEVELS: Level[] = [
     stars: [{ icon: "bus", say: "Catch the bus", need: [], at: 0 }, { icon: "bedroom", say: "Through the bedroom window", need: [] }, { icon: "moving", say: "Do it before the bus stops", need: [{ does: "bus", what: "moving" }] }],
   },
   {
+    id: "s11", name: "The Long Ball", set: "street", mood: { rain: 0, night: 1 },
+    cam: { at: [0.75, 1.5, 13.6], look: [0.05, 0.1, -8], fov: 62 }, ball: [0.4, 0, 11.2], reach: [12, 31], loft: [48, 36],
+    toys: [AWNING, { kind: "car", id: "car", at: [-1.2, 0, -6.2], yaw: 0 }, { kind: "skip", id: "skip", at: [0.2, 0, -14.2], yaw: 90 }], target: "skip", par: 6,
+    stars: [{ icon: "in", say: "All the way down the street", need: [] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "clean", say: "Never touch the sides", need: [{ straight: true }, { not: ["rim", "outside"] }] }],
+  },
+  {
     id: "s10", name: "Lights Out", set: "street", area: { x0: -6.2, x1: 6.2 }, mood: { rain: 0, night: 0.92 },
     cam: { at: [-0.88, 1.35, 12.87], look: [2.6, 2.58, 2], fov: 58 }, ball: [0.55, 0, 8.9], reach: [2.6, 12], loft: [66, 58],
     toys: [AWNING, { kind: "lamp", id: "lamp", post: 0 }, { kind: "goal", id: "goal", at: [0, 0, -18], yaw: 0, w: 3.2, h: 1.9 }], target: "lamp", par: 5,
     then: [{ free: true, cam: { at: [0, 1.4, 5], look: [0, 1, -18], fov: 60 }, ball: [0, 0, 1.4], reach: [1.6, 25], loft: [44, 36], target: "goal", secs: 1.1 }],
     stars: [{ icon: "lamp", say: "Hit the lamp", need: [], at: 0 }, { icon: "in", say: "Then score from where it stops", need: [] }, { icon: "straight", say: "Score without a bounce", need: [{ straight: true }] }],
-  },
-  {
-    id: "s11", name: "The Long Ball", set: "street", mood: { rain: 0, night: 1 },
-    cam: { at: [0.75, 1.5, 13.6], look: [0.05, 0.1, -8], fov: 62 }, ball: [0.4, 0, 11.2], reach: [12, 31], loft: [48, 36],
-    toys: [AWNING, { kind: "car", id: "car", at: [-1.2, 0, -6.2], yaw: 0 }, { kind: "skip", id: "skip", at: [0.2, 0, -14.2], yaw: 90 }], target: "skip", par: 6,
-    stars: [{ icon: "in", say: "All the way down the street", need: [] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "clean", say: "Never touch the sides", need: [{ straight: true }, { not: ["rim", "outside"] }] }],
   },
   HOME_FOR_TEA,
   {

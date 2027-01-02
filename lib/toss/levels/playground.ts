@@ -91,16 +91,6 @@ export const PLAYGROUND_LEVELS: Level[] = [
     toys: [{ kind: "doors", id: "doors", stays: true }, { kind: "hoop", id: "hoop", at: [-6.5, 0, 5.4], yaw: 176, h: 2.3 }], target: "hoop", par: 4,
     stars: [{ icon: "in", say: "It's behind you!", need: [] }, { icon: "board", say: "In off the board", need: [{ off: "board" }] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }],
   },
-  { // the first one against the clock
-    id: "p16", name: "Before the Bell", set: "playground", clock: [26, 15],
-    cam: { at: [0.9, 1.75, 7.9], look: [-2.39, 0.53, -2.96], fov: 60 }, ball: [0.35, 0, 5.1], reach: [3, 10], loft: [64, 56],
-    toys: [{ kind: "hoop", id: "one", at: [-2.3, 0, 0.3], yaw: 28, h: 3, k: 1.6 }, { kind: "hoop", id: "two", at: [2.1, 0, -2.7], yaw: -56, h: 3, k: 1.6 }, { kind: "hoop", id: "three", at: [5.4, 0, 1.3], yaw: -140, h: 3, k: 1.6 }], target: "one", par: 5,
-    stars: [{ icon: "in", say: "Three hoops before the bell", need: [] }, { icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }],
-    then: [
-      { free: [0.7, 2], cam: { at: [-4.6, 1.7, 2], look: [2.1, 1.2, -2.7], fov: 60 }, ball: [-1.9, 0, 0.9], reach: [3.6, 10.6], loft: [64, 56], target: "two", secs: 0.9 },
-      { free: [0.7, 2], cam: { at: [-0.6, 1.7, -4.6], look: [5.4, 1.2, 1.3], fov: 60 }, ball: [1.5, 0, -2.3], reach: [3.6, 10.6], loft: [64, 56], target: "three", secs: 0.9 },
-    ],
-  },
   {
     id: "p04", name: "Frozen", set: "playground",
     cam: { at: [1.45, 1.75, -4.4], look: [-0.35, 0.95, 6.4], fov: 60 },
@@ -145,6 +135,16 @@ export const PLAYGROUND_LEVELS: Level[] = [
     stars: [{ icon: "in", say: "Roof, window, slide, seesaw, hoop", need: [] }, { icon: "straight", say: "Land it on the roof first time", need: [{ straight: true }], at: 0 }, { icon: "desks", say: "Never touch the classroom wall", need: [{ not: ["wall"] }] }],
     ride: [{ by: [-7.9, 3.6, -6.8], at: [-7.8, 5.0, -0.9], look: [-8.1, 2.9, -8.1], hold: 0.4, fov: 60 }],
     then: [{ cam: { at: [-11.5, 4.75, -7.15], look: [-5.4, 4.0, -8.25], fov: 62 }, ball: [-7.9, 3.02, -8.1], reach: [1.2, 6.5], loft: [34, 30], target: "hoop", aim: [-5.25, 3.9, -8.1], secs: 1.4, ride: [{ by: [-5.4, 3.6, -8.1], at: [-7.0, 4.75, -7.95], fov: 62 }, { by: [-3.4, 1.9, -8.1], at: [-4.8, 4.1, -8.0], fov: 62 }, { by: [-1.6, 1.85, -8.1], at: [-3.8, 3.1, -7.95], fov: 60 }, ...ALONG] }],
+  },
+  { // the first one against the clock
+    id: "p16", name: "Before the Bell", set: "playground", clock: [26, 15],
+    cam: { at: [0.9, 1.75, 7.9], look: [-2.39, 0.53, -2.96], fov: 60 }, ball: [0.35, 0, 5.1], reach: [3, 10], loft: [64, 56],
+    toys: [{ kind: "hoop", id: "one", at: [-2.3, 0, 0.3], yaw: 28, h: 3, k: 1.6 }, { kind: "hoop", id: "two", at: [2.1, 0, -2.7], yaw: -56, h: 3, k: 1.6 }, { kind: "hoop", id: "three", at: [5.4, 0, 1.3], yaw: -140, h: 3, k: 1.6 }], target: "one", par: 5,
+    stars: [{ icon: "in", say: "Three hoops before the bell", need: [] }, { icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }],
+    then: [
+      { free: [0.7, 2], cam: { at: [-4.6, 1.7, 2], look: [2.1, 1.2, -2.7], fov: 60 }, ball: [-1.9, 0, 0.9], reach: [3.6, 10.6], loft: [64, 56], target: "two", secs: 0.9 },
+      { free: [0.7, 2], cam: { at: [-0.6, 1.7, -4.6], look: [5.4, 1.2, 1.3], fov: 60 }, ball: [1.5, 0, -2.3], reach: [3.6, 10.6], loft: [64, 56], target: "three", secs: 0.9 },
+    ],
   },
   {
     id: "p14", name: "The Last Bus", set: "playground", finale: true, area: { x0: -60, x1: 60, z0: -20, z1: 44 },

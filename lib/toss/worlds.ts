@@ -15,7 +15,7 @@ const hide = (l: Level) => hung(secret(l));
 export interface World { id: SetId; name: string; levels: Level[]; /** not on the way: it opens when every star and every hidden thing in the others has been found (save.ts) */ secret?: true; /** stars from the rest of this world that open its last level, the huge one. Enough for somebody who takes one or two a level, or nearly */ lock?: number }
 export const WORLDS: World[] = [
   { id: "garden", name: "Back Garden", levels: GARDEN_LEVELS.map(hide), lock: 18 },
-  { id: "playground", name: "Playground", levels: PLAYGROUND_LEVELS.map(hide), lock: 20 },
+  { id: "playground", name: "Playground", levels: PLAYGROUND_LEVELS.map(hide), lock: 21 },
   { id: "street", name: "The Street", levels: STREET_LEVELS.filter(shown).map(hide), lock: 18 },
   { id: "rooftops", name: "Rooftops", levels: ROOFTOP_LEVELS.filter(shown).map(hide), lock: 14 },
   { id: "stadium", name: "The Stadium", levels: STADIUM_LEVELS.filter(shown).map(hide), lock: 16 },
