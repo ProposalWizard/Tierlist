@@ -17,6 +17,18 @@ This is the plan in force (RUL-KIB-022). It replaces the framing in `DEVLOGS.md`
 
 What each build can show, and what to block (real player photos): `DEVLOG-BUILDS.md`.
 
+## Six episodes instead of ten (Harry, 2 Jan 2027: "maybe we should go to like 6 weeks for a closed beta"; list PROPOSED)
+| # | Out | Working title | Build released |
+|---|---|---|---|
+| 1 | Thu 14 Jan | My Football Game Has No Other Team | `89f1369ec` shown, `de8efac17` released |
+| 2 | Tue 19 Jan | I Lost 1-0. My Game Said We Drew | `54cdbe01d` |
+| 3 | Tue 26 Jan | Nobody Can Miss A Penalty In My Game | `a403414fb`, `9258090f8` shown, `a70178116` released |
+| 4 | Tue 2 Feb | My Players Were Made Of Paper | `25f5c45fd` shown, `b9916b0b7` released |
+| 5 | Tue 9 Feb | A Centre-Back Won The Golden Boot | `b08c900ef` shown, `70063d2d7` released |
+| 6 | Tue 16 Feb | I'm Letting 100 People Into My Football Game | closed beta: late November look, today's fixes, undecided parts taken out |
+
+What the joined episodes drop (goalkeeper with no grass, team-mates blocking shots) becomes shorts. The ten below are kept for their builds and facts.
+
 ## The ten (PROPOSED, Harry has not approved the list)
 | # | The game in this episode | Main patch notes | Build |
 |---|---|---|---|
