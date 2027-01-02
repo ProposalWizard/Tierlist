@@ -39,6 +39,7 @@ export interface Run {
   shop?: { goods: (Good | null)[]; packs: ({ id: PackId; price: number } | null)[]; rolls: number };
   open?: { from: "pack"; pack: PackId; options: Option[] } | { from: "talk"; id: TalkId; cards: number[] };
   best: { score: number; name: string; ids: { kind: Kind; num: number }[] }; goals: number; ties: number; sold: number; swaps: number;
+  /** an online cup: every attack is played and the best total takes the round */ party?: boolean; /** what a rival did to you for this match */ sab?: { kick?: boolean; hush?: boolean };
 }
 export const ruleOf = (r: Run): Rule | undefined => (r.match === 2 ? RULE[r.rules[r.round - 1]] : undefined);
 export const sideOf = (r: Run, match = r.match) => (match === 2 ? RULE[r.rules[r.round - 1]].name : r.sides[((r.round - 1) * 2 + match) % r.sides.length]);
@@ -49,9 +50,9 @@ export const levelOf = (r: Run, id: MoveId) => r.levels[id] ?? 1;
 export const cardOf = (r: Run, id: number) => r.deck.find((c) => c.id === id)!;
 export const worth = (o: Owned) => Math.max(1, Math.floor(o.paid / 2)) + (MANAGER[o.id].worth?.(o) ?? 0);
 export const looks = (r: Run) => (r.shop!.rolls === 0 && r.managers.some((o) => MANAGER[o.id].freeRoll) ? 0 : 5 + r.shop!.rolls - (r.managers.some((o) => MANAGER[o.id].freeRoll) ? 1 : 0));
-export const goalsNow = (r: Run, score = r.m.score) => Math.min(goalsFor(r.match), Math.floor((score / r.m.target) * goalsFor(r.match) + 1e-9));
+export const goalsNow = (r: Run, score = r.m.score) => Math.min(r.party ? 9 : goalsFor(r.match), Math.floor((score / r.m.target) * goalsFor(r.match) + 1e-9));
 const copy = (r: Run): Run => structuredClone(r), sum = (r: Run, k: "hand" | "attacks" | "swaps") => r.managers.reduce((s, o) => s + (MANAGER[o.id][k] ?? 0), 0);
-export const handSize = (r: Run) => Math.max(5, HAND + sum(r, "hand") + (DECK[r.deckId].hand ?? 0) + (ruleOf(r)?.hand ?? 0));
+export const handSize = (r: Run) => Math.max(5, HAND + sum(r, "hand") + (DECK[r.deckId].hand ?? 0) + (ruleOf(r)?.hand ?? 0) - (r.sab?.kick ? 1 : 0));
 
 export function newRun(seed: string, deckId: string, pool: readonly string[], opt: { daily?: boolean; first?: boolean } = {}): Run {
   const d = DECK[deckId], deck = d.make().map(([kind, num], i) => ({ id: i + 1, kind, num })), dice: Dice = {};
@@ -61,19 +62,21 @@ export function newRun(seed: string, deckId: string, pool: readonly string[], op
 }
 const blank = (): Match => ({ target: 0, score: 0, attacks: 0, swaps: 0, hand: [], pile: [], made: 0, used: [], swapped: 0, favourite: 10, quiet: -1, best: 0 });
 
-/** The very first hand anyone holds: a pair is easy to see, and a better attack is there for the curious. */
-const FIRST_HAND: [Kind, number][] = [["pass", 9], ["shot", 9], ["cross", 4], ["dribble", 2], ["pass", 6], ["cross", 11], ["dribble", 7], ["pass", 1]];
+/** The very first hand anyone holds: two 10s and three 9s, with two stars on loan for the day. The first attack is enormous on purpose. */
+const FIRST_HAND: [Kind, number][] = [["pass", 9], ["dribble", 9], ["shot", 9], ["pass", 10], ["cross", 10], ["cross", 6], ["dribble", 4], ["pass", 2]], LOANS = ["professor", "ten"];
+/** Here for one match only: nobody's to sell. */
+export const onLoan = (o: Owned) => o.key < 0;
 export function kickOff(from: Run): Run {
   const r = copy(from), d = DECK[r.deckId], rule = ruleOf(r); r.phase = "match"; r.shop = undefined; r.pay = undefined; r.open = undefined;
   let pile = shuffled(r.seed, r.dice, `deal${r.round}.${r.match}`, r.deck.map((c) => c.id));
-  if (r.first && r.round === 1 && r.match === 0) { const top = FIRST_HAND.map(([k, n]) => r.deck.find((c) => c.kind === k && c.num === n)!.id); pile = [...top, ...pile.filter((i) => !top.includes(i))]; }
+  if (r.first && r.round === 1 && r.match === 0) { const top = FIRST_HAND.map(([k, n]) => r.deck.find((c) => c.kind === k && c.num === n)!.id); pile = [...top, ...pile.filter((i) => !top.includes(i))]; r.managers = [...r.managers, ...LOANS.map((id, i) => ({ id, n: 0, paid: 0, key: -1 - i }))]; }
   r.m = { ...blank(), target: targetOf(r), attacks: Math.max(1, ATTACKS + sum(r, "attacks") + (d.attacks ?? 0) + (rule?.attacks ?? 0)), swaps: Math.max(0, SWAPS + sum(r, "swaps") + (d.swaps ?? 0) + (rule?.swaps ?? 0)), pile };
   const nums = Array.from(new Set(r.deck.map((c) => c.num))); r.m.favourite = pick(r.seed, r.dice, "favourite", nums);
   for (const o of r.managers) MANAGER[o.id].onMatch?.(o);
   draw(r); quieten(r); return r;
 }
 function draw(r: Run) { const want = handSize(r); while (r.m.hand.length < want && r.m.pile.length) r.m.hand.push(r.m.pile.shift()!); }
-function quieten(r: Run) { r.m.quiet = ruleOf(r)?.mute && r.managers.length ? Math.floor(roll(r.seed, r.dice, "quiet") * r.managers.length) : -1; }
+function quieten(r: Run) { r.m.quiet = r.sab?.hush && r.m.quiet >= 0 ? r.m.quiet : (ruleOf(r)?.mute || r.sab?.hush) && r.managers.length ? Math.floor(roll(r.seed, r.dice, "quiet") * r.managers.length) : -1; }
 
 /* ---------- the points ---------- */
 export type Beat =
@@ -115,17 +118,18 @@ export function attack(from: Run, ids: readonly number[]): { run: Run; tally: Ta
   r.managers = t.after; r.cash = Math.max(0, r.cash + t.cash - (rule?.tax ? ids.length : 0)); r.m.score += t.score; r.m.attacks--; r.m.made++; r.m.best = Math.max(r.m.best, t.score); r.m.used.push(t.read.move); r.played[t.read.move] = (r.played[t.read.move] ?? 0) + 1;
   if (t.score > r.best.score) r.best = { score: t.score, name: t.read.name, ids: ids.map((i) => { const c = cardOf(r, i); return { kind: c.kind, num: c.num }; }) };
   r.m.hand = r.m.hand.filter((i) => !ids.includes(i)); const now = goalsNow(r); r.goals += now - before;
-  if (r.m.score >= r.m.target) win(r);
-  else { if (rule?.kick) for (let k = 0; k < rule.kick && r.m.hand.length; k++) r.m.hand.splice(Math.floor(roll(r.seed, r.dice, "kick") * r.m.hand.length), 1); draw(r); quieten(r); if (r.m.attacks < 1 || !r.m.hand.length) r.phase = "lost"; }
+  if (!r.party && r.m.score >= r.m.target) win(r);
+  else { if (rule?.kick) for (let k = 0; k < rule.kick && r.m.hand.length; k++) r.m.hand.splice(Math.floor(roll(r.seed, r.dice, "kick") * r.m.hand.length), 1); draw(r); quieten(r); if (r.m.attacks < 1 || !r.m.hand.length) { if (r.party) win(r); else r.phase = "lost"; } }
   return { run: r, tally: t, goals: [before, now] };
 }
 export function swap(from: Run, ids: readonly number[]): Run | null {
   if (from.phase !== "match" || !ids.length || ids.length > MOST || from.m.swaps < 1 || ids.some((i) => !from.m.hand.includes(i))) return null;
-  const r = copy(from); r.m.swaps--; r.m.swapped += ids.length; r.swaps += ids.length; r.managers.forEach((o) => MANAGER[o.id].onSwap?.(o, ids.length)); r.m.hand = r.m.hand.filter((i) => !ids.includes(i)); draw(r); if (!r.m.hand.length) r.phase = "lost"; return r;
+  const r = copy(from); r.m.swaps--; r.m.swapped += ids.length; r.swaps += ids.length; r.managers.forEach((o) => MANAGER[o.id].onSwap?.(o, ids.length)); r.m.hand = r.m.hand.filter((i) => !ids.includes(i)); draw(r); if (!r.m.hand.length) { if (r.party) win(r); else r.phase = "lost"; } return r;
 }
 function win(r: Run) {
   const people: Pay["people"] = []; r.managers.forEach((o, i) => { let j = i; while (r.managers[j]?.id === "copycat") j++; const who = r.managers[j]; if (!who) return; const def = MANAGER[who.id], c = def.won?.(j === i ? who : { ...who }, { attacks: r.m.attacks, swaps: r.m.swaps }) ?? 0; if (c) people.push({ key: o.key, id: o.id, cash: c }); });
   const interest = Math.min(5, Math.floor(r.cash / 5)), prize = prizeFor(r.match); r.pay = { prize, attacks: r.m.attacks, interest, people, total: prize + r.m.attacks + interest + people.reduce((s, p) => s + p.cash, 0) };
+  r.managers = r.managers.filter((o) => !onLoan(o)); r.sab = undefined; if (r.party) { r.phase = "won"; return; }
   if (r.match === 2) r.ties++; r.phase = r.match === 2 && r.round === ROUNDS ? "champion" : "won";
 }
 
@@ -184,7 +188,7 @@ export function talk(from: Run, ids: readonly number[]): Run | null {
   return r;
 }
 export function skipTalk(from: Run): Run | null { if (from.open?.from !== "talk") return null; const r = copy(from); r.open = undefined; return r; }
-export function sell(from: Run, key: number): Run | null { const o = from.managers.find((x) => x.key === key); if (!o || from.phase === "lost" || from.phase === "champion") return null; const r = copy(from); r.managers = r.managers.filter((x) => x.key !== key); r.cash += worth(o); r.sold++; r.managers.forEach((x) => MANAGER[x.id].onSell?.(x)); if (r.m.quiet >= r.managers.length) r.m.quiet = -1; return r; }
+export function sell(from: Run, key: number): Run | null { const o = from.managers.find((x) => x.key === key); if (!o || onLoan(o) || from.phase === "lost" || from.phase === "champion") return null; const r = copy(from); r.managers = r.managers.filter((x) => x.key !== key); r.cash += worth(o); r.sold++; r.managers.forEach((x) => MANAGER[x.id].onSell?.(x)); if (r.m.quiet >= r.managers.length) r.m.quiet = -1; return r; }
 export function seat(from: Run, key: number, to: number): Run { const r = copy(from), i = r.managers.findIndex((x) => x.key === key); if (i < 0) return r; const quiet = r.managers[r.m.quiet]?.key, [o] = r.managers.splice(i, 1); r.managers.splice(Math.max(0, Math.min(r.managers.length, to)), 0, o); if (quiet !== undefined) r.m.quiet = r.managers.findIndex((x) => x.key === quiet); return r; }
 /** Out of the window and on to the next match. */
 export function onward(from: Run): Run { const r = copy(from); if (r.phase !== "shop") return r; r.shop = undefined; r.open = undefined; if (r.match === 2) { r.round++; r.match = 0; } else r.match++; r.m = blank(); r.phase = "road"; return r; }

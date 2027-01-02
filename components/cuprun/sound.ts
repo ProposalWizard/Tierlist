@@ -11,6 +11,10 @@ export class Sound {
   play(n: Noise, gain = 0.5, rate = 1) { const c = this.c, b = this.bufs.get(n); if (!c || !b || this.off) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g).connect(this.out!); s.start(); }
   /** One step up the scale for every beat of the move. */
   climb(step: number) { const SCALE = [0, 2, 4, 5, 7, 9, 11, 12]; this.play("star", 0.42, 0.75 * 2 ** ((SCALE[step % 7] + 12 * Math.min(1, Math.floor(step / 7)) + Math.max(0, step - 13) * 0.3) / 12)); }
+  /** A deep knock under a big number, made on the spot. */
+  thump(k = 0.5) { const c = this.c; if (!c || this.off || !this.out) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.22); g.gain.setValueAtTime(Math.min(0.9, k), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34); o.connect(g).connect(this.out); o.start(t); o.stop(t + 0.36); }
+  /** Something catches fire. */
+  whoosh() { const c = this.c; if (!c || this.off || !this.out) return; const n = Math.floor(c.sampleRate * 0.7), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / n) * Math.PI); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = b; f.type = "bandpass"; f.Q.value = 0.8; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(1900, t + 0.5); g.gain.value = 0.4; s.connect(f).connect(g).connect(this.out); s.start(t); }
   mute(m: boolean) { this.off = m; if (this.out) this.out.gain.value = m ? 0 : 1; }
   hush(h: boolean) { if (this.c) void (h ? this.c.suspend() : this.c.resume()); }
   dispose() { void this.c?.close(); this.c = null; }
