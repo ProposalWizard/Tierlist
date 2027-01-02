@@ -50,6 +50,8 @@ export const CALLS: Record<Call, { name: string; says: string; r: number; last: 
   roar: { name: "Roar", says: "Faster and harder in the ring", r: 3.8, last: 6, from: 1 },
   smoke: { name: "Smoke", says: "Defences in the ring see nothing", r: 3.6, last: 6, from: 2 },
 };
+/** The same three from the home bench, when somebody raids you. */
+export const HELPS: Record<Call, string> = { sponge: "Mends your ground in the ring", roar: "Your guns fire faster in the ring", smoke: "Raiders in the ring see nothing" };
 export const CALL_IDS = Object.keys(CALLS) as Call[];
 /** Room for players: the stadium's own, and what each changing room adds. */
 export const ROOM = [20, 20, 20], ROOM_EACH = [10, 15, 20];

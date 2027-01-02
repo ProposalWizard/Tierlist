@@ -6,7 +6,7 @@ uniform vec2 size; out vec3 t; out vec4 c; out float fl; out float kit;
 void main(){ vec2 p = q * box.zw; float s = sin(more.x), k = cos(more.x); p = vec2(p.x * k - p.y * s, p.x * s + p.y * k); p += box.xy; gl_Position = vec4(p.x / size.x * 2. - 1., 1. - p.y / size.y * 2., 0., 1.); t = vec3(mix(uv.xy, uv.zw, q + .5), more.y); kit = more.z; c = tint; fl = 0.; if (c.a > 1.) { fl = c.a - 1.; c.a = 1.; } }`;
 const FS = `#version 300 es
 precision mediump float; precision mediump sampler2DArray; uniform sampler2DArray sheet; in vec3 t; in vec4 c; in float fl; in float kit; out vec4 o;
-void main(){ vec4 a = texture(sheet, t, -0.6); if (kit > .5) { float m = smoothstep(.38, .5, (a.r - a.g) / max(a.r, .001)) * step(.2, a.r); a.rgb = mix(a.rgb, vec3(a.b, a.g * 1.7, a.r * .81), m); } vec3 col = a.rgb * c.rgb; col = mix(col, vec3(1.0, 0.98, 0.94) * a.a, fl); o = vec4(col * c.a, a.a * c.a); }`;
+void main(){ vec4 a = texture(sheet, t, -0.6); if (kit > 1.5) { a *= smoothstep(.8, .95, a.a); } else if (kit > .5) { float m = smoothstep(.38, .5, (a.r - a.g) / max(a.r, .001)) * step(.2, a.r); a.rgb = mix(a.rgb, vec3(a.b, a.g * 1.7, a.r * .81), m); } vec3 col = a.rgb * c.rgb; col = mix(col, vec3(1.0, 0.98, 0.94) * a.a, fl); o = vec4(col * c.a, a.a * c.a); }`;
 /** The ground: mown in squares, a touchline round the map, printed dots outside it. World position in, ink out. */
 const GV = `#version 300 es
 layout(location=0) in vec2 q; uniform vec2 size; uniform vec4 cam; out vec2 w;

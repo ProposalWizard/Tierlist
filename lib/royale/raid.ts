@@ -10,11 +10,11 @@ export interface Base { name: string; seed: number; things: Placed[]; cash: numb
 export interface Block { i: number; kind: Kind; level: number; x: number; y: number; s: number; cx: number; cy: number; hp: number; max: number; up: boolean; wait: number; aim: number; /** which way it points */ turn: number; cash: number; talent: number; hit: number; sprung: boolean }
 export interface Man { id: number; kind: Lad; x: number; y: number; vx: number; vy: number; hp: number; max: number; up: boolean; /** the building he is after, and the wall in his way */ goal: number; wall: number; path: number[]; step: number; wait: number; face: number; kick: number; wet: number; fire: number; home: [number, number]; gone: number; rethink: number; hurt: number }
 export interface Shot { from: number; /** a player's ball goes to a building, a defence's to a player */ mine: boolean; to: number; x0: number; y0: number; z0: number; x: number; y: number; t: number; life: number; hit: number; splash: number; kind: string }
-export interface Ring { call: Call; x: number; y: number; left: number }
+export interface Ring { call: Call; x: number; y: number; left: number; /** called by the side whose ground it is */ home?: boolean }
 export type Heard =
   | { k: "kick"; x: number; y: number; who: Lad } | { k: "gun"; i: number } | { k: "thud"; x: number; y: number; z: number; n: number; wall: boolean } | { k: "fall"; i: number } | { k: "hurt"; x: number; y: number; n: number } | { k: "out"; x: number; y: number; who: Lad }
   | { k: "star"; n: number } | { k: "in" } | { k: "flag"; i: number; n: number } | { k: "drop"; x: number; y: number; who: Lad } | { k: "call"; c: Call; x: number; y: number } | { k: "loot"; x: number; y: number; cash: number; talent: number } | { k: "splash"; x: number; y: number; r: number } | { k: "dive"; x: number; y: number };
-export type Order = { t: number; drop: Lad; x: number; y: number } | { t: number; call: Call; x: number; y: number };
+export type Order = { t: number; drop: Lad; x: number; y: number } | { t: number; call: Call; x: number; y: number; home?: boolean };
 /** The path grid: half squares, with a border to drop on. */
 const PAD = 5, N = (MAP + PAD * 2) * 2, cell = (v: number) => Math.max(0, Math.min(N - 1, Math.floor((v + PAD) * 2))), mid = (c: number) => (c + 0.5) / 2 - PAD;
 export const OUT = PAD - 0.5;
@@ -25,8 +25,8 @@ export const gap = (b: { x: number; y: number; s: number }, x: number, y: number
 
 export class Raid {
   t = 0; blocks: Block[]; men: Man[] = []; shots: Shot[] = []; rings: Ring[] = []; heard: Heard[] = []; log: Order[] = []; cash = 0; talent = 0; stars = [false, false, false]; over = false; broken = false; started = false; private grid = new Int16Array(N * N).fill(-1); private total = 0; private fit: number; private r: number;
-  constructor(readonly base: Base, readonly army: Record<Lad, number>, readonly calls: Record<Call, number>, seed = 1, /** the level of the pitch they trained on */ pitch = 1) {
-    this.fit = 1 + (pitch - 1) * 0.14; this.r = seed >>> 0 || 1; army = this.army = { ...army }; this.calls = { ...calls };
+  constructor(readonly base: Base, readonly army: Record<Lad, number>, readonly calls: Record<Call, number>, seed = 1, /** the level of the pitch they trained on */ pitch = 1, /** what the side at home may call */ readonly helps: Record<Call, number> = { sponge: 0, roar: 0, smoke: 0 }) {
+    this.fit = 1 + (pitch - 1) * 0.14; this.r = seed >>> 0 || 1; army = this.army = { ...army }; this.calls = { ...calls }; this.helps = { ...helps };
     this.blocks = base.things.map((p, i) => { const t = THINGS[p.kind], hp = at(t.hp, p.level), s = t.size; return { i, kind: p.kind, level: p.level, x: p.x, y: p.y, s, cx: p.x + s / 2, cy: p.y + s / 2, hp, max: hp, up: true, wait: 0.5, aim: -1, turn: 0, cash: 0, talent: 0, hit: 0, sprung: false }; });
     // what can be taken sits in the buildings that keep it
     for (const [what, job] of [["cash", "cash"], ["talent", "talent"]] as const) { const keep = this.blocks.filter((b) => THINGS[b.kind].job === job || b.kind === "stadium"), w = (b: Block) => (b.kind === "office" || b.kind === "academy" ? 4 : b.kind === "stadium" ? 3 : 1), all = keep.reduce((n, b) => n + w(b), 0) || 1; keep.forEach((b) => (b[what] = Math.round((base[what] * w(b)) / all))); }
@@ -45,7 +45,9 @@ export class Raid {
     this.men.push({ id: this.men.length, kind: who, x, y, vx: 0, vy: 0, hp: k.hp * this.fit, max: k.hp * this.fit, up: true, goal: -1, wall: -1, path: [], step: 0, wait: 0.35, face: 0, kick: 9, wet: 0, fire: 0, home: [x, y], gone: 0, rethink: 0, hurt: 0 }); this.heard.push({ k: "drop", x, y, who }); return true;
   }
   call(c: Call, x: number, y: number) { if (this.over || !this.calls[c]) return false; this.calls[c]--; this.started = true; this.log.push({ t: this.t, call: c, x, y }); this.rings.push({ call: c, x, y, left: CALLS[c].last }); this.heard.push({ k: "call", c, x, y }); return true; }
-  private inside1(c: Call, x: number, y: number) { return this.rings.some((r) => r.call === c && hyp(r.x - x, r.y - y) < CALLS[c].r); }
+  /** The home side's calls: sponge mends the ground, roar makes the guns fire faster, smoke stops raiders seeing. */
+  help(c: Call, x: number, y: number) { if (this.over || !this.helps[c]) return false; this.helps[c]--; this.log.push({ t: this.t, call: c, x, y, home: true }); this.rings.push({ call: c, x, y, left: CALLS[c].last + 2, home: true }); this.heard.push({ k: "call", c, x, y }); return true; }
+  private inside1(c: Call, x: number, y: number, home = false) { return this.rings.some((r) => r.call === c && !!r.home === home && hyp(r.x - x, r.y - y) < CALLS[c].r); }
 
   private pick(m: Man): number {
     const k = LADS[m.kind], ok = this.blocks.filter((b) => b.up && b.kind !== "flag" && b.kind !== "wall"); if (!ok.length) return -1;
@@ -81,9 +83,10 @@ export class Raid {
 
   step() {
     if (this.over) return; if (this.started) this.t += DT;
-    for (const r of this.rings) { r.left -= DT; if (r.call === "sponge") for (const m of this.men) if (m.up && hyp(m.x - r.x, m.y - r.y) < CALLS.sponge.r) m.hp = Math.min(m.max, m.hp + (26 + m.max * 0.09) * DT); } this.rings = this.rings.filter((r) => r.left > 0);
+    for (const r of this.rings) { r.left -= DT; if (r.home) { if (r.call === "sponge") for (const b of this.blocks) if (b.up && b.kind !== "flag" && gap(b, r.x, r.y) < CALLS.sponge.r) b.hp = Math.min(b.max, b.hp + b.max * 0.09 * DT); } else if (r.call === "sponge") for (const m of this.men) if (m.up && hyp(m.x - r.x, m.y - r.y) < CALLS.sponge.r) m.hp = Math.min(m.max, m.hp + (26 + m.max * 0.09) * DT); } this.rings = this.rings.filter((r) => r.left > 0);
     for (const m of this.men) {
       if (!m.up) { m.gone += DT; continue; } m.kick += DT; m.wet = Math.max(0, m.wet - DT); m.hurt = Math.max(0, m.hurt - DT); m.rethink -= DT; m.wait -= DT; const k = LADS[m.kind], hot = this.inside1("roar", m.x, m.y); m.fire = hot ? 1 : 0;
+      if (this.inside1("smoke", m.x, m.y, true)) { /* lost in it: he wanders out the way he was going */ m.wait = Math.max(m.wait, 0.3); m.vx *= 0.94; m.vy *= 0.94; m.kick = Math.max(m.kick, 1); if (hyp(m.vx, m.vy) < 0.25) { m.vx = Math.cos(m.id * 2.4) * 0.3; m.vy = Math.sin(m.id * 2.4) * 0.3; } const x = m.x + m.vx * DT, y = m.y + m.vy * DT; if (this.grid[cell(y) * N + cell(x)] < 0) { m.x = x; m.y = y; } continue; }
       if (m.goal < 0 || !this.blocks[m.goal].up || m.rethink <= 0) this.think(m); if (m.goal < 0) { m.vx *= 0.8; m.vy *= 0.8; continue; }
       // is a hoarding next on his way?
       const b = this.blocks[m.goal]; if (m.wall >= 0 && !this.blocks[m.wall].up) m.wall = -1; const near = gap(b, m.x, m.y) <= k.range + 0.3; let to: Block | null = m.kind !== "header" && near ? b : null;
@@ -99,7 +102,7 @@ export class Raid {
       for (const f of this.blocks) if (f.kind === "flag" && !f.sprung && hyp(f.cx - m.x, f.cy - m.y) < 1.3) { f.sprung = true; f.up = false; let n = 0, room = 6; for (const o of this.men) if (o.up && room >= LADS[o.kind].space && hyp(f.cx - o.x, f.cy - o.y) < 2.4) { room -= LADS[o.kind].space; o.x = o.home[0]; o.y = o.home[1]; o.vx = o.vy = 0; o.goal = -1; o.wait = 1; n++; } this.heard.push({ k: "flag", i: f.i, n }); }
     }
     for (const b of this.blocks) {
-      b.hit = Math.max(0, b.hit - DT); const q = THINGS[b.kind].gun; if (!q || !b.up) continue; b.wait -= DT; if (this.inside1("smoke", b.cx, b.cy)) { b.aim = -1; continue; }
+      b.hit = Math.max(0, b.hit - DT); const q = THINGS[b.kind].gun; if (!q || !b.up) continue; b.wait -= DT * (this.inside1("roar", b.cx, b.cy, true) ? 2.4 : 1); if (this.inside1("smoke", b.cx, b.cy)) { b.aim = -1; continue; }
       const can = (m: Man) => { const d = hyp(m.x - b.cx, m.y - b.cy); return m.up && m.gone === 0 && d < q.range && d >= (q.near ?? 0); };
       if (q.slow) { if (b.wait > 0) continue; const wet = this.men.filter(can); if (!wet.length) { b.aim = -1; continue; } b.aim = wet[0].id; b.wait = q.every; wet.forEach((m) => { m.wet = 0.9; this.hurt(m, at(q.hit, b.level)); }); this.heard.push({ k: "gun", i: b.i }); continue; }
       if (b.aim < 0 || !can(this.men[b.aim])) { let n = FAR; b.aim = -1; for (const m of this.men) if (can(m)) { const d = hyp(m.x - b.cx, m.y - b.cy); if (d < n) { n = d; b.aim = m.id; } } }

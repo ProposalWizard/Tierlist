@@ -45,6 +45,8 @@ for name, im, ax, ay, k in items:
         if s is None: s = Sheet(); sheets.append(s)
         p = s.fit(w, h)
         if p: s.take(*p, w, h); s.im.paste(im, (p[0] + PAD // 2, p[1] + PAD // 2)); pics[name] = [l, p[0] + PAD // 2, p[1] + PAD // 2, im.width, im.height, round(ax, 1), round(ay, 1), round(1 / k, 4)]; break
+if os.path.exists(f"{src}/ui/cup.png"):   # the cup you win stands on the map too
+    im = Image.open(f"{src}/ui/cup.png"); q = 184 / max(im.size); im = im.convert("RGBa").resize((round(im.width * q), round(im.height * q)), Image.LANCZOS).convert("RGBA"); s = sheets[-1]; p = s.fit(im.width + PAD, im.height + PAD); s.take(*p, im.width + PAD, im.height + PAD); s.im.paste(im, (p[0] + PAD // 2, p[1] + PAD // 2)); pics["cup"] = [len(sheets) - 1, p[0] + PAD // 2, p[1] + PAD // 2, im.width, im.height, round(im.width / 2, 1), im.height - 6, 1]
 for f in glob.glob(dst + "/sheet*.webp"): os.remove(f)
 total = 0
 for i, s in enumerate(sheets): s.im.save(f"{dst}/sheet{i}.webp", quality=82, alpha_quality=90, method=5); total += os.path.getsize(f"{dst}/sheet{i}.webp")
