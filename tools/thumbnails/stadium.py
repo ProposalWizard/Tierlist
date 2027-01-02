@@ -1,4 +1,4 @@
-"""Knowitball Stadium Royale: the club you are building, seen from the scaffold as the next stand swings in.
+"""Knowitball Football Raiders: the club you are building, seen from the scaffold as the next stand swings in.
 The buildings are the game's own (tools/club); CLUB = that folder, SKIN = its surfaces cut into squares."""
 from stage import *
 sys.path.insert(0, os.environ["CLUB"]); SKIN = os.environ["SKIN"]

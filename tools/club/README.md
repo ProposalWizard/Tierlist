@@ -1,4 +1,5 @@
 # The club builder's set
+The game these were made for is gone (Football Raiders took its place, `tools/royale/`). The models stay because `tools/thumbnails` still uses them; the folders named below that are in `components/club`, `lib/club` and `public/club` no longer exist.
 Everything you see in the club builder is made here by script; nothing is drawn by hand or bought.
 The look (31 Dec 2026): the club stands on a green baize mat on a workbench, and every building is a real object somebody put down there: an alarm clock for the turnstiles, a croissant for the pie stand, wellies for the changing rooms. The menus are matchday paper: tickets, stickers, a scoreboard.
 - `kit.py` shapes and building parts. `ladder.py` every building at each of its 8 levels (canvas, tin, painted boards, brick and orange tile, tall brick and slate, white stone, glass, glass and gold). `things.py` the shared parts and clutter. `stadium.py` the ground, level by level. `life.py` trees and people. `lands.py` what stands beyond the fence in each kind of land (small packs, fetched only when shown; colours are in components/club/view/lands.ts).

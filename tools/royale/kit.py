@@ -1,5 +1,5 @@
 """
-The drawing kit for Stadium Royale: plain shapes in Blender, printed like a 1970s match programme.
+The drawing kit for Football Raiders: plain shapes in Blender, printed like a 1970s match programme.
 Each thing is rendered four times with one sample (its inks, its edges, its depth, its light), then `ink()` prints it: line, colour, halftone shade.
 Blender +X is the face on the left, +Y the face on the right, as the game's camera sees it. One unit is one square of the map.
 """

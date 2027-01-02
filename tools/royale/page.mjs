@@ -1,4 +1,4 @@
-// Knowitball Stadium Royale as a plain folder, with no Next.js: open it on a phone, or put it on any page.
+// Knowitball Football Raiders as a plain folder, with no Next.js: open it on a phone, or put it on any page.
 //
 //   node tools/royale/page.mjs --tools=<folder with esbuild> --out=<folder> [--serve=3204]
 //

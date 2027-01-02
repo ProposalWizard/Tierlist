@@ -152,8 +152,8 @@ export const config = {
     // CDN keeping it (they are the same for every player). The club list and
     // the season rewards joined them on 26 Nov 2026, for the same reason.
     // Also skips the daily games' own files (25 Dec 2026): player lists, fonts
-    // and moments under /unsaveable/, /read-the-game/, /mind-the-window/, /club/, /cuprun/ and /footballchess/. Their pages have no
+    // and moments under /unsaveable/, /read-the-game/, /mind-the-window/, /cuprun/ and /footballchess/. Their pages have no
     // slash after the name, so they are still checked.
-    "/((?!_next/static|_next/image|favicon.ico|star/|sfx/|models/|unsaveable/|read-the-game/|mind-the-window/|club/|cuprun/|footballchess/|api/star/league-squads|api/draft/roster|api/draft/clubs|api/season-rewards|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|star/|sfx/|models/|unsaveable/|read-the-game/|mind-the-window/|cuprun/|footballchess/|api/star/league-squads|api/draft/roster|api/draft/clubs|api/season-rewards|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

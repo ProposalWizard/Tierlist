@@ -23,7 +23,7 @@ export class Friendly {
   /** sent again and again, so a lost message never matters */
   private beat() { const p = this.party; if (!p || this.view?.phase !== "playing") return; p.say({ k: "ground", r: this.start!.round, b: packBase({ ...own.asBase(this.g.club, Date.now()) }) }); if (this.out) { const s = this.sent ?? this.g.score(); p.say({ k: "score", r: this.start!.round, s }); } this.g.say(); }
   private raid() { if (this.out || !this.base) return; this.out = true; this.g.visit(this.base, this.start!.seed, (s) => { this.sent = s; this.beat(); }); }
-  private hear(raw: unknown) { const m = raw as { k?: string; r?: number; b?: unknown; s?: unknown }; if (!m || typeof m !== "object" || m.r !== this.start?.round) return; if (m.k === "ground" && !this.base) { const b = openBase(m.b, this.mate?.name ?? "Your friend"); if (b) { this.base = b; this.raid(); } } else if (m.k === "score") { const s = openScore(m.s); if (s && !this.his?.over) { this.his = s; this.g.say(); } } }
+  private hear(raw: unknown) { const m = raw as { k?: string; r?: number; b?: unknown; s?: unknown }; if (!m || typeof m !== "object" || m.r !== this.start?.round) return; if (m.k === "ground" && !this.base) { /* a ground this phone cannot read: play on one of ours instead of waiting for ever */ this.base = openBase(m.b, this.mate?.name ?? "Your friend") ?? { ...FOES[3], cash: 0, talent: 0 }; this.raid(); } else if (m.k === "score") { const s = openScore(m.s); if (s && !this.his?.over) { this.his = s; this.g.say(); } } }
   /** 1 you won, -1 he did, 0 level; null while he is still out there */
   get verdict(): number | null { if (!this.sent) return null; if (this.his?.over) return judge(this.sent, this.his); return this.gone ? 1 : null; }
   /** back to the room, both of you */
