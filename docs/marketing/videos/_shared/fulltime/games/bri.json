@@ -6,11 +6,6 @@
  },
  "lines": [
   [
-   "H2",
-   "THE BALL",
-   "And there's something odd about Brighton this season. They started the day third in the league, and they're better when they haven't got the ball."
-  ],
-  [
    "A1",
    "THE BALL",
    "Before today they'd played eighteen league games. In thirteen of them they had more of the ball than the other team, and they won six."
@@ -46,9 +41,29 @@
    "It finished three-nil. Arsenal had two shots on target all afternoon."
   ],
   [
+   "B6",
+   "ARSENAL + CITY",
+   "This is what Mikel Arteta said about Brighton after it."
+  ],
+  [
+   "qA1",
+   "ARSENAL + CITY",
+   "They were always first in the first duel, in the second actions, second balls."
+  ],
+  [
+   "B7",
+   "ARSENAL + CITY",
+   "And this is Hurzeler the same day."
+  ],
+  [
+   "qH2",
+   "ARSENAL + CITY",
+   "We were horrible to play against."
+  ],
+  [
    "B5",
    "ARSENAL + CITY",
-   "Fabian Hurzeler said they wanted to win the small battles first, so the first header and the first tackle. And by that point, nobody in the league was winning the ball high up the pitch more often than Brighton."
+   "By that point, nobody in the league was winning the ball high up the pitch more often than Brighton."
   ],
   [
    "C1",
@@ -71,9 +86,24 @@
    "A week later it's Newcastle at home. Brighton have twenty-five shots, Newcastle have six, and Newcastle win it with a penalty."
   ],
   [
+   "D5",
+   "WITH THE BALL",
+   "Then it's Forest away. They have sixty-four per cent of the ball, and it finishes nil-nil."
+  ],
+  [
+   "qH3",
+   "WITH THE BALL",
+   "It wasn't easy to break the low block. We had too many touches, less passes, and it should be the opposite."
+  ],
+  [
    "D4",
    "WITH THE BALL",
    "To be fair, it isn't a rule. They had most of the ball against Villa and won four-nil. And a team that's winning will often give the ball up anyway."
+  ],
+  [
+   "F1",
+   "WITH THE BALL",
+   "We make one of these after the big games, so if you like this, follow Knowitball. Now here's where United come into it."
   ],
   [
    "E0",
@@ -86,6 +116,11 @@
    "And in the league, United hadn't won a single game this season with less than half the ball."
   ],
   [
+   "E3",
+   "UNITED",
+   "They hadn't won an away game in the league either. They'd played nine before today, drawn three and lost six."
+  ],
+  [
    "E2",
    "UNITED",
    "So United need the ball to win, and Brighton are happy to let them have it."
@@ -93,7 +128,8 @@
   [
    "L42",
    "THE END",
-   "Would you rather your team had the ball, or didn't? Tell me in the comments, and follow Knowitball for more."
+   "So would you rather your team had the ball, or didn't? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
   ]
- ]
+ ],
+ "first": "THE GAME"
 }

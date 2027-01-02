@@ -1,6 +1,6 @@
 # Brighton v Man United: better without the ball
 BGP[0] = "grey"; BRI, ARS, UTD = "BRIGHTON", "ARSENAL", "MAN UNITED"
-OPEN = dict(home=P(302, z=(1.0, 1.05)), away=P(57), draw=P(57))
+OPEN = dict(home=swap(P(170, fy=0), P(302, z=(1.0, 1.05)), "beaten"), away=swap(P(48, fy=0), P(701, fy=0), "won"), draw=swap(P(57), P(468, fy=0), "drawn"))
 SHOTS = [
  ("H2", P(10, ("STARTED THE DAY 3RD", "third", 960, 760, 66), fy=0)),
  ("H2", P(304, ("BETTER WITHOUT THE BALL", "better", 960, 760, 74, YEL), fy=0), "better", -.35),
@@ -15,8 +15,11 @@ SHOTS = [
  ("B3", G("dayaway", "brighton1", "kgreen", (BRI, 1, ARS, 0), 0, ("finds", .75), "R OUT BL", minute="KOSTOULAS 45'", foe="arsenal", mate=False), "finds", -.5),
  ("B4", P(50, sc=(BRI, 3, ARS, 0), fy=0)),
  ("B4", number(2, ("ARSENAL SHOTS ON TARGET", "shots", 960, 690, 62), w="two"), "arsenal", -.15),
- ("B5", P(48, ("THE FIRST HEADER", "header", 600, 640, 64), ("THE FIRST TACKLE", "tackle", 600, 750, 64, YEL), fx=.6, fy=0)),
- ("B5", press("dayaway", "brighton", "arsenal", ("MOST BALLS WON HIGH UP", "winning", 960, 250, 60, YEL), go="winning"), "nobody", -.3),
+ ("B6", P(234, ("SEPTEMBER 2026", "arteta", 480, 800, 58), fy=0)),
+ ("qA1", Q(235, "MIKEL ARTETA", ("“ALWAYS FIRST IN", "always", 420, 540, 52), ("THE FIRST DUEL...", "duel", 420, 640, 52), ("SECOND BALLS”", "balls", 420, 750, 60, YEL), fy=0)),
+ ("B7", FO(P(57, ("THE SAME DAY", "same", 380, 780, 62), fy=0), .2)),
+ ("qH2", Q(48, "FABIAN HURZELER", ("“HORRIBLE TO", "horrible", 420, 560, 62), ("PLAY AGAINST”", "play", 420, 680, 66, YEL), fx=.6, fy=0)),
+ ("B5", press("dayaway", "brighton", "arsenal", ("MOST BALLS WON HIGH UP", "winning", 960, 250, 60, YEL), go="winning")),
  ("C1", versus("CITY SHOTS", 21, "BRIGHTON SHOTS", 7, wa="twenty-one", wb="seven", title="CITY AWAY")),
  ("C1", G("grey", "brightonaway0", "kgreen", ("CITY", 0, BRI, 0), 1, "scores", "L BOX BR", minute="AYARI 11'", foe="city"), "ayari", -.35),
  ("C1", P(54, sc=("CITY", 0, BRI, 1), fy=0), "hang", -.4),
@@ -26,11 +29,16 @@ SHOTS = [
  ("D2", G("dusk", "hull0", "kgreen", ("HULL", 1, BRI, 0), 0, "ninety-five", "R SIXL C", minute="MCBURNIE 90+5'", foe="brighton"), "ninety-two", .1),
  ("D3", versus("BRIGHTON SHOTS", 25, "NEWCASTLE SHOTS", 6, wa="twenty-five", wb="six", title="A WEEK LATER")),
   ("D3", G("dayaway", "newcastle0", "kgreen", (BRI, 0, "NEWCASTLE", 0), 1, "penalty", "R PEN BL", minute="BARNES 8'", foe="brighton"), "win", -.9),
+ ("D5", block("dusk", "forest", "brightonaway", ("64% OF THE BALL", "sixty-four", 620, 250, 58), ("0-0", "nil-nil", 1300, 250, 64, YEL))),
+ ("qH3", Q(57, "FABIAN HURZELER", ("“WASN'T EASY TO", "easy", 420, 520, 50), ("BREAK THE LOW BLOCK...", "break", 420, 615, 46), ("TOO MANY TOUCHES,", "touches", 420, 710, 50), ("LESS PASSES”", "passes", 420, 805, 56, YEL), fy=0)),
  ("D4", P(7, sc=(BRI, 4, "VILLA", 0), fy=0)),
  ("D4", block("dayaway", "brighton", "villa", ("WINNING? LET THEM HAVE IT", "winning", 960, 250, 58, YEL)), "team", -.5),
+ ("F1", follow_("dayaway", ("A VIDEO AFTER THE BIG GAMES", .1, 960, 400, 72, YEL))),
+ ("F1", P(468, ("MAN UNITED", "united", 960, 800, 66, YEL), fy=0), "now", -.1),
  ("E0", P(170, ("SEPTEMBER, THE CUP", "once", 960, 770, 60), fy=0)),
  ("E0", G("red", "brighton0", "kgreen", (UTD, 2, BRI, 2), 1, "won", "R BOX TR", minute="DE CUYPER 69'", foe="united"), "ten", .35),
  ("E1", number(0, ("LEAGUE WINS WITH LESS THAN HALF THE BALL", "half", 960, 690, 52), w="hadn't", place="red")),
+ ("E3", tiles([("UNITED AWAY IN THE LEAGUE", "LDDDLLLLL", "hadn't", 330)], ("0 WINS IN 9", "nine", 960, 640, 84, YEL))),
  ("E2", block("dayaway", "brighton", "united", ("UNITED NEED IT", "need", 620, 250, 58), ("BRIGHTON DON'T", "happy", 1300, 250, 58, YEL))),
- ("L42", end(302, "BALL, OR NO BALL?", fy=0)),
+ ("L42", endroom(302, "BALL, OR NO BALL?")),
 ]
