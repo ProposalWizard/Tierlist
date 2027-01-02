@@ -6719,7 +6719,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       carry: () => {
         const k = carryNow(); if (!k) return null;
         const c = k.c;
-        return { t: c.t, p: { ...c.p }, v: { ...c.v }, ball: { ...c.ball }, bar: c.bar, rate: c.rate, pastT: c.pastT, beaten: c.beaten, end: c.end, did: [...c.did], aiming: c.aiming,
+        return { t: c.t, p: { ...c.p }, v: { ...c.v }, ball: { ...c.ball, z: c.air?.z ?? 0 }, bar: c.bar, rate: c.rate, pastT: c.pastT, beaten: c.beaten, end: c.end, did: [...c.did], aiming: c.aiming,
           men: c.men.map((m) => ({ x: m.o.x, y: m.o.y, vx: m.v.x, vy: m.v.y, phase: m.phase })), mates: c.mates.map((m) => ({ x: m.o.x, y: m.o.y })) };
       },
       // "After you pass: Joystick": is the stick up, your push, what he chose.
