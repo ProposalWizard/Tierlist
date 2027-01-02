@@ -75,6 +75,7 @@ export function Shell() {
               <Route path="/series"><PAGES.series /></Route>
               <Route path="/swipe"><PAGES.swipe /></Route>
               <Route path="/calendar"><PAGES.calendar /></Route>
+              <Route path="/office"><PAGES.office /></Route>
               <Route path="/library"><PAGES.library /></Route>
               <Route path="/results"><PAGES.results /></Route>
               <Route path="/accounts"><PAGES.accounts /></Route>
