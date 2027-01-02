@@ -24,7 +24,7 @@
 .mw-load svg { transform: rotate(-90deg); fill: none; stroke: rgba(255, 248, 234, .16); stroke-width: 3; }
 .mw-load svg circle + circle { stroke: #fff8ea; stroke-dasharray: 1; transition: stroke-dashoffset .25s linear; }
 .mw-title h1 { text-shadow: 0 2px 26px rgba(30, 14, 4, .35); }
-.mw footer { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.mw footer { display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; }
 .mw-go { height: 66px; text-align: center; font-size: 34px; line-height: 66px; letter-spacing: .02em; color: #20160a; background: #fff8ea; border-radius: 5px; box-shadow: 0 5px 0 #b99b6c, 0 14px 30px rgba(20, 10, 0, .38); }
 .mw-go:active { opacity: 1 !important; transform: translateY(4px); box-shadow: 0 1px 0 #b99b6c, 0 5px 14px rgba(20, 10, 0, .4); }
 .mw-text { height: 52px; display: flex !important; align-items: center; justify-content: center; gap: 8px; font-size: 20px; text-shadow: 0 1px 8px rgba(20, 10, 0, .7); padding: 0 6px; }

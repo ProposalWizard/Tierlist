@@ -206,7 +206,12 @@ export class Toss {
     if (isOpen(s, more)) return { say: "Next level", go: () => this.open(more) }; if (!locked(s, more)) return map; const e = easiest(s, w); return e < 0 ? map : { say: "Win more stars", go: () => this.open(e, true) };
   }
   /** On to it. */
-  onward() { this.then().go(); }
+  onward() {
+    const w = worldOf(this.whole), f = WORLDS[w].levels[WORLDS[w].levels.length - 1], i = LEVELS.indexOf(f), s = this.snap.save, go = this.then().go;
+    if (!f.finale || this.whole.finale || towards(s, w) < 1 || !isOpen(s, i) || s.met.includes(f.id) || s.opened?.includes(f.id)) return go();
+    const save = { ...s, opened: [...(s.opened ?? []), f.id] }; keep(save); this.set({ save }); this.after_ = go; this.lock(i); // the stars are there: watch it open, this once
+  }
+  private after_: (() => void) | null = null;
   /** Where to go once it has been paid for. */
   private waits = -1; private till(i: number) { this.waits = i; this.from = "map"; this.trek = null; this.set({ cover: null, join: false, gone: false }); this.page("unlock"); }
   bought() { const i = this.waits; this.waits = -1; if (i >= 0) this.open(i); else this.map(WORLDS[2].id); }
@@ -214,7 +219,7 @@ export class Toss {
   /** Collecting stars for the lock: after each win you see it fill, and when it is full you are there. */
   private hunting = false; private filled = -1; private barWas: Record<string, number> = {};
   lock(i: number, show?: number) {
-    this.there(LEVELS[i].set, () => { const l = LEVELS[i], w = worldOf(l), to = show ?? towards(this.snap.save, w), from = this.barWas[l.id] ?? 0; this.barWas[l.id] = to; this.lay(l); this.fade = 0; this.trek = null; this.filled = to >= 1 ? 0 : -1; this.set({ at: "lock", i, flying: false, words: false, teach: false, join: false, gone: false, got: NONE, lock: { from, to } }); this.sound.play(to >= 1 ? "star1" : "lidback", 0.5, 0.8); });
+    this.there(LEVELS[i].set, () => { const l = LEVELS[i], w = worldOf(l), to = show ?? towards(this.snap.save, w), from = this.barWas[l.id] ?? 0; this.barWas[l.id] = to; this.lay(l); this.fade = 0; this.trek = null; this.filled = to >= 1 ? 0 : -1; if (to < 1) this.after_ = null; this.set({ at: "lock", i, flying: false, words: false, teach: false, join: false, gone: false, got: NONE, lock: { from, to } }); this.sound.play(to >= 1 ? "star1" : "lidback", 0.5, 0.8); });
   }
   /** The easiest star you have not got. */
   hunt() { const i = this.snap.i, e = easiest(this.snap.save, worldOf(LEVELS[i])); if (e >= 0) this.open(e, true); else this.map(); }
@@ -366,7 +371,7 @@ export class Toss {
   }
   private step(dt: number) {
     const at = this.snap.at, f = this.flight; let shot: Shot, bt = dt; if (this.cover_ > 0 && (this.cover_ -= dt) <= 0 && this.snap.cover?.at === "off") this.set({ cover: null });
-    if (this.filled >= 0 && at === "lock" && (this.filled += dt) > 1.5) { this.filled = -1; this.hunting = false; this.toLevel(this.snap.i); return; } if (at === "end") this.fire(dt); if (this.dash && (at === "play" || at === "won" || at === "lock")) { this.dashing(dt, this.dash); return; } this.clockOn(dt, at);
+    if (this.filled >= 0 && at === "lock" && (this.filled += dt) > 1.5) { this.filled = -1; const go = this.after_; this.after_ = null; if (go) go(); else { this.hunting = false; this.toLevel(this.snap.i); } return; } if (at === "end") this.fire(dt); if (this.dash && (at === "play" || at === "won" || at === "lock")) { this.dashing(dt, this.dash); return; } this.clockOn(dt, at);
     if (!f) { // the toys keep to their clock while you aim
       this.clock += dt; const want = Math.ceil(this.clock / STEP); while (this.steps < want) { if (this.steps === want - 1) { this.prev = this.read(); this.seatWas = this.sim.ridden().d; } this.sim.step(); this.steps++; } this.poses = this.read(); const k = 1 - (this.steps * STEP - this.clock) / STEP; if (this.sim.ride) { const a = this.seatWas, b = this.sim.ridden().d; this.seat = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }; }
       this.mix = this.stage.views.map((v, i) => v.between(this.prev[i], this.poses[i], Math.min(1, Math.max(0, k)), this.mix[i] && this.mix[i].length === this.poses[i].length ? this.mix[i] : [])); if (this.mend) { const m = this.mend; m.k = Math.min(1, m.k + dt / m.secs); const e = m.secs > 0.5 ? smooth(m.k) : 1 - (1 - m.k) ** 3; this.mix = this.stage.views.map((v, i) => (m.from[i] && m.from[i].length === this.mix[i].length ? v.between(m.from[i], this.mix[i], e) : this.mix[i])); if (m.k >= 1) this.mend = null; }
