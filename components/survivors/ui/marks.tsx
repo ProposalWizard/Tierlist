@@ -3,7 +3,7 @@ const Ball = ({ x, y, r }: { x: number; y: number; r: number }) => { const p = (
 const L = { fill: "none", stroke: "currentColor", strokeWidth: 4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 /** a man from the front, in one piece */
 const Man = ({ x, y, k = 1, fill = "currentColor" }: { x: number; y: number; k?: number; fill?: string }) => <path transform={`translate(${x} ${y}) scale(${k})`} fill={fill} d="M-4.200-16a4.200 4.200 0 1 0 8.400 0a4.200 4.200 0 1 0-8.400 0ZM-6-10q6-3 12 0l2 11-3 1-1.500-6V5l1 14H1L0 8l-1 11h-3.500l1-14v-9L-5 2l-3-1Z" />;
-const ART: Record<"coins" | "downs" | "goals" | "bosses" | "time" | "men" | "star" | "tick" | "lock", JSX.Element> = {
+const ART: Record<"coins" | "downs" | "goals" | "bosses" | "time" | "men" | "star" | "tick" | "lock" | "door", JSX.Element> = {
   coins: <><circle cx={24} cy={24} r={19} fill="currentColor" /><circle cx={24} cy={24} r={14} fill="none" stroke="#fdf8ea" strokeWidth={2.500} /><path fill="none" stroke="#fdf8ea" strokeWidth={3.600} d="M30 18q-2-4-6-3.500-5 .5-4.500 6l1 6q0 4-3 6h13M16 24.500h10" /></>,
   downs: <><path {...L} strokeWidth={3.500} d="M3 42h42" /><g transform="rotate(-72 20 34)"><Man x={24} y={32} k={1.05} /></g><path {...L} strokeWidth={3} d="M28 8l3 6M37 9l-3 6M42 16l-6 3" /></>,
   goals: <><path {...L} strokeWidth={4} d="M5 42V9h38v33" /><path stroke="currentColor" strokeWidth={1.600} d="M12 11v27M19 11v27M29 11v27M36 11v27M7 18h34M7 26h34M7 34h34" /><Ball x={25} y={31} r={9} /></>,
@@ -12,6 +12,7 @@ const ART: Record<"coins" | "downs" | "goals" | "bosses" | "time" | "men" | "sta
   men: <><Man x={15} y={29} k={1} /><Man x={33} y={29} k={1} /></>,
   star: <path fill="currentColor" d="M24 3l6 14 15 1-11.500 10L37 43 24 35 11 43l3.500-15L3 18l15-1Z" />,
   tick: <path {...L} strokeWidth={7} d="M8 26l11 12L41 11" />,
+  door: <><path {...L} strokeWidth={6} d="M7 43V22a17 17 0 0 1 34 0v21" /><path fill="currentColor" d="M24 18l9 11h-5v12h-8V29h-5Z" /></>,
   lock: <><path fill="currentColor" d="M9 22h30v22H9Z" /><path {...L} strokeWidth={5} d="M15 22v-7a9 9 0 0 1 18 0v7" /></>,
 };
 export type Art = keyof typeof ART;

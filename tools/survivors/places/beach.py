@@ -60,7 +60,7 @@ def sea(g, P):
     """how far out to sea: below 0 on the sand"""
     return g._quick(lambda: g.Y - (15.5 + np.maximum(np.abs(g.X) - 48, 0) * .05 + 2.4 * np.sin(g.X * .085 + 1.2) + 1.1 * np.sin(g.X * .21)))
 def paint(k, g, P):
-    n1, n2, n3 = g.noise(12, 5, 1), g.noise(1.5, 4, 2), g.noise(32, 3, 3); g.lay(g.photo("coast_sand_01", 4.2, "#ffe6bc", relief=1.5)); g.mul(.84 + .32 * n1); tread = np.clip((g.noise(.75, 2, 12) - .5) * 5, -1, 1); g.mul(1 + .10 * tread)
+    n1, n2, n3 = g.noise(12, 5, 1), g.noise(1.5, 4, 2), g.noise(32, 3, 3); g.lay(g.photo("coast_sand_01", 4.2, "#ffe6bc", relief=1.5)); g.mul(np.array([1.62, 1.6, 1.62], np.float32) * (.9 + .2 * n1)[..., None]); tread = np.clip((g.noise(.75, 2, 12) - .5) * 5, -1, 1); g.mul(1 + .10 * tread)
     s = sea(g, P) + (n1 - .5) * 2; damp = g.photo("damp_beach_sand", 3.6, "#d8b88c"); g.lay(damp, np.clip((s + 3.4) * .8, 0, 1)); g.marking(g.soft(np.abs(s + 3.2 + (n2 - .5) * .8) - .1, .12) * .6, "#8a7048", .45)
     d = np.clip(s / 11, 0, 1)[..., None]; water = np.array([.36, .62, .52], np.float32) * (1 - d) ** 2 + np.array([.035, .36, .42], np.float32) * (1 - (1 - d) ** 2); far = np.clip((s - 14) / 26, 0, 1)[..., None]; water = water * (1 - far) + np.array([.012, .12, .24], np.float32) * far; caust = np.clip(1 - np.abs(g.noise(1.9, 3, 30) - .5) * 9, 0, 1) * np.clip(1 - s / 14, 0, 1); water = water * (1 + .55 * caust[..., None]); m = np.clip(s * 1.6, 0, 1); g.lay((water, 0), m)
     for at, w, k_ in ((.15, .34, .95), (4.6, .3, .75), (9.6, .26, .6), (16, .22, .4)): q = s - at + (n2 - .5) * 1.1 + np.sin(g.X * .3 + at) * .5; lace = np.clip((g.noise(.55, 3, 33) - .36) * 6, 0, 1); g.lay("#fbfffc", g.soft(np.abs(q) - w, .22) * k_ + g.soft(np.abs(q - 1) - 1, .6) * lace * .5 * k_)

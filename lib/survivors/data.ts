@@ -57,14 +57,14 @@ export const MOODS = ["Warm-up", "Kick-off", "Hot", "Nasty", "Brutal", "Stoppage
 export const moodAt = (t: number) => { const k = t / 96; return { i: Math.min(5, Math.floor(k)), k: k >= 5 ? 1 : k % 1 }; };
 export const meanness = (t: number) => (0.55 + (t / FULL) * 1.7 + Math.pow(t / FULL, 2) * 3) * Math.min(1, 0.34 + t / 100) * 2.05 * (1 + Math.max(0, t - FULL) / 80); // past full time it runs away from you
 
-/* ---------- where you play ---------- */
+/* ---------- how tough it is ---------- */
 export type GroundId = "park" | "cage" | "snow" | "stadium";
 export interface GroundAt { id: GroundId; name: string; /** how much harder everybody is */ hard: number; /** and how much more it pays */ pay: number; /** who there are more of */ more: KindName; wants?: { feat: "best" | "won"; n: number; says: string } }
 export const GROUNDS: GroundAt[] = [
-  { id: "park", name: "The Park", hard: 1, pay: 1, more: "sunday" },
-  { id: "cage", name: "The Cage", hard: 1.18, pay: 1.3, more: "winger", wants: { feat: "best", n: 240, says: "Last longer at the Park" } },
-  { id: "snow", name: "Snow Day", hard: 1.38, pay: 1.6, more: "slider", wants: { feat: "won", n: 1, says: "Reach full time" } },
-  { id: "stadium", name: "Cup Final", hard: 1.6, pay: 2, more: "marker", wants: { feat: "won", n: 3, says: "Reach full time again" } },
+  { id: "park", name: "Sunday League", hard: 1, pay: 1, more: "sunday" },
+  { id: "cage", name: "Derby Day", hard: 1.18, pay: 1.3, more: "winger", wants: { feat: "best", n: 240, says: "Last longer in the Sunday League" } },
+  { id: "snow", name: "Winter Run-in", hard: 1.38, pay: 1.6, more: "slider", wants: { feat: "won", n: 1, says: "Win the final" } },
+  { id: "stadium", name: "Cup Final", hard: 1.6, pay: 2, more: "marker", wants: { feat: "won", n: 3, says: "Win more finals" } },
 ];
 
 /* ---------- what you can do ---------- */

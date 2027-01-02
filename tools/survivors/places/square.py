@@ -2,9 +2,9 @@
 import math
 import numpy as np
 import common as c
-FILM = (1.0, 1.1, (1.05, .99, .93)); BOUNCE = "#a08468"; Q = 80
+FILM = (1.08, 1.06, (1.03, .99, .95)); BOUNCE = "#a08468"; Q = 80
 def light(k, P):
-    k.sun(P["sun"], 4.6, "#ffb878", 2.4); k.sky("#7f92d8", "#ffcaa0", 1.15)
+    k.sun(P["sun"], 4.4, "#ffc692", 2.4); k.sky("#8f9fe0", "#ffd6b8", 2.1)
     for b in P["blocks"]:
         if b[0] == "lamp": k.lamp(b[1], b[2] - .2, 7.3, 700, "#ffc27a", .4)
 def build(k, P):
@@ -36,11 +36,11 @@ def build(k, P):
     for p, q in (((-41, 20, 8), (-22, 31, 8)), ((42, 20, 8.5), (30, 31, 8)), ((-41, -18, 8), (-26, -32, 4.4)), ((43, -18, 8), (30, -32, 4.4))): c.string_lights(k, p, q, 16, 1.4, ["#c9402f", "#f6ead0", "#2f5f9f", "#f2b632"])
     for x, y in ((-38.6, 9), (-38.6, 16), (40.6, 27), (-4.5, 28.6)): c.bin_(k, x, y, "#26403a")
 def paint(k, g, P):
-    n1, n2, n3 = g.noise(13, 5, 1), g.noise(2.6, 4, 2), g.noise(30, 3, 3); g.lay(g.photo("cobblestone_floor_04", 4.4, "#dcc4ac", twice=False, relief=1.3)); r = np.hypot(g.X, g.Y - 3)
-    slab = g.photo("square_cobblestone", 3.6, "#e8d4ba", .785, False, 1.2); g.lay(slab, np.clip((15.5 - r) * 5, 0, 1)); dark = g.photo("granite_tile", 2.2, "#8a7a78", 0, False); pale = g.photo("granite_tile", 2.2, "#f0e0c8", .3, False)
+    n1, n2, n3 = g.noise(13, 5, 1), g.noise(2.6, 4, 2), g.noise(30, 3, 3); g.lay(g.photo("cobblestone_floor_04", 4.4, "#e4d6c8", twice=False, relief=1.3)); r = np.hypot(g.X, g.Y - 3)
+    slab = g.photo("square_cobblestone", 3.6, "#ece2d4", .785, False, 1.2); g.lay(slab, np.clip((15.5 - r) * 5, 0, 1)); dark = g.photo("granite_tile", 2.2, "#8a7a78", 0, False); pale = g.photo("granite_tile", 2.2, "#f0e0c8", .3, False)
     for a, w, p in ((15.5, .5, dark), (11.6, .3, dark), (8, .5, pale)): g.lay(p, g.soft(np.abs(r - a) - w, .06))
     an = np.arctan2(g.Y - 3, g.X); star = np.abs(((an / (math.pi / 4) + .5) % 1) - .5) * r * .785; g.lay(pale, g.soft(star - .22, .05) * (r > 8.4) * (r < 11.3)); g.lay(dark, g.soft(star - .22, .05) * (r > 16) * (r < 44))
-    edge = -g.poly(P["edge"]); g.lay(g.photo("rock_tile_floor_02", 3.2, "#cdbba8", .1, False), g.soft(edge - 2.6, .08)); g.lay(dark, g.soft(np.abs(edge - 2.6) - .16, .05)); g.mul(.66 + .62 * n1); g.mul(np.where(n2 > .6, .9, 1).astype(np.float32)); g.mul(.55 + .45 * np.clip(edge / 1.4, 0, 1) ** .6)
+    edge = -g.poly(P["edge"]); g.lay(g.photo("rock_tile_floor_02", 3.2, "#fff0dc", .1, False), g.soft(edge - 2.6, .08)); g.lay(dark, g.soft(np.abs(edge - 2.6) - .16, .05)); g.mul(.66 + .62 * n1); g.mul(np.where(n2 > .6, .9, 1).astype(np.float32)); g.mul(.72 + .28 * np.clip(edge / 1.4, 0, 1) ** .6)
     wet = np.clip((n3 * .6 + n2 * .4 - .62) * 9, 0, 1) * (edge > 1); g.mul(1 - .4 * wet); g.shine = wet * .55 + np.clip((7.2 - r) * 4, 0, 1) * 0; g.grain = np.full_like(g.X, .6)
     # the day's match, chalked on the stones
     g.marking(g.soft(np.abs(g.rect(-24, 3, 9, 13)) - .09, .04) + g.soft(np.abs(g.circle(-24, 3, 3)) - .09, .04) + g.soft(np.abs(g.rect(-24, 14, 4, 2.5)) - .09, .04), "#fff6e4", .5)

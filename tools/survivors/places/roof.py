@@ -6,9 +6,9 @@ FILM = (1.25, 1.16, (.98, .97, 1.06)); BOUNCE = "#4a4458"; Q = 78
 NE = {"pink": "#ff3fa0", "blue": "#35b8ff", "warm": "#ffb060"}
 LAMPS = [(-22, 4, "warm"), (10, 22, "warm"), (-30, -8, "warm"), (22, -6, "warm"), (0, -18, "warm"), (40, -18, "warm"), (38, 2, "warm"), (-8, 12, "warm")]
 def light(k, P):
-    k.sun((-.3, .2, .9), .35, "#8fa4ff", 4); k.sky("#26306a", "#5a3a78", .5)
-    for x, y, col in LAMPS: k.lamp(x, y - .6, 7.2, 2300, "#ffc890", .5)
-    k.panel(40, -30.5, 4, 6, 3, 1500, NE["pink"], (30, -12, 0)); k.panel(-46, 8, 5, 8, 3, 1500, NE["blue"], (-30, 4, 0)); k.panel(4, 33, 6, 14, 3, 1900, NE["pink"], (2, 14, 0)); k.panel(-43, -24, 4, 6, 3, 900, NE["blue"], (-30, -14, 0))
+    k.sun((-.3, .2, .9), 1.5, "#a8b6ff", 4); k.sky("#4a58c8", "#9a5cc0", 1.7)
+    for x, y, col in LAMPS: k.lamp(x, y - .6, 7.6, 6200, "#ffd0a0", .5)
+    k.panel(40, -30.5, 4, 6, 3, 3600, NE["pink"], (30, -12, 0)); k.panel(-46, 8, 5, 8, 3, 3600, NE["blue"], (-30, 4, 0)); k.panel(4, 33, 6, 14, 3, 4200, NE["pink"], (2, 14, 0)); k.panel(-43, -24, 4, 6, 3, 2400, NE["blue"], (-30, -14, 0))
 def neon(k, pts, col, r=.09): k.rail(k.mat("neon" + col, None, tint=NE[col], glow=(NE[col], 12), dirt=0), pts, r, 6)
 def ring(k, x, y, z, r, col, n=18): neon(k, [(x + math.cos(t / n * 6.283) * r, y, z + math.sin(t / n * 6.283) * r) for t in range(n + 1)], col)
 def build(k, P):

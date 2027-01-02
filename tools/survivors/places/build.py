@@ -4,6 +4,7 @@
   python -I build.py PACKS[,PACKS2] WORK place things [samples]   every solid thing, lit            -> OUT/place.bin, place-things.webp
   python -I build.py PACKS[,PACKS2] WORK place paint              the ground, painted and lit       -> OUT/place.webp, place-map.webp (light, shine, grain)
   python -I build.py PACKS[,PACKS2] WORK place look  [x,y]        a quick picture through the game's own camera
+  python -I build.py PACKS[,PACKS2] WORK stuff things             the bags, tables and tunnels every place shares
   python -I build.py PACKS[,PACKS2] WORK leaf                     the leaf picture every place shares -> OUT/leaf.webp
 OUT is public/last-man-on/places. PACKS are folders of Poly Haven downloads (CC0), named tex_<id> and model_<id>.
 What stands where comes from lib/survivors/places.json, the same numbers the rules use.
@@ -19,7 +20,7 @@ def say(*a): print(f"{time.time() - T0:5.1f}s", *a, flush=True)
 def webp(a, path, q): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=q, method=6); say(os.path.basename(path), os.path.getsize(path) // 1024, "KB")
 if NAME == "leaf": K.leaf_picture(LEAFP); Image.open(LEAFP).save(f"{OUT}/leaf.webp", quality=88, method=6, exact=True); say("leaf"); sys.exit()
 if not os.path.exists(LEAFP): K.leaf_picture(LEAFP)
-STEP = sys.argv[4]; P = json.load(open(f"{ROOT}/lib/survivors/places.json"))[NAME]; M = importlib.import_module(NAME); M.WIN, M.SUN = P["win"], P["sun"]
+STEP = sys.argv[4]; P = json.load(open(f"{ROOT}/lib/survivors/places.json")).get(NAME, {"win": [-10, -10, 140, 10], "sun": [-.45, -.55, .8]}); M = importlib.import_module(NAME); M.WIN, M.SUN = P["win"], P["sun"]
 def scene():
     sc = K.start(int(os.environ.get("THREADS", "3"))); K.RND.seed(11); M.build(K, P); K.leaf_mat(LEAFP); M.light(K, P); say(len(K.THINGS), "things", len(K.LEAVES), "leafy"); return sc
 if STEP == "floor":
