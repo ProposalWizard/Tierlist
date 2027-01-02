@@ -49,6 +49,8 @@ jobs:
         with: { name: iphone-pictures, path: shots, if-no-files-found: ignore }
   testflight:
     needs: check
+    # "[check only]" in the newest commit's message: test it, send nothing.
+    if: ${{ !contains(github.event.head_commit.message, '[check only]') }}
     runs-on: macos-latest
     timeout-minutes: 40
     env:
