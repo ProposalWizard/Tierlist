@@ -10,6 +10,7 @@ This is the plan in force (RUL-KIB-022). It replaces the framing in `DEVLOGS.md`
 4. A fix is shown on the next build in line. Today's game appears only in the last episode.
 5. Claude's proposal, not Harry's words: say nothing that is false if checked. No made-up dates, "this week" or "Day N".
    No link to the live game before the last episode.
+   Each video does link to its OWN playable version, released the same day (RUL-KIB-027, Harry, 2 Jan 2027).
 6. Shorts come from the same build as the latest episode, never ahead of it.
 
 What each build can show, and what to block (real player photos): `DEVLOG-BUILDS.md`.
