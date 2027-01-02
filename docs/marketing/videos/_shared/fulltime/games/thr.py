@@ -58,7 +58,7 @@ SHOTS = [
  ("M1", P(876, ("3. HEAVEN ROBBED", "heaven", 960, 850, 60, YEL), fy=0)),
  ("M1", feed("euro", "palw1", "palw2", "OSORIO", "MATETA", "kgreen", "unitedaway", ("PALACE", 1, UTD, 0), 0, (-24., .11, -4.), (-11.5, .11, 1.), (.5, .5, .2), ("mateta", -.6), .9, "R", (((-42, 4.6, 8), (-17, 1, -.5), 1080), ((-22, 2.8, 9), (-3, 1, .2), 1180)), "59'"), "robbed", .1),
  ("M2", deep("dayaway", "utdblk", "brighton", ("4. MARTÍNEZ TOO DEEP", "martínez", 960, 205, 62, YEL), line="steps", late="except", go=("onside", -.2))), ("M2", g1(("goes", -.5)), "onside", .3),
- ("M2", g5("slips", ("5. GIVEN AWAY", "give", 1440, 205, 62, YEL)), "then", -.1),
+ ("M2", P(436, ("5. MAINOO", "mainoo", 420, 840, 70, YEL), fy=0), "then", -.1), ("M2", g5("gómez"), "loose", .1),
  ("M4", P(891, ("STILL GOALS", "still", 960, 850, 66, YEL), fy=0)),
  ("D1", P(824, ("3 FIT CENTRE-BACKS", "three", 960, 850, 60, YEL), fy=0)),
  ("D1", P(872, ("SHAW: ILL", "shaw", 560, 830, 62), ("HEAVEN: ILL", "heaven", 1340, 830, 62), fy=0), "shaw", -.2),
