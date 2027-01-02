@@ -34,9 +34,9 @@ export class Man {
     let q = this.face - this.yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); this.yaw += q * Math.min(1, dt * 12);
     this.ta += dt * this.rate; const L = this.len[this.a] || 1; if (LOOPS.has(this.a)) this.ta %= L; else if (this.ta >= L - 0.02) { this.ta = L - 0.02; if (this.busy && !this.hold) this.busy = false; } this.w = Math.min(1, this.w + dt * 7);
     poseClips(this.p, this.w < 1 && this.b ? [[this.b, this.tb, 1 - this.w], [this.a, this.ta, this.w]] : [[this.a, this.ta, 1]]); if (!this.roam) setHipsXZ(this.p, 0, 0);
-    this.p.root.position.set(this.at.x, this.at.y, this.at.z); this.p.root.rotation.y = this.yaw; this.p.root.visible = this.shown; this.p.root.updateMatrixWorld(true);
+    this.p.root.position.set(this.at.x, this.at.y, this.at.z); this.p.root.rotation.y = this.yaw; this.p.root.scale.setScalar(this.tall); this.p.root.visible = this.shown; this.p.root.updateMatrixWorld(true);
   }
-  hold = false; roam = false; dressed = ""; /** what he keeps doing after a win */ cheer = "";
+  hold = false; roam = false; dressed = ""; /** how big he is */ tall = 1; /** what he keeps doing after a win */ cheer = "";
 }
 export class Squad {
   private all!: GLTF; private anims!: GLTF; private nums = new Map<string, T.Texture>();

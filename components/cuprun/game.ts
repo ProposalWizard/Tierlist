@@ -2,6 +2,7 @@
 import { readMove, type Card, type MoveId } from "@/lib/cuprun/cards";
 import { DECK, DECKS, goalsFor, SIDE_KITS } from "@/lib/cuprun/cup";
 import { MANAGER, MANAGERS, type Gain } from "@/lib/cuprun/managers";
+import { sizeOf } from "@/lib/cuprun/name";
 import { daySeed } from "@/lib/cuprun/rng";
 import * as R from "@/lib/cuprun/run";
 import { fresh, load, note, open, store, type Meta } from "@/lib/cuprun/meta";
@@ -78,10 +79,10 @@ export class Game {
       pace = Math.max(120, pace * 0.94);
     }
     const heat = Math.min(1, tally.score / target), goal = goals[1] > goals[0], score = next.m.score, per = target / goalsFor(run.match), near = !goal && (score / per) % 1 > 0.8, wins = next.phase === "won" || next.phase === "champion"; await rest(160);
-    show = { ...show, total: tally.score, pulse: ++this.n, hot: "" }; this.set({ show, shake: ++this.n, live: null, pop: null, fire: dead ? 0 : heat > 0.45 ? 0.5 + heat * 0.9 : heat * 0.6, finale: wins }); stage?.heat(heat); stage?.shake(0.15 + heat * 0.55); s.thump(0.45 + heat * 0.5); s.play("good", 0.35 + heat * 0.25, 0.8 + heat * 0.4); await rest(330 + heat * 260);
-    const last = inMove[inMove.length - 1]; s.play("hit", 0.9, 1.05 - heat * 0.2); await (stage ? stage.shoot(last, goal ? "goal" : near ? "post" : "save", heat, wins && goal, R.cardOf(run, last).kind) : rest(300));
+    show = { ...show, total: tally.score, pulse: ++this.n, hot: "" }; this.set({ show, shake: ++this.n, live: null, pop: null, fire: dead ? 0 : heat > 0.45 ? 0.5 + heat * 0.9 : heat * 0.6, finale: goal }); stage?.heat(heat); stage?.shake(0.15 + heat * 0.55); s.thump(0.45 + heat * 0.5); s.play("good", 0.35 + heat * 0.25, 0.8 + heat * 0.4); await rest(330 + heat * 260);
+    const last = inMove[inMove.length - 1]; s.play("hit", 0.9, 1.05 - heat * 0.2); await (stage ? stage.shoot(last, goal ? "goal" : near ? "post" : "save", heat, wins && goal, R.cardOf(run, last).kind, () => { this.set({ score }); if (goal) { s.play("net", 0.95); s.thump(0.6); s.play(heat > 0.5 || wins ? "cheer" : "few", 0.7); this.set({ goals: goals[0] + 1, stamp: { text: "Goal!", n: ++this.n, tone: "goal" } }); } }) : rest(300));
     this.set({ score }); if (!goal) { s.play(tally.score ? "save" : "groan", 0.6); if (near) s.play("groan", 0.4); this.set({ stamp: { text: near ? "Off the post" : tally.score ? "Saved" : "No use", n: ++this.n, tone: "low" } }); await rest(620); }
-    else { s.play("net", 0.85); s.thump(0.5); s.play(heat > 0.5 ? "cheer" : "few", 0.6); const k = goals[1] - goals[0]; for (let i = 1; i <= k; i++) { this.set({ goals: goals[0] + i, stamp: { text: k > 1 && i > 1 ? `${i} goals!` : "Goal!", n: ++this.n, tone: i > 1 ? "huge" : "goal" } }); if (i > 1) { s.play("net", 0.7, 1 + i * 0.08); stage?.shake(0.25); stage?.confetti(i % 2 ? -2 : 2, 1, 3); } await rest(i < k ? 260 : wins ? 1250 : 720); } }
+    else { if (!stage) this.set({ goals: goals[0] + 1, stamp: { text: "Goal!", n: ++this.n, tone: "goal" } }); const k = goals[1] - goals[0]; for (let i = 1; i <= k; i++) { if (i > 1) { this.set({ goals: goals[0] + i, stamp: { text: `${i} goals!`, n: ++this.n, tone: "huge" } }); s.play("net", 0.7, 1 + i * 0.08); stage?.shake(0.25); stage?.confetti(i % 2 ? -2 : 2, 1, 3); } await rest(i < k ? 260 : wins ? 1250 : 720); } }
     if (next.phase !== "match") { s.play("full", 0.4); if (next.phase === "lost") { s.play("groan", 0.6); await rest(500); } }
     stage?.clear(); this.set({ run: this.online ? this.online.run() : next, busy: false, gone: [], spare: [], cuts: [], show: null, live: null, pop: null, fire: 0, finale: false, stamp: next.phase === "match" ? this.v.stamp : null, hop: null, score: next.m.score, goals: R.goalsNow(next) }); stage?.heat(0); this.save(); if (this.v.stamp) { const n = this.v.stamp.n; setTimeout(() => this.v.stamp?.n === n && this.set({ stamp: null }), 420); } s.crowd(next.phase === "match" ? 0.1 : 0.05); if (this.online) this.sync();
   }
@@ -107,6 +108,6 @@ export class Game {
     if (r.phase === "shop" && r.match === 0 && !r.open) return r.managers.length || knows("buy") ? { at: "next", text: "Play the next match" } : { at: "buy", text: "Sign him: he adds to every attack" }; return null;
   }
   /* dressing for the pitch */
-  dress() { const r = this.v.run, s = this.stage; if (!r || !s) return; const k = R.kitOf(r), mine = DECK[r.deckId].kit[0], theirs = SIDE_KITS[k][0] === mine ? SIDE_KITS[(k + 1) % 8] : SIDE_KITS[k]; s.dress(DECK[r.deckId].kit, r.match === 2 ? ["#15121f", "#e0203a"] : theirs); s.tint(r.match === 2 ? ["#8a1fd0", "#d01f4a", "#b04a10", "#0f8a7a"][r.round % 4] : ["#2a4cff", "#1f7ad0", "#4a3ae0"][(r.round + r.match) % 3]); }
+  dress() { const r = this.v.run, s = this.stage; if (!r || !s) return; const k = R.kitOf(r), mine = DECK[r.deckId].kit[0], theirs = SIDE_KITS[k][0] === mine ? SIDE_KITS[(k + 1) % 8] : SIDE_KITS[k]; s.size(sizeOf(r.round, r.match), r.round === 8 && r.match === 2); s.loom((r.round - 1) / 7); s.dress(DECK[r.deckId].kit, r.match === 2 ? ["#15121f", "#e0203a"] : theirs); s.tint(r.match === 2 ? ["#8a1fd0", "#d01f4a", "#b04a10", "#0f8a7a"][r.round % 4] : ["#2a4cff", "#1f7ad0", "#4a3ae0"][(r.round + r.match) % 3]); }
   wipe() { this.v = { ...this.v, meta: fresh(), run: null }; this.save(); }
 }

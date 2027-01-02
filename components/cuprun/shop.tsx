@@ -4,6 +4,7 @@ import { MOVES, moveValue, type MoveId } from "@/lib/cuprun/cards";
 import { DECK, DECKS, goalsFor, MATCH_NAME, prizeFor, ROUND_NAME, ROUNDS, RULE } from "@/lib/cuprun/cup";
 import { MANAGER, MANAGERS } from "@/lib/cuprun/managers";
 import { along, open } from "@/lib/cuprun/meta";
+import { sizeOf } from "@/lib/cuprun/name";
 import * as R from "@/lib/cuprun/run";
 import { Btn, CardArt, Count, Drill, Icon, Item, Meter, num, Person, Rival, Shirt, Words } from "./bits";
 import type { Game, View } from "./game";
@@ -56,7 +57,7 @@ export function Talk({ g, r }: { g: Game; r: R.Run }) {
 export const Ladder = ({ at, won }: { at: number; won?: boolean }) => <div className="cr-ladder" aria-label={`Round ${at} of ${ROUNDS}`}>{Array.from({ length: ROUNDS }, (_, i) => <i key={i} data-s={won || i + 1 < at ? "done" : i + 1 === at ? "now" : undefined}>{i === ROUNDS - 1 ? <Item id="cup" /> : won || i + 1 < at ? <Icon i="tick" /> : i + 1}</i>)}</div>;
 export function Road({ g, r }: P & { r: R.Run }) {
   const rule = RULE[r.rules[r.round - 1]]; useKey("enter", () => g.kickOff());
-  return <main className="cr-page cr-road"><Top g={g} r={r} left="Cup road" /><h1>{ROUND_NAME[r.round - 1]}</h1><Ladder at={r.round} /><ol>{[0, 1, 2].map((m) => <li key={m} data-now={m === r.match || undefined} data-done={m < r.match || undefined} data-big={m === 2 || undefined}><Rival id={foeOf(r, m)} /><div><small>{MATCH_NAME[m]}</small><b>{R.sideOf(r, m)}</b>{m === 2 && <p><Words t={rule.line} /></p>}</div><em><small>to beat</small><b>{num(R.targetOf(r, m))}</b><span>£{prizeFor(m)}m</span></em></li>)}</ol><footer className="cr-low"><Btn tone="gold" tall go={() => g.kickOff()}>Kick off</Btn></footer></main>;
+  return <main className="cr-page cr-road"><Top g={g} r={r} left="Cup road" /><h1>{ROUND_NAME[r.round - 1]}</h1><Ladder at={r.round} /><ol>{[0, 1, 2].map((m) => <li key={m} style={{ ["--big" as string]: sizeOf(r.round, m) }} data-now={m === r.match || undefined} data-done={m < r.match || undefined} data-big={m === 2 || undefined}><Rival id={foeOf(r, m)} /><div><small>{MATCH_NAME[m]}</small><b>{R.sideOf(r, m)}</b>{m === 2 && <p><Words t={rule.line} /></p>}</div><em><small>to beat</small><b>{num(R.targetOf(r, m))}</b><span>£{prizeFor(m)}m</span></em></li>)}</ol><footer className="cr-low"><Btn tone="gold" tall go={() => g.kickOff()}>Kick off</Btn></footer></main>;
 }
 export function End({ g, v, r }: P & { r: R.Run }) {
   const won = r.phase === "champion", n = goalsFor(r.match), had = R.goalsNow(r), record = v.before && r.best.score > v.before.best && v.before.best > 0, next = nextLock(v), more = () => g.start({ deck: r.daily ? undefined : r.deckId }); useKey("enter", more);
