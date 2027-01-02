@@ -178,3 +178,5 @@
 .cr .cr-plates[data-t="power"] i { background: linear-gradient(#4488f5 0 49.3%, #1a50b8 49.3% 50.7%, #1a62ea 50.7%); } .cr .cr-plates[data-t="mult"] i { background: linear-gradient(#f5525e 0 49.3%, #b01230 49.3% 50.7%, #e0203c 50.7%); }
 /* the big number stands beside the scorer on a computer, not over his face */
 .cr[data-mode="wide"] .cr-match[data-finale] > .cr-sums { left: 5%; right: auto; top: 12%; }
+.cr .cr-you { padding: 10px 12px; border-radius: 8px; background: linear-gradient(168deg, rgba(44,48,120,.96), rgba(13,13,44,.97)); box-shadow: inset 0 1.5px 0 rgba(190,208,255,.5), 0 8px 20px rgba(3,3,16,.5); } .cr .cr-you small { color: #dfe2fa; }
+.cr .cr-table strong small { font: 600 15px/1 var(--text); color: #dfe2fa; }

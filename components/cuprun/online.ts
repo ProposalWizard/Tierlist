@@ -21,7 +21,7 @@ export class Online {
   get can() { return !!this.makeWire; } get = () => this.n; subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   private draw() { this.n++; this.changed(); this.subs.forEach((f) => f()); }
   get host() { return this.solo || !!this.party?.get().host; }
-  close() { if (this.shut) return; this.shut = true; clearInterval(this.timer); this.party?.close(); this.finder?.close(); remember(null); }
+  close() { if (this.shut) return; this.shut = true; clearInterval(this.timer); this.party?.close(); this.finder?.close(); }
   leave() { this.party?.close(); this.finder?.close(); this.party = null; this.finder = null; this.book = null; this.solo = false; this.where = "door"; this.quiet = 0; remember(null); this.draw(); }
 
   /* ---------- getting together ---------- */
@@ -58,7 +58,7 @@ export class Online {
   }
   /** Once a second: the clock, the host's count, and the computer's players. */
   private tick() {
-    if (this.shut) return; if (this.where === "finding" || (this.where === "room" && (this.party?.get().mates.length ?? 1) < 2)) this.quiet++; else this.quiet = 0;
+    if (this.shut) return; if (this.party) remember({ code: this.party.get().code, id: this.party.id }); if (this.where === "finding" || (this.where === "room" && (this.party?.get().mates.length ?? 1) < 2)) this.quiet++; else this.quiet = 0;
     if (this.where === "room" && this.auto && this.party) { const v = this.party.get(); if (v.mates.length > 1 && this.party.canStart) this.party.start(); } const b = this.book; if (this.where !== "play" || !b) return this.draw();
     const c = b.cup, key = `${c.tie}.${c.phase}`; if (key !== this.key) { this.key = key; this.left = c.phase === 1 ? SHOP_S : PLAY_S; this.told = 0; this.bots.forEach((x) => (x.at = c.phase === 1 ? 4 + Math.random() * 6 : 7 + Math.random() * 7)); } else this.left = Math.max(-GRACE, this.left - 1);
     if (c.phase === 2) { this.hostFor = this.host ? this.hostFor + 1 : 0; if (this.host && !this.solo) this.count(); return this.draw(); }
@@ -79,8 +79,8 @@ export class Online {
     });
   }
 }
-/** For a refresh: the room and who you were in it. Gone when the tab is. */
+/** For a refresh: the room and who you were in it, good for a minute and a half. Gone when the tab is. */
 const KEY = "cuprun-room";
-export const remember = (r: { code: string; id: string } | null) => { try { if (r) sessionStorage.setItem(KEY, JSON.stringify(r)); else sessionStorage.removeItem(KEY); } catch { /* private window */ } };
-export const recall = (): { code: string; id: string } | null => { try { const r = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); return r && typeof r.code === "string" && /^[a-z0-9]{6,16}$/.test(r.id) ? r : null; } catch { return null; } };
+export const remember = (r: { code: string; id: string } | null) => { try { if (r) sessionStorage.setItem(KEY, JSON.stringify({ ...r, t: Date.now() })); else sessionStorage.removeItem(KEY); } catch { /* private window */ } };
+export const recall = (): { code: string; id: string } | null => { try { const r = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); return r && Date.now() - r.t < 90000 && typeof r.code === "string" && /^[a-z0-9]{6,16}$/.test(r.id) ? r : null; } catch { return null; } };
 export { newCode };
