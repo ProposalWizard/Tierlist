@@ -1,3 +1,4 @@
+from PIL import Image
 # Pochettino ball, with a magnifying glass on Brighton (Harry, 2 Jan, 80': "it's not too much JUST reaction of the game, it's a wider view of poch ball with a magnifying glass on this game").
 # The idea before it (Harry, 2 Jan, 62': "Poch again has gone 3 at the back here, let's base the video on that and his tactical prowess, along with individual mistakes").
 # Facts: Arsenal 3-2, 20 Dec: Dorgu for Mount at half-time (2-1), Havertz 49', Bruno header 52' from Rashford's cross (ESPN); 2 shots v 9 after the break, no Arsenal pass completed in United's third 61'-85' (Opta via Sky, 22 Dec);
@@ -20,10 +21,24 @@ def lone(place, a, d, *L, go="goes", out="pass"):
         if w > 0: ln(im, C, [(-9.7, .3), (-12.7, -5.3), (-15.7, -11.)], YEL, 8, w)
         labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("lone"))
-OPEN = dict(go=swap(P(822, fy=0), P(893, fy=0), "changed"))
+def cuts(first, *rest):
+    """Harry on v4: "opening is holding shots for too long, look back on Mainoo". Several pictures in one line: (scene, word, dt), a white flash on the first change."""
+    def f(u, c):
+        cur, t0, n = first, 0., 0
+        for i, (s, w, dt) in enumerate(rest):
+            t = c.w(w) + dt
+            if u >= t: cur, t0, n = s, t, i + 1
+        im = cur(u, c); k = max(0., 1 - (u - t0) / .22) * (.8 if n == 1 else .35) if n else 0
+        return Image.blend(im, Image.new(im.mode, im.size, (255,) * len(im.getbands())), k) if k else im
+    return nm(f, "cuts")
+OPEN = dict(go=cuts(P(822, ("BEFORE", .1, 420, 820, 70), fy=0), (P(893, ("POCH BALL", "changed", 1440, 820, 76, YEL), fy=0), "changed", -.12),
+    (press("red", "united", "sky", go="how"), "united", -.1), (P(890, ("WORKING", "working", 420, 820, 76, YEL), fy=0), "brighton", -.12), (P(891, ("COSTING THEM", "costing", 420, 820, 76, YEL), fy=0), "and", -.1)))
 SHOTS = [
- ("A1", P(803, ("IN THE AUTUMN", "autumn", 960, 860, 62), fy=0)),
- ("A1", number(15, ("PASSES BEFORE UNITED STEPPED IN", .2, 960, 690, 56), ("HIGHEST SINCE 2015", "highest", 960, 795, 60, YEL), w="fifteen"), "fifteen", -.5),
+ ("A1", P(818, fy=0)),
+ ("A1", P(803, ("IN THE AUTUMN", "autumn", 960, 860, 62), fy=0), "in", -.15),
+ ("A1", number(15, ("PASSES BEFORE UNITED STEPPED IN", .2, 960, 690, 56), w="fifteen"), "fifteen", -.3),
+ ("A1", P(805, fy=0), "before", .1),
+ ("A1", P(833, ("COMO 4-1 UNITED, OCTOBER", .2, 960, 730, 50), ("HIGHEST SINCE 2015", "highest", 960, 840, 70, YEL), fy=.1), "that's", -.12),
  ("A2", lone("red", "united", "forestaway", ("ONE MAN GOES", "one", 560, 205, 60), ("ONE PASS, OUT", "pass", 1340, 205, 64, YEL))),
  ("A3", press("red", "united", "sky", ("EVERYBODY GOES", "together", 960, 205, 66, YEL), go="whole")),
  ("A3", feed("red", "united1", "united2", "BRUNO", "CUNHA", "kgreen", "sky", (UTD, 1, "COVENTRY", 0), 0, (-2.5, .11, 9.5), (-9., .11, .5), (.5, .6, .3), .5, .9, "R", (((-22, 3.2, -9), (-4, 1, 3), 1050), ((-19, 2.8, -7), (-3, 1, .5), 1150)), "10'"), "coventry", .5),
