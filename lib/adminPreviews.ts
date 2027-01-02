@@ -13,6 +13,7 @@ export const ADMIN_PREVIEW: Record<string, string> = {
   "/football-chess": "/home/thumbs/footballchess-wide.webp",
   "/stadium-royale": "/home/thumbs/stadiumroyale-wide.webp",
   "/gaffers": "/home/thumbs/gaffers-wide.webp",
+  "/pro-career": "/home/thumbs/procareer-wide.webp",
   "/mb": "/home/thumbs/mossbramble-wide.webp",
   "/star-retirement-dev": "/admin/previews/star-retirement-dev.webp",
   "/star-relgames-dev": "/admin/previews/star-relgames-dev.webp",
