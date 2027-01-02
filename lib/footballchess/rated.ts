@@ -64,7 +64,7 @@ export class RatedDesk {
   }
   private async tell(m: Match, user: string): Promise<Answer> {
     const me = sideOf(m, user), mine = (await this.s.standing(user)) ?? fresh(); if (me < 0) return { on: true, signedIn: true, me: mine, match: "friendly" }; const [a, b] = m.seats, his = m.seats[(1 - me) as Side];
-    if (m.done) return { on: true, signedIn: true, me: mine, him: null, ...(m.winner === null ? { match: "void" as const } : { match: "counted" as const, before: m.before![me as Side], after: m.after![me as Side] }) };
+    if (m.done) return { on: true, signedIn: true, me: mine, ...(m.winner === null ? { him: null, match: "void" as const } : { him: { rating: m.after![(1 - me) as Side] }, match: "counted" as const, before: m.before![me as Side], after: m.after![me as Side] }) };
     if (!his) return { on: true, signedIn: true, me: mine, him: null, match: "open" }; if ((await this.s.met(a!, b!, this.now() - DAY)) >= PAIR) return { on: true, signedIn: true, me: mine, him: null, match: "friendly" };
     return { on: true, signedIn: true, me: mine, him: { rating: ((await this.s.standing(his)) ?? fresh()).rating }, match: m.says[me as Side] === null ? "open" : "waiting" };
   }

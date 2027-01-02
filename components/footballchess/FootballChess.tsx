@@ -20,14 +20,15 @@ export default function FootballChess({ makeWire, desk }: { makeWire?: MakeWire;
   useEffect(() => {
     // the canvas is made here, so the page may be mounted twice and still find a fresh one
     const el = document.createElement("canvas"); el.setAttribute("aria-label", "The board"); box.current!.appendChild(el); const q = new URLSearchParams(location.search), code = cleanCode(q.get("join") ?? ""), g = new Table(line.current, book.current); setT(g); if (q.has("test")) (window as unknown as { chess?: Table }).chess = g; for (const s of STONES) root.current?.style.setProperty(`--${s}`, `url("${new URL(asset(`/footballchess/ui-${s}.webp`), location.href).href}")`);
-    void g.start(el, code.length === CODE_LEN ? code : ""); if (code) { q.delete("join"); const s = q.toString(); history.replaceState(null, "", location.pathname + (s ? `?${s}` : "")); }
+    void g.start(el, code.length === CODE_LEN ? code : ""); // the code leaves the address once this page is here to stay: mounted twice, the second one still needs it
+    const tidy = setTimeout(() => { if (code) { q.delete("join"); const s = q.toString(); history.replaceState(null, "", location.pathname + (s ? `?${s}` : "")); } }, 0);
     const at = (e: PointerEvent): [number, number] => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, down = (e: PointerEvent) => { if (e.button > 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* not a real finger */ } g.press(...at(e)); }, moved = (e: PointerEvent) => { g.slide(...at(e), e.pointerType === "mouse"); el.style.cursor = g.pointing ? "pointer" : "default"; }, up = (e: PointerEvent) => g.lift(...at(e)), lost = () => g.letGo(), stop = (e: Event) => e.preventDefault(), hide = () => { g.sound.hush(document.hidden); if (!document.hidden) g.wake(); };
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), play = g.page === "table"; let used = true;
       if (k === "escape") { if (g.page === "front") used = false; else if (!play) g.back(); else if (g.mode === "learn") g.skip(); else if (g.past !== null) g.lookAt(null); else if (g.chosen >= 0) { g.chosen = -1; g.refresh(); } else g.open("menu"); } else if (!play) used = false; else if (k === "arrowleft") g.lookBy(-1); else if (k === "arrowright") g.lookBy(1); else if (k === "arrowup" || k === "home") g.lookAt(0); else if (k === "arrowdown" || k === "end") g.lookAt(null); else if (k === "z") g.undo(); else if (k === "h") void g.help(); else used = false; if (used) e.preventDefault();
     };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", moved); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", lost); el.addEventListener("contextmenu", stop); document.addEventListener("visibilitychange", hide); addEventListener("keydown", key);
-    return () => { document.removeEventListener("visibilitychange", hide); removeEventListener("keydown", key); g.dispose(); el.remove(); setT(null); };
+    return () => { clearTimeout(tidy); document.removeEventListener("visibilitychange", hide); removeEventListener("keydown", key); g.dispose(); el.remove(); setT(null); };
   }, []);
   return <div ref={root} className="fc" data-star-game><div ref={box} className="fc-board" />{t && <Screen t={t} root={root} />}</div>;
 }
