@@ -8,15 +8,15 @@ import type { Game, Shot } from "../game";
 import { Hand, Patch, type Art } from "./marks";
 
 const light = (h: string) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.04 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const ink = (h: string) => (light(h) > 0.19 ? "#14171c" : "#fffaf0"), paint = (c: readonly [string, string]) => ({ ["--a" as string]: c[0], ["--ink" as string]: ink(c[0]) }) as CSSProperties;
+const ink = (h: string) => (light(h) > 0.19 ? "#3a1500" : "#ffffff"), paint = (c: readonly [string, string]) => ({ ["--a" as string]: c[0], ["--ink" as string]: ink(c[0]) }) as CSSProperties;
 export const Pic = ({ n, eager }: { n: string; eager?: boolean }) => <img src={asset(`/last-man-on/${n}.webp`)} alt="" draggable={false} decoding={eager ? "sync" : "async"} />;
 const Pips = ({ n, of, next }: { n: number; of: number; next?: boolean }) => <span className="sv-pips" aria-label={`${n} of ${of}`}>{Array.from({ length: of }, (_, i) => <i key={i} data-on={i < n || undefined} data-next={(next && i === n - 1) || undefined} />)}</span>;
 const Bar = ({ k, col }: { k: number; col?: string }) => <span className="sv-bar"><i style={{ transform: `scaleX(${Math.max(0.015, Math.min(1, k))})`, background: col }} /></span>;
 export function told(p: Pick): { pic: string; name: string; says: string; col: readonly [string, string]; lv: number; of: number; fresh: boolean; great: boolean } {
-  if (p.what === "move") { const m = MOVES[p.id]; return { pic: (p.great ? "great-" : "") + p.id, name: p.great ? m.great : m.name, says: p.great ? m.greatSays : p.lv === 1 ? m.says : m.up[p.lv - 1], col: p.great ? ["#f0b429", "#14171c"] : m.col, lv: p.lv, of: TOP_MOVE, fresh: p.lv === 1, great: !!p.great }; }
+  if (p.what === "move") { const m = MOVES[p.id]; return { pic: (p.great ? "great-" : "") + p.id, name: p.great ? m.great : m.name, says: p.great ? m.greatSays : p.lv === 1 ? m.says : m.up[p.lv - 1], col: p.great ? ["#ffb31a", "#3a1500"] : m.col, lv: p.lv, of: TOP_MOVE, fresh: p.lv === 1, great: !!p.great }; }
   if (p.what === "passive") { const m = PASSIVES[p.id]; return { pic: p.id, name: m.name, says: m.says, col: m.col, lv: p.lv, of: topOf(p.id), fresh: p.lv === 1, great: false }; }
   if (p.what === "more") { const m = MORE[p.id]; return { pic: p.id, name: m.name, says: m.says, col: PASSIVES[p.id].col, lv: 0, of: 0, fresh: false, great: false }; }
-  return p.what === "orange" ? { pic: "orange", name: "Half-time orange", says: "Stamina back", col: ["#e07a1f", "#fff"], lv: 0, of: 0, fresh: false, great: false } : { pic: "coins", name: "Match fee", says: `${p.n} cash`, col: ["#1f6b4a", "#fff"], lv: 0, of: 0, fresh: false, great: false };
+  return p.what === "orange" ? { pic: "orange", name: "Half-time orange", says: "Stamina back", col: ["#c24c00", "#fff"], lv: 0, of: 0, fresh: false, great: false } : { pic: "coins", name: "Match fee", says: `${p.n} cash`, col: ["#117a35", "#fff"], lv: 0, of: 0, fresh: false, great: false };
 }
 /** what goes with it, if you already have one half */
 function pair(p: Pick, s: Shot): string | null { if (p.what === "passive") { const m = s.moves.find((q) => !q.great && MOVES[q.id].needs === p.id); return m && p.lv === 1 ? m.id : null; } if (p.what === "move" && p.lv === 1) { const n = MOVES[p.id].needs; return s.passives.some((q) => q.id === n) ? n : null; } return null; }

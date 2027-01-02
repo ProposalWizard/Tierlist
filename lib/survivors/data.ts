@@ -77,38 +77,38 @@ export interface MoveNumbers { /** seconds between goes */ cd: number; dmg: numb
 export interface Move { name: string; great: string; says: string; greatSays: string; needs: PassiveId; col: [string, string]; at: MoveNumbers[]; best: MoveNumbers; up: string[] }
 const N = (cd: number, dmg: number, n: number, through: number, r: number, last: number): MoveNumbers => ({ cd, dmg, n, through, r, last });
 export const MOVES: Record<MoveId, Move> = {
-  strike: { name: "Strike", great: "Thunderbolt", says: "Shoots at the nearest man", greatSays: "Flattens everyone in its way", needs: "power", col: ["#c9372c", "#f4ead2"],
+  strike: { name: "Strike", great: "Thunderbolt", says: "Shoots at the nearest man", greatSays: "Flattens everyone in its way", needs: "power", col: ["#d81f30", "#ffffff"],
     at: [N(1.0, 10, 1, 0, 0.3, 2.4), N(1.0, 11, 2, 0, 0.3, 2.4), N(0.92, 16, 2, 1, 0.3, 2.4), N(0.86, 17, 3, 1, 0.3, 2.4), N(0.78, 24, 3, 2, 0.32, 2.4)], best: N(0.62, 42, 3, 40, 0.6, 2.4), up: ["", "One more ball", "Harder, goes through a man", "One more ball", "Harder and quicker"] },
-  curler: { name: "Curler", great: "Banana", says: "Bends round and comes back", greatSays: "A wall of bending balls", needs: "reach", col: ["#1f4e79", "#f2b632"],
+  curler: { name: "Curler", great: "Banana", says: "Bends round and comes back", greatSays: "A wall of bending balls", needs: "reach", col: ["#1560d4", "#ffffff"],
     at: [N(2.5, 9, 1, 99, 0.45, 1.75), N(2.4, 12, 1, 99, 0.55, 1.75), N(2.3, 13, 2, 99, 0.55, 1.75), N(2.2, 18, 2, 99, 0.62, 1.75), N(2.1, 20, 3, 99, 0.66, 1.75)], best: N(1.45, 34, 5, 99, 0.85, 1.9), up: ["", "Harder", "One more ball", "Harder and wider", "One more ball"] },
-  freekick: { name: "Free kick", great: "Cannon", says: "Ploughs through a line ahead", greatSays: "Clears the pitch end to end", needs: "power", col: ["#f4ead2", "#2c2a33"],
+  freekick: { name: "Free kick", great: "Cannon", says: "Ploughs through a line ahead", greatSays: "Clears the pitch end to end", needs: "power", col: ["#0a76a8", "#ffffff"],
     at: [N(3.9, 25, 1, 99, 0.75, 1.5), N(3.7, 31, 1, 99, 0.85, 1.5), N(3.5, 32, 2, 99, 0.85, 1.5), N(3.3, 42, 2, 99, 0.95, 1.5), N(3.1, 46, 3, 99, 1, 1.5)], best: N(2.3, 86, 3, 99, 1.7, 1.7), up: ["", "Harder and wider", "One more ball", "Harder", "One more ball"] },
-  volley: { name: "Volley", great: "Overhead", says: "Drops on a crowd with a thump", greatSays: "Thumps again on every bounce", needs: "bag", col: ["#e07a1f", "#23344e"],
+  volley: { name: "Volley", great: "Overhead", says: "Drops on a crowd with a thump", greatSays: "Thumps again on every bounce", needs: "bag", col: ["#c24c00", "#ffffff"],
     at: [N(2.3, 22, 1, 0, 2.2, 1), N(2.2, 25, 2, 0, 2.2, 1), N(2.1, 35, 2, 0, 2.55, 1), N(1.95, 39, 3, 0, 2.55, 1), N(1.8, 54, 3, 0, 2.7, 1)], best: N(1.5, 62, 5, 0, 3, 3), up: ["", "One more ball", "Bigger thump", "One more ball", "Harder"] },
-  header: { name: "Header", great: "Towering header", says: "Clears everyone round you", greatSays: "Clears half the pitch, tops you up", needs: "stamina", col: ["#2f6b45", "#f4ead2"],
+  header: { name: "Header", great: "Towering header", says: "Clears everyone round you", greatSays: "Clears half the pitch, tops you up", needs: "stamina", col: ["#15803a", "#ffffff"],
     at: [N(1.9, 9, 1, 0, 2.7, 0), N(1.75, 12, 1, 0, 3, 0), N(1.65, 17, 1, 0, 3.3, 0), N(1.5, 22, 1, 0, 3.6, 0), N(1.35, 30, 1, 0, 3.9, 0)], best: N(1.05, 52, 1, 0, 5.4, 0), up: ["", "Harder and wider", "Harder", "Quicker and wider", "Harder"] },
-  slide: { name: "Slide tackle", great: "Lawnmower", says: "Slides through them, untouchable", greatSays: "Longer, and it ends with a bang", needs: "pace", col: ["#7a4a2b", "#cfe3a8"],
+  slide: { name: "Slide tackle", great: "Lawnmower", says: "Slides through them, untouchable", greatSays: "Longer, and it ends with a bang", needs: "pace", col: ["#6d35d6", "#ffffff"],
     at: [N(3.2, 24, 1, 0, 1.35, 0.42), N(2.9, 32, 1, 0, 1.45, 0.45), N(2.6, 44, 1, 0, 1.55, 0.48), N(2.3, 56, 1, 0, 1.7, 0.52), N(2.0, 76, 1, 0, 1.85, 0.56)], best: N(1.5, 130, 1, 0, 2.2, 0.72), up: ["", "Harder", "Harder and quicker", "Longer and wider", "Harder and quicker"] },
-  ups: { name: "Keepie-uppies", great: "Showboat", says: "Balls circle round you", greatSays: "Two rings that never stop", needs: "quick", col: ["#7d3b6b", "#f6cf57"],
+  ups: { name: "Keepie-uppies", great: "Showboat", says: "Balls circle round you", greatSays: "Two rings that never stop", needs: "quick", col: ["#b51e8a", "#ffffff"],
     at: [N(2.2, 11, 2, 99, 2.1, 4.2), N(2, 14, 3, 99, 2.25, 4.8), N(1.8, 20, 3, 99, 2.4, 5.4), N(1.6, 23, 4, 99, 2.5, 6), N(1.3, 32, 5, 99, 2.6, 6.8)], best: N(0, 50, 10, 99, 2.6, 99), up: ["", "One more ball", "Harder and longer", "One more ball", "One more ball"] },
-  onetwo: { name: "One-two", great: "Tiki-taka", says: "Bounces from man to man", greatSays: "It hardly ever stops", needs: "touch", col: ["#1d8a8a", "#f4ead2"],
+  onetwo: { name: "One-two", great: "Tiki-taka", says: "Bounces from man to man", greatSays: "It hardly ever stops", needs: "touch", col: ["#007a80", "#ffffff"],
     at: [N(1.7, 13, 1, 3, 0.35, 0), N(1.6, 14, 1, 5, 0.35, 0), N(1.55, 15, 2, 5, 0.35, 0), N(1.45, 21, 2, 6, 0.35, 0), N(1.35, 24, 3, 7, 0.35, 0)], best: N(1.1, 38, 4, 18, 0.4, 0), up: ["", "Two more bounces", "One more ball", "Harder", "One more ball"] },
-  dog: { name: "Dog on the pitch", great: "The whole pack", says: "A dog runs wild at them", greatSays: "Five dogs, and they never tire", needs: "luck", col: ["#a8622a", "#fff0cf"],
+  dog: { name: "Dog on the pitch", great: "The whole pack", says: "A dog runs wild at them", greatSays: "Five dogs, and they never tire", needs: "luck", col: ["#a3520a", "#ffffff"],
     at: [N(0.5, 13, 1, 99, 0.95, 0), N(0.46, 18, 1, 99, 1, 0), N(0.42, 21, 2, 99, 1, 0), N(0.38, 29, 2, 99, 1.05, 0), N(0.34, 33, 3, 99, 1.1, 0)], best: N(0.24, 60, 5, 99, 1.25, 0), up: ["", "Bites harder", "One more dog", "Harder and quicker", "One more dog"] },
-  spray: { name: "Sprinklers", great: "Flood", says: "Soaks a patch and slows them", greatSays: "The whole pitch is under water", needs: "stamina", col: ["#2274b8", "#dff4ff"],
+  spray: { name: "Sprinklers", great: "Flood", says: "Soaks a patch and slows them", greatSays: "The whole pitch is under water", needs: "stamina", col: ["#0f66c8", "#ffffff"],
     at: [N(4.6, 8, 1, 99, 2.3, 3.6), N(4.3, 10, 1, 99, 2.7, 4), N(4.1, 11, 2, 99, 2.8, 4.2), N(3.8, 15, 2, 99, 3.1, 4.5), N(3.5, 17, 3, 99, 3.2, 4.8)], best: N(2.3, 30, 4, 99, 4.3, 5.4), up: ["", "Wider and longer", "One more sprinkler", "Harder and wider", "One more sprinkler"] },
 };
 export const MOVE_IDS = Object.keys(MOVES) as MoveId[];
 export interface Passive { name: string; says: string; col: [string, string] }
 export const PASSIVES: Record<PassiveId, Passive> = {
-  power: { name: "Strong legs", says: "Everything hits harder", col: ["#8e2a23", "#f2b632"] },
-  pace: { name: "New boots", says: "You run faster", col: ["#f2b632", "#23344e"] },
-  stamina: { name: "Oranges", says: "More stamina, and it comes back", col: ["#e07a1f", "#f4ead2"] },
-  touch: { name: "Good touch", says: "Balls come to you from further", col: ["#cfe3a8", "#2f6b45"] },
-  bag: { name: "Bag of balls", says: "One more ball for most moves", col: ["#23344e", "#f4ead2"] },
-  quick: { name: "Quick feet", says: "Every move comes round sooner", col: ["#f4ead2", "#c9372c"] },
-  luck: { name: "Lucky clover", says: "More double hits, more drops", col: ["#2f8a45", "#f2e9a8"] },
-  reach: { name: "Big boots", says: "Everything reaches wider", col: ["#5b4bb5", "#f6cf57"] },
+  power: { name: "Strong legs", says: "Everything hits harder", col: ["#b3202a", "#ffffff"] },
+  pace: { name: "New boots", says: "You run faster", col: ["#a35f00", "#ffffff"] },
+  stamina: { name: "Oranges", says: "More stamina, and it comes back", col: ["#c24c00", "#ffffff"] },
+  touch: { name: "Good touch", says: "Balls come to you from further", col: ["#2a7d10", "#ffffff"] },
+  bag: { name: "Bag of balls", says: "One more ball for most moves", col: ["#2446c8", "#ffffff"] },
+  quick: { name: "Quick feet", says: "Every move comes round sooner", col: ["#c81e4e", "#ffffff"] },
+  luck: { name: "Lucky clover", says: "More double hits, more drops", col: ["#117a35", "#ffffff"] },
+  reach: { name: "Big boots", says: "Everything reaches wider", col: ["#5a3fe0", "#ffffff"] },
 };
 /** when there is nothing left to learn: a little more of one thing, for ever */
 export type MoreId = "power" | "quick" | "stamina";
