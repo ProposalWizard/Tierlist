@@ -16,3 +16,8 @@
 6. `node play-version.cjs v3 50` plays into a match and saves pictures. `node look-version.cjs v3 /star-dev @118,820 !` opens, taps, takes a picture.
 
 Two versions at a time at most: four ran this machine out of memory. In v5 the first chance can take a whole half; `/star-aerials-dev` shows one at once.
+
+## Version 1 as one file people can play (2 Jan 2027, private until Harry says release)
+`v1/build.sh <work folder> <node_modules of an old build> <esbuild>` takes the 24 July build out of the project's history, changes it with `v1/patch.py`, and makes one `index.html`. Nothing of the old match code is kept here.
+Changed: clubs are words only, award rivals are made up, casino and card night taken out, "Golden Ball" for the real award's name, no server, its own save, "What's broken?" button, ends after one season. Repaired: the season could never end. Left in: full time names the next opponent.
+Test: `v1/season.cjs` (a whole season by a bot, about 10 minutes), or `LATE=1` for the last two weeks (20 seconds). Same way for versions 2 and 3, but they need real players' names and photos taken out first.
