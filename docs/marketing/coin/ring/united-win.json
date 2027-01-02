@@ -7,8 +7,8 @@
   "WHEN WILL MAN UNITED",
   "NEXT WIN THE LEAGUE?"
  ],
- "balls": 48,
- "seed": 74,
+ "balls": 9,
+ "seed": 243,
  "table_of": "prem",
  "rows": [
   [
@@ -24,69 +24,137 @@
  "year": 2074,
  "year_said": "twenty seventy four",
  "talk": {
-  "seed": 21,
-  "sections": [
-   {
-    "how": "[excited, loud, talking fast]",
-    "say": [
-     "You asked for it. When will Man United next win the league?",
-     "Empty the ring and we find out!",
-     "Come on!"
-    ]
-   },
-   {
-    "how": "[laughing, talking fast]",
-    "say": [
-     "Look at them all pouring out, that's years gone!",
-     "Not one title since Fergie retired.",
-     "Rooney was still playing, that's how long it's been.",
-     "Kids born that year are driving now.",
-     "Keep them coming, keep them coming!"
-    ]
-   },
-   {
-    "how": "[talking fast, cheeky]",
-    "say": [
-     "Come on United, get them out, get them out!",
-     "@follow Make sure to follow if you haven't, by the way.",
-     "Every Liverpool fan watching this is loving it.",
-     "Your dad's still saying next season's our season.",
-     "City fans have stopped laughing.",
-     "Arsenal fans are pretending they're not bothered.",
-     "Oh, it's getting empty now.",
-     "Only a few left, only a few left!"
-    ]
-   },
-   {
-    "how": "[breathless, building up]",
-    "say": [
-     "Last one! This is it!",
-     "Go on, drop! Drop! Drop!",
-     "It's right by the gap, it's right there!",
-     "Please, just this once!",
-     "I can't watch this."
-    ]
-   }
+  "seed": 7,
+  "say": [
+   [
+    "[calm, dry]",
+    "Nine United badges. Empty the ring, and that's the year they win the league."
+   ],
+   [
+    "[curious]",
+    "Pick a year now, before it gets there."
+   ],
+   [
+    "[matter of fact]",
+    "The last one was twenty thirteen."
+   ],
+   [
+    "[laughing]",
+    "Rooney still had hair. New hair, but hair."
+   ],
+   [
+    "[calm]",
+    "Anything under twenty thirty and they're buzzing."
+   ],
+   [
+    "[sighing]",
+    "Come on, drop."
+   ],
+   [
+    "[dry]",
+    "City fans reckon it never empties."
+   ],
+   [
+    "[curious]",
+    "What year did you say? Keep it in your head."
+   ],
+   [
+    "[calm, quiet]",
+    "It's getting thin in there now."
+   ],
+   [
+    "[cheeky]",
+    "Your grandkids might see this one."
+   ],
+   [
+    "[tense, quietly]",
+    "Watch the gap."
+   ],
+   [
+    "[quiet]",
+    "Slowly."
+   ],
+   [
+    "[dry]",
+    "He's taking his time."
+   ],
+   [
+    "[tense]",
+    "This is the one, I reckon."
+   ],
+   [
+    "[quiet]",
+    "Just go."
+   ],
+   [
+    "[calm]",
+    "Honestly, it's like watching them defend a corner."
+   ],
+   [
+    "[quiet, tense]",
+    "One more. That's all they need."
+   ],
+   [
+    "[sighing]",
+    "Of course it's the last one that won't go."
+   ]
+  ],
+  "short": [
+   "Come on, drop.",
+   "Watch the gap.",
+   "Slowly.",
+   "Just go.",
+   "He's taking his time."
   ],
   "miss": [
    [
-    "[shouting in disbelief]",
-    "NOOOO! That was IN!"
+    "[wincing]",
+    "Ooh. Off the edge."
+   ],
+   [
+    "[groaning]",
+    "No, no. So close."
+   ],
+   [
+    "[laughing, frustrated]",
+    "How? It was in the gap!"
+   ],
+   [
+    "[quietly annoyed]",
+    "You're joking."
+   ],
+   [
+    "[exasperated]",
+    "Just fall out, man."
+   ],
+   [
+    "[laughing]",
+    "I can't watch this."
+   ],
+   [
+    "[tense]",
+    "Nearly. Nearly."
    ]
+  ],
+  "follow": [
+   "[casual]",
+   "@follow Follow for more of these, by the way."
   ],
   "end": [
    [
-    "[screaming, ecstatic]",
-    "IT'S OUT! {y}!"
+    "[excited]",
+    "There it is! {y}."
    ],
    [
-    "[shouting, laughing]",
-    "Man United are champions! I don't believe it!"
+    "[dry]",
+    "Man United, champions. Only took sixty one years."
    ],
    [
-    "[laughing, talking fast]",
-    "@next So, whose club is next? Comment it!"
+    "[casual]",
+    "@next So whose club is next? Comment it."
    ]
   ]
- }
+ },
+ "br": 84,
+ "gap": 31
 }

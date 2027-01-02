@@ -6,6 +6,7 @@ import os,sys,json,math,subprocess
 D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../..');K=json.load(open(sys.argv[1]));LW=REPO+'/.recordings/last-to-win/';WK_=LW+K['id']+'/';os.makedirs(WK_,exist_ok=True)
 cfg=dict(id=K['id'],theme=K.get('theme','premier-league'),mode='win',title=K['title'],end_pill='',seed=K['seed'],empty=True,teams=[dict(name=K['club'],img='badges/'+K['badge']) for _ in range(K['balls'])])
 json.dump(cfg,open(WK_+'cfg.json','w'));os.environ['LTW_CFG']=WK_+'cfg.json'
+os.environ['BR']=str(K.get('br',84));os.environ['GAP']=str(K.get('gap',31))
 sys.path[:0]=[D,REPO+'/docs/marketing/last-to-win']
 import numpy as np,cv2,wave
 from PIL import Image,ImageDraw,ImageFilter
@@ -15,68 +16,83 @@ SR=48000;W,H=1080,1920
 fr,ev,order,WIN,T_END,_=E.simulate(K['seed']);tt=[e[0] for e in ev if e[1]=='out'];N=E.N;assert len(tt)==N
 S=np.array([f[0] for f in fr]);Y0=2027;YE=K['year']
 left=lambda s:N-sum(1 for q in tt if q<=s)
-def near(k):      # the last badge at the mouth of the gap and not going
+def near(k):      # a badge at the mouth of the gap and not going (six or fewer left)
     t,P,st,rad,ga,gw=fr[k]
-    if left(t)!=1 or T_END-t<1.1: return False
-    x,y=P[WIN][0]-E.CX,P[WIN][1]-E.CY;da=(math.atan2(y,x)-ga+math.pi)%(2*math.pi)-math.pi
-    return math.hypot(x,y)>E.R-E.BR-34 and abs(da)<math.radians(34)
-nr=[near(k) if fr[k][0]<T_END else False for k in range(len(fr))]
+    if not 0<left(t)<=6 or T_END-t<.6 or any(0<=o-t<.3 for o in tt): return None
+    for j in range(N):
+        if st[j]: continue
+        x,y=P[j][0]-E.CX,P[j][1]-E.CY;da=(math.atan2(y,x)-ga+math.pi)%(2*math.pi)-math.pi
+        if math.hypot(x,y)>E.R-E.BR-22 and abs(da)<math.radians(22): return (float(P[j][0]),float(P[j][1]))
+    return None
+nr=[near(k) if fr[k][0]<T_END else None for k in range(len(fr))]
+raw=list(nr)
+for k,q in enumerate(raw):      # the moment around each near miss, not just the touch: 0.3 s before it to 0.2 s after
+    if q:
+        for m in range(max(0,k-9),min(len(raw),k+7)):
+            if not nr[m] and fr[m][0]<T_END and not any(0<=o-fr[m][0]<.05 for o in tt): nr[m]=q
 def sp(k):
     s=fr[k][0]
     if s>=T_END: return 1.0
-    l=left(s);return .45 if nr[k] else 1.9 if l>16 else 1.35 if l>5 else 1.0
-v=np.array([sp(k) for k in range(len(fr))]);v=np.convolve(np.pad(v,9,'edge'),np.ones(9)/9,'same')[9:-9]      # ramps, not jumps
+    l=left(s)
+    if nr[k]: return .32 if l<=3 else .5
+    return 2.3 if l>3 else 1.5
+v=np.array([sp(k) for k in range(len(fr))]);v=np.convolve(np.pad(v,5,'edge'),np.ones(5)/5,'same')[5:-5]
+Z=np.array([1.0 if nr[k] is None else 1.0+(.3 if left(fr[k][0])<=3 else .18) for k in range(len(fr))]);Z=np.convolve(np.pad(Z,6,'edge'),np.ones(6)/6,'same')[6:-6]
+PT=[(E.CX,E.CY)]
+for k in range(len(fr)):      # the punch-in eases towards the badge at the gap
+    q=nr[k] or (E.CX,E.CY);x,y=PT[-1];PT.append((x+(q[0]-x)*.08,y+(q[1]-y)*.08))
+PT=PT[1:]
 vt=np.concatenate([[0],np.cumsum(np.diff(S)/v[:-1])]);vt=vt[S<=T_END];SS=S[:len(vt)];VE=float(vt[-1])
 V=lambda s:float(np.interp(s,SS,vt));RV=lambda u:float(np.interp(u,vt,SS))
-cuts=[0,V([s for s in SS if left(s)<=16][0]),V([s for s in SS if left(s)<=5][0]),V(tt[-2]),VE]
-miss=[]
+miss=[];last=-9
 for k in range(len(vt)):
-    if nr[k] and (not miss or vt[k]-miss[-1]>2.2): miss.append(float(vt[k]))
+    if nr[k]:
+        if vt[k]-last>.6 and (not miss or vt[k]-miss[-1]>3.0): miss.append(float(vt[k]))
+        last=vt[k]
 TK=K['talk']
 def voice():
-    lines=[];ids=[]
-    for a,sec in enumerate(TK['sections']):
-        g=[]
-        for z,s in enumerate(sec['say']): g.append(len(lines));lines.append((sec['how'] if z==0 else '',s))
-        ids.append(g)
-    ms=[]
-    for m in TK['miss']: ms.append(len(lines));lines.append((m[0],m[1]))
-    e0=len(lines)
-    for g,s in TK['end']: lines.append((g,s))
+    lines=[];pool=[];ms=[]
+    for g,q in TK['say']: pool.append(len(lines));lines.append((g,q))
+    for g,q in TK['miss']: ms.append(len(lines));lines.append((g,q))
+    fo=len(lines);lines.append(tuple(TK['follow']));e0=len(lines)
+    for g,q in TK['end']: lines.append((g,q))
     cue={};marks={}
-    lines=[(g,s) for g,s in lines]
-    for i,(g,s) in enumerate(lines):
-        if s[0]=='@': n,s=s[1:].split(' ',1);marks[i]=n;lines[i]=(g,s)
-    yr={'{y}':K['year_said']}
-    lines=[(g,s.replace('{y}',K['year_said'])) for g,s in lines]
+    for i,(g,q) in enumerate(lines):
+        if q[0]=='@': n,q=q[1:].split(' ',1);marks[i]=n
+        lines[i]=(g,q.replace('{y}',K['year_said']))
+    T.squeeze.__defaults__=(.16,)
     RW=T.read(lines,TK.get('seed',21));x=[r[0] for r in RW];du=[len(q)/SR for q in x];out=np.zeros(int((VE+30)*SR));WD=[]
-    def put(i,t0,q,loud=0,g=1.0):
-        a=T.stretch(x[i],q)*g if abs(q-1)>.01 else x[i]*g;s0=int(t0*SR);out[s0:s0+len(a)]+=a[:len(out)-s0]
-        if i in marks: cue[marks[i]]=[t0,t0+du[i]*q]
-        w=[list(z) for z in RW[i][1]]
-        sy=K['year_said'].split()
-        for j in range(len(w)-len(sy)+1):
-            if [z[0].strip('.,!?').lower() for z in w[j:j+len(sy)]]==[z.strip('.,!?').lower() for z in sy]: w[j:j+len(sy)]=[[str(YE)+w[j+len(sy)-1][0][-1].replace(w[j+len(sy)-1][0][-1] if w[j+len(sy)-1][0][-1].isalpha() else '',''),w[j][1],w[j+len(sy)-1][2]]];break
-        for j,(w_,a_,b_) in enumerate(w): WD.append([t0+a_*q,t0+b_*q,w_,loud,j==len(w)-1])
-    # near misses first: fixed shouts on the picture
-    shouts=[(m,ms[j%len(ms)]) for j,m in enumerate(miss[:len(ms)])]
-    for a in range(4):
-        t0,t1=cuts[a],cuts[a+1];inside=[(m,i) for m,i in shouts if t0<=m<t1];gaps=[];c=t0
-        for m,i in inside: gaps.append((c,max(c,m),(m,i)));c=max(c,m)+du[i]
-        gaps.append((c,t1,None));pool=ids[a][:]
-        for g0,g1,sh in gaps:
-            room=g1-g0
-            if room>.45 and pool:
-                use=[];tot=0
-                while pool and tot+du[pool[0]]<=room*1.12: i=pool.pop(0);use.append(i);tot+=du[i]
-                if not use: i=min(pool,key=lambda i:du[i]);pool.remove(i);use=[i];tot=du[i]
-                q=max(.8,min(1.12,room/tot));print('   silence',round(max(0,room-tot*q),1));t=g0
-                for i in use: put(i,t,q);t+=du[i]*q
-                print(f'part {a+1}: {g0:.1f}-{g1:.1f} speed x{1/q:.2f} lines {[lines[i][1] for i in use]}')
-            if sh: put(sh[1],sh[0],1,1,1.25)
-        if pool: print('  unused in part',a+1,[lines[i][1] for i in pool])
+    def put(i,t0,loud=0,g=1.0):
+        a=x[i]*g;f=min(480,len(a)//2);a=a.copy();a[:f]*=np.linspace(0,1,f);a[-f:]*=np.linspace(1,0,f);s0=int(t0*SR);out[s0:s0+len(a)]+=a[:len(out)-s0]
+        if i in marks: cue[marks[i]]=[t0,t0+du[i]]
+        w=[list(z) for z in RW[i][1]];sy=K['year_said'].split();n=len(sy)
+        for j in range(len(w)-n+1):
+            if [z[0].strip('.,!?').lower() for z in w[j:j+n]]==[z.lower() for z in sy]: w[j:j+n]=[[str(YE)+w[j+n-1][0][len(sy[-1]):],w[j][1],w[j+n-1][2]]];break
+        for said,num in (('twenty thirteen','2013'),('twenty thirty','2030'),('sixty one','61')):
+            sy=said.split()
+            for j in range(len(w)-1):
+                if [z[0].strip('.,!?').lower() for z in w[j:j+2]]==sy: w[j:j+2]=[[num+w[j+1][0][len(sy[1]):],w[j][1],w[j+1][2]]];break
+        for j,(w_,a_,b_) in enumerate(w): WD.append([t0+a_,t0+b_,w_,loud,j==len(w)-1])
+    pins=[];mi=0
+    half=VE*.5
+    ev_=sorted([(m,'m') for m in miss]+[(half,'f')])
+    i=pool.pop(0);put(i,0.0);print(f'    0.0 {lines[i][1]}');t=du[i]+.06;stops=ev_+[(VE,'e')]
+    for m,kind in stops:
+        while pool:
+            room=m-t
+            if du[pool[0]]<=room+.25: i=pool.pop(0)
+            else:
+                ok=[i for i in pool if du[i]<=room+.25 and lines[i][1] in TK.get('short',[])]
+                if not ok: break
+                i=ok[0];pool.remove(i)
+            put(i,t);print(f'  {t:5.1f} {lines[i][1]}');t+=du[i]+.06
+        if kind=='m' and mi<len(ms) and t<m+.9:
+            a=max(t,m);i=ms[mi];mi+=1
+            if a+du[i]<=VE+.1: put(i,a,0);print(f'  {a:5.1f} near miss: {lines[i][1]}');t=a+du[i]+.06
+        if kind=='f': a=max(t,m);put(fo,a);print(f'  {a:5.1f} follow: {lines[fo][1]}');t=a+du[fo]+.06
+        if kind=='e': print(f'  silent tail before the end {max(0,VE-t):.1f} s; unused',[lines[i][1] for i in pool])
     t=VE+.05
-    for i in range(e0,len(lines)): put(i,t,1,i==e0,1.25 if i==e0 else 1.05);t+=du[i]
+    for i in range(e0,len(lines)): put(i,t,i==e0);t+=du[i]+.05
     n=int((t+.25)*SR);A=out[:n]
     C=[];c=[]
     for w in WD:
@@ -102,7 +118,7 @@ def mix(A,TOTAL):
         z=year(s)
         if z!=y: put(Q.tick(min(24,(z-Y0)/2)),V(s),.4);y=z
     put(Q.slide(),VE-.18,.8);put(Q.pop(),VE,.75);B=B[:n];A=np.pad(A,(0,max(0,n-len(A))))[:n]
-    env=np.convolve(np.abs(A)[::48],np.ones(60)/60,'same');B*=1-.4*np.clip(np.interp(np.arange(n),np.arange(len(env))*48,env)*9,0,1);o=np.tanh((A+B)*1.25)
+    env=np.convolve(np.abs(A)[::48],np.ones(60)/60,'same');B*=1-.4*np.clip(np.interp(np.arange(n),np.arange(len(env))*48,env)*9,0,1);o=A+B*.9;o*=min(1,.95/(np.abs(o).max()+1e-9))
     with wave.open(WK_+'mix.wav','wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((o.clip(-.98,.98)*32700).astype(np.int16).tobytes())
 def year(s): return YE if s>=T_END else Y0+int((YE-Y0)*s/T_END)
 bg=E._bg_pl(cover=True);E.mark(bg,W//2,1665,64)
@@ -127,6 +143,10 @@ def frame(k):      # k = output frame at 30 fps
     if wt>=0 and wt<1.9:      # empty: the badge comes back big in the middle
         z=E.backout(min(1,wt/.4));g=Image.new('RGBA',(W,H));ImageDraw.Draw(g).ellipse([E.CX-340,E.CY-340,E.CX+340,E.CY+340],fill=(255,210,60,int(150*min(1,wt/.3))));im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
         bb=E.badge(0,max(2,int(2*E.BR*(1+3.6*z))//2*2));im.alpha_composite(bb,(int(E.CX-bb.width/2),int(E.CY-bb.height/2)))
+    zz=float(Z[i]) if wt<0 else 1.0
+    if zz>1.005:
+        px,py=PT[i];cw,ch=W/zz,H/zz;x0=min(max(px-cw*(px/W),0),W-cw);y0=min(max(py-ch*(py/H),0),H-ch);im=im.crop((int(x0),int(y0),int(x0+cw),int(y0+ch))).resize((W,H),Image.BILINEAR)
+        g=Image.new('RGBA',(W,H));ImageDraw.Draw(g).rectangle([0,0,W,470],fill=(20,0,28,215));im.alpha_composite(g.filter(ImageFilter.GaussianBlur(24)))
     im.alpha_composite(HD)
     f=np.asarray(im.convert('RGB'))[...,::-1].copy()
     y=year(min(s,T_END));p0=min([9]+[u-V(q) for q in tt[-1:] if u>=V(q)]);pulse=1+.5*math.exp(-p0*7)*abs(math.cos(p0*14)) if wt>=0 else 1
@@ -134,8 +154,8 @@ def frame(k):      # k = output frame at 30 fps
     cm=K.get('comment')
     if cm and u<3.2: F.mid(f,c('cm',lambda:F.comment(cm['user'],cm['text'],cm.get('likes'))),540,660,min(1,(3.2-u)/.15))
     if 'follow' in CUE:
-        a,z=CUE['follow'];z+=.9
-        if a<=u<z: tap=a+(z-a)*.55;F.mid(f,c('fo',F.follow) if u<tap else c('fd',F.followed),540,940,min(1,(u-a)/.12)*min(1,(z-u)/.12),1-.1*math.exp(-((u-tap)/.06)**2))
+        a,z=CUE['follow'];z=max(z,a+2.6)
+        if a<=u<z: tap=a+(z-a)*.55;F.mid(f,c('fo',F.follow) if u<tap else c('fd',F.followed),540,1240,min(1,(u-a)/.12)*min(1,(z-u)/.12),1.25-.14*math.exp(-((u-tap)/.06)**2));F.mid(f,c('fm',lambda:F.out('FOLLOW FOR MORE',F.PX(56),(255,255,255,255),8)),540,1130,min(1,(u-a)/.12)*min(1,(z-u)/.12),1)
     if wt>=1.9:
         p=wt-1.9;F.mid(f,c('tab',lambda:F.standings(J)),540,800,min(1,p/.12),1+.22*math.exp(-p*13)*math.cos(p*20))
     if wt>=1.9 and u>=CUE.get('next',[1e9])[0]: F.mid(f,c('q',lambda:F.out("WHOSE CLUB IS NEXT?",F.PX(68),(255,255,255,255),9)),540,1300,1)
@@ -153,7 +173,7 @@ def part(a,n=4):
     for k in range(NF*a//n,NF*(a+1)//n): p.stdin.write(frame(k).tobytes())
     p.stdin.close();p.wait()
 if __name__=='__main__':
-    print('empty at',round(VE,1),'s video; parts end',[round(x,1) for x in cuts[1:]],'near misses',[round(m,1) for m in miss])
+    print('empty at',round(VE,1),'s video; near misses',[round(m,1) for m in miss])
     if 'plan' in sys.argv: sys.exit()
     if 'cover' in sys.argv:      # no year, no table: the cover does not give the answer
         t,P,st,rad,ga,gw=fr[20];im=bg.copy();E.ring(im,ga,gw);b=E.badge(0,2*E.BR)
