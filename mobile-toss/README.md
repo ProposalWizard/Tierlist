@@ -31,4 +31,5 @@ The iPhone app needs a Mac. GitHub lends one: `.github/workflows/mind-the-window
 
 ## What each TestFlight build holds
 
+- 2 Jan 2027, third build: the Dam (10 levels), the ring on the Moon and the world doors, the new window icon.
 - 2 Jan 2027, second build: "Home for Tea" (the street race), hanging stars only on 19 levels, steady growth level by level, the new Garden to Playground cut scene. The Dam is not in it.
