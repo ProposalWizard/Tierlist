@@ -28,3 +28,7 @@ The iPhone app needs a Mac. GitHub lends one: `.github/workflows/mind-the-window
 `codemagic.yaml` holds a spare way to do the same. Never run.
 
 **Checked so far:** the game inside `www/` in a phone-size browser, the shop's answers (`test/till.mjs`: yes, no, waiting, refund, offline, restore), and the Android file builds. **Not checked:** a real phone, a real payment, the iPhone build.
+
+## What each TestFlight build holds
+
+- 2 Jan 2027, second build: "Home for Tea" (the street race), hanging stars only on 19 levels, steady growth level by level, the new Garden to Playground cut scene. The Dam is not in it.
