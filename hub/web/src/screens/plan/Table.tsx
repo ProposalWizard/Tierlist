@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import type { Stage } from "../../../../shared/lists";
 import type { VideoCard } from "../../../../shared/types";
 import { Button, Check, copy, cx, IconButton, Input, KindMark, Menu, PersonPick, Pick, StageMark, StagePick, Thumb, Who, type MenuItem } from "../../kit";
+import { upOf } from "../../../../shared/stand";
 import { usePeople, useSpace } from "../../lib/me";
 import { many } from "../../lib/words";
 import { CodeLine, DayWords, Dot, Month, Pop, useNew, usePress, WhenOf, type Edits } from "./bits";
@@ -121,7 +122,7 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
   return (
     <tr className={cx(css.line, on && css.on, moved && css.moved)} data-id={v.id}>
       {edit && <td><Check checked={on} onChecked={(x) => onTick(v.id, x)} label={`Tick ${v.code} ${v.title}`} className={css.tick} /></td>}
-      <td><Link href={href} tabIndex={-1} aria-hidden="true"><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} /></Link></td>
+      <td><Link href={href} tabIndex={-1} aria-hidden="true"><Thumb up={upOf(v)} src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} /></Link></td>
       <td className={css.name}><CodeLine v={v} about /><Link href={href} className={css.title}>{v.title}</Link></td>
       <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <span className={css.dotted}><StageMark stage={v.stage} /></span>}</td>
       <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <span className={css.dotted}><Who id={v.who} /></span>}</td>
@@ -149,7 +150,7 @@ const CardRow = memo(function CardRow({ r, edit, details, moved }: RowProps) {
   const { v } = r, press = usePress(edit ? () => details(v) : null);
   return (
     <li className={cx(css.card, moved && css.moved)} data-id={v.id} {...press}>
-      <Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} />
+      <Thumb up={upOf(v)} src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} />
       <CodeLine v={v} stage /><Link href={videoHref(v)} className={css.title}>{v.title}</Link>
       <span className={css.facts}>{v.who && <Who id={v.who} />}<DayWords r={r} line />{v.openNotes > 0 && v.stage !== "posted" && <span>{many(v.openNotes, "note")}</span>}</span>
       {edit && <IconButton icon={Ellipsis} label={`Change ${v.code}`} onClick={() => details(v)} />}
