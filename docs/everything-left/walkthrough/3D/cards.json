@@ -47,7 +47,8 @@
    ],
    "todo": [
     "Only a computer player has tested how hard it is, so your feel matters most",
-    "You cannot shoot until the ball comes down from a rainbow flick",
+    "The rainbow flick can fail on a slower phone. The fix is being checked",
+    "You cannot shoot until a rainbow flick comes down",
     "It is not in normal matches yet"
    ],
    "q": "When it is right, where should the new dribble go?",
