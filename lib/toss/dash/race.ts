@@ -13,9 +13,9 @@ import { clamp, type V3, v3 } from "../vec";
 import { CAT, DARE, DEANO, END, type Gap, GAPS, home, lane, MINE, out, PUDDLES, room, SPILL, spot, STAND_Z, THEIRS, TURN, VAN, way } from "./course";
 
 /** Metres a second: with the ball, chasing it, round the skip, and Deano's. */
-export const PACE = { run: 4.7, sprint: 6.3, bend: 4.1, squeeze: 3.0, deano: 5.5, deanoHome: 4.95 };
+export const PACE = { run: 4.7, sprint: 6.3, bend: 4.1, squeeze: 3.0, deano: 5.5, deanoHome: 5.15 };
 /** One whole run cycle (two steps) carries a kid this far. */
-const CYCLE = 2.9, FEET = 0.5, NUTMEG = 0.17, WAITS = 7, LUNGE = 0.55;
+const CYCLE = 2.9, FEET = 0.5, NUTMEG = 0.17, WAITS = 4.2, LUNGE = 0.55;
 
 export type Act = "stand" | "run" | "kick" | "dare" | "sit" | "fist" | "sad" | "trip";
 export interface Kid { s: number; lane: number; x: number; z: number; yaw: number; v: number; /** 0..1 through a run cycle */ phase: number; act: Act; /** seconds into it */ at: number; /** leaning into a turn */ lean: number }
@@ -29,7 +29,7 @@ type Say = Tell extends infer U ? (U extends Tell ? Omit<U, "t"> : never) : neve
 export class Dash {
   readonly sim: Sim; /** the ball as it went in: from here on it is in your room */ inn: { p: V3; v: V3 } | null = null; t = 0; mode: Mode = "ready"; you = kid(0, 0.85); deano = kid(2.2, -0.9); /** where the ball is along the course, and how far off its middle */ sb = FEET; lb = 0.85;
   tells: Tell[] = []; /** Deano's ball */ his: V3 = v3(); stars: [boolean, boolean, boolean] = [false, false, false]; hisHome = -1; yourHome = -1; /** the lamps have been told to come on */ dusk = -1; /** the way out of here that is open now */ gap: Gap | null = null; /** how many goes you have had at the window */ tries = 0;
-  private since = 0; private touchAt = -1; private read = 0; private until = 0; private dodge: { x: number; s: number; side: number } | null = null; private slowK = 1; private wet = [false, false]; private used = new Set<string>(); private hisKick = -1; private from = v3(); private dared = false; private passed = false; private megT = -1; private near_ = 0; private idle = 0;
+  private since = 0; private touchAt = -1; private read = 0; private until = 0; private dodge: { x: number; s: number; side: number } | null = null; private slowK = 1; private wet = [false, false]; private used = new Set<string>(); private hisKick = -1; private from = v3(); private dared = false; private passed = false; private megT = -1; private round = 0; private give = 0; private near_ = 0; private idle = 0;
   constructor(readonly level: Level) { this.sim = new Sim(level); this.sim.phase = "fly"; const w = way(FEET); this.sim.ball.p = v3(w.x - w.fz * 0.85, BALL_R, w.z + w.fx * 0.85); this.carry(0); }
   private tell(e: Say) { this.tells.push({ ...e, t: this.t } as Tell); }
   private get<X>(id: string) { return this.sim.toy(id) as unknown as X; }
@@ -51,7 +51,7 @@ export class Dash {
   private where() { const p = this.sim.ball.p; for (let i = 0; i < 3; i++) { const w = way(this.sb); this.sb += clamp((p.x - w.x) * w.fx + (p.z - w.z) * w.fz, -1.2, 1.2); } this.sb = clamp(this.sb, -2, END + 20); const w = way(this.sb); this.lb = -(p.x - w.x) * w.fz + (p.z - w.z) * w.fx; }
   /** Where there is room for it: never into a parked car, and round the nose of the van. */
   private fit(l: number, s: number, feet: boolean): number {
-    let [a, b] = room(s); const w = way(s), van = this.get<Shunt>("van"), side = w.fz < 0 ? 1 : -1; if (!van.away && side > 0 && w.z < VAN.z + (feet ? 1.7 : 1.35) && w.z > VAN.z - 1.3) a = Math.max(a, van.nose + (feet ? 0.34 : 0.24)); void home;
+    let [a, b] = room(s); const w = way(s), van = this.get<Shunt>("van"), side = w.fz < 0 ? 1 : -1; if (!van.away && side > 0 && w.z < VAN.z + (feet ? (this.mode === "kicked" ? 3.6 : 2.5) : 1.35) && w.z > VAN.z - 1.3) a = Math.max(a, van.nose + (feet ? 0.34 : 0.24)); void home;
     const d = this.dodge; if (d && s < d.s + 0.9) { const x = -(d.x - w.x) * w.fz; if (d.side > 0) a = Math.max(a, Math.min(b - 0.1, x + 0.62)); else b = Math.min(b, Math.max(a + 0.1, x - 0.62)); } else if (d) this.dodge = null; return clamp(l, a, Math.max(a, b));
   }
   private push(want: number) {
@@ -78,8 +78,8 @@ export class Dash {
     if (this.mode === "feet" && !van.away && w0.fz < 0 && w0.z < VAN.z + 2.6 && w0.z > VAN.z - 1.1) v = PACE.squeeze; if (this.mode === "kicked") v = this.since < 0.28 ? PACE.run : gap > 1.1 ? PACE.sprint : Math.max(1.2, PACE.run * clamp(gap / 0.8, 0.2, 1)); if (this.mode === "loose") v = gap > 1.3 ? 5.2 : gap < 0.35 ? 1.5 : 3.6;
     this.slowK = Math.min(1, this.slowK + STEP * 1.1); v *= this.slowK; for (const p of PUDDLES) if (((y.x - p.x) / p.rx) ** 2 + ((y.z - p.z) / p.rz) ** 2 < 1) v *= 0.5; if (y.s >= END - 1.4) v = Math.min(v, Math.sqrt(Math.max(0, END - y.s)) * 3.4);
     if (this.mode === "stand" || this.mode === "home" || (this.gap?.id === "window" && this.mode === "kicked")) v = 0; y.v = near(y.v, v, (v > y.v ? 9 : 14) * STEP); y.s = Math.min(END, y.s + y.v * STEP);
-    const to = this.fit(this.mode === "stand" || this.mode === "home" || (this.mode === "kicked" && this.gap?.id === "window") ? 0.05 : this.mode === "feet" ? this.lb - 0.19 : clamp(this.lb, -2.6, 2.6), y.s + 0.25, true), d = this.deano; let l = to;
-    if (d.act === "dare" || d.act === "sit") { const off = -(d.x - way(d.s).x) * way(d.s).fz, far = d.s - y.s; if (far > -0.5 && far < 1.6 && Math.abs(l - off) < 0.66) l = off + (this.lb > off || (Math.abs(this.lb - off) < 0.2 && off < 0.4) ? 0.66 : -0.66); } const was = y.lane; y.lane += clamp((l - y.lane) * (1 - Math.exp(-9 * STEP)), -4.6 * STEP, 4.6 * STEP);
+    const to = this.fit(this.mode === "stand" || this.mode === "home" || (this.mode === "kicked" && this.gap?.id === "window") ? -0.44 : this.mode === "feet" ? this.lb - 0.19 : clamp(this.lb, -2.6, 2.6), y.s + 0.25, true), d = this.deano; let l = to;
+    if (d.act === "dare" || d.act === "sit") { const off = -(d.x - way(d.s).x) * way(d.s).fz, far = d.s - y.s; if (far > -0.6 && far < 2 && Math.abs(l - off) < 0.82) { /* one side of him, and stick to it */ this.round ||= this.lb > off + 0.2 ? 1 : -1; l = off + 0.82 * this.round; } } const was = y.lane; y.lane += clamp((l - y.lane) * (1 - Math.exp(-9 * STEP)), -4.6 * STEP, 4.6 * STEP);
     const w = way(y.s), side = (y.lane - was) / STEP, won = this.mode === "home" && this.t > this.yourHome + 0.35; y.x = w.x - w.fz * y.lane; y.z = w.z + w.fx * y.lane; const face = Math.atan2(w.fx - w.fz * (side / Math.max(3, y.v)) * 0.6, w.fz + w.fx * (side / Math.max(3, y.v)) * 0.6) + (won ? 2.75 : 0); /* and round he turns, to see what Deano makes of that */ y.yaw += clamp(Math.atan2(Math.sin(face - y.yaw), Math.cos(face - y.yaw)), -9 * STEP, 9 * STEP); y.lean += (clamp(-side * 0.05, -0.2, 0.2) - y.lean) * 8 * STEP;
     this.pace(y, 0); if (y.act === "kick" && y.at > 0.5) y.act = "run"; if (y.act === "trip" && y.at > 0.5) y.act = "run"; if (y.v < 0.25 && (y.act === "run" || y.act === "trip")) y.act = "stand"; else if (y.act === "stand" && y.v > 0.5) y.act = "run"; if (y.s >= END - 0.03 && this.mode === "feet") { this.mode = "stand"; this.since = 0; }
   }
@@ -93,7 +93,7 @@ export class Dash {
     if (this.megT >= 0 && d.act === "dare" && this.t > this.megT + 0.1) { d.act = "sit"; d.at = 0; this.tell({ e: "oof" }); } if (d.act === "sit" && d.at > 2.3) { d.act = "run"; d.at = 0; }
     if (d.act === "run" && d.s >= END - 0.03 && this.hisKick < 0) { this.hisKick = this.t + 0.35; d.act = "stand"; d.at = 0; }
     if (this.hisKick >= 0 && d.act === "stand" && this.t >= this.hisKick && this.hisHome < 0 && d.at < 90) { d.act = "kick"; d.at = 0; this.from = { ...this.his }; this.hisKick = this.t; }
-    d.v = near(d.v, v, (v > d.v ? 8 : 16) * STEP); d.s = Math.min(END, d.s + d.v * STEP); const was = d.lane; d.lane = d.s >= DARE.s - 0.2 && d.s < DARE.s + 0.2 ? d.lane + (lane(DEANO, d.s) - d.lane) * 6 * STEP : lane(DEANO, d.s); const w = way(d.s), side = d.v > 0.5 ? (d.lane - was) / STEP : 0; d.x = w.x - w.fz * d.lane; d.z = w.z + w.fx * d.lane;
+    d.v = near(d.v, v, (v > d.v ? 8 : 16) * STEP); d.s = Math.min(END, d.s + d.v * STEP); const was = d.lane; d.lane = d.s >= DARE.s - 0.2 && d.s < DARE.s + 0.2 ? d.lane + (lane(DEANO, d.s) - d.lane) * 6 * STEP : lane(DEANO, d.s) + this.give; /* he runs his own race, but he steps round you and not through you */ const gapTo = d.lane - this.give - y.lane, shy = d.act !== "dare" && d.act !== "sit" && this.near_ < 2.6 && Math.abs(gapTo) < 0.72 ? (gapTo < 0 && y.lane > -1.7 || y.lane > 1.7 ? -0.72 : 0.72) - gapTo : 0; this.give += clamp((shy - this.give) * 7 * STEP, -3.2 * STEP, 3.2 * STEP); const w = way(d.s), side = d.v > 0.5 ? (d.lane - was) / STEP : 0; d.x = w.x - w.fz * d.lane; d.z = w.z + w.fx * d.lane;
     let face = Math.atan2(w.fx - w.fz * (side / Math.max(3, d.v)), w.fz + w.fx * (side / Math.max(3, d.v))); if (d.act === "sad" || d.act === "fist") face -= 2.7; if (d.act === "dare" || d.act === "sit") { face += Math.PI; if (d.act === "dare") { const b = this.sim.ball.p; face = this.passed ? face : Math.atan2(b.x - d.x, b.z - d.z); } } d.yaw += clamp(Math.atan2(Math.sin(face - d.yaw), Math.cos(face - d.yaw)), -11 * STEP, 11 * STEP); d.lean += (clamp(-side * 0.05, -0.2, 0.2) - d.lean) * 8 * STEP; this.pace(d, 1);
     // the moment of truth: where does the ball go by him?
     if (d.act === "dare" && !this.passed && this.sb > d.s && this.mode !== "ready") { this.passed = true; this.near0 = this.t; const p = this.sim.ball.p, off = Math.abs(p.x - d.x); if (p.y < 0.45 && off < NUTMEG) { this.megT = this.t; this.stars[2] = true; this.tell({ e: "meg" }); } else if (off < LUNGE && p.y < 0.6) { const b = this.sim.ball, k = p.x > d.x ? 1 : -1; b.v.x += k * 3.4; b.v.y = 1.3; b.v.z *= 0.45; this.tell({ e: "nick" }); this.lose("deano", 0.5); } }

@@ -29,6 +29,6 @@ function sizeBy(L: Level, n: number, star: number): Size {
   const high = top - low; return { n, id: L.id, name: L.name, world: L.set, far, high, wide, size: far + high, ball, target, steady: Array.from({ length: legsOf(L) }, (_, k) => WINS[leg(L, k).id]?.map((x) => x?.steady) ?? []).flat() };
 }
 if (process.argv[1]?.endsWith("scale.mts")) {
-  const all = LEVELS.map((l, i) => sizeOf(l, i + 1)); if (process.argv.includes("--json")) console.log(JSON.stringify(all));
+  const all = LEVELS.flatMap((l, i) => (l.dash ? [] : [sizeOf(l, i + 1)])); if (process.argv.includes("--json")) console.log(JSON.stringify(all));
   else for (const w of WORLDS.filter((x) => x.levels.length)) { console.log(`\n${w.name}`); for (const s of all.filter((x) => x.world === w.id)) console.log(`${String(s.n).padStart(3)} ${s.id} ${s.name.padEnd(20)} far ${s.far.toFixed(1).padStart(5)} high ${s.high.toFixed(1).padStart(5)} wide ${s.wide.toFixed(1).padStart(5)}  size ${s.size.toFixed(1).padStart(5)} ${"█".repeat(Math.round(s.size))}  1 m at target = ${(s.target * 844).toFixed(0)}px`); }
 }

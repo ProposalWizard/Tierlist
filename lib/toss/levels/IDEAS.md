@@ -21,7 +21,7 @@ Order to build: clock, turn around, race, switch, coin trail, pipe, boss.
 ## Depth (Harry, 2 Jan 2027)
 "having deeper settings is good btw, like the playground was too one dimensional". Every level looks out into a deep scene: something near, the target in the middle, and a long way behind it. Never square on to a flat wall, and a place is seen from several sides, not one.
 
-Built so far: clock (p16 Before the Bell), turn around (p15 Behind You), race (t11 The Ball Boy, first try).
+Built so far: clock (p16 Before the Bell), turn around (p15 Behind You), race (s13 Home for Tea; the first try, t11 The Ball Boy in the Stadium, has gone).
 
 ## The race, second try (Harry, 2 Jan 2027)
 "you could be way more creative than that, and maybe stadium isn't the best idea for it, but just like 2 hoops and then a ball. Maybe you can add like a dribbling function."

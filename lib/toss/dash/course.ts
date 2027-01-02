@@ -37,7 +37,7 @@ export const TURN = [out(TOP), home(TOP)] as const, END = home(STAND_Z);
 /** How far to each side there is room at `s` (left, right of the line, as you run). `tight`: only what is solid. */
 export function room(s: number): [number, number] {
   const w = way(s), side = w.fz < 0 ? 1 : -1; if (s > TURN[0] - 2.2 && s < TURN[1] + 1.6) return [-0.35, 0.6];
-  let lo = -2.55, hi = 2.55; if (w.z < -23.9 && w.z > -30) hi = 1.0; if (w.z < -29.9 && w.z > -36.3) lo = -1.0; const a = (lo - w.x) * side, b = (hi - w.x) * side; return a < b ? [a, b] : [b, a];
+  let lo = -2.55, hi = 2.55; if (w.z < -23.9 && w.z > -30) hi = 1.0; if (w.z < -29.9 && w.z > -36.3) lo = -1.0; if (w.z < CAR.z + 2.7 && w.z > CAR.z - 3) lo = -0.2; const a = (lo - w.x) * side, b = (hi - w.x) * side, r: [number, number] = a < b ? [a, b] : [b, a]; if (s > TURN[0] - 2.5 && s < TURN[1] + 2.5) r[0] = Math.max(r[0], -0.3); /* wide of the skip */ if (s > END - 5) r[0] = Math.max(r[0], -0.6); /* and the kerb at the end is Deano's side */ return r;
 }
 
 /** What is on the road. `x` and `z` in the street. */
@@ -61,7 +61,7 @@ export const DARE = { s: home(-27.4), x: -0.6 };
 export interface Gap { id: "van" | "car" | "window"; a: number; b: number; reach: [number, number]; loft: [number, number]; look: P3; up: number; back: number; fov: number }
 export const GAPS: Gap[] = [
   { id: "van", a: out(-1.9), b: out(-4.4), reach: [5, 17], loft: [30, 46], look: [0.1, 1.2, -9], up: 2.5, back: 3.6, fov: 64 },
-  { id: "car", a: home(-22.9), b: home(-20.3), reach: [4, 9], loft: [46, 52], look: [-1.1, 0.9, -14], up: 2.5, back: 3.6, fov: 64 },
+  { id: "car", a: home(-22.9), b: home(-20.3), reach: [8, 18], loft: [46, 52], look: [-1.1, 0.9, -14], up: 2.5, back: 3.6, fov: 64 },
   { id: "window", a: END - 2.2, b: 1e9, reach: [16, 25.5], loft: [37, 43], look: [MINE.x * 0.8, 2.9, 19], up: 2.0, back: 4.7, fov: 58 },
 ];
 

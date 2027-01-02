@@ -6,9 +6,9 @@ import type { Dash } from "./race";
 export interface Thumb { /** steers round things */ looks: boolean; /** goes for his legs */ meg: boolean; kicks: Partial<Record<Gap["id"], Kick>>; /** seconds late */ late?: number }
 const K = (power: number, yaw = 0): Kick => ({ power, yaw, sx: 0, sy: 0 });
 export const THUMBS = {
-  best: { looks: true, meg: true, kicks: { van: K(0.62), car: K(0.5), window: K(0.74) } } as Thumb,
+  best: { looks: true, meg: true, kicks: { van: K(0.55), car: K(0.7), window: K(0.74) } } as Thumb,
   steady: { looks: true, meg: false, kicks: { window: K(0.74) } } as Thumb,
-  kicker: { looks: true, meg: false, kicks: { van: K(0.62), car: K(0.5), window: K(0.74) } } as Thumb,
+  kicker: { looks: true, meg: false, kicks: { van: K(0.55), car: K(0.7), window: K(0.74) } } as Thumb,
   asleep: { looks: false, meg: false, kicks: { window: K(0.74) } } as Thumb,
   wild: { looks: false, meg: false, kicks: { van: K(1, 0.5), car: K(0.1, -0.6), window: K(0.9, 0.3) } } as Thumb,
 };

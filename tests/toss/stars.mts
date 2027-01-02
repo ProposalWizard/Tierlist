@@ -9,7 +9,7 @@ import type { Kick } from "../../lib/toss/types";
 const wins: Record<string, { kick: Kick; wait: number; steady: number }[]> = JSON.parse(readFileSync(new URL("../../tools/toss/wins.json", import.meta.url), "utf8"));
 for (const w of WORLDS) for (const l of w.levels) assert.equal(l.set, w.id, `${l.id} is in the wrong world`); assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length, "two levels share an id");
 let n = 0;
-for (const L of LEVELS) for (let k = 0; k < legsOf(L); k++) {
+for (const L of LEVELS.filter((l) => !l.dash)) for (let k = 0; k < legsOf(L); k++) {
   const l = leg(L, k);
   assert.ok(wins[l.id], `${l.id}: no winning kicks saved. Run npx tsx tools/toss/robot.mts --write`);
   l.stars.forEach((s, i) => { const w = wins[l.id][i]; assert.ok(w, `${l.id} star ${i + 1}: nobody has won it`); const f = k ? wins[L.id][legOfStar(L, s) === 0 ? i : 0] : null, g = f ? legFrom(L, k, play(leg(L, 0), f.kick, f.wait).sim) : l; // a second kick starts where the first one really stopped
@@ -20,7 +20,7 @@ for (const L of LEVELS) for (let k = 0; k < legsOf(L); k++) {
 // ---- all three in ONE go, for every level: stars stack, they never fight each other
 /** How steady a thumb the one perfect go needs, 0..1: it still works this often when the pull is shaken by three pixels. Easier early, harder in the last shots. */
 const FLOOR: Record<string, number> = { garden: 0.4, playground: 0.25, street: 0.2, rooftops: 0.2, stadium: 0.2, moon: 0.12 }, soft: string[] = [];
-for (const L of LEVELS) {
+for (const L of LEVELS.filter((l) => !l.dash)) { // (the run home has its own: dash.mts)
   let sim: ReturnType<typeof play>["sim"] | null = null, steady = 1; const got = new Set<number>();
   for (let k = 0; k < legsOf(L); k++) {
     const own = leg(L, k), w = wins[own.id][3]; assert.ok(w, `${own.id}: no single go wins all three stars`); const g = k ? legFrom(L, k, sim!) : own, r = play(g, w.kick, w.wait); sim = r.sim; steady *= w.steady;
