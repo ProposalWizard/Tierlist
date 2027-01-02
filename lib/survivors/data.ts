@@ -1,7 +1,9 @@
 /**
- * LAST MAN ON: every number of the game in one place. Metres and seconds.
+ * Every number of the game in one place. Metres and seconds.
  * One thumb runs, the football looks after itself, and the crowd of opponents never stops growing.
  */
+/** The name on the screen. Change it here and nowhere else; the address, the folders and the saves keep "last-man-on". */
+export const NAME = "Tackle Storm";
 /** a whole match, start to final whistle; the clock on the screen shows it as 90 minutes */
 export const FULL = 480;
 export const KIND = { sunday: 0, winger: 1, marker: 2, half: 3, keeper: 4, invader: 5, slider: 6, thrower: 7, ref: 8, mascot: 9, captain: 10, trunk: 11, octopus: 12, skipper: 13, bear: 14 } as const;

@@ -1,9 +1,9 @@
 "use client";
-/** LAST MAN ON. The whole game in one component: put it on any page that gives it the screen. `makeWire` is the line to other players; without it the game is for one. */
+/** The game called NAME (lib/survivors/data.ts). The whole game in one component: put it on any page that gives it the screen. `makeWire` is the line to other players; without it the game is for one. */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { asset } from "@/lib/gameAsset";
 import type { MakeWire } from "@/lib/party/party";
-import { MOVE_IDS, PASSIVE_IDS, SQUAD } from "@/lib/survivors/data";
+import { MOVE_IDS, NAME, PASSIVE_IDS, SQUAD } from "@/lib/survivors/data";
 import { Game, type Live } from "./game";
 import { Arrow, Hand, Patch } from "./ui/marks";
 import { Bag, Club, LevelUp, Online, Paused, Pic, Result } from "./ui/screens";
@@ -28,7 +28,7 @@ export default function Survivors({ makeWire }: { makeWire?: MakeWire } = {}) {
 const WORDS = { run: ["Drag to run", "Run"], ball: ["Grab the footballs", "Grab the footballs"], golden: ["Get the golden ball", "Get the golden ball"], goal: ["Run at the goal", "Run at the goal"] } as const;
 function Over({ g, live }: { g: Game; live: Live }) {
   const s = useSyncExternalStore(g.subscribe, g.get, g.get), play = s.screen === "play" && !s.end, put = (k: string) => (q: HTMLElement | null) => { live[k] = q; }, calm = play && s.phase === "play";
-  if (!s.up) return <p className="sv-up">Last Man On</p>; const shape = { "data-shape": s.shape, "data-touch": s.touch || undefined }; if (s.screen === "club") return <div className="sv-ui" {...shape}><Club g={g} s={s} /></div>; if (s.screen === "online") return <div className="sv-ui" {...shape}><Online g={g} s={s} key={s.party ? "in" : "out"} /></div>;
+  if (!s.up) return <p className="sv-up">{NAME}</p>; const shape = { "data-shape": s.shape, "data-touch": s.touch || undefined }; if (s.screen === "club") return <div className="sv-ui" {...shape}><Club g={g} s={s} /></div>; if (s.screen === "online") return <div className="sv-ui" {...shape}><Online g={g} s={s} key={s.party ? "in" : "out"} /></div>;
   const me = s.mates.find((m) => m.me);
   return <div className="sv-ui" {...shape}><div className="sv-hud" hidden={!play}><div className="sv-xp" aria-hidden="true"><b>{s.level}</b><span><i ref={put("xp")} /></span></div>
     <div className="sv-top"><div className="sv-slots"><div>{s.moves.map((m) => <span key={m.id + m.lv + m.great} data-great={m.great || undefined}><Pic n={(m.great ? "great-" : "") + m.id} /><u data-n={m.great ? "5" : m.lv} /></span>)}</div><div>{s.passives.map((p) => <span key={p.id + p.lv}><Pic n={p.id} /><u data-n={p.lv} /></span>)}</div></div>

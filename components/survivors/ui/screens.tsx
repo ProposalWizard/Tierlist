@@ -1,7 +1,7 @@
 /** Every screen over the picture: big painted cards, a kit bag that spins, a count-up at the end and a dressing room. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { asset } from "@/lib/gameAsset";
-import { BETTER, GROUNDS, MORE, MOVES, MOVE_IDS, PASSIVES, PASSIVE_IDS, SQUAD, TOP_MOVE, topOf } from "@/lib/survivors/data";
+import { BETTER, GROUNDS, MORE, MOVES, MOVE_IDS, NAME, PASSIVES, PASSIVE_IDS, SQUAD, TOP_MOVE, topOf } from "@/lib/survivors/data";
 import type { Pick } from "@/lib/survivors/run";
 import { costOf, extra, gifts, groundNear, groundOpen, has, nearness, wages } from "@/lib/survivors/save";
 import type { Game, Shot } from "../game";
@@ -69,7 +69,7 @@ export function Club({ g, s }: { g: Game; s: Shot }) {
   const [page, set] = useState<"train" | "where" | null>(null), f = SQUAD[s.pick], mine = has(s.save, f.id), wide = s.shape === "wide", at = GROUNDS.find((q) => q.id === (s.save.ground ?? "park"))!, can = BETTER.some((b) => { const c = costOf(s.save, b.id); return c !== null && c <= s.save.cash; }), from = useRef<number | null>(null);
   const go = <button className="sv-go sv-play" onClick={() => { g.sound.wake(); if (mine) g.play(); else g.look(SQUAD.findIndex((q) => q.id === s.save.who)); }}>{mine ? "Play" : "Back to your player"}{!s.touch && mine && <kbd>Enter</kbd>}</button>;
   if (page && !wide) return <div className="sv-page"><Back onClick={() => set(null)} title={page === "train" ? "Training" : "Where to play"}>{page === "train" && <Purse s={s} />}</Back>{page === "train" ? <Shop g={g} s={s} /> : <Places g={g} s={s} then={() => set(null)} />}</div>;
-  return <div className="sv-club"><header className="sv-name"><h1>Last Man On</h1><Purse s={s} /><Loud g={g} s={s} /></header>{wide && <Roster g={g} s={s} />}
+  return <div className="sv-club"><header className="sv-name"><h1>{NAME}</h1><Purse s={s} /><Loud g={g} s={s} /></header>{wide && <Roster g={g} s={s} />}
     <div className="sv-stage" onPointerDown={(e) => { from.current = e.clientX; }} onPointerUp={(e) => { const d = from.current === null ? 0 : e.clientX - from.current; from.current = null; if (Math.abs(d) > 34) g.look(s.pick + (d < 0 ? 1 : -1)); }}><button onClick={() => g.look(s.pick - 1)} aria-label="Previous player"><svg viewBox="0 0 24 40"><path d="M20 4L5 20l15 16" fill="none" stroke="currentColor" strokeWidth={5} /></svg></button><button onClick={() => g.look(s.pick + 1)} aria-label="Next player"><svg viewBox="0 0 24 40"><path d="M4 4l15 16L4 36" fill="none" stroke="currentColor" strokeWidth={5} /></svg></button></div>
     <section><Who g={g} s={s} />{wide ? <div className="sv-two"><button className="sv-tile sv-on" onClick={g.online}><Patch art="men" /><b>Play together</b></button>{go}</div> : <><Roster g={g} s={s} /><div className="sv-tiles"><button className="sv-tile" onClick={() => set("where")}><Pic n={`at-${at.id}`} /><b>{at.name}</b></button><button className="sv-tile" data-hot={can || undefined} onClick={() => set("train")}><Pic n="power" /><b>Training</b></button><button className="sv-tile sv-on" onClick={g.online}><Patch art="men" /><b>Play together</b></button></div>{go}</>}</section>
     {wide && <aside><h3>Training</h3><Shop g={g} s={s} /><h3>Where to play</h3><Places g={g} s={s} /></aside>}</div>;
@@ -78,7 +78,7 @@ export function Club({ g, s }: { g: Game; s: Shot }) {
 /* ---------- with others ---------- */
 export function Online({ g, s }: { g: Game; s: Shot }) {
   const [name, setName] = useState(s.save.name ?? ""), [code, setCode] = useState(""), [told2, tell] = useState(""), v = s.party, link = () => { const u = new URL(location.href); u.searchParams.set("join", v!.code); u.searchParams.delete("test"); return u.toString(); }, open = GROUNDS.filter((q) => groundOpen(s.save, q.id)), at = GROUNDS.find((q) => q.id === (s.save.ground ?? "park"))!, out = v && ["full", "old", "closed"].includes(v.phase);
-  const copy = async () => { try { await navigator.clipboard.writeText(link()); tell("Copied"); } catch { tell("Read out the code"); } setTimeout(() => tell(""), 1800); }, share = async () => { try { await navigator.share({ title: "Last Man On", url: link() }); } catch { /* shut it again */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(link()); tell("Copied"); } catch { tell("Read out the code"); } setTimeout(() => tell(""), 1800); }, share = async () => { try { await navigator.share({ title: NAME, url: link() }); } catch { /* shut it again */ } };
   if (v && !out) {
     const me = v.mates.find((m) => m.me), seats = [0, 1, 2, 3].map((i) => v.mates[i]), joining = v.phase === "joining";
     return <div className="sv-page sv-online sv-in"><Back onClick={g.club} title="Your room" /><div className="sv-code" aria-label={`Code ${v.code}`}>{v.code.split("").map((c, i) => <b key={i}>{c}</b>)}</div><div className="sv-two"><button className="sv-plain" onClick={copy}>{told2 || "Copy link"}</button>{typeof navigator !== "undefined" && "share" in navigator && <button className="sv-plain" onClick={share}>Share</button>}</div><div className="sv-gap" />
