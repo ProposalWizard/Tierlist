@@ -3,6 +3,7 @@
  * lights. Out of the tunnel first, then the goal, the dugout, the fans' drum, up on the wires, the big screen, the
  * roof, the very back row, and last of all from the roof into a giant basketball hoop on the grass.
  */
+import { raceClock } from "../race";
 import type { Level, Star, Toy } from "../types";
 
 const FIRST: Star = { icon: "straight", say: "No bounce", need: [{ straight: true }] }, clean = (say: string, ...not: string[]): Star => ({ icon: "clean", say, need: [{ straight: true }, { not }] });
@@ -44,6 +45,16 @@ export const STADIUM_LEVELS: Level[] = [
     toys: [GOAL, FAR, { kind: "spider", id: "spider", from: [-4.4, 2.6, -8.5], to: [4.4, 2.6, -8.5], secs: 8, swing: true }], target: "spider", par: 6,
     stars: [{ icon: "goal", say: "Ride the camera, then score", need: [] }, { icon: "moving", say: "Kick while it moves", need: [{ does: "spider", what: "moving" }] }, clean("No bounce, no post", "rim")],
     then: [{ on: "spider", cam: { at: [0.2, 5.3, -3.4], look: [0, 0.8, -34], fov: 54 }, ball: [0, 2.7, -8.5], reach: [14, 46], loft: [30, 20], target: "goal", secs: 1.7, ride: [{ by: [0, 2, -50], at: [1.6, 5.4, -40], look: [0, 1.2, -52.5], hold: 0.5, fov: 54 }], toys: [{ kind: "spider", id: "spider", from: [0, 2.6, -8.5], to: [0, 13.6, -20], secs: 8 }] }],
+  },
+  {
+    id: "t11", name: "The Ball Boy", set: "stadium", mood: { crowd: 0.72, night: 0.44 }, race: true, clock: raceClock("t11"),
+    cam: { at: [0.9, 2.3, 46.2], look: [-2.2, 2.6, 26], fov: 56 }, ball: [0.6, 0, 41], reach: [8, 26], loft: [60, 54],
+    toys: [GOAL, FAR, { kind: "bighoop", id: "one", at: [-4.2, 0, 27], yaw: 62, h: 4.2, k: 2.4 }, { kind: "bighoop", id: "two", at: [4.6, 0, 7], yaw: -62, h: 5.2, k: 3 }], target: "one", par: 5,
+    stars: [{ icon: "in", say: "Hoop, hoop, goal. Beat the ball boy", need: [] }, { icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }],
+    then: [
+      { free: [0.7, 2], cam: { at: [-4.2, 2.3, 32.4], look: [2.4, 3, 7], fov: 56 }, ball: [-3, 0, 27.6], reach: [10, 34], loft: [60, 54], target: "two", secs: 0.9 },
+      { free: [0.7, 2], cam: { at: [3.8, 2.4, 13], look: [0.4, 1.2, -52.5], fov: 44 }, ball: [3.2, 0, 7.7], reach: [26, 84], loft: [34, 24], target: "goal", secs: 0.9 },
+    ],
   },
   {
     id: "t07", name: "On the Big Screen", set: "stadium", mood: { crowd: 0.8, night: 0.52 },

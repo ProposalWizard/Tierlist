@@ -139,6 +139,8 @@ export interface Level extends Leg {
   trick?: [Star, Star, Star];
   /** Beat the clock: it is done within the first number of seconds for two stars, the second for three. It runs from the first touch, misses and all, but never while the ball is only rolling to its next spot. */
   clock?: [number, number];
+  /** A rival plays the same course beside you, and the clock is theirs (lib/toss/race.ts). Their run must be made with tools/toss/race.mts. */
+  race?: true;
   /** Once in a while the way you are facing is wrong: this is what you see first, and a swipe across turns you round to the real way. */
   turn?: { cam: Cam };
   /** The second, third and fourth kick, if there are any. */

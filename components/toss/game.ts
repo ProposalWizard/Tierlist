@@ -28,6 +28,7 @@ import { carried, Rig, smooth, carriedBall } from "./rig";
 import { due, easiest, isOpen, keep, loadSave, locked, type Save, starsOf, take, type Three, towards } from "./save";
 import { Bits } from "./scene/bits";
 import { Stars } from "./scene/stars";
+import { rivalAt, type Race, raceOf } from "../../lib/toss/race";
 import { starAt, wide } from "../../lib/toss/hang";
 import { TrailPaint } from "./scene/trailPaint";
 import { Trail } from "./trail";
@@ -171,7 +172,7 @@ export class Toss {
   private lineOut = false; /** which kicks of this go the magnet has had */ private pulls = new Set<number>();
   /** The map has been scrolled up past the garden: there is nothing to draw. */
   away = false;
-  again() { this.guide.last(null); this.lastKick = null; this.ghost = 0; if (this.k) { this.flight = null; this.lay(this.whole); } else this.reset(); this.spent = 0; this.ticking = false; this.set({ leg: 0, at: "play", flying: false, words: false, turned: this.turned, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
+  again() { this.guide.last(null); this.lastKick = null; this.ghost = 0; if (this.k) { this.flight = null; this.lay(this.whole); } else this.reset(); this.spent = 0; this.ran = 0; this.theirs = 0; this.ticking = false; this.set({ leg: 0, at: "play", flying: false, words: false, turned: this.turned, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
   /** On to the next one, straight away. Only a world that has to be paid for, or the end of everything, stops you. */
   onward() {
     const i = this.snap.i, l = LEVELS[i], w = worldOf(l), last = LEVELS.indexOf(WORLDS[w].levels[WORLDS[w].levels.length - 1]), s = this.snap.save; if (this.hunting && LEVELS[last].finale) return this.lock(last);
@@ -218,17 +219,24 @@ export class Toss {
   private blind = false; private since = -1; private misses = 0;
 
   /** Lay a level out from its first kick: toys, camera, a fresh ball. */
-  private lay(whole: Level) { this.spent = 0; this.ticking = false; this.turned = false; this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = this.facing(whole); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.hop = null; this.ahead = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.stage.look(l === TITLE ? titleShot(0, this.calm) : l === this.stage.art!.map.level ? this.mapShot() : this.rig.lay(l, this.sim, this.hidden(l))); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); this.drop = 1; this.bits.clear(); this.bits.pull = this.sim.gk; this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; this.ring(); }
+  private lay(whole: Level) { this.run = whole.race ? raceOf(whole.id) : null; this.ran = 0; this.theirs = 0; this.spent = 0; this.ticking = false; this.turned = false; this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = this.facing(whole); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.hop = null; this.ahead = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.stage.look(l === TITLE ? titleShot(0, this.calm) : l === this.stage.art!.map.level ? this.mapShot() : this.rig.lay(l, this.sim, this.hidden(l))); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); this.drop = 1; this.bits.clear(); this.bits.pull = this.sim.gk; this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; this.ring(); }
   /** Beat the clock: seconds so far, and whether it has started. */
   private spent = 0; private ticking = false; private tock = 0;
   /** Where the stars of a clock level are drawn draining (MindTheWindow.tsx). */
   dial: HTMLElement | null = null;
   /** The clock now: it stops the moment the ball is in, and waits while the ball rolls to its next spot. */
-  private time() { const f = this.flight; return f ? this.judge.from + (f.inAt >= 0 ? Math.min(f.inAt, this.play) : this.play) : this.spent; }
+  private time() { const f = this.flight; return f ? (this.run && !(this.last && f.inAt >= 0)) ? this.ran : this.judge.from + (f.inAt >= 0 ? Math.min(f.inAt, this.play) : this.play) : this.spent; }
+  /** A race: the rival's run, how long it has been going, and how many of its targets they have hit. It never waits for you. */
+  private run: Race | null = null; private ran = 0; private theirs = 0;
+  private racing(dt: number, at: At) {
+    const r = this.run, show = !!r && (at === "play" || at === "won"); if (!r || !show) { this.stage.race(null); return; } if (this.ticking) this.ran += dt * (this.flight ? this.rate : 1); if (!this.flight) this.spent = this.ran;
+    this.stage.race(rivalAt(r, this.ran)); const n = r.legs.filter((t) => t <= this.ran).length; if (n > this.theirs) this.sound.play("notch", 0.5, 0.7); this.theirs = n; const d = this.dial; if (!d || at !== "play") return;
+    const L = r.legs, along = n >= L.length ? 1 : (n + 0.9 * Math.min(1, (this.ran - (n ? L[n - 1] : 0)) / (L[n] - (n ? L[n - 1] : 0)))) / L.length, f = this.flight, mine = (this.k + (f ? (f.inAt >= 0 ? Math.min(1, this.play / f.inAt) : Math.min(0.8, this.play / 2)) : 0)) / L.length; d.style.setProperty("--them", along.toFixed(3)); d.style.setProperty("--you", mine.toFixed(3));
+  }
   private clockOn(dt: number, at: At) {
-    const c = this.whole.clock; if (!c) return; if (at === "play" && this.ticking && !this.flight && !this.rig.trip) this.spent += dt; const t = this.time(), d = this.dial; if (!d) return;
-    const two = Math.min(1, Math.max(0, (c[0] - t) / (c[0] - c[1]))), three = Math.min(1, Math.max(0, (c[1] - t) / c[1])); d.style.setProperty("--b", two.toFixed(3)); d.style.setProperty("--c", three.toFixed(3)); const left = t < c[1] ? c[1] - t : c[0] - t, say = d.lastElementChild as HTMLElement, text = left > 0 ? left.toFixed(1) : ""; if (say.textContent !== text) say.textContent = text; d.dataset.hot = String(left > 0 && left < 3);
-    const n = Math.ceil(left); if (at === "play" && left > 0 && left < 3 && n !== this.tock && this.ticking) this.sound.play("notch", 0.35, 1.5); this.tock = n;
+    this.racing(dt, at); const c = this.whole.clock; if (!c) return; if (!this.run && at === "play" && this.ticking && !this.flight && !this.rig.trip) this.spent += dt; const t = this.time(), d = this.dial; if (!d) return;
+    const two = Math.min(1, Math.max(0, (c[0] - t) / (c[0] - c[1]))), three = Math.min(1, Math.max(0, (c[1] - t) / c[1])); d.style.setProperty("--b", two.toFixed(3)); d.style.setProperty("--c", three.toFixed(3)); const left = t < c[1] ? c[1] - t : c[0] - t, say = d.lastElementChild as HTMLElement, text = left > 0 && !this.run ? left.toFixed(1) : ""; if (say.textContent !== text) say.textContent = text; d.dataset.hot = String(left > 0 && left < 3);
+    const n = Math.ceil(left); if (at === "play" && !this.run && left > 0 && left < 3 && n !== this.tock && this.ticking) this.sound.play("notch", 0.35, 1.5); this.tock = n;
   }
   /** Which way you are looking, on a level that starts facing the wrong way. */
   private turned = false;

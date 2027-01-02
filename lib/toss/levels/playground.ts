@@ -87,7 +87,7 @@ export const PLAYGROUND_LEVELS: Level[] = [
   { // the school doors are the obvious way: they never open. The hoop is behind you
     id: "p15", name: "Behind You", set: "playground",
     turn: { cam: { at: [-6.95, 1.5, 2.9], look: [-7.45, 1.2, -5], fov: 60 } },
-    cam: { at: [-7.5, 1.7, -2.75], look: [-6.7, 0.95, 7], fov: 60 }, ball: [-7.2, 0, -0.1], reach: [2.8, 9], loft: [62, 54],
+    cam: { at: [-7.5, 1.7, -2.95], look: [-6.7, 0.8, 7], fov: 60 }, ball: [-7.2, 0, -0.1], reach: [2.8, 9], loft: [62, 54],
     toys: [{ kind: "doors", id: "doors", stays: true }, { kind: "hoop", id: "hoop", at: [-6.5, 0, 5.4], yaw: 176, h: 2.3 }], target: "hoop", par: 4,
     stars: [{ icon: "in", say: "It's behind you!", need: [] }, { icon: "board", say: "In off the board", need: [{ off: "board" }] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }],
   },

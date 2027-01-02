@@ -3,6 +3,7 @@
  * from a plain description of where everything is. It knows nothing about rules or thumbs.
  */
 import * as T from "three";
+import { lookAt } from "../../../lib/toss/gifts";
 import { facing } from "./ballLook";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { withMeshopt } from "../../../lib/star/three3d/meshopt";
@@ -77,6 +78,8 @@ export class Stage {
     const mat = (k: string) => once(k, () => art.toy?.(k, u, P) ?? surface(u, P, false, looks[k] ?? looks.plain));
     this.kit = { u, pics: P, has: (n) => parts.has(n), get: (n) => { const l = parts.get(n); if (!l) throw new Error(`no toy part called ${n}`); return l.map((x) => x.geo); }, kinds: (n) => parts.get(n)!.map((x) => x.kind), mat, own: (n, make) => once(`own ${n}`, make) };
     this.ball = new T.Group(); for (const x of parts.get("ball")!) { facing(x.geo, x.geo.userData.at); const m = new T.Mesh(x.geo, mat("ball")); m.applyMatrix4(x.geo.userData.at); this.ball.add(m); } this.scene.add(this.ball);
+    { /* the rival's ball in a race: the same ball in another skin, with its own soft shadow */ const own = { ...u, uLook: { value: lookAt("beach") }, uBall: { value: new T.Vector4(0, -99, 0, 0) } } as typeof u, skin = once("rival", () => art.toy?.("ball", own, P) ?? surface(own, P, false, looks.ball ?? looks.plain)); this.rival = new T.Group(); this.rivalBall = new T.Group(); for (const m of this.ball.children as T.Mesh[]) { const c = new T.Mesh(m.geometry, skin); c.applyMatrix4(m.matrix); this.rivalBall.add(c); }
+      const g = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: "varying vec2 v; void main() { v = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec2 v; uniform float k; void main() { gl_FragColor = vec4(0., 0., 0., k * (1. - smoothstep(.15, 1., length(v)))); }" }); this.mats.push(m); this.rivalShade = new T.Mesh(g, m); this.rival.add(this.rivalBall, this.rivalShade); this.rival.visible = false; this.scene.add(this.rival); }
     this.extra = art.extra?.({ kit: this.kit, stage: this }) ?? null; if (this.extra) { this.add(this.extra.group, this.extra.materials); this.extra.tier?.(this.tier); }
     this.gl.setRenderTarget(this.map); this.gl.clear(); this.gl.setRenderTarget(null); // every shader reads this map: it has to exist even in a level that has no toys
   }
@@ -87,6 +90,12 @@ export class Stage {
     this.scene.traverse((o) => (o as T.Mesh).geometry?.dispose()); for (const g of this.shapes) g.dispose(); this.scene.clear(); for (const m of this.mats) m.dispose(); for (const t of this.pics) { (t.image as ImageBitmap | null)?.close?.(); t.dispose(); } this.mats = []; this.pics = []; this.still = []; this.shapes = []; this.lastPose = ""; this.art = null;
   }
 
+  private rival!: T.Group; private rivalBall!: T.Group; private rivalShade!: T.Mesh; private rivalWas = new T.Vector3(); 
+  /** Where the rival's ball is (null: no race). It rolls by how far it has moved. */
+  race(p: { x: number; y: number; z: number } | null, floor = 0) {
+    this.rival.visible = !!p; if (!p) return; const d = RV.set(p.x, p.y, p.z).sub(this.rivalWas), far = Math.hypot(d.x, d.z); if (far > 1e-4 && far < 2) this.rivalBall.quaternion.premultiply(RQ.setFromAxisAngle(RA.set(d.z / far, 0, -d.x / far), far / BALL_R / (p.y - floor > BALL_R * 2 ? 3 : 1)));
+    this.rivalWas.set(p.x, p.y, p.z); this.rivalBall.position.set(p.x, p.y, p.z); const h = Math.max(0, p.y - floor - BALL_R); this.rivalShade.position.set(p.x, floor + 0.012, p.z); this.rivalShade.scale.setScalar(BALL_R * (2.6 + h * 0.9)); ((this.rivalShade.material as T.ShaderMaterial).uniforms.k as { value: number }).value = 0.62 / (1 + h * 1.1);
+  }
   /** What the ball is dressed as: its place in LOOKS (lib/toss/gifts.ts). */
   dress(i: number) { this.u.uLook.value = i; }
   /** Other things to draw (dots, dust): their shaders follow the quality tier too. */
@@ -151,3 +160,4 @@ export class Stage {
 }
 const ZERO = new T.Vector3(), ONE = new T.Vector3(1, 1, 1), SQ = new T.Matrix4(), SM = new T.Matrix4(), SEEN = new T.Frustum();
 const nameOf = (o: T.Object3D): string => (o.userData.name as string) ?? (o.parent?.userData.name as string) ?? o.name;
+const RV = new T.Vector3(), RA = new T.Vector3(), RQ = new T.Quaternion();
