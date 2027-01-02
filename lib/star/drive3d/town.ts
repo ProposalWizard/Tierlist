@@ -50,6 +50,8 @@ class Pool {
       if (out) continue; const lod = Math.min(p.lists.length - 1, d < near ? 0 : d < mid ? 1 : 2); pick.push(i, lod); sum = (Math.imul(sum, 31) + i * 4 + lod + 7) | 0;
     }
     if (sum === this.last) return; this.last = sum;
+    // the nearest first: what stands behind it is then not painted at all
+    { const far = (i: number) => (this.parts[i].x - x) ** 2 + (this.parts[i].z - z) ** 2, o: number[] = []; for (let q = 0; q < pick.length; q += 2) o.push(q); o.sort((q, w) => far(pick[q]) - far(pick[w])); const p = pick.slice(); o.forEach((q, i) => { pick[i * 2] = p[q]; pick[i * 2 + 1] = p[q + 1]; }); }
     let at = 0; for (let q = 0; q < pick.length; q += 2) { const l = this.parts[pick[q]].lists[pick[q + 1]]; if (at + l.length > this.arr.length) break; this.arr.set(l, at); at += l.length; }
     this.drawn = at / 3; this.mesh.visible = at > 0; this.mesh.geometry.setDrawRange(0, at);
     this.attr.clearUpdateRanges(); this.attr.addUpdateRange(0, at); this.attr.needsUpdate = true;
@@ -186,11 +188,11 @@ export function buildTown(T: any, o: TownOptions): Town {
     }
     for (const [x, z] of o.lamps) fill([[x - 0.07, z - 0.07], [x + 0.07, z + 0.07], [x - 0.07 + ax * 6, z - 0.07 + az * 6], [x + 0.07 + ax * 6, z + 0.07 + az * 6]]);
     const px = g.getImageData(0, 0, W, H).data, one = new Uint8Array(W * H); for (let i = 0; i < one.length; i++) one[i] = px[i * 4]; cv.width = cv.height = 1;
-    const t = new T.DataTexture(one, W, H, T.RedFormat, T.UnsignedByteType); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.anisotropy = o.low ? 1 : Math.min(4, o.aniso); t.needsUpdate = true; own.push(t);
+    const t = new T.DataTexture(one, W, H, T.RedFormat, T.UnsignedByteType); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.anisotropy = 1; t.needsUpdate = true; own.push(t); // (soft shadows: a dearer filter shows nothing more)
     const dark = (ax0: number, az0: number, bx: number, bz: number) => { for (let j = Math.max(0, Math.floor(Y(az0))); j <= Math.min(H - 1, Math.ceil(Y(bz))); j += 2) for (let i = Math.max(0, Math.floor(X(ax0))); i <= Math.min(W - 1, Math.ceil(X(bx))); i += 2) if (one[j * W + i] > 8) return true; return false; };
     const lay = (pos: number[]) => { const b = shade.n, n = pos.length / 3; let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < n; i++) { const x = pos[i * 3], z = pos[i * 3 + 2]; a = Math.min(a, x); c = Math.max(c, x); d = Math.min(d, z); e = Math.max(e, z); shade.pos.push(x, pos[i * 3 + 1], z); shade.nor.push(0, 1, 0); shade.uv.push((x - x0) / (x1 - x0), (z - z0) / (z1 - z0)); } shade.parts.push({ x: (a + c) / 2, y: 0, z: (d + e) / 2, r: Math.hypot(c - a, e - d) / 2, lists: [Uint32Array.from({ length: n }, (_, i) => b + i)] }); };
     // on the grass and the road; and once more on top of the pavements
-    const S = 7; for (let x = x0; x < x1; x += S) for (let z = z0; z < z1; z += S) if (dark(x, z, x + S, z + S)) { const e = Math.min(x1, x + S), f = Math.min(z1, z + S); lay([x, 0.074, z, x, 0.074, f, e, 0.074, f, x, 0.074, z, e, 0.074, f, e, 0.074, z]); }
+    const S = o.low ? 7 : 3.5; for (let x = x0; x < x1; x += S) for (let z = z0; z < z1; z += S) if (dark(x, z, x + S, z + S)) { const e = Math.min(x1, x + S), f = Math.min(z1, z + S); lay([x, 0.074, z, x, 0.074, f, e, 0.074, f, x, 0.074, z, e, 0.074, f, e, 0.074, z]); }
     for (const b of bits) if (b.top) { const p = b.pos.slice(0, b.top * 9).map((w, i) => (i % 3 === 1 ? w + 0.012 : w)); let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < p.length; i += 3) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); d = Math.min(d, p[i + 2]); e = Math.max(e, p[i + 2]); } if (dark(a, d, c, e)) lay(p); }
     const m = new T.MeshBasicMaterial({ color: "#2b2028", map: t, transparent: true, opacity: 0.46, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); own.push(m);
     m.onBeforeCompile = (sh: any) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "float dk = texture2D( map, vMapUv ).r; if (dk < 0.02) discard; diffuseColor.a *= dk;"); }; m.customProgramCacheKey = () => "town-shade";
@@ -213,7 +215,7 @@ export function buildTown(T: any, o: TownOptions): Town {
       const cells = new Map<string, number[]>(); for (let i = 0; i < bin.p.length; i += 9) { const k = `${Math.floor(bin.p[i] / 14)},${Math.floor(bin.p[i + 2] / 14)}`, l = cells.get(k); if (l) l.push(i / 3); else cells.set(k, [i / 3]); }
       woods.pos = bin.p; woods.nor = bin.n; woods.col = bin.c; woods.uv = bin.uv;
       cells.forEach((l) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, h = 0; const ix = new Uint32Array(l.length * 3); l.forEach((v, i) => { for (let k = 0; k < 3; k++) { ix[i * 3 + k] = v + k; const x = bin.p[(v + k) * 3], z = bin.p[(v + k) * 3 + 2]; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); h = Math.max(h, bin.p[(v + k) * 3 + 1]); } }); woods.parts.push({ x: (a + b) / 2, y: h / 2, z: (c + d) / 2, r: Math.hypot(b - a, d - c, h) / 2, lists: [ix] }); });
-      const m = woods.finish(mat, "town-trees"); m.castShadow = shadow; return m;
+      const m = woods.finish(mat, "town-trees", 2); m.castShadow = shadow; return m; // (after the houses: leaves behind a wall are not painted)
     },
     update(camera) {
       camera.updateMatrixWorld(); F.setFromProjectionMatrix(V.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
