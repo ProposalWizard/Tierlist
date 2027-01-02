@@ -1,10 +1,11 @@
-"""Last Man On: one man, one ball, and a tidal wave of defenders breaking over him."""
+"""Last Man On: one man, one ball, and a tidal wave of defenders breaking over him.
+Its name is changing: TITLE="LAST/MAN ON" puts words in the wide one (a slash starts a new line), nothing leaves the space empty."""
 from stage import *
 from mathutils import Matrix
 s = start(.35); world((.16, .20, .55), .5); r = np.random.default_rng(11); CY = (.15, .85, 1)
 g = mat("ground", (.010, .075, .030), .75, .2); ground(g, r=120); grass(-3.0, 3.0, -2.4, 2.6, step=.2, high=.032, green=((.012, .085, .020), (.030, .17, .035)), under=(.008, .03, .012))
 # the one man
-X = 0 if not WIDE else .62
+X = 0 if not WIDE else .78
 h = Man("p1", dict(shirt=(.004, .035, .62), trim=(.95, .95, .97), shorts=(.93, .93, .95), socks=(.004, .035, .62), boots=(.95, .95, .97), num=1, num_at="front", num_col=(.96, .96, .98))); h.clip("sprint", .17)
 h.rot("Spine", (1, 0, 0), 13); H_ = h.at("Hips")                     # flat out: driving off the back toe, front knee up
 h.reach("Left", H_ + np.array([.13, -.40, -.47]), H_ + np.array([.16, -1.2, .15]), "leg"); h.reach("Right", H_ + np.array([-.13, .52, -.60]), H_ + np.array([-.10, -.6, -.5]), "leg")
@@ -16,8 +17,8 @@ h.look((1.1, -3.4, 1.0), .95, .7); h.face(open=.8, wide=.8, brow=.9, eyes=1.0); 
 B = np.array([X + .40, -.62, .118]); ball(B, .118, rot=(.4, .9, .2)); streaks(B + np.array([0, .04, .01]), B + np.array([.75, 2.0, .03]), 15, .10, (.10, .62, 1), 4, .0042, bend=(.22, 0, .05))
 # the camera
 if WIDE:
-    c = cam((.60, -2.35, .42), (.02, 0, 1.07), 20.5, roll=-4, focus=2.3, f=6)
-    for t, y, k in (("LAST", .335, .42), ("MAN", .625, .42), ("ON", .915, .42)): text(t, fixed(c, .035, y, 1.45), k, (0, 10, 2), depth=.30, face=(1, 1, 1), side=(.004, .035, .62), glow_=.22, parent=c)
+    c = cam((.60, -2.35, .42), (.02, 0, 1.03), 20.5, roll=-4, focus=2.3, f=6)
+    if os.environ.get("TITLE"): title(c, os.environ["TITLE"].split("/"), .062, .46, .272, 1.45, depth=.26, face=(1, 1, 1), glow_=.95, side=(.004, .035, .62))
 else: cam((.46, -1.80, .40), (.12, 0, 1.06), 22, roll=-6, focus=1.75, f=6)
 bpy.context.view_layer.update(); _MI = s.camera.matrix_world.inverted()
 def seen(p): q = _MI @ Vector(p); return .5 + q.x / -q.z * s.camera.data.lens / 36 if q.z < -.1 else -9          # how far across the picture a point stands
@@ -54,7 +55,7 @@ for a in range(rows):
         x += r.uniform(-.13, .13) + (.28 if a % 2 else 0); tall = .30 + 1.05 / (1 + math.exp((x - .9) / .75)); lip = max(0, u - .6) * tall
         yy = y - .05 * x * x * (1 - .3 * u) + r.uniform(-.14, .14) + 0; x += lip * 2.6 * math.exp(-((x + .2) / 2.2) ** 2); yy -= lip * 1.3; zz = max(0, z * tall + (r.uniform(-.12, .16) if z > .3 else 0))
         if a == 0 and abs(x - .1) < .75: continue
-        if WIDE and seen((X * .7 + x, yy, zz + 1)) < .315 - .10 * u ** 2: continue                                  # room for the title
+        if WIDE and seen((X * .7 + x, yy, zz + 1)) < .40 - .10 * u ** 2: continue                                  # room for the title
         dive = u > .68 or (z > 1.2 and r.random() < .2); i = int(r.integers(7, 10)) if dive else int(r.integers(0, 7)); pitch = (18 + 50 * max(0, u - .7) + r.uniform(-22, 22)) if dive else min(28, up * .3) + r.uniform(-6, 8)
         put(i, Matrix.Translation((X * .7 + x, yy, zz)) @ Matrix.Rotation(math.radians(-math.degrees(math.atan2(x, 4.5)) * .8 + r.uniform(-16, 16)), 4, "Z") @ Matrix.Rotation(math.radians(pitch if z > .3 else 8), 4, "X")); n += 1
 print("men", n)

@@ -1,4 +1,4 @@
-"""Football Chess: the white striker takes the red keeper, and takes him clean off his foot."""
+"""Pawnalty (Football Chess): the white striker takes the red keeper, and takes him clean off his foot."""
 from stage import *
 s = start(.1); world((.03, .20, .10), .22); CH = os.environ["CHESS"]; r = np.random.default_rng(4); GREEN = (.10, 1, .35)
 def wood(name, col, raw=(.85, .58, .30), rough=.30, ringy=.28):
@@ -61,7 +61,7 @@ area((-3.2, 3.4, 3.6), (0, 0, .8), 1.0, 620, (.55, 1, .70)); area((3.2, 3.0, 3.8
 flash = glow("flash", (1, .72, .25), 9); streaks(HIT, np.array(HIT) + np.array([.9, .5, -.1]), 1, .02, (1, .7, .3), 4, .003)
 bits(150, ((-1.6, -.9, .05), (1.5, 1.6, 2.1)), (.002, .005), glow("dust", (1, .78, .36), 10), 6)
 if WIDE:
-    c = cam((.02, -2.45, .60), (-.02, 0, .66), 26, roll=-4, focus=2.25, f=4, shift=(-.20, 0))
-    for t, y, k in (("FOOTBALL", .47, .222), ("CHESS", .745, .345)): text(t, fixed(c, .03, y, 1.3), k, (0, 9, 2), depth=.30, face=(1, .90, .66), side=(.55, .012, .012), glow_=.16, parent=c)
+    c = cam((.02, -2.45, .60), (-.02, 0, .66), 24.5, roll=-4, focus=2.25, f=4, shift=(-.215, 0))
+    title(c, ("PAWNALTY", "FOOTBALL CHESS"), .055, .47, .268, 1.3, gap=.28, depth=.28, face=(1, 1, 1), glow_=.95, side=(.55, .012, .012))
 else: cam((-.06, -2.22, .62), (-.085, 0, .71), 31.5, roll=-5, focus=1.95, f=4)
 done()

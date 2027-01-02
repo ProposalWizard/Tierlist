@@ -91,6 +91,14 @@ def text(t, loc, size, rot=(90, 0, 0), depth=.16, face=(1, 1, 1), side=(.1, .1, 
 def fixed(c, x, y, dist, w=None):
     """A point in the picture (x, y from 0..1, from the top left) `dist` metres from the camera, in the camera's own axes: for a title that sits square to the view."""
     a = c.data; hw = dist * 18 / a.lens; asp = H / W; return Vector(((x - .5) * 2 * hw + a.shift_x * 2 * hw, (.5 - y) * 2 * hw * asp + a.shift_y * 2 * hw, -dist))
+def title(c, lines, x, y, wide, dist, gap=.2, rot=(0, 9, 2), **k):
+    """The title as one solid block: every line as wide as the last, `gap` of a letter's height between them. x, wide = left edge and width as parts of the picture, y = the block's middle."""
+    e = bpy.data.objects.new("title", None); bpy.context.scene.collection.objects.link(e); e.parent = c; e.location = fixed(c, x, y, dist); e.rotation_euler = [math.radians(a) for a in rot]; want = wide * 36 / c.data.lens * dist; ob, hs, los = [], [], []
+    for t in lines:
+        o = text(t, (0, 0, 0), .3, (0, 0, 0), **k); co = np.array([v.co[:] for v in o.data.vertices]); lo, hi = co.min(0), co.max(0); q = want / (hi[0] - lo[0]); o.parent = e; o.scale = (q, q, q); ob.append((o, q, lo)); hs.append((hi[1] - lo[1]) * q)
+    g = gap * min(hs); top = (sum(hs) + g * (len(hs) - 1)) / 2
+    for (o, q, lo), h in zip(ob, hs): top -= h; o.location = (-lo[0] * q, top - lo[1] * q, 0); top -= g
+    return e
 def beam(a, b, w0, w1, col, power, dens=.5):
     """A shaft of light from a to b, facing the camera."""
     m = bpy.data.materials.new("beam"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.remove(N["Principled BSDF"]); uv = N.new("ShaderNodeAttribute"); uv.attribute_name = "bm"; sx = N.new("ShaderNodeSeparateXYZ"); L.new(uv.outputs["Vector"], sx.inputs[0])

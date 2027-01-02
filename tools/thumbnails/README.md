@@ -17,6 +17,8 @@ One Blender scene per game, rendered from our own 3D models (no AI pictures). Ea
     python make.py draft draft 0             # only grade and save again
     python contact.py sheet.png draft ttt    # all of them side by side, and at the 110 px tile size
 
+App icons (1024 square, no words): `python icon_window.py a|b|c OUT.png 1024 40`, then `python icon_sheet.py sheet.png REAL_ICONS_FOLDER a.png b.png c.png` shows them at 60 px among real store icons. Judge them there, never big.
+
 Python needs bpy (Blender 5), numpy and Pillow. About 2 to 4 minutes a picture on 2 threads.
 
 Set these first (folders are not in the repo):
