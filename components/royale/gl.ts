@@ -12,7 +12,7 @@ const GV = `#version 300 es
 layout(location=0) in vec2 q; uniform vec2 size; uniform vec4 cam; out vec2 w;
 void main(){ gl_Position = vec4(q * 2., 0., 1.); vec2 s = vec2(q.x, -q.y) * size; float a = s.x / cam.z * 1.41421356, b = s.y / cam.z / 0.64278761 * 1.41421356; w = vec2(a + b, b - a) * .5 + cam.xy; }`;
 const GF = `#version 300 es
-precision highp float; in vec2 w; out vec4 o; uniform float px; uniform float map; uniform vec4 skin; uniform float night;
+precision highp float; in vec2 w; out vec4 o; uniform float px; uniform float map; uniform vec3 skin; uniform float night;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
 void main(){ vec3 a = vec3(.655, .812, .388), b = vec3(.596, .765, .337), out1 = vec3(.451, .655, .290), ink = vec3(.11, .141, .259), line = vec3(.992, .957, .855);
@@ -20,8 +20,8 @@ void main(){ vec3 a = vec3(.655, .812, .388), b = vec3(.596, .765, .337), out1 =
   vec2 d = max(-w, w - map); float e = max(d.x, d.y), edge = px * 1.0; float outl = smoothstep(.0, edge, e - .12);
   float wav = e - 4.2 - n(w * .7) * 1.6; vec3 rough = mix(vec3(.545, .737, .325), out1, smoothstep(0., .06, wav)); rough += (n(w * 5.) - .5) * .05; vec2 g = fract(w * 2.6) - .5; float dt = smoothstep(.2 + edge, .2 - edge, length(g)) * smoothstep(1.5, 5., wav); rough = mix(rough, rough * .8, dt); rough = mix(rough, vec3(.2, .42, .29), smoothstep(5.5, 9.5, wav));
   float rim = smoothstep(.07 + edge, .07, abs(wav)); rough = mix(rough, ink, rim * .5); c = mix(c, rough, outl);
-  float l = smoothstep(.13 + edge, .13, abs(e)) * step(max(abs(w.x - map * .5), abs(w.y - map * .5)), map * .5 + .2); for (int i = 0; i < 4; i++) { vec2 q = vec2(i < 2 ? 0. : map, (i & 1) == 0 ? 0. : map); vec2 z = abs(w - q); float r = length(w - q); if (e < 0.) l = max(l, smoothstep(.12 + edge, .12, abs(r - 2.2))); } c = mix(c, line, l * .95);
-  o = vec4(c, 1.); }`;
+  float worn = smoothstep(.62, .8, n(w * .32 + 9.)) * smoothstep(.82, .7, skin.b); c = mix(c * skin, vec3(.56, .43, .27), worn * .7 * step(e, 0.)); float l = smoothstep(.13 + edge, .13, abs(e)) * step(max(abs(w.x - map * .5), abs(w.y - map * .5)), map * .5 + .2); for (int i = 0; i < 4; i++) { vec2 q = vec2(i < 2 ? 0. : map, (i & 1) == 0 ? 0. : map); vec2 z = abs(w - q); float r = length(w - q); if (e < 0.) l = max(l, smoothstep(.12 + edge, .12, abs(r - 2.2))); } c = mix(c, line, l * .95);
+  c = mix(c, c * vec3(.5, .6, .92), night * smoothstep(-2., 9., e)); o = vec4(c, 1.); }`;
 const program = (g: WebGL2RenderingContext, v: string, f: string) => { const p = g.createProgram()!; for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]] as const) { const o = g.createShader(t)!; g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o) ?? "shader"); g.attachShader(p, o); } g.linkProgram(p); return p; };
 const EACH = 16, MANY = 6000;
 export class Printer {
@@ -40,7 +40,7 @@ export class Printer {
   /** the list tools/royale/pack.py writes, and its sheets */
   async load(j: { sheets: number; pics: Record<string, number[]> }, url: (i: number) => string) { const imgs = await Promise.all(Array.from({ length: j.sheets }, async (_, i) => { const r = await fetch(url(i)); if (!r.ok) throw Error("sheet " + i); return createImageBitmap(await r.blob(), { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" }); })), pics: Record<string, Pic> = {}; for (const [n, [l, x, y, w, h, ax, ay, k]] of Object.entries(j.pics)) pics[n] = { l, x, y, w, h, ax, ay, k }; this.sheets(imgs, pics); imgs.forEach((i) => i.close()); }
   resize(w: number, h: number, dpr: number) { const W = Math.round(w * dpr), H = Math.round(h * dpr); if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; } this.w = W; this.h = H; }
-  ground(x: number, y: number, ppu: number, map: number) { const g = this.g; g.viewport(0, 0, this.w, this.h); g.useProgram(this.gp); g.bindVertexArray(this.gv); const u = (n: string) => g.getUniformLocation(this.gp, n); g.uniform2f(u("size"), this.w, this.h); g.uniform4f(u("cam"), x, y, ppu, 0); g.uniform1f(u("px"), 1.6 / ppu); g.uniform1f(u("map"), map); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); this.n = 0; this.drawn = 0; }
+  ground(x: number, y: number, ppu: number, map: number, skin: [number, number, number] = [1, 1, 1], night = 0) { const g = this.g; g.viewport(0, 0, this.w, this.h); g.useProgram(this.gp); g.bindVertexArray(this.gv); const u = (n: string) => g.getUniformLocation(this.gp, n); g.uniform2f(u("size"), this.w, this.h); g.uniform4f(u("cam"), x, y, ppu, 0); g.uniform1f(u("px"), 1.6 / ppu); g.uniform1f(u("map"), map); g.uniform3f(u("skin"), ...skin); g.uniform1f(u("night"), night); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); this.n = 0; this.drawn = 0; }
   /** x, y in device pixels: where its foot goes. k: size. flash: 0 to 1 turns it white. */
   put(name: string, x: number, y: number, kx: number, ky = kx, rot = 0, r = 1, gr = 1, b = 1, a = 1, flash = 0, kit = 0) {
     const p = this.pics[name]; if (!p) return; kx *= p.k; ky *= p.k; const w = p.w * Math.abs(kx), h = p.h * Math.abs(ky), ox = (p.w / 2 - p.ax) * kx, oy = (p.h / 2 - p.ay) * ky; const X = x + ox, Y = y + oy; if (!rot && (X + w < 0 || Y + h < 0 || X - w > this.w || Y - h > this.h)) return; if (this.n >= MANY) this.flush();
