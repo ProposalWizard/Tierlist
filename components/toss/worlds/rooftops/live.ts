@@ -46,7 +46,7 @@ export class Live implements Extra {
   level(l: Level) {
     const m: Mood = l.mood ?? {}, night = m.night ?? 0; this.to = { night, lamps: m.lamps ?? step(0.16, 0.4, night), city: m.lamps === 0 ? 0 : 1 }; const id = l.id.split(".")[0]; if (id !== this.was || l.id === id) this.at = { ...this.to }; this.was = id; this.jib.group.visible = !l.toys.some((t) => t.kind === "hook"); if (l.target !== "power" && !l.toys.some((t) => t.kind === "power")) this.u.uFront.value = 0;
     const G = l.toys.find((t) => t.id === l.target && t.kind === "goal"), y = ((G && "yaw" in G ? G.yaw : 0) * Math.PI) / 180, A = this.u.uAim.value as T.Vector4; if (G && "at" in G) A.set(G.at[0] + Math.sin(y) * 2.6, G.at[1] + 2.6, G.at[2] + Math.cos(y) * 2.6, 17); else A.w = 0;
-    this.rides = l.on === "hook"; this.rest = l.ball[1]; const r = S.roofs.a; void r; if (!l.toys.some((t) => t.kind === "skylight")) this.u.uWoke.value = 0; this.u.uWarm.value = l.target === "skylight" ? 0.42 : Math.min(0.8, 0.3 + night);
+    this.rides = !!l.on?.startsWith("hook"); this.rest = l.ball[1]; const r = S.roofs.a; void r; if (!l.toys.some((t) => t.kind === "skylight")) this.u.uWoke.value = 0; this.u.uWarm.value = l.target === "skylight" ? 0.42 : Math.min(0.8, 0.3 + night);
   }
   /** The top of whatever is under the ball, for its shadow side. */
   private floor(m: Moment) { const { p } = m.ball; if (this.rides && m.air <= 0) return p.y - 0.11; for (const r of Object.values(S.roofs)) if (p.x > r.x[0] && p.x < r.x[1] && p.z > r.z[0] && p.z < r.z[1] && p.y > r.y - 0.1) return r.y; return -99; }

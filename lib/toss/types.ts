@@ -38,17 +38,21 @@ export type ToyKind = keyof ToyKinds;
 export type ToyOf<K extends ToyKind> = { kind: K; id: string } & ToyKinds[K];
 export type Toy = { [K in ToyKind]: ToyOf<K> }[ToyKind];
 
-/** The ten worlds, garden to stadium. */
-export type SetId = "garden" | "street" | "playground" | "rooftops" | "pier" | "station" | "park" | "training" | "tunnel" | "stadium";
+/** The worlds in order, and the secret one. */
+export type SetId = "garden" | "street" | "playground" | "rooftops" | "stadium" | "dam" | "moon" | "hall";
 
 /** One thing a kick has to do. A star needs all of its list, and the ball in the target. */
 export type Need =
   /** Touch this toy (or wall, or surface) before it goes in, at least `times` times. */
   | { off: string; times?: number }
+  /** Fly through the gold star hanging here (`r`: how near the ball's middle has to come). Put there by tools/toss/hang.mts, see lib/toss/hang.ts. */
+  | { star: P3; r: number }
   /** Never touch any of these first. "rim" is the target's own edge. */
   | { not: string[] }
   /** At least this many bounces before it goes in (off anything). */
   | { bounces: number }
+  /** No more than this many bounces before it goes in. */
+  | { most: number }
   /** Straight in: no bounce at all. */
   | { straight: true }
   /** Go through this ring. */
@@ -65,7 +69,9 @@ export type Need =
   | { under: string }
   | { over: string }
   /** Land in the thing beyond the target (the washing-up bowl behind the window). */
-  | { land: string };
+  | { land: string }
+  /** Be done this many seconds after the first touch, all kicks together (a clock level: see Level.clock). */
+  | { clock: number };
 
 /** Which little drawing: the shared ones are in components/toss/icons.tsx, a world's own in its art file. */
 export type StarIcon = string;
@@ -86,8 +92,14 @@ export interface Leg {
   loft: [number, number];
   /** The toy (or set piece) to get it in. */
   target: string;
+  /** Where to aim when the target itself is round a corner: the way out of the room it is in. The line is drawn here too. */
+  aim?: P3;
+  /** The ball may have stopped anywhere: the camera stands behind it and the reach follows from how far it is (see legs.ts). */
+  free?: true | [number, number]; // the two numbers: how far the lightest and the fullest pull carry, as shares of the way there
   /** For a long run: places the camera moves through as the ball goes by them. Without it the camera only leans. */
   ride?: Ride[];
+  /** For the big ones: the camera flies right behind the ball like a drone, `back` and `up` from it, and hangs still when the ball is `stop` from the way in. */
+  chase?: { back: number; up: number; stop: number; fov: number };
 }
 /** The ball has got to about `by`: the camera is at `at` by then. It looks at the ball, or (`hold` 0..1) that much at `look`. */
 export interface Ride { by: P3; at: P3; look?: P3; hold?: number; fov?: number }
@@ -100,30 +112,49 @@ export interface NextLeg extends Leg {
 }
 
 /** What it is like out there. A world reads what it understands. All 0..1. */
-export interface Mood { rain?: number; night?: number; wind?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
+export interface Mood { rain?: number; night?: number; wind?: number; /** how full the stands are */ crowd?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
 
 export interface Level extends Leg {
+  /** The last one of its world: the huge one. It stays locked until there are enough stars from the rest of the world (World.lock), and landing it flies you on. */
+  finale?: true;
+  /** Not a level at all: a place on the way (portal.ts). */
+  place?: "gate" | "hall";
   /** Still being built: not in the game yet (see worlds.ts). */
   held?: boolean;
   id: string;
   name: string;
   /** Which world it is played in (lib/toss/sets/). */
   set: SetId;
-  /** Is the little spin ball there yet? */
-  spin: boolean;
+  /** The ball curls back towards the middle, more the wider you aim. The dots show it. */
+  bend?: number;
+  /** There is another kick after this one (legs.ts): the ball rolls on until it really stops. */
+  rolls?: boolean;
+  /** Seconds a kick may go on for (11 unless told): long rolls need longer. */
+  lasts?: number;
+  /** How far the ball may go before it is lost, when that is not simply the world's own edge: a kick over the fence, or a side road nobody could score from. */
+  area?: Partial<Record<"x0" | "x1" | "z0" | "z1", number>>;
   toys: Toy[];
   /** Kicks a good player needs. */
   par: number;
   stars: [Star, Star, Star];
+  /** What the second and third star asked for in words before they hung in the air: the trick of this level, which is where they are hung. */
+  trick?: [Star, Star, Star];
+  /** Beat the clock: it is done within the first number of seconds for two stars, the second for three. It runs from the first touch, misses and all, but never while the ball is only rolling to its next spot. */
+  clock?: [number, number];
+  /** A rival plays the same course beside you, and the clock is theirs (lib/toss/race.ts). Their run must be made with tools/toss/race.mts. */
+  race?: true;
+  /** Not a kick but a run: you dribble home against the boy next door (lib/toss/dash/). Everything about it is its own; only the world, the ball and the stars are shared. */
+  dash?: true;
+  /** Once in a while the way you are facing is wrong: this is what you see first, and a swipe across turns you round to the real way. */
+  turn?: { cam: Cam };
   /** The second, third and fourth kick, if there are any. */
   then?: NextLeg[];
   mood?: Mood;
-  /** After the last kick the ball flies on along these points and the next world opens. */
   /** The first time you come here the camera starts from this view, to show you where you are, and flies in. */
   opens?: { cam: Cam; via?: P3[]; secs: number };
   /** Something big happens when it goes in: the camera pulls back to this view to see it before the stars come. */
   reveals?: { cam: Cam; secs: number };
-  leaves?: { path: P3[]; secs: number; /** the ball stays in this toy, and the toy goes along the path */ on?: string };
+  leaves?: { path: P3[]; secs: number; /** the ball stays in this toy, and the toy goes along the path */ on: string };
 }
 
 /** One kick, as the thumb gave it. */

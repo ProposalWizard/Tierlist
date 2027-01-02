@@ -12,7 +12,7 @@ const loose = (kit: Kit, name: string) => { const g = part(kit, name); g.matrixA
 abstract class Framed extends View { protected parts: T.Group[] = []; between(a: Pose, b: Pose, k: number, out: Pose = []): Pose { for (let i = 0; i < b.length; i += 12) { const f = turned(a.slice(i, i + 12), b.slice(i, i + 12), k); for (let j = 0; j < 12; j++) out[i + j] = f[j]; } return out; } show(p: Pose) { this.parts.forEach((g, i) => frameIn(g, p, i * 12)); } }
 
 /** The hoop's string net: hangs from the ring, pushed about by what falls through it. */
-function netOf(kit: Kit): T.Mesh {
+export function netOf(kit: Kit): T.Mesh {
   const q = Z.hoop, nu = 36, nv = 10, P: number[] = [], U: number[] = [], I: number[] = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = (i / nu) * Math.PI * 2, t = j / nv, r = q.rim * (1 - 0.42 * t + 0.10 * Math.sin(t * Math.PI) * -1); P.push(Math.cos(a) * r, -t * q.net - 0.02, Math.sin(a) * r); U.push(i / nu, t); if (i < nu && j < nv) { const k = j * (nu + 1) + i; I.push(k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1); } }
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
   const m = kit.own("hoopnet", () => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { ...kit.u, uPush: { value: new T.Vector3() } }, vertexShader: `uniform vec3 uPush; varying vec3 vP, vN; varying vec2 vUv; void main() { vUv = uv; float t = uv.y; vec3 p = position; p.xz += uPush.xz * t * t * .8; p.y += clamp(uPush.y, -.3, .3) * t * .8; p.xz *= 1. + clamp(-uPush.y, -.2, .35) * .5 * t; vec4 w = modelMatrix * vec4(p, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }`,
@@ -29,7 +29,7 @@ void main() { float row = vUv.y * 5.; vec2 q = vec2(vUv.x * 12. + row * .5, vUv.
 
 class HoopView extends View {
   private push: T.Vector3;
-  constructor(kit: Kit, t: ToyOf<"hoop">) { super(t.id); const g = new T.Group(), b = part(kit, "hoop.body"), n = netOf(kit); g.position.set(t.at[0], t.at[1] + t.h, t.at[2]); g.rotation.y = t.yaw * DEG; this.push = (n.material as T.ShaderMaterial).uniforms.uPush.value; const c = Math.cos(t.yaw * DEG), s = Math.sin(t.yaw * DEG); this.turn = [c, s]; g.add(b, n); this.group.add(g); }
+  constructor(kit: Kit, t: ToyOf<"hoop">) { super(t.id); const g = new T.Group(), b = part(kit, "hoop.body"), n = netOf(kit); g.position.set(t.at[0], t.at[1] + t.h, t.at[2]); g.rotation.y = t.yaw * DEG; this.push = (n.material as T.ShaderMaterial).uniforms.uPush.value; const c = Math.cos(t.yaw * DEG), s = Math.sin(t.yaw * DEG); this.turn = [c, s]; g.add(b, n); g.scale.setScalar(t.k ?? 1); this.group.add(g); }
   private turn: [number, number];
   read(b: ToyBody) { const { net } = b as Hoop; return [net.x, net.y, net.z]; }
   show(p: Pose) { const [c, s] = this.turn; this.push.set(p[0] * c - p[2] * s, p[1], p[0] * s + p[2] * c); }
@@ -43,7 +43,7 @@ class SeesawView extends View {
 }
 class CarouselView extends View {
   private spin = new T.Group(); private pot: T.Group | null = null;
-  constructor(kit: Kit, t: ToyOf<"carousel">) { super(t.id); this.spin.add(part(kit, "carousel.deck"), part(kit, t.tub === undefined ? "carousel.rails" : "carousel.wheel")); if (t.tub !== undefined) { this.pot = part(kit, "tub"); this.pot.position.set(Z.tub.out, Z.carousel.h + 0.02, 0); this.spin.add(this.pot); } this.group.position.set(...t.at); this.group.add(this.spin); }
+  constructor(kit: Kit, t: ToyOf<"carousel">) { super(t.id); this.spin.add(part(kit, "carousel.deck"), part(kit, t.tub === undefined ? "carousel.rails" : "carousel.wheel")); if (t.tub !== undefined) { this.pot = part(kit, "tub"); this.pot.scale.set(0.42 / 0.27, 0.36 / 0.32, 0.42 / 0.27); /* a big one: it is a long way off */ this.pot.position.set(Z.tub.out, Z.carousel.h + 0.02, 0); this.spin.add(this.pot); } this.group.position.set(...t.at); this.group.add(this.spin); }
   read(b: ToyBody) { return [(b as Carousel).a]; }
   show(p: Pose) { this.spin.rotation.y = p[0]; }
 }

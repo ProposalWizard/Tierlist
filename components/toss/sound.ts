@@ -52,7 +52,7 @@ export class Sound {
   hush(h: boolean) { if (!this.c) return; void (h ? this.c.suspend() : this.c.resume()); }
 
   play(name: string, gain = 1, rate = 1, pan = 0, delay = 0) {
-    const c = this.c; if (!c || !this.out || this.muted || gain < 0.01) return; const own = this.voice?.sets?.[name] ?? (this.voice?.ones?.includes(name) ? 0 : -1); let n = own === 0 ? `w:${name}` : name; const k = own > 0 ? own : own === 0 ? 0 : SETS[name];
+    const c = this.c; if (!c || !this.out || this.muted || !(gain >= 0.01) || !(rate > 0 && rate < 20)) return; if (!Number.isFinite(pan)) pan = 0; const own = this.voice?.sets?.[name] ?? (this.voice?.ones?.includes(name) ? 0 : -1); let n = own === 0 ? `w:${name}` : name; const k = own > 0 ? own : own === 0 ? 0 : SETS[name];
     if (k) { let i = 1 + Math.floor(Math.random() * k); if (i === this.last.get(name)) i = (i % k) + 1; this.last.set(name, i); n = (own > 0 ? "w:" : "") + name + i; }
     const x = this.bufs.get(n); if (!x) return; const s = c.createBufferSource(); s.buffer = x.b; s.playbackRate.value = rate; const g = c.createGain(); g.gain.value = gain; s.connect(g);
     if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); g.connect(p).connect(this.out); } else g.connect(this.out); s.start(c.currentTime + delay, x.from);
@@ -60,7 +60,7 @@ export class Sound {
   /** The ball met a surface. `slow`: in slow motion everything drops a little. */
   knock(surf: string, part: string, speed: number, pan: number, slow = 1) {
     let [n, g, r] = this.voice?.on?.[surf] ?? ON[surf] ?? ON.wood; if (part === "rim" && surf === "wood") { n = "rim"; g = 0.9; r = 1; } if (part === "lid") { r = 0.86; g = 1; } if (part === "bowl") { n = "bowl"; g = 0.8; } if (part === "suds") { n = "bowl"; g = 0.9; r = 1.1; }
-    this.play(n, g * Math.min(1, Math.max(0.05, (speed / 7.5) ** 0.85)), r * (0.96 + Math.random() * 0.08) * (1 - (1 - slow) * 0.16), pan);
+    this.play(n, g * Math.min(1, Math.max(0.05, (Math.max(0, speed) / 7.5) ** 0.85)), r * (0.96 + Math.random() * 0.08) * (1 - (1 - slow) * 0.16), pan);
   }
   star(i: number) { this.play(`star${i + 1}`, 0.6); }
 

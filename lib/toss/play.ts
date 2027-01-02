@@ -11,7 +11,7 @@ export function play(l: Level, k: Kick, wait = 0, each?: (s: Sim) => void, quick
   const s = new Sim(l, quick), j = new Judge(l);
   for (let i = 0; i < wait; i++) s.step();
   s.kick(k);
-  for (let i = 0; i < (MAX_T + 3) / STEP && s.phase !== "over"; i++) { s.step(); j.read(s); each?.(s); if (quick && j.settled()) break; }
+  for (let i = 0; i < ((l.lasts ?? MAX_T) + 3) / STEP && s.phase !== "over"; i++) { s.step(); j.read(s); each?.(s); if (quick && j.settled()) break; }
   return { stars: j.stars(), in: j.in, t: s.air, sim: s, judge: j };
 }
 /** Does anything in this level move by itself? (then the moment of the kick matters) */

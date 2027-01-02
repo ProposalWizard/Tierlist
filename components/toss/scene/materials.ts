@@ -1,5 +1,6 @@
 /** Every surface in the game: a handful of small shaders that all read the same light (glsl.ts). */
 import * as T from "three";
+import { DRESS } from "./ballLook";
 import { FILM, LIGHT, OUT } from "./glsl";
 
 export type Uniforms = Record<string, T.IUniform>;
@@ -14,7 +15,13 @@ attribute vec4 color_2; centroid varying vec3 vLamp;
 #ifdef DROPS
 varying vec3 vO, vOn;
 #endif
+#ifdef BALL
+attribute vec3 aDir; varying vec3 vB;
+#endif
 void main() {
+  #ifdef BALL
+    vB = aDir;
+  #endif
   #ifdef DROPS
     vO = position; vOn = normal;
   #endif
@@ -38,6 +45,9 @@ vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
 }`;
 
 const SURF = /* glsl */ `
+#ifdef BALL
+${DRESS}
+#endif
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint; // centroid: edge pixels must not read past the edge
 #ifdef LAMPS
 centroid varying vec3 vLamp;
@@ -63,6 +73,9 @@ void main() {
     #ifdef PAINT
       rough = mix(rough, rough * .72, vSunPaint.y);
     #endif
+  #endif
+  #ifdef BALL
+    vec4 dr = dress(alb, rough, luma(pic)); if (dr.x > .5) n = normalize(vN);
   #endif
   #ifdef DROPS
     // rain standing on paint: round beads of two sizes, each a small lens
@@ -95,7 +108,18 @@ void main() {
     #endif
      soft *= ff; shine *= ff;
   #else
-    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
+    
+    #ifdef OPEN
+      float h_ = 1.15; // out in the open: the sheets only know the garden itself
+    #else
+      float h_ = here(vP);
+    #endif
+    float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_;
+    #ifdef OPEN
+      float sun = 1.;
+    #else
+      float sun = sunAt(vP) * toySun(vP, vN);
+    #endif
   #endif
   sun *= dapple(vP);
   #ifndef BALL
@@ -110,6 +134,9 @@ void main() {
     vec3 col = lit(alb, .62, n, v, soft, sun, shine * .6) + alb * vec3(1.25, 1.12, .45) * uSunK * sun * (.55 * back + .22 * max(dot(-v, uSunDir), 0.));
   #else
     vec3 col = lit(alb, rough, n, v, soft, sun, shine * uShine);
+  #endif
+  #ifdef BALL
+    { vec3 r = reflect(-v, n); float F = pow(1. - max(dot(n, v), 0.), 4.); col = mix(col, alb * (mirror(r, rough) * 1.1 + soft * .35) + uSunK * alb * sun * pow(max(dot(normalize(uSunDir + v), n), 0.), 70.) * 5., dr.x) + mirror(r, .1) * F * .5 * step(.01, dr.x) + dr.yzw * (.35 + .65 * uMid); }
   #endif
   col = air(col, vP); float soft01 = blurOf(vP);
   ${OUT}

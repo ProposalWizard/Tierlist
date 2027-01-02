@@ -94,7 +94,7 @@
   border: 1px solid var(--sk-card-border); background: var(--sk-card); box-shadow: var(--ash-shadow);
 }
 .agp-card:hover { box-shadow: var(--sk-hover); }
-.agp-pic { display: block; aspect-ratio: 16 / 10; background: var(--sk-pic); overflow: hidden; }
+.agp-pic { display: block; aspect-ratio: 16 / 9; /* the same shape as the pictures, so no title is ever cut (Harry, 2 Jan 2027) */ background: var(--sk-pic); overflow: hidden; }
 .agp-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .agp-pic .agp-icon { width: 88px; height: 88px; margin: 34px auto; object-fit: cover; border-radius: 16px; clip-path: inset(4% round 14px); }
 /* A page with no still gets the same drawn tile as every other one: a small

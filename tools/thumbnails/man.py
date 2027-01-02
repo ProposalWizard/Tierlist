@@ -170,6 +170,7 @@ class Man:
             c = np.exp(-((np.abs(dx) - W) / .014) ** 2 - (dz / .016) ** 2) * front; out[:, 2] += c * .011 * sm; out[:, 0] += np.sign(dx) * c * .007 * sm; ck = np.exp(-((np.abs(dx) - W * 1.55) / .018) ** 2 - ((dz - .026) / .018) ** 2) * front; out[:, 1] -= ck * .006 * sm; out[:, 2] += ck * .004 * sm
         b = f.get("brow", 0)
         g = np.exp(-((z - F["b"]) / .013) ** 2) * front * smooth(.1 - np.abs(x), 0, .03); inn = np.clip(1 - np.abs(x) / .06, 0, 1)
+        if f.get('worry'): out[:, 2] += g * .016 * f['worry'] * (inn - .45)
         if b > 0: out[:, 2] += g * .013 * b * (1 - .15 * inn)
         if b < 0: out[:, 2] += g * b * (.017 * inn - .005); out[:, 0] -= np.sign(x) * g * .004 * -b; out[:, 1] += g * b * .003
         w = f.get("eyes", 0)
@@ -179,7 +180,7 @@ class Man:
         return out
     def _teeth(s, F, o, arm):
         mx, mz, my, W, H = s.mouth; v, f = [], []; N = 13; r = kit.mat("teeth", (.88, .86, .80), .25, .5, coat=.4)
-        for lo, hi, dd in ((-min(.011, H * .30), H * .06, .0095),) + (((-H * .92, -H * .92 + .0075, .012),) if H > .026 else ()):
+        for lo, hi, dd in ((-H * .47, H * .10, .0095), (-H * .93, -H * .53, .0115)) if s.f.get('clench') else ((-min(.011, H * .30), H * .06, .0095),) + (((-H * .92, -H * .92 + .0075, .012),) if H > .026 and s.f.get("low", 1) else ()):
             k0 = len(v)
             for i in range(N): t = (i / (N - 1) * 2 - 1); X = mx + t * W * .93; Y = max(my + dd + (t * t) * W * .55, max(s.front(X, mz + q) for q in (-.002, .001, .004, .008)) + .004); e = 1 - .7 * t * t; v += [(X, Y, mz + lo * e), (X, Y + .001, mz + hi)]
             f += [(k0 + 2 * i, k0 + 2 * i + 2, k0 + 2 * i + 3, k0 + 2 * i + 1) for i in range(N - 1)]

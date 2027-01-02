@@ -3,4 +3,4 @@ import type { Metadata } from "next";
 import MindTheWindow from "@/components/toss/MindTheWindow";
 
 export const metadata: Metadata = { title: "Mind the Window", robots: { index: false } };
-export default function Page() { return <MindTheWindow />; }
+export default function Page() { return <MindTheWindow links="" />; }

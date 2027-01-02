@@ -1,0 +1,3 @@
+fonts/alfa-slab.woff2: Alfa Slab One, by JM Sole. SIL Open Font License 1.1.
+fonts/barlow-600.woff2, barlow-700.woff2: Barlow Semi Condensed, by The Barlow Project Authors. SIL Open Font License 1.1.
+card, who, item: pictures made for this game from the site's own 3D people and shapes built in code (tools/cuprun/bake).

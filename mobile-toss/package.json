@@ -1,0 +1,25 @@
+{
+  "name": "mind-the-window-app",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "description": "The phone app of Mind the Window (read README.md). The website never installs or builds anything in this folder.",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "icons": "node scripts/icons.mjs",
+    "sync": "npm run www && npx cap sync",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capgo/native-purchases": "^9.0.2",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.33.5"
+  }
+}

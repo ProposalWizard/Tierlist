@@ -1,0 +1,54 @@
+Tackle Storm: where the pictures come from
+
+The places, the things in them and the kit are our own, built and lit by tools/survivors/places (Blender), with these free
+surfaces and models from Poly Haven (polyhaven.com), all CC0, free for any use and no credit needed:
+
+  asphalt_02
+  bark_platanus
+  bark_willow
+  bitumen
+  boulder_01
+  brick_wall_02
+  brown_mud_03
+  brown_mud_leaves_01
+  brown_planks_05
+  clay_roof_tiles_03
+  coast_sand_01
+  cobblestone_floor_04
+  concrete_floor_worn_001
+  concrete_moss
+  concrete_pavement
+  concrete_pavement_02
+  corrugated_iron_02
+  cotton_jersey
+  covered_car
+  damp_beach_sand
+  fine_grained_wood
+  granite_tile
+  grass_ground
+  grey_roof_tiles
+  horse_statue_01
+  leafy_grass
+  lifebuoy
+  metal_trash_can
+  painted_plaster_wall
+  plastered_wall
+  raw_plank_wall
+  red_brick
+  rock_tile_floor_02
+  roof_slates_02
+  rubberized_track
+  snow_02
+  snow_field_aerial
+  sofa_03
+  sparse_grass
+  square_cobblestone
+  terry_cloth
+  treasure_chest
+  weathered_brown_planks
+  withered_grass
+  wood_planks_grey
+  wooden_crate_02
+  wooden_picnic_table
+
+The players, the balls, the cards and everything else are drawn by the game's own code.

@@ -41,6 +41,92 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 2 Jan 2027 — game pictures and titles fit their little box (Harry)
+- **"All the logos seem too big, like the text needs to fit into the little square on the website."** A card
+  shows the WHOLE picture: the card has the picture's own shape (16:9 on the admin games page; it was 16:10
+  and cut the titles' edges off). A title inside a picture keeps 5% clear space on every side and reads at
+  173 px wide. A game's name under its home tile stays on one line on a phone ("Mind the Window" wrapped).
+- **"Yes the new stuff is way better"; "the new raider look is amazing but now the ui looks so bad, revamp it."**
+  When a game's world gets the new worn 3D look, its buttons, icons and pages move with it in the same round.
+- **Gaffers is upright on a PC too**: "that's just how it is for clash royale".
+- **A level map is straight top-down and the same in every world**; the win button is "Next level"; an unlock
+  pops up once, never after every level; a secret thing is a full dark silhouette with what is left to find.
+- **The app icon for Mind the Window is the window**: the ball breaking through a clearly readable window.
+
+### 2 Jan 2027, later — Mind the Window: the map, the hoop, the stars; names (Harry)
+- **The level map is a road you scroll up** ("think candy crush ... it doesn't have to be all on one screen ...
+  you move through with a ball, and the environment follows"). Never a fixed screen of numbers per place.
+- **Street, playground and rooftops are seen from above; garden, moon and stadium keep their low view** ("looks
+  bad on street and playground but moon and stadium is good"). From above, brighten the ground; no number on another.
+- **The last shot of a place must be a real "no way" shot** ("the dude perfect level on stadium was underwhelming
+  as hell - I wanted a shot from the top of the stadium into a basketball hoop"). A long shot at a goal is not enough.
+- **The big 3D gold star hanging in the air is "GREAT - a great way to add something".** Stars are things in the
+  scene you fly the ball through, not lines of text.
+- **An icon says what it is at a glance**: the ball through the window "maybe if you know it's a window easier".
+- Names: Mind the Window stays for now; Stadium Royale is **Knowitball Football Raiders**; Last Man On is
+  **Tackle Storm**; Pawnalty is a placeholder.
+- **"Having deeper settings is good ... the playground was too one dimensional."** A level looks out into a deep
+  scene: something near, the target, and a long way behind it. Never square on to a flat wall, and not every level
+  of a place from the same side.
+- **"Always tell me if work stops."** A builder that stops, for any reason, is reported to him at once.
+
+### 2 Jan 2027, evening — gold stars, characters, places, no Higgsfield (Harry)
+- ~~A gold star in the air on every Mind the Window level.~~ **"It shouldn't be on every single level. It should only be
+  on levels that you can't really think of a creative way to get 3 stars."** A star is a trick with something in the
+  scene (off the gnome, through the tyre). Gold stars in the air only on wide-open shots, and near the target
+  ("have 2 stars at the bottom to get into the basketball hoop").
+- **"It's looking like Claude Blender Basic ... NPCs that no one would ever care about ... not characters that would have
+  a name."** A game's people need a name, an outline you know at a glance, a face, a prop and a joke. No smooth
+  one-colour blobs. Football Raiders: style A (chunky, worn, strong faces) is the fallback; "a lot more creative" first.
+- **The standard for 3D is Mind the Window** ("that looks very good"): light baked in Blender, real materials with
+  wear, a near, a middle and a far.
+- **Higgsfield: ask first, every time.** ~~Never.~~ "Higgs for characters is ok if it comes out good, you just didn't ask,
+  which was the issue." Say what it is for and wait for a yes; nothing else changes (RUL-3D-002, RUL-TEAM-031).
+- **"I want every current version of every game on the site soon."** Keep each game at a whole, playable point.
+- **Attacking and defending must feel different**, each player online has their own full screen, and a raid game needs a
+  climb like Clash Royale's: a rating, leagues, a road ("where you climb up your elo").
+- **A survivors game needs places, not "pitches the whole time"**, and random events on the map. Look to Risk of Rain.
+- **Chess pieces "need to be perfected"**; its people come from our own models, not blobs.
+- **A race is not "2 hoops and then a ball"**: creative course, not the stadium, and dribbling.
+
+### 2 Jan 2027 — no paper UI (Harry, on the Stadium Royale remake)
+- **"I don't love the paper ui it's sooo ai looking."** No cream or beige cards, no paper or newsprint, no flat boxes with
+  a dark outline, in any small game. He likes that game's world: the interface should look made from the same world
+  (real objects, depth, strong colour, few boxes). (the how is inferred)
+
+- **Stadium Royale interface: "a is cool for now"** (of three): real things with no boxes (hard hat and hammer, shirt on a
+  peg, team coach), thick outlined numbers, the men standing on a strip of turf. "For now": keep it swappable.
+
+### 2 Jan 2027 — Mind the Window: loaded in, clear, and simple stars (Harry, playing on a PC)
+- **"The functionality on phone and PC both work."** The level map was phone pictures (780 px wide) stretched over a
+  1440 px screen: "more zoomed, even more blurry". A picture for a wide screen is made for a wide screen.
+- **"Houses just floating in the background"; "make sure it's all loaded in … less loaded in but they should still
+  look real."** Look past the fence at every size: no gaps, no smears, nothing floating. The back garden's map is the bar.
+- **"That is too convoluted to get a three star."** One short thing per star, never "do this, but also not that".
+- **"It's not a checkpoint … you've got to do two in one. That's half the fun."** Miss the second kick and it is back to the first.
+- **"No flash or no idea of where I was meant to go."** The target shows itself at the start of every kick.
+- **"Enough space to pull back on the ball."** Flick or aim is a switch the player has.
+- **A first 10 to 15 seconds you play**: break the window, somebody shouts, then level one, then the few things worth
+  knowing. "Really quick, really easy." Transitions must not look 2D. To 100 levels, more worlds between Stadium and Moon.
+- **"All of this can be a 'world 1'"**: garden to Moon is World 1 (its parts are places, not worlds). Finish everything and a
+  portal at the end of the Moon leads to a world picker, the others marked "Coming soon".
+
+### 2 Jan 2027 — the small games: a real phone layout AND a real computer layout (Harry)
+- **"All need massive UI fixes - working on phone and PC - multiplayer lobbies, graphics fixes, quick dopamine
+  tutorials … along with thumbnails."** Said of Last Man On, Football Chess and Cup Run. A small game is not ready
+  to show until it has all five. On a computer it fills the screen with its own wide layout: a phone column in an
+  empty page (Cup Run, 290 of 1440 px) and a top bar over half the width (Stadium Royale) were both on show when he said it.
+- **"Stadium Royale just needs a complete logic, look, and remake."** Patching a game he has rejected twice is
+  the wrong size of answer: start it again. (inferred) Lobbies all use lib/party/party.ts.
+
+### 31 Dec 2026 — Stadium Royale: adapt Clash of Clans, never swap in another game (Harry)
+- **"The idea was to adapt clash of clans not make a completely new game."** / **"nah the away day attack
+  sucks, where did sneaking in come from??"** "Breaking in" means smashing through walls and defences with
+  your squad, as in Clash. Never stealth, never a side game. Football goes on top of the raid: break in,
+  then play their team for the third star (lib/royale/pitch/, components/royale/match/).
+- **"It just looks too packed, like in clash of clans u build walls, defences etc."** Fewer buildings asked
+  for per stadium (stadium 6 asks 29, was 36), walls from stadium 2 (was 3).
+
 ### 30 Dec 2026 — Mo and Barry: clean, bright and the same everywhere (Mikey)
 - **"Mario Bros. Wii looks so clean and smooth with its designs, and consistent … ours does still kind of look like
   it's sort of messy."** No grain, no mottling, no photographed surface on anything: smooth colour, one simple pattern
@@ -246,6 +332,51 @@ Newest first. Each is something that was actually said.
 - (inferred) A share keeps going between pages, like a recording. It uses the recorder's pill, the one pill
   style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
   wide as a phone allows (358 of 390 px measured; it was 208 before).
+
+### 31 Dec 2026 — Stadium Royale: a real workbench, not an AI look; and it starts small (Harry)
+
+- *"right now the stadium royale feels super flat"*, then *"stadium royale looks SOOO ai rn … completely revamp to give it that dopamine inducing but artistic revamp"*. Clean toy buildings with glossy navy panels and glowing buttons read as AI. Thrown out.
+- *"A or C is best but niether don't feel liek AI … go far out from the norm- can even use models from golden ball"*. Built: the club stands on a baize mat on a workbench, every building is a real scanned object (alarm clock, croissant, wellies, cannon), and the menus are matchday paper (tickets, stickers, a scoreboard). One physical idea carried through everything beats polish.
+- *"okay it looks alot better but the area is too small imo, like why is everything so squished … buying more land to match bigger team size is good"* and *"well it doesn't have to start big it can scale"*. Built: land is bought in ten named pieces (22 to 64 squares), models fill 86% of their squares, and a new building is offered a spot with a gap round it. Leave air between things; let size be something the player earns.
+- What sells it is standing in the world (a For sale board on the mat's edge) and is also the first card in Build.
+
+### 30 Dec 2026 — Mind the Window stays simple; the ball lands where physics puts it (Harry)
+- **"Not sure I like the overengineered height stuff, breaks the simplicity a bit, also the 100% thing."** One control in the whole
+  game: pull back, let go. The ball in the corner (where to strike it) and the power ring round the ball are gone; the dots
+  already show how far. Never add a second control to a one-thumb game. ("The 100% thing" read as the power ring: inferred.)
+- **"Each number should follow chronologically from the last round."** Levels are numbered straight through all worlds
+  (Garden 1-12, Playground 13-24, Street 25-34, Rooftops 35-42), never from 1 again.
+- **"You should land where you land based on physics, not preset random looking bounces"** (Street, Lights Out). A second kick is
+  taken from where the ball really stopped. Never fly the ball to a set spot, never a scripted bounce.
+- Earlier rulings, 25-30 Dec: a game he has to judge must visibly change at each step; Read the Game needs real data and very different
+  situations, not one kind of question; thumbnails like a Roblox developer's, in our style; "Wet Tuesday" is a horrible name (it is
+  Knowitball Stadium Royale).
+
+### 31 Dec 2026 — Mind the Window: the scale steadily increases (Harry)
+
+- **"I also think the scale of mind the window could steadily increase."** Each kick is a bit farther or higher
+  than the last; each world starts and ends bigger than the one before. Checked by `tests/toss/scale.mts`.
+
+### 30 Dec 2026 (evening) — collectibles, the locker, the daily gift (Harry, Mind the Window)
+- **"The collectibles need to look better, on the site they should refer to other games as well."** One
+  collectible a game, enamel and gold, each shown with a way to its game on the site (no links in the app).
+- **"Make sure the reward gets better every day."** Every day beats the one before, day 7 by a lot; a test checks it.
+- **"When first starting the game you should just be playing, though, as to not overstimulate."** No gift, locker,
+  counter or pop-up at the very start. Extras are a word or a small picture you may tap, never put in front of you.
+- **"Getting all stars and collectibles unlocks a completely new world."** The secret is a place, not extra levels.
+- **"I don't see daily login or locker."** (31 Dec) Hiding them for the whole first day was too much: they appear on the
+  first screen once three levels are done, the same day.
+- (inferred) A missed day never sends you back; helps are offered only after misses.
+
+### 1 Jan 2027 — Mind the Window: one flow, three stars in one go, little blur (Harry)
+- **"Amazing cut scene transition to the next world, don't think people should be taken out to a menu."** Level to
+  level and world to world is one flow: the last shot of a world flies on into the next one (lib/toss/joins.ts).
+- **"Block the last level with a star count."** The last level of a world is locked behind stars, shown as a filling
+  bar with no number, and a button to the easiest star still missing. A world already opened stays open.
+- **"Kind of annoying that some levels you can't get all 3 stars in one shot."** Every level's three stars can be won
+  in one go (tests/toss/stars.mts checks it), and a star once won is kept.
+- **"Make sure camera blur in needed objects is minimal."** Nothing the player needs to see or aim at is out of focus.
+- **Dude Perfect shots: "just sprinkled, maybe as the last shot of each world."** Not a world of their own.
 
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.
@@ -1178,3 +1309,10 @@ lit with an amber edge); on a phone they sit behind ☰ Menu, on a computer « f
 — remember we may be a production company that makes a lot of games". One tab per game across the
 top of every admin page (Road to the Golden Ball | Website games | Studio); inside a tab you only see
 that game's groups, pages and search. A new game = one line in GAMES (lib/adminRegistry.ts).
+
+## Stadium Royale is football, with room round it (Harry, 31 Dec 2026)
+"space feels right". "it also just looks to packed … this just looks like throw as many building
+together". So: grass and air round everything, few things, each one readable on a phone. No carpet of
+buildings. The stadium is the thing you build, and breaking into somebody else's earns you a match
+against the team they trained. It is now
+"Knowitball Football Raiders" (the name is in components/royale/name.ts only; the address stays /stadium-royale).

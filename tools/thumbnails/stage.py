@@ -53,11 +53,11 @@ def crowd(mood="night", R=24, H_=15, reps=3, power=1.5, base=-.3, arc=220, turn=
     n = 96; v = []; uv = []
     for i in range(n + 1): a = math.radians(90 + turn + arc * (.5 - i / n)); v += [(at[0] + R * math.cos(a), at[1] + R * math.sin(a), base), (at[0] + R * math.cos(a), at[1] + R * math.sin(a), base + H_)]; uv += [(i / n * reps, 0), (i / n * reps, 1)]
     f = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]; me = mesh("crowd", v, f, False); l = me.uv_layers.new(); l.data.foreach_set("uv", [c for q in f for k in q for c in uv[k]]); o = obj("crowd", me, m); o.visible_shadow = False; o.visible_diffuse = False; return o
-def streaks(end, start_, n=14, r=.1, col=(1, 1, 1), power=6, thick=.004, seed=2, bend=(0, 0, 0)):
+def streaks(end, start_, n=14, r=.1, col=(1, 1, 1), power=6, thick=.004, seed=2, bend=(0, 0, 0), hollow=.05):
     """Light trails behind something fast: thin where it came from, thick at the ball."""
     rnd = np.random.default_rng(seed); e, s = np.array(end, float), np.array(start_, float); m = glow("streak", col, power); d = (e - s) / np.linalg.norm(e - s); u = np.cross(d, (0, .3, 1)); u /= np.linalg.norm(u); w = np.cross(d, u)
     for i in range(n):
-        a = rnd.uniform(0, 6.283); q = r * math.sqrt(rnd.uniform(.05, 1)); o = u * math.cos(a) * q + w * math.sin(a) * q; t0 = rnd.uniform(0, .55); cu = bpy.data.curves.new("st", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = thick; cu.bevel_resolution = 1; sp = cu.splines.new("POLY"); K = 14; sp.points.add(K - 1)
+        a = rnd.uniform(0, 6.283); q = r * math.sqrt(rnd.uniform(hollow, 1)); o = u * math.cos(a) * q + w * math.sin(a) * q; t0 = rnd.uniform(0, .55); cu = bpy.data.curves.new("st", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = thick; cu.bevel_resolution = 1; sp = cu.splines.new("POLY"); K = 14; sp.points.add(K - 1)
         for j in range(K): t = t0 + (1 - t0) * j / (K - 1); p = s + (e - s) * t + o * (.4 + .6 * t) + np.array(bend) * math.sin(math.pi * t); sp.points[j].co = (*p, 1); sp.points[j].radius = (j / (K - 1)) ** 1.5 * rnd.uniform(.4, 1.3)
         ob = bpy.data.objects.new("st", cu); bpy.context.scene.collection.objects.link(ob); cu.materials.append(m); ob.visible_diffuse = False
 PACKS = os.environ.get("PACKS", "")
@@ -91,6 +91,24 @@ def text(t, loc, size, rot=(90, 0, 0), depth=.16, face=(1, 1, 1), side=(.1, .1, 
 def fixed(c, x, y, dist, w=None):
     """A point in the picture (x, y from 0..1, from the top left) `dist` metres from the camera, in the camera's own axes: for a title that sits square to the view."""
     a = c.data; hw = dist * 18 / a.lens; asp = H / W; return Vector(((x - .5) * 2 * hw + a.shift_x * 2 * hw, (.5 - y) * 2 * hw * asp + a.shift_y * 2 * hw, -dist))
+def title(c, lines, x, y, wide, dist, gap=.2, rot=(0, 9, 2), parts=None, **k):
+    """The title as one solid block: every line as wide as the last, `gap` of a letter's height between them. parts = each line's width as a part of the whole, when they should not all be as wide. x, wide = left edge and width as parts of the picture, y = the block's middle."""
+    e = bpy.data.objects.new("title", None); bpy.context.scene.collection.objects.link(e); e.parent = c; e.location = fixed(c, x, y, dist); e.rotation_euler = [math.radians(a) for a in rot]; want = wide * 36 / c.data.lens * dist; ob, hs, los = [], [], []
+    for t, pt in zip(lines, parts or [1] * len(lines)):
+        o = text(t, (0, 0, 0), .3, (0, 0, 0), **k); co = np.array([v.co[:] for v in o.data.vertices]); lo, hi = co.min(0), co.max(0); q = want * pt / (hi[0] - lo[0]); o.parent = e; o.scale = (q, q, q); ob.append((o, q, lo)); hs.append((hi[1] - lo[1]) * q)
+    g = gap * min(hs); top = (sum(hs) + g * (len(hs) - 1)) / 2
+    for (o, q, lo), h in zip(ob, hs): top -= h; o.location = (-lo[0] * q, top - lo[1] * q, 0); top -= g
+    fit(c, e); return e
+def fit(c, e, edge=.055):
+    """Keeps the words clear of the picture's edges: measured as the camera sees them, and moved in (or made smaller) until they are."""
+    sh = lambda: (bpy.context.view_layer.update(), np.array([(.5 + q.x / -q.z * c.data.lens / 36 - c.data.shift_x, .5 - (q.y / -q.z * c.data.lens / 36 - c.data.shift_y) * W / H) for o in e.children for m in [c.matrix_world.inverted() @ o.matrix_world] for q in [m @ v.co for v in o.data.vertices]]))[1]
+    for _ in range(6):
+        p = sh(); lo, hi = p.min(0), p.max(0)
+        if max(hi - lo) > 1 - 2 * edge: e.scale = [k * .9 for k in e.scale]; continue
+        d = np.maximum(edge - lo, 0) - np.maximum(hi - 1 + edge, 0)
+        if abs(d).max() < .0005: break
+        z = -e.location.z; e.location.x += d[0] * 36 / c.data.lens * z; e.location.y -= d[1] * 36 / c.data.lens * z * H / W
+    print("title from left %.3f to %.3f, from top %.3f to %.3f" % (*sh().min(0)[:1], sh().max(0)[0], sh().min(0)[1], sh().max(0)[1]))
 def beam(a, b, w0, w1, col, power, dens=.5):
     """A shaft of light from a to b, facing the camera."""
     m = bpy.data.materials.new("beam"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.remove(N["Principled BSDF"]); uv = N.new("ShaderNodeAttribute"); uv.attribute_name = "bm"; sx = N.new("ShaderNodeSeparateXYZ"); L.new(uv.outputs["Vector"], sx.inputs[0])

@@ -44,7 +44,7 @@ void main() {
   float dry = clamp(iB.x, 0., 1.), lush = clamp(-iB.x, 0., 1.), odd = step(.955, fract(r * 17.3 + iA.z));
   vec3 base = mix(vec3(.040, .070, .013), vec3(.088, .150, .028), t); base = mix(base, base * vec3(1.55, 1.12, 1.05), dry * .8); base = mix(base, base * vec3(.66, .86, .78), lush * .8); base = mix(base, vec3(.21, .17, .075), odd * .8 * t); base *= .8 + .42 * r;
   float into = max(dot(-v, uSunDir), 0.), thru = into * into * 1.35 + .12; vec3 hv = normalize(uSunDir + v);
-  vec3 col = base * (soft + uSunK * sun * deep * (.75 * max(dot(n, uSunDir), 0.) + .12)) + base * vec3(1.55, 1.28, .55) * uSunK * sun * deep * thru * (.35 + .65 * t) + uSunK * sun * t * t * .022 * pow(max(dot(n, hv), 0.), 14.) + mirror(reflect(-v, n), .6) * .012 * t;
+  vec3 col = base * (soft + uSunK * sun * deep * (.75 * max(dot(n, uSunDir), 0.) + .12)) + base * vec3(1.55, 1.28, .55) * uSunK * sun * deep * thru * (.35 + .65 * t) + uSunK * sun * t * t * .022 * pow(max(dot(n, hv), 0.), 14.);
   vC = air(col, p); vS = blurOf(p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }`;
 
@@ -67,7 +67,7 @@ export class Grass {
       g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("aBlade", new T.Float32BufferAttribute(B, 4)); g.setIndex(I);
       for (const k of ["iA", "iB"]) { const a = new T.InstancedBufferAttribute(new Float32Array(l.max * 4), 4); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); }
       g.instanceCount = 0;
-      const m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...u, uSpread: { value: l.spread } }, vertexShader: LIGHT + VERT, fragmentShader: `precision highp float; ${FILM} varying vec3 vC; varying float vS; void main() { vec3 col = vC; float alpha = 1., soft01 = vS; ${OUT} }` }); m.toneMapped = false;
+      const m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...u, uSpread: { value: l.spread } }, vertexShader: "#define BLADE\n" + LIGHT + VERT, fragmentShader: `precision highp float; ${FILM} varying vec3 vC; varying float vS; void main() { vec3 col = vC; float alpha = 1., soft01 = vS; ${OUT} }` }); m.toneMapped = false;
       const o = new T.Mesh(g, m); o.frustumCulled = false; this.geos.push(g); this.meshes.push(o); this.material.push(m); this.group.add(o);
     }
   }
@@ -81,8 +81,9 @@ export class Grass {
     for (let i = 0; i < 8; i++) if (Math.abs(now[i] - this.at[i]) > (i < 3 ? 0.12 : i < 5 ? 0.03 : 0.02)) far = true; if (!far) return; this.at.set(now);
     const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; const rx = -fz, rz = fx, half = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect / Math.max(0.35, fl) + 0.03;
     const [lx0, lx1] = GARDEN.lawn.x, [lz0, lz1] = GARDEN.lawn.z, S = GARDEN.shed, TR = GARDEN.tree.at, beds = GARDEN.beds;
-    LODS.forEach((l, li) => {
-      const cell = l.cell / Math.sqrt(this.density), A = this.geos[li].getAttribute("iA") as T.InstancedBufferAttribute, B = this.geos[li].getAttribute("iB") as T.InstancedBufferAttribute, a = A.array as Float32Array, b = B.array as Float32Array; let n = 0;
+        LODS.forEach((l, li) => {
+      const thin = li ? this.density : Math.pow(this.density, 0.3), fat = Math.pow(thin, -0.62); /* fewer blades, each a little wider: the same lawn. At your feet nearly all of them stay */
+      const cell = l.cell / Math.sqrt(thin), A = this.geos[li].getAttribute("iA") as T.InstancedBufferAttribute, B = this.geos[li].getAttribute("iB") as T.InstancedBufferAttribute, a = A.array as Float32Array, b = B.array as Float32Array; let n = 0;
       // corners of what is seen at this distance
       const c: [number, number][] = []; for (const d of [Math.max(0, l.from - 0.4), l.to + 0.4]) for (const s of [-1, 0, 1]) c.push([x + fx * d + rx * s * (half * d + 0.3), z + fz * d + rz * s * (half * d + 0.3)]);
       const X0 = Math.max(lx0, Math.min(...c.map((q) => q[0]))), X1 = Math.min(lx1, Math.max(...c.map((q) => q[0]))), Z0 = Math.max(lz0, Math.min(...c.map((q) => q[1]))), Z1 = Math.min(lz1 - 0.07, Math.max(...c.map((q) => q[1])));
@@ -99,7 +100,7 @@ export class Grass {
         if (out) continue;
         const wild = 1 - smooth(0.02, 0.2, edge), p1 = patch(px * 0.8, pz * 0.8, 1) * 0.6 + patch(px * 2.7, pz * 2.7, 2) * 0.4, p2 = patch(px * 1.9 + 9, pz * 1.9, 3), stripe = Math.sin((px + 0.1) * (Math.PI / 0.54)) > 0 ? 1 : -1, k = n * 4;
         a[k] = px; a[k + 1] = pz; a[k + 2] = hash(i, j, 41) * 6.283; a[k + 3] = (0.034 + 0.012 * p2 + 0.012 * hash(i, j, 43)) * (1 + wild * (0.6 + 1.5 * hash(i, j, 44)));
-        b[k] = p1 + stripe * 0.16; b[k + 1] = 0.5 + 0.35 * hash(i, j, 45) + wild * 0.25; b[k + 2] = stripe * (1 - wild); b[k + 3] = l.wide * (1 + (li === 2 ? Math.max(0, d - 5) * 0.09 : 0)); n++;
+        b[k] = p1 + stripe * 0.16; b[k + 1] = 0.5 + 0.35 * hash(i, j, 45) + wild * 0.25; b[k + 2] = stripe * (1 - wild); b[k + 3] = l.wide * fat * (1 + (li === 2 ? Math.max(0, d - 5) * 0.09 : 0)); n++;
       }
       A.needsUpdate = true; B.needsUpdate = true; this.geos[li].instanceCount = n;
     });

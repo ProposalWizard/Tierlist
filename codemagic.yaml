@@ -74,3 +74,57 @@ workflows:
           cd android && ./gradlew assembleDebug
     artifacts:
       - mobile/android/app/build/outputs/apk/debug/*.apk
+
+  # ------------------------------------------------------------------------
+  # MIND THE WINDOW (mobile-toss/README.md): its own app, its own folder. It
+  # needs no website, no players and no secrets, only the App Store Connect key
+  # named "knowitball" above. NOT RUN YET (written 30 Dec 2026).
+  # ------------------------------------------------------------------------
+  mind-the-window-iphone:
+    name: Mind the Window, iPhone -> TestFlight
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: knowitball
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: uk.co.knowitball.mindthewindow
+    scripts:
+      - &mtw_packages
+        name: Install the packages
+        script: npm ci --no-audit --no-fund && cd mobile-toss && npm ci --no-audit --no-fund
+      - &mtw_check
+        name: Check the till and that every star can be won
+        script: node mobile-toss/test/till.mjs && npx tsx tests/toss/stars.mts
+      - name: Put the game in the iPhone app
+        script: cd mobile-toss && node scripts/build-www.mjs && npx cap sync ios
+      - name: Sign and build
+        script: |
+          cd mobile-toss/ios/App
+          xcode-project use-profiles
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${BUILD_NUMBER:-1};/" App.xcodeproj/project.pbxproj
+          xcode-project build-ipa --project App.xcodeproj --scheme App
+    artifacts:
+      - mobile-toss/ios/App/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  mind-the-window-android:
+    name: Mind the Window, Android (install file)
+    max_build_duration: 45
+    instance_type: linux_x2
+    environment:
+      node: 24
+      java: 21
+    scripts:
+      - *mtw_packages
+      - *mtw_check
+      - name: Put the game in the Android app and build
+        script: cd mobile-toss && node scripts/build-www.mjs && npx cap sync android && cd android && ./gradlew assembleDebug
+    artifacts:
+      - mobile-toss/android/app/build/outputs/apk/debug/*.apk

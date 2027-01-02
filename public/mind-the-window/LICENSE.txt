@@ -73,11 +73,23 @@ The Rooftops, from Poly Haven (CC0)
   the_sky_is_on_fire  https://polyhaven.com/a/the_sky_is_on_fire
   bitumen  https://polyhaven.com/a/bitumen
 
+The Stadium, from Poly Haven (CC0)
+  belfast_sunset  https://polyhaven.com/a/belfast_sunset
+  grass_ground  https://polyhaven.com/a/grass_ground
+
+The Dam, from Poly Haven (CC0)
+  marble_cliff_03  https://polyhaven.com/a/marble_cliff_03
+  concrete_layers_02  https://polyhaven.com/a/concrete_layers_02
+  qwantani_morning_puresky  https://polyhaven.com/a/qwantani_morning_puresky
+
 Letters, both under the SIL Open Font Licence 1.1 (https://openfontlicense.org), cut down to the characters used
   Anton  https://fonts.google.com/specimen/Anton
   Barlow Semi Condensed SemiBold  https://fonts.google.com/specimen/Barlow+Semi+Condensed
 
 Everything else (house, shed, fence, tree, grass, bin, trampoline, mower, goal, washing, the terraces, bus, van,
-lamps, awning, ladder, bedroom, the rooftops, towers, crane, train and city, the school, its playground, its toys, the children's paintings, the drawings,
+lamps, awning, ladder, bedroom, the rooftops, towers, crane, train and city, the stadium, its stands, crowd, dugout, drum and camera, the rocks, doorways and clouds of the place with the doors (hall/), the dam, its valley, mountains, trees, water, boat, truck, cable car, helicopter and hoop, the school, its playground, its toys, the children's paintings, the drawings,
 every sound in sound/ and all the light) was made for this game by the scripts in tools/toss.
 Four sounds are the site's own: goal-net, crowd-groan, crowd-cheer-small and ui-tap in public/sfx.
+The two children in the run home (street/kid.glb, street/hair-*.glb) are the team's own models, already used elsewhere on the site.
+Their moves (street/kids.json) are cut from the site's shared motion file (CC0, and the CMU motion capture database, free to use).
+The cat was made for this game by tools/toss/street_cat.py.

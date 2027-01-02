@@ -1,0 +1,25 @@
+// Tackle Storm as a plain folder, with no Next.js: open it on a phone, or put it on any page.
+//
+//   node tools/survivors/page.mjs --tools=<folder with esbuild> --out=<folder> [--serve=3141]
+//
+// Writes index.html, js/ and the game's own files to --out, every address relative. With --serve it also answers on that port.
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const ROOT = new URL("../../", import.meta.url).pathname, arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const esbuild = createRequire(path.join(path.resolve(arg("tools", ROOT)), "noop.js"))("esbuild"), out = path.resolve(arg("out", "/tmp/last-man-on")), pub = path.join(ROOT, "public");
+const modules = [path.join(ROOT, "node_modules"), path.join(ROOT, "../../../node_modules")].filter((d) => fs.existsSync(d));
+fs.rmSync(path.join(out, "js"), { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+const built = await esbuild.build({ entryPoints: { game: path.join(ROOT, "components/survivors/standalone.tsx") }, bundle: true, format: "iife", minify: !process.argv.includes("--dev"), outdir: path.join(out, "js"), jsx: "automatic", target: "es2020", tsconfig: path.join(ROOT, "tsconfig.json"), define: { "process.env.NODE_ENV": '"production"' }, external: ["next/*"], metafile: true, logLevel: "warning", nodePaths: modules });
+fs.writeFileSync(path.join(out, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>${/NAME = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "lib/survivors/name.ts"), "utf8"))[1]}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="js/game.css"><style>html,body{margin:0;height:100%;background:#0c1c22;overflow:hidden}</style></head><body><div id="root"></div><script>globalThis.__KIB_ASSETS="."</script><script src="js/game.js"></script></body></html>`);
+const take = (from) => { const to = path.join(out, from); if (fs.existsSync(path.join(pub, from))) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.cpSync(path.join(pub, from), to, { recursive: true }); } };
+for (const f of ["sofia-700", "sofia-900"]) take(`unsaveable/fonts/${f}.woff2`); take("unsaveable/fonts/LICENSE.txt"); take("last-man-on");
+for (const f of ["ui-tap", "coin-in", "star-tick", "level-up", "crowd-cheer-small", "crowd-cheer-stadium", "achievement-pop", "kick-soft", "kick-hard", "match-pass", "goal-net", "keeper-save", "crowd-groan", "match-header", "whistle-start", "whistle-full", "ui-confirm", "match-crowd"]) take(`sfx/${f}.mp3`);
+const all = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()), js = Object.entries(built.metafile.outputs).filter(([f]) => f.endsWith(".js")).reduce((s, [, o]) => s + o.bytes, 0);
+console.log(`built ${out}: ${all.length} files, ${(all.reduce((n, e) => n + fs.statSync(path.join(e.parentPath ?? e.path, e.name)).size, 0) / 1e6).toFixed(2)} MB, of which script ${(js / 1024).toFixed(0)} KB`);
+const port = arg("serve"); if (port) {
+  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm" };
+  http.createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname), f = path.join(out, p === "/" ? "index.html" : p); if (f.startsWith(out) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "content-type": type[path.extname(f)] ?? "application/octet-stream", "cache-control": "no-store" }); fs.createReadStream(f).pipe(r); } else { r.writeHead(404); r.end(); } }).listen(Number(port), () => console.log(`http://localhost:${port}`));
+}

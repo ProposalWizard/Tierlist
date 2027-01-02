@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { loadLibrary, makeFigure, clipFor } from "@/lib/gaffers/view/figures";
 import { buildArena } from "@/lib/gaffers/view/arena";
-import { View } from "@/lib/mb/view"; import { World } from "@/lib/mb/sim"; import { LEVELS } from "@/lib/mb/levels";
+import { hero, type Body } from "@/lib/mb/cast"; import { carved } from "@/lib/mb/sculpt";
 type Part = { name: string; rough: number; emit: number[]; alpha: number; tri: string };
 const b64 = (a: Float32Array) => { const u = new Uint8Array(a.buffer); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...Array.from(u.subarray(i, i + 32768))); return btoa(s); };
 /** Every triangle where it stands: 3 places + 3 colours a corner. */
@@ -29,10 +29,13 @@ async function gaffers() {
   for (const [name, fig, clip, t, shirt, trim] of POSE) { const f = makeFigure(THREE, lib, fig, { shirt, trim }), c = clipFor(THREE, lib, fig, clip); f.mesh.userData.u = f.u; if (c) { f.mixer.clipAction(c).play(); f.mixer.setTime(t); } out.push(...read(f.root, name)); }
   const a = buildArena(THREE, 2); out.push(...read((a as unknown as { group?: THREE.Object3D; root?: THREE.Object3D }).group ?? (a as unknown as { root: THREE.Object3D }).root, "arena")); return out;
 }
-function moss() {
-  const cv = document.createElement("canvas"), v = new View(cv, false); v.resize(1280, 720); const w = new World(LEVELS[0], [0, 1], 2); v.load(w); const [a, b] = w.p, x = w.lv.start.x + 7;
-  Object.assign(a, { x: x + 1.3, y: 4.3, vx: 8, vy: 6, ground: false, power: "" }); Object.assign(b, { x: x - 1.2, y: 5.2, vx: 7, vy: 2, ground: false, power: "kite", glide: true });
-  for (let i = 0; i < 60; i++) { w.t += 1 / 60; v.render(1 / 60, w.p); } const S = v as unknown as { scene: THREE.Scene; heroes: { root: THREE.Object3D; armL: THREE.Object3D; armR: THREE.Object3D }[] }; for (const h of S.heroes) { h.armL.rotation.set(-2.0, 0, 0.3); h.armR.rotation.set(2.2, 0, 0.3); } const hs = S.heroes.map((h) => h.root), under = (o: THREE.Object3D | null, r: THREE.Object3D): boolean => !!o && (o === r || under(o.parent, r));
-  return [...read(hs[0], "moss"), ...read(hs[1], "bramble"), ...read(S.scene, "world", (o) => !hs.some((h) => under(o, h)))];
+/** Mo and Barry as the game wears them now, each in a leap. Only the two of them: their garden is a painted picture, so mossbramble.py builds one. */
+async function moss() {
+  let h = [hero(0), hero(1)]; while (!carved()) await new Promise((r) => setTimeout(r, 50)); h = [hero(0), hero(1)];
+  const pose = (b: Body, armL: number[], armR: number[], foreL: number, foreR: number, legL: number, legR: number, lean: number) => {
+    b.armL.rotation.set(armL[0], armL[2] ?? 0, armL[1], "ZXY"); b.armR.rotation.set(armR[0], armR[2] ?? 0, armR[1], "ZXY"); b.foreL.rotation.z = foreL; b.foreR.rotation.z = foreR; b.legL.rotation.z = legL; b.legR.rotation.z = legR; b.legL.position.y += Math.max(0, legL) * 0.1; b.lean.rotation.z = lean;
+    b.face.smile.scale.y = 0.001; b.face.open.scale.y = 1; for (const o of [b.kite, b.sling, b.legs, b.coat, b.chilli, b.wing, b.seed, b.puff]) o.visible = false; };
+  pose(h[0], [-0.5, 2.75], [0.5, -0.9], 0.15, 0.9, 1.15, -0.75, -0.1); pose(h[1], [-0.7, 2.3], [0.75, 2.5], 0.2, 0.2, 0.75, -0.95, -0.12);
+  return [...read(h[0].root, "moss"), ...read(h[1].root, "bramble")];
 }
 (window as unknown as { dump: unknown }).dump = { gaffers, moss };

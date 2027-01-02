@@ -8,7 +8,7 @@ import { roadUniforms } from "../street/road";
 import { ROOF_GLSL } from "./light";
 import { Live, sunset } from "./live";
 import { felt } from "./roof";
-import { MAP, mapShot } from "./shots";
+import { MAP } from "./shots";
 import { ROOF_VIEWS } from "./views";
 
 const SHARED = ["brick_d", "brick_nr", "wood_d", "wood_nr", "slab_d", "slab_nr", "ball_d", "ball_nr", "props_d", "props_nr"], OWN = ["roof_d", "roof_nr"];
@@ -34,7 +34,7 @@ export const ROOFTOPS_ART: WorldArt = {
     power: <><path d="M12 3.5v8" /><path d="M7 6.6a8 8 0 1 0 10 0" /></>,
     moving: <><path d="M4 5h15M15 5v5M15 10l-3 3h6zM12 13v5h6v-5" /><path d="M3 11h4M3 15h5" /></>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.5, 0.93], [0.78, 0.87], [0.5, 0.81], [0.22, 0.755], [0.5, 0.7], [0.78, 0.645], [0.5, 0.585], [0.27, 0.53]] },
+  map: { level: MAP, trail: { from: 8.6, to: -13.8, x: 0, light: 1.4 } },
   bed: { file: "rooftops/rooftops", loop: [0.04, 24.04], gain: 0.55 },
   voice: {
     folder: "rooftops", sets: { felt: 3, tray: 2, straw: 2 }, ones: ["smash", "light", "blow", "power", "button"],

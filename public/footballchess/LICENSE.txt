@@ -1,0 +1,14 @@
+Football Chess: where the files come from
+
+men.glb, men/  carved from our own 3D footballers by tools/footballchess (men.py, men_pack.*);
+               the ball by pieces.py; the grain from "Fine Grained Wood", Poly Haven, CC0
+board.webp     made for this game by tools/footballchess/board.mjs
+who/           the eight opponents: our own 3D people, dressed and lit by tools/footballchess/guests.py
+table.*, room.webp
+               the clubhouse, built and lit by tools/footballchess/room.py. Furniture and surfaces
+               from Poly Haven (polyhaven.com), all CC0: GreenChair_01, Sofa_01, barrel_stove,
+               brass_goblets, brass_vase_04, dartboard, dirty_football, mantel_clock_01,
+               round_wooden_table_01, rubber_boots, vintage_cabinet_01, vintage_grandfather_clock_01,
+               wooden_bookshelf_worn, wood_floor_worn, wood_table_001, wood_table_worn, wooden_panels.
+               The pictures on the walls and the night outside are ours.
+fonts/         Rokkitt, SIL Open Font License 1.1 (see fonts/OFL.txt)

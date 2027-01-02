@@ -7,7 +7,8 @@ import { Cloth } from "./cloth";
 import { type Collider, collider, type Frame, frame, type Giver, toLocal } from "./shapes";
 import type { Ball, Sim } from "./sim";
 import { ToyBody } from "./toybody";
-import type { Level, P3, Toy, ToyKind, ToyOf } from "./types";
+import { HIDE } from "./secrets";
+import type { Ev, Level, P3, Toy, ToyKind, ToyOf } from "./types";
 import { axisMat, clamp, copy, cross, DEG, dot, IDENT, type Mat3, matMul, rot, sub, tidy, type V3, v3, yawMat } from "./vec";
 import { SETS } from "./sets";
 import Z_ from "./sizes.json";
@@ -290,6 +291,14 @@ class Mower extends ToyBody {
 const add3 = (a: V3, b: V3) => v3(a.x + b.x, a.y + b.y, a.z + b.z);
 const mul3 = (a: V3, k: number) => v3(a.x * k, a.y * k, a.z * k);
 
+/** Something that is not what it looks like (secrets.ts). How far along the opening is (seconds) is all the picture needs. */
+export class SecretBox extends ToyBody {
+  age = 0; f: Frame;
+  constructor(t: ToyOf<"secret">) { super(t.id, "secret"); const H = HIDE[t.as]; this.f = frame(P(t.at), yawMat(t.yaw * DEG)); this.parts = [collider(this.f, { k: "box", c: P(H.c), h: P(H.h) }, t.id, "secret", H.surf)]; }
+  step(dt: number) { if (this.age) this.age += dt; }
+  hear(e: Ev, s: Sim) { if (!this.age && e.e === "hit" && e.toy === this.id) { this.age = 1e-4; s.tell({ e: "does", t: s.air, toy: this.id, what: "found", at: { ...this.f.p } }); } }
+}
+
 export type Makers = { [K in ToyKind]?: (t: ToyOf<K>, l: Level) => ToyBody };
 /** The toys every world can use. */
 const SHARED: Makers = {
@@ -300,6 +309,7 @@ const SHARED: Makers = {
   washing: (t) => new Washing(t.id, P(t.from), P(t.to), t.items),
   tyre: (t) => new Tyre(t.id, P(t.at), t.rope, t.yaw, t.swing),
   trampoline: (t) => new Trampoline(t.id, P(t.at), t.r),
+  secret: (t) => new SecretBox(t),
   mower: (t) => new Mower(t.id, P(t.from), P(t.to), t.secs, t.start ?? 0),
 };
 export function buildToys(l: Level): ToyBody[] {

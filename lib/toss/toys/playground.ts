@@ -6,7 +6,7 @@
 import { BALL_R, G } from "../../star/play3d/constants";
 import { type Collider, collider, type Frame, frame, type Giver, toLocal, toWorld } from "../shapes";
 import type { Ball, Sim } from "../sim";
-import { ToyBody } from "../toybody";
+import { slopes, ToyBody } from "../toybody";
 import type { Ev, P3 } from "../types";
 import type { Makers } from "../toys";
 import { axisMat, clamp, copy, cross, DEG, dot, matMul, norm, rot, sub, v3, type V3, yawMat } from "../vec";
@@ -16,7 +16,7 @@ export const SIZES = Z;
 declare module "../types" {
   interface ToyKinds {
     /** Basketball hoop on a post. Its ring faces +z, turned by yaw. `h`: how high the ring is. `wall`: no post. */
-    hoop: { at: P3; yaw: number; h: number; wall?: true };
+    hoop: { at: P3; yaw: number; h: number; wall?: true; /** how many times the real thing */ k?: number };
     /** A sprung seesaw frozen to the ground at one end. Land in the low seat: the ice cracks and it throws the ball along +x (turned by yaw). */
     seesaw: { at: P3; yaw: number; speed: number };
     /** A roundabout that never stops. `secs`: one turn (minus = the other way). `tub`: a tub rides on its edge. */
@@ -28,7 +28,7 @@ declare module "../types" {
     /** The school bell. When it rings, the doors open and the lights come on. */
     bell: { at: P3; yaw: number };
     /** The double doors under the flat roof. */
-    doors: { open?: true };
+    doors: { open?: true; /** they stay shut whatever the bell does */ stays?: true };
     /** A crash mat, or a drift of frosty leaves: a ball that lands on it stays. */
     mat: { at: P3; yaw: number; w: number; d: number; leaves?: true };
     /** Somebody's old ball, stuck where nobody can reach it. */
@@ -46,20 +46,20 @@ const add = (a: V3, b: V3) => v3(a.x + b.x, a.y + b.y, a.z + b.z), mul = (a: V3,
 
 // ------------------------------------------------------------ hoop
 export class Hoop extends ToyBody {
-  f: Frame; private r = Z.hoop.rim; private was = 9; private swished = false;
+  f: Frame; private r: number; private was = 9; private swished = false;
   /** How far the net is pushed, and which way: only for the picture. */
   net = v3(); private nv = v3();
-  constructor(id: string, at: V3, yaw: number, h: number, wall: boolean) {
-    super(id, "hoop"); const q = Z.hoop, m = yawMat(yaw * DEG), top = v3(at.x, at.y + h, at.z); this.f = frame(top, m); const f = this.f, B = q.board, bz = -q.reach;
+  constructor(id: string, at: V3, yaw: number, h: number, wall: boolean, /** how many times the real thing */ readonly k = 1, kind = "hoop") {
+    super(id, kind); const o = Z.hoop, q = { ...o, rim: o.rim * k, wire: o.wire * k, reach: o.reach * k, board: o.board.map((b) => b * k), up: o.up * k, pole: o.pole * k, back: o.back * k }; this.r = q.rim; const m = yawMat(yaw * DEG), top = v3(at.x, at.y + h, at.z); this.f = frame(top, m); const f = this.f, B = q.board, bz = -q.reach;
     this.parts = [
       collider(f, { k: "turned", pts: [q.rim, 0], th: q.wire }, id, "rim", "steel"),
       collider(f, { k: "box", c: v3(0, q.up, bz - B[2]), h: v3(B[0], B[1], B[2]) }, id, "board", "wood"),
-      collider(f, { k: "box", c: v3(0, -0.02, (bz - q.rim) / 2), h: v3(0.05, 0.012, (-bz - q.rim) / 2) }, id, "rim", "steel"),
-      ...(wall ? [] : [collider(f, { k: "rod", a: v3(0, -h, bz - q.back), b: v3(0, q.up + 0.1, bz - q.back), r: q.pole }, id, "pole", "steel")]),
+      collider(f, { k: "box", c: v3(0, -0.02 * k, (bz - q.rim) / 2), h: v3(0.05 * k, 0.012 * k, (-bz - q.rim) / 2) }, id, "rim", "steel"),
+      ...(wall ? [] : [collider(f, { k: "rod", a: v3(0, -h, bz - q.back), b: v3(0, q.up + 0.1 * k, bz - q.back), r: q.pole }, id, "pole", "steel")]),
     ];
   }
   ball(dt: number, s: Sim) {
-    const { p, v } = s.ball, q = toLocal(this.f, p), rho = Math.hypot(q.x, q.z), n = Z.hoop.net;
+    const { p, v } = s.ball, q = toLocal(this.f, p), rho = Math.hypot(q.x, q.z), n = Z.hoop.net * this.k;
     // the net: it slows what falls through, and swings after it
     const k = 260, a = this.net, w = this.nv; w.x += (-k * a.x - 9 * w.x) * dt; w.y += (-k * 2 * a.y - 12 * w.y) * dt; w.z += (-k * a.z - 9 * w.z) * dt; a.x += w.x * dt; a.y += w.y * dt; a.z += w.z * dt;
     if (rho < this.r && q.y < 0 && q.y > -n && s.phase !== "ready") {
@@ -70,7 +70,7 @@ export class Hoop extends ToyBody {
     this.was = q.y;
   }
   mouth() { return { p: this.f.p, r: this.r, n: Y }; }
-  holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < -0.03 && q.y > -0.35 && Math.hypot(q.x, q.z) < this.r && b.v.y < 0; }
+  holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < -0.03 && q.y > -0.35 * this.k && Math.hypot(q.x, q.z) < this.r && b.v.y < 0; }
 }
 
 // ------------------------------------------------------------ the frozen seesaw
@@ -187,12 +187,12 @@ export class Bell extends ToyBody {
 export const DOORS = { x: [-8.25, -6.75] as const, z: -5.06, h: 2.08, t: 0.022 };
 export class Doors extends ToyBody {
   leaves: Frame[]; a: number; private opening: number;
-  constructor(id: string, open: boolean) {
+  constructor(id: string, open: boolean, private stays = false) {
     super(id, "doors"); this.a = open ? 1 : 0; this.opening = open ? 1 : 0; const w = (DOORS.x[1] - DOORS.x[0]) / 2; this.leaves = [frame(v3(DOORS.x[0], 0, DOORS.z)), frame(v3(DOORS.x[1], 0, DOORS.z))];
     this.parts = this.leaves.map((f, i) => collider(f, { k: "box", c: v3((i ? -1 : 1) * (w / 2 - 0.004), DOORS.h / 2, 0), h: v3(w / 2 - 0.004, DOORS.h / 2, DOORS.t) }, id, "door", "wood")); this.pose(0);
   }
   private pose(v: number) { this.leaves.forEach((f, i) => { const s = i ? -1 : 1, e = this.a * this.a * (3 - 2 * this.a) * 96 * DEG; f.m = yawMat(s * e); f.w = v3(0, s * v, 0); }); }
-  hear(e: Ev) { if (e.e === "does" && e.what === "ring") this.opening = 1; }
+  hear(e: Ev) { if (e.e === "does" && e.what === "ring" && !this.stays) this.opening = 1; }
   private told = false;
   step(dt: number, s: Sim) { if (this.a >= this.opening) return; this.a = Math.min(1, this.a + dt / 0.75); this.pose(this.a < 1 ? 1.6 : 0); if (this.a > 0.3 && !this.told) { this.told = true; s.tell({ e: "does", t: s.air, toy: this.id, what: "open", at: v3((DOORS.x[0] + DOORS.x[1]) / 2, 1, DOORS.z) }); } }
 }
@@ -216,11 +216,11 @@ export class Pigeons extends ToyBody {
 export class Mat extends ToyBody {
   f: Frame; private w: number; private d: number; private down = false; private h: number;
   constructor(id: string, at: V3, yaw: number, w: number, d: number, leaves: boolean) {
-    super(id, "mat"); const h = (this.h = leaves ? 0.12 : Z.mat.h); this.f = frame(at, yawMat(yaw * DEG)); this.w = w / 2; this.d = d / 2;
+    super(id, "mat"); this.sags = true; const h = (this.h = leaves ? 0.12 : Z.mat.h); this.f = frame(at, yawMat(yaw * DEG)); this.w = w / 2; this.d = d / 2;
     this.parts = [collider(this.f, { k: "box", c: v3(0, h / 2, 0), h: v3(w / 2, h / 2, d / 2) }, id, "top", leaves ? "leaf" : "net")];
   }
-  /** It sinks in and stops. */
-  ball(dt: number, s: Sim) { const q = toLocal(this.f, s.ball.p); if (Math.abs(q.x) > this.w || Math.abs(q.z) > this.d || q.y > this.h + BALL_R + 0.02 || q.y < this.h) return; this.down = this.down || s.ball.v.y < 0.6; const k = Math.max(0, 1 - 7 * dt); s.ball.v.x *= k; s.ball.v.z *= k; }
+  /** It sinks in and stops, in the hollow in the middle. */
+  ball(dt: number, s: Sim) { const q = toLocal(this.f, s.ball.p); if (Math.abs(q.x) > this.w || Math.abs(q.z) > this.d || q.y > this.h + BALL_R + 0.02 || q.y < this.h) return; this.down = this.down || s.ball.v.y < 0.6; if (s.phase === "in" && s.level.rolls) { const D = rot(this.f.m, v3(q.x, 0, q.z)); slopes(s.ball, this.f.v, D.x, D.z, dt); return; } const k = Math.max(0, 1 - 7 * dt); s.ball.v.x *= k; s.ball.v.z *= k; }
   mouth() { return { p: v3(this.f.p.x, this.f.p.y + this.h + 0.01, this.f.p.z), r: Math.min(this.w, this.d), n: Y, box: [this.w, this.d] as [number, number], u: rot(this.f.m, X) }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return this.down && Math.abs(q.x) < this.w && Math.abs(q.z) < this.d && Math.hypot(b.v.x, b.v.y, b.v.z) < 3.2; }
 }
@@ -257,7 +257,7 @@ export class Ring extends ToyBody {
 }
 
 export const PLAYGROUND_TOYS: Makers = {
-  hoop: (t) => new Hoop(t.id, P(t.at), t.yaw, t.h, !!t.wall), seesaw: (t) => new Seesaw(t.id, P(t.at), t.yaw, t.speed), carousel: (t) => new Carousel(t.id, P(t.at), t.secs, t.tub),
-  swing: (t) => new Swing(t.id, P(t.at), t.yaw, t.deg, t.secs, t.start ?? 0), hopper: (t) => new Hopper(t.id, P(t.at)), bell: (t) => new Bell(t.id, P(t.at), t.yaw), doors: (t) => new Doors(t.id, !!t.open), lights: (t) => new Lights(t.id, !!t.on),
+  hoop: (t) => new Hoop(t.id, P(t.at), t.yaw, t.h, !!t.wall, t.k), seesaw: (t) => new Seesaw(t.id, P(t.at), t.yaw, t.speed), carousel: (t) => new Carousel(t.id, P(t.at), t.secs, t.tub),
+  swing: (t) => new Swing(t.id, P(t.at), t.yaw, t.deg, t.secs, t.start ?? 0), hopper: (t) => new Hopper(t.id, P(t.at)), bell: (t) => new Bell(t.id, P(t.at), t.yaw), doors: (t) => new Doors(t.id, !!t.open, !!t.stays), lights: (t) => new Lights(t.id, !!t.on),
   mat: (t) => new Mat(t.id, P(t.at), t.yaw, t.w, t.d, !!t.leaves), lost: (t) => new Lost(t.id, P(t.at)), pigeons: (t) => new Pigeons(t.id, t.spots), ring: (t) => new Ring(t.id, P(t.at), t.yaw, t.swing ?? 0),
 };

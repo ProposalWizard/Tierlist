@@ -1,0 +1,82 @@
+# Mind the Window for iPhone (mobile-toss/README.md), built on GitHub's own Mac.
+# 1. "check": builds it, runs it on a simulated iPhone and keeps pictures. Needs no Apple account.
+# 2. "testflight": signs it and sends it to TestFlight. Needs the four APPLE_ secrets saved in this repository.
+# Runs only on a push to this one branch: never on a pull request, so nobody outside can reach the secrets.
+name: Mind the Window iPhone
+on:
+  push:
+    branches: [claude/compassionate-albattani-zgmikl]
+    paths: [mobile-toss/**, components/toss/**, lib/toss/**, .github/workflows/mind-the-window-iphone.yml]
+permissions:
+  contents: read
+concurrency:
+  group: mtw-iphone
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Put the game in the app
+        run: npm ci --no-audit --no-fund --ignore-scripts && cd mobile-toss && npm ci --no-audit --no-fund && node test/till.mjs && node scripts/build-www.mjs && npx cap sync ios
+      - name: Build for a simulated iPhone
+        run: |
+          xcodebuild -version
+          cd mobile-toss/ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | grep -E "error|warning: .*App/|BUILD|\*\*" ; exit ${PIPESTATUS[0]}
+      - name: Open it on a simulated iPhone and take pictures
+        run: |
+          APP=$(find mobile-toss/ios/App/build/Build/Products -maxdepth 2 -name "*.app" | head -1); echo "$APP"
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b; xcrun simctl install "$ID" "$APP"
+          xcrun simctl launch "$ID" uk.co.knowitball.mindthewindow
+          mkdir shots; for t in 5 25 45; do sleep 20; xcrun simctl io "$ID" screenshot "shots/after-$t.png"; done
+          xcrun simctl spawn "$ID" launchctl list | grep mindthewindow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-pictures, path: shots, if-no-files-found: ignore }
+  testflight:
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      KEY: ${{ secrets.APPLE_KEY }}
+      KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - id: ready
+        run: if [ -n "$KEY" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "The Apple secrets are not saved yet, so nothing was sent."; fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go
+        with: { node-version: 24 }
+      - name: Put the game in the app
+        if: steps.ready.outputs.go
+        env: { KEY: "", KEY_ID: "", ISSUER: "", TEAM: "" }
+        run: npm ci --no-audit --no-fund --ignore-scripts && cd mobile-toss && npm ci --no-audit --no-fund && node scripts/build-www.mjs && npx cap sync ios
+      - name: Sign it and send it to TestFlight
+        if: steps.ready.outputs.go
+        run: |
+          set -o pipefail
+          # A line break or space pasted along with a secret must not matter.
+          KEY_ID="$(printf '%s' "$KEY_ID" | tr -d '[:space:]')"; ISSUER="$(printf '%s' "$ISSUER" | tr -d '[:space:]')"; TEAM="$(printf '%s' "$TEAM" | tr -d '[:space:]')"
+          for one in "$KEY_ID" "$ISSUER" "$TEAM"; do echo "::add-mask::$one"; done
+          [ "${#KEY_ID}" = 10 ] && [ "${#TEAM}" = 10 ] && [ "${#ISSUER}" = 36 ] || { echo "::error::One of the saved Apple values is the wrong length (key ID ${#KEY_ID} of 10, team ID ${#TEAM} of 10, issuer ID ${#ISSUER} of 36)"; exit 1; }
+          printf '%s' "$KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$RUNNER_TEMP/key.p8"; grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/key.p8" || { echo "::error::The saved key is missing its BEGIN PRIVATE KEY line"; exit 1; }; trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          cd mobile-toss/ios/App
+          mkdir -p build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive > build/log.txt 2>&1 || {
+            # A new account with no phone registered cannot have a development profile: build it unsigned, and the export below signs it for the store.
+            grep "error:" build/log.txt | sort -u; echo "Trying again unsigned"; xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive > build/log.txt 2>&1 || { tail -40 build/log.txt; exit 1; }; }
+          cat > build/how.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/out -exportOptionsPlist build/how.plist "${AUTH[@]}"

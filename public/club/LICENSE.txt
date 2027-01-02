@@ -1,4 +1,0 @@
-The surfaces in skin.webp and bump.webp come from Poly Haven (polyhaven.com), CC0:
-red_brick, wood_planks_grey, clay_roof_tiles_03, grey_roof_tiles, white_rough_plaster, concrete_pavement,
-asphalt_02, leafy_grass, sparse_grass, farm_soil, bitumen. The sign lettering is Anton (SIL Open Font License 1.1).
-Everything else (models, leaves, seats, tin, cloth, people) is made by the scripts in tools/club.

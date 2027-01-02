@@ -15,11 +15,12 @@ const inst = (g: T.InstancedBufferGeometry, name: string, n: number) => { const 
 
 /** What each surface throws up: colour of the dust, how much, and the crumbs that come with it. */
 const DUST: Record<string, { col: [number, number, number]; k: number; crumb?: [number, number, number]; n?: number }> = {
-  slab: { col: [0.5, 0.44, 0.35], k: 0.32 }, brick: { col: [0.42, 0.22, 0.14], k: 0.4, crumb: [0.3, 0.12, 0.07], n: 5 }, soil: { col: [0.16, 0.11, 0.07], k: 0.5, crumb: [0.05, 0.03, 0.02], n: 12 },
+  dust: { col: [0.8, 0.78, 0.74], k: 0.75, crumb: [0.62, 0.6, 0.56], n: 22 }, slab: { col: [0.5, 0.44, 0.35], k: 0.32 }, brick: { col: [0.42, 0.22, 0.14], k: 0.4, crumb: [0.3, 0.12, 0.07], n: 5 }, soil: { col: [0.16, 0.11, 0.07], k: 0.5, crumb: [0.05, 0.03, 0.02], n: 12 },
   fence: { col: [0.36, 0.28, 0.19], k: 0.34, crumb: [0.2, 0.13, 0.08], n: 3 }, shed: { col: [0.3, 0.28, 0.2], k: 0.3 }, wood: { col: [0.34, 0.25, 0.15], k: 0.2 }, felt: { col: [0.2, 0.2, 0.19], k: 0.3 }, bark: { col: [0.24, 0.17, 0.1], k: 0.34, crumb: [0.12, 0.08, 0.05], n: 7 }, clay: { col: [0.4, 0.3, 0.24], k: 0.2 }, rubber: { col: [0.2, 0.19, 0.17], k: 0.26 }, mat: { col: [0.3, 0.3, 0.3], k: 0.14 },
 };
 
 export class Bits {
+  /** How hard this place pulls things down: 1 on Earth. */ pull = 1;
   readonly group = new T.Group(); private chips: Chip[] = []; private puffs: Puff[] = []; private cg = quad(); private pg = quad(); private cA: T.InstancedBufferAttribute; private cB: T.InstancedBufferAttribute; private cC: T.InstancedBufferAttribute; private pA: T.InstancedBufferAttribute; private pB: T.InstancedBufferAttribute; private mg = quad(); readonly materials: T.ShaderMaterial[] = [];
   constructor(u: Uniforms) {
     this.cA = inst(this.cg, "iA", MAXC); this.cB = inst(this.cg, "iB", MAXC); this.cC = inst(this.cg, "iC", MAXC); this.pA = inst(this.pg, "iA", MAXP); this.pB = inst(this.pg, "iB", MAXP);
@@ -49,9 +50,14 @@ export class Bits {
   }
   /** Off anything harder than grass: a puff, and spray if it is wet. */
   private scuff(p: P, d: P, power: number, on: string) {
+    if (on === "dust") for (let i = 0; i < 26 + power * 40; i++) { const a = rnd(-1.2, 1.2), s = rnd(0.2, 1.7) * (0.5 + power), c = Math.cos(a), k = Math.sin(a); this.chip({ p: { x: p.x + rnd(-0.08, 0.08), y: p.y + 0.02, z: p.z + rnd(-0.08, 0.08) }, v: { x: (d.x * c - d.z * k) * s, y: rnd(0.3, 1.5) * (0.5 + power * 0.7), z: (d.z * c + d.x * k) * s }, size: rnd(0.01, 0.024), kind: 2, col: [0.62, 0.6, 0.56], life: rnd(1.4, 2.6), drag: 0.6 }); }
     if (on === "wet") for (let i = 0; i < 18 + power * 34; i++) { const a = rnd(-1.2, 1.2), s = rnd(0.5, 3.4) * (0.5 + power), c = Math.cos(a), k = Math.sin(a); this.chip({ p: { x: p.x + rnd(-0.08, 0.08), y: p.y + 0.02, z: p.z + rnd(-0.08, 0.08) }, v: { x: (d.x * c - d.z * k) * s, y: rnd(0.6, 2.4) * (0.5 + power * 0.7), z: (d.z * c + d.x * k) * s }, size: rnd(0.003, 0.008), kind: 3, life: rnd(0.4, 0.8), drag: 0.8 }); }
     for (let i = 0; i < 4; i++) this.puff({ x: p.x + rnd(-0.06, 0.06), y: p.y + 0.04, z: p.z + rnd(-0.06, 0.06) }, { x: -d.x * rnd(0.1, 0.5), y: rnd(0.15, 0.4), z: -d.z * rnd(0.1, 0.5) }, rnd(0.03, 0.05), [0.4, 0.38, 0.34], 0.1 * (0.4 + power), 0.42);
   }
+  /** Sparks a special ball leaves behind it. */
+  trail(p: P, cols: [number, number, number][]) { this.chip({ p: { x: p.x + rnd(-0.06, 0.06), y: p.y + rnd(-0.06, 0.06), z: p.z + rnd(-0.06, 0.06) }, v: { x: rnd(-0.2, 0.2), y: rnd(-0.1, 0.35), z: rnd(-0.2, 0.2) }, size: rnd(0.008, 0.017), kind: 2, col: cols[Math.floor(Math.random() * cols.length)], life: rnd(0.35, 0.8), drag: 3, g: 0.8 }); }
+  /** A gold star bursts: bits of it go everywhere. `d`: how wide it was. */
+  spark(p: P, d: number) { for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), e = rnd(-1, 1), c = Math.sqrt(1 - e * e), s = rnd(1.2, 3.6) * d; this.chip({ p: { x: p.x + Math.cos(a) * c * d * 0.25, y: p.y + e * d * 0.25, z: p.z + Math.sin(a) * c * d * 0.25 }, v: { x: Math.cos(a) * c * s, y: e * s + 0.8 * d, z: Math.sin(a) * c * s }, size: rnd(0.02, 0.045) * d, kind: 2, col: [[2.2, 1.3, 0.25], [1.5, 0.75, 0.08], [2.4, 2, 1.1]][i % 3] as [number, number, number], life: rnd(0.35, 0.75), drag: 2.6, g: 3 }); } }
   /** The ball meets something. */
   hit(surf: string, p: P, n: P, speed: number) {
     const k = Math.min(1, speed / 7); if (surf === "water") return this.splash(p, k); if (k < 0.12) return;
@@ -60,7 +66,7 @@ export class Bits {
     if (surf === "bark") for (let i = 0; i < 5; i++) this.leaf({ x: p.x + rnd(-1.2, 1.2), y: rnd(2.4, 3.6), z: p.z + rnd(-1, 1.2) });
     const D = DUST[surf]; if (!D) return; const at = { x: p.x + n.x * 0.03, y: p.y + n.y * 0.03, z: p.z + n.z * 0.03 };
     for (let i = 0; i < 5; i++) this.puff(at, { x: n.x * rnd(0.2, 0.7) + rnd(-0.35, 0.35), y: n.y * rnd(0.1, 0.5) + rnd(-0.1, 0.35), z: n.z * rnd(0.2, 0.7) + rnd(-0.35, 0.35) }, rnd(0.03, 0.06) * (0.7 + k), D.col, D.k * (0.35 + k * 0.65));
-    if (D.crumb) for (let i = 0; i < (D.n ?? 0) * (0.5 + k); i++) this.chip({ p: at, v: { x: n.x * rnd(0.3, 1.6) + rnd(-0.7, 0.7), y: n.y * rnd(0.3, 1.6) + rnd(-0.2, 1.1), z: n.z * rnd(0.3, 1.6) + rnd(-0.7, 0.7) }, size: rnd(0.003, 0.007), kind: 2, col: D.crumb, life: rnd(0.6, 1.1), drag: 0.6 });
+    if (D.crumb) for (let i = 0; i < (D.n ?? 0) * (0.5 + k); i++) this.chip({ p: at, v: { x: n.x * rnd(0.3, 1.6) + rnd(-0.7, 0.7), y: n.y * rnd(0.3, 1.6) + rnd(-0.2, 1.1), z: n.z * rnd(0.3, 1.6) + rnd(-0.7, 0.7) }, size: rnd(0.003, 0.007) * (this.pull < 1 ? 2.8 : 1), kind: 2, col: D.crumb, life: rnd(0.6, 1.1) / Math.sqrt(this.pull), drag: 0.6 });
   }
   splash(p: P, k: number) {
     for (let i = 0; i < 26 + k * 26; i++) { const a = rnd(0, 6.28), s = rnd(0.15, 0.95) * (0.6 + k * 0.6), r = rnd(0.02, 0.1); this.chip({ p: { x: p.x + Math.cos(a) * r, y: p.y + 0.01, z: p.z + Math.sin(a) * r }, v: { x: Math.cos(a) * s, y: rnd(1.1, 3.3) * (0.6 + k * 0.55), z: Math.sin(a) * s }, size: rnd(0.003, 0.0095), kind: 3, life: rnd(0.5, 1), drag: 0.4 }); }
@@ -68,13 +74,14 @@ export class Bits {
   }
   leaf(p: P) { this.chip({ p, v: { x: rnd(-0.2, 0.2), y: rnd(-0.3, 0.1), z: rnd(-0.2, 0.2) }, size: rnd(0.028, 0.042), kind: 1, w: rnd(-3, 3), tw: rnd(-2.4, 2.4), life: rnd(4, 6), drag: 5.5, g: 4.2, col: Math.random() < 0.5 ? [0.62, 0.4, 0.05] : [0.42, 0.4, 0.07] }); }
   /** Three stars: a handful of petals and grass thrown up over the target. */
-  cheer(p: P) { const C: [number, number, number][] = [[0.85, 0.62, 0.12], [0.8, 0.75, 0.62], [0.72, 0.22, 0.08], [0.3, 0.42, 0.1]]; for (let i = 0; i < 60; i++) { const a = rnd(0, 6.28), s = rnd(0.2, 1.7); this.chip({ p: { x: p.x, y: p.y + 0.1, z: p.z }, v: { x: Math.cos(a) * s, y: rnd(2, 4.6), z: Math.sin(a) * s }, size: rnd(0.013, 0.024), kind: 1, col: C[i % 4], life: rnd(1.6, 2.8), drag: 2.4, g: 5.5 }); } }
+  /** Paper in the air. `big`: how many times bigger, for something far off. */
+  cheer(p: P, big = 1) { const C: [number, number, number][] = [[0.85, 0.62, 0.12], [0.8, 0.75, 0.62], [0.72, 0.22, 0.08], [0.3, 0.42, 0.1]]; for (let i = 0; i < 60; i++) { const a = rnd(0, 6.28), s = rnd(0.2, 1.7) * big; this.chip({ p: { x: p.x, y: p.y + 0.1, z: p.z }, v: { x: Math.cos(a) * s, y: rnd(2, 4.6) * (big > 1 ? big * 0.6 : 1), z: Math.sin(a) * s }, size: rnd(0.013, 0.024) * big, kind: 1, col: C[i % 4], life: rnd(1.6, 2.8), drag: 2.4, g: 5.5 }); } }
 
   update(dt: number) {
     const A = this.cA.array as Float32Array, B = this.cB.array as Float32Array, C = this.cC.array as Float32Array; let n = 0;
     this.chips = this.chips.filter((c) => (c.age += dt) < c.life);
     for (const c of this.chips) {
-      if (!c.rest) { const k = Math.exp(-c.drag * dt); c.v.x *= k; c.v.z *= k; c.v.y = c.v.y * k - c.g * dt; if (c.kind === 1) { c.v.x += Math.sin(c.age * 5 + c.tilt) * dt * 2.2; c.v.z += Math.cos(c.age * 4 + c.a) * dt * 2.2; } c.p = { x: c.p.x + c.v.x * dt, y: c.p.y + c.v.y * dt, z: c.p.z + c.v.z * dt }; c.a += c.w * dt; c.tilt += c.tw * dt; if (c.p.y < 0.012 && c.v.y < 0) { c.rest = true; c.p.y = 0.012; if (c.kind === 3) c.age = c.life; } }
+      if (!c.rest) { const k = Math.exp(-c.drag * (this.pull < 1 ? 0.1 : 1) * dt); c.v.x *= k; c.v.z *= k; c.v.y = c.v.y * k - c.g * this.pull * dt; if (c.kind === 1) { c.v.x += Math.sin(c.age * 5 + c.tilt) * dt * 2.2; c.v.z += Math.cos(c.age * 4 + c.a) * dt * 2.2; } c.p = { x: c.p.x + c.v.x * dt, y: c.p.y + c.v.y * dt, z: c.p.z + c.v.z * dt }; c.a += c.w * dt; c.tilt += c.tw * dt; if (c.p.y < 0.012 && c.v.y < 0) { c.rest = true; c.p.y = 0.012; if (c.kind === 3) c.age = c.life; } }
       A.set([c.p.x, c.p.y, c.p.z, c.size], n * 4); B.set([...c.col, c.kind], n * 4); C.set([c.a, c.tilt, Math.min(1, (c.life - c.age) * 5), 0], n * 4); n++;
     }
     this.cg.instanceCount = n; this.cA.needsUpdate = this.cB.needsUpdate = this.cC.needsUpdate = n > 0; n = 0; const D = this.pA.array as Float32Array, E = this.pB.array as Float32Array;

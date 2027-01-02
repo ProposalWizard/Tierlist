@@ -17,7 +17,8 @@ const BEST: Keeper = { id: "best", name: "World's best", knows: 4 };
 export const KEEPERS: Keeper[] = [PUB, PUB, PRO, PRO, TOP, TOP, BEST];
 
 /** How many of the most obvious names he saves in a square with this many answers. */
-export function keeperKnows(k: Keeper, answers: number): number {
+export function keeperKnows(k: Keeper, answers: number, ladder = false): number {
+  if (ladder && answers < 5) return 0;     // a handful of answers: he cannot have the only one
   return Math.max(1, Math.min(k.knows, Math.floor(answers / 5)));
 }
 

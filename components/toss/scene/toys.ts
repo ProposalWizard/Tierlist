@@ -9,7 +9,7 @@ import type { ToyBody } from "../../../lib/toss/toybody";
 import type { Frame } from "../../../lib/toss/shapes";
 import type { Cloth } from "../../../lib/toss/cloth";
 import type { Toy, ToyKind, ToyOf } from "../../../lib/toss/types";
-import { FILM, LIGHT, OUT } from "./glsl";
+import { FILM, LIGHT, OUT, QUICK } from "./glsl";
 import type { Uniforms } from "./materials";
 
 export type Pose = number[];
@@ -82,8 +82,8 @@ class PotView extends View {
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
 
 /** The same shape in another plastic: only the green parts change. */
-function recoloured(g: T.Group, to: [number, number, number]) { g.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const src = m.geometry.getAttribute("color_1"), a = new Float32Array(src.count * 4); for (let i = 0; i < src.count; i++) { const r = src.getX(i), gr = src.getY(i), b = src.getZ(i), green = gr > r * 1.35 && gr > b * 1.15, k = gr / (0.062 / 1.6); a.set(green ? [to[0] * k / 1.6, to[1] * k / 1.6, to[2] * k / 1.6, 0] : [r, gr, b, src.getW(i)], i * 4); } const geo = new T.BufferGeometry(); for (const n in m.geometry.attributes) geo.setAttribute(n, m.geometry.attributes[n]); geo.setIndex(m.geometry.index); geo.setAttribute("color_1", new T.BufferAttribute(a, 4)); m.geometry = geo; }); return g; }
-const BLUE: [number, number, number] = [0.022, 0.085, 0.21];
+export function recoloured(g: T.Group, to: [number, number, number]) { g.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const src = m.geometry.getAttribute("color_1"), a = new Float32Array(src.count * 4); for (let i = 0; i < src.count; i++) { const r = src.getX(i), gr = src.getY(i), b = src.getZ(i), green = gr > r * 1.35 && gr > b * 1.15, k = gr / (0.062 / 1.6); a.set(green ? [to[0] * k / 1.6, to[1] * k / 1.6, to[2] * k / 1.6, 0] : [r, gr, b, src.getW(i)], i * 4); } const geo = new T.BufferGeometry(); for (const n in m.geometry.attributes) geo.setAttribute(n, m.geometry.attributes[n]); geo.setIndex(m.geometry.index); geo.setAttribute("color_1", new T.BufferAttribute(a, 4)); m.geometry = geo; }); return g; }
+export const BLUE: [number, number, number] = [0.022, 0.085, 0.21];
 
 class BinView extends View {
   private lid: T.Group;
@@ -153,23 +153,35 @@ const PATCHES: Record<Wash, Patch[]> = {
 };
 /** Where each washing picture is on its sheet: u, v (from the bottom), width, height. */
 const SPOT: Record<Wash, [number, number, number, number]> = { sheet: [0, 0.5, 0.5, 0.5], towel: [0.5, 0.5, 0.25, 0.5], shirt: [0, 0, 0.5, 0.5], pants: [0.5, 0, 0.5, 0.5] };
-const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+/** A smooth curve through four points: how much each counts t of the way from the second to the third, and for the slope there. */
+const WAY = (t: number) => [0.5 * (-t + 2 * t * t - t * t * t), 0.5 * (2 - 5 * t * t + 3 * t * t * t), 0.5 * (t + 4 * t * t - 3 * t * t * t), 0.5 * (-t * t + t * t * t)], LEAN = (t: number) => [0.5 * (-1 + 4 * t - 3 * t * t), 0.5 * (-10 * t + 9 * t * t), 0.5 * (1 + 8 * t - 9 * t * t), 0.5 * (-2 * t + 3 * t * t)];
 
 /** A smooth skin over the physics' coarse cloth. */
 class Skin {
-  readonly geo = new T.BufferGeometry(); private src: Float64Array; private links: [number, number, number, number, number][] = []; private map: { x: number; y: number }[] = [];
+  readonly geo = new T.BufferGeometry(); private src: Float64Array; private links: [number, number, number, number, number][] = []; private map: { x: number; y: number; side: number }[] = []; private grid: Float64Array; /** for each point: where its sixteen neighbours start, and how much each counts, across and down, for where it is and for which way it leans */ private way: Float64Array;
   constructor(readonly nx: number, readonly ny: number, first: ArrayLike<number>, live: ArrayLike<number>, patches: Patch[], spot: [number, number, number, number]) {
     this.src = new Float64Array(nx * ny * 3); const U: number[] = [], I: number[] = []; let base = 0;
-    for (const p of patches) { for (let j = 0; j <= p.nv; j++) for (let i = 0; i <= p.nu; i++) { const [u, v] = p.at(i / p.nu, j / p.nv); this.map.push({ x: u * (nx - 1), y: v * (ny - 1) }); U.push(spot[0] + u * spot[2], spot[1] + (1 - v) * spot[3]); if (i < p.nu && j < p.nv) { const a = base + j * (p.nu + 1) + i; I.push(a, a + p.nu + 1, a + 1, a + 1, a + p.nu + 1, a + p.nu + 2); } } base = this.map.length; }
+    for (const p of patches) { const side = p.at(1, 0.5)[0] > p.at(0, 0.5)[0] ? 1 : -1; for (let j = 0; j <= p.nv; j++) for (let i = 0; i <= p.nu; i++) { const [u, v] = p.at(i / p.nu, j / p.nv); this.map.push({ x: u * (nx - 1), y: v * (ny - 1), side }); U.push(spot[0] + u * spot[2], spot[1] + (1 - v) * spot[3]); if (i < p.nu && j < p.nv) { const a = base + j * (p.nu + 1) + i; I.push(a, a + p.nu + 1, a + 1, a + 1, a + p.nu + 1, a + p.nu + 2); } } base = this.map.length; }
+    this.grid = new Float64Array((nx + 2) * (ny + 2) * 3); this.way = new Float64Array(this.map.length * 17); this.map.forEach(({ x, y }, k) => { const i = Math.min(nx - 2, Math.floor(x)), j = Math.min(ny - 2, Math.floor(y)); this.way.set([(j * (nx + 2) + i) * 3, ...WAY(x - i), ...LEAN(x - i), ...WAY(y - j), ...LEAN(y - j)], k * 17); });
     // corners of the rectangle where there is no cloth follow the nearest bit that is
     for (let k = 0; k < nx * ny; k++) if (!live[k]) { let b = -1, bd = 1e9; for (let q = 0; q < nx * ny; q++) if (live[q]) { const d = Math.hypot((q % nx) - (k % nx), Math.floor(q / nx) - Math.floor(k / nx)); if (d < bd) { bd = d; b = q; } } this.links.push([k, b, first[k * 3] - first[b * 3], first[k * 3 + 1] - first[b * 3 + 1], first[k * 3 + 2] - first[b * 3 + 2]]); }
     this.geo.setAttribute("position", new T.BufferAttribute(new Float32Array(this.map.length * 3), 3).setUsage(T.DynamicDrawUsage)); this.geo.setAttribute("normal", new T.BufferAttribute(new Float32Array(this.map.length * 3), 3).setUsage(T.DynamicDrawUsage)); this.geo.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); this.geo.setIndex(I);
   }
+  private odd = 0;
   set(p: Pose, from: number) {
+    if (QUICK && this.odd++ % 2) return; /* every other picture is often enough for washing on a phone */
     const s = this.src, { nx, ny } = this; for (let i = 0; i < s.length; i++) s[i] = p[from + i]; for (const [k, b, x, y, z] of this.links) { s[k * 3] = s[b * 3] + x; s[k * 3 + 1] = s[b * 3 + 1] + y; s[k * 3 + 2] = s[b * 3 + 2] + z; }
-    const P = this.geo.getAttribute("position").array as Float32Array, at = (i: number, j: number, c: number) => { const I = i < 0 ? 0 : i >= nx ? nx - 1 : i, J = j < 0 ? 0 : j >= ny ? ny - 1 : j; let v = s[(J * nx + I) * 3 + c]; if (I !== i) v += (v - s[(J * nx + (i < 0 ? 1 : nx - 2)) * 3 + c]); if (J !== j) v += (v - s[((j < 0 ? 1 : ny - 2) * nx + I) * 3 + c]); return v; };
-    for (let k = 0; k < this.map.length; k++) { const { x, y } = this.map[k], i = Math.min(nx - 2, Math.floor(x)), j = Math.min(ny - 2, Math.floor(y)), u = x - i, v = y - j; for (let c = 0; c < 3; c++) { const r0 = cr(at(i - 1, j - 1, c), at(i, j - 1, c), at(i + 1, j - 1, c), at(i + 2, j - 1, c), u), r1 = cr(at(i - 1, j, c), at(i, j, c), at(i + 1, j, c), at(i + 2, j, c), u), r2 = cr(at(i - 1, j + 1, c), at(i, j + 1, c), at(i + 1, j + 1, c), at(i + 2, j + 1, c), u), r3 = cr(at(i - 1, j + 2, c), at(i, j + 2, c), at(i + 1, j + 2, c), at(i + 2, j + 2, c), u); P[k * 3 + c] = cr(r0, r1, r2, r3, v); } }
-    this.geo.getAttribute("position").needsUpdate = true; this.geo.computeVertexNormals();
+    // the coarse cloth with one more row all round, carried straight on
+    const w = nx + 2, G = this.grid; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) for (let c = 0; c < 3; c++) G[((j + 1) * w + i + 1) * 3 + c] = s[(j * nx + i) * 3 + c];
+    for (let j = 1; j <= ny; j++) for (let c = 0; c < 3; c++) { const a = j * w * 3 + c, b = a + (w - 1) * 3; G[a] = 2 * G[a + 3] - G[a + 6]; G[b] = 2 * G[b - 3] - G[b - 6]; }
+    for (let i = 0; i < w * 3; i++) { const b = (ny + 1) * w * 3 + i, r = w * 3; G[i] = 2 * G[i + r] - G[i + 2 * r]; G[b] = 2 * G[b - r] - G[b - 2 * r]; }
+    const P = this.geo.getAttribute("position").array as Float32Array, N = this.geo.getAttribute("normal").array as Float32Array, W = this.way, n = this.map.length;
+    for (let k = 0; k < n; k++) {
+      const o = k * 17, from_ = W[o]; let x = 0, y = 0, z = 0, ux = 0, uy = 0, uz = 0, vx = 0, vy = 0, vz = 0;
+      for (let j = 0; j < 4; j++) { let g = from_ + j * w * 3, ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0; for (let i = 0; i < 4; i++, g += 3) { const a = W[o + 1 + i], b = W[o + 5 + i], X = G[g], Y = G[g + 1], Z = G[g + 2]; ax += a * X; ay += a * Y; az += a * Z; bx += b * X; by += b * Y; bz += b * Z; } const a = W[o + 9 + j], b = W[o + 13 + j]; x += a * ax; y += a * ay; z += a * az; ux += a * bx; uy += a * by; uz += a * bz; vx += b * ax; vy += b * ay; vz += b * az; }
+      const q = k * 3, side = this.map[k].side; let X = vy * uz - vz * uy, Y = vz * ux - vx * uz, Z = vx * uy - vy * ux; const l = side / (Math.sqrt(X * X + Y * Y + Z * Z) || 1); X *= l; Y *= l; Z *= l; P[q] = x; P[q + 1] = y; P[q + 2] = z; N[q] = X; N[q + 1] = Y; N[q + 2] = Z;
+    }
+    this.geo.getAttribute("position").needsUpdate = true; this.geo.getAttribute("normal").needsUpdate = true;
   }
 }
 const CLOTH_V = `varying vec3 vP, vN; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`;

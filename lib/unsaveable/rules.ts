@@ -36,7 +36,6 @@ export function answersFor(players: Player[], a: string, b: string): Answer[] {
   const ca = condition(a), cb = condition(b);
   const la = LINK[ca.kind] ?? LINK.club, lb = LINK[cb.kind] ?? LINK.club;
   const out: Answer[] = [];
-  let total = 0;
   for (const p of players) {
     const x = meets(p, ca.n);
     if (x < 0) continue;
@@ -44,8 +43,14 @@ export function answersFor(players: Player[], a: string, b: string): Answer[] {
     if (y < 0) continue;
     const w = Math.pow(p.fame + 1, 0.7) * la[x] * lb[y];
     out.push({ p, w, tier: TIERS[0], rank: 0 });
-    total += w;
   }
+  return ranked(out);
+}
+/** The same, when the board itself says who counts: how well known he is, and nothing else. */
+export const answersOf = (men: Player[]) => ranked(men.map((p) => ({ p, w: Math.pow(p.fame + 1, 0.7), tier: TIERS[0], rank: 0 })));
+
+function ranked(out: Answer[]): Answer[] {
+  const total = out.reduce((n, a) => n + a.w, 0);
   out.sort((m, n) => n.w - m.w || (m.p.name < n.p.name ? -1 : 1));
   let before = 0;
   out.forEach((r, i) => {
