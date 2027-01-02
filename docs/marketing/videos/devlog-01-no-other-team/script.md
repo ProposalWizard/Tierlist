@@ -1,6 +1,6 @@
 # Small devlog 1 (short 673): The Other Team Scores Without The Ball
 
-First cut made 2 Jan 2027 (56 s), sent to Harry only. Not posted, not on the hub. Planned Thu 14 Jan 2027, with version 1 to play.
+First cut made 2 Jan 2027 (56 s), sent to Harry only. Not posted, not on the hub. PAUSED by Harry the same day: voice rejected (RUL-KIB-031), research first (`docs/marketing/research/viral-game-videos-2027-01-02.md`). Planned Thu 14 Jan 2027, with version 1 to play.
 9:16, 56 seconds, 205 words. Plan: `../DEVLOG-SERIES.md`.
 
 **Title changed from "My Football Game Has No Other Team".** Version 1 has red dots in it, so a player would call that title wrong. This one is true: they score, and they have never once had the ball.
