@@ -1,135 +1,150 @@
 {
- "open": {
-  "home": "Brighton have just beaten Man United.",
-  "away": "Man United have just won at Brighton.",
-  "draw": "Brighton and Man United have just drawn."
- },
- "lines": [
-  [
-   "A1",
-   "THE BALL",
-   "Before today they'd played eighteen league games. In thirteen of them they had more of the ball than the other team, and they won six."
-  ],
-  [
-   "A2",
-   "THE BALL",
-   "In the other five they had less of it. They won four of those and drew the other one."
-  ],
-  [
-   "A3",
-   "THE BALL",
-   "And when they do lose, it's always the same sort of game. Chelsea, Liverpool, Hull and Newcastle all beat them, and Brighton had at least sixty-four per cent of the ball every time."
-  ],
-  [
-   "B1",
-   "ARSENAL + CITY",
-   "Start with Arsenal in September. Arsenal had won every game they'd played, and they had sixty per cent of the ball here too."
-  ],
-  [
-   "B2",
-   "ARSENAL + CITY",
-   "Brighton let them have it, then went after them high up. Gross scores from outside the box on thirty-one."
-  ],
-  [
-   "B3",
-   "ARSENAL + CITY",
-   "Then right before half-time, Arsenal attack, Brighton win it and go straight up the other end. Gomez finds Kostoulas, and that's two."
-  ],
-  [
-   "B4",
-   "ARSENAL + CITY",
-   "It finished three-nil. Arsenal had two shots on target all afternoon."
-  ],
-  [
-   "B6",
-   "ARSENAL + CITY",
-   "This is what Mikel Arteta said about Brighton after it."
-  ],
-  [
-   "qA1",
-   "ARSENAL + CITY",
-   "They were always first in the first duel, in the second actions, second balls."
-  ],
-  [
-   "B7",
-   "ARSENAL + CITY",
-   "And this is Hurzeler the same day."
-  ],
-  [
-   "qH2",
-   "ARSENAL + CITY",
-   "We were horrible to play against."
-  ],
-  [
-   "B5",
-   "ARSENAL + CITY",
-   "By that point, nobody in the league was winning the ball high up the pitch more often than Brighton."
-  ],
-  [
-   "C1",
-   "ARSENAL + CITY",
-   "Then City away, on Halloween. City have twenty-one shots and Brighton have seven, but Ayari scores after eleven minutes and they hang on to it."
-  ],
-  [
-   "D1",
-   "WITH THE BALL",
-   "Now look at Hull. This time Brighton have seventy per cent of the ball, and it's still nil-nil after ninety minutes."
-  ],
-  [
-   "D2",
-   "WITH THE BALL",
-   "They've just had a man sent off, and Hull break on them twice. McBurnie scores both, on ninety-two and ninety-five."
-  ],
-  [
-   "D3",
-   "WITH THE BALL",
-   "A week later it's Newcastle at home. Brighton have twenty-five shots, Newcastle have six, and Newcastle win it with a penalty."
-  ],
-  [
-   "D5",
-   "WITH THE BALL",
-   "Then it's Forest away. They have sixty-four per cent of the ball, and it finishes nil-nil."
-  ],
-  [
-   "qH3",
-   "WITH THE BALL",
-   "It wasn't easy to break the low block. We had too many touches, less passes, and it should be the opposite."
-  ],
-  [
-   "D4",
-   "WITH THE BALL",
-   "To be fair, it isn't a rule. They had most of the ball against Villa and won four-nil. And a team that's winning will often give the ball up anyway."
-  ],
-  [
-   "F1",
-   "WITH THE BALL",
-   "We make one of these after the big games, so if you like this, follow Knowitball. Now here's where United come into it."
-  ],
-  [
-   "E0",
-   "UNITED",
-   "These two had already met once this season, in the cup at Old Trafford. United were two-nil up after ten minutes, and Brighton won it three-two."
-  ],
-  [
-   "E1",
-   "UNITED",
-   "And in the league, United hadn't won a single game this season with less than half the ball."
-  ],
-  [
-   "E3",
-   "UNITED",
-   "They hadn't won an away game in the league either. They'd played nine before today, drawn three and lost six."
-  ],
-  [
-   "E2",
-   "UNITED",
-   "So United need the ball to win, and Brighton are happy to let them have it."
-  ],
-  [
-   "L42",
-   "THE END",
-   "So would you rather your team had the ball, or didn't? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
-  ]
- ],
- "first": "THE GAME"
+"open": {
+"home": "Brighton have just beaten Man United.",
+"away": "Man United have just won at Brighton.",
+"draw": "Brighton and Man United have just drawn."
+},
+"lines": [
+[
+"A1",
+"19TH",
+"Go back to the second week of November. United have played ten league games and won one of them, and only Liverpool have run less than they have."
+],
+[
+"A2",
+"19TH",
+"They were doing a hundred and twelve and a half kilometres a game. And in eight of those ten, the other team ran further."
+],
+[
+"A3",
+"19TH",
+"One company even measures the walking. United were third in the league for that."
+],
+[
+"A4",
+"19TH",
+"They'd lost four-one at Como in October, and this is what Michael Carrick said after it."
+],
+[
+"qC1",
+"19TH",
+"Whatever tactics you play, if you don't run, you ain't going to win."
+],
+[
+"A5",
+"19TH",
+"Gary Neville said those numbers were a stain on the players, and not on Carrick. But it's Carrick who got sacked."
+],
+[
+"B1",
+"POCHETTINO",
+"So United get Pochettino. And this is Toby Alderweireld, who played for him at Spurs."
+],
+[
+"qT1",
+"POCHETTINO",
+"First of all, he made us very fit. Pre-season was brutal."
+],
+[
+"B2",
+"POCHETTINO",
+"At Southampton they had to do these horseshoe runs on a Monday, right after a game. Rickie Lambert couldn't do them."
+],
+[
+"qL1",
+"POCHETTINO",
+"It was twelve horseshoes in forty-five seconds. Now, most of the lads can do that easily. I couldn't."
+],
+[
+"B3",
+"POCHETTINO",
+"So he goes to see Pochettino and asks him to calm it down a bit. Pochettino listens, and he tells him he understands."
+],
+[
+"qL2",
+"POCHETTINO",
+"The next Monday, we've done twenty-four runs!"
+],
+[
+"B4",
+"POCHETTINO",
+"But then somebody asks him about United not running, and he doesn't say what you'd think."
+],
+[
+"qO1",
+"POCHETTINO",
+"I think it's not important if you run or not run. You need to run well. You need to run with an objective, you need to run together."
+],
+[
+"F1",
+"POCHETTINO",
+"We make one of these after the big games, so if you like this, follow Knowitball. Now here's what he means by together."
+],
+[
+"C1",
+"THE FIX",
+"Say one man goes to win the ball, and nobody goes with him. It's one pass, and all that running was for nothing."
+],
+[
+"C2",
+"THE FIX",
+"Now they all go at the same time. There's nobody free to pass it to."
+],
+[
+"C3",
+"THE FIX",
+"And it didn't work straight away. Liverpool had twenty-eight shots against them in his first game and won four-nil. Then Brentford beat them four-nil as well."
+],
+[
+"C4",
+"THE FIX",
+"He said there wasn't any time to train. They were playing every few days, so he was trying to fit a pre-season in between the games."
+],
+[
+"qO2",
+"THE FIX",
+"It's only microdoses of concepts that we need to improve."
+],
+[
+"C5",
+"THE FIX",
+"Then in December they finally get some full weeks, and he starts double sessions. This is Youri Tielemans after they beat Forest."
+],
+[
+"qE1",
+"THE FIX",
+"We've had nearly three weeks now where we've had a full week to train on patterns."
+],
+[
+"C6",
+"THE FIX",
+"That same day, Sky looked at United's last three games. They were third in the league for distance. Only Arsenal and Leeds had run more."
+],
+[
+"C7",
+"THE FIX",
+"Then Sunderland come to Old Trafford on Wednesday. They have six shots, and none of them are on target."
+],
+[
+"C8",
+"THE FIX",
+"To be fair, they're not making more tackles. They've made fewer in the last three games than they were making in the autumn. They're just getting there as a team."
+],
+[
+"C9",
+"THE FIX",
+"And running more doesn't mean you win. United ran less than most teams last season, and they finished third."
+],
+[
+"E1",
+"BRIGHTON",
+"But it's a big change in six weeks. And they'd still not won an away game in the league before today. They'd played nine."
+],
+[
+"L42",
+"THE END",
+"So is it the running, or have they just had a good couple of weeks? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
+]
+],
+"first": "THE GAME"
 }
