@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { RIVALS } from "@/lib/footballchess/ladder";
 import { LINES, NAMES, type Kind } from "@/lib/footballchess/rules";
+import { NAME, UNDER } from "@/lib/footballchess/name";
 import { PACK } from "@/lib/footballchess/puzzles";
 import { Bust, Icon, Man, Studs, hue, useTable } from "./Bits";
 import { Lobby } from "./Lobby";
@@ -10,12 +11,12 @@ import { HOW, today, type Table } from "./table";
 
 export function Front({ t }: { t: Table }) {
   useTable(t); const next = Math.min(t.save.beat + 1, RIVALS.length - 1), g = t.save.game, day = t.save.days[today()], all = t.save.beat + 1 >= RIVALS.length;
-  return <div className="fc-front"><header><h1><span>Football</span><span>Chess</span></h1></header><div className="fc-hole" /><nav>
+  return <div className="fc-front"><header><h1><span>{NAME}</span><span>{UNDER}</span></h1></header><div className="fc-hole" /><nav>
     {g && g.moves.length ? <button className="fc-go fc-big" onClick={() => t.resume()}>{g.mode === "two" ? <Man t={t} side={0} k={6} /> : <Bust t={t} i={g.rival} />}<span><b>Carry on</b><small>{g.mode === "two" ? "Your two-player game" : `Your game with ${RIVALS[g.rival]?.name}`}</small></span></button> : <button className="fc-go fc-big" onClick={() => t.meet(next)}><Bust t={t} i={next} /><span><b>Play {RIVALS[next].name}</b><small>{all ? "All eight beaten" : RIVALS[next].line}</small></span></button>}
-    <div className="fc-six"><button onClick={() => t.open("rivals")}><Bust t={t} i={Math.min(7, next + 1)} /><span><b>The regulars</b><Studs n={t.save.beat + 1} /></span></button><button onClick={() => { t.lobby(); t.net?.seek(); }}><Man t={t} side={1} k={6} /><span><b>Find a match</b></span></button><button onClick={() => t.lobby()}><Man t={t} side={0} k={4} /><span><b>Play a friend</b></span></button><button onClick={() => t.open("puzzles")}><Man t={t} side={1} k={5} /><span><b>Puzzles</b>{!day && <em>New today</em>}</span></button><button onClick={() => t.two()}><Man t={t} side={0} k={3} /><span><b>Two players here</b></span></button><button onClick={() => t.open("men")}><Man t={t} side={0} k={1} /><span><b>The six men</b></span></button></div></nav>
+    <div className="fc-six"><button onClick={() => t.open("rivals")}><Bust t={t} i={Math.min(7, next + 1)} /><span><b>The regulars</b><Studs n={t.save.beat + 1} /></span></button><button onClick={() => { t.lobby(); t.net?.seek(); }}><Man t={t} side={1} k={6} /><span><b>Find a match</b></span></button><button onClick={() => t.lobby()}><Man t={t} side={0} k={4} /><span><b>Play a friend</b></span></button><button onClick={() => t.open("puzzles")}><Man t={t} side={1} k={5} /><span><b>Puzzles</b>{!day && <em>New today</em>}</span></button><button onClick={() => t.two()}><Man t={t} side={0} k={3} /><span><b>Two players</b></span></button><button onClick={() => t.open("men")}><Man t={t} side={0} k={1} /><span><b>The six men</b></span></button></div></nav>
     <button className="fc-key fc-sound" onClick={() => t.mute()} aria-label={t.save.sound ? "Sound on" : "Sound off"}><Icon d={t.save.sound ? "on" : "off"} /></button></div>;
 }
-const TITLE: Record<string, string> = { menu: "Football Chess", rivals: "Who will you play?", puzzles: "Puzzles", men: "The six men", online: "Play somebody" };
+const TITLE: Record<string, string> = { menu: NAME, rivals: "Who will you play?", puzzles: "Puzzles", men: "The six men", online: "Play somebody" };
 export function Pages({ t }: { t: Table }) {
   useTable(t); return <section className={`fc-page fc-p-${t.page}`} role="dialog" aria-label={TITLE[t.page]}><header><h1>{TITLE[t.page]}</h1><button className="fc-key" onClick={() => t.back()} aria-label="Close"><Icon d="close" /></button></header>
     {t.page === "menu" ? <Menu t={t} /> : t.page === "rivals" ? <Rivals t={t} /> : t.page === "puzzles" ? <Puzzles t={t} /> : t.page === "men" ? <Men t={t} /> : <Lobby t={t} />}</section>;

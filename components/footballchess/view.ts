@@ -74,10 +74,11 @@ export class View {
   guest(i: number | null) { this.ground?.invite(i === null ? null : this.busts[i] ?? null); this.shadow(); this.draw(); }
   feel(m: Mood) { this.ground?.feel(m); this.draw(); }
   private figure(side: Side, k: number) { const g = new THREE.Group(), n = NAME[k]; for (const [p, i] of [["body", 0], ["trim", 1]] as const) { const q = new THREE.Mesh(this.geo[`${n}_${p}`], this.mats[side * 2 + i]); q.castShadow = q.receiveShadow = true; g.add(q); } g.rotation.y = side ? 0 : Math.PI; return g; }
+  private lastShot = 0; private goals: { s: number; post: THREE.MeshStandardMaterial; net: THREE.MeshStandardMaterial }[] = [];
   private goal(s: number) {
     const post = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.2, emissive: "#ffffff", emissiveIntensity: 0.12 }), z = s * 4.52, T = 0.95, D = 0.96, bar = (a: number[], b: number[], r = 0.055) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CapsuleGeometry(r, p.distanceTo(q), 4, 10), post); m.position.copy(p).lerp(q, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.sub(p).normalize()); m.castShadow = true; this.board.add(m); };
     bar([-1.5, 0, z], [-1.5, T, z]); bar([1.5, 0, z], [1.5, T, z]); bar([-1.5, T, z], [1.5, T, z]); for (const x of [-1.5, 1.5]) { bar([x, T, z], [x, T * 0.93, z + s * 0.34], 0.018); bar([x, T * 0.93, z + s * 0.34], [x, 0.02, z + s * D], 0.018); bar([x, 0.02, z], [x, 0.02, z + s * D], 0.018); } bar([-1.5, 0.02, z + s * D], [1.5, 0.02, z + s * D], 0.018);
-    const t = netting(), net = new THREE.MeshStandardMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 1, color: "#ffffff", opacity: 0.72 });
+    post.transparent = true; const t = netting(), net = new THREE.MeshStandardMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 1, color: "#ffffff", opacity: 0.72 }); this.goals.push({ s, post, net });
     const piece = (pts: number[][], nx: number, ny: number, ru: number, rv: number) => { const q = new THREE.PlaneGeometry(1, 1, nx, ny), p = q.attributes.position as THREE.BufferAttribute, uv = q.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const u = uv.getX(i), v = uv.getY(i), a = [0, 1, 2].map((k) => (pts[0][k] * (1 - u) + pts[1][k] * u) * (1 - v) + (pts[2][k] * (1 - u) + pts[3][k] * u) * v); p.setXYZ(i, a[0], a[1], a[2]); uv.setXY(i, u * ru, v * rv); } q.computeVertexNormals(); const m = new THREE.Mesh(q, net); m.renderOrder = 5; this.board.add(m); this.nets.push({ m, rest: (p.array as Float32Array).slice(), far: s < 0 }); };
     const y1 = T * 0.93, z1 = z + s * 0.34, z2 = z + s * D; piece([[-1.5, 0.02, z2], [1.5, 0.02, z2], [-1.5, y1, z1], [1.5, y1, z1]], 24, 10, 20, 6.5); piece([[-1.5, y1, z1], [1.5, y1, z1], [-1.5, T, z], [1.5, T, z]], 24, 2, 20, 2.4); for (const x of [-1.5, 1.5]) piece([[x, 0.02, z], [x, 0.02, z2], [x, T, z], [x, y1, z1]], 4, 4, 5, 6);
   }
@@ -92,7 +93,7 @@ export class View {
   private standAt(m: Man, s: number) { m.at = s; m.g.visible = true; m.g.position.set(X(s), 0, Z(s)); m.r.rotation.set(0, this.stance(m), 0); m.r.scale.setScalar(SIZE); }
   private seat(m: Man): [number, number] { const i = [3, 2, 1, 4, 5, 6].indexOf(kindOf(m.m)), s = sideOf(m.m) ? -1 : 1; return [[-3.35, -2.72, -2.08, 2.08, 2.72, 3.35][i], s * 5.15]; }
   private benched(m: Man) { m.at = -1; const [x, z] = this.seat(m); m.g.visible = true; m.g.position.set(x, 0, z); m.r.rotation.set(0, sideOf(m.m) ? 0.3 : Math.PI + 0.3, 0); m.r.scale.setScalar(0.62); }
-  place(p: Pos, only = false) {
+  place(p: Pos, only = false) { this.lastShot = 0;
     this.acts = []; this.tripping = false; /* whoever was waiting for a move that is no longer shown waits for ever */ this.freeze = this.slow = this.trauma = 0; this.held = null; this.sparks?.clear(); this.men.forEach((m) => { const s = p.men.indexOf(m.m); if (s < 0) { this.benched(m); if (only) m.g.visible = false; } else this.standAt(m, s); }); this.ball.position.set(...this.ballAt(p.ball)); this.settle(); this.shadow(); this.draw();
   }
   private settle() { for (const n of this.nets) { (n.m.geometry.attributes.position.array as Float32Array).set(n.rest); n.m.geometry.attributes.position.needsUpdate = true; } this.ground?.goal(false); this.ground?.noise(0.06, 0.06); if (!this.isFront) this.at = () => this.home; this.now = { ...this.at() }; this.aim(); }
@@ -120,7 +121,7 @@ export class View {
 
   /** Shows one move, which has been played already; `after` is how things stand now. `say` is told each knock as it lands. */
   async act(h: Happened, after: Pos, side: Side, say: (what: Noise) => void, again = false): Promise<void> {
-    const me = this.men.get(h.man)!, a = h.from, b = h.to, x0 = me.g.position.x, z0 = me.g.position.z, x1 = X(b), z1 = Z(b, side), far = Math.max(0.01, Math.hypot(x1 - x0, z1 - z0)), hops = kindOf(h.man) === 5, y0 = sideOf(h.man) ? 0 : Math.PI; this.held = null;
+    const me = this.men.get(h.man)!, a = h.from, b = h.to, x0 = me.g.position.x, z0 = me.g.position.z, x1 = X(b), z1 = Z(b, side), far = Math.max(0.01, Math.hypot(x1 - x0, z1 - z0)), hops = kindOf(h.man) === 5, y0 = this.stance(me); this.held = null; this.lastShot = h.what === "goal" ? (side ? 1 : -1) : 0;
     if (h.what === "pass" || h.what === "goal") {
       const [bx, , bz] = this.ballAt(a), shot = h.what === "goal", [cx, , cz] = shot ? [x1 * 0.94, 0, z1 - Math.sign(z1) * 0.06] : this.ballAt(b), dir = Math.atan2(cx - bx, cz - bz), dx = Math.sin(dir), dz = Math.cos(dir), turnTo = Math.atan2(dx, dz); if (this.chalks.children.length) this.mark({});
       const turn = Math.atan2(Math.sin(turnTo - y0), Math.cos(turnTo - y0)) * 0.55; if (shot) { this.ground?.noise(side ? 0.1 : 0.45, side ? 0.45 : 0.1); void this.go(() => this.shotFrom(x0, z0, x1, z1, side, 0, again), 0.42); }
@@ -162,7 +163,7 @@ export class View {
     await Promise.all([bulge, ...jump]); if (again) return; await this.run(0.25, () => undefined); g?.goal(false); g?.noise(side ? 0.06 : 0.3, side ? 0.3 : 0.06);
   }
   /** back to looking at the whole board, and everybody walks back for the kick-off. */
-  async regroup(p: Pos, say: (w: "back") => void) {
+  async regroup(p: Pos, say: (w: "back") => void) { this.lastShot = 0;
     void this.go(() => this.home, 0.7); this.ground?.feel("calm"); const jobs = this.crew.map((m) => { const s = p.men.indexOf(m.m); if (s < 0) return null; const a = m.g.position.clone(), k0 = m.r.scale.x, rx = m.r.rotation.x, far = Math.hypot(a.x - X(s), a.z - Z(s)); return this.run(0.55, (t) => { const k = ease(t); m.g.position.set(a.x + (X(s) - a.x) * k, Math.sin(t * Math.PI) * Math.min(1, far * 0.3), a.z + (Z(s) - a.z) * k); m.r.scale.setScalar(k0 + (SIZE - k0) * k); m.r.rotation.x = rx * (1 - k); if (t >= 1) say("back"); }, 0.15 + 0.03 * kindOf(m.m)); }); const b = this.ball.position.clone(), e = this.ballAt(p.ball);
     await Promise.all([...jobs, this.run(0.75, (t) => { const k = ease(t); this.ball.position.set(b.x + (e[0] - b.x) * k, R + Math.sin(t * Math.PI) * 1.4, b.z + (e[2] - b.z) * k); })]); this.place(p);
   }
@@ -201,6 +202,8 @@ export class View {
   private aim() {
     const p = this.now, j = this.trauma ** 2, t = this.clock * 31, sx = j * 0.22 * Math.sin(t * 1.7), sy = j * 0.16 * Math.sin(t * 2.3), c = Math.cos(p.tilt) * p.d; this.cam.position.set(p.x + Math.sin(p.yaw) * c + sx, p.y + Math.sin(p.tilt) * p.d + sy, p.z + Math.cos(p.yaw) * c); this.cam.lookAt(p.x + sx, p.y + sy, p.z); this.cam.rotateZ(j * 0.02 * Math.sin(t * 1.1)); this.cam.setViewOffset(this.w, this.h, p.ox, p.oy, this.w, this.h); this.cam.updateMatrixWorld();
     // from high up the men lean back a little, so you see faces and hands and not the tops of heads; the lower you look from, the straighter they stand
+    // you look over the nearer goal: it thins out so your keeper stands clear of it
+    for (const g of this.goals) { const k = clamp((Math.cos(p.yaw) * g.s - 0.35) / 0.4) * (this.lastShot === g.s ? 0 : 1); g.post.opacity = 1 - 0.68 * k; g.net.opacity = 0.72 - 0.58 * k; g.post.depthWrite = k < 0.5; }
     this.rim.intensity = this.isFront ? 1.2 : mix(0.12, 1.5, clamp((p.tilt - 0.5) / 0.4)); // low down, the far light would turn the marble white
     const k = LEAN * clamp((p.tilt - 0.35) / 0.65), y = p.yaw; this.leanM.set(1, -Math.sin(y) * k, 0, 0, 0, 1, 0, 0, 0, -Math.cos(y) * k, 1, 0, 0, 0, 0, 1); this.ground?.look(this.home.yaw, this.front, k, 1 - 0.3 * clamp((p.tilt - 0.6) / 0.4));
   }
@@ -213,7 +216,7 @@ export class View {
   fit(w: number, h: number, room: Room) {
     const same = w === this.w && h === this.h; this.w = w; this.h = h; this.room = room; if (!same) { this.px = Math.min(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, w * h > 1.4e6 ? 1.5 : 2.5); this.gl.setPixelRatio(this.px); this.gl.setSize(w, h, false); this.ground?.point(this.px); } this.cam.aspect = w / h; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
     const fw = w - room.left - room.right, fh = h - room.top - room.bottom, ratio = fh / fw, side = (this.sideways = ratio < (h < 560 ? 1.05 : 0.7)), keep = this.now, yaw = (this.mine ? Math.PI : 0) + (side ? Math.PI / 2 : 0), p: Pose = { x: 0, y: 0, z: 0, d: 30, tilt: 0, yaw, ox: 0, oy: 0 };
-    const f = this.front, pts = (side ? [[-3.75, 0, -5.6], [3.75, 0, -5.6], [-3.75, 0, 5.6], [3.75, 0, 5.6]] : [[-3.66, 0, -5.55 * f], [3.66, 0, -5.55 * f], [-3.66, 0, 5.5 * f], [3.66, 0, 5.5 * f]]).map((q) => new THREE.Vector3(...(q as [number, number, number]))); p.tilt = ((side ? 60 : 56 + 11 * clamp((ratio - 1.05) / 0.5)) * Math.PI) / 180; let lo = 10, hi = 90, box = [0, 0, 0, 0];
+    const f = this.front, pts = (side ? [[-3.75, 0, -5.6], [3.75, 0, -5.6], [-3.75, 0, 5.6], [3.75, 0, 5.6]] : [[-3.66, 0, -5.55 * f], [3.66, 0, -5.55 * f], [-3.66, 0, 5.5 * f], [3.66, 0, 5.5 * f]]).map((q) => new THREE.Vector3(...(q as [number, number, number]))); p.tilt = ((side ? 60 : 56 + 11 * clamp((ratio - 1.05) / 0.5) - 14 * clamp((1.05 - ratio) / 0.35)) * Math.PI) / 180; let lo = 10, hi = 90, box = [0, 0, 0, 0];
     for (let i = 0; i < 26; i++) { p.d = (lo + hi) / 2; this.now = p; this.trauma = 0; this.aim(); box = [9, -9, 9, -9]; for (const q of pts) { const v = q.clone().project(this.cam); box = [Math.min(box[0], v.x), Math.max(box[1], v.x), Math.min(box[2], v.y), Math.max(box[3], v.y)]; } if (((box[1] - box[0]) / 2) * w <= fw - 4 && ((box[3] - box[2]) / 2) * h <= fh) hi = p.d; else lo = p.d; }
     // what is left over goes to the far end, where the other player sits
     const size = ((box[3] - box[2]) / 2) * h, spare = fh - size, mid = (1 - (box[2] + box[3]) / 2) * h * 0.5, low = h - room.bottom - size / 2 - spare * (spare > 30 ? 0.2 : 0.5); p.oy = mid - low; p.ox = ((1 + (box[0] + box[1]) / 2) * w) / 2 - (room.left + fw / 2); this.home = p; if (!this.acts.length) for (const m of this.crew) if (m.at >= 0) m.r.rotation.y = this.stance(m); this.lookFrom(); this.now = this.tripping ? keep : { ...this.at() };
