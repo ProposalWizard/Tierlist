@@ -180,3 +180,16 @@
 .cr[data-mode="wide"] .cr-match[data-finale] > .cr-sums { left: 5%; right: auto; top: 12%; }
 .cr .cr-you { padding: 10px 12px; border-radius: 8px; background: linear-gradient(168deg, rgba(44,48,120,.96), rgba(13,13,44,.97)); box-shadow: inset 0 1.5px 0 rgba(190,208,255,.5), 0 8px 20px rgba(3,3,16,.5); } .cr .cr-you small { color: #dfe2fa; }
 .cr .cr-table strong small { font: 600 15px/1 var(--text); color: #dfe2fa; }
+.cr .cr-deck { grid-template-columns: minmax(0, 1fr); } .cr[data-mode="phone"] .cr-strip { --cw: min(calc((100vw - 48px) / 6), 94px); flex-wrap: wrap; gap: 4px; } .cr[data-mode="phone"] .cr-strip > span { flex: 0 0 var(--cw); }
+/* a phone on its side */
+.cr[data-mode="short"] .cr-match .cr-where { white-space: nowrap; font-size: 17px; min-width: 0; } .cr[data-mode="short"] .cr-match .cr-where small { display: none; } .cr[data-mode="short"] .cr-match[data-finale] > .cr-sums { left: 4%; right: auto; top: 10%; }
+.cr[data-mode="short"] .cr-won .cr-opened { position: absolute; left: 14px; bottom: 12px; width: 44vw; grid-auto-flow: row; gap: 6px; } .cr[data-mode="short"] .cr-won .cr-board li { min-height: 34px; } .cr[data-mode="short"] .cr-won .cr-board li i { transform: scale(.85); }
+.cr[data-mode="short"] .cr-end[data-won] > h1 { font-size: 38px; } .cr[data-mode="short"] .cr-end[data-won] > .cr-ladder { display: none; }
+.cr[data-mode="short"] .cr-match .cr-cash .cr-item { display: none; }
+/* a short phone */
+@media (max-height: 740px) { .cr[data-mode="phone"] .cr-front .cr-title { font-size: min(18vw, calc(92vw / var(--len, 3))) !important; } .cr[data-mode="phone"] .cr-front .cr-title small { margin-top: 12px; } .cr[data-mode="phone"] .cr-front .cr-hero > span { --cw: min(25vw, 15vh); } .cr[data-mode="phone"] .cr-front .cr-hero > span:nth-child(3) { margin-top: 0; } .cr[data-mode="phone"] .cr-end[data-won] > .cr-ladder { display: none; } .cr[data-mode="phone"] .cr-end[data-won] .cr-team .cr-item { width: 78px; height: 78px; } .cr[data-mode="phone"] .cr-end[data-won] .cr-team .cr-man { --mw: 46px; } .cr[data-mode="phone"] .cr-end[data-won] > h1 { font-size: 38px; } .cr[data-mode="phone"] .cr-bestbox > b { font-size: 40px; } }
+.cr .cr-end .cr-opened { align-self: end; }
+/* a party cup on a computer: the pitch keeps its room, and four players fit beside it */
+.cr[data-mode="wide"] .cr-match:has(.cr-strip4) { grid-template-areas: "top bench bench" "foe bench bench" "strip gap gap" "sums gap gap" "sums gap gap" "x hand acts"; }
+.cr[data-mode="wide"] .cr-match .cr-strip4 ol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cr[data-mode="wide"] .cr-match .cr-strip4 li .cr-man { display: none; } .cr[data-mode="wide"] .cr-match .cr-strip4 li { padding: 7px 10px 10px; } .cr[data-mode="wide"] .cr-match .cr-strip4 li > span:last-child { display: block; } .cr[data-mode="wide"] .cr-match .cr-strip4 small { display: flex; justify-content: space-between; } .cr[data-mode="wide"] .cr-match:has(.cr-strip4) .cr-sums { margin-top: clamp(0px, 2.4vh, 40px); gap: 8px; } .cr[data-mode="wide"] .cr-match:has(.cr-strip4):not([data-finale]) .cr-sum { font-size: clamp(32px, 2.8vw, 44px); }
+.cr[data-mode="phone"] .cr-partyfoot .cr-next .cr-man { display: none; } .cr[data-mode="phone"] .cr-partyfoot .cr-next small { white-space: nowrap; }
