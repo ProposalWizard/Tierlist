@@ -39,7 +39,7 @@ export const PLAYGROUND_LEVELS: Level[] = [
   },
   {
     id: "p05", name: "Merry-Go-Round", set: "playground",
-    cam: { at: [3.2, 1.9, 8.1], look: [4.35, 0.4, -3], fov: 60 },
+    cam: { at: [3.2, 1.9, 8.1], look: [4.34, -0.13, -2.92], fov: 60 },
     ball: [3.55, 0, 5.5], reach: [5, 12], loft: [58, 48],
     toys: [{ kind: "carousel", id: "carousel", at: [4.4, 0, -1.7], secs: 6.4, tub: 0 }],
     target: "carousel", par: 4,
@@ -47,7 +47,7 @@ export const PLAYGROUND_LEVELS: Level[] = [
   },
   {
     id: "p01", name: "Cold Start", set: "playground",
-    cam: { at: [1.1, 1.55, 7.9], look: [-0.2, 1.5, -4], fov: 60 },
+    cam: { at: [0.91, 1.55, 7.92], look: [-0.38, 0.62, -3.94], fov: 60 },
     ball: [0.35, 0, 5.3], reach: [4, 13], loft: [66, 55],
     toys: [{ kind: "hoop", id: "hoop", at: [-0.35, 0, -2.9], yaw: 6, h: 2.2 }, { kind: "pigeons", id: "pigeons", spots: [[-2.1, 0, -1.6], [-2.5, 0, -1.2], [-1.8, 0, -1.0]] }],
     target: "hoop", par: 3,
@@ -63,7 +63,7 @@ export const PLAYGROUND_LEVELS: Level[] = [
   },
   {
     id: "p09", name: "Late for Class", set: "playground",
-    cam: { at: [-0.35, 1.6, 7.6], look: [-1.65, 1.75, -5], fov: 56 },
+    cam: { at: [-0.35, 1.6, 7.6], look: [-1.65, 1.02, -4.99], fov: 56 },
     ball: [-0.75, 0, 4.4], reach: [5, 14], loft: [54, 42],
     toys: [{ kind: "lights", id: "lights" }, { kind: "pigeons", id: "pigeons", spots: [[-2.9, 0, -2.6], [-2.5, 0, -3.1], [-0.4, 0, -2.8]] }],
     target: "window", par: 6,
@@ -102,7 +102,7 @@ export const PLAYGROUND_LEVELS: Level[] = [
   },
   {
     id: "p06", name: "Top of the World", set: "playground",
-    cam: { at: [-1.35, 1.6, 8.05], look: [-5.4, 1.45, 1.4], fov: 58 },
+    cam: { at: [-1.32, 1.6, 8.03], look: [-5.36, 1.05, 1.4], fov: 58 },
     ball: [-2.6, 0, 5.4], reach: [2.8, 7.4], loft: [68, 58],
     toys: [{ kind: "mat", id: "mat", at: [-5.75, 1.7, 1.55], yaw: 0, w: 1.26, d: 1.26 }, { kind: "goal", id: "goal", at: [3.6, 0, 0.1], yaw: -90, w: 2.5, h: 1.4 }, { kind: "hopper", id: "hopper", at: [1.2, 0, -0.75] }],
     target: "mat", par: 5,

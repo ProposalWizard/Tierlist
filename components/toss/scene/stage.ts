@@ -116,9 +116,14 @@ export class Stage {
   setTier(t: Tier, dprMax = 2) {
     this.tier = t; const direct = t === 3; this.post.blur = t < 2; this.post.samples = t < 3 ? 4 : 0; this.extra?.tier?.(t);
     for (const m of this.mats) { const has = "DIRECT" in m.defines; if (has !== direct) { if (direct) m.defines.DIRECT = ""; else delete m.defines.DIRECT; m.needsUpdate = true; } }
-    this.size(this.w, this.h, Math.min(dprMax, [2, 2, 1.5, 1.35][t]));
+    this.size(this.w, this.h, Math.min(dprMax, [2, 2, 1.5, 1.35][t])); this.lift(this.brightness);
   }
-  size(w: number, h: number, dpr = this.dpr) { if (!w || !h) return; this.w = w; this.h = h; this.dpr = dpr; this.gl.setPixelRatio(1); this.gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false); this.cam.aspect = w / h; if (this.tier < 3) this.post.size(Math.round(w * dpr), Math.round(h * dpr)); }
+  /** The most pixels to draw at each step down: a phone is never near it, a big sharp computer screen would be five times over. */
+  private static MOST = [2.3e6, 1.8e6, 1.3e6, 0.9e6];
+  private brightness = 1;
+  /** Brighter than it is (1 = as it is): the map from above. Part of the last pass; the plainest drawing has none, so there the page does it. */
+  lift(k: number) { this.brightness = k; this.post.last.lift.value = k; const f = k > 1 && this.tier === 3 ? `brightness(${k}) saturate(1.08)` : "", s = this.gl.domElement.style; if (s.filter !== f) s.filter = f; }
+  size(w: number, h: number, dpr = this.dpr) { if (!w || !h) return; this.w = w; this.h = h; this.dpr = dpr; dpr = Math.min(dpr, Math.sqrt(Stage.MOST[this.tier] / (w * h))); this.gl.setPixelRatio(1); this.gl.setSize(Math.round(w * dpr), Math.round(h * dpr), false); this.cam.aspect = w / h; if (this.tier < 3) this.post.size(Math.round(w * dpr), Math.round(h * dpr)); }
 
   /** Point the camera. A very thin phone gets a slightly taller view so the sides still fit. */
   look(s: Shot): number { const { cam, u } = this, tall = Math.tan((s.fov * Math.PI) / 360) * Math.max(1, 0.45 / cam.aspect); cam.fov = (Math.atan(tall) * 360) / Math.PI; cam.position.copy(s.at); cam.up.set(0, 1, 0); cam.lookAt(s.look); if (s.roll) cam.rotateZ(s.roll); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); (u.uEye.value as T.Vector3).copy(s.at); return tall; }

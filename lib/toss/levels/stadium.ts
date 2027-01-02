@@ -22,7 +22,7 @@ export const STADIUM_LEVELS: Level[] = [
   },
   {
     id: "t03", name: "Top Bins", set: "stadium", mood: { crowd: 0.14, night: 0.04 },
-    cam: { at: [0.3, 2.4, -19.6], look: [1.5, -2.27, -52], fov: 40 }, ball: [0, 0, -25.2], reach: [14, 40], loft: [56, 50],
+    cam: { at: [0.16, 2.4, -19.61], look: [1.36, -2.27, -52.01], fov: 40 }, ball: [0, 0, -25.2], reach: [14, 40], loft: [56, 50],
     toys: [GOAL, FAR, { kind: "topbins", id: "bins", at: [0, 0, -52.5], goal: "goal" }], target: "bins", par: 5,
     stars: [{ icon: "in", say: "In the right-hand bin", need: [] }, FIRST, clean("Don't touch the rim", "rim", "outside")],
   },
@@ -66,7 +66,7 @@ export const STADIUM_LEVELS: Level[] = [
   },
   {
     id: "t10", finale: true, name: "Roof to Hoop", set: "stadium", mood: { crowd: 1, night: 1 },
-    cam: { at: [0.9, 31.9, 72.2], look: [0, 10.5, -24], fov: 36 }, ball: [0.2, 28.4, 66], reach: [62, 108], loft: [27, 25],
+    cam: { at: [0.64, 31.9, 72.2], look: [-0.25, 7.05, -23.17], fov: 36 }, ball: [0.2, 28.4, 66], reach: [68, 112], loft: [35, 33],
     toys: [GOAL, FAR, { kind: "bighoop", id: "hoop", at: [0, 0, -24], yaw: 0, h: 9, k: 4.4 }], target: "hoop", par: 8,
     opens: { cam: { at: [9, 3.4, -11], look: [0, 9, -24], fov: 62 }, via: [[16, 24, 20], [6, 36, 62]], secs: 4.4 },
     ride: [{ by: [0, 34, 36], at: [2.5, 36, 52], look: [0, 9, -24], hold: 0.5, fov: 44 }, { by: [0, 29, 0], at: [6.5, 20, 9], look: [0, 9, -24], hold: 0.55, fov: 54 }, { by: [0, 10, -23.6], at: [5.2, 6.2, -12.6], look: [0, 8.6, -24], hold: 0.7, fov: 58 }],

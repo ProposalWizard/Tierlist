@@ -17,7 +17,7 @@ export const MOON_LEVELS: Level[] = [
   },
   {
     id: "m02", name: "Round and Round", set: "moon",
-    cam: { at: [13.6, 5.6, 13.9], look: [14.1, -0.9, -4], fov: 58 }, ball: [13.75, 0, 8.4], reach: [2.4, 17], loft: [58, 52],
+    cam: { at: [13.6, 5.6, 13.9], look: [14.09, -1.5, -3.77], fov: 58 }, ball: [13.75, 0, 8.4], reach: [2.4, 17], loft: [58, 52],
     toys: [{ kind: "cup", id: "cup" }], target: "cup", lasts: 18, par: 2,
     stars: [{ icon: "crater", say: "Into the crater, down the hole", need: [] }, { icon: "bounce", say: "Three bounces at the most", need: [{ most: 3 }] }, { icon: "bounce", say: "Two bounces at the most", need: [{ most: 2 }] }],
   },
