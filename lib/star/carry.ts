@@ -207,7 +207,7 @@ export function skillCarry(c: Carry, read: Read, more = false): boolean {
 }
 /** Up is up the screen (RUL-3D-052), so a drawing to the left leaves to the picture's left: of his two sides, the one that takes him nearest to where it would have if he ran straight up. `side`: as drawn. 1: clockwise of his run. */
 export function sideFor(from: Vec2, side: 1 | -1, exit: number): 1 | -1 {
-  const b = Math.atan2(from.x, -from.y), e = (exit * Math.PI) / 180, near = (s: number) => Math.cos(b + s * e - side * e);
+  const b = Math.atan2(from.x, -from.y), e = (exit * Math.PI) / 180, near = (s: number) => Math.cos(b + s * e - side * e) + 0.3 * Math.cos(b + s * e); // (as near either way, straight across: up the pitch)
   return near(side) >= near(-side) - 1e-9 ? side : (-side as 1 | -1);
 }
 /** `h`: the way he was running as the thumb set off (a sideways stick has begun to steer him by now). `at`: this far into it already (s). */

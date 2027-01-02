@@ -40,8 +40,9 @@ if (process.argv[1]?.includes("skillInputs")) {
   for (const i of INPUTS.filter((q) => q.exit)) for (const side of [-1, 1] as const) {
     assert.equal(sideFor(c0(0), side, i.exit), side); // straight up: as drawn
     for (let deg = -180; deg < 180; deg += 5) {
-      const s = sideFor(c0(deg), side, i.exit), off = (q: number) => Math.cos(((deg + q * i.exit - side * i.exit) * Math.PI) / 180);
-      assert(off(s) >= off(-s) - 1e-6); assert.equal(sideFor(c0(-deg), -side as 1 | -1, i.exit) + s, 0, `${i.id} ${deg}`); // (a mirror of itself)
+      const s = sideFor(c0(deg), side, i.exit), leaves = ((deg + s * i.exit) * Math.PI) / 180;
+      if (Math.abs(Math.abs(deg) - 90) <= 5 && Math.abs(i.exit - 90) < 10) assert(Math.cos(leaves) > 0.9, `${i.id} ${deg}: across the pitch, it turns him up it`);
+      assert.equal(sideFor(c0(-deg), -side as 1 | -1, i.exit) + s, 0, `${i.id} ${deg}`); // (a mirror of itself)
     }
   }
   assert.equal(sideFor(c0(180), -1, 32), 1); // running back down the screen, a drawing to the left still leaves to the screen's left
