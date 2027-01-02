@@ -26,10 +26,10 @@ def nears():      # moments a badge is at the mouth of the gap and stays in, fiv
 class RingJob:
     def __init__(s,J):
         s.J=J;s.end=float(T_END);s.run=dict(ev=[(e[0],900 if e[1]=='out' else e[3]*900) for e in ev if e[1] in('hoop','out')])
-        c=nears();pick=[c[i] for i in sorted({round(x) for x in np.linspace(0,len(c)-1,J.get('reacts',3))})];s.win=[(q-.2,q+.45) for q in pick]
-        n=int(s.end*200)+1;tau=np.arange(n)/200;sm=lambda a,b,r:np.clip((tau-a)/r+.5,0,1)*np.clip((b-tau)/r+.5,0,1);Wn=sm(-1,J['intro'],.5);SL=sm(s.end-.75,s.end+9,.3)
-        for w in [(q-.2,q+.45) for q in c]: SL=np.maximum(SL,sm(*w,.15));Wn=np.maximum(Wn,sm(w[0]-.2,w[1]+.15,.25))      # every near miss slows; between them it races
-        s.K=J['fast'];v=1+(s.K-1)*(1-Wn);s.v=v*(1-SL)+J['slow']*SL;s.rt=np.concatenate([[0],np.cumsum(1/s.v[:-1]/200)]);s.tau=tau;s.VE=float(s.rt[-1]);s.total=s.VE+J['tail'];s.NF=int(s.total*F.FPS);s.last=J['year']
+        c=nears();pick=[c[i] for i in sorted({round(x) for x in np.linspace(0,len(c)-1,J.get('reacts',3))})];s.win=[(q+.16,q+.6) for q in pick]      # the shout lands just AFTER it stays in, never before
+        n=int(s.end*200)+1;tau=np.arange(n)/200;sm=lambda a,b,r:np.clip((tau-a)/r+.5,0,1)*np.clip((b-tau)/r+.5,0,1);Wn=sm(-1,J['intro'],1.2);SL=sm(s.end-.75,s.end+9,.8)
+        for w in [(q-.2,q+.45) for q in c]: SL=np.maximum(SL,sm(*w,.55));Wn=np.maximum(Wn,sm(w[0]-.35,w[1]+.35,.9))      # every near miss slows; between them it races
+        s.K=J['fast'];ez=lambda q:q*q*(3-2*q);Wn,SL=ez(Wn),ez(SL);v=1+(s.K-1)*(1-Wn);s.v=v*(1-SL)+J['slow']*SL;s.rt=np.concatenate([[0],np.cumsum(1/s.v[:-1]/200)]);s.tau=tau;s.VE=float(s.rt[-1]);s.total=s.VE+J['tail'];s.NF=int(s.total*F.FPS);s.last=J['year']
     sim=F.Job.sim;speed=F.Job.speed;real=F.Job.real
     def year(s,t): return s.last if t>=s.end else 2027+int((s.last-2027)*max(0,t-.75)/(s.end-.75))
 F.Job=RingJob
