@@ -1,4 +1,4 @@
-"""Mind the Window's app icon, three ideas.  python icon_window.py a|b|c OUT.png 1024 64
+"""Mind the Window's app icon, three ideas.  python icon_window.py a|b|c|w OUT.png 1024 64
 a: the boy, horrified, through the hole he made · b: the ball coming through the pane at you · c: the window itself is horrified, its broken glass for teeth"""
 from stage import *
 from mathutils import Matrix
@@ -57,4 +57,36 @@ if FMT[0] == "c":                                                  # c: just bee
             for i in range(5): o = bx(-.087, .087, 0, .205, -.10, .0, ew, .035); o.matrix_world = M @ T_(-.37 + i * .185, 0, z0 + .028 * (-1) ** i)
         o = ball((0, 0, 0), .46, rot=(.7, .5, .2), sub=6); bpy.context.view_layer.update(); o.matrix_world = T_(.62, -.95, -.62) @ o.matrix_world
     area((-1.8, -2.8, 2.6), (0, 0, 0), 1.3, 190, (1, .92, .78)); area((2.2, 1.0, 1.4), (0, 0, 0), 1.0, 220, (1, .50, .12)); area((1.5, -2.2, -1.2), (0, 0, -.2), 1.0, 30, (1, .6, .35)); cam((0, -4.9, .05), (0, 0, .03), 86)
+if FMT == "w":                                                      # w: a real window in a brick wall, curtains and all, and the ball coming out of it
+    white = mat("frame", (.97, .95, .90), .35, .5, coat=.3); brick = [mat("bk%d" % i, c, .8, .3) for i, c in enumerate(((.62, .13, .045), (.70, .17, .06), (.52, .095, .035)))]; mort = mat("mort", (.80, .62, .48), .9, .2); red = mat("curt", (.85, .03, .05), .7, .3); leaf = mat("leaf", (.10, .42, .04), .6, .4); pot = mat("pot", (.80, .22, .05), .6, .4)
+    sky((1, .80, .30), (.98, .46, .05), 1.6, (0, .1), 1.5); X, Z, t = .80, .84, .13; HC = (.10, -.02)
+    def bx(x0, x1, z0, z1, y0, y1, m, b=.03): return box(x0, x1, y0, y1, z0, z1, m, b)
+    for a in ((-3, -X - .03, -3, 3), (X + .03, 3, -3, 3), (-3, 3, Z + .03, 3), (-3, 3, -3, -Z - .03)): bx(*a, .10, .3, mort, 0)
+    for i in range(-10, 11):                                         # bricks, big enough to read small
+        for j in range(-4, 5):
+            x = j * .50 + (.25 if i % 2 else 0); z = i * .215
+            x0, x1 = x + .015, x + .485; z0, z1 = z + .012, z + .203
+            if z1 > -Z - .05 and z0 < Z + .05: 
+                if x1 > -X - .03 and x0 < X + .03:
+                    if x0 < -X - .06: x1 = -X - .03
+                    elif x1 > X + .06: x0 = X + .03
+                    else: continue
+            bx(x0, x1, z0, z1, .03, .2, brick[int(r.integers(3))], .018)
+    bx(-X, X, Z - t, Z, -.14, .16, white); [bx(a, b, -Z, Z - .03, -.125, .15, white) for a, b in ((-X + .012, -X + t), (X - t, X - .012))]; bx(-X - .14, X + .14, -Z - .09, -Z + .07, -.34, .16, white, .04)
+    def bar(x0, x1, z0, z1): bx(x0, x1, z0, z1, -.03, .07, white, .018)
+    b = .042; bar(-b, b, .40, Z - t); bar(-X + t, -.40, -b, b); bar(.58, X - t, -b, b); bar(-b, b, -Z, -.52)        # the cross, gone where the ball came through
+    for x, z, a in ((-.33, -.05, 24), (.06, .36, -30), (-.09, -.47, 40)): o = bx(-.09, .09, -.04, .04, -.05, .05, white, .012); o.matrix_world = T_(x, -.12, z) @ R_("Y", a)
+    for sg in (-1, 1):                                               # curtains, held back
+        n = 40; V = []; F_ = []
+        for j in range(25):
+            q = j / 24; z = Z - .06 - q * (2 * Z - .10); w = .52 - .30 * math.sin(min(1, q / .62) * 1.571) + (.10 * max(0, q - .62) / .38)
+            for i in range(n + 1): u = i / n; V.append((sg * (X - .05 - u * w), .22 + .045 * math.cos(u * 4.5 * 6.283), z))
+        for j in range(24):
+            for i in range(n): k_ = j * (n + 1) + i; F_.append((k_, k_ + 1, k_ + n + 2, k_ + n + 1))
+        obj("curtain", mesh("curtain", V, F_, True), red)
+    ring(HC, .36, .46, .72, 12, 1.05, .03)
+    for a, q_, z, k_ in ((30, .74, 20, .62), (80, .80, -20, .5), (128, .74, 60, .7), (200, .76, -25, .62), (246, .80, 10, .55)):
+        c_ = math.radians(a); pane([(-.12, -.09), (.20, -.03), (-.04, .15)], 0, .04, ice[3], T_(HC[0] + math.cos(c_) * q_, -.50, HC[1] + math.sin(c_) * q_) @ R_("Y", z) @ R_("X", 20) @ Matrix.Scale(k_, 4))
+    o = ball((0, 0, 0), .44, rot=(.25, .1, .35), sub=6); bpy.context.view_layer.update(); o.matrix_world = T_(.16, -.85, -.16) @ o.matrix_world
+    area((-2.2, -3.4, 2.8), (0, 0, 0), 1.2, 300, (1, .95, .86)); area((0, 1.3, .6), (0, -.6, -.1), 1.2, 120, (1, .75, .35)); area((2.4, -2.4, -.6), (0, 0, 0), 1.2, 45, (.7, .85, 1)); cam((-.10, -5.2, .02), (0, 0, -.03), 93, roll=-5)
 done()
