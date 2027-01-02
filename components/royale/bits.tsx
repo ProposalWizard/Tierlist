@@ -1,0 +1,18 @@
+/** The small pieces every screen is made of: words, pictures, buttons, bars. */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { asset } from "./asset";
+import type { Game } from "./game";
+
+export const num = (n: number) => Math.floor(n).toLocaleString("en-GB"), cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
+/** words with a thick outline, behind the letters so they stay full */
+export const T = ({ children, c }: { children: string | number; c?: string }) => <b className={cx("t", c)} data-t={String(children)}>{children}</b>;
+export const Pic = ({ n, c }: { n: string; c?: string }) => <img src={asset(`/royale/ui/${n}.webp`)} alt="" className={c} draggable={false} />;
+/** a thing you press: its picture, and a word under it */
+export function Ob({ pic, word, tone, c, onClick, children, label, off, hint, k }: { pic: string; word?: string; tone?: "gold" | "small"; c?: string; onClick: () => void; children?: ReactNode; label?: string; off?: boolean; /** the lesson's hand sits on it */ hint?: boolean; k?: string }) { return <button className={cx("ob", c)} onClick={onClick} disabled={off} aria-label={label}><span className="ob-pic"><Pic n={pic} />{hint && <Hand />}</span>{word && <T c={tone}>{word}</T>}{children}{k && <kbd data-t={k}>{k}</kbd>}</button>; }
+export const span = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
+export function Count({ n, c }: { n: number; c?: string }) { const [v, set] = useState(n), now = useRef(n); useEffect(() => { const a = now.current, t0 = performance.now(); if (a === n) return; const id = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 450); now.current = Math.round(a + (n - a) * (1 - (1 - k) ** 3)); set(now.current); if (k === 1) clearInterval(id); }, 33); return () => clearInterval(id); }, [n]); return <T c={c}>{num(v)}</T>; }
+export const Bar = ({ k, kind }: { k: number; kind?: string }) => <span className="bar" data-kind={kind}><i style={{ width: `${Math.max(0, Math.min(1, k)) * 100}%` }} /></span>;
+export const Cost = ({ what, n, have = 1e9 }: { what: "cash" | "talent"; n: number; have?: number }) => <span className="cost" data-short={have < n || undefined} aria-label={`${num(n)} ${what}`}><Pic n={what === "cash" ? "o-cash" : "o-talent"} /><T c={have < n ? "red" : what}>{num(n)}</T></span>;
+export const Hand = () => <svg className="hand" viewBox="0 0 60 76" width="60" height="76" aria-hidden><path d="M19 6c4-3 9-1 10 4l3 20c6-3 9-1 10 2 5-2 8 0 9 3 5 0 7 3 6 8l-3 17c-1 6-6 11-13 12-8 1-15-2-19-8L7 46c-2-4 2-8 6-6l8 7-5-33c0-4 0-6 3-8Z" fill="#fff" stroke="#1b2347" strokeWidth="5" strokeLinejoin="round" /></svg>;
+export const Stars = ({ on, big }: { on: boolean[]; big?: boolean }) => <span className="stars" data-big={big || undefined} role="img" aria-label={`${on.filter(Boolean).length} of 3 stars`}>{on.map((s, i) => <span key={i} data-on={s || undefined} style={{ animationDelay: `${0.3 + on.slice(0, i).filter(Boolean).length * 0.42}s` }}><Pic n={s ? "o-star3" : "o-starx"} /></span>)}</span>;
+export function Page({ g, title, children, foot }: { g: Game; title: string; children: ReactNode; foot?: ReactNode }) { return <section className="page" role="dialog" aria-label={title}><header><h2><T>{title}</T></h2><span className="pair"><Cost what="cash" n={g.club.cash} /><Cost what="talent" n={g.club.talent} /></span><Ob pic="o-card" c="shut" label="Close" onClick={() => g.open_(null)} /></header><div className="scroll">{children}</div>{foot}</section>; }

@@ -111,7 +111,7 @@ Newest first. Each is something that was actually said.
 - **"The idea was to adapt clash of clans not make a completely new game."** / **"nah the away day attack
   sucks, where did sneaking in come from??"** "Breaking in" means smashing through walls and defences with
   your squad, as in Clash. Never stealth, never a side game. Football goes on top of the raid: break in,
-  then play their team for the third star (lib/club/pitch/, components/club/pitch/).
+  then play their team for the third star (lib/royale/pitch/, components/royale/match/).
 - **"It just looks too packed, like in clash of clans u build walls, defences etc."** Fewer buildings asked
   for per stadium (stadium 6 asks 29, was 36), walls from stadium 2 (was 3).
 
@@ -1302,5 +1302,5 @@ that game's groups, pages and search. A new game = one line in GAMES (lib/adminR
 "space feels right". "it also just looks to packed … this just looks like throw as many building
 together". So: grass and air round everything, few things, each one readable on a phone. No carpet of
 buildings. The stadium is the thing you build, and breaking into somebody else's earns you a match
-against the team they trained. First playable version of that idea: the away day
-(components/club/awayday, `node tools/club/awayday-page.mjs`).
+against the team they trained. It is now
+"Knowitball Football Raiders" (the name is in components/royale/name.ts only; the address stays /stadium-royale).

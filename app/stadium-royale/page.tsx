@@ -1,6 +1,7 @@
-/** /stadium-royale, Knowitball Stadium Royale: build a football club from a park pitch. Runs wholly in the browser. */
+/** /stadium-royale: lay out a football ground, raid a rival's, and play their team inside. Runs wholly in the browser. The name on screen is in components/royale/name.ts. */
 import type { Metadata } from "next";
-import ClubBuilder from "@/components/club/ClubBuilder";
+import { NAME } from "@/components/royale/name";
+import Game from "./Game";
 
-export const metadata: Metadata = { title: "Knowitball Stadium Royale", robots: { index: false } };
-export default function Page() { return <ClubBuilder />; }
+export const metadata: Metadata = { title: `Knowitball ${NAME}`, robots: { index: false } };
+export default function Page() { return <Game />; }

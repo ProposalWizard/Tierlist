@@ -11,6 +11,7 @@
  * real shared data, or the code itself (repo).
  */
 
+import { NAME as RAIDERS } from "@/components/royale/name";
 export type AdminSection = "rbd" | "site" | "draft" | "tierlists" | "old" | "studio" | "marketing";
 export type AdminGroup =
   | "career" | "chances" | "match" | "data" | "places3d" | "players" | "money" | "sound"
@@ -136,7 +137,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/last-man-on", "Last Man On", "One player against hundreds of defenders: dribble, score, pick scarves, last till the whistle", "site", "site", "Harry", "live", "browser", "team"),
   P("/football-chess", "Football Chess", "Chess with a ball: six men each, two goals to win, 8 rivals, 60 puzzles and one a day", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Mo and Barry", "Two-player run-and-jump game, online with a friend: two worlds, a map you walk, voice chat", "site", "site", "Leo", "live", "browser", "team"),
-  P("/stadium-royale", "Stadium Royale", "Build a football club from a park pitch, up to a level 10 stadium: place, collect, upgrade, and visit 30 other clubs before they visit you", "site", "site", "Harry", "live", "browser", "team"),
+  P("/stadium-royale", RAIDERS, "Build a stadium and its grounds, defend it, and raid rivals. Break in and you play their team inside", "site", "site", "Harry", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
   P("/admin/site-content", "Site content", "Tierlists, votes, blind rankings, daily games, objectives, cards, feedback", "tierlists", "tierlists", "Harry", "live", "shared", "admin"),
   P("/admin/football/players", "SoFIFA players", "Edit SoFIFA players", "draft", "draft", "Harry", "live", "shared", "admin"),

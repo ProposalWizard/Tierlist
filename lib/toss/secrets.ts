@@ -10,6 +10,7 @@
  * Knowitball's games, and on the site it links there ("they should refer to other games as well"). `id` is what an
  * account would remember, so that later one found here can be worth something in its own game: never rename one.
  */
+import { NAME as RAIDERS } from "@/components/royale/name";
 import type { SurfaceId } from "./surfaces";
 import type { Level, P3, SetId } from "./types";
 
@@ -44,7 +45,7 @@ export const SECRETS: Secret[] = [
   { id: "board", name: "The Tactics Board", as: "pigeon", game: "Read the Game", href: "/read-the-game", world: "playground", level: "p01", at: [-2.25, 0, -2.05], yaw: 30 },
   { id: "grid", name: "Noughts and Crosses", as: "clock", game: "Tic Tac Toe", href: "/tic-tac-toe", world: "playground", level: "p10", at: [-0.1, 1.55, -5], yaw: 0 },
   { id: "card", name: "The First Pick", as: "brick", game: "Draft", href: "/draft", world: "street", level: "s04", at: [-5, 0.75, -2.5], yaw: 90 },
-  { id: "stadium", name: "The Little Stadium", as: "alarm", game: "Knowitball Stadium Royale", href: "/stadium-royale", world: "street", level: "s09", at: [-5, 2.78, -10], yaw: 90 },
+  { id: "stadium", name: "The Little Stadium", as: "alarm", game: `Knowitball ${RAIDERS}`, href: "/stadium-royale", world: "street", level: "s09", at: [-5, 2.78, -10], yaw: 90 },
   { id: "ball", name: "The Golden Ball", as: "gnome", game: "Road to the Golden Ball", href: "/road-to-the-golden-ball", world: "rooftops", level: "r02", at: [4.05, -1.2, -11.1], yaw: -14 },
   { id: "window", name: "The Golden Window", as: "vent", game: "Mind the Window", href: "", world: "rooftops", level: "r06", at: [4.2, -0.1, -12], yaw: 0 },
   { id: "ten", name: "Ten Out of Ten", as: "boots", game: "Ten-A-Ball", href: "/tenable", world: "stadium", level: "t01", at: [-32.6, 0, -2.1], yaw: -62 },
