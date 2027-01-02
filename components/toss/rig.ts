@@ -74,8 +74,8 @@ export class Trip {
 export class Needs {
   private still: V[] = [];
   constructor(level: Level, private toys: ToyBody[], more: V[] = []) {
-    this.still.push(...more); const all = [level, ...(level.then ?? [])]; for (const n of all) { this.still.push({ x: n.ball[0], y: n.ball[1], z: n.ball[2] }); if (n.aim) this.still.push({ x: n.aim[0], y: n.aim[1], z: n.aim[2] }); }
-    const names = new Set(level.stars.flatMap((s) => s.need.flatMap((n) => ("off" in n ? [n.off] : "not" in n ? n.not : "does" in n ? [n.does] : [])))), m = toys.find((t) => t.id === level.target)?.mouth()?.p ?? { x: level.ball[0], y: 0, z: level.ball[2] };
+    this.still.push(...more); for (const s of level.stars) for (const n of s.need) if ("star" in n) this.still.push({ x: n.star[0], y: n.star[1], z: n.star[2] }); const all = [level, ...(level.then ?? [])]; for (const n of all) { this.still.push({ x: n.ball[0], y: n.ball[1], z: n.ball[2] }); if (n.aim) this.still.push({ x: n.aim[0], y: n.aim[1], z: n.aim[2] }); }
+    const names = new Set((level.trick ?? level.stars).flatMap((s) => s.need.flatMap((n) => ("off" in n ? [n.off] : "not" in n ? n.not : "does" in n ? [n.does] : [])))), m = toys.find((t) => t.id === level.target)?.mouth()?.p ?? { x: level.ball[0], y: 0, z: level.ball[2] };
     for (const id of Array.from(names)) { let near: V | null = null, d = 1e9; for (const c of SETS[level.set]!.parts()) if (c.toy === id && c.br < 6) { const q = { x: c.f.p.x + c.bc.x, y: c.f.p.y + c.bc.y, z: c.f.p.z + c.bc.z }, e = Math.hypot(q.x - m.x, q.y - m.y, q.z - m.z); if (e < d) { d = e; near = q; } } if (near && d < 14) this.still.push(near); }
   }
   set(toys: ToyBody[]) { this.toys = toys; }

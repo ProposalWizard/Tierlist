@@ -27,6 +27,8 @@ import { ALL_SHARP, type Cut, cutsFor } from "./director";
 import { carried, Rig, smooth, carriedBall } from "./rig";
 import { due, easiest, isOpen, keep, loadSave, locked, type Save, starsOf, take, type Three, towards } from "./save";
 import { Bits } from "./scene/bits";
+import { Stars } from "./scene/stars";
+import { starAt, wide } from "../../lib/toss/hang";
 import { Guide } from "./scene/guide";
 import { Stage, type Shot, type Tier } from "./scene/stage";
 import { OPEN, prizeAt } from "./scene/secret";
@@ -115,7 +117,7 @@ export class Toss {
   private async into(set: SetId, quiet = false) {
     const art = ART[set]; if (!art) throw new Error(`no picture of ${set}`); if (this.stage.art === art) return; const s = this.stage;
     this.flight = null; this.grab = null; this.hop = null; this.rig.trip = null; if (!quiet) this.set({ at: "load", load: 0, flying: false, words: false, teach: false });
-    await s.enter(art, quiet ? undefined : (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); s.add(this.bits.group, this.bits.materials); this.fit(); s.setTier(s.tier);
+    await s.enter(art, quiet ? undefined : (k) => this.set({ load: k * 0.9 })); if (this.dead) return; this.stage.dress(lookAt(this.snap.save.ball)); this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); this.hang = new Stars(s.u); s.add(this.hang.group, this.hang.materials); s.add(this.bits.group, this.bits.materials); this.fit(); s.setTier(s.tier);
     const all = [...LEVELS.filter((l) => l.set === set).flatMap((l) => Array.from({ length: legsOf(l) }, (_, k) => leg(l, k))), art.map.level, ...(set === "garden" ? [TITLE] : [])]; await s.warm(all, (l) => new Sim(l)); this.sound.world(art.voice ?? null); this.sound.bed(art.bed); this.set({ load: 1, world: set });
   }
   /** Do this in that world, going there first if need be. */
@@ -209,7 +211,13 @@ export class Toss {
 
   /** Lay a level out from its first kick: toys, camera, a fresh ball. */
   private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.hop = null; this.ahead = null; this.out = null; this.back = 0; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.stage.look(l === TITLE ? titleShot(0, this.calm) : l === this.stage.art!.map.level ? this.mapShot() : this.rig.lay(l, this.sim, this.hidden(l))); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); this.drop = 1; this.bits.clear(); this.bits.pull = this.sim.gk; this.guide.hide(); this.thumbOff(); this.misses = 0; this.pulls.clear(); this.since = -0.35; this.ring(); }
-  private fresh() { this.pz = null; if (this.snap.prize) this.set({ prize: null }); OPEN.clear(); this.snap.save.found.forEach((x) => OPEN.add(`secret-${x}`)); this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; this.seat = this.seatWas = this.sim.ridden().d; this.off = { d: this.seat, v: { x: 0, y: 0, z: 0 } }; }
+  private fresh() { this.pz = null; this.sang = 0; if (this.hang) this.hangUp(); if (this.snap.prize) this.set({ prize: null }); OPEN.clear(); this.snap.save.found.forEach((x) => OPEN.add(`secret-${x}`)); this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; this.seat = this.seatWas = this.sim.ridden().d; this.off = { d: this.seat, v: { x: 0, y: 0, z: 0 } }; }
+  /** The gold stars of this kick: the ones on a kick still to come, or already behind you, are not here. */
+  private hang!: Stars;
+  private hangUp() { const own = starsOf(this.snap.save, this.whole.id); this.hang.set([1, 2].map((i) => { const s = this.whole.stars[i], h = starAt(s); return h && legOfStar(this.whole, s) === this.k ? { p: { x: h.p[0], y: h.p[1], z: h.p[2] }, d: wide(h.r), had: own[i] } : null; })); }
+  /** When the ball goes through each of them, as far as this kick is known. */
+  private taken(f: Flight, i: number) { const s = this.whole.stars[i]; if (!starAt(s) || legOfStar(this.whole, s) !== this.k) return -1; const m = f.marks.find((x) => x.c[i].have > 0 || x.c[i].done); return m ? m.t : -1; }
+  private hanging(at: At) { const f = this.flight; for (const i of [1, 2]) { const t = f ? this.taken(f, i) : -1; this.hang.took(i - 1, t >= 0 && this.play >= t ? this.play - t : -1); } this.hang.show(this.wall, this.calm, (at === "play" || at === "won" || at === "watch") && !this.trek && !this.out); }
   /** Where the hidden thing of this level stands: it has to be sharp too. */
   private hidden(l: Level): V[] { return l.toys.flatMap((t) => (t.kind === "secret" ? [{ x: t.at[0], y: t.at[1], z: t.at[2] }] : [])); }
   private read = () => this.stage.views.map((v) => v.read(this.sim.toy(v.id)!));
@@ -298,7 +306,7 @@ export class Toss {
     if (this.trek && !this.moving && (this.part === "out" || this.part === "in" || this.part === "over")) { const T_ = this.trek; shot = T_.step(dt); TURN.set(-1, 0.25, 0.3).normalize(); this.tumble.premultiply(DQ.setFromAxisAngle(TURN, Math.min(0.5, T_.spin * 0.45))).normalize(); if (this.part === "out" && T_.t > T_.secs - 0.38) this.hide(); else if (this.part === "in" && T_.done) this.landed(); }
     if (this.ghost > 0 && f) this.ghost = Math.max(0, this.ghost - dt * 3.2); this.guide.ghostShow = at === "play" || at === "won" ? this.ghost * (this.flight ? 1 : 0.9) : 0; this.bits.update(bt); this.seen = shot; this.paint(shot, dt);
   }
-  private tumble = new T.Quaternion(); private burst = 0;
+  private tumble = new T.Quaternion(); private burst = 0; private sang = 0;
   /** The end of everything there is: the bangs of the fireworks (Lock.tsx draws them). */
   private fire(dt: number) { if (this.calm || (this.burst -= dt) > 0) return; this.burst = 0.5 + Math.random() * 0.6; this.sound.play("lid", 0.22, 0.42 + Math.random() * 0.2, Math.random() * 1.4 - 0.7); }
   private get last() { return this.k === legsOf(this.whole) - 1; }
@@ -334,7 +342,7 @@ export class Toss {
     if (!f && this.hop) BQ.copy(this.hop.q).slerp(SPOT_Q, smooth(Math.min(1, (this.hop.t / this.hop.secs) * 1.25)));
     else if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
     else squash = this.squashAt(f); if (this.out && this.snap.at !== "watch") { p.x = this.out.ball.x; p.y = this.out.ball.y; p.z = this.out.ball.z; squash = undefined; } if (this.trek) { p.x = this.trek.p.x; p.y = this.trek.p.y; p.z = this.trek.p.z; squash = undefined; BQ.premultiply(this.tumble); }
-    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: s.wide || this.snap.at === "map" || this.snap.at === "title" ? s : this.rig.focus(s, p), ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });
+    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) { this.hanging(this.snap.at); this.stage.draw({ shot: s.wide || this.snap.at === "map" || this.snap.at === "title" ? s : this.rig.focus(s, p), ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt }); }
   }
   /** The ball gives when it is struck and when it lands, then rings back to round. */
   private squashAt(f: Flight) {
@@ -353,6 +361,7 @@ export class Toss {
       else if (e.e === "clunk") this.sound.play(e.toy === "ladder" ? "ladder" : e.surf === "clay" ? "clay" : "lidback", Math.min(0.9, 0.25 + e.speed * 0.16), 0.95 + Math.random() * 0.1, pan(e.at));
       else if (e.e === "does" && e.what === "found") this.find(e.toy, e.t); else if (e.e === "does") this.sound.does(e.toy, e.what, pan(e.at)); else if (e.e === "topple") this.sound.play("topple", 0.7); else if (e.e === "through") this.sound.play("whoosh", 0.9, 1.1);
     }
+    for (const i of [1, 2]) { const t = this.taken(f, i); if (t >= 0 && this.play >= t && !(this.sang & (1 << i))) { const p = starAt(this.whole.stars[i])!.p, n = this.sang ? 1 : 0; this.sang |= 1 << i; this.sound.star(n); if (!this.calm) this.bits.spark({ x: p[0], y: p[1], z: p[2] }, wide(starAt(this.whole.stars[i])!.r)); navigator.vibrate?.(10); } } if (this.play < 0.02) this.sang = 0;
     if (f.near && this.play > f.closest + 0.02 && !this.cheered) { this.cheered = true; this.sound.play("ooh", 0.42, 1.12); } if (this.play < 0.02) this.cheered = false;
     const m = [...f.marks].reverse().find((x) => x.t <= this.play); if (m && m.c !== this.snap.counts && this.snap.at === "play") this.set({ counts: m.c });
   }
@@ -369,7 +378,7 @@ export class Toss {
   // ------------------------------------------------------------ winning
   private win(f: Flight, join = false) {
     this.reel.push({ level: this.level, flight: f }); const got = f.marks[f.marks.length - 1].c.map((c) => c.done) as Three, before = starsOf(this.snap.save, this.whole.id), best = before.map((b, i) => b || got[i]) as Three, fresh = got.map((g, i) => g && !before[i]) as Three, save = { ...this.snap.save, magnet: Math.max(0, this.snap.save.magnet - this.pulls.size) /* only used up by a kick that went in */, stars: { ...this.snap.save.stars, [this.whole.id]: best } };
-    keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.stay = false; this.set({ at: "won", join, gone: false, flying: false, got, fresh, best, shown: 0, save }); buzz("win");
+    keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.stay = false; const line = (t: Three) => (this.whole.trick ? ([...t].sort((x, y) => Number(y) - Number(x)) as Three) : t) /* stars in the air are all alike: they fill up from the left */; this.set({ at: "won", join, gone: false, flying: false, got: line(got), fresh: line(fresh), best: line(best), shown: 0, save }); buzz("win");
   }
   /** They have asked to see it again: do not run off. */
   private stay = false;

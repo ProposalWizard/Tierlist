@@ -27,8 +27,9 @@ export class Judge {
       const e = s.events[this.seen];
       if (e.e === "hit") { if (!this.in) this.hits.push(e); } else { this.other.push(e); if (e.e === "in") this.in = true; }
     }
-    if (!this.in && s.phase === "fly") for (const st of this.level.stars) for (const n of st.need) { if ("round" in n) this.pass(n.round, s); else if ("under" in n) this.line(n.under, s); else if ("over" in n) this.line(n.over, s); }
+    if (!this.in && s.phase === "fly") for (const st of this.level.stars) for (const n of st.need) { if ("star" in n) { const p = s.ball.p; if ((p.x - n.star[0]) ** 2 + (p.y - n.star[1]) ** 2 + (p.z - n.star[2]) ** 2 < n.r * n.r) this.took.add(n); } else if ("round" in n) this.pass(n.round, s); else if ("under" in n) this.line(n.under, s); else if ("over" in n) this.line(n.over, s); }
   }
+  private took = new Set<Need>();
   /** Which way past the washing line, the first time it gets there. */
   private line(id: string, s: Sim) {
     const w = s.toy(id) as unknown as { a: V3; b: V3; line(k: number): number } | undefined; if (!w || this.side.has(id)) return;
@@ -44,6 +45,7 @@ export class Judge {
   private need(n: Need): Count {
     const yes = (done: boolean, dead = false): Count => ({ done, dead, have: done ? 1 : 0, want: 1 }), target = this.level.target;
     if ("off" in n) { const have = this.hits.filter((h) => is(h, n.off)).length, want = n.times ?? 1; return { done: have >= want, dead: this.in && have < want, have: Math.min(have, want), want }; }
+    if ("star" in n) { const c = yes(this.took.has(n)); c.dead = this.in && !c.done; return c; }
     if ("not" in n) { const bad = this.hits.some((h) => n.not.some((x) => is(h, x))); return yes(!bad, bad); }
     if ("bounces" in n) { const have = this.hits.filter((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]).length; return { done: have >= n.bounces, dead: this.in && have < n.bounces, have: Math.min(have, n.bounces), want: n.bounces }; }
     if ("straight" in n || "most" in n) { const bad = this.hits.filter((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]).length > ("most" in n ? n.most : 0); return yes(!bad, bad); }

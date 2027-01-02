@@ -56,6 +56,8 @@ export class Bits {
   }
   /** Sparks a special ball leaves behind it. */
   trail(p: P, cols: [number, number, number][]) { this.chip({ p: { x: p.x + rnd(-0.06, 0.06), y: p.y + rnd(-0.06, 0.06), z: p.z + rnd(-0.06, 0.06) }, v: { x: rnd(-0.2, 0.2), y: rnd(-0.1, 0.35), z: rnd(-0.2, 0.2) }, size: rnd(0.008, 0.017), kind: 2, col: cols[Math.floor(Math.random() * cols.length)], life: rnd(0.35, 0.8), drag: 3, g: 0.8 }); }
+  /** A gold star bursts: bits of it go everywhere. `d`: how wide it was. */
+  spark(p: P, d: number) { for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), e = rnd(-1, 1), c = Math.sqrt(1 - e * e), s = rnd(1.2, 3.6) * d; this.chip({ p: { x: p.x + Math.cos(a) * c * d * 0.25, y: p.y + e * d * 0.25, z: p.z + Math.sin(a) * c * d * 0.25 }, v: { x: Math.cos(a) * c * s, y: e * s + 0.8 * d, z: Math.sin(a) * c * s }, size: rnd(0.02, 0.045) * d, kind: 2, col: [[2.2, 1.3, 0.25], [1.5, 0.75, 0.08], [2.4, 2, 1.1]][i % 3] as [number, number, number], life: rnd(0.35, 0.75), drag: 2.6, g: 3 }); } }
   /** The ball meets something. */
   hit(surf: string, p: P, n: P, speed: number) {
     const k = Math.min(1, speed / 7); if (surf === "water") return this.splash(p, k); if (k < 0.12) return;

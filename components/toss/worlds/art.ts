@@ -56,7 +56,7 @@ export interface WorldArt {
   /** Star drawings only this world uses. */
   icons?: Record<string, ReactNode>;
   /** The picture behind the levels of this world, and where its stops stand in it (shares of the screen). */
-  map: { level: Level; /** `wide`: a screen wider than it is tall, more or less (isWide) */ shot(t: number, calm: boolean, wide?: boolean): Shot; stops: [number, number][]; /** on a wide screen; worked out (wayWide) unless told */ wide?: [number, number][] };
+  map: { level: Level; /** `wide`: a screen wider than it is tall, more or less (isWide) */ shot(t: number, calm: boolean, wide?: boolean): Shot; stops: [number, number][]; /** on a wide screen; worked out (wayWide) unless told */ wide?: [number, number][]; /** where the name goes on a wide screen, 0..1 down (just under the top unless told) */ name?: number };
   /** The sound of being there: a file in sound/, the seconds it loops between, how loud. */
   bed: { file: string; loop: [number, number]; gain: number };
   /** Its own knocks, answers and loops (see sound.ts). */

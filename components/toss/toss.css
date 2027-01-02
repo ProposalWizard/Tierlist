@@ -41,6 +41,9 @@
 .mw-name i { display: flex; gap: 5px; margin-left: 9px; }
 .mw-name u { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; opacity: .75; }
 .mw-name u[data-on] { background: var(--gold); border-color: var(--gold); opacity: 1; }
+.mw-goal { position: absolute; top: calc(var(--t) + 58px); left: 16px; right: 16px; pointer-events: none; filter: drop-shadow(0 1px 5px rgba(20, 10, 0, .6)); }
+.mw-goal span { display: flex; gap: 5px; }
+.mw-goal p { margin: 7px 0 0; font: 600 22px/1.1 "MW", "Barlow Semi Condensed", "Arial Narrow", sans-serif; text-transform: none; }
 .mw-dares { position: absolute !important; top: calc(var(--t) + 56px); left: 10px; padding: 4px 10px 6px 6px !important; display: grid !important; gap: 8px; text-align: left; filter: drop-shadow(0 1px 5px rgba(20, 10, 0, .6)); }
 .mw-dares > span { display: flex; align-items: center; height: 31px; gap: 7px; }
 .mw-dares .hot > svg:last-of-type { color: var(--gold); transform: scale(1.2); transition: transform .12s; }
@@ -76,17 +79,22 @@
 .mw-top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; padding: calc(var(--t) + 8px) 16px 34px 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; background: linear-gradient(to bottom, rgba(16, 10, 8, .55), rgba(16, 10, 8, 0)); }
 .mw-top button { width: 48px; justify-content: center; pointer-events: auto; }
 .mw-top > span { display: flex; align-items: center; gap: 7px; font: 400 25px/1 "MW Big", "Anton", Impact, sans-serif; }
-.mw-far { position: relative; width: 100%; margin-bottom: -17vh; z-index: 1; pointer-events: none; }
+.mw-far { position: relative; width: 100%; margin-bottom: -5vh; -webkit-mask-image: linear-gradient(to top, transparent, #000 5vh); mask-image: linear-gradient(to top, transparent, #000 5vh); z-index: 1; pointer-events: none; }
 .mw-far svg { display: block; width: 100%; height: auto; }
 .mw-far button { pointer-events: auto; color: var(--gold) !important; opacity: 1 !important; padding: 6px 0; margin-top: -6px; }
 .mw-far b, .mw-far button { position: absolute; left: 50px; font-size: min(9.4vw, 40px); line-height: 1; letter-spacing: .01em; color: #fff8ea; opacity: .74; }
 .mw .mw-far .mw-moonway { left: 24px; width: calc(100% - 30px); height: min(30vw, 124px); display: flex; align-items: center; margin: 0; font: 400 42px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
+@media (min-aspect-ratio: 7/10) { .mw-far { background: linear-gradient(#0b1024, #1d2140 30%, #54395a 52%, #a65f4b 70%, #d99a5b 84%, #c99a62 92.5%, #b98f5c); } .mw-far svg { width: 80vh; margin: 0 auto; } .mw .mw-far .mw-moonway { left: calc(50% - 38vh); width: 76vh; height: 24vh; font-size: 9vh; } }
 .mw-near { position: relative; height: 100%; z-index: 2; }
 /* the place as a picture, until the real one behind it is moving */
 .mw-still { position: absolute; inset: 0; background: center / cover no-repeat; transition: opacity .5s linear; }
 .mw-still[data-off] { opacity: 0; }
 .mw-near[data-wide] h2 { top: 13%; font-size: min(7vh, 64px); }
-.mw-near[data-wide] button { transition: filter .12s; }
+.mw-near[data-wide] button { transition: filter .12s; width: 150px; height: 128px; margin: -70px 0 0 -75px; }
+.mw-near[data-wide] b { font-size: min(10.5vh, 92px); }
+.mw-near[data-wide] button[data-here] b { font-size: min(12vh, 106px); }
+.mw-near[data-wide] button > span svg { width: min(3.9vh, 34px); height: min(3.9vh, 34px); }
+.mw-near button .mw-star path { fill: rgba(20, 12, 2, .66); stroke: #fff8ea; stroke-width: 1.7; } .mw-near button .mw-star.on path { fill: var(--gold); }
 @media (hover: hover) { .mw-near button:not([disabled]):hover { filter: brightness(1.15); } .mw-near button:not([disabled]):hover b { color: var(--gold); } }
 @media (min-aspect-ratio: 7/10) { .mw .mw-up { top: 2.5%; margin-top: 0; } }
 .mw-near h2 { position: absolute; top: 40.5%; left: 0; right: 0; margin: 0; text-align: center; font: 400 min(9.4vw, 40px)/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 14px rgba(14, 10, 0, .7); }
@@ -94,7 +102,8 @@
 .mw-near button { position: absolute !important; width: 92px; height: 84px; margin: -46px 0 0 -46px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-shadow: 0 2px 10px rgba(14, 10, 0, .75); }
 .mw-up { position: absolute; z-index: 4; top: 11.5%; left: 50%; margin: -8px 0 0 -110px; opacity: 0; pointer-events: none; transition: opacity .18s; }
 .mw-up[data-still] { opacity: 1; pointer-events: auto; }
-.mw-up button { width: 220px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 400 23px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 10px rgba(14, 10, 0, .75); }
+.mw-up::before { content: ""; position: absolute; inset: -34px -60px; background: radial-gradient(closest-side, rgba(18, 11, 6, .74), rgba(18, 11, 6, .5) 45%, rgba(18, 11, 6, 0)); }
+.mw-up button { width: 220px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 400 27px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 10px rgba(14, 10, 0, .75); }
 .mw-up svg { transform: rotate(90deg); }
 .mw-near b { font-size: 50px; line-height: .98; }
 .mw-near button > span { display: flex; gap: 2px; filter: drop-shadow(0 1px 3px rgba(14, 10, 0, .7)); }

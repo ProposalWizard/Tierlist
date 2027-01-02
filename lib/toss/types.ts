@@ -45,6 +45,8 @@ export type SetId = "garden" | "street" | "playground" | "rooftops" | "stadium" 
 export type Need =
   /** Touch this toy (or wall, or surface) before it goes in, at least `times` times. */
   | { off: string; times?: number }
+  /** Fly through the gold star hanging here (`r`: how near the ball's middle has to come). Put there by tools/toss/hang.mts, see lib/toss/hang.ts. */
+  | { star: P3; r: number }
   /** Never touch any of these first. "rim" is the target's own edge. */
   | { not: string[] }
   /** At least this many bounces before it goes in (off anything). */
@@ -129,6 +131,8 @@ export interface Level extends Leg {
   /** Kicks a good player needs. */
   par: number;
   stars: [Star, Star, Star];
+  /** What the second and third star asked for in words before they hung in the air: the trick of this level, which is where they are hung. */
+  trick?: [Star, Star, Star];
   /** The second, third and fourth kick, if there are any. */
   then?: NextLeg[];
   mood?: Mood;
