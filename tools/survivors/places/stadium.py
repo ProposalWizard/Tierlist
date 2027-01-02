@@ -7,9 +7,12 @@ A, B = "#1f54d0", "#d8323a"
 def light(k, P):
     k.sky("#16264a", "#2a3a5a", .7)
     for x, y in ((-50, -42), (50, -42), (-50, 44), (50, 44)): k.panel(x, y, 34, 9, 5, 30000, "#fff4de" if y > 0 else "#eaf2ff", (x * .1, y * .1, 0))
+def body(k, m, x, y, z, a):
+    """shoulders, chest and waist, rounded"""
+    n = 6; cs, sn = math.cos(a), math.sin(a); V = [(x + u * cs - v * sn, y + u * sn + v * cs, z + h) for q, h in ((.41, 0), (.46, .74), (.34, 1.0), (.13, 1.1)) for i in range(n) for u, v in [(math.cos(i / n * 6.2832) * q, math.sin(i / n * 6.2832) * q * .66)]]; k._add(k._mesh("fan", V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(3) for i in range(n)]), m, 0, True)
 def fan(k, x, y, z, face, i):
-    r = k.rnd; col = ["#1f54d0", "#f4f4f4", "#1f54d0", "#26304a", "#7fb0f0"][int(r(0, 5))] if x < 0 else ["#d8323a", "#f4f4f4", "#d8323a", "#33202a", "#f0a0a0"][int(r(0, 5))]; sk = ["#f0c4a0", "#c4875a", "#95603c", "#6a4128"][int(r(0, 4))]; m = k.mat("f" + col, "cotton_jersey", .8, col, mix=.7, bump=0, dirt=.15); s = k.mat("s" + sk, None, tint=sk, dirt=0); a = face + r(-.3, .3); k.box(m, x, y, z + .5, .78, .5, 1.05, a, 0); k.tube(s, x, y, z + 1.55, .26, .24, .48, 6, a, 0); k.tube(k.mat("h%d" % (i % 3), None, tint=["#231711", "#4d2f1c", "#8b6a48"][i % 3], dirt=0), x, y + .05, z + 1.9, .28, .2, .2, 6, a, 0)
-    if r() < .34: cs, sn = math.cos(a), math.sin(a); [k.box(m if q else s, x + e * .42 * cs, y + e * .42 * sn, z + 1.35 + q * 0, .18, .2, .95, a, 0, (0, e * .35)) for e in (-1, 1) for q in (1,)]
+    r = k.rnd; col = ["#1f54d0", "#f4f4f4", "#1f54d0", "#26304a", "#7fb0f0"][int(r(0, 5))] if x < 0 else ["#d8323a", "#f4f4f4", "#d8323a", "#33202a", "#f0a0a0"][int(r(0, 5))]; sk = ["#f0c4a0", "#c4875a", "#95603c", "#6a4128"][int(r(0, 4))]; m = k.mat("f" + col, "cotton_jersey", .8, col, mix=.7, bump=0, dirt=.15); s = k.mat("s" + sk, None, tint=sk, dirt=0); a = face + r(-.3, .3); body(k, m, x, y, z + .5, a); k.ball(s, x, y, z + 1.83, .29, .33, 6); k.tube(k.mat("h%d" % (i % 3), None, tint=["#231711", "#4d2f1c", "#8b6a48"][i % 3], dirt=0), x, y + .05, z + 1.9, .33, .17, .3, 6, a, 0)
+    if r() < .34: cs, sn = math.cos(a), math.sin(a); [k.tube(m, x + e * .4 * cs, y + e * .4 * sn, z + 1.3, .12, .09, .8, 5, a, 0, (0, e * .35)) for e in (-1, 1) for q in (1,)]
     if r() < .13: k.box(k.mat("sc" + (A if x < 0 else B), "cotton_jersey", .6, A if x < 0 else B, mix=.7, bump=0), x, y, z + 2.45, 1.7, .08, .34, a, 0)
 def bank(k, x0, y0, x1, y1, rows, out, n=0):
     """a stand along a line; `out`: unit way up and back"""

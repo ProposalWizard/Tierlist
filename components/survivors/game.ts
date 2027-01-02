@@ -1,3 +1,4 @@
+import { asset } from "@/lib/gameAsset";
 /** Holds a match, the picture of it and the noise it makes; the React screens only read from here. */
 import { Finder, Party, cleanCode, cleanName, newCode, type MakeWire, type PartyView, type Start } from "@/lib/party/party";
 import { BETTER, FULL, KIND, KINDS, MOODS, moodAt, PASSIVE_IDS, SQUAD, type GroundId, type PassiveId } from "@/lib/survivors/data";
@@ -22,7 +23,7 @@ const ABOUT: Record<Exclude<StandKind, "table" | "deal">, [string, string]> = { 
 export type Shape = "tall" | "side" | "wide";
 export interface Banner { text: string; kind: "goal" | "boss" | "mile" | "news" | "gold"; n: number }
 export interface Mates { name: string; who: number; k: number; out: boolean; gone: boolean; me: boolean; picked: boolean }
-export interface Shot { up: boolean; shape: Shape; touch: boolean; screen: "play" | "club" | "online"; phase: Run["phase"]; paused: boolean; hint: Hint; first: boolean; minute: number; level: number; goals: number; moves: Slot[]; passives: Run["passives"]; choices: Pick[]; found: Pick[]; cash: number; again: number; picked: boolean; boss: { name: string; k: number } | null; banner: Banner | null; save: Save; end: { took: Took; cash: number; work: [string, number][]; joined: string[]; opened: string[]; most: boolean } | null; pick: number; faces: string[]; mates: Mates[]; online: boolean; /** the line to the others is down */ alone: boolean; party: PartyView | null; canStart: boolean; finding: number; waited: boolean; canWire: boolean; fail: string; /** the way through the tunnel: where to, and how far along */ going: { name: string; n: number; of: number } | null; mood: number; kit: number[]; got: { i: number; n: number } | null; tip: Tip | null; late: number }
+export interface Shot { up: boolean; shape: Shape; touch: boolean; screen: "play" | "club" | "online"; phase: Run["phase"]; paused: boolean; hint: Hint; first: boolean; minute: number; level: number; goals: number; moves: Slot[]; passives: Run["passives"]; choices: Pick[]; found: Pick[]; cash: number; again: number; picked: boolean; boss: { name: string; k: number } | null; banner: Banner | null; save: Save; end: { took: Took; cash: number; work: [string, number][]; joined: string[]; opened: string[]; most: boolean } | null; pick: number; faces: string[]; mates: Mates[]; online: boolean; /** the line to the others is down */ alone: boolean; party: PartyView | null; canStart: boolean; finding: number; waited: boolean; canWire: boolean; fail: string; /** the way through the tunnel: where to, and how far along */ going: { id: PlaceId; name: string; n: number; of: number } | null; mood: number; kit: number[]; got: { i: number; n: number } | null; tip: Tip | null; late: number }
 /** the parts of the page that move every frame, set straight on the elements */
 export interface Live { [k: string]: HTMLElement | null | undefined }
 const LEARN = ["run", "ball", "golden", "goal", "pick", "bag", "chest", "tunnel"];
@@ -119,8 +120,8 @@ export class Game {
   private travel(dt: number) {
     const r = this.run, s = this.shot; if (r.phase === "over") { if (s.going) this.tell({ going: null }); return; } if (r.phase === "walk") { r.wait = !placeReady(r.place) && this.covered < 9; for (let k = Math.max(1, Math.round(Math.min(0.25, dt) / STEP)); k > 0; k--) r.step(); }
     if (this.stage.at !== r.place) { this.stage.place(r.place); this.stage.jump(); this.covered = 0; const next = (ROUTE[r.leg + 1] ?? []).filter((p) => this.run.mouths.some((m) => m.to === p)); forget([r.place, ...next]); }
-    const hide = r.phase === "walk" || (!this.stage.placed && this.covered < 9); if (hide) { this.covered += dt; if (!s.going) { this.let(); this.tell({ going: { name: PLACES[r.place].name, n: r.leg + 1, of: ROUTE.length }, banner: null, got: null }); } else if (s.going.n !== r.leg + 1) this.tell({ going: { name: PLACES[r.place].name, n: r.leg + 1, of: ROUTE.length } }); } else if (s.going) { this.covered = 0; this.stage.jump(); this.tell({ going: null }); }
-    const m = r.mouths.find((q) => q.door !== "shut" && q.to) ?? (r.t - r.entered > 25 ? r.mouths.find((q) => q.to) : undefined); if (m?.to && !placeReady(m.to)) for (const q of r.mouths) if (q.to) void fetchPlace(q.to).catch(() => {});
+    const hide = r.phase === "walk" || (!this.stage.placed && this.covered < 9); if (hide) { this.covered += dt; if (!s.going) { this.let(); this.tell({ going: { id: r.place, name: PLACES[r.place].name, n: r.leg + 1, of: ROUTE.length }, banner: null, got: null }); } else if (s.going.n !== r.leg + 1) this.tell({ going: { id: r.place, name: PLACES[r.place].name, n: r.leg + 1, of: ROUTE.length } }); } else if (s.going) { this.covered = 0; this.stage.jump(); this.tell({ going: null }); }
+    const m = r.mouths.find((q) => q.door !== "shut" && q.to) ?? (r.t - r.entered > 25 ? r.mouths.find((q) => q.to) : undefined); if (m?.to && !placeReady(m.to)) for (const q of r.mouths) if (q.to) { void fetchPlace(q.to).catch(() => {}); new Image().src = asset(`/last-man-on/to-${q.to}.webp`); }
   }
   /** Too slow for this phone: fewer dots, never fewer men. */
   private govern(dt: number) { if (document.hidden || dt > 0.25) return; this.pace += (dt * 1000 - this.pace) * 0.05; this.lag = this.pace > 24 ? this.lag + dt : 0; if (this.lag > 2 && this.quality !== "low") { this.quality = this.quality === "high" ? "mid" : "low"; this.stage.setQuality(this.quality); this.lag = 0; this.pace = 16; } }
@@ -196,7 +197,7 @@ export class Game {
         case "kit": S.shine(2); S.play("good", 0.5); P.burst(h.x, 1.6, -h.y, 6, "#ffffff", 0.3, true); this.gotFor = 3; this.tell({ got: { i: e.k, n: ++this.bannerN } }); break;
         case "poor": if (mine) { S.play("tap", 0.4, 0.6); this.say("Not enough coins", "mile", 0.9); } break;
         case "live": S.play("start", 0.5, 0.7); V.jolt(0.3); M.add(Mark.Ring, x, z, 16, 16, 0, 0.9, "#7dff9a"); this.learn("tunnel"); this.say(r.leg === ROUTE.length - 1 ? "Win the final!" : "Hold the ring!", "news", 2); break;
-        case "open": S.play("few", 0.6, 1.2); S.shine(5); V.roar(0.6); this.flashK = Math.max(this.flashK, 0.5); this.say("The way out is open!", "gold", 2); break;
+        case "open": S.play("few", 0.6, 1.2); S.shine(5); V.roar(0.6); this.flashK = Math.max(this.flashK, 0.5); this.say("Way out open!", "gold", 2); break;
         case "walk": S.play("start", 0.4, 1.3); this.buzz(30); break;
         case "runner": S.play("few", 0.45, 1.3); if (e.k) S.bark(); this.say(e.k ? "The dog has the golden ball!" : "He's got your prize!", "news", 1.8); break;
         case "caught": S.play("good", 0.7); S.play("cheer", 0.4, 1.2, 500); B.burst(x, 1, z, 30, 5, 7, ["#ffd34d", "#fff3c4"], 1, true); this.say("Got him!", "gold", 1.2); break;

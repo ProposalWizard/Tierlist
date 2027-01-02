@@ -3,14 +3,14 @@ import * as THREE from "three";
 import { asset } from "@/lib/gameAsset";
 import { KITS, RARE, RARES } from "@/lib/survivors/kit";
 import { type Mouth, type Smoke, type Stand } from "@/lib/survivors/world";
-import { shapes } from "./ground";
+import { PEEP, shapes } from "./ground";
 /** the order tools/survivors/places/stuff.py lays them out in */
 const enum Part { Bag, BagOpen, Chest, ChestTop, Table, Spot, Deal, Horn, Bench, Tunnel }
 const PARTS = 10, GAP = 1400, MOST = 12, ICONS = 48, PUFFS = 54, ACROSS = 8, DOWN = 6;
 export const RARE_COL = (i: number) => RARES[RARE[KITS[i]?.rare ?? "sunday"]].col;
 const COIN = KITS.length;
 export class Stuff {
-  readonly group = new THREE.Group(); private parts: THREE.InstancedMesh[] = []; private o = new THREE.Object3D(); private c = new THREE.Color(); private dead = false; private tint = { value: new THREE.Color(1, 1, 1) };
+  readonly group = new THREE.Group(); private parts: THREE.InstancedMesh[] = []; private o = new THREE.Object3D(); private c = new THREE.Color(); private dead = false; /** where you are: what stands between you and the camera goes thin */ readonly me = { value: new THREE.Vector3() }; private tint = { value: new THREE.Color(1, 1, 1) };
   private icons: THREE.Mesh; private ia: THREE.InstancedBufferAttribute[]; private ig = new THREE.InstancedBufferGeometry(); private n = 0; private kit = { value: null as THREE.Texture | null };
   private puffs: THREE.Mesh; private pa: THREE.InstancedBufferAttribute[]; private pg = new THREE.InstancedBufferGeometry(); private p = 0;
   constructor() {
@@ -25,7 +25,7 @@ export class Stuff {
   /** one mesh becomes ten, by where along the row each triangle stands */
   private cut(g: THREE.BufferGeometry, skin: THREE.Texture) {
     const P = g.attributes.position, I = g.index!, to: number[][] = Array.from({ length: PARTS }, () => []); for (let i = 0; i < I.count; i += 3) { const k = Math.max(0, Math.min(PARTS - 1, Math.round((P.getX(I.getX(i)) + P.getX(I.getX(i + 1)) + P.getX(I.getX(i + 2))) / 3 / GAP))); to[k].push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
-    const mat = new THREE.ShaderMaterial({ uniforms: { uTex: { value: skin }, uTint: this.tint }, side: THREE.DoubleSide, vertexShader: `varying vec2 vU; varying vec3 vC; void main(){ vec3 p = vec3(position.x, position.z, -position.y) * .01; vU = uv; vC = instanceColor; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(p, 1.); }`, fragmentShader: `uniform sampler2D uTex; uniform vec3 uTint; varying vec2 vU; varying vec3 vC; void main(){ gl_FragColor = vec4(texture2D(uTex, vU).rgb * uTint * vC, 1.);\n#include <colorspace_fragment>\n}` });
+    const mat = new THREE.ShaderMaterial({ uniforms: { uTex: { value: skin }, uTint: this.tint, uMe: this.me }, side: THREE.DoubleSide, vertexShader: `varying vec2 vU; varying vec3 vC, vP; void main(){ vec3 p = vec3(position.x, position.z, -position.y) * .01; vU = uv; vC = instanceColor; vec4 w = instanceMatrix * vec4(p, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: `uniform sampler2D uTex; uniform vec3 uTint; varying vec2 vU; varying vec3 vC, vP; ${PEEP} void main(){ float k = peep(vP); if (k < .999 && k < grid(gl_FragCoord.xy)) discard; gl_FragColor = vec4(texture2D(uTex, vU).rgb * uTint * vC, 1.);\n#include <colorspace_fragment>\n}` });
     to.forEach((l, k) => { const q = new THREE.BufferGeometry(), pos = new Float32Array(l.length * 3), uv = new Float32Array(l.length * 2); l.forEach((v, i) => { pos[i * 3] = P.getX(v) - k * GAP; pos[i * 3 + 1] = P.getY(v); pos[i * 3 + 2] = P.getZ(v); uv[i * 2] = g.attributes.uv.getX(v); uv[i * 2 + 1] = g.attributes.uv.getY(v); }); q.setAttribute("position", new THREE.BufferAttribute(pos, 3)); q.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); const m = new THREE.InstancedMesh(q, mat, MOST); m.setColorAt(0, this.c.set("#fff")); m.count = 0; m.frustumCulled = false; this.parts.push(m); this.group.add(m); }); g.dispose();
   }
   /** the light of where you are */
