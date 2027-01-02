@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import type { CareerState, Skills } from "@/lib/star/types";
 import { MAX_STARS, SKILL_TOP, starsOf, totalStars } from "@/lib/star/trainingLevels";
 import { trainingLeft, TRAINING_SESSIONS_PER_WEEK } from "@/lib/star/week";
@@ -11,6 +12,8 @@ import { wearsOld } from "@/lib/star/screenLooks";
 import { shownSkill } from "@/lib/star/rating";
 import SkillsScreenOld from "./legacy-ui-2026-12/SkillsScreen";
 import LunchCard from "./LunchCard";
+
+const MovesPage = dynamic(() => import("./MovesPage"), { ssr: false });
 
 /**
  * TRAINING, IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "training: concept
@@ -80,6 +83,7 @@ function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
   // than the card sitting there greyed out (Harry, 30 Sep 2026: "as you click
   // on a training, it should say you have no more sessions this week").
   const [noMore, setNoMore] = useState(false);
+  const [moves, setMoves] = useState(false);
   return (
     <div className="mt-2 space-y-2">
       {/* The week's sessions, in the League's header card: charge cells, no "1 of 2" sentence
@@ -134,10 +138,37 @@ function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
       {/* The drills come first: they are what the page is for. With the gym and
           a 510 px lunch card above them, only one of the five skills was on the
           first screen (25 Dec 2026). */}
+      {mechanicOpen(career, "dribble") && <MovesCard onOpen={() => setMoves(true)} />}
+      {moves && <MovesPage technique={career.skills.technique} onClose={() => setMoves(false)} />}
       {onGym && <GymCard onOpen={onGym} />}
       {onDrive && <DriveCard onOpen={onDrive} />}
       {onCareer && <LunchCard career={career} onCareer={onCareer} folded />}
     </div>
+  );
+}
+
+/** Every skill you can draw while you run with the ball, and the ones still to earn (Harry, 2 Jan 2027: the new dribble is in matches). */
+function MovesCard({ onOpen }: { onOpen: () => void }) {
+  const c1 = SKILL_COLOR.technique[0];
+  return (
+    <button
+      onClick={onOpen}
+      data-moves-card
+      className="kib-press relative block w-full overflow-hidden rounded-2xl p-3 text-left"
+      style={{
+        background: `radial-gradient(120% 140% at 0% 0%, ${rgba(c1, 0.3)} 0%, transparent 55%), var(--sk-card, linear-gradient(180deg, rgba(31,41,55,.92), rgba(12,17,28,.96)))`,
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px ${rgba(c1, 0.32)}, 0 10px 24px -12px rgba(0,0,0,.8)`,
+      }}
+    >
+      <div className="flex items-center gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[22px]" style={{ background: rgba(c1, 0.3), boxShadow: `inset 0 0 0 1px ${rgba(c1, 0.5)}` }}>🪄</span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-black leading-tight text-white">Skill moves</div>
+          <div className="mt-0.5 text-[11px] font-bold text-white/60">What to draw when you run with the ball</div>
+        </div>
+        <span className="shrink-0 rounded-full bg-gradient-to-b from-sky-400 to-sky-600 px-3 py-1.5 text-[12px] font-black uppercase tracking-wide text-white">See them ›</span>
+      </div>
+    </button>
   );
 }
 

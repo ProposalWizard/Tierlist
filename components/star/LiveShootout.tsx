@@ -65,14 +65,17 @@ export default function LiveShootout({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  // Over: hold the final strip a moment, then report.
+  // Over: hold the final strip a moment, then report. By a ref: a new onComplete on a redraw used to stop the clock for good.
+  const reportRef = useRef(onComplete);
+  reportRef.current = onComplete;
   useEffect(() => {
     if (!state.over || doneRef.current) return;
     doneRef.current = true;
     setFinal(true);
-    const t = window.setTimeout(() => onComplete({ home: state.homeScore, away: state.awayScore }), 2600);
-    return () => window.clearTimeout(t);
-  }, [state, onComplete]);
+    const t = window.setTimeout(() => reportRef.current({ home: state.homeScore, away: state.awayScore }), 2600);
+    // (doneRef goes back too, or a second run of this would never report)
+    return () => { window.clearTimeout(t); doneRef.current = false; };
+  }, [state]);
 
   return (
     <ShootoutStrip

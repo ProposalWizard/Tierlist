@@ -1,0 +1,122 @@
+{
+ "open": {
+  "go": "United went sixteen league games this season without a clean sheet. Then Pochettino moved Luke Shaw.",
+  "miss": "Luke Shaw missed one game. Man United were behind in nine minutes."
+ },
+ "first": "LUKE SHAW",
+ "nowait": true,
+ "after": null,
+ "tail": null,
+ "lines": [
+  [
+   "A1",
+   "THE DOUBTERS",
+   "And you need to hear what people used to say about this guy. This is José Mourinho, in twenty seventeen."
+  ],
+  [
+   "qM1",
+   "THE DOUBTERS",
+   "He had a good performance, but it was his body with my brain. He was in front of me and I was making every decision for him."
+  ],
+  [
+   "A2",
+   "THE DOUBTERS",
+   "He was twenty-one. Then last season, Doku runs straight past him in the derby, and Roy Keane's had enough."
+  ],
+  [
+   "qK1",
+   "THE DOUBTERS",
+   "I think Shaw has been getting away with murder for years at United. Always injured, never quite fit."
+  ],
+  [
+   "A3",
+   "THE DOUBTERS",
+   "And Shaw didn't even argue with him."
+  ],
+  [
+   "qP1",
+   "THE DOUBTERS",
+   "Of course it hurts. But for me, I think he was right."
+  ],
+  [
+   "B1",
+   "THE EMERGENCY",
+   "So go to Crystal Palace, three weeks ago. It's Pochettino's seventh game, and it's his seventh different back line."
+  ],
+  [
+   "B2",
+   "THE EMERGENCY",
+   "Ayden Heaven gets robbed, Mateta scores, and it's two-nil. Yoro, De Ligt and Martínez are all injured. There's one centre-back on the bench, he's nineteen, and he's never played for the first team."
+  ],
+  [
+   "B3",
+   "THE EMERGENCY",
+   "So Heaven comes off, Dorgu goes to left-back, and Luke Shaw moves in next to Maguire. He didn't really have anybody else."
+  ],
+  [
+   "C1",
+   "WHY IT WORKS",
+   "But Pochettino's known him for years. He had him at Southampton when he was seventeen. And Shaw's done this job before, about fifty times."
+  ],
+  [
+   "C2",
+   "WHY IT WORKS",
+   "He's left-footed, so he can play it straight down the line. A right-footed centre-back has to come back inside first."
+  ],
+  [
+   "C3",
+   "WHY IT WORKS",
+   "Then there's Dorgu. He loves to get forward, and that leaves a big hole behind him. Shaw's been a left-back all his life, so he's already on his way over."
+  ],
+  [
+   "C4",
+   "WHY IT WORKS",
+   "And he doesn't have to win every fight, because he's got Maguire for that. Maguire wins seventy-two per cent of his duels on the ground. Shaw's on fifty-five."
+  ],
+  [
+   "F1",
+   "WHY IT WORKS",
+   "By the way, only a small percentage of you watching are subscribed. At ten thousand we're doing a special video, so make sure you sub. Do it."
+  ],
+  [
+   "D1",
+   "THE RESULT",
+   "It didn't work straight away. The week after, Arsenal put three past them."
+  ],
+  [
+   "D2",
+   "THE RESULT",
+   "Then it's Forest at home. Delap's header gets saved, Mazraoui blocks one on the line, and they hang on. There are ninety-two clubs in the English leagues, and United were the last one to keep a league clean sheet. It took them seventeen games."
+  ],
+  [
+   "D3",
+   "THE RESULT",
+   "Three days later it's Sunderland. They have six shots, and none of them are on target."
+  ],
+  [
+   "E1",
+   "IF HE'S FIT",
+   "This is what Pochettino said about him yesterday."
+  ],
+  [
+   "qO1",
+   "IF HE'S FIT",
+   "If he's fit, he's one of the best players in the Premier League."
+  ],
+  [
+   "E2",
+   "IF HE'S FIT",
+   "And that's always been the problem. This time it's a virus. But he once missed a hundred and three games in two seasons. Then last season he started all thirty-eight."
+  ],
+  [
+   "E3",
+   "IF HE'S FIT",
+   "He's thirty-one now, and his contract's up in the summer."
+  ],
+  [
+   "L42",
+   "THE END",
+   "So would you give Luke Shaw a new one? Tell me in the comments. And sub if you want the next one."
+  ]
+ ]
+}

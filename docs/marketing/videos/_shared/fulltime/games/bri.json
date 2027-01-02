@@ -1,150 +1,117 @@
 {
-"open": {
-"home": "Brighton have just beaten Man United.",
-"away": "Man United have just won at Brighton.",
-"draw": "Brighton and Man United have just drawn."
-},
-"lines": [
-[
-"A1",
-"19TH",
-"Go back to the second week of November. United have played ten league games and won one of them, and only Liverpool have run less than they have."
-],
-[
-"A2",
-"19TH",
-"They were doing a hundred and twelve and a half kilometres a game. And in eight of those ten, the other team ran further."
-],
-[
-"A3",
-"19TH",
-"One company even measures the walking. United were third in the league for that."
-],
-[
-"A4",
-"19TH",
-"They'd lost four-one at Como in October, and this is what Michael Carrick said after it."
-],
-[
-"qC1",
-"19TH",
-"Whatever tactics you play, if you don't run, you ain't going to win."
-],
-[
-"A5",
-"19TH",
-"Gary Neville said those numbers were a stain on the players, and not on Carrick. But it's Carrick who got sacked."
-],
-[
-"B1",
-"POCHETTINO",
-"So United get Pochettino. And this is Toby Alderweireld, who played for him at Spurs."
-],
-[
-"qT1",
-"POCHETTINO",
-"First of all, he made us very fit. Pre-season was brutal."
-],
-[
-"B2",
-"POCHETTINO",
-"At Southampton they had to do these horseshoe runs on a Monday, right after a game. Rickie Lambert couldn't do them."
-],
-[
-"qL1",
-"POCHETTINO",
-"It was twelve horseshoes in forty-five seconds. Now, most of the lads can do that easily. I couldn't."
-],
-[
-"B3",
-"POCHETTINO",
-"So he goes to see Pochettino and asks him to calm it down a bit. Pochettino listens, and he tells him he understands."
-],
-[
-"qL2",
-"POCHETTINO",
-"The next Monday, we've done twenty-four runs!"
-],
-[
-"B4",
-"POCHETTINO",
-"But then somebody asks him about United not running, and he doesn't say what you'd think."
-],
-[
-"qO1",
-"POCHETTINO",
-"I think it's not important if you run or not run. You need to run well. You need to run with an objective, you need to run together."
-],
-[
-"F1",
-"POCHETTINO",
-"We make one of these after the big games, so if you like this, follow Knowitball. Now here's what he means by together."
-],
-[
-"C1",
-"THE FIX",
-"Say one man goes to win the ball, and nobody goes with him. It's one pass, and all that running was for nothing."
-],
-[
-"C2",
-"THE FIX",
-"Now they all go at the same time. There's nobody free to pass it to."
-],
-[
-"C3",
-"THE FIX",
-"And it didn't work straight away. Liverpool had twenty-eight shots against them in his first game and won four-nil. Then Brentford beat them four-nil as well."
-],
-[
-"C4",
-"THE FIX",
-"He said there wasn't any time to train. They were playing every few days, so he was trying to fit a pre-season in between the games."
-],
-[
-"qO2",
-"THE FIX",
-"It's only microdoses of concepts that we need to improve."
-],
-[
-"C5",
-"THE FIX",
-"Then in December they finally get some full weeks, and he starts double sessions. This is Youri Tielemans after they beat Forest."
-],
-[
-"qE1",
-"THE FIX",
-"We've had nearly three weeks now where we've had a full week to train on patterns."
-],
-[
-"C6",
-"THE FIX",
-"That same day, Sky looked at United's last three games. They were third in the league for distance. Only Arsenal and Leeds had run more."
-],
-[
-"C7",
-"THE FIX",
-"Then Sunderland come to Old Trafford on Wednesday. They have six shots, and none of them are on target."
-],
-[
-"C8",
-"THE FIX",
-"To be fair, they're not making more tackles. They've made fewer in the last three games than they were making in the autumn. They're just getting there as a team."
-],
-[
-"C9",
-"THE FIX",
-"And running more doesn't mean you win. United ran less than most teams last season, and they finished third."
-],
-[
-"E1",
-"BRIGHTON",
-"But it's a big change in six weeks. And they'd still not won an away game in the league before today. They'd played nine."
-],
-[
-"L42",
-"THE END",
-"So is it the running, or have they just had a good couple of weeks? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
-]
-],
-"first": "THE GAME"
+ "open": {
+  "home": "Brighton have just beaten Man United.",
+  "away": "Man United have just won at Brighton.",
+  "draw": "Brighton and Man United have just drawn.",
+  "pre": "Man United couldn't run. Six weeks later, they look like a completely different team."
+ },
+ "lines": [
+  [
+   "A1",
+   "THE PRESS",
+   "Start with how they defend from the front. In the autumn, teams were getting nearly fifteen passes in before United did anything about it. That's their highest number going back to twenty fifteen."
+  ],
+  [
+   "A2",
+   "THE PRESS",
+   "And this is why. One man goes to the ball, nobody goes with him, and it only takes one pass to get out."
+  ],
+  [
+   "A3",
+   "THE PRESS",
+   "Pochettino wants the whole lot going together. Now every short pass has got a man next to it. So they kick it long, and Maguire will take that all day."
+  ],
+  [
+   "qO1",
+   "THE PRESS",
+   "You need to run well. You need to run with an objective, you need to run together."
+  ],
+  [
+   "B1",
+   "COVENTRY",
+   "Coventry got the full version. United went after them from the start, and inside ten minutes it was two-nil."
+  ],
+  [
+   "B2",
+   "COVENTRY",
+   "Bruno plays Cunha through for the first one. Then Bruno gets to the byline, pulls it back, and Cunha's got an empty net."
+  ],
+  [
+   "C1",
+   "THE WORK",
+   "You can't play like that unless you're properly fit, and his old players have got stories. At Southampton he had them running horseshoes on a Monday, right after a game."
+  ],
+  [
+   "qL1",
+   "THE WORK",
+   "It was twelve horseshoes in forty-five seconds. Now, most of the lads can do that easily. I couldn't."
+  ],
+  [
+   "C2",
+   "THE WORK",
+   "So Rickie Lambert goes to see him, and asks if he can calm it down a bit. Pochettino tells him he understands."
+  ],
+  [
+   "qL2",
+   "THE WORK",
+   "The next Monday, we've done twenty-four runs!"
+  ],
+  [
+   "C3",
+   "THE WORK",
+   "United couldn't do that straight away, because they had a game every three or four days. His first two in the league, they lost four-nil and four-nil."
+  ],
+  [
+   "C4",
+   "THE WORK",
+   "Then in December they finally get some full weeks, and he puts on double sessions. In the autumn, only Liverpool had run less than them. By the Forest game, over three matches, only Arsenal and Leeds had run more."
+  ],
+  [
+   "F1",
+   "THE WORK",
+   "By the way, only a small percentage of you watching are subscribed. At ten thousand we're doing a special video, so make sure you sub. Do it."
+  ],
+  [
+   "D1",
+   "THE BACK FOUR",
+   "The other thing he's sorted is the back four. He had seven games, and he picked seven different ones."
+  ],
+  [
+   "D2",
+   "THE BACK FOUR",
+   "Then he moves Luke Shaw inside, next to Maguire, and puts Dorgu on the left."
+  ],
+  [
+   "D3",
+   "THE BACK FOUR",
+   "Forest don't score. So he picks the same four again, which he hadn't been able to do once since he got there. And Sunderland don't even get a shot on target."
+  ],
+  [
+   "D4",
+   "THE BACK FOUR",
+   "Two clean sheets in four days, and they hadn't had one in the league all season."
+  ],
+  [
+   "E1",
+   "BRIGHTON",
+   "Brighton's manager had noticed as well. This is him before the game."
+  ],
+  [
+   "qH1",
+   "BRIGHTON",
+   "I saw some stats about how much they run, how much they sprint. They are getting better at those kinds of things."
+  ],
+  [
+   "E2",
+   "BRIGHTON",
+   "They started today fifteenth though, and they'd still not won away in the league."
+  ],
+  [
+   "L42",
+   "THE END",
+   "So has he fixed them, or is it just a good couple of weeks? Tell me in the comments. And sub if you want the next one."
+  ]
+ ],
+ "first": "MAN UNITED",
+ "nowait": true
 }

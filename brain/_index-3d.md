@@ -39,3 +39,4 @@ RUL-3D-049 | Dribbling is its own mode in look and feel: a joystick on the scree
 RUL-3D-050 | Different skill moves have different inputs, like the right stick on FIFA (stop and turn = down left, rainbow flick = down up); your skill rating decides which ones you have. | three-d
 RUL-3D-051 | The dribble camera still looks a bit high and zoomed: go lower and wider at rest, and let the camera zoom in slowly while he is doing a skill. | ui,three-d
 RUL-3D-052 | When you draw a skill, up is always up the screen, whichever way he is running; the same drawing is always the same move. | three-d
+RUL-3D-053 | The new dribble is in normal matches: the top-down run is gone from them; how often one comes is unchanged (3% to 10% of open play, by league). | three-d

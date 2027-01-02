@@ -17,7 +17,7 @@
  *
  *   Power shot            Power 60
  *   Knuckleball           Power 70 and Technique 60
- *   Skill moves           Technique 65
+ *   Skill moves           Technique 55 (the first one you have to earn: skillInputs.ts)
  *   One-twos              Vision 60
  *
  * `paused: true` takes a move out of every career, old saves too, with its
@@ -83,8 +83,8 @@ export const MECHANICS: MechanicDef[] = [
   {
     id: "dribble", released: true, when: "After your fourth game",
     opens: (c) => games(c) >= DRIBBLE_AFTER_GAMES,
-    guide: { icon: "⚽", title: "Moving with the ball", line: "Sometimes the ball comes to you with space to run into. Left thumb runs (W A S D on a computer), a flick sideways knocks it past a man, and a tap on a team-mate passes." },
-    firstUse: "Space to run into! Left thumb: run. Tap a team-mate: pass",
+    guide: { icon: "⚽", title: "Moving with the ball", line: "Sometimes the ball comes to you with space to run into. Left thumb runs. Right thumb draws a skill to beat a man. Pull the ball back to shoot or pass. On a computer: W A S D runs, the arrow keys do skills." },
+    firstUse: "Space to run into! Left thumb runs, right thumb does skills",
   },
   {
     id: "powerShot", released: true, atStat: true, when: "Power 60",
@@ -99,10 +99,10 @@ export const MECHANICS: MechanicDef[] = [
     firstUse: "Knuckleball: a hard shot through the dead centre of the ball",
   },
   {
-    id: "skillMoves", released: true, atStat: true, when: "Technique 65",
-    opens: (c) => skill(c, "technique") >= 65,
-    guide: { icon: "🪄", title: "Skill moves", line: "Running with the ball, swipe down on the right side (E on a computer) for a step-over. If he bites he goes the wrong way: knock it past him on the other side." },
-    firstUse: "Step-over: swipe down on the right side",
+    id: "skillMoves", released: true, atStat: true, when: "Technique 55",
+    opens: (c) => skill(c, "technique") >= 55,
+    guide: { icon: "🪄", title: "Skill moves", line: "Your feet are good enough for harder skills now. Running with the ball, draw two strokes with your right thumb. Training, Skill moves shows every one." },
+    firstUse: null,
   },
   {
     id: "oneTwo", released: true, atStat: true, when: "Vision 60",

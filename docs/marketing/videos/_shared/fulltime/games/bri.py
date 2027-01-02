@@ -32,45 +32,52 @@ def lone(place, a, d, *L, go="goes", out="pass"):
         if w > 0: ln(im, C, [(-9.7, .3), (-12.7, -5.3), (-15.7, -11.)], YEL, 8, w)
         labels(im, u, c, L); illus16(im); return im
     return nm(f, _id("lone"))
-OPEN = dict(home=swap(P(822, fy=0), P(302, z=(1.0, 1.05)), "beaten"), away=swap(P(806, fy=0), P(818, fy=0), "won"), draw=swap(P(806, fy=0), P(802, fy=0), "drawn"))
+K("sky", (120, 190, 240), (120, 190, 240), (120, 190, 240))
+def back4(place, a, *L, shaw="inside", dorgu="dorgu", rb="MAZRAOUI"):
+    """United's back four from behind their own goal: Shaw goes from left-back to centre-back, Dorgu comes in outside him."""
+    def f(u, c):
+        k1, k2 = sstep(_t(c, shaw), _t(c, shaw) + 1.2, u), sstep(_t(c, dorgu), _t(c, dorgu) + 1.2, u); mv = lambda p0, p1, k: np.array(p0) + (np.array(p1) - np.array(p0)) * k
+        s, d = mv((-17., 11.), (-15., 3.6), k1), mv((-27., 17.), (-17.5, 11.5), k2)
+        J = lambda p, k, yaw, i: A.pose_at(A.run_p(u, 1.3, .8), p[0], p[1], yaw) if .02 < k < .98 else idle(p[0], p[1], 180, u, i)
+        men = [(idle(-17.5, -11.5, 180, u, 1), a + "1", rb), (idle(-15., -3.6, 180, u, 2), a + "0", "MAGUIRE"), (J(s, k1, 75, 3), a + "0", "SHAW"), (J(d, k2, 30, 4), a + "2", "DORGU")]
+        C = cm(u, c.D, ((4, 9, 0), (-17.5, 0, 0), 1280), ((3, 8.2, 0), (-17.5, 0, 0), 1310), cy=560); im = pic(place, C, men, t=u, ap=.1, under=rings([tuple(s)], r=1.6), far=[])
+        if k1 > .02: ln(im, C, [(-17., 11.), tuple((np.array((-17., 11.)) + s) / 2), tuple(s)], YEL, 8)
+        for n in (rb, "MAGUIRE", "SHAW") + (("DORGU",) if k2 > .05 else ()): tag(im, C, n, n)
+        labels(im, u, c, L); illus16(im); return im
+    return nm(f, _id("backfour"))
+OPEN = dict(home=swap(P(822, fy=0), P(302, z=(1.0, 1.05)), "beaten"), away=swap(P(822, fy=0), P(818, fy=0), "won"), draw=swap(P(822, fy=0), P(802, fy=0), "drawn"), pre=swap(P(822, ("COULDN'T RUN", "run", 420, 860, 70, YEL), fy=0), P(823, fy=0), "six"))
+CU, CV = (UTD, 0, "COVENTRY", 0), (((-45, 5, 9), (-19, 1, 1), 1080), ((-22, 2.8, 12), (-3, 1, 1.5), 1180))
 SHOTS = [
- ("A1", tiles([("UNITED'S FIRST 10 LEAGUE GAMES", "LWDLDDDLLD", "played", 330)], ("1 WIN", "won", 960, 640, 90, YEL))),
- ("A1", FO(P(803, ("ONLY LIVERPOOL RAN LESS", "liverpool", 960, 800, 60, YEL), fy=0), .8), "only", -.3),
- ("A2", P(805, ("112.5 KM A GAME", "twelve", 960, 790, 72, YEL), fy=.2)),
- ("A2", number(8, ("GAMES WHERE THEY WERE OUTRUN", .3, 960, 690, 58), ("OUT OF 10", "ten", 960, 795, 60, YEL), w="eight"), "eight", -.5),
- ("A3", number(3, ("WALKING DISTANCE", .2, 960, 690, 66), ("THIRD IN THE LEAGUE", "league", 960, 795, 52, YEL), w="third")),
- ("A4", P(833, ("COMO 4-1 UNITED", "four-one", 960, 850, 62), fy=.1)),
- ("qC1", Q(822, "MICHAEL CARRICK", ("“IF YOU", "if", 380, 540, 62), ("DON'T RUN,", "run", 380, 650, 66), ("YOU AIN'T GOING", "ain't", 380, 760, 52, YEL), ("TO WIN”", "win", 380, 850, 60, YEL), fy=0, wx=380)),
- ("A5", P(615, ("GARY NEVILLE:", .2, 340, 620, 46), ("“STAIN” ON", "stain", 340, 720, 58), ("THE PLAYERS", "players", 340, 825, 60, YEL), fy=0)),
- ("A5", P(804, ("SACKED, 12 NOVEMBER", "sacked", 960, 850, 62, YEL), fy=0), "but", -.1),
- ("B1", P(818, ("NOVEMBER 2026", "pochettino", 960, 880, 58), fy=0)),
- ("B1", P(831, ("TOTTENHAM", "spurs", 480, 760, 66), fy=0), "played", -.3),
- ("qT1", Q(800, "TOBY ALDERWEIRELD", ("“HE MADE US", "made", 400, 520, 56), ("VERY FIT.", "fit", 400, 625, 66, YEL), ("PRE-SEASON", "pre-season", 400, 735, 52), ("WAS BRUTAL”", "brutal", 400, 835, 60, YEL), fx=.3, fy=.1, wx=400, wy=405)),
- ("B2", laps("dusk", "saints", 1, ("MONDAY, AFTER A GAME", "monday", 960, 870, 56), go="horseshoe", every=9)),
+ ("A1", P(803, ("IN THE AUTUMN", "autumn", 960, 860, 62), fy=0)),
+ ("A1", number(15, ("PASSES BEFORE UNITED STEPPED IN", .2, 960, 690, 56), ("HIGHEST SINCE 2015", "highest", 960, 795, 60, YEL), w="fifteen"), "fifteen", -.5),
+ ("A2", lone("red", "united", "forestaway", ("ONE MAN GOES", "one", 560, 205, 60), ("ONE PASS, OUT", "pass", 1340, 205, 64, YEL))),
+ ("A3", press("red", "united", "forestaway", ("EVERYBODY GOES", "together", 960, 205, 66, YEL), go="whole")),
+ ("A3", FO(P(864, ("MAGUIRE WINS IT", "take", 960, 860, 62, YEL), fy=0), .3), "maguire", -.2),
+ ("qO1", Q(802, "MAURICIO POCHETTINO", ("“YOU NEED TO", "need", 420, 520, 54), ("RUN WELL...", "well", 420, 630, 66, YEL), ("RUN TOGETHER”", "together", 420, 760, 66, YEL), fy=0, wy=405)),
+ ("B1", P(608, ("UNITED v COVENTRY", "coventry", 960, 800, 62), fy=.1)),
+ ("B1", press("red", "united", "sky", ("FROM THE FIRST MINUTE", "start", 960, 205, 62, YEL), go="went"), "went", -.3),
+ ("B2", feed("red", "united1", "united2", "BRUNO", "CUNHA", "kgreen", "sky", CU, 0, (-27., .11, -3.), (-11., .11, 5.5), (.5, .35, 2.9), "plays", 1.0, "R", CV, "8'")),
+ ("B2", feed("red", "united1", "united2", "BRUNO", "CUNHA", "kgreen", "sky", (UTD, 1, "COVENTRY", 0), 0, (-2.5, .11, 9.5), (-9., .11, .5), (.5, .6, .3), "pulls", .9, "R", (((-22, 3.2, -9), (-4, 1, 3), 1050), ((-19, 2.8, -7), (-3, 1, .5), 1150)), "10'"), "then", -.1),
+ ("C1", laps("dusk", "saints", 1, ("SOUTHAMPTON, 2013", "southampton", 960, 870, 56), go="horseshoes", every=9), "southampton", -.3),
+ ("C1", P(609, ("PROPERLY FIT", "fit", 960, 840, 70, YEL), fy=.1)),
  ("qL1", laps("dusk", "saints", 12, ("RICKIE LAMBERT:", .1, 960, 790, 42), ("“MOST CAN DO THAT. I COULDN'T”", "couldn't", 960, 880, 52, YEL), go="twelve")),
- ("B3", P(830, ("“I UNDERSTAND”", "understands", 1480, 860, 66, YEL), fx=.9, fy=0)),
+ ("C2", P(830, ("“I UNDERSTAND”", "understands", 1480, 860, 66, YEL), fx=.9, fy=0)),
  ("qL2", laps("dusk", "saints", 24, ("RICKIE LAMBERT:", .1, 960, 790, 42), ("“24 RUNS!”", "runs", 960, 880, 66, YEL), go="monday", every=.06)),
- ("B4", P(832, ("18 NOVEMBER", "asks", 960, 860, 54), fy=0)),
- ("qO1", Q(802, "MAURICIO POCHETTINO", ("“NOT IMPORTANT IF", "important", 420, 500, 50), ("YOU RUN OR NOT...", "not", 420, 595, 50), ("RUN WELL...", "well", 420, 710, 66, YEL), ("RUN TOGETHER”", "together", 420, 830, 66, YEL), fy=0, wy=385)),
- ("F1", follow_("red", ("A VIDEO AFTER THE BIG GAMES", .1, 960, 400, 72, YEL))),
- ("F1", P(824, ("RUN TOGETHER", "together", 960, 830, 70, YEL), fy=0), "now", -.1),
- ("C1", lone("red", "united", "forestaway", ("ONE PASS", "pass", 960, 205, 72, YEL))),
- ("C2", press("red", "united", "forestaway", ("ALL AT THE SAME TIME", "all", 960, 205, 66, YEL), go="all")),
- ("C3", P(809, sc=("LIVERPOOL", 4, UTD, 0), fy=0)),
- ("C3", versus("LIVERPOOL SHOTS", 28, "UNITED SHOTS", 10, wa="twenty-eight", wb=("twenty-eight", .5), title="HIS FIRST GAME"), "twenty-eight", -.3),
- ("C3", P(410, sc=(UTD, 0, "BRENTFORD", 4), fy=0), "then", -.1),
- ("C4", P(801, ("A PRE-SEASON, BETWEEN GAMES", "pre-season", 960, 850, 56, YEL), fy=0)),
- ("qO2", Q(818, "MAURICIO POCHETTINO", ("“ONLY", "only", 300, 540, 60), ("MICRODOSES”", "microdoses", 300, 660, 62, YEL), fy=0, wx=300)),
- ("C5", P(609, ("DOUBLE SESSIONS", "double", 960, 820, 72, YEL), fy=.1)),
- ("qE1", Q(819, "YOURI TIELEMANS", ("“NEARLY THREE WEEKS...", "three", 400, 560, 44), ("A FULL WEEK TO", "full", 400, 660, 50), ("TRAIN ON PATTERNS”", "patterns", 400, 765, 46, YEL), fx=.3, fy=0, wx=400)),
- ("C6", P(811, ("UNITED 2-0 FOREST", "day", 960, 850, 60), fy=0)),
- ("C6", number(3, ("DISTANCE RUN, LAST 3 GAMES", .2, 960, 690, 60), ("THEY WERE 19TH", "league", 960, 795, 56, YEL), w="third"), "third", -.5),
- ("C7", P(814, sc=(UTD, 2, "SUNDERLAND", 0), fy=0)),
- ("C7", number(0, ("SUNDERLAND SHOTS ON TARGET", .2, 960, 690, 60), w="none"), "none", -.35),
- ("C8", versus("FIRST 10 GAMES", 18, "LAST 3 GAMES", 14, wa="fewer", wb=("fewer", .7), title="TACKLES A GAME")),
- ("C8", press("red", "united", "sunaway", ("GETTING THERE AS A TEAM", "team", 960, 205, 62, YEL), go="they're"), "just", -.4),
- ("C9", P(428, ("LAST SEASON: 3RD", "third", 960, 800, 66, YEL), fy=.1)),
- ("E1", P(823, ("6 WEEKS", "six", 420, 700, 72, YEL), fy=0)),
- ("E1", tiles([("UNITED AWAY IN THE LEAGUE", "LDDDLLLLL", "still", 330)], ("0 WINS IN 9", "nine", 960, 640, 84, YEL)), "still", -.3),
- ("L42", endroom(818, "IS IT THE RUNNING?")),
+ ("C3", P(801, ("A GAME EVERY 3 OR 4 DAYS", "every", 960, 850, 56, YEL), fy=0)),
+ ("C3", P(809, ("LIVERPOOL 4-0", "four-nil", 560, 800, 60), ("BRENTFORD 4-0", ("four-nil", .9), 1360, 800, 60), fy=0), "first", -.2),
+ ("C4", P(884, ("DOUBLE SESSIONS", "double", 960, 820, 72, YEL), fy=.1)),
+ ("C4", P(806, ("DISTANCE RUN: 19TH", "liverpool", 960, 840, 66), fy=0), "autumn", -.5),
+ ("C4", P(823, ("NOW THIRD", "arsenal", 420, 700, 80, YEL), fy=0), "forest", -.4),
+ ("F1", follow_("red", ("SPECIAL VIDEO AT 10K", "ten", 960, 400, 80, YEL))),
+ ("D1", P(824, ("7 GAMES", "seven", 560, 830, 66), ("7 BACK FOURS", ("picked", .3), 1340, 830, 66, YEL), fy=0)),
+ ("D2", back4("grey", "united", ("SHAW GOES INSIDE", "inside", 960, 205, 66, YEL), shaw="moves", dorgu="dorgu")),
+ ("D3", P(811, ("UNITED 2-0 FOREST", .3, 960, 850, 60), fy=0)),
+ ("D3", P(873, ("SAME FOUR AGAIN", "same", 480, 840, 62, YEL), fy=0), "picks", -.3),
+ ("D3", number(0, ("SUNDERLAND SHOTS ON TARGET", .2, 960, 690, 60), w="don't"), ("sunderland"), -.3),
+ ("D4", tiles([("UNITED'S LAST TWO", "WW", .1, 330)], ("2 CLEAN SHEETS", "clean", 960, 640, 84, YEL))),
+ ("D4", P(880, ("NONE BEFORE THAT", "hadn't", 480, 840, 62, YEL), fy=0), "and", -.1),
+ ("E1", P(57, ("BEFORE THE GAME", "before", 380, 780, 60), fy=0)),
+ ("qH1", Q(48, "FABIAN HURZELER", ("“HOW MUCH", "much", 420, 530, 52), ("THEY RUN...", "run", 420, 630, 56), ("THEY ARE", "getting", 420, 745, 52, YEL), ("GETTING BETTER”", "better", 420, 845, 54, YEL), fx=.6, fy=0)),
+ ("E2", tiles([("UNITED AWAY IN THE LEAGUE", "LDDDLLLLL", .1, 330)], ("0 WINS IN 9", "away", 960, 640, 84, YEL))),
+ ("L42", endroom(818, "HAS HE FIXED THEM?")),
 ]
