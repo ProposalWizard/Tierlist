@@ -10,24 +10,34 @@ This is the plan in force (RUL-KIB-022). It replaces the framing in `DEVLOGS.md`
 4. A fix is shown on the next build in line. Today's game appears only in the last episode.
 5. Claude's proposal, not Harry's words: say nothing that is false if checked. No made-up dates, "this week" or "Day N".
    No link to the live game before the last episode.
-   Each video does link to its OWN playable version, released the same day (RUL-KIB-027, Harry, 2 Jan 2027).
+   A devlog can be about ONE feature (say, 3D) and needs no new build of its own. A playable version comes out with a devlog only when the game has changed enough (RUL-KIB-029, Harry, 2 Jan 2027).
    Nothing undecided is ever shown or mentioned, and every devlog gets loads of shorts (RUL-KIB-028, Harry, 2 Jan 2027).
    Proposed: version 10 is the closed beta, a few versions behind today; ten shorts a week. This overrides "today" in rule 4 and row 10 once Harry says yes.
-6. Shorts come from the same build as the latest episode, never ahead of it.
+6. One continuous build, feature by feature: "we built this, then this, then took it out, then this", taken from the patch notes (Harry, 2 Jan 2027).
+   Shorts go on TikTok, YouTube and Instagram. Proposed: every step is one short, and the week's shorts lead up to Tuesday's devlog and version. This replaces the old rule that shorts never run ahead of the latest episode.
 
 What each build can show, and what to block (real player photos): `DEVLOG-BUILDS.md`.
 
-## Six episodes instead of ten (Harry, 2 Jan 2027: "maybe we should go to like 6 weeks for a closed beta"; list PROPOSED)
-| # | Out | Working title | Build released |
-|---|---|---|---|
-| 1 | Thu 14 Jan | My Football Game Has No Other Team | `89f1369ec` shown, `de8efac17` released |
-| 2 | Tue 19 Jan | I Lost 1-0. My Game Said We Drew | `54cdbe01d` |
-| 3 | Tue 26 Jan | Nobody Can Miss A Penalty In My Game | `a403414fb`, `9258090f8` shown, `a70178116` released |
-| 4 | Tue 2 Feb | My Players Were Made Of Paper | `25f5c45fd` shown, `b9916b0b7` released |
-| 5 | Tue 9 Feb | A Centre-Back Won The Golden Boot | `b08c900ef` shown, `70063d2d7` released |
-| 6 | Tue 16 Feb | I'm Letting 100 People Into My Football Game | closed beta: late November look, today's fixes, undecided parts taken out |
+## Five big devlogs, five small ones (PROPOSED, 2 Jan 2027; Harry asked for big and small, "whatever u think is worthy"; no yes to the list yet)
 
-What the joined episodes drop (goalkeeper with no grass, team-mates blocking shots) becomes shorts. The ten below are kept for their builds and facts.
+Big = 5 to 7 minutes, Tuesdays: work that took weeks and went wrong more than once. Small = 60 to 90 seconds, upright, Fridays: one thing, one laugh, one fix. Everything else is a 15 to 30 second short.
+
+| Out | Size | Title | About | To play |
+|---|---|---|---|---|
+| Thu 14 Jan | small | My Football Game Has No Other Team | dots | version 1 (`de8efac17`) |
+| Tue 19 Jan | BIG | I Lost 1-0. My Game Said We Drew | a real match and a career | version 2 (`54cdbe01d`) |
+| Fri 22 Jan | small | My Penalty Shootout Was A Text Box | shootouts (0.16) | |
+| Tue 26 Jan | BIG | Nobody Can Miss A Penalty In My Game | the keeper (filmed on `a70178116`) | |
+| Fri 29 Jan | small | named after what players ask for | one request, built | |
+| Tue 2 Feb | BIG | My Players Were Made Of Paper | 3D people | version 3 (`b9916b0b7`) |
+| Fri 5 Feb | small | Why Does My Football Game Have A Garden? | flat garden, then 3D | |
+| Tue 9 Feb | BIG | I Took Headers Out Of My Football Game | headers out and back, bicycle kick out and back (filmed on `70063d2d7`) | |
+| Fri 12 Feb | small | Nobody In My Game Ever Retires | ageing (0.37, 0.59), farewell match (0.33, 0.37) | |
+| Tue 16 Feb | BIG | I'm Letting 100 People Into My Football Game | the closed beta | the beta |
+
+Days worked on, counted from change titles (a guide, not exact; July to 2 Jan): keeper 43, camera 37, faces 35, 3D 30 (325 changes, hidden 3D match included), shop 30, training 25, dribbling 24, headers 20, garden 19.
+Not devlogs: camera (viewers can't feel it), faces (needs real photos), dribbling (best part is in the hidden 3D match), training, social feed, goal videos, emoji trophies (shorts), casino and music (undecided).
+Check in each script: headers went off 24 Sep, back 20 Oct (0.88); bicycle kick out 25 Oct (0.119), back with the aerial moves 26 Oct. The 45-year-old was a real player's name in our test: never name him.
 
 ## The ten (PROPOSED, Harry has not approved the list)
 | # | The game in this episode | Main patch notes | Build |

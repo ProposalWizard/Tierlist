@@ -39,7 +39,7 @@
    "ok": [
     "He has weight now: he plants a foot to turn sharply, and the ball rolls between touches",
     "One defender takes you on at a time, with more grass to run into",
-    "A joystick for your left thumb. Your right thumb draws the skill: down then left is a stop and turn, down then up is a rainbow flick",
+    "A joystick for your left thumb. Your right thumb draws the skill, and up is always up the screen: down then left is a stop and turn, down then up is a rainbow flick",
     "Harder moves need a higher skill rating. The Moves button under the pitch shows them all",
     "The pitch is a third bigger while you dribble",
     "Defenders hold you up and cover each other, and team-mates make runs",
@@ -47,7 +47,6 @@
    ],
    "todo": [
     "Only a computer player has tested how hard it is, so your feel matters most",
-    "Draw a move just after a turn and you can get a different one, because up is the way he runs",
     "You cannot shoot until a rainbow flick comes down",
     "It is not in normal matches yet"
    ],

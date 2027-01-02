@@ -10,7 +10,7 @@ def give(place, att, foe, name, bug, side, P1, E, end, w1, dt, foot, minute, *L,
         else: J1 = _strike(_go(max(.2, A.TC + (u - t1)), -5.), False, P1[0], P1[2], 180 - math.degrees(math.atan2(E[2] - P1[2], P1[0] - E[0])) * -1); h = P1
         J2 = _strike(_go(max(.2, b_), E[0]), foot == "L", E[0], E[2], y2); tr = None; ta = t1 + dt
         if u < t1: b = h
-        elif u < ta: b, tr = fly(h, E, (u - t1) / dt, 1.3 if throw else .04)
+        elif u < ta: b, tr = fly(h, E, (u - t1) / dt, 1.3 if throw else .04), None
         elif u < t2: b = E
         else: (b, _), tr = ball_kick(b_, A.TC, E, end, T, arc, 0)
         goal = u > t2 + T; C = cm(u, t2 + T + .3, *(eyes or (((E[0] - 9, 3.0, E[2] + 9), (-7, 1.0, 0), 1080), ((E[0] - 6.5, 2.7, E[2] + 7.5), (-4, 1.0, 0), 1180))), cy=570)
