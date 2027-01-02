@@ -99,6 +99,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 924
  },
+ "la-liga-relegated-2027": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 924
+ },
  "la-liga-winner": {
   "penalty": 4.13,
   "ring": "N20_BR63_L30-45.json",
