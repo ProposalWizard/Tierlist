@@ -5,7 +5,7 @@ import { Pieces, plain } from "./ground";
 export class Room {
   readonly group = new THREE.Group();
   constructor() {
-    const p = new Pieces(), B = -3.3; p.box("#122250", 0, -0.02, 0, 40, 0.02, 20); for (let i = 0; i < 26; i++) for (let j = 0; j < 7; j++) p.box((i + j) % 2 ? "#26418c" : "#2f4fa6", -12.5 + i, 0, 3 - j, 0.97, 0.012, 0.97, 0.95);
+    const p = new Pieces(), B = -3.3; p.box("#122250", 0, -0.02, 0, 40, 0.02, 20); for (let i = 0; i < 26; i++) for (let j = 0; j < 12; j++) p.box((i + j) % 2 ? "#26418c" : "#2f4fa6", -12.5 + i, 0, 8 - j, 0.97, 0.012, 0.97, 0.95);
     p.box("#1d3fa8", 0, 0, B - 0.5, 40, 5.4, 0.3); p.box("#ffc31f", 0, 2.78, B - 0.33, 40, 0.16, 0.06); p.box("#142c78", 0, 0, B - 0.32, 40, 0.5, 0.08);
     // one locker each, his colours on the hook, his boots underneath
     for (let i = -2; i < SQUAD.length + 2; i++) { const f = SQUAD[((i % SQUAD.length) + SQUAD.length) % SQUAD.length], x = (i - (SQUAD.length - 1) / 2) * 1.72, W = "#2f62d8", D = "#16327f"; p.box(D, x, 0.5, B, 1.56, 2.16, 0.08); for (const e of [-0.78, 0.78]) p.box(W, x + e, 0.5, B + 0.3, 0.1, 2.2, 0.66); p.box(W, x, 2.66, B + 0.3, 1.66, 0.1, 0.66); p.box(W, x, 2.22, B + 0.25, 1.5, 0.06, 0.5); p.box("#d8dfe0", x, 2.08, B + 0.18, 0.7, 0.035, 0.035);

@@ -178,3 +178,7 @@
 [data-shape="tall"] .sv-reels:not([data-n="1"]) .sv-reel { padding: 8px; border-radius: 20px; background: linear-gradient(#3f74f2, #1c43b4); box-shadow: inset 0 3px 0 #9dbcff, inset 0 -5px 0 #10297c, 0 8px 18px #020a2c88; } [data-shape="tall"] .sv-reels[data-n="3"] .sv-slot { width: clamp(96px, 15.5vh, 136px); } [data-shape="tall"] .sv-reels:not([data-n="1"]) { gap: 12px; width: 100%; } [data-shape="tall"] .sv-reels[data-n="3"] .sv-words { padding-left: 18px; }
 .sv-ui:has(> .sv-level) .sv-top, .sv-ui:has(> .sv-level) .sv-hp { visibility: hidden; }
 [data-shape="wide"] .sv-hint { padding-bottom: 34px; }
+.sv-tap { bottom: 4px; right: 14px; }
+/* A phone on its side: a round number is called at the bottom, clear of the clock; nothing runs through the title. */
+[data-shape="side"] .sv-banner[data-kind="mile"] { top: auto; bottom: 14px; }
+[data-shape="side"] .sv-name { background: linear-gradient(#1f40a4 72%, #1f40a400); }
