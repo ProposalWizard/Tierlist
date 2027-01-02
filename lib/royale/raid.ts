@@ -3,10 +3,10 @@
  * Fixed steps and one seed, so the same base, the same seed and the same drops always give the same raid (replays, and checking a result later).
  * Three stars: half the ground, the stadium, and the match inside it. What you smash before you go in decides who you face there (`inside`).
  */
-import { at, CALLS, LADS, MAP, THINGS, type Call, type Kind, type Lad } from "./data";
+import { FINDS, at, CALLS, LADS, MAP, THINGS, type Call, type Kind, type Lad, type Find } from "./data";
 export const DT = 0.05, CLOCK = 120;
 export interface Placed { kind: Kind; level: number; x: number; y: number }
-export interface Base { name: string; seed: number; things: Placed[]; cash: number; talent: number }
+export interface Base { name: string; seed: number; things: Placed[]; cash: number; talent: number; /** the rare things standing on it, which help it */ finds?: readonly Find[] }
 export interface Block { i: number; kind: Kind; level: number; x: number; y: number; s: number; cx: number; cy: number; hp: number; max: number; up: boolean; wait: number; aim: number; /** which way it points */ turn: number; cash: number; talent: number; hit: number; sprung: boolean }
 export interface Man { id: number; kind: Lad; x: number; y: number; vx: number; vy: number; hp: number; max: number; up: boolean; /** the building he is after, and the wall in his way */ goal: number; wall: number; path: number[]; step: number; wait: number; face: number; kick: number; wet: number; fire: number; home: [number, number]; gone: number; rethink: number; hurt: number }
 export interface Shot { from: number; /** a player's ball goes to a building, a defence's to a player */ mine: boolean; to: number; x0: number; y0: number; z0: number; x: number; y: number; t: number; life: number; hit: number; splash: number; kind: string }
@@ -25,9 +25,11 @@ export const gap = (b: { x: number; y: number; s: number }, x: number, y: number
 
 export class Raid {
   t = 0; blocks: Block[]; men: Man[] = []; shots: Shot[] = []; rings: Ring[] = []; heard: Heard[] = []; log: Order[] = []; cash = 0; talent = 0; stars = [false, false, false]; over = false; broken = false; started = false; private grid = new Int16Array(N * N).fill(-1); private total = 0; private fit: number; private r: number;
+  private boot: number;
   constructor(readonly base: Base, readonly army: Record<Lad, number>, readonly calls: Record<Call, number>, seed = 1, /** the level of the pitch they trained on */ pitch = 1, /** what the side at home may call */ readonly helps: Record<Call, number> = { sponge: 0, roar: 0, smoke: 0 }) {
     this.fit = 1 + (pitch - 1) * 0.14; this.r = seed >>> 0 || 1; army = this.army = { ...army }; this.calls = { ...calls }; this.helps = { ...helps };
-    this.blocks = base.things.map((p, i) => { const t = THINGS[p.kind], hp = at(t.hp, p.level), s = t.size; return { i, kind: p.kind, level: p.level, x: p.x, y: p.y, s, cx: p.x + s / 2, cy: p.y + s / 2, hp, max: hp, up: true, wait: 0.5, aim: -1, turn: 0, cash: 0, talent: 0, hit: 0, sprung: false }; });
+    const has = (f: Find) => !!base.finds?.includes(f); this.boot = has("boot") ? 1 + FINDS.boot.by : 1; if (has("goat") && this.helps.roar) this.helps.roar++;
+    this.blocks = base.things.map((p, i) => { const t = THINGS[p.kind], hp = Math.round(at(t.hp, p.level) * (p.kind === "wall" && has("roller") ? 1 + FINDS.roller.by : p.kind === "stadium" && has("chair") ? 1 + FINDS.chair.by : 1)), s = t.size; return { i, kind: p.kind, level: p.level, x: p.x, y: p.y, s, cx: p.x + s / 2, cy: p.y + s / 2, hp, max: hp, up: true, wait: 0.5, aim: -1, turn: 0, cash: 0, talent: 0, hit: 0, sprung: false }; });
     // what can be taken sits in the buildings that keep it
     for (const [what, job] of [["cash", "cash"], ["talent", "talent"]] as const) { const keep = this.blocks.filter((b) => THINGS[b.kind].job === job || b.kind === "stadium"), w = (b: Block) => (b.kind === "office" || b.kind === "academy" ? 4 : b.kind === "stadium" ? 3 : 1), all = keep.reduce((n, b) => n + w(b), 0) || 1; keep.forEach((b) => (b[what] = Math.round((base[what] * w(b)) / all))); }
     for (const b of this.blocks) { if (b.kind === "flag") continue; if (b.kind !== "wall") this.total++; this.fill(b, b.i); }
@@ -107,7 +109,7 @@ export class Raid {
       if (q.slow) { if (b.wait > 0) continue; const wet = this.men.filter(can); if (!wet.length) { b.aim = -1; continue; } b.aim = wet[0].id; b.wait = q.every; wet.forEach((m) => { m.wet = 0.9; this.hurt(m, at(q.hit, b.level)); }); this.heard.push({ k: "gun", i: b.i }); continue; }
       if (b.aim < 0 || !can(this.men[b.aim])) { let n = FAR; b.aim = -1; for (const m of this.men) if (can(m)) { const d = hyp(m.x - b.cx, m.y - b.cy); if (d < n) { n = d; b.aim = m.id; } } }
       if (b.aim < 0) continue; const m = this.men[b.aim]; b.turn = Math.atan2(m.y - b.cy, m.x - b.cx); if (b.wait > 0) continue; b.wait = q.every; const d = hyp(m.x - b.cx, m.y - b.cy), life = Math.max(0.12, d / (q.fly ?? 14)), lead = q.splash ? 0.35 : 0;
-      this.shots.push({ from: b.i, mine: false, to: m.id, x0: b.cx, y0: b.cy, z0: b.kind === "tower" ? 2.6 : 1.1, x: m.x + m.vx * life * lead, y: m.y + m.vy * life * lead, t: 0, life, hit: at(q.hit, b.level), splash: q.splash ?? 0, kind: b.kind }); this.heard.push({ k: "gun", i: b.i });
+      this.shots.push({ from: b.i, mine: false, to: m.id, x0: b.cx, y0: b.cy, z0: b.kind === "tower" ? 2.6 : 1.1, x: m.x + m.vx * life * lead, y: m.y + m.vy * life * lead, t: 0, life, hit: at(q.hit, b.level) * this.boot, splash: q.splash ?? 0, kind: b.kind }); this.heard.push({ k: "gun", i: b.i });
     }
     for (const s of this.shots) { s.t += DT; if (s.t < s.life) { if (!s.mine && !s.splash) { const m = this.men[s.to]; s.x = m.x; s.y = m.y; } continue; }
       if (s.mine) this.harm(this.blocks[s.to], s.hit, s.x, s.y, 0.7); else if (s.splash) { this.heard.push({ k: "splash", x: s.x, y: s.y, r: s.splash }); for (const m of this.men) if (m.up && hyp(m.x - s.x, m.y - s.y) < s.splash) this.hurt(m, s.hit); } else this.hurt(this.men[s.to], s.hit); }

@@ -56,3 +56,16 @@ export const CALL_IDS = Object.keys(CALLS) as Call[];
 /** Room for players: the stadium's own, and what each changing room adds. */
 export const ROOM = [20, 20, 20], ROOM_EACH = [10, 15, 20];
 export const at = <T,>(list: T[], level: number): T => list[Math.max(0, Math.min(list.length - 1, level - 1))];
+
+/** TWO JOBS. Raiding is the steady money: cash, talent and cups, but what you take is gone from them for a while. Defending keeps what you have, and a raid you see off yourself is where the talent and the rare things come from. tests/royale/jobs.mts plays both ways and compares. */
+export const TILL = { /** how long an emptied rival takes to fill up */ fill: 40 * 60e3, /** never less than this to take */ least: 0.25 };
+/** a raid you hold by hand, by stadium level: talent in the kit bag they drop. `some`: the part of it you get if they did get in */
+export const HOLD = { talent: [750, 1900, 3700], some: 0.55, cups: 20 };
+export const AWAY = { /** gone this long before anybody dares */ after: 30 * 60e3, /** about this long between them */ gap: 4 * 3600e3, most: 3, /** never looks further back than this */ back: 48 * 3600e3, keep: 6, /** how often they win inside when you are not there, and what each level of a school takes off it */ inside: 0.85, school: 0.12, /** how much of a rival's own money lies there on a revenge raid */ back_: 0.6, /** hours of shield by their stars */ shield: [0, 1, 4, 8], /** seconds you have to answer when they are at the gate */ answer: 45 };
+/** THE RARE THINGS that fall out of a dropped kit bag. Each stands on your ground and does one small job. */
+export type Find = "roller" | "boot" | "chair" | "urn" | "cap" | "goat";
+export const FINDS: Record<Find, { name: string; says: string; by: number }> = {
+  roller: { name: "The Old Roller", says: "Hoardings stand longer", by: 0.15 }, boot: { name: "The Lucky Boot", says: "Cannons and towers hit harder", by: 0.1 }, goat: { name: "The Goat", says: "One more Roar when you defend", by: 1 },
+  urn: { name: "The Tea Urn", says: "Turnstiles make more", by: 0.2 }, cap: { name: "The Scout's Cap", says: "Scout huts find more", by: 0.2 }, chair: { name: "The Gaffer's Chair", says: "The stadium stands longer", by: 0.15 },
+};
+export const FIND_IDS: Find[] = ["boot", "goat", "urn", "roller", "cap", "chair"], /** how full the bar must be for the next: a clean hold fills 2, one where they got in 1 */ FIND_AT = 3;
