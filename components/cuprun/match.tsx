@@ -2,33 +2,39 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/cuprun/cards";
 import { EXTRA, KIND_NAME } from "@/lib/cuprun/cards";
-import { goalsFor, MATCH_NAME, ROUND_NAME, SIDE_KITS } from "@/lib/cuprun/cup";
-import { MANAGER, type Owned } from "@/lib/cuprun/managers";
+import { goalsFor, MATCH_NAME, roundName, SIDE_KITS } from "@/lib/cuprun/cup";
+import { FINS, linksOf, MANAGER, type Owned } from "@/lib/cuprun/managers";
 import * as R from "@/lib/cuprun/run";
-import { CardArt, Count, Icon, Item, KindSign, num, Person, Pips, Plates, Rival, tallyOf, times, Words } from "./bits";
+import { CardArt, Count, Icon, Item, KindSign, num, Person, Pips, plateOf, Plates, Rival, tallyOf, times, Words } from "./bits";
 import type { Game, View } from "./game";
 import { Springs } from "./spring";
 export type Mode = "phone" | "wide" | "short";
 export type P = { g: Game; v: View; mode: Mode };
 
 export function Top({ g, r, left, right }: { g: Game; r: R.Run; left?: string; right?: React.ReactNode }) {
-  return <header className="cr-top"><button type="button" className="cr-menu" onClick={() => g.sheet({ is: "menu" })} aria-label="Menu"><Icon i="menu" /></button><b className="cr-where">{left ?? ROUND_NAME[r.round - 1]}{!left && <small>{r.party ? "Party cup" : MATCH_NAME[r.match]}</small>}</b>{right}<b className="cr-cash"><Item id="coins" />£<Count n={r.cash} />m</b></header>;
+  return <header className="cr-top"><button type="button" className="cr-menu" onClick={() => g.sheet({ is: "menu" })} aria-label="Menu"><Icon i="menu" /></button><b className="cr-where">{left ?? roundName(r.round)}{!left && <small>{r.party ? "Party cup" : MATCH_NAME[r.match]}</small>}</b>{right}<b className="cr-cash"><Item id="coins" />£<Count n={r.cash} />m</b></header>;
 }
 /** The people on the bench. Tap one to read him, drag one to move him along the row, hover on a computer. */
-export function Bench({ g, v, r, big }: { g: Game; v: View; r: R.Run; big?: boolean }) {
-  const drag = useRef<{ key: number; x: number; moved: boolean; el: HTMLElement; w: number } | null>(null), seats = Math.max(R.seatsOf(r), r.managers.length);
+export function Bench({ g, v, r, big, lit }: { g: Game; v: View; r: R.Run; big?: boolean; /** people to light up, for what you are about to buy */ lit?: ReadonlySet<number> }) {
+  const drag = useRef<{ key: number; x: number; moved: boolean; el: HTMLElement; w: number } | null>(null), seats = Math.max(R.seatsOf(r) + r.managers.length - R.seated(r), r.managers.length), links = linksOf(r.managers), hot = v.hop ? v.hop.from ?? [] : [];
   const down = (e: React.PointerEvent, o: Owned) => { const el = e.currentTarget as HTMLElement; drag.current = { key: o.key, x: e.clientX, moved: false, el, w: el.offsetWidth + 8 }; el.setPointerCapture(e.pointerId); };
   const move = (e: React.PointerEvent) => { const d = drag.current; if (!d) return; const x = e.clientX - d.x; if (Math.abs(x) > 9) d.moved = true; if (d.moved) { d.el.style.transform = `translate(${x}px,-8px) rotate(${Math.max(-8, Math.min(8, x / 10))}deg) scale(1.06)`; d.el.style.zIndex = "9"; } };
   const up = (i: number, e?: React.PointerEvent) => { const d = drag.current; drag.current = null; if (!d) return; d.el.style.transform = ""; d.el.style.zIndex = ""; if (!e) return; if (!d.moved) return g.sheet({ is: "who", key: d.key }); const to = Math.max(0, Math.min(r.managers.length - 1, i + Math.round((e.clientX - d.x) / d.w))); if (to !== i) g.seat(d.key, to); };
   return <div className="cr-bench" data-big={big || undefined} style={{ ["--n" as string]: seats }}>{Array.from({ length: seats }, (_, i) => { const o = r.managers[i]; if (!o) return <span key={`e${i}`} className="cr-seat" data-empty />; const hop = v.hop?.key === o.key ? v.hop : null, quiet = r.phase === "match" && r.m.quiet === i, tl = tallyOf(o), m = MANAGER[o.id];
-    return <button type="button" key={o.key} className="cr-seat" data-quiet={quiet || undefined} data-side={i < seats / 2 ? "l" : "r"} aria-label={m.name} onPointerDown={(e) => down(e, o)} onPointerMove={move} onPointerUp={(e) => up(i, e)} onPointerCancel={() => up(i)} onKeyDown={(e) => e.key === "Enter" && g.sheet({ is: "who", key: o.key })}>
-      <span className="cr-hop" key={hop ? `h${hop.n}` : "h"} data-hop={hop ? "" : undefined}><Person id={o.id} /></span>{R.onLoan(o) && <small className="cr-loan">Loan</small>}{quiet && <small className="cr-loan" data-quiet>Quiet</small>}{hop && <b className="cr-pop" key={`p${hop.n}`} data-tone={hop.tone}>{hop.words}</b>}
-      <span className="cr-tip"><b>{m.name}</b><span><Words t={m.line} n={r.m.favourite} /></span>{tl && <span><Words t={tl} /></span>}{!R.onLoan(o) && <small>Sells for £{R.worth(o)}m</small>}</span></button>; })}</div>;
+    return <button type="button" key={o.key} className="cr-seat" data-quiet={quiet || undefined} data-side={i < seats / 2 ? "l" : "r"} data-feed={hot.includes(o.key) || lit?.has(o.key) || undefined} data-hopping={hop ? "" : undefined} aria-label={m.name} onPointerDown={(e) => down(e, o)} onPointerMove={move} onPointerUp={(e) => up(i, e)} onPointerCancel={() => up(i)} onKeyDown={(e) => e.key === "Enter" && g.sheet({ is: "who", key: o.key })}>
+      <span className="cr-hop" key={hop ? `h${hop.n}` : "h"} data-hop={hop ? "" : undefined}><Person id={o.id} fin={o.fin} /><Plate r={r} i={i} /></span>{R.onLoan(o) && <small className="cr-loan">Loan</small>}{quiet && <small className="cr-loan" data-quiet>Quiet</small>}{hop && <b className="cr-pop" key={`p${hop.n}`} data-tone={hop.tone}>{hop.words}</b>}
+      <span className="cr-tip"><b>{m.name}</b><span><Words t={m.line} n={r.m.favourite} /></span>{o.fin && <span>{FINS[o.fin].name}: <Words t={FINS[o.fin].line} /></span>}{tl && <span><Words t={tl} /></span>}{!R.onLoan(o) && <small>Sells for £{R.worth(o)}m</small>}</span></button>; })}<Threads n={seats} own={r.managers} links={links} hot={hot} to={v.hop?.key} /></div>;
+}
+function Plate({ r, i }: { r: R.Run; i: number }) { const p = plateOf(r, i); return p.text ? <em className="cr-plate" data-t={p.t} data-long={p.text.length > 7 || undefined}>{p.text}</em> : null; }
+/** Threads between people who feed each other. Quiet until one of them scores, then the light runs along. */
+function Threads({ n, own, links, hot, to }: { n: number; own: readonly Owned[]; links: { from: number; to: number }[]; hot: readonly number[]; to?: number }) {
+  if (!links.length) return null; const at = (k: number) => own.findIndex((o) => o.key === k) + 0.5, seen = new Set<string>();
+  return <svg className="cr-threads" viewBox={`0 0 ${n * 100} 40`} preserveAspectRatio="none" aria-hidden>{links.map((l) => { const a = at(l.from), b = at(l.to), id = [Math.min(a, b), Math.max(a, b)].join(), on = l.to === to && hot.includes(l.from); if (seen.has(id) && !on) return null; seen.add(id); const d = Math.min(38, 14 + Math.abs(a - b) * 9); return <path key={`${l.from}-${l.to}`} data-on={on || undefined} d={`M${a * 100} 0C${a * 100} ${d} ${b * 100} ${d} ${b * 100} 0`} vectorEffect="non-scaling-stroke" pathLength={1} />; })}</svg>;
 }
 export const foeOf = (r: R.Run, match = r.match) => (match === 2 ? r.rules[r.round - 1] : `side${R.kitOf(r, match)}`);
 function Foe({ g, v, r }: { g: Game; v: View; r: R.Run }) {
   const n = goalsFor(r.match), rule = R.ruleOf(r), k = Math.min(1, v.score / r.m.target); void SIDE_KITS;
-  return <section className="cr-foebox" data-big={r.match === 2 || undefined}><button type="button" className="cr-foetop" data-h="rule" onClick={() => rule && g.sheet({ is: "rule" })}><Rival id={foeOf(r)} /><span><small>{rule ? "The big tie" : "Against"}</small><b>{R.sideOf(r)}</b>{rule && <em><Words t={rule.line} /></em>}</span></button>
+  return <section className="cr-foebox" data-big={r.match === 2 || undefined}><button type="button" className="cr-foetop" data-h="rule" onClick={() => rule && g.sheet({ is: "rule" })}><Rival id={foeOf(r)} /><span><small>{rule ? (rule.off ? "Their trick is off" : "The big tie") : "Against"}</small><b>{R.sideOf(r)}</b>{rule && <em data-off={rule.off || undefined}><Words t={rule.line} /></em>}</span></button>
     <div className="cr-score"><b className="cr-have"><Count n={v.score} /></b><span>{r.party ? "your score" : <>to beat <b>{num(r.m.target)}</b></>}</span>{!r.party && <div className="cr-goals" aria-label={`${v.goals} of ${n} goals`}>{Array.from({ length: n }, (_, i) => <i key={i} data-on={i < v.goals || undefined}><Item id="ball" /></i>)}</div>}</div>
     {!r.party && <div className="cr-bar"><i style={{ transform: `scaleX(${k})` }} />{Array.from({ length: n - 1 }, (_, i) => <u key={i} style={{ left: `${((i + 1) / n) * 100}%` }} />)}</div>}</section>;
 }
