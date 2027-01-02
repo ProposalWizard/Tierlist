@@ -47,14 +47,13 @@
    ],
    "todo": [
     "Only a computer player has tested how hard it is, so your feel matters most",
-    "You cannot shoot until a rainbow flick comes down",
-    "It is not in normal matches yet"
+    "You cannot shoot until a rainbow flick comes down"
    ],
-   "q": "When it is right, where should the new dribble go?",
+   "q": "How does it feel to play now?",
    "options": [
-    "Normal matches and training",
-    "Training only first",
-    "Not sure yet"
+    "Good, keep going",
+    "Still too hard",
+    "Still not right"
    ],
    "pic": null,
    "note": null,
@@ -935,6 +934,37 @@
    "clipNote": null,
    "go": null,
    "where": null
+  },
+  {
+   "id": "34",
+   "g": "match",
+   "title": "The new dribble in real matches",
+   "state": "look",
+   "said": "Put it in matches",
+   "ok": [
+    "It is in the career match now, in 3D and in 2D. The old top-down run is gone",
+    "A team-mate finds you with room to run, then it is your stick and your skills",
+    "The pitch grows for the run and goes back for the next chance",
+    "In 2D the picture comes in close to you, then follows the ball when you kick",
+    "Training has a Skill moves button that shows what to draw"
+   ],
+   "todo": [
+    "It comes up about once every two matches, the same as the old run did",
+    "Only on test copies: nothing is live",
+    "Not tried on a real phone by me"
+   ],
+   "q": "How often should a dribble come up?",
+   "options": [
+    "About right",
+    "More often",
+    "Every match"
+   ],
+   "pic": null,
+   "note": null,
+   "clip": "clips/dribble-in-a-match.mp4",
+   "clipNote": "A real career match: the pass to you, the run, a body feint, then a pass that gets cut out",
+   "go": "/star-play-dev?match=career&dribbles=1",
+   "where": "Press Play. On this link every open-play chance is a dribble"
   }
  ]
 }
