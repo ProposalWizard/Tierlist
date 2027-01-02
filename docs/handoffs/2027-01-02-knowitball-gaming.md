@@ -65,7 +65,8 @@
 - All five versions ran here and are pictured on the page. How to run them: `scripts/marketing/old-builds/VERSIONS.md`.
 - Shape: one continuous build, every step a short, steps listed per version on the page.
 - Shorts research (YouTube Shorts search, 2 Jan): bug and "begged me to add" clips reached 1.5M to 3.9M, "Day N of my football game" about 3.6k. Mortal Rite, TikTok 2022: 253 clips, 498k average, about 1 wishlist per 2,000 views. TikTok's own counts could not be read.
-- Newest: six episodes, closed beta Tue 16 Feb (DEVLOG-SERIES.md). The ten-episode build list here is the older split.
+- Newest (RUL-KIB-029): a devlog can be one feature. Six videos, four releases: table in `docs/marketing/videos/DEVLOG-SERIES.md`. The line below is the older plan.
+- Before that: six episodes, closed beta Tue 16 Feb (DEVLOG-SERIES.md). The ten-episode build list here is the older split.
 - Builds, by episode: 1 `89f1369ec` then `de8efac17`; 2 `33f75be09`; 3 `54cdbe01d`; 4 `15fd6a297` / `4f3ce12de`; 5 `a403414fb`, `9258090f8`, `a70178116`; 6 `25f5c45fd`; 7 `b9916b0b7` (left over: `b08c900ef`); 8 `c2247410e`; 9 `70063d2d7`; 10 today. Check each fault in its exact build before the script is final.
 - Tried: `89f1369ec` played into a match with a made-up club list. `54cdbe01d` only reached its loading page; it needs `npm install --ignore-scripts --legacy-peer-deps` (`npm ci` fails).
 - Not tried: a public build, a phone, any build from 3 on past loading.
