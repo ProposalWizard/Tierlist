@@ -109,6 +109,6 @@ export class Game {
     if (r.phase === "shop" && r.match === 0 && !r.open) return r.managers.length || knows("buy") ? { at: "next", text: "Play the next match" } : { at: "buy", text: "Sign him: he adds to every attack" }; return null;
   }
   /* dressing for the pitch */
-  dress() { const r = this.v.run, s = this.stage; if (!r || !s) return; const k = R.kitOf(r), mine = DECK[r.deckId].kit[0], theirs = SIDE_KITS[k][0] === mine ? SIDE_KITS[(k + 1) % 8] : SIDE_KITS[k]; s.size(sizeOf(r.round, r.match), r.round === 8 && r.match === 2); s.loom((r.round - 1) / 7); s.dress(DECK[r.deckId].kit, r.match === 2 ? ["#15121f", "#e0203a"] : theirs); s.tint(r.match === 2 ? ["#8a1fd0", "#d01f4a", "#b04a10", "#0f8a7a"][r.round % 4] : ["#2a4cff", "#1f7ad0", "#4a3ae0"][(r.round + r.match) % 3]); }
+  dress() { const r = this.v.run, s = this.stage; if (!r || !s) return; const k = R.kitOf(r), mine = DECK[r.deckId].kit[0], theirs = SIDE_KITS[k][0] === mine ? SIDE_KITS[(k + 1) % 8] : SIDE_KITS[k]; s.size(sizeOf(r.round, r.match), r.round === 8 && r.match === 2); s.dress(DECK[r.deckId].kit, r.match === 2 ? ["#15121f", "#e0203a"] : theirs); s.tint(r.match === 2 ? ["#8a1fd0", "#d01f4a", "#b04a10", "#0f8a7a"][r.round % 4] : ["#2a4cff", "#1f7ad0", "#4a3ae0"][(r.round + r.match) % 3]); }
   wipe() { this.v = { ...this.v, meta: fresh(), run: null }; this.save(); }
 }

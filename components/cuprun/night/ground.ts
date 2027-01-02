@@ -1,26 +1,38 @@
 /** The ground at night: grass, lines, the stand full of people, the lamps and their beams, the goal and its net. Shapes and shaders only; stage.ts moves them. */
 import * as T from "three";
-import { boards, glow, puff } from "./tex";
+import { asset } from "@/lib/gameAsset";
+import { boards, glow, noise, puff, spokes } from "./tex";
 const NOISE = "float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15;}";
 export interface Mood { time: { value: number }; heat: { value: number }; cheer: { value: number }; flash: { value: number }; tint: { value: T.Color }; home: { value: T.Color }; home2: { value: T.Color }; away: { value: T.Color } }
 export const mood = (): Mood => ({ time: { value: 0 }, heat: { value: 0 }, cheer: { value: 0 }, flash: { value: 0 }, tint: { value: new T.Color("#2a4cff") }, home: { value: new T.Color("#f4f1ea") }, home2: { value: new T.Color("#d01f2e") }, away: { value: new T.Color("#20314f") } });
 const vs = "varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}";
-const sm = (m: Mood, f: string, o: T.ShaderMaterialParameters = {}) => new T.ShaderMaterial({ uniforms: m as never, vertexShader: vs, fragmentShader: `uniform float time,heat,cheer,flash;uniform vec3 tint,home,home2,away;varying vec2 u;varying vec3 w;${NOISE}${f}`, ...o });
+const nz = { value: null as T.Texture | null };
+const sm = (m: Mood, f: string, o: T.ShaderMaterialParameters = {}) => new T.ShaderMaterial({ uniforms: { ...m, nz } as never, vertexShader: vs, fragmentShader: `uniform float time,heat,cheer,flash;uniform vec3 tint,home,home2,away;varying vec2 u;varying vec3 w;${NOISE}${f}`, ...o });
 export const GOAL = { w: 7.32, h: 2.44, d: 2 };
 export function build(m: Mood) {
   const g = new T.Group(), lampAt: T.Vector3[] = [new T.Vector3(-17, 17.5, -19), new T.Vector3(17, 17.5, -19)];
+  nz.value ??= noise();
   /* grass */
   const grass = new T.Mesh(new T.PlaneGeometry(120, 90), sm(m, `
-    float ln(float d){float a=fwidth(d)*.9+.012;return 1.-smoothstep(.06,.06+a,abs(d));}
+    uniform sampler2D nz;vec4 N(vec2 p){return texture2D(nz,p/16.);}
+    float ln(float d){float a=fwidth(d)*.9+.012;return 1.-smoothstep(.055,.055+a,abs(d));}
     float bx(vec2 p,float x,float z){vec2 q=vec2(abs(p.x)-x,p.y-z);float e=max(q.x,q.y);return p.y<0.?0.:ln(e);}
-    void main(){vec2 p=w.xz;float st=step(.5,fract(p.y/7.2+.5)),n=fb(p*3.2),f=fb(p*vec2(16.,7.));
-      vec3 c=mix(vec3(.026,.17,.105),vec3(.04,.235,.14),st)*(.72+n*.42+f*.24);
-      float L=ln(p.y);L=max(L,bx(p,9.16,5.5));L=max(L,bx(p,20.15,16.5));float a=length(p-vec2(0,11.));L=max(L,p.y>16.5?ln(a-9.15):0.);L=max(L,1.-smoothstep(.1,.16,a));L*=step(-.1,p.y)*(.72+.28*f);
-      c=mix(c,vec3(.86,.94,.95),L*.86);
-      float pool=exp(-dot((p-vec2(0.,8.))/vec2(15.,15.),(p-vec2(0.,8.))/vec2(15.,15.)));
-      c*=.26+1.5*pool;c+=tint*(.05+.06*pool);c+=vec3(1.,.42,.12)*heat*.2*exp(-abs(p.y)*.12)*(.7+.3*ns(vec2(time*3.,p.x*.3)));
-      vec3 v=normalize(cameraPosition-w);for(int i=0;i<2;i++){vec3 l=normalize(vec3(i==0?-17.:17.,17.5,-19.)-w);c+=vec3(.75,.88,1.)*pow(max(dot(reflect(-v,vec3(0,1,0)),l),0.),26.)*.42*(.5+f);}
-      c+=flash*vec3(.5,.5,.45)*.5;float far=smoothstep(26.,60.,length(p-vec2(0,6.)));c=mix(c,vec3(.02,.02,.07),far);gl_FragColor=vec4(c,1.);}`)); grass.rotation.x = -Math.PI / 2; grass.position.z = 20; g.add(grass);
+    float bl(vec2 p,vec2 c,vec2 r){vec2 q=(p-c)/r;return exp(-dot(q,q));}
+    void main(){vec2 p=w.xz;float px=length(fwidth(p)),near=smoothstep(.16,.015,px);
+      /* mown up and down and across: the blades lie one way, then the other */
+      float a=smoothstep(.44,.56,abs(fract(p.y/5.5+.25)-.5)*2.),b=smoothstep(.42,.58,abs(fract(p.x/9.16+.25)-.5)*2.);
+      float n=N(p*.55).r,f=N(p*vec2(9.,5.)).g,g=N(p*vec2(36.,13.)).b;
+      vec3 c=mix(vec3(.038,.125,.04),vec3(.082,.215,.06),a*.72+b*.28);c*=.78+.34*n+.2*f;c=mix(c,c*(.5+1.05*g),near);c=mix(c,vec3(.14,.22,.05),smoothstep(.55,.8,N(p*1.3+9.).g)*.35);
+      /* worn where boots have been: the goalmouth, the spot, the middle of the box */
+      float wr=bl(p,vec2(0.,.9),vec2(3.1,1.25))*1.15+bl(p,vec2(0.,5.2),vec2(4.6,1.5))*.42+bl(p,vec2(0.,11.),vec2(1.3,1.))*.6+bl(p,vec2(0.,14.),vec2(3.5,2.2))*.28;wr=smoothstep(.36,.78,wr*(.5+.95*N(p*2.6+1.).r));
+      vec3 mud=mix(vec3(.115,.082,.042),vec3(.2,.15,.075),f)*(.75+.5*g*near+.25*(1.-near));c=mix(c,mud,wr*.82);float dv=smoothstep(.72,.8,N(p*1.1+5.).r)*smoothstep(.5,.75,N(p*4.).g);c=mix(c,mud*.8,dv*.7);
+      float L=ln(p.y);L=max(L,bx(p,9.16,5.5));L=max(L,bx(p,20.15,16.5));float r=length(p-vec2(0,11.));L=max(L,p.y>16.5?ln(r-9.15):0.);L=max(L,1.-smoothstep(.1,.16,r));L*=step(-.1,p.y)*(.62+.5*f)*(1.-wr*.55);
+      c=mix(c,vec3(.8,.86,.8),L*.86);
+      /* four lamps, four pools; the corners fall away */
+      float pool=bl(p,vec2(0.,8.),vec2(13.,12.))*.85+bl(p,vec2(-11.,3.),vec2(8.,6.))*.5+bl(p,vec2(11.,3.),vec2(8.,6.))*.5+bl(p,vec2(0.,22.),vec2(20.,10.))*.35;
+      c*=.3+1.55*pool;c+=c*vec3(.3,.42,.6)*.35;c+=tint*.03;c+=vec3(1.,.42,.12)*heat*.2*exp(-abs(p.y)*.12)*(.7+.3*ns(vec2(time*3.,p.x*.3)));
+      vec3 v=normalize(cameraPosition-w);for(int i=0;i<2;i++){vec3 l=normalize(vec3(i==0?-17.:17.,17.5,-19.)-w);c+=vec3(.8,.9,.85)*pow(max(dot(reflect(-v,vec3(0,1,0)),l),0.),22.)*.26*(.35+.9*f+.5*g*near)*(1.-wr*.4);}
+      c+=flash*vec3(.5,.5,.45)*.4;float far=smoothstep(26.,60.,length(p-vec2(0,6.)));c=mix(c,vec3(.02,.02,.07),far);gl_FragColor=vec4(c,1.);}`)); grass.rotation.x = -Math.PI / 2; grass.position.z = 20; g.add(grass);
   /* the stand: one bent sheet, a person in every seat */
   const stand = (x: number, z: number, ry: number, len: number) => { const q = new T.Mesh(new T.PlaneGeometry(len, 21), sm(m, `
     void main(){vec2 sz=vec2(${(len / 0.66).toFixed(1)},20.);vec2 p=u*sz;float row=floor(p.y);p.x+=mod(row,2.)*.5+h1(vec2(row,2.))*.3;vec2 id=vec2(floor(p.x),row),f=fract(p)-.5;float r=h1(id+${(x + ry + 3.3).toFixed(1)}),r2=h1(id.yx+9.1),r3=h1(id*1.7+5.);
@@ -44,6 +56,9 @@ export function build(m: Mood) {
   /* big flags over the front rows */
   const fv = "uniform float time,cheer;varying vec2 u;varying float s;void main(){u=uv;vec3 p=position;float k=uv.x,a=time*3.2+modelMatrix[3].x;p.z+=sin(k*5.-a)*.24*k;p.y+=sin(k*3.-a*.8)*.1*k;s=cos(k*5.-a)*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}", flags: T.Group[] = [];
   for (const [x, y, z, w, k] of [[-12.5, 4.3, -11.2, 3.6, 0], [-6.6, 6.2, -13, 3, 1], [5.2, 5.1, -12, 3.4, 2], [11.4, 6.6, -13.4, 3, 0], [17.5, 4.4, -11.3, 3.6, 1], [-18.6, 6, -12.8, 3, 2], [-6, 5, 46, 4, 0], [5, 6.4, 47.5, 4, 1]] as const) { const f = new T.Group(), c = new T.Mesh(new T.PlaneGeometry(w, w * 0.62, 18, 1), new T.ShaderMaterial({ uniforms: m as never, side: T.DoubleSide, vertexShader: fv, fragmentShader: `uniform vec3 home,home2;uniform float flash,heat;varying vec2 u;varying float s;void main(){float q=${["step(.5,u.y)", "step(.36,abs(u.y-.5)*2.)", "step(0.,(u.x-.5)*(u.y-.5))"][k]};vec3 c=mix(home,home2,q)*(.82+.28*s);c+=vec3(1.,.3,.1)*heat*.14+flash*.2;gl_FragColor=vec4(c,1.);}` })), p = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, w * 1.15, 6), new T.MeshBasicMaterial({ color: "#8d93b8" })); c.position.set(w / 2, 0, 0); p.position.y = -w * 0.26; f.add(c, p); f.position.set(x, y, z); if (z > 0) f.rotation.y = Math.PI; flags.push(f); g.add(f); }
+  /* the touchline: coach, board, camera, steward, two warming up, physio, ball kid (tools/cuprun/bake/crew.ts) */
+  const ct = new T.TextureLoader().load(asset("/cuprun/crew.webp")); ct.colorSpace = T.SRGBColorSpace; const cm = new T.MeshBasicMaterial({ map: ct, transparent: true, alphaTest: 0.4 }); cm.color.setScalar(0.96); const crew: T.Mesh[] = [], foot = spokes(), fm = new T.MeshBasicMaterial({ map: foot, color: "#000", transparent: true, opacity: 0.62, depthWrite: false });
+  for (const [k, x, z, flip] of [[2, -5.4, -1.7, 0], [7, -7.2, -1.2, 0], [0, -9.1, -0.9, 0], [6, -10.7, -1.4, 0], [3, -12.6, -3.1, 0], [2, 5.5, -1.8, 1], [3, 7.1, -3.2, 1], [4, 8.6, -1, 1], [5, 10.4, -1.2, 1], [1, 12.3, -1.4, 1], [7, 14.6, -1.6, 1], [5, -15, -1.5, 0]] as const) { const geo = new T.PlaneGeometry(1.5, 2.4), uv = geo.attributes.uv as T.BufferAttribute; for (let i = 0; i < 4; i++) { const u = uv.getX(i); uv.setX(i, (k + (flip ? 1 - u : u)) / 8); } const q = new T.Mesh(geo, cm), sh = new T.Mesh(new T.PlaneGeometry(2.3, 2.3), fm); q.position.set(x, 1.2, z); sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.015, z); crew.push(q); g.add(q, sh); }
   /* the boards */
   const bt = boards(); bt.wrapS = T.RepeatWrapping; bt.repeat.set(1.15, 1); const bm = new T.MeshBasicMaterial({ map: bt }); bm.color.setScalar(0.92); const bd = new T.Mesh(new T.PlaneGeometry(56, 1.05), bm); bd.position.set(0, 0.53, -4.3); g.add(bd); for (const s of [-1, 1]) { const q = bd.clone(); q.position.set(s * 26.5, 0.53, 16); q.rotation.y = -s * Math.PI / 2; g.add(q); }
   /* the roof, the sky and the lamps */
@@ -61,5 +76,5 @@ export function build(m: Mood) {
   /* smoke and sparks */
   const pf = puff(), smoke: T.Sprite[] = []; for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: pf, color: "#9fb4ff", transparent: true, depthWrite: false, opacity: 0.16 })); s.position.set(-22 + i * 5.5, 3 + ((i * 7) % 5), -7 - (i % 3) * 3); s.scale.setScalar(13); smoke.push(s); g.add(s); }
   const N = 620, sg = new T.BufferGeometry(), seed = new Float32Array(N * 3), pos = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) seed[i] = (Math.sin(i * 12.9898) * 43758.5453) % 1; sg.setAttribute("position", new T.BufferAttribute(pos, 3)); sg.setAttribute("seed", new T.BufferAttribute(seed.map(Math.abs) as Float32Array, 3)); const bu = { ...m, at: { value: new T.Vector4(0, 0, 0, -99) }, px: { value: 1 } } as never, burst = new T.Points(sg, new T.ShaderMaterial({ uniforms: bu, transparent: true, depthWrite: false, blending: T.NormalBlending, vertexShader: "attribute vec3 seed;uniform vec4 at;uniform float time,px;varying vec3 c;varying float a;void main(){float t=time-at.w;vec3 v=vec3((seed.x-.5)*13.,5.+seed.y*9.,2.+(seed.z-.3)*9.);float dr=1.6;vec3 p=at.xyz+v*(1.-exp(-dr*t))/dr;p.y+=-1.15*t*t*.8+sin(t*7.+seed.x*30.)*.05;p.x+=sin(t*3.+seed.y*20.)*.2;a=t>=0.&&t<3.4?smoothstep(3.4,2.4,t)*step(-.05,p.y):0.;c=seed.x<.4?vec3(1.,.8,.24):seed.x<.65?vec3(1.,.28,.3):seed.x<.85?vec3(.98,.97,.92):vec3(.25,.9,.8);vec4 q=modelViewMatrix*vec4(p,1.);gl_PointSize=px*(34.+34.*seed.z)*abs(sin(t*(5.+seed.y*6.)+seed.x*9.)*.7+.3)/-q.z;gl_Position=projectionMatrix*q;}", fragmentShader: "varying vec3 c;varying float a;void main(){vec2 p=gl_PointCoord-.5;if(a<.01||abs(p.x)>.34||abs(p.y)>.45)discard;gl_FragColor=vec4(c,a);}" })); burst.frustumCulled = false; g.add(burst);
-  for (const x of [-17, 17]) { const s = new T.Sprite(new T.SpriteMaterial({ map: gt, color: "#dcebff", blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.position.set(x, 18, 52); s.scale.setScalar(20); halo.push(s); g.add(s); } return { g, halo, flags, beams, smoke, bulb, netHit: nu.hit, burst: (bu as { at: { value: T.Vector4 } }).at, dot: (bu as { px: { value: number } }).px, glow: gt };
+  for (const x of [-17, 17]) { const s = new T.Sprite(new T.SpriteMaterial({ map: gt, color: "#dcebff", blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.position.set(x, 18, 52); s.scale.setScalar(20); halo.push(s); g.add(s); } return { g, crew, shadow: fm, halo, flags, beams, smoke, bulb, netHit: nu.hit, burst: (bu as { at: { value: T.Vector4 } }).at, dot: (bu as { px: { value: number } }).px, glow: gt };
 }
