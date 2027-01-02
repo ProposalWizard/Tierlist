@@ -25,4 +25,10 @@ const t0 = seats.find((s) => s.on)!.run.t, was = seats.findIndex((s) => !s.run.p
 // and one of the others opens his page again
 const b = seats.findIndex((s) => s.on && s.run.puppet); seats[b] = make(b, true); for (let i = 0; i < 60 * 6; i++) frame(); same("came back in"); assert(seats[b].run.t > t0, "straight back where they are");
 { let k = 0; while (seats.some((s) => s.on && s.run.phase !== "over")) { assert(k++ < 60 * 900, "never ends"); frame(); } const on = seats.filter((s) => s.on); assert.equal(on[0].run.won, on[1].run.won); assert.equal(on[0].run.took.goals, on[1].run.took.goals); assert(Object.keys(on[0].run.hits).length && Object.keys(on[1].run.hits).length); console.log(`over at ${on[0].run.t.toFixed(0)} s on both screens, downs ${on[0].run.downs}/${on[1].run.downs}`); }
+// nobody chooses, and both pages stall for longer than the others wait, over and over: the match still goes on
+{
+  clock = 0; post.length = 0; seats.length = 0; seats.push(make(0), make(1), make(2)); seats[2].on = false; for (const s of seats) s.run.leave(2); let k = 0; while (seats[0].run.phase !== "level") { assert(k++ < 60 * 200); for (const s of seats) for (const h of s.run.heroes) h.hp = h.max; frame(); } const from = clock; let stall = 0;
+  while (seats.some((s) => s.on && s.run.phase === "level")) { clock += 1000 / 60; assert(clock - from < 30_000, "the choosing ends by itself"); for (let i = post.length - 1; i >= 0; i--) if (post[i].at <= clock) { const [p] = post.splice(i, 1); if (seats[p.to].on) seats[p.to].link.hear(p.from, JSON.parse(p.m), clock); } stall = Math.floor(clock / 3000) % 2; for (const [i, s] of seats.entries()) if (s.on && (i !== stall || clock % 2900 < 17)) { s.run.step(); s.run.heard = 0; s.link.frame(clock); } }
+  console.log(`nobody chose, both stalling: on again after ${((clock - from) / 1000).toFixed(1)} s`);
+}
 console.log("ok");
