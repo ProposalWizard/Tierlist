@@ -76,3 +76,7 @@
 
 ## Still running
 Nothing for this channel.
+
+## Later on 2 Jan: version 1 built, private
+Harry: "Build version 1". Made with `scripts/marketing/old-builds/v1/`; a page only Harry can open. Script for the first small devlog and six shorts: `docs/marketing/videos/devlog-01-no-other-team/script.md` (short 673 on the hub). Title changed, because version 1 does have red dots: "The Other Team Scores Without The Ball".
+Waiting for Harry: does version 1 play right on his phone, and is the script a yes. Not released, not filmed, not posted.

@@ -24,7 +24,7 @@ Big = 5 to 7 minutes, Tuesdays: work that took weeks and went wrong more than on
 
 | Out | Size | Title | About | To play |
 |---|---|---|---|---|
-| Thu 14 Jan | small | My Football Game Has No Other Team | dots | version 1 (`de8efac17`) |
+| Thu 14 Jan | small | The Other Team Scores Without The Ball (script: `devlog-01-no-other-team/script.md`, short 673) | dots | version 1 (`de8efac17`) |
 | Tue 19 Jan | BIG | I Lost 1-0. My Game Said We Drew | a real match and a career | version 2 (`54cdbe01d`) |
 | Fri 22 Jan | small | My Penalty Shootout Was A Text Box | shootouts (0.16) | |
 | Tue 26 Jan | BIG | Nobody Can Miss A Penalty In My Game | the keeper (filmed on `a70178116`) | |
