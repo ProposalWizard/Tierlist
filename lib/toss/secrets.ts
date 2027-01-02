@@ -39,7 +39,7 @@ export interface Secret { id: Shape; name: string; as: Disguise; /** the game it
 export const SECRETS: Secret[] = [
   { id: "glove", name: "The Unsaveable Glove", as: "rock", game: "Unsaveable", href: "/unsaveable", world: "garden", level: "g04", at: [1.0, 0, -4.9], yaw: 20 },
   { id: "tiers", name: "The Tier Tower", as: "birdbox", game: "Tierlists", href: "/", world: "garden", level: "g11", at: [0.1, 0.72, -6.17], yaw: 0 },
-  { id: "board", name: "The Tactics Board", as: "pigeon", game: "Read the Game", href: "/read-the-game", world: "playground", level: "p01", at: [-2.25, 0, -2.05], yaw: 30 },
+  { id: "board", name: "The Tactics Board", as: "pigeon", game: "Read the Game", href: "/read-the-game", world: "playground", level: "p01", at: [3.55, 0, 2.35], yaw: -60 },
   { id: "grid", name: "Noughts and Crosses", as: "clock", game: "Tic Tac Toe", href: "/tic-tac-toe", world: "playground", level: "p10", at: [-0.1, 1.55, -5], yaw: 0 },
   { id: "card", name: "The First Pick", as: "brick", game: "Draft", href: "/draft", world: "street", level: "s04", at: [-5, 0.75, -2.5], yaw: 90 },
   { id: "stadium", name: "The Little Stadium", as: "alarm", game: "Knowitball Stadium Royale", href: "/stadium-royale", world: "street", level: "s09", at: [-5, 2.78, -10], yaw: 90 },

@@ -23,9 +23,9 @@ const ALONG: Ride[] = [
 export const PLAYGROUND_LEVELS: Level[] = [
   {
     id: "p02", name: "Hop It", set: "playground",
-    cam: { at: [-0.75, 1.9, 8.1], look: [1.1, 0.45, -2.6], fov: 60 },
-    ball: [-0.3, 0, 5.4], reach: [2.2, 9], loft: [62, 54],
-    toys: [{ kind: "hopper", id: "hopper", at: [0.85, 0, -0.9] }, { kind: "goal", id: "goal", at: [1.45, 0, -3.1], yaw: -10, w: 2.3, h: 1.5 }],
+    cam: { at: [0.75, 1.9, -4], look: [-1.1, 0.45, 6.7], fov: 60 },
+    ball: [0.3, 0, -1.3], reach: [2.2, 9], loft: [62, 54],
+    toys: [{ kind: "hopper", id: "hopper", at: [-0.85, 0, 5] }, { kind: "goal", id: "goal", at: [-1.45, 0, 7.2], yaw: 170, w: 2.3, h: 1.5 }],
     target: "goal", par: 4,
     stars: [{ icon: "in", say: "In the goal", need: [] }, { icon: "hopper", say: "Bounce it off the hopper", need: [{ off: "hopper" }] }, { icon: "clean", say: "Hopper, then straight in", need: [{ off: "hopper" }, { not: ["slab"] }] }],
   },
@@ -47,9 +47,9 @@ export const PLAYGROUND_LEVELS: Level[] = [
   },
   {
     id: "p01", name: "Cold Start", set: "playground",
-    cam: { at: [0.91, 1.55, 7.92], look: [-0.38, 0.62, -3.94], fov: 60 },
-    ball: [0.35, 0, 5.3], reach: [4, 13], loft: [66, 55],
-    toys: [{ kind: "hoop", id: "hoop", at: [-0.35, 0, -2.9], yaw: 6, h: 2.2 }, { kind: "pigeons", id: "pigeons", spots: [[-2.1, 0, -1.6], [-2.5, 0, -1.2], [-1.8, 0, -1.0]] }],
+    cam: { at: [-6.42, 1.55, 5.51], look: [5.44, 0.62, 4.22], fov: 60 },
+    ball: [-3.8, 0, 4.95], reach: [4, 13], loft: [66, 55],
+    toys: [{ kind: "hoop", id: "hoop", at: [4.4, 0, 4.25], yaw: -84, h: 2.2 }, { kind: "pigeons", id: "pigeons", spots: [[3.1, 0, 2.5], [2.7, 0, 2.1], [2.5, 0, 2.8]] }],
     target: "hoop", par: 3,
     stars: [HOOP, { icon: "board", say: "In off the board", need: [{ off: "board" }] }, { icon: "clean", say: "Off the board, no rim", need: [{ off: "board" }, { not: ["rim", "pole", "slab"] }] }],
   },
@@ -103,9 +103,9 @@ export const PLAYGROUND_LEVELS: Level[] = [
   },
   {
     id: "p04", name: "Frozen", set: "playground",
-    cam: { at: [-1.45, 1.75, 7.6], look: [0.35, 0.95, -3.2], fov: 60 },
-    ball: [-1.1, 0, 4.7], reach: [3, 13], loft: [60, 50],
-    toys: [{ kind: "seesaw", id: "seesaw", at: [-0.35, 0, -2.3], yaw: 0, speed: 6.9 }, { kind: "hoop", id: "hoop", at: [1.62, 0, -2.3], yaw: -90, h: 2.35 }],
+    cam: { at: [1.45, 1.75, -4.4], look: [-0.35, 0.95, 6.4], fov: 60 },
+    ball: [1.1, 0, -1.5], reach: [3, 13], loft: [60, 50],
+    toys: [{ kind: "seesaw", id: "seesaw", at: [0.35, 0, 5.5], yaw: -180, speed: 6.9 }, { kind: "hoop", id: "hoop", at: [-1.62, 0, 5.5], yaw: 90, h: 2.35 }],
     target: "hoop", par: 3,
     stars: [HOOP, { icon: "seesaw", say: "Let the seesaw throw it", need: [{ does: "seesaw", what: "throw" }] }, { icon: "clean", say: "Thrown in off nothing else", need: [{ does: "seesaw", what: "throw" }, { not: ["board", "pole"] }] }],
   },
