@@ -3,17 +3,9 @@
 import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy, bmesh; from mathutils import Vector, Matrix; import clay; from clay import *; from PIL import Image
-out = sys.argv[1]; SMALL = "small" in sys.argv; os.makedirs(out, exist_ok=True); reset(); R = random.Random(5); SET = []; s = bpy.context.scene; HOLE = 0.6
+out = sys.argv[1]; SMALL = "small" in sys.argv; os.makedirs(out, exist_ok=True); reset(); s = bpy.context.scene; HOLE = 0.6
 RED, CREAM, BLUE = "#b3261e", "#e9dcc0", "#2b5c9a"
-def put(bm, mat, col, keep=True, jit=0.1, bev=0.02):
-    if bev: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bev, segments=1, affect="EDGES")
-    me = bpy.data.meshes.new("w"); bm.to_mesh(me); bm.free(); c = hexa(col) * (1 + R.uniform(-jit, jit)); a = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.tile([*c, 1], len(me.vertices)).astype(F32)); me.materials.append(material(mat)); o = bpy.data.objects.new("w", me); s.collection.objects.link(o)
-    if keep: SET.append(o)
-    return o
-def box(x, y, z, w, d, h, mat, col, rx=0, ry=0, rz=0, **k):
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.transform(bm, matrix=Matrix.Translation((x, y, z)) @ Matrix([[*map(float, r), 0] for r in rot(rx, ry, rz)] + [[0, 0, 0, 1]]) @ Matrix.Diagonal((w, d, h, 1)), verts=bm.verts); k.setdefault("bev", min(0.02, min(w, d, h) * 0.18)); return put(bm, mat, col, **k)
-def pole(a, b, r, mat, col, n=10):
-    a, b = Vector(a), Vector(b); bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r, radius2=r, depth=(b - a).length); bmesh.ops.transform(bm, matrix=Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4(), verts=bm.verts); return put(bm, mat, col, bev=0)
+from worn import *; import worn
 # the grass: mown stripes, mud where they ran in, lumps
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=90, y_subdivisions=70, size=1); g = bpy.context.object; g.scale = (34, 24, 1); g.location = (0, 2, 0); bpy.ops.object.transform_apply(location=True, scale=True)
 for v in g.data.vertices: x, y = v.co.x, v.co.y; path = math.exp(-((x - HOLE * (1 if y > 2 else 0.5)) / 1.5) ** 2); v.co.z = 0.05 * (math.sin(x * 2.1 + y) * math.sin(y * 1.7 - x * 0.6)) * (0.35 + path) - 0.05 * path
