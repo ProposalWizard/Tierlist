@@ -1,5 +1,5 @@
 /**
- * The picture: a marble board with a goal at each end, twelve carved men and a ball, in the middle of a small ground full of pawns.
+ * The picture: a marble board with a goal at each end, twelve men carved out of wood and a ball, in the middle of a small ground full of pawns.
  * What may be asked of it: place, act, mark, hover, drag, pick, fit, front, replay, picture. The ground is stadium.ts, what flies is sparks.ts.
  */
 import * as THREE from "three";
@@ -8,6 +8,7 @@ import { withMeshopt } from "@/lib/star/three3d/meshopt";
 import { asset } from "@/lib/gameAsset";
 import { letters, marks, netting, still } from "./skins";
 import { PAINT, WHO } from "./rivals";
+import { footprint, woodOf, type Skin } from "./wood";
 import { Stadium, type Mood } from "./stadium";
 import { Sparks } from "./sparks";
 import { GOAL, H, SQ, W, kindOf, man, sideOf, type Happened, type Pos, type Side } from "@/lib/footballchess/rules";
@@ -19,7 +20,7 @@ export type Mark = "run" | "pass" | "take" | "goal";
 export type Noise = "lift" | "set" | "hit" | "kick" | "net" | "off" | "back";
 export interface Marks { chosen?: number; to?: { s: number; k: Mark }[]; last?: number[]; /** who has the ball */ ball?: number; /** the way the ball would go into the goal */ threat?: number[]; threatBy?: Side; /** a pulsing ring: tap here */ point?: number; /** a move to look at: from, to */ hint?: [number, number] }
 export interface Room { top: number; bottom: number; left: number; right: number }
-interface Man { g: THREE.Group; r: THREE.Group; m: number; at: number }
+interface Man { g: THREE.Group; r: THREE.Group; /** the soft dark under his foot */ dim: THREE.Mesh; m: number; at: number }
 interface Pose { x: number; y: number; z: number; d: number; tilt: number; yaw: number; ox: number; oy: number }
 
 /** What the polished stone sees: a dark sky and four banks of lamps. */
@@ -34,7 +35,7 @@ float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); re
 export class View {
   readonly gl: THREE.WebGLRenderer; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(FOV, 1, 1, 90); private sun = new THREE.SpotLight("#fff1d6", 5.2, 0, 0.5, 0.75, 0); private rim = new THREE.DirectionalLight("#bfe3ff", 1.5);
   private men = new Map<number, Man>(); private crew: Man[] = []; private ball = new THREE.Group(); private ballMesh: THREE.Mesh | null = null; private board = new THREE.Group(); private nets: { m: THREE.Mesh; rest: Float32Array; far: boolean }[] = []; private coords: THREE.Mesh[] = [];
-  private chalks = new THREE.Group(); private hov = new THREE.Group(); private tex: Record<string, THREE.Texture> = {}; private geo: Record<string, THREE.BufferGeometry> = {}; private mats: THREE.MeshStandardMaterial[] = []; private busts: THREE.Group[] = []; private loader: Promise<GLTFLoader> | null = null;
+  private chalks = new THREE.Group(); private hov = new THREE.Group(); private tex: Record<string, THREE.Texture> = {}; private geo: Record<string, THREE.BufferGeometry> = {}; private mats: THREE.MeshStandardMaterial[][][] = []; private busts: THREE.Group[] = []; private loader: Promise<GLTFLoader> | null = null;
   ground: Stadium | null = null; private sparks: Sparks | null = null; private leanM = new THREE.Matrix4(); private acts: { t: number; d: number; f: (t: number) => void; done: () => void; real: boolean }[] = []; private raf = 0; private lastT = 0; private drawnAt = 0; private dead = false; private shade = true;
   private w = 1; private h = 1; private room: Room = { top: 0, bottom: 0, left: 0, right: 0 }; private home: Pose = { x: 0, y: 0, z: 0, d: 30, tilt: 1.1, yaw: 0, ox: 0, oy: 0 }; private now: Pose = { ...this.home }; private at: () => Pose = () => this.home; private trip = 0; private tripping = false; private trauma = 0; private freeze = 0; private slow = 0; private clock = 0;
   private pulse: THREE.Object3D[] = []; private flow: { m: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; t: number; n: number }[] = []; private held: Man | null = null; private px = 2; private late = 0; private paused = false;
@@ -50,16 +51,15 @@ export class View {
 
   async load(): Promise<void> {
     const pic = (f: string, srgb = true) => new THREE.TextureLoader().loadAsync(asset(`/footballchess/${f}`)).then((t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }); this.loader = withMeshopt(new GLTFLoader());
-    const [glb, pitch, stone, wood] = await Promise.all([this.loader.then((l) => l.loadAsync(asset("/footballchess/men.glb"))), pic("board.webp"), pic("stone.webp"), pic("wood.webp")]); if (this.dead) return; stone.wrapS = stone.wrapT = wood.wrapS = wood.wrapT = THREE.RepeatWrapping; this.tex = marks();
+    const carved = (f: string) => pic(`men/${f}.webp`, false).then((t) => { t.flipY = false; return t; });
+    const [glb, pitch, stone, wood, ...skins] = await Promise.all([this.loader.then((l) => l.loadAsync(asset("/footballchess/men.glb"))), pic("board.webp"), pic("stone.webp"), pic("wood.webp"), ...NAME.slice(1).map(async (n): Promise<Skin> => { const [a, b] = await Promise.all([carved(`${n}-a`), carved(`${n}-b`)]); return { a, b }; })]); if (this.dead) return; stone.wrapS = stone.wrapT = wood.wrapS = wood.wrapT = THREE.RepeatWrapping; this.tex = marks();
     const side = new THREE.MeshStandardMaterial({ color: "#1b3226", roughness: 0.25 }), top = new THREE.MeshStandardMaterial({ map: pitch, roughness: 0.34, color: "#f2efe2", envMapIntensity: 0.5 }), q = new THREE.Mesh(new THREE.BoxGeometry(7.64, 0.24, 11.4), [side, side, top, side, side, side]); q.position.y = -0.12; q.castShadow = q.receiveShadow = true; this.board.add(q);
     for (const t of [false, true]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(7.64, 11.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: letters(t), transparent: true, depthWrite: false })); l.position.y = 0.006; l.rotation.y = t ? Math.PI : 0; l.visible = false; this.board.add(l); this.coords.push(l); }
     this.ground = new Stadium(wood, stone, this.tex.glow); this.scene.add(this.ground.group); this.sparks = new Sparks(this.tex.glow); this.scene.add(this.sparks.group);
     for (const s of [-1, 1]) this.goal(s);
-    // the men: ivory marble and red marble; what each man does is in gold
-    const stoneOf = (color: string, vein: string, key: string, rough: number) => { const m = new THREE.MeshStandardMaterial({ color, roughness: rough, vertexColors: true, envMapIntensity: 1.1 }); m.onBeforeCompile = (sh) => { sh.uniforms.uVein = { value: new THREE.Color(vein) }; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvW = position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vW; uniform vec3 uVein; ${VEIN}`).replace("#include <color_fragment>", "float ao = vColor.r; vec3 wp = vW * 3.1; float wa = n3(wp), wb = n3(wp * 2.3 + 4.); float vn = pow(1. - abs(sin((vW.x * 1.3 + vW.y * 1.1 + vW.z * .9) * 4.2 + wa * 4.6 + wb * 1.6)), 16.); diffuseColor.rgb = mix(diffuseColor.rgb * (.93 + .12 * wb), uVein, vn * .5); diffuseColor.rgb *= mix(vec3(.34, .29, .30), vec3(1.05), smoothstep(.1, .8, ao));").replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness + (1. - ao) * .35;"); }; m.customProgramCacheKey = () => `stone${key}`; return m; };
-    const gold = (color: string) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.24, metalness: 0.82, vertexColors: true, emissive: color, emissiveIntensity: 0.16 }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "float ao = vColor.r; diffuseColor.rgb *= mix(vec3(.28, .2, .16), vec3(1.1), smoothstep(.1, .75, ao));"); }; return m; };
-    this.mats = [stoneOf("#f7eedb", "#b79c6c", "a", 0.26), gold("#cf8f2c"), stoneOf("#b3151b", "#ee9a78", "b", 0.22), gold("#f0bf55")]; this.take(glb.scene, "");
-    for (const s of [0, 1] as Side[]) for (let k = 1; k <= 6; k++) { const g = new THREE.Group(), l = new THREE.Group(), r = this.figure(s, k); l.matrixAutoUpdate = false; l.matrix = this.leanM; l.add(r); g.add(l); this.scene.add(g); const q = { g, r, m: man(s, k as 1), at: -1 }; this.men.set(q.m, q); this.crew.push(q); }
+    // the men: boxwood for one side, blood-red rosewood for the other; gold leaf on both
+    this.take(glb.scene, ""); this.mats = [0, 1].map((side) => skins.map((k) => [woodOf(side as Side, k, false), woodOf(side as Side, k, true)])); const sp = new THREE.PlaneGeometry(1.34, 1.34).rotateX(-Math.PI / 2), sm = new THREE.MeshBasicMaterial({ map: footprint(), color: "#000000", transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false });
+    for (const s of [0, 1] as Side[]) for (let k = 1; k <= 6; k++) { const g = new THREE.Group(), l = new THREE.Group(), r = this.figure(s, k); l.matrixAutoUpdate = false; l.matrix = this.leanM; const dim = new THREE.Mesh(sp, sm); dim.renderOrder = 1; l.add(r); g.add(l, dim); this.scene.add(g); const q = { g, r, dim, m: man(s, k as 1), at: -1 }; this.men.set(q.m, q); this.crew.push(q); }
     const bm = new THREE.MeshStandardMaterial({ color: "#fffdf6", roughness: 0.22, emissive: "#fff6dd", emissiveIntensity: 0.16 }); bm.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvW = position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <color_fragment>", "vec3 bu = normalize(vW); float bc = 0.; const float g1 = .52573, g2 = .85065; bc = max(bc, abs(bu.y * g1 + bu.z * g2)); bc = max(bc, abs(bu.y * g1 - bu.z * g2)); bc = max(bc, abs(bu.x * g1 + bu.y * g2)); bc = max(bc, abs(bu.x * g1 - bu.y * g2)); bc = max(bc, abs(bu.x * g2 + bu.z * g1)); bc = max(bc, abs(bu.x * g2 - bu.z * g1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03, .035, .05), smoothstep(.925, .935, bc));").replace("#include <emissivemap_fragment>", "totalEmissiveRadiance *= 1. - smoothstep(.925, .935, bc);"); };
     const b = (this.ballMesh = new THREE.Mesh(this.geo.ball_trim, bm)); b.castShadow = true; b.scale.setScalar(R / 0.15); b.rotation.set(0.5, 0.3, 0.2); this.ball.add(b); this.scene.add(this.ball);
     this.lookFrom(); this.draw();
@@ -73,7 +73,7 @@ export class View {
   /** who sits across the board from you; null = the cup */
   guest(i: number | null) { this.ground?.invite(i === null ? null : this.busts[i] ?? null); this.shadow(); this.draw(); }
   feel(m: Mood) { this.ground?.feel(m); this.draw(); }
-  private figure(side: Side, k: number) { const g = new THREE.Group(), n = NAME[k]; for (const [p, i] of [["body", 0], ["trim", 1]] as const) { const q = new THREE.Mesh(this.geo[`${n}_${p}`], this.mats[side * 2 + i]); q.castShadow = q.receiveShadow = true; g.add(q); } g.rotation.y = side ? 0 : Math.PI; return g; }
+  private figure(side: Side, k: number) { const g = new THREE.Group(), n = NAME[k]; for (const [p, i] of [["body", 0], ["trim", 1]] as const) { const q = new THREE.Mesh(this.geo[`${n}_${p}`], this.mats[side][k - 1][i]); q.castShadow = q.receiveShadow = true; g.add(q); } g.rotation.y = side ? 0 : Math.PI; return g; }
   private lastShot = 0; private goals: { s: number; post: THREE.MeshStandardMaterial; net: THREE.MeshStandardMaterial }[] = [];
   private goal(s: number) {
     const post = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.2, emissive: "#ffffff", emissiveIntensity: 0.12 }), z = s * 4.52, T = 0.95, D = 0.96, bar = (a: number[], b: number[], r = 0.055) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CapsuleGeometry(r, p.distanceTo(q), 4, 10), post); m.position.copy(p).lerp(q, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.sub(p).normalize()); m.castShadow = true; this.board.add(m); };
@@ -112,7 +112,7 @@ export class View {
     for (const a of this.acts.slice()) { if (a.t >= a.d) continue; a.t += a.real ? real * this.speed : dt; const k = clamp(a.t / a.d); if (a.t >= 0) a.f(k); if (a.t >= a.d) { const i = this.acts.indexOf(a); if (i >= 0) this.acts.splice(i, 1); a.done(); } } if (moving || this.acts.length) this.shade = true;
     if (this.isFront && !this.tripping) this.now = { ...this.at() };
     for (const p of this.pulse) { const k = 1 + 0.09 * Math.sin(this.clock * 6); p.scale.setScalar(k); } for (const f of this.flow) { const k = (f.t + this.clock * 0.9 / Math.max(1, f.n * 0.3)) % 1; f.m.position.lerpVectors(f.a, f.b, k); const s = Math.min(1, k * 6, (1 - k) * 6); f.m.scale.setScalar(Math.max(0.01, s)); }
-    this.trauma = Math.max(0, this.trauma - real * 1.5); this.sparks?.tick(dt, this.cam.position); this.ground?.tick(real); this.aim(); if (this.ground && this.ground.mood !== "calm") this.shade = true;
+    this.trauma = Math.max(0, this.trauma - real * 1.5); this.sparks?.tick(dt, this.cam.position); this.ground?.tick(real); this.aim(); for (const m of this.crew) { const y = m.g.position.y; m.dim.position.y = 0.0095 - y; m.dim.scale.setScalar(m.r.scale.x / SIZE * (1 + y * 0.7)); m.dim.visible = y < 0.6; } if (this.ground && this.ground.mood !== "calm") this.shade = true;
     if (this.shade) { this.gl.shadowMap.needsUpdate = true; this.shade = false; } this.gl.render(this.scene, this.cam); this.drawn++; if (live || this.acts.length || this.trauma > 0 || this.sparks?.busy || (!this.paused && (this.pulse.length || this.flow.length))) this.raf = requestAnimationFrame(this.tick);
   };
   private run(d: number, f: (t: number) => void, wait = 0, real = false): Promise<void> { return new Promise((done) => { this.acts.push({ t: -wait, d: this.calm ? d * 0.5 : d, f, done, real }); this.draw(); }); }
@@ -204,7 +204,7 @@ export class View {
     // from high up the men lean back a little, so you see faces and hands and not the tops of heads; the lower you look from, the straighter they stand
     // you look over the nearer goal: it thins out so your keeper stands clear of it
     for (const g of this.goals) { const k = clamp((Math.cos(p.yaw) * g.s - 0.35) / 0.4) * (this.lastShot === g.s ? 0 : 1); g.post.opacity = 1 - 0.68 * k; g.net.opacity = 0.72 - 0.58 * k; g.post.depthWrite = k < 0.5; }
-    this.rim.intensity = this.isFront ? 1.2 : mix(0.12, 1.5, clamp((p.tilt - 0.5) / 0.4)); // low down, the far light would turn the marble white
+    this.rim.intensity = this.isFront ? 1.2 : mix(0.12, 1.5, clamp((p.tilt - 0.5) / 0.4)); // low down, the far light would bleach the wood
     const k = LEAN * clamp((p.tilt - 0.35) / 0.65), y = p.yaw; this.leanM.set(1, -Math.sin(y) * k, 0, 0, 0, 1, 0, 0, 0, -Math.cos(y) * k, 1, 0, 0, 0, 0, 1); this.ground?.look(this.home.yaw, this.front, k, 1 - 0.3 * clamp((p.tilt - 0.6) / 0.4));
   }
   private lookFrom() { const y = this.home.yaw, c = Math.cos(y), s = Math.sin(y), a = (x: number, h: number, z: number) => [x * c + z * s, h, -x * s + z * c] as const; this.sun.position.set(...a(-9, 21, 8)); this.rim.position.set(...a(6, 7, -13)); this.coords.forEach((l, i) => { l.visible = i === this.mine && !this.sideways && this.w > 900; }); this.shadow(); }
@@ -233,9 +233,9 @@ export class View {
   /** A still of one man on his own, for the menus: a piece (side and kind), or one of the eight regulars. */
   picture(what: { side: Side; k: number } | { rival: number }, px = 240): string {
     const bust = "rival" in what, wide = bust ? 1 : 0.86, s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, wide, 0.1, 30), g = bust ? this.busts[what.rival] : this.figure(what.side, what.k), l = new THREE.DirectionalLight("#ffe9c4", 2.7), r2 = new THREE.DirectionalLight("#a8d8ff", 1.6), t = new THREE.WebGLRenderTarget(px, Math.round(px / wide), { samples: 4, colorSpace: THREE.SRGBColorSpace }); if (!g) return "";
-    const home = g.parent, ry = g.rotation.y, rx = g.rotation.x; g.rotation.y = bust ? 0.24 : 0.32; l.position.set(-3, 5, 4); r2.position.set(4, 3, -4); s.add(g, l, r2, new THREE.HemisphereLight("#ffffff", "#8d8a6a", 0.9)); s.environment = this.scene.environment; s.environmentIntensity = 0.7; if (bust) { c.position.set(0, 2.1, 8.2); c.lookAt(0, 1.3, 0); } else { c.position.set(0, 1.8, 4.9); c.lookAt(0, 0.67, 0); } const cast: THREE.Object3D[] = []; g.traverse((o) => { if (o.castShadow) cast.push(o); o.castShadow = o.receiveShadow = false; });
+    const home = g.parent, ry = g.rotation.y, rx = g.rotation.x; g.rotation.y = bust ? 0.24 : 0.32; l.position.set(-3, 5, 4); r2.position.set(4, 3, -4); s.add(g, l, r2, new THREE.HemisphereLight("#ffffff", "#8d8a6a", 0.9)); s.environment = this.scene.environment; s.environmentIntensity = 0.7; if (bust) { c.position.set(0, 2.1, 8.2); c.lookAt(0, 1.3, 0); } else { c.position.set(0, 1.55, 4.9); c.lookAt(0, 0.72, 0); } const cast: THREE.Object3D[] = []; g.traverse((o) => { if (o.castShadow) cast.push(o); o.castShadow = o.receiveShadow = false; });
     const buf = new Uint8Array(t.width * t.height * 4), bg = this.gl.getClearAlpha(); this.gl.setClearAlpha(0); this.gl.setRenderTarget(t); this.gl.clear(); this.gl.render(s, c); this.gl.readRenderTargetPixels(t, 0, 0, t.width, t.height, buf); this.gl.setRenderTarget(null); this.gl.setClearAlpha(bg); t.dispose(); cast.forEach((o) => { o.castShadow = o.receiveShadow = true; }); if (bust) { g.rotation.y = ry; g.rotation.x = rx; if (home) home.add(g); else s.remove(g); } return still(buf, t.width, t.height);
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.acts = []; this.canvas.removeEventListener("webglcontextlost", this.gone); this.scene.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Sprite) { o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : [o.material]) { (m as THREE.MeshStandardMaterial).map?.dispose(); m.dispose(); } } }); this.scene.environment?.dispose(); this.gl.dispose(); }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.acts = []; this.canvas.removeEventListener("webglcontextlost", this.gone); this.scene.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Sprite) { o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : [o.material]) { (m as THREE.MeshStandardMaterial).map?.dispose(); (m as THREE.MeshStandardMaterial).normalMap?.dispose(); m.dispose(); } } }); this.scene.environment?.dispose(); this.gl.dispose(); }
 }
 export const rows = H;

@@ -4,7 +4,8 @@
 
 | What | How |
 |---|---|
-| The six men and the ball | `python pieces.py men.json` (a Python with numpy; shapes are in `carve.py`), then `node pack.mjs men.json --tools=<tools>` writes `public/footballchess/men.glb` |
+| The six men | Carved from our own footballers (`public/star/people3d/toon-p*.glb`, unpacked to plain GLB first) in Blender as a Python module: `python men.py <unpacked folder> <fine_grained_wood colour picture> <out> <name> look` for a quick picture, `bake` for the real one (about 6 minutes a man). Then `python men_pack.py <out> public/footballchess <six names>` writes `men/*.webp` and `node men_pack.mjs <out> --tools=<tools> <six names>` writes `men.glb` (the ball is kept from the file it replaces). Names: keeper stopper winger playmaker trickster striker. Colours of the two woods: `components/footballchess/wood.ts` |
+| The ball | `python pieces.py men.json`, then `node pack.mjs men.json --tools=<tools>` (shapes in `carve.py`; this also writes the old men, so run the line above after it) |
 | Board, table and wood grain | `node board.mjs --tools=<tools> --wood=<fine_grained_wood colour picture>` |
 | Puzzles | `esbuild find.mts --bundle --platform=node --format=esm --outfile=find.js`; `node find.js 1 300 two.txt`; `node find.js 2 900 three.txt three`; `node choose.mjs two.txt three.txt` writes `lib/footballchess/puzzles.ts` |
 | The game on a page of its own | `node page.mjs --tools=<tools> --out=<folder> --serve=3171` |
