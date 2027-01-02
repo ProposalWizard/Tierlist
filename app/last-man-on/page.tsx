@@ -1,6 +1,7 @@
-/** /last-man-on, Last Man On: run, dribble and outlast hundreds of defenders until the whistle. Runs wholly in the browser. */
+/** /last-man-on, the game called NAME: run, dribble and outlast hundreds of defenders until the whistle. On your own, or two to four together. */
 import type { Metadata } from "next";
-import Survivors from "@/components/survivors/Survivors";
+import { NAME } from "@/lib/survivors/name";
+import Online from "./Online";
 
-export const metadata: Metadata = { title: "Last Man On", robots: { index: false } };
-export default function Page() { return <Survivors />; }
+export const metadata: Metadata = { title: NAME, robots: { index: false } };
+export default function Page() { return <Online />; }

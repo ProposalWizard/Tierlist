@@ -1,7 +1,7 @@
 /** Every ball in the picture, what men drop, and the streaks fast balls leave. */
 import * as THREE from "three";
 import { Carve } from "./figure";
-import { LIGHT } from "./men";
+import { LAMPS, LIGHT } from "./men";
 import { Pieces, plain } from "./ground";
 
 /** the look: a twelve-patch match ball, painted by the shader on a plain sphere */
@@ -14,7 +14,7 @@ void main(){ vec3 o = normalize(vO), a = abs(o); float m = max(max(a.x * f + a.y
 }`;
 export class BallSet {
   readonly mesh: THREE.Mesh; private g: THREE.InstancedBufferGeometry; private a: THREE.InstancedBufferAttribute[]; n = 0;
-  constructor(private most: number, detail: number) { const b = new THREE.IcosahedronGeometry(1, detail), g = (this.g = new THREE.InstancedBufferGeometry()); g.setAttribute("position", b.attributes.position); this.a = ["iP", "iQ", "iC"].map((n) => { const q = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }); g.instanceCount = 0; this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: `attribute vec4 iP, iQ, iC; varying vec3 vN, vP, vO; varying vec4 vC; void main(){ vec3 p = position; vO = p; p += 2. * cross(iQ.xyz, cross(iQ.xyz, p) + iQ.w * p); vN = p; vC = iC; vP = p * iP.w + iP.xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`, fragmentShader: BALL_FRAG })); this.mesh.frustumCulled = false; }
+  constructor(private most: number, detail: number) { const b = new THREE.IcosahedronGeometry(1, detail), g = (this.g = new THREE.InstancedBufferGeometry()); g.setAttribute("position", b.attributes.position); this.a = ["iP", "iQ", "iC"].map((n) => { const q = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }); g.instanceCount = 0; this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...LAMPS }, vertexShader: `attribute vec4 iP, iQ, iC; varying vec3 vN, vP, vO; varying vec4 vC; void main(){ vec3 p = position; vO = p; p += 2. * cross(iQ.xyz, cross(iQ.xyz, p) + iQ.w * p); vN = p; vC = iC; vP = p * iP.w + iP.xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`, fragmentShader: BALL_FRAG })); this.mesh.frustumCulled = false; }
   put(x: number, y: number, z: number, r: number, q: Float32Array, o: number, cr: number, cg: number, cb: number, dark: number) { if (this.n >= this.most) return; const i = this.n++ * 4, P = this.a[0].array as Float32Array, Q = this.a[1].array as Float32Array, C = this.a[2].array as Float32Array; P[i] = x; P[i + 1] = y; P[i + 2] = z; P[i + 3] = r; Q[i] = q[o]; Q[i + 1] = q[o + 1]; Q[i + 2] = q[o + 2]; Q[i + 3] = q[o + 3]; C[i] = cr; C[i + 1] = cg; C[i + 2] = cb; C[i + 3] = dark; }
   end() { this.g.instanceCount = this.n; for (const q of this.a) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; } }
   dispose() { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
@@ -27,10 +27,12 @@ const orange = () => { const p = new Pieces(); p.put("#e8791c", (c) => { const g
 const coin = () => { const p = new Pieces(); p.put("#e6b64c", (c) => { const g = new THREE.CylinderGeometry(0.34, 0.34, 0.09, 18); g.rotateX(Math.PI / 2 - 0.35); g.translate(0, 0.36, 0); c.take(g, 0, 0); }); p.put("#a87420", (c) => { const g = new THREE.TorusGeometry(0.22, 0.03, 5, 18); g.rotateX(-0.35); g.translate(0, 0.375, 0.05); c.take(g, 0, 0); }); return p.done(); };
 export const kitBag = () => { const p = new Pieces(); p.put("#b5342b", (c) => c.loft(0, 0, [[-1, 0.3, 0.3, 0, 0.44], [-0.94, 0.42, 0.42, 0, 0.45], [-0.3, 0.46, 0.45, 0, 0.47], [0.3, 0.46, 0.45, 0, 0.47], [0.94, 0.42, 0.42, 0, 0.45], [1, 0.3, 0.3, 0, 0.44]], 14, 2.3, "z")); for (const z of [-0.45, 0.45]) p.put("#f6efdc", (c) => c.loft(0, 0, [[z - 0.07, 0.475, 0.465, 0, 0.47], [z + 0.07, 0.475, 0.465, 0, 0.47]], 14, 2.3, "z")); p.put("#231d1e", (c) => { const g = new THREE.TorusGeometry(0.42, 0.045, 6, 14, Math.PI); g.rotateY(Math.PI / 2); g.scale(1, 0.85, 1); g.translate(0.12, 0.86, 0); c.take(g, 0, 0); }); p.box("#e6b64c", 0, 0.92, 0, 0.06, 0.03, 1.7); return p.done(); };
 const whistle = () => { const p = new Pieces(); p.put("#c8ced0", (c) => { const g = new THREE.CylinderGeometry(0.28, 0.28, 0.3, 16); g.rotateX(Math.PI / 2); g.translate(0, 0.34, 0); c.take(g, 0, 0); }); p.box("#c8ced0", 0.36, 0.44, 0, 0.6, 0.17, 0.26); p.box("#20262a", 0.14, 0.575, 0, 0.16, 0.05, 0.22); p.put("#c9372c", (c) => { const g = new THREE.TorusGeometry(0.2, 0.045, 6, 12); g.translate(-0.36, 0.52, 0); c.take(g, 0, 0); }); return p.done(); };
-/** boot, golden boot, orange, coin, bag, whistle */
+const card = () => { const p = new Pieces(); p.box("#ffd21f", 0, 0, 0, 0.5, 0.72, 0.05, 2); return p.done(); };
+const sprinkler = () => { const p = new Pieces(); p.tube("#3a3f4a", 0, 0, 0, 0.3, 0.24, 0.16, 10); p.tube("#aeb8b6", 0, 0.1, 0, 0.09, 0.09, 0.42, 8); p.box("#e6b64c", 0, 0.5, 0, 0.9, 0.12, 0.14); for (const e of [-1, 1]) p.box("#e6b64c", e * 0.45, 0.52, 0, 0.1, 0.24, 0.12); return p.done(); };
+/** boot, golden boot, orange, coin, bag, whistle, card, sprinkler */
 export class Things {
   readonly group = new THREE.Group(); private m: THREE.InstancedMesh[]; private o = new THREE.Object3D();
-  constructor() { const mat = plain(); this.m = [boot("#c9372c", "#f6efdc"), boot("#f0b429", "#7a4a12"), orange(), coin(), kitBag(), whistle()].map((g, i) => { const q = new THREE.InstancedMesh(g, mat, [200, 160, 24, 40, 6, 6][i]); q.count = 0; q.frustumCulled = false; this.group.add(q); return q; }); }
+  constructor() { const mat = plain(); this.m = [boot("#c9372c", "#f6efdc"), boot("#f0b429", "#7a4a12"), orange(), coin(), kitBag(), whistle(), card(), sprinkler()].map((g, i) => { const q = new THREE.InstancedMesh(g, mat, [200, 160, 24, 60, 10, 10, 8, 16][i]); q.count = 0; q.frustumCulled = false; this.group.add(q); return q; }); }
   begin() { for (const q of this.m) q.count = 0; }
   put(k: number, x: number, y: number, z: number, turn: number, s: number, tip = 0) { const q = this.m[k]; if (q.count >= q.instanceMatrix.count) return; const o = this.o; o.position.set(x, y, z); o.rotation.set(0, turn, tip); o.scale.setScalar(s); o.updateMatrix(); q.setMatrixAt(q.count++, o.matrix); }
   end() { for (const q of this.m) { q.instanceMatrix.clearUpdateRanges(); q.instanceMatrix.addUpdateRange(0, q.count * 16); q.instanceMatrix.needsUpdate = true; } }
@@ -39,10 +41,11 @@ export class Things {
 /** Streaks: where each ball has just been, drawn as one ribbon mesh. */
 const LONG = 9;
 export class Streaks {
+  /** where you are: trails clear away round you, so you never lose your own man */ readonly u = { uMe: { value: new THREE.Vector2(1e6, 1e6) } };
   readonly mesh: THREE.Mesh; private pos: Float32Array; private col: Float32Array; private idx: number; private g = new THREE.BufferGeometry(); private was: Float32Array; private len: Uint8Array; private n = 0;
   constructor(private most: number) {
     this.was = new Float32Array(most * LONG * 3); this.len = new Uint8Array(most); this.pos = new Float32Array(most * LONG * 6); this.col = new Float32Array(most * LONG * 8); this.g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); this.g.setAttribute("aC", new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage)); const I: number[] = []; for (let k = 0; k < most; k++) for (let i = 0; i < LONG - 1; i++) { const a = (k * LONG + i) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } this.g.setIndex(I); this.idx = (LONG - 1) * 6;
-    this.mesh = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `attribute vec4 aC; varying vec4 vC; void main(){ vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`, fragmentShader: `varying vec4 vC; void main(){ gl_FragColor = vC;\n#include <colorspace_fragment>\n}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
+    this.mesh = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `attribute vec4 aC; varying vec4 vC; varying vec3 vP; void main(){ vC = aC; vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`, uniforms: this.u, fragmentShader: `varying vec4 vC; varying vec3 vP; uniform vec2 uMe; void main(){ gl_FragColor = vec4(vC.rgb, vC.a * mix(.08, 1., smoothstep(1.2, 4.2, distance(vP.xz, uMe))));\n#include <colorspace_fragment>\n}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
   }
   forget(k: number) { this.len[k] = 0; }
   shift(dx: number, dz: number) { for (let i = 0; i < this.was.length; i += 3) { this.was[i] += dx; this.was[i + 2] += dz; } }
@@ -53,4 +56,16 @@ export class Streaks {
   }
   end() { this.g.setDrawRange(0, this.n * this.idx); for (const k of ["position", "aC"]) { const q = this.g.attributes[k] as THREE.BufferAttribute; q.clearUpdateRanges(); q.addUpdateRange(0, this.n * LONG * 2 * q.itemSize); q.needsUpdate = true; } }
   dispose() { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+}
+
+/** The dog: one body and four legs, drawn as many times as there are dogs. */
+function dogBody() { const p = new Pieces(), A = "#b9743a", W = "#fff4e0", K = "#1b1613"; p.put(A, (c) => c.loft(0, 0, [[-0.62, 0.1, 0.1, 0, 0.62], [-0.5, 0.22, 0.22, 0, 0.62], [0, 0.23, 0.22, 0, 0.6], [0.42, 0.26, 0.27, 0, 0.64], [0.6, 0.14, 0.15, 0, 0.7]], 10, 2.2, "z")); p.put(W, (c) => c.blob(0, 0, 0, 0.52, 0.42, 0.21, 0.2, 0.24, 9, 7)); p.put(A, (c) => c.loft(0, 0, [[0.42, 0.15, 0.16, 0, 0.74], [0.68, 0.17, 0.17, 0, 0.98]], 9, 2, "z")); p.put(A, (c) => c.blob(0, 0, 0, 1.05, 0.78, 0.25, 0.235, 0.27, 11, 8)); p.put(W, (c) => c.blob(0, 0, 0, 0.97, 1.02, 0.135, 0.115, 0.2, 9, 7)); p.put(W, (c) => c.blob(0, 0, 0, 1.19, 0.85, 0.07, 0.1, 0.19, 7, 5)); p.put(K, (c) => c.blob(0, 0, 0, 1.03, 1.215, 0.06, 0.05, 0.045, 7, 5)); for (const e of [-1, 1]) { p.put(K, (c) => c.blob(0, 0, e * 0.115, 1.11, 0.985, 0.034, 0.042, 0.028, 6, 5)); p.put("#6d3c1b", (c) => c.blob(0, 0, e * 0.235, 1.07, 0.7, 0.055, 0.19, 0.12, 7, 6, [0.25, 0, e * 0.35])); } p.put("#ff6f7d", (c) => c.blob(0, 0, 0.03, 0.855, 1.12, 0.05, 0.085, 0.025, 6, 5)); p.put("#e23b2e", (c) => { const g = new THREE.TorusGeometry(0.17, 0.045, 6, 12); g.rotateX(-0.75); g.translate(0, 0.83, 0.56); c.take(g, 0, 0); }); p.put(A, (c) => c.loft(0, 0, [[0.6, 0.065, 0.065, 0, -0.6], [0.8, 0.055, 0.055, 0, -0.72], [1.02, 0.035, 0.035, 0, -0.68]], 7)); p.put(W, (c) => c.blob(0, 0, 0, 1.05, -0.67, 0.05, 0.08, 0.05, 6, 5)); return p.done(); }
+function dogLeg() { const p = new Pieces(); p.put("#b9743a", (c) => c.loft(0, 0, [[-0.3, 0.06, 0.065], [0.05, 0.095, 0.11]], 7)); p.put("#fff4e0", (c) => c.loft(0, 0, [[-0.5, 0.055, 0.06, 0, 0.01], [-0.28, 0.062, 0.068]], 7)); p.put("#fff4e0", (c) => c.blob(0, 0, 0, -0.5, 0.045, 0.075, 0.055, 0.11, 7, 5)); return p.done(); }
+export class Dogs {
+  readonly group = new THREE.Group(); private a: THREE.InstancedMesh; private b: THREE.InstancedMesh; private o = new THREE.Object3D(); private m = new THREE.Matrix4();
+  constructor() { const mat = plain(); this.a = new THREE.InstancedMesh(dogBody(), mat, 26); this.b = new THREE.InstancedMesh(dogLeg(), mat, 104); for (const q of [this.a, this.b]) { q.frustumCulled = false; q.count = 0; this.group.add(q); } }
+  begin() { this.a.count = this.b.count = 0; }
+  put(x: number, z: number, yaw: number, ph: number, go: number, s = 1.35) { if (this.a.count >= 26) return; const o = this.o, hop = Math.abs(Math.sin(ph)) * 0.22 * go; o.position.set(x, hop * s, z); o.rotation.set(Math.sin(ph) * 0.2 * go, yaw, 0, "YXZ"); o.scale.setScalar(s); o.updateMatrix(); this.m.copy(o.matrix); this.a.setMatrixAt(this.a.count++, o.matrix); for (let i = 0; i < 4; i++) { const back = i > 1; o.position.set(i % 2 ? 0.14 : -0.14, 0.52, back ? -0.42 : 0.4); o.rotation.set(Math.sin(ph + (back ? 2.4 : 0) + (i % 2) * 0.5) * 0.95 * go, 0, 0); o.scale.setScalar(1); o.updateMatrix(); this.b.setMatrixAt(this.b.count++, o.matrix.premultiply(this.m)); } }
+  end() { for (const q of [this.a, this.b]) q.instanceMatrix.needsUpdate = true; }
+  dispose() { for (const q of [this.a, this.b]) { q.geometry.dispose(); q.dispose(); } (this.a.material as THREE.Material).dispose(); }
 }
