@@ -183,9 +183,10 @@ export class Toss {
   }
   private coming: Promise<void> | null = null; /** the way through the place that is up, and its paint (trail.ts) */ trail!: Trail; private tpaint!: TrailPaint; /** where the ball is on it, and where the scroll has asked it to be */ private mapS = 0; private mapTo = 0; private rolled = new T.Quaternion(); private mapBall = new T.Vector3();
   /** the numbers follow every picture of the map */ onMap: ((s: number) => void) | null = null;
+  toured() { const save = { ...this.snap.save, toured: true }; keep(save); this.set({ save }); }
   /** The map has been scrolled: roll the ball to here. A long way off, it is simply there. */
   rollTo(s: number, now = false) { this.mapTo = s; if (now || Math.abs(s - this.mapS) > 4) this.mapS = s; }
-  /** how far you have got here */ private mapMarks() { const ls = (this.trail && WORLDS.find((w) => w.id === this.stage.art!.id)?.levels) || []; if (!ls.length) return; const i0 = LEVELS.indexOf(ls[0]), sv = this.snap.save; let done = -1, open = -1; ls.forEach((l, k) => { if (starsOf(sv, l.id).some(Boolean)) done = k; if (isOpen(sv, i0 + k)) open = k; }); this.tpaint.set(done, open, this.next - i0); }
+  /** how far you have got here */ private mapMarks() { const ls = (this.trail && WORLDS.find((w) => w.id === this.stage.art!.id)?.levels) || []; if (!ls.length) return; const i0 = LEVELS.indexOf(ls[0]), sv = this.snap.save; let done = -1, open = -1; ls.forEach((l, k) => { if (starsOf(sv, l.id).some(Boolean)) done = k; if (isOpen(sv, i0 + k)) open = k; }); this.tpaint.set(done, open, this.next - i0, towards(sv, worldOf(ls[0]))); }
   private lit = 1;
   private mapShot(dt = 0) {
     const was = this.trail.at(this.mapS); if (dt) { const d = this.mapTo - this.mapS; this.mapS = this.calm || Math.abs(d) < 0.002 ? this.mapTo : this.mapS + d * (1 - Math.exp(-dt / 0.085)); } const p = this.trail.at(this.mapS), big = this.trail.ball; this.trail.turn(was, p, this.rolled, BALL_R * big); this.mapBall.set(p.x, p.y + BALL_R * big, p.z); return this.trail.shot(this.mapS);

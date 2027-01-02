@@ -37,7 +37,11 @@ export const Again = ({ size }: { size?: number }) => line(<><path d="M19.5 12a7
 export const Loud = ({ on }: { on: boolean }) => line(<><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500H4Z" fill="currentColor" />{on ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a7.8 7.8 0 0 1 0 11" /> : <path d="m16 9.5 5 5M21 9.500l-5 5" />}</>);
 export const Line = ({ size = 28 }: { size?: number }) => line(<>{[[3.5, 19.5], [6.2, 13.8], [9.8, 9.2], [14, 7.2], [17.8, 9.2]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.5} fill="currentColor" stroke="none" />)}<circle cx="20.2" cy="15.5" r="2.3" /></>, size);
 export const Magnet = ({ size = 28 }: { size?: number }) => line(<><path d="M5 4h4.500v8.500a2.5 2.5 0 0 0 5 0V4H19v8.500a7 7 0 0 1-14 0V4Z" /><path d="M5 8h4.500M14.5 8H19" /></>, size);
+/** Something hidden: a little chest. */
+export const Chest = ({ size = 28 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden><path d="M2.500 11V9.500a5 5 0 0 1 5-5h9a5 5 0 0 1 5 5V11Z" fill="#ffd36b" /><path d="M2.500 12.500h19V20h-19Z" fill="#ffc24a" /><path d="M9.700 9.800h4.600v5.400a2.300 2.300 0 0 1-4.600 0Z" fill="#3a2814" /></svg>;
 export const Tick = ({ size = 28 }: { size?: number }) => line(<path d="m4 12.5 5.5 5.500L20 6.5" />, size);
 export const Locker = () => line(<><path d="M5 3.500h14v17H5zM12 3.500v17" /><path d="M7.3 7h2.400M14.3 7h2.400M7.3 9.500h2.400M14.3 9.500h2.400M10 13.500v2M14 13.500v2" /></>, 27);
 export const Back = () => line(<path d="M14.5 5 8 12l6.5 7" />, 24);
 export const Eye = () => line(<path d="M8 5.500v13l10.5-6.500L8 5.500Z" fill="currentColor" />, 18);
+/** A hand that points. The tip is 30 from its left, 4 from its top. */
+export const Finger = () => <svg viewBox="0 0 48 60" width="62" height="78"><path d="M18 32V8a5 5 0 0 1 10 0v17l11.500 2.600A6 6 0 0 1 44 34l-2.400 14.500A10 10 0 0 1 31.700 57H24a10 10 0 0 1-8-4L4.700 38.500a4.600 4.600 0 0 1 6.800-6.100L18 38z" fill="#fff8ea" stroke="#14202c" strokeWidth="2.600" strokeLinejoin="round" /></svg>;

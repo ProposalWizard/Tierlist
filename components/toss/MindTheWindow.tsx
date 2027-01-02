@@ -11,7 +11,7 @@ import type { Need } from "../../lib/toss/types";
 import { asset } from "./asset";
 import { Toss } from "./game";
 import { SECRETS, secretOf } from "../../lib/toss/secrets";
-import { Again, Back, Dare, Eye, Line, Loud, Magnet, Star } from "./icons";
+import { Again, Back, Dare, Eye, Line, Loud, Magnet, Star, Finger } from "./icons";
 import { Doors } from "./Doors";
 import { Journey } from "./Journey";
 import { GiftPage, LockerPage } from "./Locker";
@@ -83,7 +83,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       {s.here && <h2 className="mw-here">{s.here}</h2>}
       {s.cover && <CoverUp {...s.cover} ball={s.save.ball} levels={click(() => location.reload())} />}
       {s.at === "watch" && <div className="mw-watch" aria-hidden />}
-      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} roll={(x, now) => game.rollTo(x, now)} hear={(f) => { game.onMap = f; }} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); if (s.save.hall) game.hall(); else game.title(); }} all={NUMBERED.length * 3} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
+      {s.at === "map" && <Journey coming={!!s.coming} show={(w) => game.rest(w)} roll={(x, now) => game.rollTo(x, now)} hear={(f) => { game.onMap = f; }} save={s.save} unlock={() => { game.sound.play("tap", 0.5); game.page("unlock"); }} here={game.next} total={total} away={away} live={s.world} go={(w) => { game.sound.play("tap", 0.5); game.map(w); }} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); if (s.save.hall) game.hall(); else game.title(); }} all={NUMBERED.length * 3} toured={() => game.toured()} locker={s.save.found.length || gifts(s.save) ? () => { game.sound.play("tap", 0.5); game.page("locker"); } : undefined} />}
       {s.at === "unlock" && <UnlockPage game={game} click={click} />}
       {s.at === "gift" && <GiftPage game={game} s={s} click={click} />}
       {s.at === "locker" && <LockerPage game={game} s={s} links={links} click={click} />}
@@ -94,5 +94,5 @@ function Over({ game, links }: { game: Toss; links?: string }) {
 /** One hand that shows what to do, on the ball itself: slide it, or pull it back. Moved straight, without asking React. */
 function Hand({ game }: { game: Toss }) {
   const put = useCallback((el: HTMLDivElement | null) => { game.onHand = el && ((h) => { el.style.opacity = h ? "1" : "0"; if (h) { el.dataset.do = h.do; el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`; } }); }, [game]);
-  return <div ref={put} className="mw-hand" aria-hidden><i><svg viewBox="0 0 48 60" width="62" height="78"><path d="M18 32V8a5 5 0 0 1 10 0v17l11.500 2.600A6 6 0 0 1 44 34l-2.400 14.500A10 10 0 0 1 31.700 57H24a10 10 0 0 1-8-4L4.700 38.500a4.600 4.600 0 0 1 6.800-6.100L18 38z" fill="#fff8ea" stroke="#14202c" strokeWidth="2.600" strokeLinejoin="round" /></svg></i></div>;
+  return <div ref={put} className="mw-hand" aria-hidden><i><Finger /></i></div>;
 }

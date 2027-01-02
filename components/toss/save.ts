@@ -6,7 +6,7 @@ import type { Level } from "../../lib/toss/types";
 import { paidFor, shell } from "./shell";
 import { ALL_OPEN, EVERY_LEVEL, LEVELS, OLD_GATE, WORLDS, worldOf } from "../../lib/toss/worlds";
 export type Three = [boolean, boolean, boolean];
-export interface Save extends Gifted { v: 1; /** the balls you own, and the one you play with */ balls: LookId[]; ball: LookId; /** helps you hold (lib/toss/gifts.ts) */ line: number; magnet: number; /** days skipped while testing */ ahead: number; stars: Record<string, Three>; /** levels whose three dares have been read out */ met: string[]; at: string; muted: boolean; /** the hidden things you have hit (lib/toss/secrets.ts) */ found: string[]; kicks: number; pulled: boolean; /** last levels whose lock you have watched open: once each */ opened?: string[]; /** been above the clouds, where the doors to the worlds are */ hall?: boolean; /** worlds that are open, whatever the rules say now */ worlds: string[]; /** how many worlds there were on the way when this was last played */ way: number }
+export interface Save extends Gifted { v: 1; /** the balls you own, and the one you play with */ balls: LookId[]; ball: LookId; /** helps you hold (lib/toss/gifts.ts) */ line: number; magnet: number; /** days skipped while testing */ ahead: number; stars: Record<string, Three>; /** levels whose three dares have been read out */ met: string[]; at: string; muted: boolean; /** the hidden things you have hit (lib/toss/secrets.ts) */ found: string[]; kicks: number; pulled: boolean; /** last levels whose lock you have watched open: once each */ opened?: string[]; /** the map has been shown round */ toured?: boolean; /** been above the clouds, where the doors to the worlds are */ hall?: boolean; /** worlds that are open, whatever the rules say now */ worlds: string[]; /** how many worlds there were on the way when this was last played */ way: number }
 const KEY = "mind-the-window:v1";
 const WAY = WORLDS.filter((w) => !w.secret && w.levels.length).length;
 const fresh = (): Save => ({ v: 1, stars: {}, met: [], at: "", muted: false, found: [], kicks: 0, pulled: false, balls: ["classic"], ball: "classic", line: 0, magnet: 0, ahead: 0, last: "", taken: 0, worlds: [], way: WAY });
@@ -32,8 +32,14 @@ export const NUMBERED = WORLDS.flatMap((w) => (w.secret ? [] : w.levels));
 export const starsAll = (s: Save) => NUMBERED.reduce((n, l) => n + starsOf(s, l.id).filter(Boolean).length, 0);
 /** How near the secret world is, 0..1: every star and every hidden thing. */
 export const nearly = (s: Save) => (starsAll(s) + s.found.length * 3) / (NUMBERED.length * 3 + SECRETS.length * 3);
+/** The secret world is there to be seen. Until then it is a shape in the dark, on the website too. */
+export const secretOpen = (s: Save) => nearly(s) >= 1 || WORLDS.some((w) => w.secret && (s.worlds.includes(w.id) || w.levels.some((l) => starsOf(s, l.id).some(Boolean))));
+/** What it still wants. */
+export const leftFor = (s: Save) => ({ stars: NUMBERED.length * 3 - starsAll(s), hidden: Math.max(0, SECRETS.length - s.found.length) });
 /** Stars in a world without its last level's own, and how full that makes its lock, 0..1. */
 export const towards = (s: Save, w: number) => Math.min(1, WORLDS[w].levels.reduce((n, l) => n + (l.finale ? 0 : starsOf(s, l.id).filter(Boolean).length), 0) / (WORLDS[w].lock ?? 1));
+/** How many more stars its lock wants. */
+export const wanted = (s: Save, w: number) => Math.max(0, (WORLDS[w].lock ?? 1) - WORLDS[w].levels.reduce((n, l) => n + (l.finale ? 0 : starsOf(s, l.id).filter(Boolean).length), 0));
 /** The level of this world where a star you have not got is the least trouble (lib/toss/ease.json, written by the robot). */
 export function easiest(s: Save, w: number): number {
   let best = -1, k = -1; for (const l of WORLDS[w].levels as Level[]) if (!l.finale) starsOf(s, l.id).forEach((on, j) => { const e = (EASE as unknown as Record<string, number[]>)[l.id]?.[j] ?? 0; if (!on && e > k) { k = e; best = LEVELS.indexOf(l); } }); return best;
@@ -47,6 +53,6 @@ export function isOpen(s: Save, i: number): boolean {
   const l = LEVELS[i]; if (!l) return false; const w = worldOf(l), W = WORLDS[w]; if (!paidFor(w)) return false; if (EVERY_LEVEL || i === 0 || been(s, l)) return true; const first = W.levels[0] === l, done = (j: number) => starsOf(s, LEVELS[j].id).some(Boolean);
   if (l.finale) return towards(s, w) >= 1;
   if (W.levels.slice(W.levels.indexOf(l) + 1).some((x) => been(s, x) || (x.finale && towards(s, w) >= 1))) return true;
-  if (W.secret && first) return ALL_OPEN || s.worlds.includes(W.id) || nearly(s) >= 1;
+  if (W.secret && first) return secretOpen(s);
   return (ALL_OPEN && w > 0 && !W.secret) || (first && s.worlds.includes(W.id)) || done(i - 1);
 }
