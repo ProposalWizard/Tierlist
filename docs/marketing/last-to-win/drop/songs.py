@@ -20,6 +20,15 @@ CH={'MAN UNITED':('UNITED! UNITED! UNITED!','MAN_UNITED_3'),'ARSENAL':("AND IT'S
  'LIVERPOOL':('LIVERPOOL! LIVERPOOL!','LIVERPOOL_6'),'EVERTON':('EVERTON! EVERTON!','EVERTON_1'),'PALACE':('COME ON PALACE!','PALACE_3'),'MAN CITY':('CITY, CITY, THE BEST TEAM IN THE LAND','MAN_CITY_1'),'NEWCASTLE':('TOON! TOON! BLACK AND WHITE ARMY','NEWCASTLE_1'),
  'VILLA':('VILLA! VILLA! VILLA!','VILLA_1'),'DOWN':('GOING DOWN, GOING DOWN','DOWN_1'),'CHAMPIONS':('CHAMPIONS! CHAMPIONS! OLE OLE OLE','CELEBRATE_2')}
 CD=os.path.dirname(os.path.abspath(__file__))+'/../../../../.recordings/last-to-win/chants/';K_={}
+# DROPSONGS=uk: the away-end set (chants_uk.py). A club in front more than once sings something else each time.
+UK={'MAN UNITED':[("YOU'RE NOT SINGING ANY MORE",'UK_SINGING'),("UNITED GOING DOWN? YOU'RE HAVING A LAUGH",'UK_LAUGH'),('WHO ARE YA? WHO ARE YA?','UK_WHO')],'CHELSEA':[("CHELSEA'S GOING DOWN AGAIN",'UK_BRIDGE')],'ARSENAL':[('ARE YOU WATCHING TOTTENHAM?','UK_WATCHING')],
+ 'SPURS':[('SPURS ARE GOING DOWN THE TABLE','UK_SPURS')],'LIVERPOOL':[("WHERE'S YOUR FAMOUS ATMOSPHERE?",'UK_REDS')],'MAN CITY':[('ONE HUNDRED AND FIFTEEN!','UK_115')],'DOWN':[('BYE BYE ARSENAL','UK_CHEERIO')]}
+TAKE={'UK_WATCHING':2,'UK_CHEERIO':2,'UK_LAUGH':2,'UK_WHO':2,'UK_115':2,'UK_BRIDGE':2}      # file -> take, when the first is not the best
+if os.environ.get('DROPSONGS')=='uk':
+    for n_,L_ in UK.items():
+        for j_,(a_,b_) in enumerate(L_): CH[f'{n_}#{j_}']=(a_,f'{b_}_{TAKE.get(b_,1)}')
+def key(spells,i):      # which song the i-th spell in front sings
+    n=spells[i][2];c=sum(1 for q in spells[:i] if q[2]==n and q[1]-q[0]>=.5);L=[k for k in CH if k.startswith(n+'#')];return L[c%len(L)] if L else n
 def has(n): return n in CH
 def chant(n,dur):
     """dur seconds of a club's chant from its first word, every chant at the same loudness"""

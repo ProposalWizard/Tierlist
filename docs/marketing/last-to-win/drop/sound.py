@@ -11,8 +11,8 @@ def put(o,x,t,g=1.,pan=0.):
     x=x[:len(o)-i];o[i:i+len(x)]+=x*g*np.array([1-max(0,pan)*.6,1+min(0,pan)*.6])
 import songs as Z
 v0,v1,vf=Q.vt(Q.V0),Q.vt(Q.V1),Q.VF
-for a,b,n in Q.SPELL:      # the song of whoever is lowest, from its first note, until somebody takes over
-    x0,x1=Q.vt(a),min(vf,Q.vt(b))
+for i_,(a,b,n) in enumerate(Q.SPELL):      # the song of whoever is lowest, from its first note, until somebody takes over
+    x0,x1=Q.vt(a),min(vf,Q.vt(b));n=Z.key(Q.SPELL,i_)
     if x1-x0>.15:
         if Z.has(n): put(M,Z.chant(n,x1-x0),x0)
         else: put(M,Z.tune(n,x1-x0),x0);put(M,Z.drum(Z.beat(n)*(2 if Z.beat(n)<.25 else 1),x1-x0),x0,.9)
@@ -45,7 +45,7 @@ put(E,slam,Q.vt(.75)-.02,.35)
 for q in range(40):   # a heartbeat for the last two
     t=Q.FIRST-5.4+q*.45;v=Q.vt(t)
     if v<vf-.05: put(E,thud(52,.35),v,.42)
-put(E,slam,vf,1.);put(E,thud(44,1.4),vf,1.1);put(E,Z.chant(Q.CAST[0] if Q.V2 else 'DOWN',Q.TOTAL-vf-.45),vf+.42,1.)      # everybody else to the team that finished first at the bottom
+put(E,slam,vf,1.);put(E,thud(44,1.4),vf,1.1);put(E,Z.chant(Q.CAST[0] if Q.V2 else 'DOWN#0' if Z.has('DOWN#0') else 'DOWN',Q.TOTAL-vf-.45),vf+.42,1.)      # everybody else to the team that finished first at the bottom
 M*=1.32;st=(I(vf),I(vf+.03));M[st[0]:st[1]]*=np.linspace(1,0,st[1]-st[0])[:,None];M[st[1]:]=0
 e=np.abs(E[:len(M)]).max(1);e=np.convolve(e[::48],np.ones(80)/80,'same');M*=(1-.18*np.clip(np.interp(np.arange(len(M)),np.arange(len(e))*48,e)*5,0,1))[:,None]
 o=(M[:N]+E[:N]*1.25);sys.path.insert(0,Q.REPO+'/tools/shorts3d')
