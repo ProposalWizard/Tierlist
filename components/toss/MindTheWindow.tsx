@@ -9,7 +9,7 @@ import { legOfStar, legsOf } from "../../lib/toss/legs";
 import { LEVELS } from "../../lib/toss/worlds";
 import type { Need } from "../../lib/toss/types";
 import { asset } from "./asset";
-import { Toss } from "./game";
+import { type Spot, Toss } from "./game";
 import { SECRETS, secretOf } from "../../lib/toss/secrets";
 import { Again, Back, Dare, Eye, Line, Loud, Magnet, Star, Finger } from "./icons";
 import { Doors } from "./Doors";
@@ -25,16 +25,26 @@ function useFonts() { useEffect(() => { if (fonts || typeof FontFace === "undefi
 
 /** `links`: where Knowitball's other games are ("" on the site itself). Leave it out inside the app. */
 export default function MindTheWindow({ links }: { links?: string } = {}) {
-  const root = useRef<HTMLDivElement>(null), [game, setGame] = useState<Toss | null>(null); useFonts();
+  const root = useRef<HTMLDivElement>(null), [game, setGame] = useState<Toss | null>(null), [none, setNone] = useState(false); useFonts();
   useEffect(() => {
-    const at = root.current!, canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); at.prepend(canvas); /* made here, not below: a canvas whose 3D has been let go can never be drawn on again, and React may mount twice */
-    const g = new Toss(at, canvas, ((q) => ({ flick: q.has("flick"), film: q.has("film") }))(new URLSearchParams(location.search))); setGame(g); void g.start();
-    const key = (e: KeyboardEvent) => { if (g.key(e.key, e.type === "keydown")) { e.preventDefault(); return; } if (e.type === "keydown" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) g.turn(); }; window.addEventListener("keydown", key); window.addEventListener("keyup", key);
-    const fit = () => g.fit(), see = () => g.sound.hush(document.hidden), ro = new ResizeObserver(fit); ro.observe(root.current!); document.addEventListener("visibilitychange", see);
-    return () => { window.removeEventListener("keydown", key); window.removeEventListener("keyup", key); ro.disconnect(); document.removeEventListener("visibilitychange", see); g.dispose(); canvas.remove(); };
+    const at = root.current!, ask = new URLSearchParams(location.search); let g: Toss | null = null, canvas: HTMLCanvasElement | null = null, over = false, wait: ReturnType<typeof setTimeout> | undefined;
+    const down = () => { g?.dispose(); canvas?.remove(); g = canvas = null; };
+    /** `again`: the phone took the 3D away. Once, a new one is put up quietly where you were, drawn lighter. If that goes too before it has run for a minute, say so. */
+    const make = (again?: Spot, tries = 0) => {
+      down(); canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true"); at.prepend(canvas); /* made here, not below: a canvas whose 3D has been let go can never be drawn on again, and React may mount twice */
+      let me: Toss; try { me = g = new Toss(at, canvas, { flick: ask.has("flick"), film: ask.has("film"), again }); } catch (e) { console.error(e); if (tries < 3) wait = setTimeout(() => make(again, tries + 1), 800); else setNone(true); return; }
+      me.onFall = (back) => { if (again && (!me.since_ || performance.now() - me.since_ < 60000)) { me.stop("the 3D stopped"); return; } const go = () => { if (over || g !== me) return; if (document.hidden) document.addEventListener("visibilitychange", go, { once: true }); else wait = setTimeout(() => { if (!over) make(back); }, 350); }; go(); };
+      setGame(me); void me.start();
+    };
+    make();
+    const key = (e: KeyboardEvent) => { if (!g) return; if (g.key(e.key, e.type === "keydown")) { e.preventDefault(); return; } if (e.type === "keydown" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) g.turn(); }; window.addEventListener("keydown", key); window.addEventListener("keyup", key);
+    const fit = () => g?.fit(), see = () => g?.sound.hush(document.hidden), ro = new ResizeObserver(fit); ro.observe(at); document.addEventListener("visibilitychange", see);
+    return () => { over = true; clearTimeout(wait); window.removeEventListener("keydown", key); window.removeEventListener("keyup", key); ro.disconnect(); document.removeEventListener("visibilitychange", see); down(); };
   }, []);
-  return <div ref={root} className="mw" data-star-game>{game && <Over game={game} links={links} />}</div>;
+  return <div ref={root} className="mw" data-star-game>{none ? <Broken why="no 3D here" /> : game && <Over game={game} links={links} />}</div>;
 }
+
+const Broken = ({ why }: { why?: string }) => <div className="mw-load"><h1>Mind<br />the<br />Window</h1><p>It couldn&apos;t open.{why && <><br />({why})</>}</p><button className="mw-go" onClick={() => location.reload()}>Try again</button></div>;
 
 /** Dares you tick off on the way (a bounce, a wall, a ring), against ones you can only lose (never touch…). */
 const counted = (need: Need[]) => need.some((n) => "off" in n || "bounces" in n || "through" in n || "topple" in n || "round" in n || "does" in n || "under" in n || "over" in n);
@@ -55,7 +65,7 @@ function Over({ game, links }: { game: Toss; links?: string }) {
       <svg ref={thumb} className="mw-thumb" aria-hidden><line /><circle className="from" r="9" /><circle className="to" r="25" /><polyline points="" /></svg>
 
       {s.at === "load" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><svg viewBox="0 0 44 44" width="44" height="44" aria-label="Loading"><circle cx="22" cy="22" r="18" /><circle cx="22" cy="22" r="18" pathLength="1" style={{ strokeDashoffset: 1 - s.load }} /></svg></div>}
-      {s.at === "broken" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><p>It couldn&apos;t open.{s.why && <><br />({s.why})</>}</p><button className="mw-go" onClick={() => location.reload()}>Try again</button></div>}
+      {s.at === "broken" && <Broken why={s.why} />}
 
       {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><div><button className="mw-text" {...click(() => game.map())}>Levels</button>{(s.save.found.length > 0 || gifts(s.save)) && <button className="mw-text" {...click(() => game.page("locker"))}>Locker</button>}{due(s.save) && <button className="mw-text mw-due" {...click(() => game.page("gift"))}>Daily gift</button>}</div></footer></div>}
 

@@ -12,7 +12,7 @@ import type { Level, Toy } from "../../../lib/toss/types";
 import type { Extra, WorldArt } from "../worlds/art";
 import { asset } from "../asset";
 import { atMost, file, shape } from "./files";
-import { BLOCKS, useLight } from "./glsl";
+import { BLOCKS, QUICK, useLight } from "./glsl";
 import { makeGobo } from "./gobo";
 import { LOOKS, sky, surface, type Uniforms } from "./materials";
 import { Post } from "./post";
@@ -37,7 +37,7 @@ export async function picture(url: string, o: { srgb?: boolean; one?: boolean; w
   if (typeof createImageBitmap === "function" && !old) src = await createImageBitmap(await file(url));
   else { src = new Image(); src.crossOrigin = "anonymous"; src.src = asset(url); await src.decode(); }
   const t = new T.Texture(src as HTMLImageElement); t.flipY = false; t.colorSpace = o.srgb ? T.SRGBColorSpace : T.NoColorSpace; if (o.one) t.format = T.RedFormat;
-  t.wrapS = t.wrapT = o.wrap ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.generateMipmaps = o.mips !== false; t.minFilter = o.mips === false ? T.LinearFilter : T.LinearMipmapLinearFilter; t.anisotropy = o.aniso ?? 1; t.needsUpdate = true; return t;
+  t.wrapS = t.wrapT = o.wrap ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.generateMipmaps = o.mips !== false; t.minFilter = o.mips === false ? T.LinearFilter : T.LinearMipmapLinearFilter; t.anisotropy = o.aniso ?? 1; t.needsUpdate = true; if (typeof ImageBitmap !== "undefined" && src instanceof ImageBitmap) { const b = src; t.onUpdate = () => { b.close(); t.onUpdate = () => {}; }; } /* the chip has its own copy now: on a phone the unpacked one is as much room again */ return t;
 }
 
 
@@ -133,7 +133,7 @@ export class Stage {
     cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r; cam.near = 0.1; cam.far = 9 + r * 2.4; cam.updateProjectionMatrix(); (this.u.uShadowM.value as T.Matrix4).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); this.u.uShadowSoft.value = 0.0085 / r; this.stale = true;
   }
   setTier(t: Tier, dprMax = 2) {
-    this.tier = t; const direct = t === 3; this.post.blur = t < 2; this.post.samples = t < 3 ? 4 : 0; this.extra?.tier?.(t);
+    this.tier = t; const direct = t === 3; this.post.blur = t < 2; this.post.samples = t < 3 ? (QUICK ? 2 : 4) : 0; /* a phone: two looks at every edge, not four, for half the room (67 MB to 34); its dots are too small to tell */ this.extra?.tier?.(t);
     for (const m of this.mats) { const has = "DIRECT" in m.defines; if (has !== direct) { if (direct) m.defines.DIRECT = ""; else delete m.defines.DIRECT; m.needsUpdate = true; } }
     this.most = Math.min(dprMax, [2, 2, 1.5, 1.35][t]); this.size(this.w, this.h); this.lift(this.brightness);
   }

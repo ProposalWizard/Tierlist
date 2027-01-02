@@ -12,7 +12,7 @@ import { secretOf, SHOW } from "../../lib/toss/secrets";
 import * as T from "three";
 import { opened, opening } from "./scene/files";
 import { Governor } from "../../lib/star/three3d/governor";
-import { currentDeviceCaps, currentDeviceInfo, deviceKind, noteGpu3d, savedGpuName } from "../../lib/star/three3d/quality";
+import { deviceCaps, deviceKind, noteGpu3d, savedGpuName } from "../../lib/star/three3d/quality";
 import { resScale, resScaleState } from "../../lib/star/three3d/resScale";
 import { QUICK, quick } from "./scene/glsl";
 import { FULL, pull } from "../../lib/toss/aim";
@@ -48,7 +48,8 @@ import { ART } from "./worlds";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
 /** A phone or a tablet: it has to colour every spot of its screen with a small chip and no fan. */
-const isPhone = () => deviceKind(currentDeviceInfo()) !== "desktop";
+const device = () => ({ ua: navigator.userAgent, platform: navigator.platform, touchPoints: navigator.maxTouchPoints, dpr: globalThis.devicePixelRatio || 1 }); /* asked by name only: the site's currentDeviceInfo() and currentDeviceCaps() open a second 3D canvas to read the chip, and shut it again, right beside ours */
+const isPhone = () => deviceKind(device()) !== "desktop";
 export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "locker" | "gift" | "unlock" | "lock" | "end" | "broken";
 export interface Snap { /** not on a level, but at one of the places between them (lib/toss/portal.ts) */ place?: Place | null; /** turned round, on a level that starts facing the wrong way */ turned?: boolean; /** why it could not open */ why?: string; at: At; /** kicks missed on this level, and the helps switched on for the next one */ missed: number; lined: boolean; drawn: boolean; /** the gift just taken */ gift?: Gift | null; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; /** the place the map stands still on is being fetched behind its picture */ coming?: boolean; leg: number; /** the hidden thing you have just found */ prize?: string | null; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean; /** on the way from one world to the next: the stars show over the picture, and a tap skips */ join?: boolean; /** what hides the picture while the worlds change over */ cover?: { kind: Cover; at: "on" | "off"; /** it is taking its time */ slow?: boolean } | null; /** the name of the place you are just coming into */ here?: string | null; /** the lock on the last level: how full it was, and is */ lock?: { from: number; to: number } | null }
 /** The drawn thumb: where it went down, where it is now. Moved straight, without asking React. */
@@ -93,13 +94,15 @@ class Flight {
 }
 const DQ = new T.Quaternion(), AX = new T.Vector3(), SPOT_Q = new T.Quaternion().setFromEuler(new T.Euler(0.5, 0.8, 0.2));
 
+/** A place in the game to come back to. */
+export interface Spot { to: "title" | "map" | "level" | "gate" | "hall"; i?: number; set?: SetId }
 export class Toss {
   readonly stage: Stage; readonly sound: Sound; snap: Snap; private subs = new Set<() => void>(); private guide!: Guide; private bits!: Bits; private gov!: Governor; readonly rig = new Rig(); private raf = 0; private was = 0; private dead = false;
   private whole: Level = TITLE; private level: Level = TITLE; private k = 0; private kept: Three = NONE; private reel: Reel[] = []; private show = 0; private hop: Hop | null = null; private ahead: Level | null = null; private back = 0; private seat: V = { x: 0, y: 0, z: 0 }; private seatWas: V = { x: 0, y: 0, z: 0 }; private off = { d: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 } }; private seen: Shot | null = null; private sim!: Sim; private judge!: Judge; private flight: Flight | null = null; private wall = 0; private clock = 0; private steps = 0; private poses: Pose[] = []; private prev: Pose[] = []; private mix: Pose[] = []; private mend: { from: (Pose | undefined)[]; k: number; secs: number } | null = null;
   private play = 0; private rate = 1; private hold = 0; private evi = 0; private grab: { id: number; x: number; y: number; dx: number; dy: number; notch: number; pts: [number, number, number][] } | null = null; private aim: Kick | null = null; private lastKick: Kick | null = null; private drop = 1; private wonAt = 0; private popped = 0; private cheered = false; private fade = 0; private cuts: Cut[] = []; private cut = -1; private ghost = 0; private W = 390; private H = 844;
   thumb: Thumb | null = null; readonly calm: boolean;
 
-  constructor(readonly root: HTMLElement, canvas: HTMLCanvasElement, private opt: { flick: boolean; film?: boolean }) {
+  constructor(readonly root: HTMLElement, canvas: HTMLCanvasElement, private opt: { flick: boolean; film?: boolean; /** the phone took the 3D away: come back to here, drawn the light way */ again?: Spot }) {
     const save = loadSave(); this.calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches; this.rig.lean.calm = this.calm;
     this.snap = { at: "load", load: 0, i: 0, flying: false, words: false, counts: [], best: NONE, got: NONE, fresh: NONE, shown: 0, muted: save.muted, teach: false, save, world: "garden", leg: 0, missed: 0, lined: false, drawn: false };
     this.sound = new Sound(save.muted); quick(isPhone() || (ALL_OPEN && new URLSearchParams(location.search).has("phone"))); this.stage = new Stage(canvas);
@@ -109,22 +112,32 @@ export class Toss {
   get = () => this.snap;
   private set(p: Partial<Snap>) { this.snap = { ...this.snap, ...p }; this.subs.forEach((f) => f()); }
 
+  /** Where you are, or are on your way to. */
+  private spot_: Spot = { to: "title" }; private fell = false; /** when it was ready to play */ since_ = 0;
+  /** The phone has taken the 3D away (it ran out of room, or its graphics stopped). Whoever made this game makes a new one (MindTheWindow.tsx); nothing that was won is lost. */ onFall: ((back: Spot) => void) | null = null;
+  private fall() { if (this.dead || this.fell) return; this.fell = true; cancelAnimationFrame(this.raf); if (this.onFall) { this.set({ at: "load", load: 0 }); this.onFall(this.spot_); } else this.stop("the 3D stopped"); }
+  /** It cannot go on: say so, with a button. */
+  stop(why: string) { this.fell = true; cancelAnimationFrame(this.raf); this.set({ at: "broken", why }); }
+  private broke(e: unknown) { if (this.dead || this.fell) return; if (this.stage.gl.getContext().isContextLost()) this.fall(); else this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }
+  /** Back to where you were. */
+  private return_(b: Spot) { if (b.to === "level") this.open(b.i!); else if (b.to === "map") this.map(b.set); else if (b.to === "gate") this.gate(); else if (b.to === "hall") this.hall(); else this.title(); }
   /** This phone opens the light way: the plainest picture, from the first frame. */
   private light = false;
   async start() {
-    this.light = !this.opt.film && opening();
-    this.stage.gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!this.dead) { cancelAnimationFrame(this.raf); this.set({ at: "broken", why: "the 3D stopped" }); } });
+    this.light = (!this.opt.film && opening()) || !!this.opt.again;
+    this.stage.gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.fall(); });
     try {
-      this.sound.fetch(); this.fit(); this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (r, i) => this.stage.setTier(this.light ? 3 : ((QUICK ? [1, 1, 1, 2, 3] : [0, 0, 1, 2, 3]) as Tier[])[i] ?? 3, r.pixelRatio) }); { /* an Android phone also draws fewer pixels by itself when it falls behind, before anything else is given up */ const caps = currentDeviceCaps(); this.stage.cap = caps.maxPixelRatio; if (caps.scaled) { resScale.floor = Math.max(0.55, Math.min(1, caps.minPixelRatio / caps.maxPixelRatio)); resScaleState.active = true; this.stage.share = resScale.scale; const off = resScale.onChange((k) => { this.stage.share = k; this.fit(); }); this.unscale = () => { off(); resScaleState.active = false; }; } } this.gov.apply();
+      this.sound.fetch(); this.fit(); const caps = deviceCaps({ ...device(), gpu: savedGpuName() ?? "", cssPixels: innerWidth * innerHeight }); this.gov = new Governor({ start: "medium", slowFloor: caps.slowFloor, name: "mind the window", onChange: (r, i) => this.stage.setTier(this.light ? 3 : ((QUICK ? [1, 1, 1, 2, 3] : [0, 0, 1, 2, 3]) as Tier[])[i] ?? 3, r.pixelRatio) }); { /* an Android phone also draws fewer pixels by itself when it falls behind, before anything else is given up */ this.stage.cap = caps.maxPixelRatio; if (caps.scaled) { resScale.floor = Math.max(0.55, Math.min(1, caps.minPixelRatio / caps.maxPixelRatio)); resScaleState.active = true; this.stage.share = resScale.scale; const off = resScale.onChange((k) => { this.stage.share = k; this.fit(); }); this.unscale = () => { off(); resScaleState.active = false; }; } } this.gov.apply();
       const ask = new URLSearchParams(location.search), skip = Number(ask.get("skip")) || 0; if ((skip > 0 || ask.has("three")) && ALL_OPEN) { /* while we build: pretend it is tomorrow, and that a few levels are done */ const o = this.snap.save, stars = { ...o.stars }; for (const l of LEVELS.slice(0, FIRST)) stars[l.id] ??= [true, false, false]; const save = { ...o, stars, ahead: o.ahead + Math.min(99, Math.round(skip)) }; keep(save); this.set({ save }); }
       const at_ = ALL_OPEN && (["gate", "hall"] as const).find((p) => ask.has(p)); if (at_) { await this.into(at_ === "gate" ? "moon" : "hall"); if (this.dead) return; if (at_ === "gate") this.gate(); else this.toHall(); opened(); } /* while we build: straight there */
       const deep = ask.get("level"), i = deep ? LEVELS.findIndex((l, n) => l.id === deep || n + 1 === Number(deep)) : -1;
-      if (at_) { /* there already */ } else { await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (ask.has("lock") && ALL_OPEN) this.lock(LEVELS.findIndex((l) => l.finale && (i < 0 || l.set === LEVELS[i].set)), Number(ask.get("lock")) || 0.62); /* while we build: what the lock looks like */ else if (LEVELS[i]) this.open(i); else this.title(); opened(); }
+      if (this.opt.again) { const b = this.opt.again, set: SetId = b.to === "level" ? LEVELS[b.i!].set : b.to === "map" ? b.set ?? "garden" : b.to === "gate" ? "moon" : b.to === "hall" ? "hall" : "garden"; await this.into(set); if (this.dead || this.fell) return; this.return_(b); opened(); } else if (at_) { /* there already */ } else { await this.into(LEVELS[i]?.set ?? "garden"); if (this.dead) return; if (ask.has("lock") && ALL_OPEN) this.lock(LEVELS.findIndex((l) => l.finale && (i < 0 || l.set === LEVELS[i].set)), Number(ask.get("lock")) || 0.62); /* while we build: what the lock looks like */ else if (LEVELS[i]) this.open(i); else this.title(); opened(); }
+      if (this.fell) return; this.since_ = performance.now();
       // ?film: nothing moves by itself; whoever is filming asks for each frame
       if (this.opt.film || ALL_OPEN) (globalThis as unknown as { __toss?: Toss }).__toss = this;
       if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { if (this.snap.at === "load" || this.moving) return; this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); this.step(ms / 1000); };
       else { this.was = performance.now(); this.raf = requestAnimationFrame(this.tick); }
-    } catch (e) { console.error(e); this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }
+    } catch (e) { console.error(e); this.broke(e); }
   }
   /** Put a world up (nothing to do if it is up already). Its files are only fetched now, and the last world is let go. */
   private async into(set: SetId, quiet = false) {
@@ -135,40 +148,40 @@ export class Toss {
     const all = [...LEVELS.filter((l) => l.set === set).flatMap((l) => Array.from({ length: legsOf(l) }, (_, k) => leg(l, k))), art.map.level, ...(set === "garden" ? [TITLE] : set === "moon" ? [GATE] : [])]; await s.warm(all, (l) => new Sim(l)); this.sound.world(art.voice ?? null); this.sound.bed(art.bed); this.set({ load: 1, world: set });
   }
   /** Do this in that world, going there first if need be. */
-  private there(set: SetId, then: () => void) { if (this.coming) { const c = this.coming; if (this.stage.art?.id !== set || this.moving) this.set({ at: "load", load: 0.3 }); void c.then(() => { if (!this.dead) this.there(set, then); }); return; } if (this.stage.art?.id === set) then(); else void this.into(set).then(() => { if (!this.dead) then(); }).catch((e) => { console.error(e); this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }); }
+  private there(set: SetId, then: () => void) { if (this.coming) { const c = this.coming; if (this.stage.art?.id !== set || this.moving) this.set({ at: "load", load: 0.3 }); void c.then(() => { if (!this.dead) this.there(set, then); }); return; } if (this.stage.art?.id === set) then(); else void this.into(set).then(() => { if (!this.dead) then(); }).catch((e) => { console.error(e); this.broke(e); }); }
   private unscale = () => {};
   dispose() { this.dead = true; this.unscale(); cancelAnimationFrame(this.raf); this.gov?.dispose(); this.sound.dispose(); this.guide?.dispose(); this.bits?.dispose(); this.stage.dispose(); }
   fit() { const r = this.root.getBoundingClientRect(); if (!r.width || !r.height) return; this.W = r.width; this.H = r.height; this.stage.size(r.width, r.height, Math.min(globalThis.devicePixelRatio || 1, 2)); }
 
   // ------------------------------------------------------------ going places
-  title() { this.there("garden", () => this.toTitle()); }
+  title() { this.spot_ = { to: "title" }; this.there("garden", () => this.toTitle()); }
   private toTitle() { this.lay(TITLE); this.fade = 0; this.sound.evening(true); this.set({ at: "title", flying: false }); }
   /** Where Play goes: the first level you have not done, or the one you were on. */
   get next() { const ids = LEVELS.map((l) => l.id), s = this.snap.save, k = ids.findIndex((id, i) => !starsOf(s, id).some(Boolean) && isOpen(s, i)), was = ids.indexOf(s.at); return was >= 0 && isOpen(s, was) ? was : k < 0 ? 0 : k; }
-  open(i: number, hunt = false) { this.hunting = hunt; if (locked(this.snap.save, i)) return this.lock(i); this.there(LEVELS[i].set, () => this.toLevel(i)); }
+  open(i: number, hunt = false) { this.hunting = hunt; if (locked(this.snap.save, i)) return this.lock(i); this.spot_ = { to: "level", i }; this.there(LEVELS[i].set, () => this.toLevel(i)); }
   private toLevel(i: number, joined = false) {
-    const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
+    const l = LEVELS[i]; this.spot_ = { to: "level", i }; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
     this.set({ at: "play", i, turned: false, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, teach: i === 0 && !save.pulled, save, leg: 0, missed: 0, lined: false, drawn: false, join: false, gone: false, lock: null }); this.lineOut = false; this.trek = null; this.stay = false;
     const w = worldOf(l), n = WORLDS[w].levels.length - WORLDS[w].levels.indexOf(l); if (n <= 3 && after(w) >= 0 && paidFor(after(w))) ahead(WORLDS[after(w)].id); // nearly there: fetch the next world quietly
     if (l.opens && first && !this.calm && !joined) { const o = l.opens, s = this.spot(), v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]); this.rig.last = { at: v(o.cam.at), look: v(o.cam.look), fov: o.cam.fov, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: o.secs, via: o.via ?? [], most: o.secs }); this.since = -o.secs; this.looking = true; }
   }
   /** The way through all the worlds, standing in this one. */
-  map(set: SetId = this.snap.world) { this.hunting = false; this.there(set, () => this.toMap()); }
-  private toMap() { this.mapMarks(); this.lay(this.stage.art!.map.level); this.fade = 0; this.away = false; this.sound.evening(true); this.trek = null; this.set({ at: "map", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); }
+  map(set: SetId = this.snap.world) { this.hunting = false; this.spot_ = { to: "map", set }; this.there(set, () => this.toMap()); }
+  private toMap() { this.spot_ = { to: "map", set: this.stage.art!.id as SetId }; this.mapMarks(); this.lay(this.stage.art!.map.level); this.fade = 0; this.away = false; this.sound.evening(true); this.trek = null; this.set({ at: "map", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); }
   // ------------------------------------------------------------ the ring on the Moon, and the doors above the clouds
   /** The end of the Moon: a ring of light opens in the dust. */
-  gate() { this.there("moon", () => { this.lay(GATE); this.fade = 0; this.set({ at: "play", place: "gate", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); this.since = -2.4; this.sound.play("whoosh", 0.8, 0.5, 0, 1.0); this.sound.play("three", 0.5, 0.7, 0, 1.3); const c = GATE.cam, v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]), s = this.spot(); if (!this.calm) { this.rig.last = { at: v([c.at[0] - 5, c.at[1] + 3.6, c.at[2] + 5]), look: v([c.look[0] + 2, c.look[1] + 5, c.look[2] - 12]), fov: 58, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: 2.2, via: [], most: 2.2 }); this.looking = true; } }); }
-  hall() { this.there("hall", () => this.toHall()); }
+  gate() { this.spot_ = { to: "gate" }; this.there("moon", () => { this.lay(GATE); this.fade = 0; this.set({ at: "play", place: "gate", flying: false, words: false, teach: false, join: false, gone: false, cover: null, lock: null }); this.since = -2.4; this.sound.play("whoosh", 0.8, 0.5, 0, 1.0); this.sound.play("three", 0.5, 0.7, 0, 1.3); const c = GATE.cam, v = (p: readonly number[]) => new T.Vector3(p[0], p[1], p[2]), s = this.spot(); if (!this.calm) { this.rig.last = { at: v([c.at[0] - 5, c.at[1] + 3.6, c.at[2] + 5]), look: v([c.look[0] + 2, c.look[1] + 5, c.look[2] - 12]), fov: 58, sharp: ALL_SHARP }; this.rig.onward(this.level, this.sim, { ball: () => s, rest: s, left: 2.2, via: [], most: 2.2 }); this.looking = true; } }); }
+  hall() { this.spot_ = { to: "hall" }; this.there("hall", () => this.toHall()); }
   /** `fly`: you come out of the sky, past every door, and land before the first. */
   private toHall(fly = false) {
-    const first = !this.snap.save.hall, save = { ...this.snap.save, hall: true }; if (first) keep(save); this.trek = null; this.lay(HALL); this.fade = fly ? 1 : 0; this.set({ at: "play", place: "hall", save, flying: false, words: false, teach: false, join: false, gone: false, lock: null }); this.sound.evening(true);
+    this.spot_ = { to: "hall" }; const first = !this.snap.save.hall, save = { ...this.snap.save, hall: true }; if (first) keep(save); this.trek = null; this.lay(HALL); this.fade = fly ? 1 : 0; this.set({ at: "play", place: "hall", save, flying: false, words: false, teach: false, join: false, gone: false, lock: null }); this.sound.evening(true);
     if (fly && !this.calm) { this.part = "in"; this.trek = new Trek(IN, null, this.spot(), this.rig.last!); this.since = -this.trek.secs; this.set({ gone: true }); }
   }
   /** The ball has gone through. What is behind is put up while the light fills the picture. */
   private through() {
     if (this.part) return; const from = this.whole.place, kind: Cover = from === "gate" ? "sun" : "sky", t0 = performance.now(), wait = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms)), to: SetId = from === "gate" ? "hall" : "garden"; this.part = "over"; this.skip = false; this.set({ cover: { kind, at: "on" } }); this.sound.play("whoosh", 0.8, 0.6); this.sound.play("cheer", 0.24, 1.05, 0, 0.1);
     void wait(420).then(() => { this.moving = true; return this.into(to, true); }).then(async () => { while (!this.skip && performance.now() - t0 < (this.calm ? 450 : 1100)) await wait(60); if (this.dead) return; this.moving = false; this.skip = false; this.part = ""; this.was = performance.now(); if (from === "gate") this.toHall(true); else { this.mapS = this.mapTo = 0; this.toMap(); this.fade = 1; } this.set({ cover: { kind, at: "off" } }); this.uncover(); })
-      .catch((e) => { console.error(e); this.moving = false; this.part = ""; if (!this.dead) this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); });
+      .catch((e) => { console.error(e); this.moving = false; this.part = ""; if (!this.dead) this.broke(e); });
   }
   /** Straight to a door, for a tap on its name: the kick that goes there. */
   knock(i: number) { if (this.part) { this.hurry(); return; } if (this.snap.place !== "hall" || this.grab || this.rig.trip) return; if (this.flight) { if (this.flight.inAt >= 0) return; this.reset(); } this.shoot(WAYS[i]); }
@@ -179,7 +192,7 @@ export class Toss {
   /** The map has come to rest on another place: fetch it behind its picture, and it starts to move when it is there. */
   rest(set: SetId) {
     if (this.snap.at !== "map" || this.coming || this.stage.art?.id === set || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return; const old = this.stage.art?.id; this.moving = true; this.set({ coming: true });
-    this.coming = this.into(set, true).then(() => { if (this.dead) return; this.mapS = 0; this.lay(this.stage.art!.map.level); this.fade = 1; this.was = performance.now(); }).catch((e) => { console.error(e); if (!this.dead && this.stage.art?.id !== old) this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); }).then(() => { this.moving = false; this.coming = null; if (!this.dead) this.set({ coming: false }); });
+    this.coming = this.into(set, true).then(() => { if (this.dead) return; this.mapS = 0; this.lay(this.stage.art!.map.level); this.fade = 1; this.was = performance.now(); }).catch((e) => { console.error(e); if (!this.dead && this.stage.art?.id !== old) this.broke(e); }).then(() => { this.moving = false; this.coming = null; if (!this.dead) this.set({ coming: false }); });
   }
   private coming: Promise<void> | null = null; /** the way through the place that is up, and its paint (trail.ts) */ trail!: Trail; private tpaint!: TrailPaint; /** where the ball is on it, and where the scroll has asked it to be */ private mapS = 0; private mapTo = 0; private rolled = new T.Quaternion(); private mapBall = new T.Vector3();
   /** the numbers follow every picture of the map */ onMap: ((s: number) => void) | null = null;
@@ -244,7 +257,7 @@ export class Toss {
     if (this.part === "over") return; const n = after(worldOf(this.whole)), first = LEVELS.indexOf(WORLDS[n].levels[0]), kind: Cover = this.calm ? "sky" : JOINS[this.whole.set]?.cover ?? "sky", t0 = performance.now(), least = this.calm ? 500 : 1500; this.part = "over"; this.set({ cover: { kind, at: "on" } }); this.sound.play("whoosh", 0.7, 0.55); if (!paidFor(n)) { setTimeout(() => { if (!this.dead) this.till(first); }, 650); return; }
     const old = this.whole.set, late = setTimeout(() => { if (!this.dead && this.moving) this.set({ cover: { kind, at: "on", slow: true } }); }, 7000), wait = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
     void wait(420).then(() => { this.moving = true; return this.into(WORLDS[n].id, true); }).then(async () => { clearTimeout(late); while (!this.skip && performance.now() - t0 < least) await wait(60); if (!this.dead) this.arrive(first, kind); })
-      .catch((e) => { clearTimeout(late); console.error(e); this.moving = false; this.part = ""; if (this.dead) return; if (this.stage.art?.id === old) this.map(); /* it would not come: everything is still here, and everything won is kept */ else this.set({ at: "broken", why: e instanceof Error ? e.message : String(e) }); });
+      .catch((e) => { clearTimeout(late); console.error(e); this.moving = false; this.part = ""; if (this.dead) return; if (this.stage.art?.id === old) this.map(); /* it would not come: everything is still here, and everything won is kept */ else this.broke(e); });
   }
   private arrive(first: number, kind: Cover) {
     const l = LEVELS[first], J = JOINS[this.whole.set]; this.moving = false; this.was = performance.now(); this.toLevel(first, true); this.fade = 1; const end = this.rig.last!, b = this.spot(); this.part = "in"; if (this.calm || this.skip) { this.part = ""; this.skip = false; this.set({ cover: { kind, at: "off" } }); this.uncover(); return; }
