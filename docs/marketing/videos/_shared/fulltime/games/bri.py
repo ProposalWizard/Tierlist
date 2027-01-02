@@ -48,7 +48,7 @@ SHOTS = [
  ("qT1", Q(800, "TOBY ALDERWEIRELD", ("“HE MADE US", "made", 400, 520, 56), ("VERY FIT.", "fit", 400, 625, 66, YEL), ("PRE-SEASON", "pre-season", 400, 735, 52), ("WAS BRUTAL”", "brutal", 400, 835, 60, YEL), fx=.3, fy=.1, wx=400, wy=405)),
  ("B2", laps("dusk", "saints", 1, ("MONDAY, AFTER A GAME", "monday", 960, 870, 56), go="horseshoe", every=9)),
  ("qL1", laps("dusk", "saints", 12, ("RICKIE LAMBERT:", .1, 960, 790, 42), ("“MOST CAN DO THAT. I COULDN'T”", "couldn't", 960, 880, 52, YEL), go="twelve")),
- ("B3", P(830, ("“I UNDERSTAND”", "understands", 420, 860, 66, YEL), fx=.9, fy=0)),
+ ("B3", P(830, ("“I UNDERSTAND”", "understands", 1480, 860, 66, YEL), fx=.9, fy=0)),
  ("qL2", laps("dusk", "saints", 24, ("RICKIE LAMBERT:", .1, 960, 790, 42), ("“24 RUNS!”", "runs", 960, 880, 66, YEL), go="monday", every=.06)),
  ("B4", P(832, ("18 NOVEMBER", "asks", 960, 860, 54), fy=0)),
  ("qO1", Q(802, "MAURICIO POCHETTINO", ("“NOT IMPORTANT IF", "important", 420, 500, 50), ("YOU RUN OR NOT...", "not", 420, 595, 50), ("RUN WELL...", "well", 420, 710, 66, YEL), ("RUN TOGETHER”", "together", 420, 830, 66, YEL), fy=0, wy=385)),
