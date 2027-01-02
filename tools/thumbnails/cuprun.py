@@ -1,4 +1,4 @@
-"""Giantkiller (was Cup Run): the best card in your hand comes alive, and he has the cup."""
+"""Cup Run: the best card in your hand comes alive, and he has the cup."""
 from stage import *
 from mathutils import Matrix
 s = start(.1); world((.35, .8, .85), .35); r = np.random.default_rng(8); CARDS = os.environ["CARDS"]; R_ = lambda ax, d: Matrix.Rotation(math.radians(d), 4, ax); T_ = lambda *a: Matrix.Translation(a)
@@ -70,7 +70,7 @@ hot = glow("hot", (1, .62, .18), 2.2); o = obj("in", mesh("in", [(.6 * math.cos(
 for m_, n_, sd in ((gold, 70, 2), (red, 34, 4), (silver, 40, 6)): bits(n_, ((-1.7, -1.1, .1), (1.7, .5, 2.9)), (.010, .024), m_, sd, "shard", away=(0, -.5, 1.5), near=.55)
 area((-2.0, -3.2, 3.4), (0, -.3, 1.5), 1.2, 210, (1, .96, .90)).visible_glossy = False; area((2.4, -2.2, 1.0), (0, 0, 1.3), 1.0, 45, (1, .80, .55)); area((-2.4, 1.6, 3.0), (0, -.2, 1.6), 1.0, 210, (.55, 1, 1)); area((2.4, 1.6, 3.0), (0, -.2, 1.6), 1.0, 210, (1, .85, .5)); area((0, -2.5, 4.5), (0, -.3, 2.1), 1.5, 60)
 if WIDE:
-    c = cam((.1, -3.3, 1.20), (.04, 0, 1.56), 22, roll=-3, focus=2.75, f=6, shift=(-.205, 0))
-    title(c, ("GIANT", "KILLER"), .07, .44, .27, 1.9, depth=.24, face=(1, 1, 1), glow_=.95, side=(.72, .010, .018))
+    c = cam((.1, -3.3, 1.20), (.04, 0, 1.54), 20.8, roll=-3, focus=2.75, f=6, shift=(-.195, 0))
+    title(c, ("CUP", "RUN"), .07, .48, .255, 1.9, gap=.16, depth=.24, face=(1, 1, 1), glow_=.95, side=(.72, .010, .018))
 else: cam((.12, -3.2, 1.22), (.02, 0, 1.49), 37.5, roll=-3, focus=2.6, f=6)
 done()
