@@ -1,5 +1,5 @@
 /** The pages of a profile. Each loads on its own, and all of them are fetched quietly once the first page is up. */
-import { AtSign, Bookmark, CalendarDays, ChartColumn, Film, Layers, ListChecks, PackageCheck, SquarePlay, type LucideIcon } from "lucide-react";
+import { AtSign, Bookmark, Building2, CalendarDays, ChartColumn, Film, Layers, ListChecks, PackageCheck, SquarePlay, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { cameFrom } from "../lib/back";
 import { soon } from "../lib/soon";
@@ -9,6 +9,7 @@ export const PAGES = {
   plan: page(() => import("../screens/plan/Plan")), video: page(video), doc: page(() => import("../screens/script/PageScreen")), board: page(() => import("../screens/boards/BoardScreen")),
   edits: page(() => import("../screens/edits/Edits")), ready: page(() => import("../screens/ready/Ready")),
   series: page(() => import("../screens/series/Series")),
+  office: page(() => import("../screens/office/Office")),
   swipe: page(() => import("../screens/swipe/Swipe")), calendar: page(() => import("../screens/calendar/Calendar")), library: page(() => import("../screens/library/Library")),
   results: page(() => import("../screens/results/Results")), accounts: page(() => import("../screens/accounts/Accounts")), settings: page(() => import("../screens/settings/Settings")),
 };
@@ -24,6 +25,7 @@ export const TABS: Tab[] = [
   { path: "/calendar", label: "Calendar", icon: CalendarDays },
   { path: "/results", label: "Results", icon: ChartColumn },
   { path: "/swipe", label: "Swipe file", icon: Bookmark, more: true },
+  { path: "/office", label: "Office", icon: Building2, more: true },
   { path: "/library", label: "Library", icon: Film, more: true },
   { path: "/accounts", label: "Accounts", icon: AtSign, low: true, more: true },
 ];

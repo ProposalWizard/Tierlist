@@ -17,3 +17,10 @@ export function cutsOf(rows: readonly LibraryFile[], cards: readonly VideoCard[]
 }
 /** Pulled in, with no cut yet: the day it is for first, then by number. */
 export const waitingOf = (cards: readonly VideoCard[]): VideoCard[] => cards.filter((v) => onEdits(v) === "wait").sort((a, b) => (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || a.kind.localeCompare(b.kind) || a.num - b.num);
+
+/** What stands on top of Edits (Harry, 2 Jan 2027): long videos for these days, and what the person looking sent in since yesterday. Everything else folds under "Older cuts". */
+export function isNow(v: VideoCard, r: { by: string; at: number } | null, me: string, today: string, now: number): boolean {
+  // Two days back still counts: a film that missed its day without a yes is not old news.
+  const day = (n: number) => new Date(Date.parse(`${today}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  return (v.kind === "long" && !!v.planDate && v.planDate >= day(-2) && v.planDate <= day(7)) || (!!r && r.by === me && now - r.at < 86_400_000);
+}

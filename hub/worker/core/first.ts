@@ -6,7 +6,7 @@ export interface Ask { do: string; with: Record<string, unknown> }
 export function firstAsks(path: string, query: URLSearchParams, today: string): Ask[] {
   const [, page = "plan", id = ""] = path.split("/"), ask = (name: string, args: Record<string, unknown> = {}): Ask => ({ do: name, with: args }), from = weekStart(today), tab = query.get("tab") ?? "script";
   const own: Record<string, () => Ask[]> = {
-    plan: () => [ask("videos.list")], series: () => [ask("videos.list")], edits: () => [ask("videos.list"), ask("library.list", { edits: true })], ready: () => [ask("videos.list"), ask("library.list", { stage: "ready", newest: true })], swipe: () => [ask("swipes.list")], library: () => [ask("library.list")], results: () => [ask("results.data")], accounts: () => [ask("accounts.list")],
+    plan: () => [ask("videos.list")], series: () => [ask("videos.list")], office: () => [ask("videos.list"), ask("results.data"), ask("swipes.list")], edits: () => [ask("videos.list"), ask("library.list", { edits: true })], ready: () => [ask("videos.list"), ask("library.list", { stage: "ready", newest: true })], swipe: () => [ask("swipes.list")], library: () => [ask("library.list")], results: () => [ask("results.data")], accounts: () => [ask("accounts.list")],
     calendar: () => [ask("calendar.range", { from, to: addDays(from, 6) })], page: () => (id ? [ask("doc.get", { id })] : []), board: () => (id ? [ask("board.get", { id })] : []),
     video: () => (id ? [ask("video.get", { id }), ...(tab === "script" ? [ask("doc.get", { videoId: id })] : tab === "post" ? [ask("words.get", { videoId: id })] : [])] : []),
   };

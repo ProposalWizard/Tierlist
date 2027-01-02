@@ -28,8 +28,8 @@ export default function MovesPage({ technique, onClose }: { technique: number; o
         <h1 className="text-xl font-normal">Moves</h1>
         <button onClick={onClose} aria-label="Close" className="h-11 w-11 text-2xl leading-none">✕</button>
       </div>
-      <p className="px-4 pb-2 text-sm text-white/70">Draw with your right thumb. Up is the way you run. Draw it the other way round to go to the other side.</p>
-      <ul className="mx-auto max-w-[430px] pb-8">
+      <p className="px-4 pb-2 text-sm text-white/70">Draw with your right thumb. Up is always up the screen. Draw it the other way round to go to the other side.</p>
+      <ul className="mx-auto max-w-[430px] pb-20">
         {INPUTS.map((i) => {
           const mine = technique >= i.needs, part = Math.max(0.04, Math.min(1, (technique - SKILL_START) / (i.needs - SKILL_START)));
           return (

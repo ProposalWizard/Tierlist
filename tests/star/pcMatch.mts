@@ -25,7 +25,7 @@ check(s.frame === null, "a late frame does not bring it back");
 
 const base = { skills: { pace: 45, technique: 45, power: 45, vision: 45 }, careerStats: { appearances: 0 }, unlocks: { story: true, seen: [] } } as never;
 check(pcKeys(null).every((k) => !k.opens), "an older career has every key");
-check(pcKeys(base).filter((k) => k.opens).map((k) => k.key).join() === "W A S D,Shift,Space,E", "a new career starts with the mouse; the rest say when they open");
+check(pcKeys(base).filter((k) => k.opens).map((k) => k.key).join() === "W A S D,Shift,Arrows", "a new career starts with the mouse; the rest say when they open");
 check(pcKeys(base).find((k) => k.key === "Shift")!.opens === "Opens at Pace 65", "…in plain words");
 
 const page = readFileSync(new URL("../../app/star-dev/page.tsx", import.meta.url), "utf8");

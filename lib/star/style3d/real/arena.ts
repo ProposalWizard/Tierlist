@@ -20,7 +20,7 @@
  * Coordinates as the pitch: X across, Y up, Z out from the near goal line.
  */
 import { BIG_BOARDS, BIG_GLOW, BIG_MATCH, BIG_PAINT, FULL, type GroundSize } from "./bigMatch";
-import { boardsCanvas, street } from "./bigPaint";
+import { boardsCanvas, street, type Street } from "./bigPaint";
 import type { Quality3d } from "../../three3d/quality";
 import type { TimeOfDay } from "./assets";
 import { CROWD_LIGHT, CROWD_PLAY, PLAY_CROWD, crowdPeople, crowdSize, limbsFor, paintCrowd, shirtOf } from "./playCrowd";
@@ -96,8 +96,18 @@ export interface Arena {
   /** The vivid look (look.ts RealLookOptions.vivid): more of the crowd in club colours, stronger colour. */
   setVivid?(on: boolean): void;
   update(dt: number, ball?: { x: number; y: number; z: number; vx: number; vy: number; vz: number }): void;
+  /**
+   * THE SAME STADIUM ROUND A BIGGER PITCH (dribblePitch.ts), ahead and in small steps: each step is a few ms at most. The same paints,
+   * crowd picture and boards as this one, so nothing new is drawn with; only its shapes are its own. Not shown until `showWide`.
+   */
+  wide?(ground: { halfW: number; len: number }): Generator<void, void>;
+  /** Which of the two is there (false: the real pitch's own). */
+  showWide?(on: boolean): void;
   dispose(): void;
 }
+
+/** One stadium's own shapes: what stands round one size of pitch. */
+interface Lay { G: any; disp: any[]; nets: any[]; flags: any[]; shafts: any; glare: any; homes: Street | null }
 
 interface Tier { z0: number; y0: number; rows: number; depth: number; rise: number }
 
@@ -181,13 +191,24 @@ function concreteCanvas(): HTMLCanvasElement {
   return c;
 }
 
-export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; looseGoal?: boolean; /** Round a bigger pitch (dribblePitch.ts). */ ground?: { halfW: number; len: number }; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean; /** The Big match look (bigMatch.ts): how big this ground is. */ big?: GroundSize } = {}): Arena {
+type ArenaOptions = { colours?: ArenaColours; looseGoal?: boolean; /** Round a bigger pitch (dribblePitch.ts). */ ground?: { halfW: number; len: number }; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean; /** The Big match look (bigMatch.ts): how big this ground is. */ big?: GroundSize };
+
+export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: ArenaOptions = {}): Arena {
+  const steps = arenaSteps(T, tier, maps, o);
+  for (;;) { const s = steps.next(); if (s.done) return s.value as Arena; }
+}
+
+/** The build, a step at a time. `paints`: the first stadium's own materials, for a second one that shares them; it gives back its shapes only. */
+function* arenaSteps(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: ArenaOptions, paints?: Map<string, any>): Generator<void, Arena | Lay> {
   const play = !!o.play, big = play ? o.big ?? null : null;
   const W = o.ground?.halfW ?? PITCH_HALF_W, L = o.ground?.len ?? PITCH_LEN;
   const G = new T.Group();
-  G.name = "h-arena";
+  G.name = paints ? "h-arena-wide" : "h-arena-own";
   const disp: any[] = [];
   const keep = <X>(x: X) => { disp.push(x); return x; };
+  /** A paint or a picture, made once: the second stadium takes the first one's. */
+  const pots = paints ?? new Map<string, any>();
+  const once = <X>(name: string, make: () => X): X => { if (!pots.has(name)) { if (paints) throw new Error(`arena: no ${name} to share`); pots.set(name, make()); } return pots.get(name); };
   const skip = new Set(o.skip ?? []);
   const hi = tier !== "low";
   // the match's camera stands on the grass: a low evening sun laid the stands' shadow over all of it, so your player's
@@ -203,17 +224,17 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     t.anisotropy = 4;
     return t;
   };
-  const concreteMap = canvasTex(concreteCanvas());
+  const concreteMap = once("concreteMap", () => canvasTex(concreteCanvas()));
   concreteMap.repeat.set(0.25, 0.25);
-  const concrete = keep(new T.MeshStandardMaterial({ color: big ? BIG_PAINT.steps : "#9a9ea4", map: concreteMap, roughness: 0.92 }));
-  const darkConcrete = keep(new T.MeshStandardMaterial({ color: big ? BIG_PAINT.dark : "#3a3d43", roughness: 0.9 }));
-  const steel = keep(new T.MeshStandardMaterial({ color: "#e9edf1", roughness: 0.38, metalness: 0.6 }));
-  const roofMap = canvasTex(roofCanvas());
-  const roofMat = keep(new T.MeshStandardMaterial({ color: "#ffffff", map: roofMap, roughness: 0.42, metalness: 0.55 }));
-  const glass = keep(new T.MeshStandardMaterial({ color: "#bcd6e6", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }));
-  const padding = keep(new T.MeshStandardMaterial({ color: big ? BIG_PAINT.wall : "#3b4a5e", roughness: 0.7 }));
+  const concrete = once("concrete", () => keep(new T.MeshStandardMaterial({ color: big ? BIG_PAINT.steps : "#9a9ea4", map: concreteMap, roughness: 0.92 })));
+  const darkConcrete = once("darkConcrete", () => keep(new T.MeshStandardMaterial({ color: big ? BIG_PAINT.dark : "#3a3d43", roughness: 0.9 })));
+  const steel = once("steel", () => keep(new T.MeshStandardMaterial({ color: "#e9edf1", roughness: 0.38, metalness: 0.6 })));
+  const roofMap = once("roofMap", () => canvasTex(roofCanvas()));
+  const roofMat = once("roofMat", () => keep(new T.MeshStandardMaterial({ color: "#ffffff", map: roofMap, roughness: 0.42, metalness: 0.55 })));
+  const glass = once("glass", () => keep(new T.MeshStandardMaterial({ color: "#bcd6e6", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false })));
+  const padding = once("padding", () => keep(new T.MeshStandardMaterial({ color: big ? BIG_PAINT.wall : "#3b4a5e", roughness: 0.7 })));
   const lampOff = new T.Color("#dfe4ea"), lampOn = new T.Color(14, 14, 12.5);
-  const lampMat = keep(new T.MeshBasicMaterial({ color: lampOff.clone(), toneMapped: true }));
+  const lampMat = once("lampMat", () => keep(new T.MeshBasicMaterial({ color: lampOff.clone(), toneMapped: true })));
   // what hangs over the seats (roof, truss, masts, lamps): a turned 3D match camera standing over a
   // stand clips only these, and keeps the seats under it (style3d/engineView.ts clipArenaNearSide)
   for (const m of [steel, roofMat, lampMat]) m.userData.overhead = true;
@@ -227,17 +248,18 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     const t = canvasTex(c); t.anisotropy = tier === "low" ? 4 : 8;
     return t;
   };
-  const cu: Record<string, { value: any }> = {
+  const cu: Record<string, { value: any }> = paints ? pots.get("cu") : {
     uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: 1 }, uMipBias: { value: play ? PLAY_VIEW.crowdSoft : crowdMipBias(tier) }, uVivid: { value: 0 }, uCalm: { value: 0 },
     uHome: { value: new T.Color(colours.home) }, uHome2: { value: new T.Color(colours.home2) }, uAway: { value: new T.Color(colours.away) },
   };
+  pots.set("cu", cu);
   // the match's own camera: people drawn for it, with a light of their own (playCrowd.ts)
-  if (play) Object.assign(cu, { uAway2: { value: new T.Color("#ffffff") }, uFloor: { value: new T.Vector3() }, uGain: { value: new T.Vector3() }, uSkin: { value: new T.Vector2(1, 1) }, uToe: { value: 1 }, uCoats: { value: big ? 1 : 0 } });
+  if (play && !paints) Object.assign(cu, { uAway2: { value: new T.Color("#ffffff") }, uFloor: { value: new T.Vector3() }, uGain: { value: new T.Vector3() }, uSkin: { value: new T.Vector2(1, 1) }, uToe: { value: 1 }, uCoats: { value: big ? 1 : 0 } });
   const clubs = (c: ArenaColours) => {
     const put = (into: any, hex: string) => { into.set(hex); if (play) into.setRGB(...shirtOf([into.r, into.g, into.b])); };
     put(cu.uHome.value, c.home); put(cu.uHome2.value, c.home2); put(cu.uAway.value, c.away); if (play) put(cu.uAway2.value, c.away2 ?? "#ffffff");
   };
-  clubs(colours);
+  if (!paints) clubs(colours);
   /** How bright the crowd is: by the time of day, the vivid look and the match's own camera. */
   const crowdLight = () => {
     // at night the stands sit darker than the floodlit pitch (0.62 until 17 Dec 2026: the crowd read grey-white,
@@ -245,7 +267,8 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     cu.uLit.value = (night ? 0.42 : 1) * (cu.uVivid.value ? 1.18 : 1);
     if (play) { const l = big ? { ...CROWD_LIGHT[hour], ...BIG_MATCH[hour].crowd } : CROWD_LIGHT[hour]; cu.uFloor.value.set(...l.floor); cu.uGain.value.set(...l.gain); cu.uSkin.value.set(...l.skin); cu.uToe.value = l.toe; }
   };
-  const crowdMat = keep(play ? new T.MeshBasicMaterial({ map: crowdPicture(), side: T.FrontSide }) : new T.MeshStandardMaterial({ map: maps.crowd, roughness: 0.95, side: T.FrontSide }));
+  const crowdMat = once("crowdMat", () => keep(play ? new T.MeshBasicMaterial({ map: crowdPicture(), side: T.FrontSide }) : new T.MeshStandardMaterial({ map: maps.crowd, roughness: 0.95, side: T.FrontSide })));
+  if (!paints) {
   crowdMat.userData.calm = cu.uCalm; // (engineView.ts: a ball on its way to you)
   crowdMat.onBeforeCompile = (sh: any) => {
     Object.assign(sh.uniforms, cu);
@@ -257,14 +280,15 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       .replace("#include <map_fragment>", play ? CROWD_PLAY.map : CROWD_MAP);
   };
   crowdMat.customProgramCacheKey = () => (play ? "h-crowd-play-v3" : "h-crowd-v1");
+  }
 
   // ── LED boards ──
-  const ledMats: any[] = [];
+  const ledMats: any[] = once("ledMats", () => []);
   // One LED material per scroll speed (9 Oct 2026, lag): each board used to be a
   // six-material box (six draws) with its own texture copy. Now the box is plain
   // dark concrete (merged with the rest) and the screen is a plane whose UVs
   // carry the board's length, sharing its speed's material: a handful of draws in all.
-  const ledBySpeed = new Map<number, any>();
+  const ledBySpeed = once("ledBySpeed", () => new Map<number, any>());
   const ledMatFor = (speed: number) => {
     let m = ledBySpeed.get(speed);
     if (!m) {
@@ -314,7 +338,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   // ── a stand: tiers, crowd, ribbon board, roof, truss, lamps ──
   const lampPos: { x: number; y: number; z: number; tx: number; tz: number }[] = [];
   const crowdP: number[] = [], crowdUV: number[] = [], crowdTeam: number[] = [], crowdShade: number[] = [], crowdIdx: number[] = [], crowdWave: number[] = [];
-  const fans = play ? crowdPeople() : [];
+  const fans = once("fans", () => (play ? crowdPeople() : []));
   let lastStrip = -1;
   const pushQuad = (a: any, b: any, c: any, d: any, u0: number, u1: number, v0: number, v1: number, team: number, shade: number) => {
     const base = crowdP.length / 3;
@@ -367,7 +391,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   };
 
   /** A stand in its own frame: x along it, z away from the pitch (front at z = 0), y up. */
-  const stand = (len: number, tiers: Tier[], place: { x: number; z: number; ry: number }, opts: { team?: (x: number) => number; roof?: boolean; /** How high the roof stands over the last row (m), and how deep its truss is. */ over?: number; truss?: number; ribbon?: boolean; tunnelAt?: number; limbs?: (x: number) => boolean }) => {
+  const stand = function* (len: number, tiers: Tier[], place: { x: number; z: number; ry: number }, opts: { team?: (x: number) => number; roof?: boolean; /** How high the roof stands over the last row (m), and how deep its truss is. */ over?: number; truss?: number; ribbon?: boolean; tunnelAt?: number; limbs?: (x: number) => boolean }) {
     const S = new T.Group();
     S.position.set(place.x, 0, place.z); S.rotation.y = place.ry;
     // front wall with padding
@@ -379,7 +403,8 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       cap.position.set(0, wallH + PLAY_VIEW.cap / 2, -0.2); cap.receiveShadow = true; S.add(cap);
     }
     let topY = 0, backZ = 0;
-    tiers.forEach((t, ti) => {
+    for (let ti = 0; ti < tiers.length; ti++) {
+      const t = tiers[ti];
       const shape = new T.Shape();
       shape.moveTo(t.z0, t.y0 - (ti ? 2.6 : t.y0));
       shape.lineTo(t.z0, t.y0);
@@ -406,7 +431,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       }
       // crowd, row by row, with aisles every 14 m (and a gap for the tunnel)
       const aisle = 1.3, block = 14;
-      if (play) for (let i = 0; i < t.rows; i++) fanRow(len, t, i, ti === 0 && tiers.length > 1, aisle, block, opts);
+      if (play) for (let i = 0; i < t.rows; i++) { yield; fanRow(len, t, i, ti === 0 && tiers.length > 1, aisle, block, opts); }
       else for (let i = 0; i < t.rows; i++) {
         const zf = t.z0 + i * t.depth + t.depth * 0.55;
         const y0 = t.y0 + (i + 1) * t.rise - 0.04, y1 = y0 + 1.2;
@@ -432,7 +457,8 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
         rb.position.set(0, t.y0 - 1.0, t.z0 - 0.15); rb.rotation.y = Math.PI;
         S.add(rb);
       }
-    });
+    }
+    yield;
     // back wall
     const over = opts.over ?? 6.5, bh = topY + (big && opts.roof === false ? 1.1 : over - 0.5);
     const bw = new T.Mesh(keep(new T.BoxGeometry(len, bh, 0.5)), darkConcrete);
@@ -442,7 +468,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       const depth = backZ + 1 - front;
       const roof = new T.Mesh(keep(new T.BoxGeometry(len + 1, 0.45, depth)), roofMat);
       roof.material = roofMat;
-      roofMap.repeat.set(len / 8, depth / 32);
+      if (!paints) roofMap.repeat.set(len / 8, depth / 32); // (one picture for all the roofs: the first stadium's say)
       roof.position.set(0, roofY, front + depth / 2);
       roof.rotation.x = -0.06;
       roof.castShadow = cast; roof.receiveShadow = true;
@@ -470,9 +496,9 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     }
     // tunnel: a dark mouth in the front wall with a white canopy
     if (opts.tunnelAt !== undefined) {
-      const mouth = new T.Mesh(keep(new T.BoxGeometry(4.2, 2.8, 3)), keep(new T.MeshStandardMaterial({ color: "#0b0d10", roughness: 1 })));
+      const mouth = new T.Mesh(keep(new T.BoxGeometry(4.2, 2.8, 3)), once("mouth", () => keep(new T.MeshStandardMaterial({ color: "#0b0d10", roughness: 1 }))));
       mouth.position.set(opts.tunnelAt, 1.4, 1.2); S.add(mouth);
-      const canopy = new T.Mesh(keep(new T.CylinderGeometry(2.4, 2.4, 6, 18, 1, true, 0, Math.PI)), keep(new T.MeshStandardMaterial({ color: "#f4f5f7", roughness: 0.6, side: T.DoubleSide })));
+      const canopy = new T.Mesh(keep(new T.CylinderGeometry(2.4, 2.4, 6, 18, 1, true, 0, Math.PI)), once("canopy", () => keep(new T.MeshStandardMaterial({ color: "#f4f5f7", roughness: 0.6, side: T.DoubleSide }))));
       canopy.rotation.z = Math.PI / 2; canopy.rotation.y = Math.PI / 2;
       canopy.position.set(opts.tunnelAt, 0.4, -3); canopy.castShadow = cast; S.add(canopy);
     }
@@ -487,41 +513,55 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   const tiers: Tier[] = big === "mid" ? [{ z0: 0.4, y0: 1.1, rows: 21, depth: 0.82, rise: 0.45 }] : big === "small" ? [{ z0: 0.4, y0: 0.7, rows: 6, depth: 0.8, rise: 0.32 }] : two;
   const small = big === "small", low = big === "mid" ? { over: 4.6, truss: 1.7 } : {};
   const stands: { S: any; first: number; last: number }[] = [];
-  const mark = () => crowdP.length / 3;
-  let f = mark();
-  if (!skip.has("N")) { const S = stand(2 * W + 2 * gapSide, tiers, { x: 0, z: -gapEnd, ry: Math.PI }, { ...low, roof: !small, ribbon: true, limbs: () => true }); stands.push({ S, first: f, last: mark() }); f = mark(); }
-  if (!skip.has("S")) { const S = stand(2 * W + 2 * gapSide, tiers, { x: 0, z: L + gapEnd, ry: 0 }, { ...low, roof: !small, ribbon: true, team: () => 1 }); stands.push({ S, first: f, last: mark() }); f = mark(); }
+  /** Every stand of this ground, in the order they are built. */
+  const plan: Parameters<typeof stand>[] = [];
+  if (!skip.has("N")) { plan.push([2 * W + 2 * gapSide, tiers, { x: 0, z: -gapEnd, ry: Math.PI }, { ...low, roof: !small, ribbon: true, limbs: () => true }]); }
+  if (!skip.has("S")) { plan.push([2 * W + 2 * gapSide, tiers, { x: 0, z: L + gapEnd, ry: 0 }, { ...low, roof: !small, ribbon: true, team: () => 1 }]); }
   if (!skip.has("W") && small) {
     // the main stand on halfway, and the same steps either side of it
     const at = { x: -W - gapSide, ry: -Math.PI / 2 }, wing = (L + 2 * gapEnd - 42) / 2;
-    const S = stand(40, [{ z0: 0.4, y0: 1.2, rows: 9, depth: 0.82, rise: 0.42 }], { ...at, z: L / 2 }, { over: 3.4, truss: 1.1, tunnelAt: 0, limbs: () => false }); stands.push({ S, first: f, last: mark() }); f = mark();
-    for (const k of [-1, 1]) { const S2 = stand(wing, tiers, { ...at, z: L / 2 + k * (21 + wing / 2) }, { roof: false, limbs: () => hi && k < 0 }); stands.push({ S: S2, first: f, last: mark() }); f = mark(); }
-  } else if (!skip.has("W")) { const S = stand(L + 2 * gapEnd, tiers, { x: -W - gapSide, z: L / 2, ry: -Math.PI / 2 }, { ...low, ribbon: true, tunnelAt: 0, limbs: (x) => hi && x < 30 - L / 2 }); stands.push({ S, first: f, last: mark() }); f = mark(); }
-  if (!skip.has("E")) { const S = stand(L + 2 * gapEnd, tiers, { x: W + gapSide, z: L / 2, ry: Math.PI / 2 }, { ...low, roof: !small, ribbon: true, team: (x) => (x > L / 2 - 14 ? 1 : 0), limbs: (x) => hi && x > L / 2 - 30 }); stands.push({ S, first: f, last: mark() }); f = mark(); }
+    plan.push([40, [{ z0: 0.4, y0: 1.2, rows: 9, depth: 0.82, rise: 0.42 }], { ...at, z: L / 2 }, { over: 3.4, truss: 1.1, tunnelAt: 0, limbs: () => false }]);
+    for (const k of [-1, 1]) { plan.push([wing, tiers, { ...at, z: L / 2 + k * (21 + wing / 2) }, { roof: false, limbs: () => hi && k < 0 }]); }
+  } else if (!skip.has("W")) { plan.push([L + 2 * gapEnd, tiers, { x: -W - gapSide, z: L / 2, ry: -Math.PI / 2 }, { ...low, ribbon: true, tunnelAt: 0, limbs: (x) => hi && x < 30 - L / 2 }]); }
+  if (!skip.has("E")) { plan.push([L + 2 * gapEnd, tiers, { x: W + gapSide, z: L / 2, ry: Math.PI / 2 }, { ...low, roof: !small, ribbon: true, team: (x) => (x > L / 2 - 14 ? 1 : 0), limbs: (x) => hi && x > L / 2 - 30 }]); }
   // corners: one tier, turned 45°, closing the bowl
   const one: Tier[] = [{ z0: 0.4, y0: 1.4, rows: big === "mid" ? 15 : 22, depth: 0.82, rise: 0.44 }];
   if (!small) for (const [cx, cz, ry] of [[-W - gapSide, -gapEnd, -Math.PI * 0.75], [W + gapSide, -gapEnd, Math.PI * 0.75], [-W - gapSide, L + gapEnd, -Math.PI * 0.25], [W + gapSide, L + gapEnd, Math.PI * 0.25]] as const) {
-    const S = stand(18, one, { x: cx + Math.sin(ry) * 4, z: cz + Math.cos(ry) * 4, ry }, { roof: false, team: () => (cz > L / 2 ? 1 : 0), limbs: () => hi && cz < L / 2 });
-    stands.push({ S, first: f, last: mark() }); f = mark();
+    plan.push([18, one, { x: cx + Math.sin(ry) * 4, z: cz + Math.cos(ry) * 4, ry }, { roof: false, team: () => (cz > L / 2 ? 1 : 0), limbs: () => hi && cz < L / 2 }]);
+  }
+  for (const one of plan) {
+    const first = crowdP.length / 3, steps = stand(...one);
+    let S: any = null;
+    for (;;) { const s = steps.next(); if (s.done) { S = s.value; break; } yield; }
+    stands.push({ S, first, last: crowdP.length / 3 });
   }
 
   // the crowd: every stand's quads into world space, one mesh
   G.updateMatrixWorld(true);
   const v = new T.Vector3();
   for (const s of stands) {
+    yield;
     for (let i = s.first; i < s.last; i++) {
+      if (i % 20000 === 19999) yield;
       v.set(crowdP[i * 3], crowdP[i * 3 + 1], crowdP[i * 3 + 2]).applyMatrix4(s.S.matrixWorld);
       crowdP[i * 3] = v.x; crowdP[i * 3 + 1] = v.y; crowdP[i * 3 + 2] = v.z;
     }
   }
   const cg = keep(new T.BufferGeometry());
+  yield;
   cg.setAttribute("position", new T.Float32BufferAttribute(crowdP, 3));
+  yield;
   cg.setAttribute("uv", new T.Float32BufferAttribute(crowdUV, 2));
+  yield;
   cg.setAttribute("aTeam", new T.Float32BufferAttribute(crowdTeam, 1));
+  yield;
   cg.setAttribute("aShade", new T.Float32BufferAttribute(crowdShade, 1));
   if (play) cg.setAttribute("aWave", new T.Float32BufferAttribute(crowdWave, 3));
+  yield;
   cg.setIndex(crowdIdx);
-  cg.computeVertexNormals();
+  yield;
+  if (!paints || !play) cg.computeVertexNormals(); // (the match's crowd has its own light: nothing reads them)
+  yield;
   const crowd = new T.Mesh(cg, crowdMat);
   crowd.receiveShadow = true;
   crowd.name = "h-crowd";
@@ -550,14 +590,14 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   const lamps = new T.InstancedMesh(lampGeo, lampMat, Math.max(1, lampPos.length));
   const shaftGeo = keep(new T.ConeGeometry(1, 1, 18, 1, true));
   shaftGeo.translate(0, -0.5, 0);
-  const shaftTex = (() => {
+  const shaftTex = once("shaftTex", () => {
     const c = document.createElement("canvas"); c.width = 4; c.height = 64;
     const g = c.getContext("2d")!; const gr = g.createLinearGradient(0, 0, 0, 64);
     gr.addColorStop(0, "rgba(255,255,255,0.9)"); gr.addColorStop(0.35, "rgba(255,255,255,0.25)"); gr.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
     const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; return t;
-  })();
-  const shaftMat = keep(new T.MeshBasicMaterial({ map: shaftTex, color: "#cfdcff", transparent: true, opacity: 0.04, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
+  });
+  const shaftMat = once("shaftMat", () => keep(new T.MeshBasicMaterial({ map: shaftTex, color: "#cfdcff", transparent: true, opacity: 0.04, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })));
   const shafts = new T.InstancedMesh(shaftGeo, shaftMat, Math.max(1, lampPos.length));
   {
     const q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1), p = new T.Vector3(), t = new T.Vector3(), dn = new T.Vector3(0, -1, 0);
@@ -581,13 +621,13 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   }
   lamps.count = shafts.count = lampPos.length;
   // night: a soft glare round every lamp (one draw of points), what the eye and a TV camera see
-  const glareTex = (() => {
+  const glareTex = once("glareTex", () => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d")!; const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.12, "rgba(235,242,255,0.85)"); gr.addColorStop(0.4, "rgba(200,220,255,0.18)"); gr.addColorStop(1, "rgba(200,220,255,0)");
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; return t;
-  })();
+  });
   const gp: number[] = [];
   {
     const p = new T.Vector3();
@@ -596,13 +636,14 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   if (small) for (const x of [-W - 11.5, W + 11.5]) for (const z of [-11, L + 11]) for (const d of [-2, 2]) gp.push(x + d, 25, z);
   const glareGeo = keep(new T.BufferGeometry());
   glareGeo.setAttribute("position", new T.Float32BufferAttribute(gp, 3));
-  const glare = new T.Points(glareGeo, keep(new T.PointsMaterial({ map: glareTex, size: 7, sizeAttenuation: true, color: new T.Color(3, 3, 3), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })));
+  const glare = new T.Points(glareGeo, once("glareMat", () => keep(new T.PointsMaterial({ map: glareTex, size: 7, sizeAttenuation: true, color: new T.Color(3, 3, 3), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }))));
   glare.visible = false; glare.renderOrder = 5;
   G.add(glare);
   shafts.visible = false;
   shafts.renderOrder = 4;
   G.add(lamps, shafts);
 
+  yield;
   // corner masts (seen from the training pitch and the drills)
   const mastLamps: any[] = [];
   for (const [x, z] of [[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([a, b]) => { const out = small ? 11.5 : 24, end = small ? 11 : 20; return [a * (W + out), b ? L + end : -end]; })) {
@@ -621,8 +662,8 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   }
 
   // dugouts on the west touchline, either side of halfway
-  const perspex = keep(new T.MeshStandardMaterial({ color: "#d8e6ef", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false, side: T.DoubleSide }));
-  const seatMat = keep(new T.MeshStandardMaterial({ color: colours.home, roughness: 0.5 }));
+  const perspex = once("perspex", () => keep(new T.MeshStandardMaterial({ color: "#d8e6ef", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false, side: T.DoubleSide })));
+  const seatMat = once("seatMat", () => keep(new T.MeshStandardMaterial({ color: colours.home, roughness: 0.5 })));
   for (const dz of [-9, 9]) {
     const g = new T.Group();
     const shell = new T.Mesh(keep(new T.CylinderGeometry(1.4, 1.4, 7, 16, 1, true, 0, Math.PI)), perspex);
@@ -637,19 +678,19 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   // ── goals with a real net ──
   // bright white whatever the shade (Harry, 13 Oct 2026: "brighten/sharpen the goal and the ball alot"): the frame
   // lights itself a good deal, and the net a little, so the goal reads crisp against the dark goal end
-  const postMat = keep(new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.28, metalness: 0.05, emissive: new T.Color("#ffffff"), emissiveIntensity: 0.55 }));
-  const netTex = canvasTex(play ? playNetCanvas() : netCanvas());
-  const netMat = keep(new T.MeshStandardMaterial({ map: netTex, color: "#ffffff", roughness: 0.8, alphaTest: 0.02, side: T.DoubleSide, transparent: true, depthWrite: false, emissive: new T.Color("#ffffff"), emissiveMap: netTex, emissiveIntensity: play ? PLAY_VIEW.netGlow : 0.3 }));
+  const postMat = once("postMat", () => keep(new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.28, metalness: 0.05, emissive: new T.Color("#ffffff"), emissiveIntensity: 0.55 })));
+  const netTex = once("netTex", () => canvasTex(play ? playNetCanvas() : netCanvas()));
+  const netMat = once("netMat", () => keep(new T.MeshStandardMaterial({ map: netTex, color: "#ffffff", roughness: 0.8, alphaTest: 0.02, side: T.DoubleSide, transparent: true, depthWrite: false, emissive: new T.Color("#ffffff"), emissiveMap: netTex, emissiveIntensity: play ? PLAY_VIEW.netGlow : 0.3 })));
   // one draw a piece, not two: each is a single flat sheet, so its back and its front are never one behind the other
   // (two also made three look up the net's shader eight times a frame; 25 Dec 2026)
-  netMat.forceSinglePass = true;
+  netMat.forceSinglePass = true; // (the same again for a second stadium: no change)
   // (play view: the see-through part is the picture's own alpha; a second reading as a mask would thin the veil)
   if (!play) netMat.alphaMap = netTex;
   // 3D quality look New, round 3 (Harry: the Medium net "shimmers"): a mesh cell under ~8 px aliases into
   // bands at Medium's 1.5 pixel ratio + FXAA + sharpen. Far off, the net fades to its own average (a flat,
   // see-through white) by how many cells a pixel spans: no extra texture read, two derivatives.
   if (play) netTex.anisotropy = 8;
-  if (netFade(tier) && !play) {
+  if (netFade(tier) && !play && !paints) {
     netTex.anisotropy = 1;
     netMat.onBeforeCompile = (sh: any) => {
       sh.fragmentShader = sh.fragmentShader.replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -704,9 +745,10 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   }
   netTex.repeat.set(1, 1);
 
+  yield;
   // ── corner flags ──
-  const flagMat = keep(new T.MeshStandardMaterial({ color: "#f5d90a", roughness: 0.7, side: T.DoubleSide }));
-  const poleMat = keep(new T.MeshStandardMaterial({ color: "#f5f5f0", roughness: 0.4 }));
+  const flagMat = once("flagMat", () => keep(new T.MeshStandardMaterial({ color: "#f5d90a", roughness: 0.7, side: T.DoubleSide })));
+  const poleMat = once("poleMat", () => keep(new T.MeshStandardMaterial({ color: "#f5f5f0", roughness: 0.4 })));
   const flags: { geo: any; base: Float32Array; ph: number }[] = [];
   for (const z of [0, L]) for (const sx of [-1, 1]) {
     const pole = new T.Mesh(keep(new T.CylinderGeometry(0.02, 0.02, 1.5, 6)), poleMat);
@@ -722,22 +764,33 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   // see-through things keep their own draw so they still sort.
   if (o.merge) {
     const moving = new Set<any>([...nets.map((n) => n.geo), ...flags.map((f) => f.geo)]);
-    mergeStaticByMaterial(T, o.merge, G, { filter: (m: any) => !moving.has(m.geometry) && !m.material?.transparent });
+    const still = (m: any) => !moving.has(m.geometry) && !m.material?.transparent;
+    if (!paints) mergeStaticByMaterial(T, o.merge, G, { filter: still });
+    else { // one paint a step, the screens that hang on a box before the boxes: a merged box takes what hangs on it away
+      const all = new Set<any>(ledMats); G.traverse((x: any) => { if (x.isMesh && !Array.isArray(x.material)) all.add(x.material); });
+      for (const one of Array.from(all)) { yield; mergeStaticByMaterial(T, o.merge, G, { filter: (m: any) => m.material === one && still(m) }); }
+    }
     G.traverse((x: any) => { if (typeof x.name === "string" && x.name.startsWith("merged:")) keep(x.geometry); });
   }
 
-  const homes = small ? street(T, W, L) : null;
+  const homes = small ? street(T, W, L, paints && pots.get("homes")) : null;
   if (homes) G.add(homes.mesh);
+  const lay: Lay = { G, disp, nets, flags, shafts, glare, homes };
+  if (paints) return lay;
+  pots.set("homes", homes);
+  /** Both stadiums, while there are two; `up` is the one that is there. */
+  const both: Lay[] = [lay];
+  let up = lay;
+  const group = new T.Group(); group.name = "h-arena"; group.add(G);
   let time = 0, cheer = 0, night = false, hour: TimeOfDay = "day";
   crowdLight();
   const arena: Arena = {
-    group: G,
+    group,
     cheer(v) { cheer = Math.max(cheer, v); },
     setNight(on, tod) {
       night = on;
       lampMat.color.copy(on || (play && tod === "golden") ? lampOn : lampOff); // an evening match is played under them
-      shafts.visible = on && hi;
-      glare.visible = on;
+      for (const l of both) { l.shafts.visible = on && hi; l.glare.visible = on; }
       hour = tod ?? (on ? "night" : "day");
       crowdLight();
       homes?.light(hour);
@@ -755,7 +808,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       cu.uTime.value = time; cu.uCheer.value = cheer; cu.uBob.value = 1 + cheer * 3;
       for (const m of ledMats) { m.map.offset.x = (m.map.offset.x + dt * m.userData.speed) % 1; }
       // flags flutter
-      for (const fl of flags) {
+      for (const fl of up.flags) {
         const pa = fl.geo.attributes.position;
         for (let i = 0; i < pa.count; i++) {
           const bx = fl.base[i * 3], by = fl.base[i * 3 + 1];
@@ -765,7 +818,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
         pa.needsUpdate = true;
       }
       // the nets: a ball inside the goal pushes the back net out where it hits
-      for (const n of nets) {
+      for (const n of up.nets) {
         if (ball) {
           const zl = n.end ? L - ball.y : ball.y; // metres in front of this goal line (negative = in the net)
           const inGoal = zl < -0.2 && zl > -NET_D - 0.6 && Math.abs(ball.x) < GOAL_W / 2 + 0.2 && ball.z < GOAL_H;
@@ -791,10 +844,19 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       }
       void night;
     },
+    *wide(ground) {
+      if (both.length > 1) return;
+      const steps = arenaSteps(T, tier, maps, { ...o, ground }, pots);
+      let w!: Lay;
+      for (;;) { const s = steps.next(); if (s.done) { w = s.value as Lay; break; } yield; }
+      w.G.visible = false; w.shafts.visible = shafts.visible; w.glare.visible = glare.visible;
+      both.push(w); group.add(w.G);
+    },
+    showWide(on) { up = (on && both[1]) || lay; for (const l of both) l.G.visible = l === up; },
     dispose() {
-      G.traverse((ob: any) => { if (ob.isInstancedMesh) ob.dispose?.(); });
-      for (const d of disp) d.dispose?.();
-      homes?.dispose();
+      group.traverse((ob: any) => { if (ob.isInstancedMesh) ob.dispose?.(); });
+      for (const l of both) for (const d of l.disp) d.dispose?.();
+      for (const l of both) l.homes?.dispose();
     },
   };
   return arena;

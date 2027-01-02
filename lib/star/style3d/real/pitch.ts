@@ -228,6 +228,8 @@ export interface RealPitch {
   material: any;
   /** blades/stripes: Look H's dials (lib/star/look/params.ts), 1 = as built. */
   setLook(o: { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number; turf?: Turf; /** Towards the sun, and the sky's colour (`play` only). */ sun?: [number, number, number]; sky?: string }): void;
+  /** Other lines on the same grass, at once (dribblePitch.ts); null: the real pitch. */
+  setGround(g: { halfW: number; len: number; box: [number, number, number, number] } | null): void;
   dispose(): void;
 }
 
@@ -294,6 +296,11 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
       }
       if (play && lk.sun) { const h = Math.hypot(lk.sun[0], lk.sun[2]) || 1; u.uSunXZ.value.set(lk.sun[0] / h, lk.sun[2] / h); }
       if (play && lk.sky) u.uSky.value.set(lk.sky);
+    },
+    setGround(g) {
+      const len = g?.len ?? PITCH_LEN, half = g?.halfW ?? PITCH_HALF_W;
+      u.uL.value = len; u.uHW.value = half; u.uBox.value.set(...(g?.box ?? [20.16, 16.5, 9.15, 11]));
+      mesh.scale.set((half * 2 + 36) / w, (len + 36) / l, 1); mesh.position.z = len / 2;
     },
     dispose() { mesh.geometry.dispose(); mat.dispose(); noise?.dispose(); },
   };
