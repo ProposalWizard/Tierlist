@@ -66,10 +66,10 @@ export const STADIUM_LEVELS: Level[] = [
   },
   {
     id: "t10", finale: true, name: "Roof to Hoop", set: "stadium", mood: { crowd: 1, night: 1 },
-    cam: { at: [0.9, 31.9, 72.2], look: [0, 10.5, -24], fov: 36 }, ball: [0.2, 28.4, 66], reach: [70, 112], loft: [39, 37],
+    cam: { at: [0.9, 31.9, 72.2], look: [0, 10.5, -24], fov: 36 }, ball: [0.2, 28.4, 66], reach: [62, 108], loft: [27, 25],
     toys: [GOAL, FAR, { kind: "bighoop", id: "hoop", at: [0, 0, -24], yaw: 0, h: 9, k: 4.4 }], target: "hoop", par: 8,
     opens: { cam: { at: [9, 3.4, -11], look: [0, 9, -24], fov: 62 }, via: [[16, 24, 20], [6, 36, 62]], secs: 4.4 },
-    ride: [{ by: [0, 38, 30], at: [2.5, 38, 46], look: [0, 9, -24], hold: 0.35, fov: 46 }, { by: [0, 32, -4], at: [7.5, 17, 1], look: [0, 9, -24], hold: 0.55, fov: 54 }, { by: [0, 10, -23.6], at: [5.2, 6.2, -12.6], look: [0, 8.6, -24], hold: 0.7, fov: 58 }],
+    ride: [{ by: [0, 34, 36], at: [2.5, 36, 52], look: [0, 9, -24], hold: 0.5, fov: 44 }, { by: [0, 29, 0], at: [6.5, 20, 9], look: [0, 9, -24], hold: 0.55, fov: 54 }, { by: [0, 10, -23.6], at: [5.2, 6.2, -12.6], look: [0, 8.6, -24], hold: 0.7, fov: 58 }],
     reveals: { cam: { at: [0, 9, 8], look: [0, 26, -60], fov: 74 }, secs: 5 },
     stars: [{ icon: "in", say: "Off the roof, into the hoop", need: [] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "swish", say: "Nothing but net", need: [{ straight: true }, { not: ["rim", "board"] }] }],
   },
