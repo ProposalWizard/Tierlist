@@ -89,8 +89,6 @@ export interface RealLookOptions {
   colours?: ArenaColours;
   /** The near goal stays its own object, so it can change size (play3d/tricks.ts). */
   looseGoal?: boolean;
-  /** A bigger pitch, and its stadium round it (lib/star/dribblePitch.ts): 1 or absent, the real one. */
-  grow?: number;
   /** play3d's ball group, to dress. */
   ball?: any;
   /**
@@ -140,6 +138,9 @@ function toonRamp(T: any) {
   return t;
 }
 
+/** The bigger stadium ahead: this long at a time, and this long a rest after it (ms). */
+const WIDE_STEP_MS = 4, WIDE_REST_MS = 12;
+
 export interface RealLook {
   readonly tod: TimeOfDay;
   setTod(tod: TimeOfDay): void;
@@ -156,6 +157,13 @@ export interface RealLook {
    * 9 Oct 2026: the career revisit built 43 shaders on its first frame.
    */
   compile(scene: any, camera: any): Promise<void>;
+  /**
+   * The stadium for a pitch `k` times as big (dribblePitch.ts), built ahead a few ms at a time and sent to the phone's graphics
+   * piece by piece; nothing on the screen changes. Once; a second call waits for the same one.
+   */
+  growAhead(k: number): Promise<void>;
+  /** The pitch, its lines, the stadium and its light for a pitch `k` times as big, at once (1: the real one). What is not built yet is built now. */
+  grow(k: number): void;
   dispose(): void;
 }
 
@@ -300,8 +308,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   root.add(rim, rim.target);
 
   // ── pitch, stadium, ball ──
-  const big = o.grow && o.grow !== 1 ? bigGround(o.grow) : undefined;
-  const pitch: RealPitch = buildRealPitch(T, maps, { lines: o.lines !== false, stripes: o.lines !== false, w: withArena ? (big ? big.halfW * 2 + 36 : 104) : 600, l: withArena ? (big ? big.len + 36 : 141) : 600, ground: big, flat, play: o.play && withArena });
+  const pitch: RealPitch = buildRealPitch(T, maps, { lines: o.lines !== false, stripes: o.lines !== false, w: withArena ? 104 : 600, l: withArena ? 141 : 600, flat, play: o.play && withArena });
   root.add(pitch.mesh);
   // 3D quality look New (12 Oct 2026): the pitch, crowd and boards filtered at 8x on Medium, 4x on Low.
   // Sharp mown stripes and lines at a slant for a texture fetch, not a higher pixel ratio. Round 2: set
@@ -317,7 +324,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   // slow phone must not get there because of these turns. The drills and test pages build as before.
   const turn = (): Promise<unknown> | void => { if (o.play && performance.now() - born < 3000) return new Promise((r) => setTimeout(r, 0)); };
   await turn();
-  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, ground: big, merge: (bgu as any)?.mergeGeometries, play: o.play, big: bigLook ? place.size : undefined }) : null;
+  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play, big: bigLook ? place.size : undefined }) : null;
   if (arena) root.add(arena.group);
   await turn();
   if (arena && o.vivid) arena.setVivid?.(true);
@@ -327,6 +334,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   // and the nets keep their own shaders (the crowd's kit colours and cheering, the nets' see-through mesh).
   const toonMats: any[] = [];
   const toonGrad = flat && arena && !own ? toonRamp(T) : null;
+  let dressStadium: ((g: any) => void) | null = null;
   if (flat && arena && !own) {
     const swap = new Map<any, any>();
     const toon = (m: any) => {
@@ -339,10 +347,11 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       }
       return t;
     };
-    arena.group.traverse((x: any) => {
+    dressStadium = (g: any) => g.traverse((x: any) => {
       if (!x.isMesh || x.name === "h-crowd") return;
       x.material = Array.isArray(x.material) ? x.material.map(toon) : toon(x.material);
     });
+    dressStadium(arena.group);
   }
   // a data pack's stadium tint (packSpecs.ts): the stand, roof and board colours, not the crowd or the nets
   if (spec?.stadium && arena && !own) {
@@ -461,7 +470,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     // Patched NOW, its pictures arriving in the background (lag pass 3, 9 Oct 2026): patched
     // after the first frames, every shader in the stadium was built twice, the second time mid-play.
     baked = bakedLightNow(T, "stadium", tod);
-    if (baked) { if (big) baked.spread(big.halfW / 34, big.len / 105); baked.apply(scene); applyDials(); }
+    if (baked) { baked.apply(scene); applyDials(); }
   }
   let frameN = 0;
   let last: { scene: any; camera: any } | null = null;
@@ -494,6 +503,55 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     arena?.group.traverse((x: any) => { if (x.isMesh) { if (x.userData.castOrig === undefined) x.userData.castOrig = !!x.castShadow; x.castShadow = mode === "full" && x.userData.castOrig; } });
     for (const c of contacts) c.p.root.traverse((x: any) => { if (x.isSkinnedMesh) { if (x.userData.castOrig === undefined) x.userData.castOrig = !!x.castShadow; x.castShadow = peopleCast && x.userData.castOrig; } });
   };
+  // ── a bigger pitch, for a run with the ball (dribblePitch.ts) ──
+  const canGrow = withArena && !!arena?.wide;
+  let wide: { k: number; steps: Generator<void, void>; done: boolean; job: Promise<void> | null } | null = null, grown = 1;
+  const wideOf = (k: number) => (wide ??= { k, steps: arena!.wide!(bigGround(k)), done: false, job: null });
+  /** Builds on for `ms`, or to its end. */
+  const buildWide = (w: NonNullable<typeof wide>, ms = Infinity) => {
+    const t0 = performance.now();
+    while (!w.done && performance.now() - t0 < ms) {
+      if (!w.steps.next().done) continue;
+      w.done = true;
+      const g = arena!.group.children[1];
+      dressStadium?.(g);
+      g.updateMatrixWorld(true);
+      // as the first one throws its shadows now (applyRung)
+      if (rungSeen) applyRung(rungSeen);
+    }
+  };
+  /** Its shapes to the graphics, one a turn: drawn by themselves, off any screen, in one plain colour. */
+  const sendWide = async () => {
+    const own1 = new T.Scene(), tiny = new T.WebGLRenderTarget(1, 1), plain = new T.MeshBasicMaterial(), bits: any[] = [];
+    own1.matrixWorldAutoUpdate = false;
+    arena!.group.children[1].traverse((x: any) => { if (x.isMesh && !x.isInstancedMesh) bits.push(x.geometry); });
+    for (const geo of bits) {
+      await new Promise((r) => setTimeout(r, WIDE_REST_MS));
+      if (dead) break;
+      const m = new T.Mesh(geo, plain); m.frustumCulled = false; own1.children = [m]; m.parent = own1;
+      const was = renderer.getRenderTarget(), shadows = renderer.shadowMap.enabled;
+      renderer.shadowMap.enabled = false; renderer.setRenderTarget(tiny);
+      try { renderer.render(own1, blindCam); } finally { renderer.setRenderTarget(was); renderer.shadowMap.enabled = shadows; }
+    }
+    own1.children = []; tiny.dispose(); plain.dispose();
+  };
+  const growAhead = (k: number): Promise<void> => {
+    if (!canGrow || k === 1) return Promise.resolve();
+    const w = wideOf(k);
+    return (w.job ??= (async () => {
+      while (!w.done && !dead) { await new Promise((r) => setTimeout(r, WIDE_REST_MS)); if (!dead) buildWide(w, WIDE_STEP_MS); }
+      if (!dead) await sendWide();
+    })());
+  };
+  const grow = (k: number) => {
+    if (!canGrow || k === grown) return;
+    shadowFrame = 0; // (every shadow drawn again in this very picture, not the next)
+    grown = k;
+    const g = k === 1 ? null : bigGround(k);
+    if (g) buildWide(wideOf(k)); // (built ahead: nothing left to do)
+    pitch.setGround(g); arena!.showWide!(!!g);
+    baked?.spread(g ? g.halfW / 34 : 1, g ? g.len / 105 : 1);
+  };
   const fallbackRung: GovRung = { tier, pixelRatio: 2, shadows: tier === "low" ? "off" : "full", post: tier === "low" ? "off" : "full" };
   applyRung(fallbackRung);
 
@@ -517,6 +575,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       }
     },
     cheer(v) { arena?.cheer(v); },
+    growAhead, grow,
     update(dt, camera, focus, ball) {
       sky.position.copy(camera.position);
       // things added after the build (people, props) pick up the baked light too

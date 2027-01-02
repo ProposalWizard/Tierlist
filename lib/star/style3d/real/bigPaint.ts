@@ -65,9 +65,8 @@ const STREET_LIGHT: Record<TimeOfDay, [number, number, number]> = { day: [0.62, 
 
 export interface Street { mesh: any; light(tod: TimeOfDay): void; dispose(): void }
 /** The streets round a small ground: one picture, one draw, 24 triangles at most. */
-export function street(T: any, halfW: number, len: number): Street {
-  const c = canvas(2048, 340), g = c.getContext("2d")!, tex = new T.CanvasTexture(c);
-  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
+/** (`of`: the same streets further out, in the first ones' paint.) */
+export function street(T: any, halfW: number, len: number, of?: Street | null): Street {
   const p: number[] = [], uv: number[] = [], idx: number[] = [], H = 12;
   const card = (ax: number, az: number, bx: number, bz: number, u0: number) => {
     const i = p.length / 3, u1 = u0 + Math.hypot(bx - ax, bz - az) / 72;
@@ -76,6 +75,9 @@ export function street(T: any, halfW: number, len: number): Street {
   const x = halfW + 17.5, z = 17.5;
   card(-x, -z, x, -z, 0); card(x, -z, x, len + z, 0.4); card(x, len + z, -x, len + z, 0.2); card(-x, len + z, -x, -z, 0.7);
   const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(p, 3)); geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  if (of) { const mesh = new T.Mesh(geo, of.mesh.material); mesh.name = "h-street"; mesh.userData.dynamic = true; return { mesh, light: () => {}, dispose() { geo.dispose(); } }; }
+  const c = canvas(2048, 340), g = c.getContext("2d")!, tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; tex.wrapS = T.RepeatWrapping;
   const mat = new T.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: T.DoubleSide }); mat.forceSinglePass = true; mat.userData.overhead = true;
   const mesh = new T.Mesh(geo, mat); mesh.name = "h-street"; mesh.userData.dynamic = true;
   let at: TimeOfDay | null = null;
