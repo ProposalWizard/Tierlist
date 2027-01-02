@@ -54,7 +54,7 @@ for (const i of todo) {
   await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }).catch(() => undefined); if (l.opens && !(await at()).gone) await time(l.opens.secs + 0.5); /* the camera flies in first: a kick before it lands goes somewhere else */ let d = await at(); if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
   const pic = `${String(i + 1).padStart(2, "0")}_${l.name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   for (let go = 0; go < (real ? 6 : 3) && !got.every(Boolean); go++) { // one go wins all three
-    if (go) { if ((await at()).at === "won") await click("Again"); else await time(1); } else if (stills && !wins[l.id]?.[3]?.wait) { await time(1); await shot(pic); }
+    if (go) { if ((await at()).at === "won") await click("Replay"); else await time(1); } else if (stills && !wins[l.id]?.[3]?.wait) { await time(1); await shot(pic); }
     if (!go && wins[l.id]?.[3]?.wait) await again(); /* its clock starts now */ const legs = legsOf(l); let through = true, was: Sim | undefined;
     for (let n = 0; n < legs && through; n++) {
       const g: Level = n ? legFrom(l, n, was!) : leg(l, 0), W_ = wins[g.id]?.[3]; if (!W_) { lost.push(`${g.id}: no kick known`); break; }
@@ -65,8 +65,8 @@ for (const i of todo) {
   }
   if (!got.every(Boolean) && !real) lost.push(`${l.id} ${got.map(Number).join("")}`);
   stars += got.filter(Boolean).length; console.log(`${l.id} ${l.name.padEnd(18)} ${got.map((g) => (g ? "*" : "-")).join(" ")}`);
-  if (only.length) continue; const next = LEVELS[i + 1]; // the game goes on by itself: no button, no menu, straight through from world to world
-  for (let t = 0; t < 40; t += 0.25) { const n = await at(); if (n.at === "end") { await click("Levels"); await time(0.5); await shot("map"); break; } if (n.at !== "won" && n.at !== "play") { lost.push(`after ${l.id} it stopped at "${n.at}"`); break; } if (next && Number(n.level) === i + 2 && n.at === "play" && !n.gone) break; if (n.cover === "on") await page.waitForTimeout(250); else await time(0.25); }
+  if (only.length) continue; const next = LEVELS[i + 1]; // the one big button, no menu, straight through from world to world
+  for (let t = 0; t < 40; t += 0.25) { const n = await at(); if (n.at === "won" && !n.join && Number(n.level) === i + 1) { const b = page.locator(".mw-won .mw-go"); if (await b.count()) { await b.click(); await time(0.3); continue; } } if (n.at === "end") { await click("Levels"); await time(0.5); await shot("map"); break; } if (n.at !== "won" && n.at !== "play") { lost.push(`after ${l.id} it stopped at "${n.at}"`); break; } if (next && Number(n.level) === i + 2 && n.at === "play" && !n.gone) break; if (n.cover === "on") await page.waitForTimeout(250); else await time(0.25); }
 }
 const saved = await page.evaluate(() => Object.values((JSON.parse(localStorage.getItem("mind-the-window:v1") ?? "{}").stars ?? {}) as Record<string, boolean[]>).flat().filter(Boolean).length);
 console.log(`${stars} stars won with ${kicks} kicks (${missed} missed), ${saved} remembered by the phone${lost.length ? `\nNOT WON: ${lost.join(", ")}` : ""}${bad.length ? `\nPAGE ERRORS:\n${[...new Set(bad)].join("\n")}` : "\nno page errors"}`);

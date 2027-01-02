@@ -76,9 +76,9 @@ function Over({ game, links }: { game: Toss; links?: string }) {
 
       {s.at === "won" && <div className="mw-won" data-join={s.join || undefined} data-all={(s.got.every(Boolean) && s.shown >= 3) || undefined}>
         <ol>{level.stars.map((d, i) => <li key={i} className={`${s.shown > i ? "in" : ""}${s.got[i] ? " got" : s.best[i] ? " had" : ""}`}><Star size={76} on={s.got[i] || s.best[i]} />{!level.trick && <span>{d.say}</span>}</li>)}</ol>
-        {!s.join && <footer><div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Again</button>{!level.dash && <button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button>}</div></footer>}
+        {!s.join && <footer>{!level.finale && <button className="mw-go" {...click(() => game.onward())}>{game.then().say}</button>}<div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Replay</button>{!level.dash && <button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button>}</div></footer>}
       </div>}
-      {s.at === "end" && <div className="mw-won mw-end"><Fireworks /><h1>{level.set === "moon" ? <>Out of<br />this<br />world</> : <>Nothing<br />left to<br />break</>}</h1><footer><button className="mw-go" {...click(() => game.map())}>Levels</button><div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Again</button><button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button></div></footer></div>}
+      {s.at === "end" && <div className="mw-won mw-end"><Fireworks /><h1>{level.set === "moon" ? <>Out of<br />this<br />world</> : <>Nothing<br />left to<br />break</>}</h1><footer><button className="mw-go" {...click(() => game.map())}>Levels</button><div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Replay</button><button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button></div></footer></div>}
       {s.at === "lock" && s.lock && <Lock key={s.lock.to} {...s.lock} name={level.name} back={click(() => game.map())} go={click(() => game.hunt())} />}
       {s.here && <h2 className="mw-here">{s.here}</h2>}
       {s.cover && <CoverUp {...s.cover} ball={s.save.ball} levels={click(() => location.reload())} />}

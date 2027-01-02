@@ -198,12 +198,15 @@ export class Toss {
   /** The map has been scrolled up past the garden: there is nothing to draw. */
   away = false;
   again() { if (this.dash) { this.lay(this.whole); this.set({ at: "play", flying: false, got: NONE, fresh: NONE, shown: 0 }); return; } this.guide.last(null); this.lastKick = null; this.ghost = 0; if (this.k) { this.flight = null; this.lay(this.whole); } else this.reset(); this.spent = 0; this.ran = 0; this.theirs = 0; this.ticking = false; this.set({ leg: 0, at: "play", flying: false, words: false, turned: this.turned, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
-  /** On to the next one, straight away. Only a world that has to be paid for, or the end of everything, stops you. */
-  onward() {
-    const i = this.snap.i, l = LEVELS[i], w = worldOf(l), last = LEVELS.indexOf(WORLDS[w].levels[WORLDS[w].levels.length - 1]), s = this.snap.save; if (this.hunting && LEVELS[last].finale) return this.lock(last);
-    if (l.finale) { const n = after(w), first = n < 0 ? -1 : LEVELS.indexOf(WORLDS[n].levels[0]); if (first < 0) this.map(); else if (paidFor(n)) this.open(first); else this.till(first); return; }
-    if (LEVELS[i + 1] && isOpen(s, i + 1)) this.open(i + 1); else if (locked(s, i + 1)) this.lock(i + 1); else this.map();
+  /** What comes after this level, and what the button that goes there says. */
+  then(): { say: string; go: () => void } {
+    const i = this.snap.i, l = LEVELS[i], w = worldOf(l), s = this.snap.save, map = { say: "Levels", go: () => this.map() };
+    if (l.finale) { const n = after(w), first = n < 0 ? -1 : LEVELS.indexOf(WORLDS[n].levels[0]); return first < 0 ? map : { say: "Next level", go: () => (paidFor(n) ? this.open(first) : this.till(first)) }; }
+    const last = LEVELS.indexOf(WORLDS[w].levels[WORLDS[w].levels.length - 1]), more = this.hunting && LEVELS[last].finale ? last : i + 1; if (!LEVELS[more]) return map;
+    if (isOpen(s, more)) return { say: "Next level", go: () => this.open(more) }; if (!locked(s, more)) return map; const e = easiest(s, w); return e < 0 ? map : { say: "Win more stars", go: () => this.open(e, true) };
   }
+  /** On to it. */
+  onward() { this.then().go(); }
   /** Where to go once it has been paid for. */
   private waits = -1; private till(i: number) { this.waits = i; this.from = "map"; this.trek = null; this.set({ cover: null, join: false, gone: false }); this.page("unlock"); }
   bought() { const i = this.waits; this.waits = -1; if (i >= 0) this.open(i); else this.map(WORLDS[2].id); }
@@ -465,7 +468,7 @@ export class Toss {
   /** They have asked to see it again: do not run off. */
   private stay = false;
   private pop(dt: number) {
-    this.wonAt += dt; if (!this.part && !this.stay && this.popped >= 3 && this.wonAt > (this.snap.got.every(Boolean) ? 2.7 : 2.4)) { if (this.whole.finale && after(worldOf(this.whole)) < 0) { if (this.whole.set === "moon") this.gate(); else this.set({ at: "end" }); return; } this.onward(); return; } const list = [0, 1, 2]; while (this.popped < 3 && this.wonAt > 0.12 + this.popped * 0.24) { const i = list[this.popped++]; if (this.snap.got[i]) this.sound.star(this.snap.got.slice(0, i).filter(Boolean).length); this.set({ shown: this.popped }); if (this.popped === 3) { const m = this.sim.toy(this.level.target)!.mouth(); if (this.snap.got.every(Boolean)) { /* all three in one go: that one gets a proper cheer */ this.sound.play("three", 0.8, 1, 0, 0.1); this.sound.play("cheer", 0.3, 1.1, 0, 0.2); buzz("win"); if (m && !this.calm) { const q = this.whole.finale ? f0(this.trek?.p ?? m.p) : m.p; this.bits.cheer(q); setTimeout(() => { if (!this.dead && !this.moving) this.bits.cheer(q); }, 260); } } if (!this.snap.got.every(Boolean) && this.snap.best.every(Boolean) && this.snap.fresh.some(Boolean)) this.sound.play("cheer", 0.32, 1.06); } }
+    this.wonAt += dt; if (!this.part && !this.stay && this.popped >= 3 && this.whole.finale && this.wonAt > (this.snap.got.every(Boolean) ? 2.7 : 2.4)) { if (after(worldOf(this.whole)) < 0) { if (this.whole.set === "moon") this.gate(); else this.set({ at: "end" }); return; } this.onward(); return; } const list = [0, 1, 2]; while (this.popped < 3 && this.wonAt > 0.12 + this.popped * 0.24) { const i = list[this.popped++]; if (this.snap.got[i]) this.sound.star(this.snap.got.slice(0, i).filter(Boolean).length); this.set({ shown: this.popped }); if (this.popped === 3) { const m = this.sim.toy(this.level.target)!.mouth(); if (this.snap.got.every(Boolean)) { /* all three in one go: that one gets a proper cheer */ this.sound.play("three", 0.8, 1, 0, 0.1); this.sound.play("cheer", 0.3, 1.1, 0, 0.2); buzz("win"); if (m && !this.calm) { const q = this.whole.finale ? f0(this.trek?.p ?? m.p) : m.p; this.bits.cheer(q); setTimeout(() => { if (!this.dead && !this.moving) this.bits.cheer(q); }, 260); } } if (!this.snap.got.every(Boolean) && this.snap.best.every(Boolean) && this.snap.fresh.some(Boolean)) this.sound.play("cheer", 0.32, 1.06); } }
   }
 
   // ------------------------------------------------------------ watching it back
