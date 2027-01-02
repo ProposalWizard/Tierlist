@@ -58,9 +58,16 @@ describe("one video, from page to page", () => {
     w.as(claude, "note.add", { videoId: v.id, parentId: n.id, text: "Fixed in version 2" }); expect(stage(v.id)).toBe("ready"); w.as(harry, "note.add", { videoId: v.id, versionId: n.versionId, atS: 1, text: "Here too" }); expect(stage(v.id)).toBe("ready");
   });
   it("gets a post before anybody looked at it, and stands with what goes out", () => { const { w, make, send, post, card, note } = start(), v = make("Ajax 2019"); send(v.id); post(v.id); expect(pages(w, v.id)).toEqual(["going out"]); expect(onEdits(card(v.id))).toBeNull(); note(v.id); expect(pages(w, v.id)).toContain("edits"); });
-  it("shows a newer cut on Edits also when its video is scheduled or out already", () => {
-    const { w, make, send, yes, post, out, card } = start(), v = make("Inter 2010"); send(v.id); yes(v.id); const p = post(v.id); w.as(harry, "post.approve", { id: p.id }); send(v.id); expect(onEdits(card(v.id))).toBe("look"); expect(pages(w, v.id)).toEqual(["edits", "going out"]); yes(v.id); expect(pages(w, v.id)).toEqual(["going out"]);
-    w.clock.now = Date.parse("2026-12-29T18:01:00Z"); out(p.id); expect(pages(w, v.id)).toEqual(["out"]); w.clock.now += HOUR; send(v.id); expect(pages(w, v.id)).toEqual(["edits", "out"]);
+  it("keeps a video that is booked or out off Edits, also with a newer cut, and the post says there is one", () => {
+    const { w, make, send, yes, post, out, card } = start(), v = make("Inter 2010"); send(v.id); yes(v.id); const p = post(v.id); w.as(harry, "post.approve", { id: p.id }); send(v.id);
+    expect(onEdits(card(v.id))).toBeNull(); expect(pages(w, v.id)).toEqual(["going out"]); expect(w.as(harry, "post.get", { id: p.id }).newer).toBeTruthy(); expect(w.as(harry, "library.list", { edits: true })).toEqual([]);
+    w.clock.now = Date.parse("2026-12-29T18:01:00Z"); out(p.id); expect(pages(w, v.id)).toEqual(["out"]); w.clock.now += HOUR; send(v.id); expect(pages(w, v.id)).toEqual(["out"]);
+  });
+  it("tells booked and out apart from the rest in the Library", () => {
+    const { w, make, send, yes, post } = start(), a = make("Booked one"), b = make("Not yet"); send(a.id); yes(a.id); const p = post(a.id); w.as(harry, "post.approve", { id: p.id }); send(b.id);
+    expect(w.as(harry, "library.list", { up: true }).map((r) => r.videoId)).toEqual([a.id]); expect(w.as(harry, "library.list", { up: false }).map((r) => r.videoId)).toEqual([b.id]);
+    // A post that failed has not gone anywhere.
+    w.db.run("UPDATE posts SET state='failed' WHERE id=?", p.id); expect(w.as(harry, "library.list", { up: true })).toEqual([]);
   });
   it("never leaves the plan without its thing: a stage somebody set by hand shows there", () => { const { w, make } = start(); for (const stage of ["idea", "script", "making", "scheduled"] as Stage[]) expect([stage, pages(w, make(`At ${stage}`, { stage }).id)]).toEqual([stage, ["plan"]]); expect(pages(w, make("At ready", { stage: "ready" }).id)).toEqual(["ready"]); });
   it("is pulled in to Edits before it has a cut, and nobody is asked to look at it until the cut is there", () => {

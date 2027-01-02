@@ -1,10 +1,9 @@
-# Man City v Spurs, the short: City start slowly
-SHORT = ["H2", "A2", "B1", "L42"]
-OPEN = dict(home=TP(197, .5), away=TP(220, .5), draw=TP(149, .5))
+# Man City v Spurs, the short: two goals he gave away with the ball in his hands, and the man who took his place
+SHORT = ["A4", "A5", "qW1", "C3", "L42"]
+OPEN = dict(rulli=swap(TP(844, .55), TP(834, .86, ("BENCHED AGAIN", "bench", YEL)), "tuesday"), don=swap(TP(844, .55), TP(835, .55, ("BACK IN GOAL", "back", YEL)), "tuesday"))
 SHOTS = [
- ("H2", TN(198, .5, "1", "one", "GOAL IN THE FIRST 15 MINUTES", "first")),
- ("H2", TP(149, .5, ("ONE. ALL SEASON.", "season", YEL)), "all", -.6),
- ("A2", TP(190, .5, ("BEHIND AT HALF-TIME", "behind"), ("6 TIMES IN 18", "six", YEL))),
- ("B1", TP(154, .4, ("BOURNEMOUTH: 0-1 DOWN", "down"), ("UNTIL THE 84TH MINUTE", "eighty-fourth", YEL))),
-] + [(k, f, *r) for k, f, *r in SHOTS if k == "B1" and f.__name__[2:4] != "ph"] + [
- ("L42", TE(190, .5, "WHY SO SLOW?"))]
+ ("A4", HULL("passes")),
+ ("A5", NEWC("throws", wshot="puts")),
+ ("qW1", Q(852, "WAYNE ROONEY", ("“TOO MANY MISTAKES...", "many", 540, 385, 54), ("TAKE HIM OUT", "taking", 540, 485, 62, YEL), fx=.5, fy=0, wx=540, wy=290)),
+ ("C3", TN(847, .5, "10 YEARS", "ten", "FROM SIGNING TO DEBUT", "signed")),
+ ("L42", TE(835, .55, "WHO'S IN GOAL NEXT?"))]

@@ -170,3 +170,12 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .tog { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 7px 13px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); font-weight: 500; color: var(--dim); }
 .tog[aria-pressed="true"] { background: var(--wash); border-color: var(--act); color: var(--ink); }
 .tog[aria-pressed="false"] svg { filter: grayscale(1); opacity: .6; }
+
+/* Booked or out: a ring and a band, so a finished one is never taken for work. */
+.thumb[data-up]::after { content: ""; position: absolute; inset: 0; border: 3px solid #137a46; border-radius: inherit; z-index: 3; pointer-events: none; }
+.thumb[data-up="booked"]::after { border-color: #2361c4; border-style: dashed; }
+.thumb em { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 4px 6px; background: #137a46; color: #fff; font: 800 12px/1.3 var(--body); font-style: normal; text-align: center; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; }
+.thumb[data-up="booked"] em { background: #2361c4; }
+.thumb[data-up] img ~ u { bottom: 26px; }
+.thumb[data-small] em { padding: 1px 0; font-size: 11px; }
+.thumb[data-small] em span { display: none; }

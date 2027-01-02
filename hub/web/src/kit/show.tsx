@@ -38,12 +38,13 @@ export function Answer<T>({ of: q, children, wait, lines }: { of: Pick<UseQueryR
 const TILES = ["#1d6b43", "#8f2f2f", "#24499a", "#94500f", "#56348a", "#16606b"], hash = (s: string) => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
 export const KIND_ICON: Record<Kind, LucideIcon> = { short: Smartphone, long: Clapperboard, static: Image };
 /** A video's picture. With no picture yet it is a plain tile with the title on it. Give it a size with `style` or a class. */
-export function Thumb({ src, title, kind, seconds, words = true, className, style }: { src: string | null | undefined; title: string; kind?: Kind | null; seconds?: number | null; /** false for small ones: no title on the tile. */ words?: boolean; className?: string; style?: CSSProperties }) {
+export function Thumb({ src, title, kind, seconds, words = true, up, className, style }: { /** Booked or out: said across the picture. */ up?: "posted" | "booked" | null; src: string | null | undefined; title: string; kind?: Kind | null; seconds?: number | null; /** false for small ones: no title on the tile. */ words?: boolean; className?: string; style?: CSSProperties }) {
   const [bad, setBad] = useState<string | null>(null), K = KIND_ICON[kind ?? "short"], c = TILES[hash(title) % TILES.length]!;
   return (
-    <span className={cx(css.thumb, className)} data-small={!words || undefined} style={{ containerType: "inline-size", ...(src && bad !== src ? {} : { background: `linear-gradient(150deg, ${c}, color-mix(in oklab, ${c} 62%, #000))` }), ...style }}>
+    <span className={cx(css.thumb, className)} data-small={!words || undefined} data-up={up || undefined} style={{ containerType: "inline-size", ...(src && bad !== src ? {} : { background: `linear-gradient(150deg, ${c}, color-mix(in oklab, ${c} 62%, #000))` }), ...style }}>
       {src && bad !== src ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBad(src)} /> : <><K aria-hidden />{words && <b>{title}</b>}</>}
       {seconds != null && <u>{clip(seconds)}</u>}
+      {up && <em title={up === "posted" ? "Uploaded" : "Booked"}>{up === "posted" ? "✓" : "⏱"}<span> {up === "posted" ? "Uploaded" : "Booked"}</span></em>}
     </span>
   );
 }

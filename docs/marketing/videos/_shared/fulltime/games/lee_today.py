@@ -1,7 +1,7 @@
 TODAY = [
  ("T0", P(713, ("AUGUST 2025", "left", 1500, 780, 58), fx=.6, fy=0)),
  ("qY1", Q(714, "DAVID MOYES", ("“THE FINANCIALS", "financials", 420, 540, 52), ("TOO MUCH...", "much", 420, 640, 52), ("WE CHOSE TO MOVE ON”", "chose", 420, 750, 54, YEL), fx=.8, fy=0, wx=420)),
- ("H2", versus("CALVERT-LEWIN", 10, "ALL OF EVERTON", 18, wa=.1, wb="eighteen", title="LEAGUE GOALS BEFORE TONIGHT")),
+ ("H2", versus("CALVERT-LEWIN", 10, "ALL OF EVERTON", 18, wa=.1, wb="eighteen", title="LEAGUE GOALS BEFORE THE GAME")),
  ("T1", feed("grey", "leeds2", "leeds1", "CALVERT-LEWIN", "OKAFOR", "kgreen", "everton", (LEE, 0, "EVERTON", 0), 0, (-19., .11, -4.), (-13., .11, 1.5), (-.3, .6, -2.6), ("sets", .1), .95, "L", (((-31, 3.0, -9), (-9, 1.0, 0), 1080), ((-23, 2.5, -5), (-2, 1.0, .0), 1250)), "9'", T=.6)),
  ("T1", G("grey", "leeds1", "kgreen", (LEE, 1, "EVERTON", 0), 0, "outside", "L OUT BL", minute="LONGSTAFF 24'", foe="everton"), "then", -.1),
  ("T2", P(715, ("3-0 BEFORE HALF-TIME", "half-time", 620, 790, 64), fx=.7, fy=0)),
