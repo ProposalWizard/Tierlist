@@ -84,6 +84,23 @@ export const PLAYGROUND_LEVELS: Level[] = [
     stars: [{ icon: "bell", say: "Ring the bell", need: [], at: 0 }, { icon: "goal", say: "Then score from where it stops", need: [] }, { icon: "straight", say: "Score without a bounce", need: [{ straight: true }] }],
     then: [{ free: true, cam: { at: [-7.2, 1.4, -2.1], look: [-7.5, 0.7, -9.9], fov: 60 }, ball: [-7.4, 0, -4.4], reach: [2.4, 12.5], loft: [44, 36], target: "goal", secs: 1.2 }],
   },
+  { // the school doors are the obvious way: they never open. The hoop is behind you
+    id: "p15", name: "Behind You", set: "playground",
+    turn: { cam: { at: [-6.95, 1.5, 2.9], look: [-7.45, 1.2, -5], fov: 60 } },
+    cam: { at: [-7.5, 1.7, -2.75], look: [-6.7, 0.95, 7], fov: 60 }, ball: [-7.2, 0, -0.1], reach: [2.8, 9], loft: [62, 54],
+    toys: [{ kind: "doors", id: "doors", stays: true }, { kind: "hoop", id: "hoop", at: [-6.5, 0, 5.4], yaw: 176, h: 2.3 }], target: "hoop", par: 4,
+    stars: [{ icon: "in", say: "It's behind you!", need: [] }, { icon: "board", say: "In off the board", need: [{ off: "board" }] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }],
+  },
+  { // the first one against the clock
+    id: "p16", name: "Before the Bell", set: "playground", clock: [26, 15],
+    cam: { at: [0.9, 1.75, 7.9], look: [-2.39, 0.53, -2.96], fov: 60 }, ball: [0.35, 0, 5.1], reach: [3, 10], loft: [64, 56],
+    toys: [{ kind: "hoop", id: "one", at: [-2.3, 0, 0.3], yaw: 28, h: 3, k: 1.6 }, { kind: "hoop", id: "two", at: [2.1, 0, -2.7], yaw: -56, h: 3, k: 1.6 }, { kind: "hoop", id: "three", at: [5.4, 0, 1.3], yaw: -140, h: 3, k: 1.6 }], target: "one", par: 5,
+    stars: [{ icon: "in", say: "Three hoops before the bell", need: [] }, { icon: "in", say: "", need: [] }, { icon: "in", say: "", need: [] }],
+    then: [
+      { free: [0.7, 2], cam: { at: [-4.6, 1.7, 2], look: [2.1, 1.2, -2.7], fov: 60 }, ball: [-1.9, 0, 0.9], reach: [3.6, 10.6], loft: [64, 56], target: "two", secs: 0.9 },
+      { free: [0.7, 2], cam: { at: [-0.6, 1.7, -4.6], look: [5.4, 1.2, 1.3], fov: 60 }, ball: [1.5, 0, -2.3], reach: [3.6, 10.6], loft: [64, 56], target: "three", secs: 0.9 },
+    ],
+  },
   {
     id: "p04", name: "Frozen", set: "playground",
     cam: { at: [-1.45, 1.75, 7.6], look: [0.35, 0.95, -3.2], fov: 60 },

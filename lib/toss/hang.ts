@@ -12,7 +12,8 @@ export type Hung = [leg: number, x: number, y: number, z: number, r: number];
 const ALL = HANG as unknown as Record<string, [Hung, Hung] | undefined>, RAW = !!(globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env?.TOSS_WORDS;
 const star = ([at, x, y, z, r]: Hung): Star => ({ icon: "in", say: "", at, need: [{ star: [x, y, z], r }] });
 /** The level with its two stars in the air. */
-export function hung(l: Level, at = RAW ? undefined : ALL[l.id]): Level { return at ? { ...l, trick: l.stars, stars: [{ ...l.stars[0], at: undefined }, star(at[0]), star(at[1])] } : l; }
+const timed = (clock: number): Star => ({ icon: "in", say: "", need: [{ clock }] });
+export function hung(l: Level, at = RAW ? undefined : ALL[l.id]): Level { if (l.clock) return { ...l, trick: l.stars, stars: [l.stars[0], timed(l.clock[0]), timed(l.clock[1])] }; return at ? { ...l, trick: l.stars, stars: [{ ...l.stars[0], at: undefined }, star(at[0]), star(at[1])] } : l; }
 /** The star this kick can take, or null: how big it is drawn follows from how near it lets the ball come. */
 export function starAt(s: Star): { p: P3; r: number } | null { for (const n of s.need) if ("star" in n) return { p: n.star, r: n.r }; return null; }
 /** How wide it is drawn, in metres. */

@@ -23,27 +23,29 @@ function shape() {
 }
 
 export class Stars {
-  readonly group = new T.Group(); private g = shape(); private q = new T.PlaneGeometry(2, 2); private one: { body: T.Mesh<T.BufferGeometry, T.ShaderMaterial>; glow: T.Mesh<T.BufferGeometry, T.ShaderMaterial>; at: Hanging | null; gone: number }[];
+  readonly group = new T.Group(); private g = shape(); private q = new T.PlaneGeometry(2, 2); private one: { body: T.Mesh<T.BufferGeometry, T.ShaderMaterial>; glow: T.Mesh<T.BufferGeometry, T.ShaderMaterial>; at: Hanging | null; gone: number; past: number }[];
   constructor(u: Uniforms) {
     this.one = [0, 1].map((i) => {
-      const own = { uHad: { value: 0 }, uPop: { value: 0 } }, body = new T.Mesh(this.g, new T.ShaderMaterial({ ...KEEP, depthWrite: true, uniforms: { ...u, ...own }, vertexShader: "attribute float aRim; varying vec3 vP, vN; varying float vRim; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vRim = aRim; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }",
-        fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying float vRim; uniform float uHad, uPop;
+      const own = { uHad: { value: 0 }, uPop: { value: 0 }, uAway: { value: 0 } }, body = new T.Mesh(this.g, new T.ShaderMaterial({ ...KEEP, depthWrite: true, uniforms: { ...u, ...own }, vertexShader: "attribute float aRim; varying vec3 vP, vN; varying float vRim; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vRim = aRim; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }",
+        fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying float vRim; uniform float uHad, uPop, uAway;
 void main() { vec3 n = normalize(vN), v = normalize(uEye - vP), r = reflect(-v, n); float nv = max(dot(n, v), 0.), key = max(dot(n, normalize(v * .6 + vec3(-.5, .75, .1))), 0.), F = pow(1. - nv, 3.), glint = pow(max(dot(r, normalize(v + vec3(-.4, .9, 0.))), 0.), 26.);
   vec3 deep = vec3(.62, .20, .012), gold = vec3(1.35, .68, .07), pale = vec3(2.3, 1.62, .55), col = mix(deep, gold, smoothstep(.05, .55, key)); col = mix(col, pale, smoothstep(.6, .98, key) * .75 + vRim * .5); col += vec3(1.7, 1.35, .7) * glint + vec3(.5, .24, .03) * F; col += uPop * vec3(2.4, 1.8, .9);
-  float alpha = (1. - uPop) * mix(1., vRim > .5 ? .62 : .10, uHad); if (alpha < .004) discard; ${END} }` }));
-      const glow = new T.Mesh(this.q, new T.ShaderMaterial({ ...KEEP, uniforms: { ...u, uHad: own.uHad, uPop: own.uPop, uR: { value: 1 } }, vertexShader: "varying vec2 q; uniform float uR; void main() { q = position.xy; vec4 c = viewMatrix * vec4(modelMatrix[3].xyz, 1.); c.xy += q * uR * 1.5; c.z -= uR * .35; gl_Position = projectionMatrix * c; }",
-        fragmentShader: `${LIGHT}${FILM} varying vec2 q; uniform float uHad, uPop; void main() { float d = length(q) * 1.5, a = atan(q.y, q.x), ray = pow(abs(cos(a * 2.5 + uTime * .25)), 14.) * .5; float halo = exp(-d * d * 3.4), ring = smoothstep(.10, 0., abs(d - .5 - uPop * .55)) * step(.001, uPop); vec3 col = vec3(1.7, .98, .28); float alpha = (halo * (.5 + ray) * (1. - uPop) + ring * (1. - uPop) * .9) * (1. - uHad) * smoothstep(1.5, 1.1, d); if (alpha < .004) discard; ${END} }` }));
-      for (const m of [body, glow]) { m.material.toneMapped = false; m.frustumCulled = false; } glow.renderOrder = 5 + i * 2; body.renderOrder = 6 + i * 2; this.group.add(glow, body); return { body, glow, at: null, gone: -1 };
+  float alpha = (1. - uPop) * mix(1., vRim > .5 ? .62 : .10, uHad); alpha *= 1. - uAway; if (alpha < .004) discard; ${END} }` }));
+      const glow = new T.Mesh(this.q, new T.ShaderMaterial({ ...KEEP, uniforms: { ...u, uHad: own.uHad, uPop: own.uPop, uAway: own.uAway, uR: { value: 1 } }, vertexShader: "varying vec2 q; uniform float uR; void main() { q = position.xy; vec4 c = viewMatrix * vec4(modelMatrix[3].xyz, 1.); c.xy += q * uR * 1.5; c.z -= uR * .35; gl_Position = projectionMatrix * c; }",
+        fragmentShader: `${LIGHT}${FILM} varying vec2 q; uniform float uHad, uPop, uAway; void main() { float d = length(q) * 1.5, a = atan(q.y, q.x), ray = pow(abs(cos(a * 2.5 + uTime * .25)), 14.) * .5; float halo = exp(-d * d * 3.4), ring = smoothstep(.10, 0., abs(d - .5 - uPop * .55)) * step(.001, uPop); vec3 col = vec3(1.7, .98, .28); float alpha = (halo * (.5 + ray) * (1. - uPop) + ring * (1. - uPop) * .9) * (1. - uHad) * smoothstep(1.5, 1.1, d); alpha *= 1. - uAway; if (alpha < .004) discard; ${END} }` }));
+      for (const m of [body, glow]) { m.material.toneMapped = false; m.frustumCulled = false; } glow.renderOrder = 5 + i * 2; body.renderOrder = 6 + i * 2; this.group.add(glow, body); return { body, glow, at: null, gone: -1, past: 0 };
     });
   }
   get materials() { return this.one.flatMap((o) => [o.body.material, o.glow.material]); }
   /** What hangs here now (null = nothing). */
-  set(at: (Hanging | null)[]) { this.one.forEach((o, i) => { o.at = at[i] ?? null; o.gone = -1; }); }
+  set(at: (Hanging | null)[]) { this.one.forEach((o, i) => { o.at = at[i] ?? null; o.gone = -1; o.past = 0; }); }
   /** The ball has gone through this one, `t` seconds ago (below 0 = not yet). */
   took(i: number, t: number) { this.one[i].gone = t; }
+  /** The ball has gone by this one without touching it (0..1): it fades, out of the way of what happens next. */
+  passed(i: number, k: number) { this.one[i].past = k; }
   show(t: number, calm: boolean, on: boolean) {
-    this.one.forEach((o, i) => { const a = o.at, pop = o.gone < 0 ? 0 : Math.min(1, o.gone / POP), see = !!a && on && pop < 1; o.body.visible = o.glow.visible = see; if (!a || !see) return;
-      const bob = calm ? 0 : Math.sin(t * 1.7 + i * 2.1) * 0.045 * a.d, turn = calm ? 0.35 : Math.sin(t * 1.1 + i * 1.7) * 0.75, k = a.d * (1 + 0.3 * (1 - (1 - pop) ** 3)), m = o.body.material.uniforms; m.uHad.value = a.had ? 1 : 0; m.uPop.value = pop; o.glow.material.uniforms.uR.value = a.d * 0.95;
+    this.one.forEach((o, i) => { const a = o.at, pop = o.gone < 0 ? 0 : Math.min(1, o.gone / POP), see = !!a && on && pop < 1 && o.past < 1; o.body.visible = o.glow.visible = see; if (!a || !see) return;
+      const bob = calm ? 0 : Math.sin(t * 1.7 + i * 2.1) * 0.045 * a.d, turn = calm ? 0.35 : Math.sin(t * 1.1 + i * 1.7) * 0.75, k = a.d * (1 + 0.3 * (1 - (1 - pop) ** 3)), m = o.body.material.uniforms; m.uHad.value = a.had ? 1 : 0; m.uAway.value = o.past; m.uPop.value = pop; o.glow.material.uniforms.uR.value = a.d * 0.95;
       o.body.position.set(a.p.x, a.p.y + bob, a.p.z); o.body.scale.setScalar(k); o.glow.position.copy(o.body.position); const e = (m.uEye as { value: T.Vector3 }).value; o.body.rotation.set(0, Math.atan2(e.x - a.p.x, e.z - a.p.z) + turn * (1 - pop), 0); });
   }
   dispose() { this.g.dispose(); this.q.dispose(); this.materials.forEach((m) => m.dispose()); }

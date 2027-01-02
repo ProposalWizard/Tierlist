@@ -17,3 +17,8 @@ Rules that stay: three stars possible in one go · the star is a big thing in th
 One new trick a place, taught by a level you cannot fail, then mixed with the old ones. One-offs (turn around, the lights go out, a giant ball, upside down on the Moon) appear once and are not explained.
 
 Order to build: clock, turn around, race, switch, coin trail, pipe, boss.
+
+## Depth (Harry, 2 Jan 2027)
+"having deeper settings is good btw, like the playground was too one dimensional". Every level looks out into a deep scene: something near, the target in the middle, and a long way behind it. Never square on to a flat wall, and a place is seen from several sides, not one.
+
+Built so far: clock (p16 Before the Bell), turn around (p15 Behind You).

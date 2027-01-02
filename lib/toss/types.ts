@@ -69,7 +69,9 @@ export type Need =
   | { under: string }
   | { over: string }
   /** Land in the thing beyond the target (the washing-up bowl behind the window). */
-  | { land: string };
+  | { land: string }
+  /** Be done this many seconds after the first touch, all kicks together (a clock level: see Level.clock). */
+  | { clock: number };
 
 /** Which little drawing: the shared ones are in components/toss/icons.tsx, a world's own in its art file. */
 export type StarIcon = string;
@@ -96,6 +98,8 @@ export interface Leg {
   free?: true | [number, number]; // the two numbers: how far the lightest and the fullest pull carry, as shares of the way there
   /** For a long run: places the camera moves through as the ball goes by them. Without it the camera only leans. */
   ride?: Ride[];
+  /** For the big ones: the camera flies right behind the ball like a drone, `back` and `up` from it, and hangs still when the ball is `stop` from the way in. */
+  chase?: { back: number; up: number; stop: number; fov: number };
 }
 /** The ball has got to about `by`: the camera is at `at` by then. It looks at the ball, or (`hold` 0..1) that much at `look`. */
 export interface Ride { by: P3; at: P3; look?: P3; hold?: number; fov?: number }
@@ -133,6 +137,10 @@ export interface Level extends Leg {
   stars: [Star, Star, Star];
   /** What the second and third star asked for in words before they hung in the air: the trick of this level, which is where they are hung. */
   trick?: [Star, Star, Star];
+  /** Beat the clock: it is done within the first number of seconds for two stars, the second for three. It runs from the first touch, misses and all, but never while the ball is only rolling to its next spot. */
+  clock?: [number, number];
+  /** Once in a while the way you are facing is wrong: this is what you see first, and a swipe across turns you round to the real way. */
+  turn?: { cam: Cam };
   /** The second, third and fourth kick, if there are any. */
   then?: NextLeg[];
   mood?: Mood;

@@ -29,7 +29,7 @@ void main() { float row = vUv.y * 5.; vec2 q = vec2(vUv.x * 12. + row * .5, vUv.
 
 class HoopView extends View {
   private push: T.Vector3;
-  constructor(kit: Kit, t: ToyOf<"hoop">) { super(t.id); const g = new T.Group(), b = part(kit, "hoop.body"), n = netOf(kit); g.position.set(t.at[0], t.at[1] + t.h, t.at[2]); g.rotation.y = t.yaw * DEG; this.push = (n.material as T.ShaderMaterial).uniforms.uPush.value; const c = Math.cos(t.yaw * DEG), s = Math.sin(t.yaw * DEG); this.turn = [c, s]; g.add(b, n); this.group.add(g); }
+  constructor(kit: Kit, t: ToyOf<"hoop">) { super(t.id); const g = new T.Group(), b = part(kit, "hoop.body"), n = netOf(kit); g.position.set(t.at[0], t.at[1] + t.h, t.at[2]); g.rotation.y = t.yaw * DEG; this.push = (n.material as T.ShaderMaterial).uniforms.uPush.value; const c = Math.cos(t.yaw * DEG), s = Math.sin(t.yaw * DEG); this.turn = [c, s]; g.add(b, n); g.scale.setScalar(t.k ?? 1); this.group.add(g); }
   private turn: [number, number];
   read(b: ToyBody) { const { net } = b as Hoop; return [net.x, net.y, net.z]; }
   show(p: Pose) { const [c, s] = this.turn; this.push.set(p[0] * c - p[2] * s, p[1], p[0] * s + p[2] * c); }

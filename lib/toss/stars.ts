@@ -14,6 +14,8 @@ const SKIN: Record<string, string> = { power: "button" };
 export class Judge {
   /** Is the ball in? */
   in = false;
+  /** Seconds on the level's clock when this kick was struck, and how long it has been in the air. */
+  from = 0; private air = 0;
   private seen = 0;
   private hits: Extract<Ev, { e: "hit" }>[] = [];
   private other: Ev[] = [];
@@ -23,6 +25,7 @@ export class Judge {
 
   /** Read whatever the simulation has told since last time. Call once a step. */
   read(s: Sim) {
+    if (!this.in) this.air = s.air;
     for (; this.seen < s.events.length; this.seen++) {
       const e = s.events[this.seen];
       if (e.e === "hit") { if (!this.in) this.hits.push(e); } else { this.other.push(e); if (e.e === "in") this.in = true; }
@@ -46,6 +49,7 @@ export class Judge {
     const yes = (done: boolean, dead = false): Count => ({ done, dead, have: done ? 1 : 0, want: 1 }), target = this.level.target;
     if ("off" in n) { const have = this.hits.filter((h) => is(h, n.off)).length, want = n.times ?? 1; return { done: have >= want, dead: this.in && have < want, have: Math.min(have, want), want }; }
     if ("star" in n) { const c = yes(this.took.has(n)); c.dead = this.in && !c.done; return c; }
+    if ("clock" in n) { const late = this.from + this.air > n.clock; return yes(!late, late); }
     if ("not" in n) { const bad = this.hits.some((h) => n.not.some((x) => is(h, x))); return yes(!bad, bad); }
     if ("bounces" in n) { const have = this.hits.filter((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]).length; return { done: have >= n.bounces, dead: this.in && have < n.bounces, have: Math.min(have, n.bounces), want: n.bounces }; }
     if ("straight" in n || "most" in n) { const bad = this.hits.filter((h) => h.bounce && h.toy !== target && h.toy !== SKIN[target]).length > ("most" in n ? n.most : 0); return yes(!bad, bad); }

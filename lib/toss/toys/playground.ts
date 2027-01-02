@@ -16,7 +16,7 @@ export const SIZES = Z;
 declare module "../types" {
   interface ToyKinds {
     /** Basketball hoop on a post. Its ring faces +z, turned by yaw. `h`: how high the ring is. `wall`: no post. */
-    hoop: { at: P3; yaw: number; h: number; wall?: true };
+    hoop: { at: P3; yaw: number; h: number; wall?: true; /** how many times the real thing */ k?: number };
     /** A sprung seesaw frozen to the ground at one end. Land in the low seat: the ice cracks and it throws the ball along +x (turned by yaw). */
     seesaw: { at: P3; yaw: number; speed: number };
     /** A roundabout that never stops. `secs`: one turn (minus = the other way). `tub`: a tub rides on its edge. */
@@ -257,7 +257,7 @@ export class Ring extends ToyBody {
 }
 
 export const PLAYGROUND_TOYS: Makers = {
-  hoop: (t) => new Hoop(t.id, P(t.at), t.yaw, t.h, !!t.wall), seesaw: (t) => new Seesaw(t.id, P(t.at), t.yaw, t.speed), carousel: (t) => new Carousel(t.id, P(t.at), t.secs, t.tub),
+  hoop: (t) => new Hoop(t.id, P(t.at), t.yaw, t.h, !!t.wall, t.k), seesaw: (t) => new Seesaw(t.id, P(t.at), t.yaw, t.speed), carousel: (t) => new Carousel(t.id, P(t.at), t.secs, t.tub),
   swing: (t) => new Swing(t.id, P(t.at), t.yaw, t.deg, t.secs, t.start ?? 0), hopper: (t) => new Hopper(t.id, P(t.at)), bell: (t) => new Bell(t.id, P(t.at), t.yaw), doors: (t) => new Doors(t.id, !!t.open, !!t.stays), lights: (t) => new Lights(t.id, !!t.on),
   mat: (t) => new Mat(t.id, P(t.at), t.yaw, t.w, t.d, !!t.leaves), lost: (t) => new Lost(t.id, P(t.at)), pigeons: (t) => new Pigeons(t.id, t.spots), ring: (t) => new Ring(t.id, P(t.at), t.yaw, t.swing ?? 0),
 };
