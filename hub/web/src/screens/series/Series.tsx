@@ -6,6 +6,7 @@ import type { Kind } from "../../../../shared/lists";
 import { countOf, further, PART_NAMES, partOf, PARTS, partSays, seriesOf, type Counts, type Group, type Series as One } from "../../../../shared/series";
 import type { VideoCard } from "../../../../shared/types";
 import { Answer, Button, cx, Empty, Seg, StageMark, Thumb, toast, Top } from "../../kit";
+import { upOf } from "../../../../shared/stand";
 import { keepList } from "../../lib/back";
 import { useQ } from "../../lib/hub";
 import { keep } from "../../lib/look";
@@ -94,7 +95,7 @@ function Lines({ rows, few }: { rows: readonly Row[]; few?: boolean }) {
     <>
       <ul className={css.lines}>{shown.map((r) => { const s = signOf(r.v); return (
         <li key={r.v.id}><Link href={`/video/${r.v.id}`}>
-          <Thumb src={r.v.poster} title={r.v.title} kind={r.v.kind} words={false} className={r.v.kind === "long" ? css.wide : css.tall} />
+          <Thumb up={upOf(r.v)} src={r.v.poster} title={r.v.title} kind={r.v.kind} words={false} className={r.v.kind === "long" ? css.wide : css.tall} />
           <span><b>{r.v.code}</b> <span>{r.v.title}</span><small><StageMark stage={r.v.stage} /><Day r={r} />{s && <span className={s.tone && css[s.tone]}>{s.text}</span>}</small></span>
         </Link></li>); })}</ul>
       {shown.length < rows.length && <Button small icon={ChevronDown} onClick={() => setAll(true)}>Show {rows.length - shown.length} more</Button>}

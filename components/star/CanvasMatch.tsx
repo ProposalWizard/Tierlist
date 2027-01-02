@@ -66,7 +66,7 @@ import { stickRest, snapOffBall, swipeOnBall, thumbDown, thumbMove, thumbUp, THU
 import { SkillZoom } from "@/lib/star/skillZoom";
 import { ballToBig, dribblePitch, fromBig, leadOnBig, onBig } from "@/lib/star/dribblePitch";
 import { bowOf, setCarrySides, carryMates, carryTest, flickCarry, skillCarry, newCarry, stepCarry, stepLost, runOut, type Carry } from "@/lib/star/carry";
-import { drawDown, drawMove, drawRest, drawUp, keyPress, keyWay, runWay, type Drawing, type KeyDraw } from "@/lib/star/skillInputs";
+import { drawDown, drawMove, drawRest, drawUp, keyPress, keyWay, type Drawing, type KeyDraw } from "@/lib/star/skillInputs";
 import { pullBack, throughS } from "@/lib/star/style3d/carryKick";
 import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
@@ -1800,7 +1800,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const way = keyWay(e.code), k0 = carryRef.current;
       if (way !== null && k0 && k0.lostAt === null && phaseRef.current === "aim" && k0.sc === scenarioRef.current && !leadRef.current && !typing(e.target)) {
         e.preventDefault(); if (e.repeat) return;
-        const r = keyPress(k0.keyDraw, way, performance.now(), runWay(k0.c.was[0].h));
+        const r = keyPress(k0.keyDraw, way, performance.now());
         if (r) inRun(k0.c, () => skillCarry(k0.c, r, k0.keyDraw.more)); return;
       }
       // Running with the ball: Space knocks it past him, the way you are pressing (else away from him).
@@ -6719,7 +6719,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       carry: () => {
         const k = carryNow(); if (!k) return null;
         const c = k.c;
-        return { t: c.t, p: { ...c.p }, v: { ...c.v }, ball: { ...c.ball }, bar: c.bar, rate: c.rate, pastT: c.pastT, beaten: c.beaten, end: c.end, did: [...c.did], aiming: c.aiming,
+        return { t: c.t, p: { ...c.p }, v: { ...c.v }, ball: { ...c.ball, z: c.air?.z ?? 0 }, bar: c.bar, rate: c.rate, pastT: c.pastT, beaten: c.beaten, end: c.end, did: [...c.did], aiming: c.aiming,
           men: c.men.map((m) => ({ x: m.o.x, y: m.o.y, vx: m.v.x, vy: m.v.y, phase: m.phase })), mates: c.mates.map((m) => ({ x: m.o.x, y: m.o.y })) };
       },
       // "After you pass: Joystick": is the stick up, your push, what he chose.
@@ -7162,7 +7162,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         dragRef.current = { x: sc.ball.x, y: sc.ball.y };
       } else if (e.pointerType !== "mouse" && e.clientX - box.left < box.width / 2 && !k.stick) k.stick = { id: e.pointerId, th: thumbDown({ x: e.clientX, y: e.clientY, t: now }), r: thumbW() * THUMB.ring };
       else { k.skill = e.pointerId; // (the newest finger draws: one whose lift never came back must not lock him)
-        k.draw = drawDown({ x: e.clientX, y: e.clientY, t: now }, runWay(c.was[0].h), k.draw); }
+        k.draw = drawDown({ x: e.clientX, y: e.clientY, t: now }, k.draw); }
       try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       return true;
     }

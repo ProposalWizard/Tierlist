@@ -622,6 +622,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     // cut into 70 m squares, one draw each, so only the squares in view are drawn (the whole route is
     // one long strip: one joined mesh would send every tree every frame)
     const tmat = cardMaterial(THREE, atlas.map, tier === "low" ? null : atlas.nrm);
+    if (town && tier !== "high") for (const t of [atlas.map, atlas.nrm]) if (t && t.anisotropy > 1) { t.anisotropy = 1; t.needsUpdate = true; } // (leaves face every way: the dear filter shows nothing more)
     const cells = new Map<string, ReturnType<typeof newCardBin>>();
     if (!town) for (let i = 0; i < bin.p.length; i += 9) {
       const tri = i / 9;
