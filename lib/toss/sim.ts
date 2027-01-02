@@ -165,7 +165,7 @@ export class Sim {
     for (const t of this.toys) t.ball?.(H, this);
     // the ground
     if (this.ground.hill) { // ground that goes up and down: the ball meets the slope under it
-      const o = this.ground.hill(b.p.x, b.p.z, SLOPE), n = 1 / Math.sqrt(1 + o.x * o.x + o.z * o.z), up = (b.p.y - o.h) * n;
+      const o = this.ground.hill(b.p.x, b.p.z, SLOPE, b.p.y), n = 1 / Math.sqrt(1 + o.x * o.x + o.z * o.z), up = (b.p.y - o.h) * n;
       if (up < BALL_R && up > -0.6) { const s = this.ground.at(b.p.x, b.p.z), nx = -o.x * n, nz = -o.z * n; this.meet(BALL_R - up, nx, n, nz, b.p.x - nx * BALL_R, b.p.y - n * BALL_R, b.p.z - nz * BALL_R, s, "ground", s, null); }
     } else if (b.p.y < BALL_R && b.p.y > -0.5 && !this.ground.none) { const s = this.ground.at(b.p.x, b.p.z); this.meet(BALL_R - b.p.y, 0, 1, 0, b.p.x, 0, b.p.z, s === "slab" ? "patio" : s === "soil" ? "bed" : s, "ground", s, null); }
     const near = this.grid.get(Math.floor(b.p.x) * 512 + Math.floor(b.p.z));

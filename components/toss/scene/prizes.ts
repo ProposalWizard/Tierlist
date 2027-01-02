@@ -13,7 +13,7 @@ import type { Kit } from "./toys";
 type C = [number, number, number];
 /** Colours as light, and how much of a metal each is. */
 const GOLD: C = [1, 0.5, 0.085], BLACK: C = [0.012, 0.012, 0.016], WHITE: C = [0.82, 0.8, 0.74], RED: C = [0.6, 0.012, 0.012], BLUE: C = [0.006, 0.06, 0.5], GREEN: C = [0.012, 0.2, 0.035], ORANGE: C = [0.82, 0.13, 0.004], YELLOW: C = [0.85, 0.42, 0.005], CORAL: C = [0.8, 0.045, 0.02], PURPLE: C = [0.085, 0.012, 0.3], SKY: C = [0.08, 0.28, 0.55];
-export const TALL: Record<Shape, number> = { glove: 0.33, tiers: 0.3, board: 0.3, grid: 0.31, card: 0.33, stadium: 0.24, ball: 0.33, window: 0.32, ten: 0.33, blind: 0.33 };
+export const TALL: Record<Shape, number> = { glove: 0.33, tiers: 0.3, board: 0.3, grid: 0.31, card: 0.33, stadium: 0.24, ball: 0.33, window: 0.32, ten: 0.33, blind: 0.33, loud: 0.33, shirt: 0.33 };
 
 /** Gold and enamel that carry a little light of their own, so they read in a dark street as well as in the sun. */
 export const enamel = (kit: Kit) => kit.own("secret-enamel", () => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u }, vertexShader: "attribute vec4 paint; varying vec3 vP, vN; varying vec4 vC; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vC = paint; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }",
@@ -71,6 +71,18 @@ const MAKE: Record<Shape, (add: Add) => void> = {
     foot(add, 0.1); add(rb(0.2, 0.02, 0.15, 0.008), GOLD, 0, 0.054); add(rb(0.105, 0.008, 0.066, 0.002), GREEN, 0, 0.068); add(rb(0.0022, 0.0095, 0.062, 0.0008), WHITE, 0, 0.0682); add(new T.TorusGeometry(0.011, 0.0011, 6, 32), WHITE, 0, 0.0726, 0, [Math.PI / 2, 0, 0]);
     for (let k = 0; k < 4; k++) { const long = k % 2 === 0, w = long ? 0.12 : 0.078, a = (k * Math.PI) / 2, out = long ? 0.034 : 0.054; for (let i = 0; i < 4; i++) { const d = out + 0.006 + i * 0.0095, x = Math.sin(a) * d, z = Math.cos(a) * d; add(rb(w + i * 0.006, 0.016 + i * 0.013, 0.0105, 0.002), i % 2 ? WHITE : RED, x, 0.064 + (0.016 + i * 0.013) / 2, z, [0, a, 0]); } const d = out + 0.037; add(rb(w + 0.03, 0.005, 0.018, 0.002), GOLD, Math.sin(a) * (d + 0.004), 0.14, Math.cos(a) * (d + 0.004), [0, 0, 0].map((_, i) => (i === 1 ? a : 0)) as C); add(rb(w + 0.026, 0.05, 0.005, 0.002), WHITE, Math.sin(a) * (d + 0.01), 0.09, Math.cos(a) * (d + 0.01), [0, a, 0]); for (let i = -2; i <= 2; i++) add(rb(0.006, 0.078, 0.009, 0.002), GOLD, Math.sin(a) * (d + 0.011) + Math.cos(a) * i * (w / 4.4), 0.102, Math.cos(a) * (d + 0.011) - Math.sin(a) * i * (w / 4.4), [0, a, 0]); }
     for (const x of [-1, 1]) for (const z of [-1, 1]) { add(cyl(0.003, 0.0042, 0.16), GOLD, x * 0.094, 0.14, z * 0.069); const a = Math.atan2(-x, -z); add(rb(0.034, 0.024, 0.006, 0.003), GOLD, x * 0.094, 0.225, z * 0.069, [0, a, 0]); for (let i = 0; i < 6; i++) { const u = ((i % 3) - 1) * 0.0098, q = x * 0.094 + Math.cos(a) * u + Math.sin(a) * 0.0036, p = z * 0.069 - Math.sin(a) * u + Math.cos(a) * 0.0036; add(new T.SphereGeometry(0.0041, 10, 8), WHITE, q, 0.2305 - Math.floor(i / 3) * 0.0105, p); } }
+  },
+  // Fans FC: the one the whole end sings to
+  loud: (add) => {
+    foot(add); add(cyl(0.011, 0.016, 0.125), GOLD, 0, 0.1); const A = -1.16, t: C = [0, 0, A], X = (d: number): C => [-Math.sin(A) * d, 0.196 + Math.cos(A) * d, 0], lathe = (p: [number, number][]) => new T.LatheGeometry(p.map(([x, y]) => new T.Vector2(x, y)), 56);
+    add(lathe([[0.026, -0.085], [0.029, -0.04], [0.036, 0], [0.05, 0.045], [0.074, 0.088], [0.096, 0.112], [0.1, 0.116], [0.092, 0.113], [0.068, 0.083], [0.044, 0.04], [0.028, 0]]), GOLD, ...X(0), t); add(lathe([[0.031, -0.03], [0.0385, 0.004], [0.053, 0.046], [0.045, 0.046], [0.027, -0.03]]), RED, ...X(0), t); add(lathe([[0.095, 0.108], [0.103, 0.112], [0.1045, 0.118], [0.099, 0.122], [0.093, 0.117]]), WHITE, ...X(0), t);
+    add(cyl(0.031, 0.031, 0.04), BLACK, ...X(-0.1), t); add(cyl(0.026, 0.02, 0.014), GOLD, ...X(-0.126), t); add(rb(0.02, 0.07, 0.026, 0.008), BLACK, -0.03, 0.143, 0, [0, 0, -0.3]); add(slab(star(0.017, 0), 0.003, 0.0012, false), GOLD, 0.012, 0.203, 0.0435);
+  },
+  // Pro Career: your own number ten
+  shirt: (add) => {
+    foot(add); add(cyl(0.011, 0.016, 0.05), GOLD, 0, 0.064); const half: [number, number][] = [[0.0, 0.088], [0.072, 0.088], [0.074, 0.15], [0.073, 0.212], [0.098, 0.19], [0.128, 0.222], [0.088, 0.276], [0.038, 0.294], [0.022, 0.276], [0, 0.268]], out: [number, number][] = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y] as [number, number])];
+    add(slab(out, 0.026, 0.011, false), BLUE); for (const s of [-1, 1]) { add(rb(0.0125, 0.168, 0.05, 0.004), WHITE, s * 0.052, 0.17); add(rb(0.052, 0.012, 0.0515, 0.004), GOLD, s * 0.114, 0.2085, 0, [0, 0, s * 0.82]); add(new T.CapsuleGeometry(0.0055, 0.034, 6, 14), GOLD, s * 0.0155, 0.279, 0.0195, [0, 0, s * 0.95]); } add(rb(0.15, 0.011, 0.0515, 0.004), GOLD, 0, 0.088);
+    add(rb(0.014, 0.088, 0.01, 0.004), GOLD, -0.027, 0.172, 0.0265); add(rb(0.024, 0.014, 0.01, 0.004), GOLD, -0.034, 0.209, 0.0265, [0, 0, 0.6]); add(new T.TorusGeometry(0.0205, 0.0068, 14, 44).scale(1, 1.82, 1), GOLD, 0.02, 0.172, 0.0265);
   },
   // Road to the Golden Ball
   ball: (add) => { foot(add); add(new T.LatheGeometry([[0.045, 0.04], [0.03, 0.05], [0.017, 0.07], [0.015, 0.095], [0.024, 0.118], [0.042, 0.135], [0.04, 0.14], [0, 0.14]].map(([x, y]) => new T.Vector2(x, y)), 48), GOLD); football(add, 0.095, [0, 0.224, 0], GOLD, [0.42, 0.14, 0.012]); },

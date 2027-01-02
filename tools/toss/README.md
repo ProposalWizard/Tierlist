@@ -104,3 +104,11 @@ The one level that is a run and not a kick. Where things stand: `lib/toss/dash/c
 - `npx tsx tools/toss/dash.mts` : runs it with five made-up thumbs and prints how each race went (`-v` for the whole story).
 - `npx tsx tests/toss/dash.mts` : same race every time, all three stars in one go, never stuck.
 - `tools/toss/kids_clips.mjs` cuts the children's moves, `tools/toss/street_cat.py` makes the cat (Blender).
+
+The Dam (same shape; water, trees, spray, gates and the gold marks over a target are code, in `worlds/dam/`):
+
+1. `dam_sky.py PACKS WORK`, `dam_tex.py PACKS WORK` : the snow mountains all round and the morning sky; the rock.
+2. `dam.py PACKS WORK bake` : the valley, the wall and the light (about 9 minutes). `write` instead keeps the light and only changes colours. `look` is a quick picture.
+3. `dam_toys.py PACKS WORK`, `pack.mjs` with the work folder and `--world=dam`, `sounds_dam.py OUT`.
+4. The land is a formula, written twice: `lib/toss/sets/damland.ts` (the ball) and `land()` in `dam.py` (the picture). Change both.
+5. `map.webp` as above, and `map-wide.webp`: the same view at 2560x1440 for a computer.

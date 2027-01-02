@@ -20,8 +20,8 @@ declare module "./types" {
   }
 }
 /** One a Knowitball game: how each looks is in components/toss/scene/prizes.ts. */
-export type Shape = "glove" | "tiers" | "grid" | "board" | "card" | "stadium" | "ball" | "window" | "ten" | "blind";
-export type Disguise = "rock" | "birdbox" | "clock" | "pigeon" | "brick" | "alarm" | "vent" | "gnome" | "boots" | "sprinkler";
+export type Shape = "glove" | "tiers" | "grid" | "board" | "card" | "stadium" | "ball" | "window" | "ten" | "blind" | "loud" | "shirt";
+export type Disguise = "rock" | "birdbox" | "clock" | "pigeon" | "brick" | "alarm" | "vent" | "gnome" | "boots" | "sprinkler" | "beaver" | "nest";
 /** What the ball meets: half sizes and middle of a box, and what it sounds like. `up`: it opens upwards (else out from the wall). `tall`: how big the collectible comes out. */
 export const HIDE: Record<Disguise, { h: P3; c: P3; surf: SurfaceId; up?: boolean; tall: number }> = {
   rock: { h: [0.16, 0.09, 0.13], c: [0, 0.09, 0], surf: "plastic", up: true, tall: 0.32 },
@@ -33,6 +33,8 @@ export const HIDE: Record<Disguise, { h: P3; c: P3; surf: SurfaceId; up?: boolea
   vent: { h: [0.3, 0.24, 0.025], c: [0, 0, 0.025], surf: "steel", tall: 0.5 },
   boots: { h: [0.19, 0.17, 0.2], c: [0, 0.17, 0], surf: "cloth", up: true, tall: 0.5 },
   sprinkler: { h: [0.17, 0.12, 0.17], c: [0, 0.12, 0], surf: "plastic", up: true, tall: 0.5 },
+  beaver: { h: [0.3, 0.42, 0.34], c: [0, 0.5, 0], surf: "fence", up: true, tall: 1.0 },
+  nest: { h: [0.95, 0.42, 0.95], c: [0, 0.42, 0], surf: "bark", up: true, tall: 1.9 },
   gnome: { h: [0.12, 0.24, 0.12], c: [0, 0.24, 0], surf: "clay", up: true, tall: 0.44 },
 };
 export interface Secret { id: Shape; name: string; as: Disguise; /** the game it comes from, and where that is on the site */ game: string; href: string; world: SetId; level: string; at: P3; yaw: number }
@@ -47,6 +49,8 @@ export const SECRETS: Secret[] = [
   { id: "window", name: "The Golden Window", as: "vent", game: "Mind the Window", href: "", world: "rooftops", level: "r06", at: [4.2, -0.1, -12], yaw: 0 },
   { id: "ten", name: "Ten Out of Ten", as: "boots", game: "Ten-A-Ball", href: "/tenable", world: "stadium", level: "t01", at: [-32.6, 0, -2.1], yaw: -62 },
   { id: "blind", name: "The Blindfold Podium", as: "sprinkler", game: "Blind Rankings", href: "/blind-rankings", world: "stadium", level: "t06", at: [-2.0, 0, 0.2], yaw: 0 },
+  { id: "loud", name: "The Golden Megaphone", as: "beaver", game: "Fans FC", href: "/fans-fc", world: "dam", level: "d01", at: [6.6, -4.9, 36], yaw: 12 },
+  { id: "shirt", name: "The Number Ten", as: "nest", game: "Pro Career", href: "/pro-career", world: "dam", level: "d03", at: [39.9, -28, -45.6], yaw: 60 },
 ];
 /** A level with what is hidden in it. */
 export const hide = (l: Level): Level => { const mine = SECRETS.filter((s) => s.level === l.id); return mine.length ? { ...l, toys: [...l.toys, ...mine.map((s) => ({ kind: "secret" as const, id: `secret-${s.id}`, at: s.at, yaw: s.yaw, as: s.as, shape: s.id }))] } : l; };
