@@ -7,6 +7,7 @@ import type { Answer, Ask } from "@/lib/footballchess/worker";
 import { dayNumber, holds, read, stubborn, turns, write } from "@/lib/footballchess/puzzle";
 import { DAYS, PACK } from "@/lib/footballchess/puzzles";
 import type { MakeWire } from "@/lib/party/party";
+import type { Answer as Told, Desk } from "@/lib/footballchess/rated";
 import { View, type Mark, type Room } from "./view";
 import { Sound } from "./sound";
 import { Net, TURN, type Seat } from "./net";
@@ -30,14 +31,14 @@ export class Table {
   chosen = -1; busy = false; thinking = false; over: Over | null = null; shout = ""; scorer: Side = 0; step = 0; lesson = 0; puzzle: Puzzle | null = null; left = 0; fails = 0; wrong = false; done = false; hand: { x: number; y: number } | null = null; tip = ""; faces: string[] = []; busts: string[] = [];
   /** what the other one has just said */ said = ""; private saidAt = 0; /** looking back: how many moves are shown, or null for now */ past: number | null = null; hint: [number, number] | null = null; asking = false; /** seconds left online */ clock = TURN; away = false; left2 = false; /** what is on the score board and who is moving: they wait for the ball to go in */ score: [number, number] = [0, 0]; mover: Side | -1 = -1; private doing = ""; private idle = 0; private turnAt = 0; private beat: ReturnType<typeof setInterval> | undefined; private inbox: number[] = [];
   private base: Game = newGame(0); private last: number[] = []; private w: Worker | null = null; private ask = 0; private run = 0; private ears = new Set<() => void>(); private size = { w: 0, h: 0, room: { top: 0, bottom: 0, left: 0, right: 0 } as Room }; private dead = false; private began = 0; private hot = -1; private grip: { s: number; x: number; y: number; was: boolean; moved: boolean } | null = null; private goalFrom = -1; private log: { n: number; list: Line[] } = { n: -1, list: [] };
-  constructor(private makeWire?: MakeWire) {}
+  constructor(private makeWire?: MakeWire, private desk?: Desk) {}
   hear = (f: () => void) => { this.ears.add(f); return () => { this.ears.delete(f); }; };
   private tell() { this.version++; this.ears.forEach((f) => f()); }
   /** the side you sit on */ get me(): Side { return this.mode === "net" && this.net?.seat ? this.net.seat.side : 0; }
 
   async start(canvas: HTMLCanvasElement, code = "") {
     this.sound.on = this.save.sound; try { const v = (this.view = new View(canvas)); v.lost = () => { this.broken = true; this.tell(); }; if (new URLSearchParams(location.search).has("test")) v.govern = false; await v.load(); if (this.dead) return; this.fit(); this.faces = ([0, 1] as Side[]).flatMap((side) => [1, 2, 3, 4, 5, 6].map((k) => v.picture({ side, k }))); } catch (e) { console.error(e); this.broken = true; this.tell(); return; }
-    this.ready = true; void this.view.loadRivals().then(() => { if (this.dead) return; this.busts = RIVALS.map((_, rival) => this.view!.picture({ rival })); this.seatGuest(); this.tell(); }).catch((e) => console.error(e));
+    this.ready = true; if (this.makeWire) void this.desk?.mine().then((a) => this.heard(a)); void this.view.loadRivals().then(() => { if (this.dead) return; this.busts = RIVALS.map((_, rival) => this.view!.picture({ rival }, 440)); this.seatGuest(); this.tell(); }).catch((e) => console.error(e));
     if (code) { this.home(); this.lobby(); this.net?.join(code); } else if (this.makeWire && Net.left()) { this.home(); this.lobby(); this.net?.back(); } else if (!this.save.learnt) this.learn(); else this.home();
   }
   fit(w = this.size.w, h = this.size.h, room = this.size.room) { this.size = { w, h, room }; if (!w || !this.view) return; this.view.fit(w, h, room); this.point(); this.tell(); }
@@ -50,7 +51,7 @@ export class Table {
   private seatGuest() { const v = this.view; if (!v || !this.busts.length) return; const i = this.page === "front" ? Math.min(this.save.beat + 1, RIVALS.length - 1) : this.mode === "cpu" ? this.rival : this.mode === "net" ? this.net?.seat?.look ?? null : null; v.guest(i); }
   private show(p: Page) { const cover = p !== "table" && p !== "front"; if (this.page === "front" && p !== "front" && !cover) this.view?.opening(false); this.page = p; this.view?.pause(cover); }
   /** the first page: the board, the men, and what there is to play */
-  home() { if (this.mode === "net" && this.net?.seat && !this.over) { this.net.giveUp(); } if (this.mode === "net") { this.net?.leave(); this.net = null; clearInterval(this.beat); } this.mode = "cpu"; this.puzzle = null; this.begin(newGame(0, this.save.deal)); this.page = "front"; this.view?.pause(false); this.view?.mark({}); this.view?.opening(true); this.seatGuest(); this.hand = null; this.tell(); }
+  home() { if (this.mode === "net" && this.net?.seat && !this.over) { this.net.giveUp(); this.report((1 - this.me) as Side); } if (this.mode === "net") { this.net?.leave(); this.net = null; clearInterval(this.beat); } this.mode = "cpu"; this.puzzle = null; this.begin(newGame(0, this.save.deal)); this.page = "front"; this.view?.pause(false); this.view?.mark({}); this.view?.opening(true); this.seatGuest(); this.hand = null; this.tell(); }
   learn(n = 0) { this.mode = "learn"; this.lesson = n; this.step = 0; this.puzzle = null; this.begin({ ...read(LESSONS[n].p), score: [0, 0], first: 0, deal: 0, moves: [], over: false }); this.refresh(); }
   skip() { this.save.learnt = true; this.save.men = 6; store(this.save); this.home(); }
   meet(rival: number) { this.mode = "cpu"; this.rival = rival; this.puzzle = null; const first = (this.save.next[rival] ?? 0) as Side; this.begin(newGame(first, this.save.deal++)); this.keep(); this.refresh(); this.sound.play("whistle"); this.talk("hi"); void this.reply(); }
@@ -170,7 +171,7 @@ export class Table {
   private facts(): [string, string][] { const l = this.lines, me = this.mode === "two" ? 0 : this.me, n = (f: (x: Line) => boolean) => l.filter(f).length, turnsMade = n((x) => x.side === me && x.what !== "pass"), s = Math.round((Date.now() - this.began) / 1000); return this.mode === "two" ? [["Turns", String(n((x) => x.what !== "pass"))], ["Men taken", String(n((x) => x.what === "take"))], ["Passes", String(n((x) => x.what === "pass"))]] : [["Turns", String(turnsMade)], ["Men taken", String(n((x) => x.side === me && x.what === "take"))], ["Time", `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`]]; }
   private finish(side: Side) {
     const won = side === this.me, s = this.g.score, line = `${Math.max(...s)}-${Math.min(...s)}`, facts = this.facts(); this.view?.feel(won ? "sad" : "happy"); if (this.mode === "two") this.over = { win: null, title: side ? "Red wins" : "White wins", line, facts };
-    else if (this.mode === "net") { const him = this.net?.seat?.name ?? "Player"; this.save.met[won ? 0 : 1]++; this.over = { win: won, title: won ? "You win" : `${him} wins`, line, facts }; this.net?.over(); }
+    else if (this.mode === "net") { const him = this.net?.seat?.name ?? "Player"; this.save.met[won ? 0 : 1]++; this.over = { win: won, title: won ? "You win" : `${him} wins`, line, facts }; this.net?.over(); this.report(side); }
     else { this.save.next[this.rival] = 1 - this.base.first; this.save.run = won ? this.save.run + 1 : 0; if (won) { this.save.beat = Math.max(this.save.beat, this.rival); this.save.wins[this.rival] = (this.save.wins[this.rival] ?? 0) + 1; } this.over = { win: won, title: won ? "You win" : `${RIVALS[this.rival].name} ${this.rival === 5 ? "win" : "wins"}`, line, facts }; this.talk(won ? "lose" : "win"); }
     if (this.mode !== "net") this.save.game = null; store(this.save); this.sound.play("full"); this.refresh();
   }
@@ -193,12 +194,27 @@ export class Table {
   get canOnline() { return !!this.makeWire; }
   /** the page where you meet; the line itself opens when you pick something there */
   lobby() { this.open("online"); if (!this.makeWire || this.net) return; if (!this.save.name) { this.save.name = `Player ${10 + Math.floor(Math.random() * 90)}`; store(this.save); }
-    const net = (this.net = new Net(this.makeWire, { name: this.save.name, look: this.save.look }, { changed: () => { if (this.net !== net) return; const q = net.him; this.away = !!net.seat && (!q || q.lost); if (net.found && !net.ready && !net.seat && this.page === "online") net.setReady(true); this.tell(); }, begin: (s, moves) => this.sit(s, moves), move: (n, m) => this.his(n, m), list: (l) => this.list(l), asked: () => this.g.moves.slice(), said: (i) => this.hearHim(SAY[i]), gaveUp: () => this.byDefault("gave up"), gone: (left) => { if (left) this.byDefault("has left"); else { this.left2 = true; this.tell(); } } })); this.tell(); }
+    const net = (this.net = new Net(this.makeWire, { name: this.save.name, look: this.save.look }, { changed: () => { if (this.net !== net) return; const q = net.him; this.away = !!net.seat && (!q || q.lost); if (net.found && !net.ready && !net.seat && this.page === "online") net.setReady(true); this.tell(); }, begin: (s, moves) => this.sit(s, moves), move: (n, m) => this.his(n, m), list: (l) => this.list(l), asked: () => this.g.moves.slice(), said: (i) => this.hearHim(SAY[i]), gaveUp: () => this.byDefault("gave up"), /* believed only if this phone agrees that your time was up */ late: () => { if (this.mode === "net" && !this.over && this.g.turn === this.me && Date.now() - this.turnAt > TURN * 1000) this.byDefault("", false); }, gone: (left) => { if (left) this.byDefault("has left"); else { this.left2 = true; this.tell(); } } })); this.tell(); }
   /** somebody has turned up while you were playing something else */
   get calling() { return this.page !== "online" && this.net && !this.net.seat && this.net.him ? this.net.him.name : ""; }
   answerCall() { this.open("online"); this.net?.setReady(true); }
   iAm(name: string, look: number) { this.save.name = name; this.save.look = look; store(this.save); this.net?.rename(name || "Player", look); this.tell(); }
-  private sit(s: Seat, moves: number[]) { this.mode = "net"; this.puzzle = null; this.inbox = []; this.away = this.left2 = false; this.idle = 0; this.came = "table"; this.begin(newGame(s.first, s.deal)); if (moves.length) { this.catchUp(moves); if (this.g.over) { this.finish(this.g.score[0] > this.g.score[1] ? 0 : 1); return; } } this.turnAt = Date.now(); this.refresh(); this.sound.play("whistle"); clearInterval(this.beat); this.beat = setInterval(() => this.second(), 500); }
+  private sit(s: Seat, moves: number[]) { this.mode = "net"; this.puzzle = null; this.inbox = []; this.away = this.left2 = false; this.idle = 0; this.came = "table"; this.begin(newGame(s.first, s.deal)); this.sitRated(s); if (moves.length) { this.catchUp(moves); if (this.g.over) { this.finish(this.g.score[0] > this.g.score[1] ? 0 : 1); return; } } this.turnAt = Date.now(); this.refresh(); this.sound.play("whistle"); clearInterval(this.beat); this.beat = setInterval(() => this.second(), 500); }
+  /* ---------- the rating: only for two strangers from Find a match, and only when the site says so ---------- */
+  /** what the site last said about you; null until it has */ standing: Told | null = null; /** his number, once he has sat down to a rated match too */ hisRating: number | null = null; /** what this match did to your number */ swing: { before: number; after: number } | "waiting" | "void" | "friendly" | null = null; private rated = "";
+  get rating(): number | null { const s = this.standing; return s?.on && s.signedIn ? s.me.rating : null; }
+  /** ratings are open, and you are not signed in */ get couldSignIn() { const s = this.standing; return !!s?.on && !s.signedIn; }
+  signIn() { this.desk?.signIn(); }
+  private heard(a: Told | null) { if (!a || this.dead) return; this.standing = a; this.tell(); }
+  /** tells the site you are here; asks again until he is too */
+  private sitRated(s: Seat) {
+    this.hisRating = this.swing = null; this.rated = ""; if (!this.desk || !this.net?.found || this.rating === null) { this.swing = "friendly"; return; } const id = (this.rated = s.id); let tries = 0;
+    const ask = async () => { const a = await this.desk!.sit(s.id, s.seed, s.side); if (this.rated !== id || this.dead) return; this.heard(a); if (a?.on && a.signedIn) { if (a.him) { this.hisRating = a.him.rating; this.tell(); return; } if (a.match === "friendly") { this.rated = ""; this.swing = "friendly"; this.tell(); return; } } if (++tries < 12 && !this.over) setTimeout(() => void ask(), 1000 + tries * 400); else if (this.hisRating === null && !this.over) { this.rated = ""; this.swing = "friendly"; this.tell(); } }; void ask();
+  }
+  private report(winner: Side) {
+    const id = this.rated; if (!id || !this.desk) { if (this.mode === "net") this.swing = "friendly"; return; } this.rated = ""; if (this.hisRating === null) { this.swing = "friendly"; return; } this.swing = "waiting"; const seat = this.net?.seat; let tries = 0;
+    const got = (a: Told | null) => { if (this.dead || (this.net?.seat && this.net.seat !== seat)) return; if (a?.on && a.signedIn) { this.standing = a; if (a.match === "counted") this.swing = { before: a.before!, after: a.after! }; else if (a.match === "void" || a.match === "friendly") this.swing = a.match; this.tell(); } if (this.swing === "waiting" && ++tries < 40) setTimeout(() => void (a ? this.desk!.look(id) : this.desk!.report(id, winner, moves)).then(got), tries < 10 ? 1200 : 15000); }, moves = this.g.moves.slice(); void this.desk.report(id, winner, moves).then(got);
+  }
   /** his move has come: it must be the next one, his to make, and allowed */
   private his(n: number, m: number) { if (this.mode !== "net" || this.over) return; const due = this.g.moves.length + this.inbox.length; if (n < due) return; if (n > due) { this.net?.ask(); return; } this.inbox.push(m); this.pump(); }
   private pump() { if (this.mode !== "net" || this.busy || this.over || !this.inbox.length) return; if (this.past !== null) { this.past = null; this.view?.place(this.g); } const m = this.inbox.shift()!; if (this.g.turn === this.me || !legal(this.g).includes(m)) { this.inbox = []; this.net?.ask(); return; } this.left2 = false; void this.make(m, "him"); }
@@ -214,8 +230,8 @@ export class Table {
   }
   /** he may be asleep: after this long you may take the win */
   get canClaim() { return this.mode === "net" && !this.over && (this.left2 || (this.g.turn !== this.me && !this.away && Date.now() - this.turnAt > (TURN + 15) * 1000)); }
-  claim() { if (this.canClaim) { this.net?.giveUp(); this.byDefault("did not come back"); } }
-  private byDefault(how: string, won = true) { if (this.mode !== "net" || this.over) return; this.run++; const him = this.net?.seat?.name ?? "Player"; this.busy = this.thinking = false; this.shout = this.doing = ""; this.mover = -1; this.past = null; this.view?.place(this.g); this.save.met[won ? 0 : 1]++; store(this.save); this.over = { win: won, title: won ? "You win" : `${him} wins`, line: won ? `${him} ${how}.` : "You ran out of time.", facts: this.facts() }; this.net?.over(); this.sound.play(won ? "win" : "lose"); this.refresh(); }
+  claim() { if (this.canClaim) { this.net?.claim(); this.byDefault("did not come back"); } }
+  private byDefault(how: string, won = true) { if (this.mode !== "net" || this.over) return; this.run++; const him = this.net?.seat?.name ?? "Player"; this.busy = this.thinking = false; this.shout = this.doing = ""; this.mover = -1; this.past = null; this.view?.place(this.g); this.save.met[won ? 0 : 1]++; store(this.save); this.over = { win: won, title: won ? "You win" : `${him} wins`, line: won ? `${him} ${how}.` : "You ran out of time.", facts: this.facts() }; this.net?.over(); this.report((won ? this.me : 1 - this.me) as Side); this.sound.play(won ? "win" : "lose"); this.refresh(); }
   giveUp() { if (this.mode !== "net") return; this.net?.giveUp(); this.byDefault("", false); if (this.over) { this.over.line = "You gave up."; } this.page = "table"; this.view?.pause(false); this.tell(); }
   say(i: number) { if (this.net?.say(i)) { this.mySaid = SAY[i]; const at = (this.mySaidAt = Date.now()); setTimeout(() => { if (at === this.mySaidAt) { this.mySaid = ""; this.tell(); } }, 2200); this.sound.play("pick"); this.tell(); } }
   mySaid = ""; private mySaidAt = 0;

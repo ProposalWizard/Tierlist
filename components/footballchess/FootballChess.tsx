@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { asset } from "@/lib/gameAsset";
 import { cleanCode, CODE_LEN, type MakeWire } from "@/lib/party/party";
+import type { Desk } from "@/lib/footballchess/rated";
 import { Table } from "./table";
 import { Game } from "./Hud";
 import { Front, Pages } from "./Pages";
@@ -13,12 +14,12 @@ let font = false;
 function useFont() { useEffect(() => { if (font || typeof FontFace === "undefined") return; font = true; new FontFace("FcRokkitt", `url(${asset("/footballchess/fonts/rokkitt.woff2")})`, { weight: "500 800", display: "swap" }).load().then((f) => document.fonts.add(f)).catch(() => undefined); }, []); }
 const STONES = ["green", "red"];
 
-/** `makeWire` is the live line for playing somebody online; without it the game is all here but that. */
-export default function FootballChess({ makeWire }: { makeWire?: MakeWire }) {
-  const root = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), [t, setT] = useState<Table | null>(null), line = useRef(makeWire); line.current = makeWire; useFont();
+/** `makeWire` is the live line for playing somebody online; without it the game is all here but that. `desk` is the site's rating; without it online games are friendly. */
+export default function FootballChess({ makeWire, desk }: { makeWire?: MakeWire; desk?: Desk }) {
+  const root = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), [t, setT] = useState<Table | null>(null), line = useRef(makeWire); line.current = makeWire; const book = useRef(desk); book.current = desk; useFont();
   useEffect(() => {
     // the canvas is made here, so the page may be mounted twice and still find a fresh one
-    const el = document.createElement("canvas"); el.setAttribute("aria-label", "The board"); box.current!.appendChild(el); const q = new URLSearchParams(location.search), code = cleanCode(q.get("join") ?? ""), g = new Table(line.current); setT(g); if (q.has("test")) (window as unknown as { chess?: Table }).chess = g; for (const s of STONES) root.current?.style.setProperty(`--${s}`, `url("${new URL(asset(`/footballchess/ui-${s}.webp`), location.href).href}")`);
+    const el = document.createElement("canvas"); el.setAttribute("aria-label", "The board"); box.current!.appendChild(el); const q = new URLSearchParams(location.search), code = cleanCode(q.get("join") ?? ""), g = new Table(line.current, book.current); setT(g); if (q.has("test")) (window as unknown as { chess?: Table }).chess = g; for (const s of STONES) root.current?.style.setProperty(`--${s}`, `url("${new URL(asset(`/footballchess/ui-${s}.webp`), location.href).href}")`);
     void g.start(el, code.length === CODE_LEN ? code : ""); if (code) { q.delete("join"); const s = q.toString(); history.replaceState(null, "", location.pathname + (s ? `?${s}` : "")); }
     const at = (e: PointerEvent): [number, number] => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, down = (e: PointerEvent) => { if (e.button > 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* not a real finger */ } g.press(...at(e)); }, moved = (e: PointerEvent) => { g.slide(...at(e), e.pointerType === "mouse"); el.style.cursor = g.pointing ? "pointer" : "default"; }, up = (e: PointerEvent) => g.lift(...at(e)), lost = () => g.letGo(), stop = (e: Event) => e.preventDefault(), hide = () => { g.sound.hush(document.hidden); if (!document.hidden) g.wake(); };
     const key = (e: KeyboardEvent) => {
