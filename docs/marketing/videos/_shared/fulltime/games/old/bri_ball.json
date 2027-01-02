@@ -1,0 +1,135 @@
+{
+ "open": {
+  "home": "Brighton have just beaten Man United.",
+  "away": "Man United have just won at Brighton.",
+  "draw": "Brighton and Man United have just drawn."
+ },
+ "lines": [
+  [
+   "A1",
+   "THE BALL",
+   "Before today they'd played eighteen league games. In thirteen of them they had more of the ball than the other team, and they won six."
+  ],
+  [
+   "A2",
+   "THE BALL",
+   "In the other five they had less of it. They won four of those and drew the other one."
+  ],
+  [
+   "A3",
+   "THE BALL",
+   "And when they do lose, it's always the same sort of game. Chelsea, Liverpool, Hull and Newcastle all beat them, and Brighton had at least sixty-four per cent of the ball every time."
+  ],
+  [
+   "B1",
+   "ARSENAL + CITY",
+   "Start with Arsenal in September. Arsenal had won every game they'd played, and they had sixty per cent of the ball here too."
+  ],
+  [
+   "B2",
+   "ARSENAL + CITY",
+   "Brighton let them have it, then went after them high up. Gross scores from outside the box on thirty-one."
+  ],
+  [
+   "B3",
+   "ARSENAL + CITY",
+   "Then right before half-time, Arsenal attack, Brighton win it and go straight up the other end. Gomez finds Kostoulas, and that's two."
+  ],
+  [
+   "B4",
+   "ARSENAL + CITY",
+   "It finished three-nil. Arsenal had two shots on target all afternoon."
+  ],
+  [
+   "B6",
+   "ARSENAL + CITY",
+   "This is what Mikel Arteta said about Brighton after it."
+  ],
+  [
+   "qA1",
+   "ARSENAL + CITY",
+   "They were always first in the first duel, in the second actions, second balls."
+  ],
+  [
+   "B7",
+   "ARSENAL + CITY",
+   "And this is Hurzeler the same day."
+  ],
+  [
+   "qH2",
+   "ARSENAL + CITY",
+   "We were horrible to play against."
+  ],
+  [
+   "B5",
+   "ARSENAL + CITY",
+   "By that point, nobody in the league was winning the ball high up the pitch more often than Brighton."
+  ],
+  [
+   "C1",
+   "ARSENAL + CITY",
+   "Then City away, on Halloween. City have twenty-one shots and Brighton have seven, but Ayari scores after eleven minutes and they hang on to it."
+  ],
+  [
+   "D1",
+   "WITH THE BALL",
+   "Now look at Hull. This time Brighton have seventy per cent of the ball, and it's still nil-nil after ninety minutes."
+  ],
+  [
+   "D2",
+   "WITH THE BALL",
+   "They've just had a man sent off, and Hull break on them twice. McBurnie scores both, on ninety-two and ninety-five."
+  ],
+  [
+   "D3",
+   "WITH THE BALL",
+   "A week later it's Newcastle at home. Brighton have twenty-five shots, Newcastle have six, and Newcastle win it with a penalty."
+  ],
+  [
+   "D5",
+   "WITH THE BALL",
+   "Then it's Forest away. They have sixty-four per cent of the ball, and it finishes nil-nil."
+  ],
+  [
+   "qH3",
+   "WITH THE BALL",
+   "It wasn't easy to break the low block. We had too many touches, less passes, and it should be the opposite."
+  ],
+  [
+   "D4",
+   "WITH THE BALL",
+   "To be fair, it isn't a rule. They had most of the ball against Villa and won four-nil. And a team that's winning will often give the ball up anyway."
+  ],
+  [
+   "F1",
+   "WITH THE BALL",
+   "We make one of these after the big games, so if you like this, follow Knowitball. Now here's where United come into it."
+  ],
+  [
+   "E0",
+   "UNITED",
+   "These two had already met once this season, in the cup at Old Trafford. United were two-nil up after ten minutes, and Brighton won it three-two."
+  ],
+  [
+   "E1",
+   "UNITED",
+   "And in the league, United hadn't won a single game this season with less than half the ball."
+  ],
+  [
+   "E3",
+   "UNITED",
+   "They hadn't won an away game in the league either. They'd played nine before today, drawn three and lost six."
+  ],
+  [
+   "E2",
+   "UNITED",
+   "So United need the ball to win, and Brighton are happy to let them have it."
+  ],
+  [
+   "L42",
+   "THE END",
+   "So would you rather your team had the ball, or didn't? Tell me in the comments. And follow Knowitball, so you don't miss the next one."
+  ]
+ ],
+ "first": "THE GAME"
+}
