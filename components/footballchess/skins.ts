@@ -22,11 +22,6 @@ export function marks(): Record<string, THREE.Texture> {
     head: paint(128, (c, n) => { c.beginPath(); c.moveTo(n * 0.12, n * 0.08); c.lineTo(n * 0.92, n / 2); c.lineTo(n * 0.12, n * 0.92); c.fill(); }),
   };
 }
-/** The board that runs round the pitch: one word, over and over. */
-export function hoarding(word: string, ink: string, ground: string): THREE.CanvasTexture {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 80; const g = c.getContext("2d")!; g.fillStyle = ground; g.fillRect(0, 0, 1024, 80); g.fillStyle = ink; g.font = "800 58px FcRokkitt, Rockwell, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; for (const x of [256, 768]) { g.fillText(word, x, 44, 440); } for (const x of [0, 512, 1024]) { g.save(); g.translate(x, 40); g.rotate(0.785); g.fillRect(-11, -11, 22, 22); g.restore(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
-}
 /** A to G and 1 to 9, cut into the edge of the slab, read from your side. */
 export function letters(turned: boolean): THREE.CanvasTexture {
   const K = 90, c = document.createElement("canvas"); c.width = Math.round(7.64 * K); c.height = Math.round(11.4 * K); const g = c.getContext("2d")!; g.fillStyle = "#dcb366"; g.font = `700 ${Math.round(K * 0.2)}px FcRokkitt, Rockwell, Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";

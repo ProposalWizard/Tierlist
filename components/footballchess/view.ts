@@ -1,15 +1,15 @@
 /**
- * The picture: a marble board with a goal at each end, twelve men carved out of wood and a ball, in the middle of a small ground full of pawns.
- * What may be asked of it: place, act, mark, hover, drag, pick, fit, front, replay, picture. The ground is stadium.ts, what flies is sparks.ts.
+ * The picture: a marble board with a goal at each end, twelve men carved out of wood and a ball, on the table in the back room of a clubhouse.
+ * What may be asked of it: place, act, mark, hover, drag, pick, fit, front, replay, picture. The room is room.ts, who sits across from you is guest.ts, what flies is sparks.ts.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { withMeshopt } from "@/lib/star/three3d/meshopt";
 import { asset } from "@/lib/gameAsset";
 import { letters, marks, netting, still } from "./skins";
-import { PAINT, WHO } from "./rivals";
 import { footprint, woodOf, type Skin } from "./wood";
-import { Stadium, type Mood } from "./stadium";
+import { Room3D, type Mood } from "./room";
+import { Guest } from "./guest";
 import { Sparks } from "./sparks";
 import { GOAL, H, SQ, W, kindOf, man, sideOf, type Happened, type Pos, type Side } from "@/lib/footballchess/rules";
 
@@ -36,7 +36,7 @@ export class View {
   readonly gl: THREE.WebGLRenderer; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(FOV, 1, 1, 90); private sun = new THREE.SpotLight("#fff1d6", 5.2, 0, 0.5, 0.75, 0); private rim = new THREE.DirectionalLight("#bfe3ff", 1.5);
   private men = new Map<number, Man>(); private crew: Man[] = []; private ball = new THREE.Group(); private ballMesh: THREE.Mesh | null = null; private board = new THREE.Group(); private nets: { m: THREE.Mesh; rest: Float32Array; far: boolean }[] = []; private coords: THREE.Mesh[] = [];
   private chalks = new THREE.Group(); private hov = new THREE.Group(); private tex: Record<string, THREE.Texture> = {}; private geo: Record<string, THREE.BufferGeometry> = {}; private mats: THREE.MeshStandardMaterial[][][] = []; private busts: THREE.Group[] = []; private loader: Promise<GLTFLoader> | null = null;
-  ground: Stadium | null = null; private sparks: Sparks | null = null; private leanM = new THREE.Matrix4(); private acts: { t: number; d: number; f: (t: number) => void; done: () => void; real: boolean }[] = []; private raf = 0; private lastT = 0; private drawnAt = 0; private dead = false; private shade = true;
+  ground: Room3D | null = null; private sparks: Sparks | null = null; private leanM = new THREE.Matrix4(); private acts: { t: number; d: number; f: (t: number) => void; done: () => void; real: boolean }[] = []; private raf = 0; private lastT = 0; private drawnAt = 0; private dead = false; private shade = true;
   private w = 1; private h = 1; private room: Room = { top: 0, bottom: 0, left: 0, right: 0 }; private home: Pose = { x: 0, y: 0, z: 0, d: 30, tilt: 1.1, yaw: 0, ox: 0, oy: 0 }; private now: Pose = { ...this.home }; private at: () => Pose = () => this.home; private trip = 0; private tripping = false; private trauma = 0; private freeze = 0; private slow = 0; private clock = 0;
   private pulse: THREE.Object3D[] = []; private flow: { m: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; t: number; n: number }[] = []; private held: Man | null = null; private px = 2; private late = 0; private paused = false;
   /** whose end is nearest to you */ private mine: Side = 0; private sideways = false; private isFront = false;
@@ -44,7 +44,7 @@ export class View {
 
   constructor(private canvas: HTMLCanvasElement) {
     const gl = (this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" })); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.02;
-    canvas.addEventListener("webglcontextlost", this.gone); const pm = new THREE.PMREMGenerator(gl), env = night(); this.scene.environment = pm.fromScene(env, 0.015).texture; this.scene.environmentIntensity = 0.62; pm.dispose(); this.scene.background = new THREE.Color("#0c1d20"); this.scene.fog = new THREE.Fog("#0c1d20", 60, 90);
+    canvas.addEventListener("webglcontextlost", this.gone); const pm = new THREE.PMREMGenerator(gl), env = night(); this.scene.environment = pm.fromScene(env, 0.015).texture; this.scene.environmentIntensity = 0.62; pm.dispose(); this.scene.background = new THREE.Color("#0b0705"); this.scene.fog = new THREE.Fog("#0b0705", 60, 90);
     const s = this.sun; s.position.set(-9, 21, 9); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.camera.near = 12; s.shadow.camera.far = 38; s.shadow.bias = -0.0008; s.shadow.normalBias = 0.02; s.shadow.radius = 2.2; this.rim.position.set(6, 7, -13); this.scene.add(s, s.target, this.rim, new THREE.HemisphereLight("#cfe6ee", "#5f6b4c", 0.85), this.board, this.chalks, this.hov);
   }
   private gone = (e: Event) => { e.preventDefault(); this.lost(); };
@@ -52,10 +52,10 @@ export class View {
   async load(): Promise<void> {
     const pic = (f: string, srgb = true) => new THREE.TextureLoader().loadAsync(asset(`/footballchess/${f}`)).then((t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }); this.loader = withMeshopt(new GLTFLoader());
     const carved = (f: string) => pic(`men/${f}.webp`, false).then((t) => { t.flipY = false; return t; });
-    const [glb, pitch, stone, wood, ...skins] = await Promise.all([this.loader.then((l) => l.loadAsync(asset("/footballchess/men.glb"))), pic("board.webp"), pic("stone.webp"), pic("wood.webp"), ...NAME.slice(1).map(async (n): Promise<Skin> => { const [a, b] = await Promise.all([carved(`${n}-a`), carved(`${n}-b`)]); return { a, b }; })]); if (this.dead) return; stone.wrapS = stone.wrapT = wood.wrapS = wood.wrapT = THREE.RepeatWrapping; this.tex = marks();
+    const [glb, pitch, near, ...skins] = await Promise.all([this.loader.then((l) => l.loadAsync(asset("/footballchess/men.glb"))), pic("board.webp"), pic("table.webp"), ...NAME.slice(1).map(async (n): Promise<Skin> => { const [a, b] = await Promise.all([carved(`${n}-a`), carved(`${n}-b`)]); return { a, b }; })]); if (this.dead) return; this.tex = marks();
     const side = new THREE.MeshStandardMaterial({ color: "#1b3226", roughness: 0.25 }), top = new THREE.MeshStandardMaterial({ map: pitch, roughness: 0.34, color: "#f2efe2", envMapIntensity: 0.5 }), q = new THREE.Mesh(new THREE.BoxGeometry(7.64, 0.24, 11.4), [side, side, top, side, side, side]); q.position.y = -0.12; q.castShadow = q.receiveShadow = true; this.board.add(q);
     for (const t of [false, true]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(7.64, 11.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: letters(t), transparent: true, depthWrite: false })); l.position.y = 0.006; l.rotation.y = t ? Math.PI : 0; l.visible = false; this.board.add(l); this.coords.push(l); }
-    this.ground = new Stadium(wood, stone, this.tex.glow); this.scene.add(this.ground.group); this.sparks = new Sparks(this.tex.glow); this.scene.add(this.sparks.group);
+    this.ground = new Room3D(); await this.ground.load(await this.loader, near); if (this.dead) return; this.scene.add(this.ground.group); this.sparks = new Sparks(this.tex.glow); this.scene.add(this.sparks.group);
     for (const s of [-1, 1]) this.goal(s);
     // the men: boxwood for one side, blood-red rosewood for the other; gold leaf on both
     this.take(glb.scene, ""); this.mats = [0, 1].map((side) => skins.map((k) => [woodOf(side as Side, k, false), woodOf(side as Side, k, true)])); const sp = new THREE.PlaneGeometry(1.34, 1.34).rotateX(-Math.PI / 2), sm = new THREE.MeshBasicMaterial({ map: footprint(), color: "#000000", transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false });
@@ -65,13 +65,12 @@ export class View {
     this.lookFrom(); this.draw();
   }
   private take(root: THREE.Object3D, pre: string) { root.updateMatrixWorld(true); root.traverse((o) => { if (o instanceof THREE.Mesh) { const g = o.geometry.clone(); if (!(g.attributes.position.array instanceof Float32Array)) { const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { a[i * 3] = p.getX(i); a[i * 3 + 1] = p.getY(i); a[i * 3 + 2] = p.getZ(i); } g.setAttribute("position", new THREE.BufferAttribute(a, 3)); } g.applyMatrix4(o.matrixWorld); this.geo[pre + o.name] = g; } }); }
-  /** the eight regulars, who come in a moment after the board */
-  async loadRivals(): Promise<void> {
-    const glb = await (await this.loader!).loadAsync(asset("/footballchess/rivals.glb")); if (this.dead) return; this.take(glb.scene, "r:");
-    this.busts = WHO.map((n) => { const g = new THREE.Group(), { size, c } = PAINT[n]; for (const [part, color] of Object.entries(c)) { const q = this.geo[`r:${n}_${part}`]; if (!q) continue; const m = new THREE.MeshStandardMaterial({ color, roughness: part === "ink" ? 0.15 : part === "skin" ? 0.5 : 0.6, metalness: part === "gold" ? 0.85 : 0, vertexColors: true }); if (part === "gold") m.roughness = 0.25; m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "float ao = vColor.r; diffuseColor.rgb *= mix(vec3(.38, .28, .30), vec3(1.06), smoothstep(.08, .78, ao));"); }; const k = new THREE.Mesh(q, m); k.castShadow = k.receiveShadow = true; g.add(k); } g.scale.setScalar(size * 1.8); const h = new THREE.Group(); h.add(g); return h; });
+  private guests = new Map<number, Promise<Guest>>(); private sits: number | null = null;
+  /** who sits across the board from you; null = the cup. He is fetched when he is first asked for. */
+  guest(i: number | null) {
+    this.sits = i; if (i === null) { this.ground?.invite(null); this.draw(); return; } let g = this.guests.get(i); if (!g) { g = this.loader!.then((l) => Guest.load(i, l)); this.guests.set(i, g); }
+    g.then((q) => { if (this.dead || this.sits !== i || !this.ground) return; const mood = this.ground.mood; if (this.ground.sitter !== q) this.ground.invite(q); if (mood !== "calm") this.ground.feel(mood); this.draw(); }).catch((e) => { this.guests.delete(i); console.error(e); });
   }
-  /** who sits across the board from you; null = the cup */
-  guest(i: number | null) { this.ground?.invite(i === null ? null : this.busts[i] ?? null); this.shadow(); this.draw(); }
   feel(m: Mood) { this.ground?.feel(m); this.draw(); }
   private figure(side: Side, k: number) { const g = new THREE.Group(), n = NAME[k]; for (const [p, i] of [["body", 0], ["trim", 1]] as const) { const q = new THREE.Mesh(this.geo[`${n}_${p}`], this.mats[side][k - 1][i]); q.castShadow = q.receiveShadow = true; g.add(q); } g.rotation.y = side ? 0 : Math.PI; return g; }
   private lastShot = 0; private goals: { s: number; post: THREE.MeshStandardMaterial; net: THREE.MeshStandardMaterial }[] = [];
@@ -107,12 +106,12 @@ export class View {
     this.raf = 0; if (this.dead) return; const live = !this.calm && !this.paused, moving = this.acts.length > 0 || this.trauma > 0 || (this.sparks?.busy ?? false) || this.held !== null;
     // at rest the ground is drawn about 30 times a second: smooth enough for a crowd, easy on the battery
     if (live && !moving && this.lastT && t - this.drawnAt < 30) { this.raf = requestAnimationFrame(this.tick); return; }
-    const real = Math.min(0.05, this.lastT ? (t - this.lastT) / 1000 : 1 / 60); if (moving && this.lastT && this.govern) { this.late = this.late * 0.93 + (t - this.lastT) * 0.07; if (this.late > 27 && this.px > 1.3) { this.px = Math.max(1.3, this.px * 0.85); this.late = 16; this.gl.setPixelRatio(this.px); this.gl.setSize(this.w, this.h, false); this.ground?.point(this.px); } } this.lastT = this.drawnAt = t;
+    const real = Math.min(0.05, this.lastT ? (t - this.lastT) / 1000 : 1 / 60); if (moving && this.lastT && this.govern) { this.late = this.late * 0.93 + (t - this.lastT) * 0.07; if (this.late > 27 && this.px > 1.3) { this.px = Math.max(1.3, this.px * 0.85); this.late = 16; this.gl.setPixelRatio(this.px); this.gl.setSize(this.w, this.h, false); } } this.lastT = this.drawnAt = t;
     let dt = real * this.speed; if (this.freeze > 0) { this.freeze -= real; dt = 0; } else if (this.slow > 0) { this.slow -= real; dt *= 0.28; } this.clock += real;
     for (const a of this.acts.slice()) { if (a.t >= a.d) continue; a.t += a.real ? real * this.speed : dt; const k = clamp(a.t / a.d); if (a.t >= 0) a.f(k); if (a.t >= a.d) { const i = this.acts.indexOf(a); if (i >= 0) this.acts.splice(i, 1); a.done(); } } if (moving || this.acts.length) this.shade = true;
     if (this.isFront && !this.tripping) this.now = { ...this.at() };
     for (const p of this.pulse) { const k = 1 + 0.09 * Math.sin(this.clock * 6); p.scale.setScalar(k); } for (const f of this.flow) { const k = (f.t + this.clock * 0.9 / Math.max(1, f.n * 0.3)) % 1; f.m.position.lerpVectors(f.a, f.b, k); const s = Math.min(1, k * 6, (1 - k) * 6); f.m.scale.setScalar(Math.max(0.01, s)); }
-    this.trauma = Math.max(0, this.trauma - real * 1.5); this.sparks?.tick(dt, this.cam.position); this.ground?.tick(real); this.aim(); for (const m of this.crew) { const y = m.g.position.y; m.dim.position.y = 0.0095 - y; m.dim.scale.setScalar(m.r.scale.x / SIZE * (1 + y * 0.7)); m.dim.visible = y < 0.6; } if (this.ground && this.ground.mood !== "calm") this.shade = true;
+    this.trauma = Math.max(0, this.trauma - real * 1.5); this.sparks?.tick(dt, this.cam.position); this.ground?.tick(real); this.aim(); for (const m of this.crew) { const y = m.g.position.y; m.dim.position.y = 0.0095 - y; m.dim.scale.setScalar(m.r.scale.x / SIZE * (1 + y * 0.7)); m.dim.visible = y < 0.6; }
     if (this.shade) { this.gl.shadowMap.needsUpdate = true; this.shade = false; } this.gl.render(this.scene, this.cam); this.drawn++; if (live || this.acts.length || this.trauma > 0 || this.sparks?.busy || (!this.paused && (this.pulse.length || this.flow.length))) this.raf = requestAnimationFrame(this.tick);
   };
   private run(d: number, f: (t: number) => void, wait = 0, real = false): Promise<void> { return new Promise((done) => { this.acts.push({ t: -wait, d: this.calm ? d * 0.5 : d, f, done, real }); this.draw(); }); }
@@ -205,16 +204,16 @@ export class View {
     // you look over the nearer goal: it thins out so your keeper stands clear of it
     for (const g of this.goals) { const k = clamp((Math.cos(p.yaw) * g.s - 0.35) / 0.4) * (this.lastShot === g.s ? 0 : 1); g.post.opacity = 1 - 0.68 * k; g.net.opacity = 0.72 - 0.58 * k; g.post.depthWrite = k < 0.5; }
     this.rim.intensity = this.isFront ? 1.2 : mix(0.12, 1.5, clamp((p.tilt - 0.5) / 0.4)); // low down, the far light would bleach the wood
-    const k = LEAN * clamp((p.tilt - 0.35) / 0.65), y = p.yaw; this.leanM.set(1, -Math.sin(y) * k, 0, 0, 0, 1, 0, 0, 0, -Math.cos(y) * k, 1, 0, 0, 0, 0, 1); this.ground?.look(this.home.yaw, this.front, k, 1 - 0.3 * clamp((p.tilt - 0.6) / 0.4));
+    const k = LEAN * clamp((p.tilt - 0.35) / 0.65), y = p.yaw; this.leanM.set(1, -Math.sin(y) * k, 0, 0, 0, 1, 0, 0, 0, -Math.cos(y) * k, 1, 0, 0, 0, 0, 1); this.ground?.look(this.home.yaw, this.front, clamp((p.tilt - 0.56) / 0.38));
   }
   private lookFrom() { const y = this.home.yaw, c = Math.cos(y), s = Math.sin(y), a = (x: number, h: number, z: number) => [x * c + z * s, h, -x * s + z * c] as const; this.sun.position.set(...a(-9, 21, 8)); this.rim.position.set(...a(6, 7, -13)); this.coords.forEach((l, i) => { l.visible = i === this.mine && !this.sideways && this.w > 900; }); this.shadow(); }
   /** the board and the men as a picture behind the first page */
   get isOpening() { return this.isFront; }
-  opening(on: boolean) { if (on === this.isFront) return; this.isFront = on; if (on) { const t0 = this.clock; this.at = () => { const r = this.room, fw = this.w - r.left - r.right, tall = fw < this.h * 0.8, t = this.calm ? 0 : this.clock - t0; return { ...this.spotlight(0, 0.5, tall ? -0.9 : -0.3, tall ? 8.7 : 11.2, tall ? 7 : 7), tilt: 0.5 + 0.03 * Math.sin(t * 0.21), yaw: 0.34 * Math.sin(t * 0.13 + 0.5) }; }; this.now = { ...this.at() }; this.ground?.noise(0.14, 0.14); } else { this.ground?.noise(0.06, 0.06); void this.go(() => this.home, 0.9); } this.draw(); }
+  opening(on: boolean) { if (on === this.isFront) return; this.isFront = on; if (on) { const t0 = this.clock; this.at = () => { const r = this.room, fw = this.w - r.left - r.right, tall = fw < this.h * 0.8, t = this.calm ? 0 : this.clock - t0; return { ...this.spotlight(0, tall ? 1.1 : 1.3, tall ? -2.2 : -1.6, tall ? 9.2 : 11.2, tall ? 7 : 7), tilt: 0.36 + 0.02 * Math.sin(t * 0.21), yaw: 0.34 * Math.sin(t * 0.13 + 0.5) }; }; this.now = { ...this.at() }; this.ground?.noise(0.14, 0.14); } else { this.ground?.noise(0.06, 0.06); void this.go(() => this.home, 0.9); } this.draw(); }
   private refit() { this.fit(this.w, this.h, this.room); }
   /** Fills the free part of the screen (in points) with the board. */
   fit(w: number, h: number, room: Room) {
-    const same = w === this.w && h === this.h; this.w = w; this.h = h; this.room = room; if (!same) { this.px = Math.min(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, w * h > 1.4e6 ? 1.5 : 2.5); this.gl.setPixelRatio(this.px); this.gl.setSize(w, h, false); this.ground?.point(this.px); } this.cam.aspect = w / h; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
+    const same = w === this.w && h === this.h; this.w = w; this.h = h; this.room = room; if (!same) { this.px = Math.min(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, w * h > 1.4e6 ? 1.5 : 2.5); this.gl.setPixelRatio(this.px); this.gl.setSize(w, h, false); } this.cam.aspect = w / h; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
     const fw = w - room.left - room.right, fh = h - room.top - room.bottom, ratio = fh / fw, side = (this.sideways = ratio < (h < 560 ? 1.05 : 0.7)), keep = this.now, yaw = (this.mine ? Math.PI : 0) + (side ? Math.PI / 2 : 0), p: Pose = { x: 0, y: 0, z: 0, d: 30, tilt: 0, yaw, ox: 0, oy: 0 };
     const f = this.front, pts = (side ? [[-3.75, 0, -5.6], [3.75, 0, -5.6], [-3.75, 0, 5.6], [3.75, 0, 5.6]] : [[-3.66, 0, -5.55 * f], [3.66, 0, -5.55 * f], [-3.66, 0, 5.5 * f], [3.66, 0, 5.5 * f], /* the far keeper's raised hands */ [-0.6, 1.75, -4.25 * f], [0.6, 1.75, -4.25 * f]]).map((q) => new THREE.Vector3(...(q as [number, number, number]))); p.tilt = ((side ? 60 : 56 + 11 * clamp((ratio - 1.05) / 0.5) - 14 * clamp((1.05 - ratio) / 0.35)) * Math.PI) / 180; let lo = 10, hi = 90, box = [0, 0, 0, 0];
     for (let i = 0; i < 26; i++) { p.d = (lo + hi) / 2; this.now = p; this.trauma = 0; this.aim(); box = [9, -9, 9, -9]; for (const q of pts) { const v = q.clone().project(this.cam); box = [Math.min(box[0], v.x), Math.max(box[1], v.x), Math.min(box[2], v.y), Math.max(box[3], v.y)]; } if (((box[1] - box[0]) / 2) * w <= fw - 4 && ((box[3] - box[2]) / 2) * h <= fh) hi = p.d; else lo = p.d; }
@@ -230,11 +229,11 @@ export class View {
     const A = this.spot(0), B = this.spot(1), size = Math.hypot(B.x - A.x, B.y - A.y), near = (s: number, r: number) => { const a = this.spot(s, 0, side), full = s < GOAL && this.crew.some((m) => m.at === s), b = full ? this.spot(s, 0.7, side) : a, t = full ? clamp((y - a.y) / (b.y - a.y || 1)) : 0; return Math.hypot(x - (a.x + (b.x - a.x) * t), (y - (a.y + (b.y - a.y) * t)) * 1.05) / (size * r); };
     let best = -1, d = 1; for (const s of want) { const q = near(s, s >= GOAL ? 0.95 : 0.72); if (q < d) { d = q; best = s; } } if (best >= 0) return best; d = 1; for (let s = 0; s < SQ; s++) { const q = near(s, 0.6); if (q < d) { d = q; best = s; } } return best;
   }
-  /** A still of one man on his own, for the menus: a piece (side and kind), or one of the eight regulars. */
-  picture(what: { side: Side; k: number } | { rival: number }, px = 240): string {
-    const bust = "rival" in what, wide = bust ? 1 : 0.86, s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, wide, 0.1, 30), g = bust ? this.busts[what.rival] : this.figure(what.side, what.k), l = new THREE.DirectionalLight("#ffe9c4", 2.7), r2 = new THREE.DirectionalLight("#a8d8ff", 1.6), t = new THREE.WebGLRenderTarget(px, Math.round(px / wide), { samples: 4, colorSpace: THREE.SRGBColorSpace }); if (!g) return "";
-    const home = g.parent, ry = g.rotation.y, rx = g.rotation.x; g.rotation.y = bust ? 0.24 : 0.32; l.position.set(-3, 5, 4); r2.position.set(4, 3, -4); s.add(g, l, r2, new THREE.HemisphereLight("#ffffff", "#8d8a6a", 0.9)); s.environment = this.scene.environment; s.environmentIntensity = 0.7; if (bust) { c.position.set(0, 2.1, 8.2); c.lookAt(0, 1.3, 0); } else { c.position.set(0, 1.55, 4.9); c.lookAt(0, 0.72, 0); } const cast: THREE.Object3D[] = []; g.traverse((o) => { if (o.castShadow) cast.push(o); o.castShadow = o.receiveShadow = false; });
-    const buf = new Uint8Array(t.width * t.height * 4), bg = this.gl.getClearAlpha(); this.gl.setClearAlpha(0); this.gl.setRenderTarget(t); this.gl.clear(); this.gl.render(s, c); this.gl.readRenderTargetPixels(t, 0, 0, t.width, t.height, buf); this.gl.setRenderTarget(null); this.gl.setClearAlpha(bg); t.dispose(); cast.forEach((o) => { o.castShadow = o.receiveShadow = true; }); if (bust) { g.rotation.y = ry; g.rotation.x = rx; if (home) home.add(g); else s.remove(g); } return still(buf, t.width, t.height);
+  /** A still of one man on his own, for the menus. */
+  picture(what: { side: Side; k: number }, px = 240): string {
+    const wide = 0.86, s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, wide, 0.1, 30), g = this.figure(what.side, what.k), l = new THREE.DirectionalLight("#ffe9c4", 2.7), r2 = new THREE.DirectionalLight("#a8d8ff", 1.6), t = new THREE.WebGLRenderTarget(px, Math.round(px / wide), { samples: 4, colorSpace: THREE.SRGBColorSpace });
+    g.rotation.y = 0.32; l.position.set(-3, 5, 4); r2.position.set(4, 3, -4); s.add(g, l, r2, new THREE.HemisphereLight("#ffffff", "#8d8a6a", 0.9)); s.environment = this.scene.environment; s.environmentIntensity = 0.7; c.position.set(0, 1.55, 4.9); c.lookAt(0, 0.72, 0); g.traverse((o) => { o.castShadow = o.receiveShadow = false; });
+    const buf = new Uint8Array(t.width * t.height * 4), bg = this.gl.getClearAlpha(); this.gl.setClearAlpha(0); this.gl.setRenderTarget(t); this.gl.clear(); this.gl.render(s, c); this.gl.readRenderTargetPixels(t, 0, 0, t.width, t.height, buf); this.gl.setRenderTarget(null); this.gl.setClearAlpha(bg); t.dispose(); return still(buf, t.width, t.height);
   }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.acts = []; this.canvas.removeEventListener("webglcontextlost", this.gone); this.scene.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Sprite) { o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : [o.material]) { (m as THREE.MeshStandardMaterial).map?.dispose(); (m as THREE.MeshStandardMaterial).normalMap?.dispose(); m.dispose(); } } }); this.scene.environment?.dispose(); this.gl.dispose(); }
 }
